@@ -13,3 +13,4 @@ packages/db/generated/
 playwright-report/
 test-results/
 dist-harness/
+.vercel

@@ -1,0 +1,71 @@
+{
+  "id": "gce-o-commerce",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4",
+    "FORM_3"
+  ],
+  "subject": "COMM",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Trade and business",
+      "items": [
+        {
+          "code": "GCE-O.COM.TRD.1",
+          "text": "Home and foreign trade: wholesale, retail, imports, exports and trade documents",
+          "topicCodes": [
+            "GO.COMM.TRADE"
+          ]
+        },
+        {
+          "code": "GCE-O.COM.BUS.1",
+          "text": "Forms of business organisation: sole trader, partnership, company and co-operative society",
+          "topicCodes": [
+            "GO.COMM.BUSINESS_UNITS"
+          ]
+        },
+        {
+          "code": "GCE-O.COM.DOC.1",
+          "text": "Business documents (invoice, credit note, receipt, statement) and discounts",
+          "topicCodes": [
+            "GO.COMM.DOCUMENTS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Aids to trade",
+      "items": [
+        {
+          "code": "GCE-O.COM.BNK.1",
+          "text": "Banking and means of payment: bank accounts, cheques, transfers and mobile money",
+          "topicCodes": [
+            "GO.COMM.BANKING"
+          ]
+        },
+        {
+          "code": "GCE-O.COM.INS.1",
+          "text": "Insurance: principles, types of policy and claims",
+          "topicCodes": [
+            "GO.COMM.INSURANCE"
+          ]
+        },
+        {
+          "code": "GCE-O.COM.DST.1",
+          "text": "Distribution, warehousing and transport",
+          "topicCodes": [
+            "GO.COMM.DISTRIBUTION"
+          ]
+        }
+      ]
+    }
+  ]
+}

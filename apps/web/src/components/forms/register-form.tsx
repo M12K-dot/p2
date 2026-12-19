@@ -1,0 +1,67 @@
+"use client";
+import { useActionState, useMemo, useState } from "react";
+import { registerAction } from "@/app/actions/auth";
+import { Field, Input, Select } from "@/components/ui/field";
+import { Alert } from "@/components/ui/card";
+import { Submit } from "./submit";
+
+type Kind = "STUDENT" | "PARENT" | "TEACHER";
+
+export type Programme = {
+  id: string;
+  label: string;
+  levels: { id: string; name: string; trackLabel: string; tracks: { id: string; name: string }[] }[];
+};
+
+export function RegisterForm({ kind, programmes }: { kind: Kind; programmes: Programme[] }) {
+  const [state, action] = useActionState(registerAction, undefined);
+  const [levelId, setLevelId] = useState("");
+  const level = useMemo(() => programmes.flatMap((p) => p.levels).find((l) => l.id === levelId), [programmes, levelId]);
+  return (
+    <form action={action} className="space-y-5">
+      <input type="hidden" name="kind" value={kind} />
+      {state?.error ? <Alert tone="erreur">{state.error}</Alert> : null}
+      <Field label={kind === "STUDENT" ? "Ton prénom" : "Nom affiché"} htmlFor="displayName">
+        <Input id="displayName" name="displayName" autoComplete={kind === "STUDENT" ? "given-name" : "name"} required minLength={2} maxLength={kind === "STUDENT" ? 40 : 80} />
+      </Field>
+      {kind === "STUDENT" ? (
+        <>
+          <Field label="Identifiant de connexion" htmlFor="username" hint="Pas besoin d'e-mail. Lettres, chiffres, point ou tiret.">
+            <Input id="username" name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9._-]+" autoCapitalize="none" spellCheck={false} />
+          </Field>
+          <Field label="Ta classe" htmlFor="levelId" hint="Francophone ou anglophone : choisis la classe de ton programme.">
+            <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+              <option value="" disabled>Choisir…</option>
+              {programmes.map((p) => (
+                <optgroup key={p.id} label={p.label}>
+                  {p.levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                </optgroup>
+              ))}
+            </Select>
+          </Field>
+          {level && level.tracks.length > 0 ? (
+            <Field label={level.trackLabel} htmlFor="trackId">
+              <Select key={level.id} id="trackId" name="trackId" required defaultValue="">
+                <option value="" disabled>Choisir…</option>
+                {level.tracks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </Select>
+            </Field>
+          ) : null}
+        </>
+      ) : (
+        <Field label="Adresse e-mail" htmlFor="email">
+          <Input id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
+        </Field>
+      )}
+      <Field label="Mot de passe" htmlFor="password" hint="8 caractères minimum, avec au moins une lettre et un chiffre.">
+        <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />
+      </Field>
+      {kind === "STUDENT" ? (
+        <Alert tone="info">
+          Nous ne demandons ni ton nom de famille, ni ta date de naissance, ni ton téléphone. Ton prénom n'apparaît jamais dans un classement public : seul un pseudonyme peut y figurer, et seulement si tu l'acceptes.
+        </Alert>
+      ) : null}
+      <Submit className="w-full" size="lg" variant={kind === "STUDENT" ? "soleil" : "primaire"} pendingLabel="Création du compte…">Créer mon compte</Submit>
+    </form>
+  );
+}

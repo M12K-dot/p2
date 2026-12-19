@@ -1,0 +1,25 @@
+{
+  "id": "gce-a-history",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "HIST",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Cameroon under colonial rule",
+      "items": [
+        { "code": "GCE-A.HIST.GER.1", "text": "German Kamerun: administration, economy and resistance", "topicCodes": ["GA.HIST.GERMAN"] },
+        { "code": "GCE-A.HIST.MAN.1", "text": "The Mandate and Trusteeship: partition and dual administration", "topicCodes": ["GA.HIST.MANDATE"] }
+      ]
+    },
+    {
+      "title": "Africa and the wider world",
+      "items": [
+        { "code": "GCE-A.HIST.AFR.1", "text": "Decolonisation and nation-building in Africa", "topicCodes": ["GA.HIST.AFRICA"] },
+        { "code": "GCE-A.HIST.WLD.1", "text": "The World Wars and the international order", "topicCodes": ["GA.HIST.WORLD"] }
+      ]
+    }
+  ]
+}

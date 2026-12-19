@@ -1,0 +1,26 @@
+{
+  "id": "seconde-hg",
+  "locale": "fr",
+  "exams": ["CL_2NDE"],
+  "subject": "HIST",
+  "level": "2nde C et 2nde A",
+  "sourceIds": ["seconde-sujetexa-2nde-c"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Histoire : l'Afrique et le monde de l'Antiquité au XVIe siècle",
+      "items": [
+        { "code": "CL2.HG.HIST.1", "text": "L'Égypte ancienne, une civilisation africaine.", "topicCodes": ["FX.HIST.EGYPTE"] },
+        { "code": "CL2.HG.HIST.2", "text": "Les empires du Soudan occidental : Ghana, Mali, Songhaï (organisation, économie, commerce transsaharien, islam).", "topicCodes": ["FX.HIST.EMPIRES_SOUDANAIS"] },
+        { "code": "CL2.HG.HIST.3", "text": "La Renaissance, les grandes découvertes et les Réformes religieuses du XVIe siècle.", "topicCodes": ["FH.HIST.RENAISSANCE", "FX.HIST.REFORME"] }
+      ]
+    },
+    {
+      "title": "Géographie : milieux et sociétés",
+      "items": [
+        { "code": "CL2.HG.GEO.1", "text": "Les grandes zones climatiques du monde.", "topicCodes": ["FX.GEO.ZONES_CLIMAT"] },
+        { "code": "CL2.HG.GEO.2", "text": "Ressources naturelles et énergie ; l'urbanisation dans le monde et au Cameroun.", "topicCodes": ["FX.GEO.ENERGIE", "FX.GEO.URBANISATION"] }
+      ]
+    }
+  ]
+}

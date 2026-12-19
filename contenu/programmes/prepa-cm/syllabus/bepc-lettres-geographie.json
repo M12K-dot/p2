@@ -1,0 +1,33 @@
+{
+  "id": "bepc-lettres-geographie",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_3E", "CL_4E"],
+  "subject": "GEO",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-lettres-ct-manuels-2024"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Outils du géographe",
+      "items": [
+        { "code": "BEPC-LET.GEO.OU.1", "text": "Lire et interpréter une carte, un croquis, un graphique et un tableau statistique ; utiliser l'échelle et la légende.", "topicCodes": ["FH.GEO.CARTO"] }
+      ]
+    },
+    {
+      "title": "Le milieu naturel du Cameroun",
+      "items": [
+        { "code": "BEPC-LET.GEO.MN.1", "text": "Décrire les grands ensembles du relief du Cameroun et les localiser.", "topicCodes": ["FH.GEO.CAM_RELIEF"] },
+        { "code": "BEPC-LET.GEO.MN.2", "text": "Présenter les bassins hydrographiques et les principaux cours d'eau du Cameroun.", "topicCodes": ["FH.GEO.CAM_RELIEF"] },
+        { "code": "BEPC-LET.GEO.MN.3", "text": "Décrire les climats et la végétation du Cameroun.", "topicCodes": ["FH.GEO.CAM_CLIMAT"] }
+      ]
+    },
+    {
+      "title": "Population et économie",
+      "items": [
+        { "code": "BEPC-LET.GEO.PE.1", "text": "Analyser la population du Cameroun : répartition, croissance, structure, villes.", "topicCodes": ["FH.GEO.POPULATION"] },
+        { "code": "BEPC-LET.GEO.PE.2", "text": "Présenter l'agriculture, l'industrie, les transports et le tourisme au Cameroun.", "topicCodes": ["FH.GEO.CAM_ECONOMIE"] },
+        { "code": "BEPC-LET.GEO.PE.3", "text": "Situer le Cameroun dans la CEMAC et dans les échanges mondiaux.", "topicCodes": ["FH.GEO.CEMAC", "FH.GEO.MONDIALISATION"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "gce-a-pg-chemistry",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "CHI",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Physical and inorganic chemistry (additional topics)",
+      "items": [
+        {
+          "code": "GCE-A.CHEM.PG.1",
+          "text": "Electrochemistry: electrode potentials, cells and electrolysis",
+          "topicCodes": [
+            "PG.ACHEM.ELECTROCHEM"
+          ]
+        },
+        {
+          "code": "GCE-A.CHEM.PG.2",
+          "text": "The halogens (group 17)",
+          "topicCodes": [
+            "PG.ACHEM.HALOGENS"
+          ]
+        }
+      ]
+    }
+  ]
+}

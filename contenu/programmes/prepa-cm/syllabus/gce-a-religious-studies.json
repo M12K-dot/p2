@@ -1,0 +1,25 @@
+{
+  "id": "gce-a-religious-studies",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "RELIG",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Religious traditions",
+      "items": [
+        { "code": "GCE-A.REL.ATR.1", "text": "African Traditional Religion: beliefs, worship and community", "topicCodes": ["GA.RELIG.ATR"] },
+        { "code": "GCE-A.REL.ISL.1", "text": "Islam: foundations, practice and ethics", "topicCodes": ["GA.RELIG.ISLAM"] }
+      ]
+    },
+    {
+      "title": "Biblical studies",
+      "items": [
+        { "code": "GCE-A.REL.OT.1", "text": "Themes in the Old Testament", "topicCodes": ["GA.RELIG.OT"] },
+        { "code": "GCE-A.REL.NT.1", "text": "Themes in the New Testament", "topicCodes": ["GA.RELIG.NT"] }
+      ]
+    }
+  ]
+}

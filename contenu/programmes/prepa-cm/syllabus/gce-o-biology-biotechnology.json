@@ -1,0 +1,29 @@
+{
+  "id": "gce-o-biology-biotechnology",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5"
+  ],
+  "subject": "SVT",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Applied biology",
+      "items": [
+        {
+          "code": "GCE-O.BIO.BTC.1",
+          "text": "Biotechnology: fermentation, uses of micro-organisms and an introduction to genetic engineering",
+          "topicCodes": [
+            "PG.BIO.BIOTECH"
+          ]
+        }
+      ]
+    }
+  ]
+}

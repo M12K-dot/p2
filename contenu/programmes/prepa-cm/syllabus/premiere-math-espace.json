@@ -1,0 +1,29 @@
+{
+  "id": "premiere-math-espace",
+  "locale": "fr",
+  "exams": [
+    "CL_1ERE",
+    "PROBATOIRE_C",
+    "PROBATOIRE_E"
+  ],
+  "subject": "MATH",
+  "level": "Première C et E",
+  "sourceIds": [
+    "premiere-liste-manuels-2025-2026"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Géométrie analytique de l'espace (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL1.MATH.ESPACE_SPHERE",
+          "text": "Repère de l'espace : coordonnées, distance, milieu ; équation cartésienne d'une sphère et intersection avec un plan.",
+          "topicCodes": [
+            "PF.MATH.ESPACE_SPHERE"
+          ]
+        }
+      ]
+    }
+  ]
+}

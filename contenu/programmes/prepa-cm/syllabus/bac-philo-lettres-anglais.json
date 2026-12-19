@@ -1,0 +1,27 @@
+{
+  "id": "bac-philo-lettres-anglais",
+  "locale": "fr",
+  "exams": ["PROBATOIRE_A", "PROBATOIRE_C", "PROBATOIRE_D", "PROBATOIRE_E", "PROBATOIRE_TI", "BAC_A", "BAC_C", "BAC_D", "BAC_E", "BAC_TI", "CL_1ERE", "CL_TLE"],
+  "subject": "ANG",
+  "level": "Première et Terminale (anglais langue seconde)",
+  "sourceIds": ["bac-philo-lettres-minesec-grille-horaire-tle"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Language usage",
+      "items": [
+        { "code": "BAC-PHL.ANG.TENSES", "text": "Temps et formes verbales", "topicCodes": ["FL.ANG.TENSES"] },
+        { "code": "BAC-PHL.ANG.STRUCTURES", "text": "Voix passive, discours indirect et question tags", "topicCodes": ["FL.ANG.STRUCTURES"] },
+        { "code": "BAC-PHL.ANG.CLAUSES", "text": "Propositions relatives, conditionnelles et connecteurs logiques", "topicCodes": ["FL.ANG.CLAUSES"] },
+        { "code": "BAC-PHL.ANG.VOCABULARY", "text": "Vocabulaire et formation des mots", "topicCodes": ["FL.ANG.VOCABULARY"] }
+      ]
+    },
+    {
+      "title": "Reading and writing",
+      "items": [
+        { "code": "BAC-PHL.ANG.READING", "text": "Compréhension écrite d'un texte", "topicCodes": ["FL.ANG.READING"] },
+        { "code": "BAC-PHL.ANG.COMPOSITION", "text": "Composition : essai et lettre", "topicCodes": ["FL.ANG.COMPOSITION"] }
+      ]
+    }
+  ]
+}

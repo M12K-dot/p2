@@ -1,0 +1,25 @@
+{
+  "id": "gce-o-logic",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "LOGIC",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-downloads", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Terms and propositions",
+      "items": [
+        { "code": "GCE-O.LOG.TRM.1", "text": "Terms: denotation, connotation and classification", "topicCodes": ["GO.LOGIC.TERMS"] },
+        { "code": "GCE-O.LOG.PRP.1", "text": "Categorical propositions A, E, I, O and the square of opposition", "topicCodes": ["GO.LOGIC.PROPOSITIONS"] }
+      ]
+    },
+    {
+      "title": "Inference and argument",
+      "items": [
+        { "code": "GCE-O.LOG.INF.1", "text": "Immediate inference: conversion, obversion and contraposition", "topicCodes": ["GO.LOGIC.INFERENCE"] },
+        { "code": "GCE-O.LOG.SYL.1", "text": "The categorical syllogism: structure, mood, figure and rules of validity", "topicCodes": ["GO.LOGIC.SYLLOGISM"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "cep-math",
+  "locale": "fr",
+  "exams": ["CEP"],
+  "subject": "MATH",
+  "level": "CM2 (niveau III)",
+  "sourceIds": ["cep-minedub-curriculum-primaire-2018", "cep-alemnge-ijtsrd-2019", "cep-cameroon-tribune-2026-epreuves"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Numération et opérations",
+      "items": [
+        { "code": "CEP.MATH.NUM.1", "text": "Lire, écrire, décomposer et comparer les nombres entiers jusqu'aux milliards ; connaître la valeur de chaque chiffre selon sa position.", "topicCodes": ["CEP.MATH_NUMERATION"] },
+        { "code": "CEP.MATH.NUM.2", "text": "Lire, écrire, comparer et ranger les nombres décimaux ; arrondir un nombre.", "topicCodes": ["CEP.MATH_NUMERATION"] },
+        { "code": "CEP.MATH.NUM.3", "text": "Effectuer les quatre opérations sur les entiers et les décimaux ; calcul rapide.", "topicCodes": ["CEP.MATH_NUMERATION"] }
+      ]
+    },
+    {
+      "title": "Fractions",
+      "items": [
+        { "code": "CEP.MATH.FRA.1", "text": "Lire, écrire et représenter une fraction ; reconnaître des fractions égales ; simplifier une fraction.", "topicCodes": ["CEP.MATH_FRACTIONS"] },
+        { "code": "CEP.MATH.FRA.2", "text": "Comparer des fractions ; additionner et soustraire des fractions de même dénominateur ; calculer la fraction d'une quantité.", "topicCodes": ["CEP.MATH_FRACTIONS"] }
+      ]
+    },
+    {
+      "title": "Mesures",
+      "items": [
+        { "code": "CEP.MATH.MES.1", "text": "Utiliser les unités de longueur, de masse et de capacité et effectuer des conversions à l'aide d'un tableau.", "topicCodes": ["CEP.MATH_MESURES"] },
+        { "code": "CEP.MATH.MES.2", "text": "Calculer des durées ; utiliser les unités de temps.", "topicCodes": ["CEP.MATH_MESURES"] }
+      ]
+    },
+    {
+      "title": "Géométrie",
+      "items": [
+        { "code": "CEP.MATH.GEO.1", "text": "Reconnaître et construire les figures planes usuelles (carré, rectangle, triangle, losange, cercle).", "topicCodes": ["CEP.MATH_GEOMETRIE"] },
+        { "code": "CEP.MATH.GEO.2", "text": "Calculer le périmètre et l'aire du carré, du rectangle, du triangle et du cercle ; utiliser les unités d'aire et les mesures agraires.", "topicCodes": ["CEP.MATH_GEOMETRIE"] }
+      ]
+    },
+    {
+      "title": "Résolution de problèmes",
+      "items": [
+        { "code": "CEP.MATH.PB.1", "text": "Résoudre des problèmes de la vie courante : prix d'achat, frais, prix de revient, prix de vente, bénéfice et perte.", "topicCodes": ["CEP.MATH_PROBLEMES"] },
+        { "code": "CEP.MATH.PB.2", "text": "Résoudre des problèmes de partage, de moyenne et de pourcentage simple.", "topicCodes": ["CEP.MATH_PROBLEMES"] }
+      ]
+    }
+  ]
+}

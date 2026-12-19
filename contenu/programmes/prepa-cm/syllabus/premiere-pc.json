@@ -1,0 +1,36 @@
+{
+  "id": "premiere-pc",
+  "locale": "fr",
+  "exams": ["CL_1ERE", "PROBATOIRE_C", "PROBATOIRE_D"],
+  "subject": "PC",
+  "level": "Première C et D",
+  "sourceIds": ["premiere-liste-manuels-2025-2026"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Physique : énergie (reconstitué, à vérifier sur le programme officiel)",
+      "items": [
+        { "code": "CL1.PHY.TRAVAIL", "text": "Travail d'une force constante, puissance mécanique.", "topicCodes": ["PHY.ENERGIE"] },
+        { "code": "CL1.PHY.EC", "text": "Énergie cinétique et théorème de l'énergie cinétique.", "topicCodes": ["PHY.ENERGIE"] },
+        { "code": "CL1.PHY.EP", "text": "Énergie potentielle de pesanteur, énergie mécanique et sa conservation.", "topicCodes": ["PHY.ENERGIE"] },
+        { "code": "CL1.PHY.CALOR", "text": "Calorimétrie : quantité de chaleur, capacité thermique, chaleur latente, équilibre thermique.", "topicCodes": ["FS.PHY.CALORIMETRIE"] }
+      ]
+    },
+    {
+      "title": "Physique : électricité et optique (reconstitué)",
+      "items": [
+        { "code": "CL1.PHY.CHAMP_ELEC", "text": "Champ électrostatique, force électrique, travail et énergie potentielle électrique.", "topicCodes": ["FS.PHY.CHAMP_ELEC"] },
+        { "code": "CL1.PHY.GENERATEURS", "text": "Générateurs et récepteurs : bilan énergétique, point de fonctionnement.", "topicCodes": ["PF.PHY.GENERATEURS"] },
+        { "code": "CL1.PHY.OPTIQUE", "text": "Lentilles minces et instruments d'optique.", "topicCodes": ["FX.PHY.LENTILLES", "PF.PHY.INSTRUMENTS"] }
+      ]
+    },
+    {
+      "title": "Chimie organique et oxydoréduction (reconstitué)",
+      "items": [
+        { "code": "CL1.CHI.HYDROCARBURES", "text": "Hydrocarbures : alcanes, alcènes, alcynes, benzène.", "topicCodes": ["CHI.ORGANIQUE", "PF.CHI.AROMATIQUES"] },
+        { "code": "CL1.CHI.ALCOOLS", "text": "Alcools : nomenclature, classes, oxydation ménagée ; aldéhydes et cétones, tests d'identification.", "topicCodes": ["FS.CHI.ALCOOLS"] },
+        { "code": "CL1.CHI.REDOX", "text": "Oxydoréduction en solution aqueuse, piles, dosages d'oxydoréduction.", "topicCodes": ["CHI.REDOX", "FS.CHI.PILES", "FS.CHI.DOSAGE"] }
+      ]
+    }
+  ]
+}

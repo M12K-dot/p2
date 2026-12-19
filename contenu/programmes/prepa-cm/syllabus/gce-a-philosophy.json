@@ -1,0 +1,26 @@
+{
+  "id": "gce-a-philosophy",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "PHILO",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Logic",
+      "items": [
+        { "code": "GCE-A.PHI.LOG.1", "text": "Propositional logic: connectives, truth tables and validity", "topicCodes": ["GA.PHILO.PROP_LOGIC"] },
+        { "code": "GCE-A.PHI.LOG.2", "text": "The categorical syllogism and immediate inference", "topicCodes": ["GA.PHILO.SYLLOGISM"] }
+      ]
+    },
+    {
+      "title": "Branches of philosophy",
+      "items": [
+        { "code": "GCE-A.PHI.EPI.1", "text": "Theory of knowledge: rationalism, empiricism and justification", "topicCodes": ["GA.PHILO.KNOWLEDGE"] },
+        { "code": "GCE-A.PHI.ANC.1", "text": "Ancient philosophy: Socrates, Plato and Aristotle", "topicCodes": ["GA.PHILO.ANCIENT"] },
+        { "code": "GCE-A.PHI.AFR.1", "text": "African philosophy and its major debates", "topicCodes": ["GA.PHILO.AFRICAN"] }
+      ]
+    }
+  ]
+}

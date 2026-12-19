@@ -1,0 +1,34 @@
+{
+  "id": "gce-a-pg-biology",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "SVT",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Evolution and immunity (reconstructed, to be checked)",
+      "items": [
+        {
+          "code": "GCE-A.BIO.PG.1",
+          "text": "Evolution, speciation and classification",
+          "topicCodes": [
+            "PG.ABIO.EVOLUTION"
+          ]
+        },
+        {
+          "code": "GCE-A.BIO.PG.2",
+          "text": "Immunity and tropical diseases",
+          "topicCodes": [
+            "PG.ABIO.IMMUNITY"
+          ]
+        }
+      ]
+    }
+  ]
+}

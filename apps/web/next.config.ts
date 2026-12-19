@@ -1,0 +1,30 @@
+import type { NextConfig } from "next";
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+];
+
+const config: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // Import de paquets de chapitre (1 Mo au maximum, contrôlé dans l'action).
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  transpilePackages: ["@p2/db", "@p2/pedagogy", "@p2/game"],
+  serverExternalPackages: ["@node-rs/argon2", "@prisma/client", "pg"],
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Le service worker doit être relu à chaque visite pour que les mises à jour arrivent.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
+      // Réponses d'API : jamais en cache, jamais interprétées comme autre chose que du JSON.
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+    ];
+  },
+};
+export default config;

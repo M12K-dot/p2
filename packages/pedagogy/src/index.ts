@@ -1,0 +1,16 @@
+export * from "./numbers";
+export * from "./expr";
+export * from "./format";
+export * from "./quadratic";
+export * from "./answers";
+export * from "./errors";
+export * from "./validate";
+export * from "./generators";
+export * from "./adaptive";
+export * from "./content";
+export * from "./games";
+export * from "./rewards";
+export * as eq2Seconde from "./chapters/eq2-seconde";
+export { eq2Package } from "./chapters/eq2-package";
+export * from "./package";
+export * from "./syllabus";

@@ -1,0 +1,62 @@
+/**
+ * Données de référence idempotentes (ré-exécutable sans doublon).
+ * Aucun compte, aucune donnée d'élève fictive : uniquement les référentiels
+ * et les paramètres commerciaux initiaux, modifiables ensuite depuis l'admin.
+ */
+import { createPrisma, type RoleCode } from "../src/index";
+import { seedEq2 } from "./seed-content";
+import { seedReferentiel } from "./referentiel/seed-referentiel";
+import { seedProgrammes } from "./referentiel/seed-programmes";
+
+const ROLES: { code: RoleCode; label: string; description: string }[] = [
+  { code: "STUDENT", label: "Élève", description: "Apprend, joue, progresse" },
+  { code: "PARENT", label: "Parent", description: "Suit la progression de ses enfants" },
+  { code: "TEACHER", label: "Enseignant", description: "Gère ses classes, missions et défis" },
+  { code: "SCHOOL_ADMIN", label: "Responsable d'établissement", description: "Gère les enseignants et classes de son établissement" },
+  { code: "ADMIN", label: "Administrateur", description: "Administre la plateforme" },
+  { code: "REVIEWER", label: "Relecteur pédagogique", description: "Enseignant qui relit et approuve les chapitres avant publication" },
+];
+
+
+async function main() {
+  const db = createPrisma(process.env.DIRECT_URL ?? process.env.DATABASE_URL);
+  try {
+    for (const r of ROLES) {
+      await db.role.upsert({ where: { code: r.code }, create: r, update: { label: r.label, description: r.description } });
+    }
+    // Programmes, classes CM2/Class 6 → Terminale/Upper Sixth, séries, carte des matières.
+    const ref = await seedReferentiel(db);
+    // Programmes repris de Prépa CM : chargés en relecture, jamais publiés ici.
+    const prog = await seedProgrammes(db);
+
+    // Paramètres initiaux fournis par le cahier des charges. `update: {}` :
+    // un prix modifié depuis l'administration n'est jamais écrasé par le seed.
+    await db.subscriptionPlan.upsert({
+      where: { code: "ECOLE_ANNUEL" },
+      create: {
+        code: "ECOLE_ANNUEL", name: "Établissement — annuel", audience: "SCHOOL", priceAmount: 50_000, currency: "XAF",
+        interval: "YEAR", features: { classes: true, teacherDashboards: true, privateLeaderboards: true }, isActive: true,
+      },
+      update: {},
+    });
+    await db.subscriptionPlan.upsert({
+      where: { code: "PARENT_MENSUEL" },
+      create: {
+        code: "PARENT_MENSUEL", name: "Parent — mensuel", audience: "PARENT", priceAmount: 3_000, currency: "XAF",
+        interval: "MONTH", features: { parentDashboard: true, fullChapterAccess: true }, maxStudents: 3, isActive: true,
+      },
+      update: {},
+    });
+    const content = await seedEq2(db);
+    console.log(
+      `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 2 formules ; ${content}.`,
+    );
+  } finally {
+    await db.$disconnect();
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

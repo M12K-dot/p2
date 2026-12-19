@@ -1,0 +1,71 @@
+{
+  "id": "gce-o-accounting",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4",
+    "FORM_3"
+  ],
+  "subject": "COMPTA",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Recording transactions",
+      "items": [
+        {
+          "code": "GCE-O.ACC.REC.1",
+          "text": "Double entry and the accounting equation: ledger accounts, cash book and trial balance",
+          "topicCodes": [
+            "GO.COMPTA.DOUBLE_ENTRY"
+          ]
+        },
+        {
+          "code": "GCE-O.ACC.REC.2",
+          "text": "Bank reconciliation statements",
+          "topicCodes": [
+            "GO.COMPTA.BANK_REC"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adjustments and final accounts",
+      "items": [
+        {
+          "code": "GCE-O.ACC.ADJ.1",
+          "text": "Depreciation: straight-line and reducing-balance methods",
+          "topicCodes": [
+            "GO.COMPTA.DEPRECIATION"
+          ]
+        },
+        {
+          "code": "GCE-O.ACC.ADJ.2",
+          "text": "Stock valuation: FIFO and weighted average",
+          "topicCodes": [
+            "GO.COMPTA.STOCK"
+          ]
+        },
+        {
+          "code": "GCE-O.ACC.FIN.1",
+          "text": "Final accounts of a sole trader: trading, profit and loss account and balance sheet",
+          "topicCodes": [
+            "GO.COMPTA.FINAL_ACCOUNTS"
+          ]
+        },
+        {
+          "code": "GCE-O.ACC.FIN.2",
+          "text": "Accounts of non-profit-making organisations: receipts and payments, income and expenditure",
+          "topicCodes": [
+            "GO.COMPTA.NPO"
+          ]
+        }
+      ]
+    }
+  ]
+}

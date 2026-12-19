@@ -1,0 +1,44 @@
+{
+  "id": "form3-4-mathematics",
+  "locale": "en",
+  "exams": ["FORM_3", "FORM_4"],
+  "subject": "MATH",
+  "level": "Form 3 - Form 4",
+  "sourceIds": ["form3-4-camgceb-ordinary-level", "form3-4-cgr-math-f1-f2"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Numbers",
+      "items": [
+        { "code": "F34.MATH.NUM.1", "text": "Laws of indices, zero and negative indices, standard form and significant figures", "topicCodes": ["GO.MATH.NUMBERS"] },
+        { "code": "F34.MATH.NUM.2", "text": "Number bases: conversion between base ten and other bases", "topicCodes": ["PG.MATH.BASES"] }
+      ]
+    },
+    {
+      "title": "Sets",
+      "items": [
+        { "code": "F34.MATH.SET.1", "text": "Set notation, subsets, union, intersection, complement and Venn diagrams with two sets", "topicCodes": ["GO.MATH.SETS"] }
+      ]
+    },
+    {
+      "title": "Algebra",
+      "items": [
+        { "code": "F34.MATH.ALG.1", "text": "Linear equations and inequalities, change of subject of a formula", "topicCodes": ["GO.MATH.ALGEBRA"] },
+        { "code": "F34.MATH.ALG.2", "text": "Direct and inverse variation", "topicCodes": ["PG.MATH.VARIATION"] }
+      ]
+    },
+    {
+      "title": "Geometry and trigonometry",
+      "items": [
+        { "code": "F34.MATH.GEO.1", "text": "Pythagoras' theorem and the trigonometric ratios sine, cosine and tangent in a right-angled triangle", "topicCodes": ["GO.MATH.GEOM_TRIG"] },
+        { "code": "F34.MATH.GEO.2", "text": "Perimeters and areas of plane figures", "topicCodes": ["PG.MATH.MENSURATION_2D"] }
+      ]
+    },
+    {
+      "title": "Statistics and probability",
+      "items": [
+        { "code": "F34.MATH.STA.1", "text": "Collection and presentation of data, mean, median and mode, simple probability", "topicCodes": ["GO.MATH.STATS_PROB"] }
+      ]
+    }
+  ]
+}

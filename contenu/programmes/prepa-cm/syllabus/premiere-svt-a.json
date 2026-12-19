@@ -1,0 +1,49 @@
+{
+  "id": "premiere-svt-a",
+  "locale": "fr",
+  "exams": [
+    "CL_1ERE",
+    "PROBATOIRE_A"
+  ],
+  "subject": "SVT",
+  "level": "Première A",
+  "sourceIds": [
+    "premiere-liste-manuels-2025-2026"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Sciences de la vie et de la Terre, séries littéraires (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL1.SVTA.1",
+          "text": "Reproduction humaine et hérédité : appareils génitaux, fécondation, transmission des caractères.",
+          "topicCodes": [
+            "FX.SVT.A_HEREDITE"
+          ]
+        },
+        {
+          "code": "CL1.SVTA.2",
+          "text": "Maladies infectieuses et défense de l'organisme : agents pathogènes, immunité, vaccination.",
+          "topicCodes": [
+            "FX.SVT.A_SANTE"
+          ]
+        },
+        {
+          "code": "CL1.SVTA.3",
+          "text": "Alimentation équilibrée et maladies nutritionnelles.",
+          "topicCodes": [
+            "FX.SVT.A_NUTRITION"
+          ]
+        },
+        {
+          "code": "CL1.SVTA.4",
+          "text": "Environnement et risques : pollutions, déchets, gestion durable des ressources.",
+          "topicCodes": [
+            "FX.SVT.A_ENVIRONNEMENT"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P2 — banc d'essai des scènes de jeu</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #fbf7ef; color: #141625; }
+    main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    #stage { border-radius: 16px; overflow: hidden; border: 1px solid #e2dacb; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    button, select { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid #b3bbea; background: #fff; cursor: pointer; }
+    #sr { font-size: 14px; color: #3d4058; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Banc d'essai des scènes</h1>
+    <p>Simule des manches pour vérifier le rendu, les animations et le résumé accessible. Aucune donnée réelle.</p>
+    <div class="bar">
+      <select id="scene">
+        <option value="portes">Les cinq portes</option>
+        <option value="loupe">Chasse à l'erreur</option>
+        <option value="paires">Les paires de solutions</option>
+        <option value="forge">La forge à formules</option>
+        <option value="boss">Le Gardien du discriminant</option>
+      </select>
+      <button data-e="ok">Manche juste</button>
+      <button data-e="partial">Manche à moitié juste</button>
+      <button data-e="ko">Manche fausse</button>
+      <button id="reset">Recommencer</button>
+    </div>
+    <div id="stage"></div>
+    <p id="sr" aria-live="polite"></p>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

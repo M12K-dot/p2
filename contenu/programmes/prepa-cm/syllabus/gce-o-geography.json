@@ -1,0 +1,28 @@
+{
+  "id": "gce-o-geography",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "GEO",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-downloads", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Map work and physical geography",
+      "items": [
+        { "code": "GCE-O.GEO.MAP.1", "text": "Scale, distance, direction, bearings and grid references on topographic maps", "topicCodes": ["GO.GEO.MAP_READING"] },
+        { "code": "GCE-O.GEO.PHY.1", "text": "The earth as a planet: latitude, longitude, local time and the seasons", "topicCodes": ["GO.GEO.EARTH"] },
+        { "code": "GCE-O.GEO.PHY.2", "text": "Weather and climate; the equatorial and tropical climates of Cameroon", "topicCodes": ["GO.GEO.CLIMATE"] },
+        { "code": "GCE-O.GEO.PHY.3", "text": "Rivers, drainage basins and fluvial landforms", "topicCodes": ["GO.GEO.RIVERS"] },
+        { "code": "GCE-O.GEO.PHY.4", "text": "Rocks, weathering and the relief regions of Cameroon", "topicCodes": ["GO.GEO.ROCKS"] }
+      ]
+    },
+    {
+      "title": "Human and regional geography",
+      "items": [
+        { "code": "GCE-O.GEO.HUM.1", "text": "Geography of Cameroon: regions, population distribution and natural resources", "topicCodes": ["GO.GEO.CAMEROON"] },
+        { "code": "GCE-O.GEO.HUM.2", "text": "Economic activities, trade and levels of development", "topicCodes": ["GO.GEO.DEVELOPMENT"] }
+      ]
+    }
+  ]
+}

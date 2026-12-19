@@ -1,0 +1,25 @@
+{
+  "id": "gce-a-literature",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "LIT",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Poetry and critical terms",
+      "items": [
+        { "code": "GCE-A.LIT.POE.1", "text": "Appreciation of poetry: form, metre, rhyme, tone and theme", "topicCodes": ["GA.LIT.POETRY"] },
+        { "code": "GCE-A.LIT.TRM.1", "text": "Literary terms and critical vocabulary", "topicCodes": ["GA.LIT.TERMS"] }
+      ]
+    },
+    {
+      "title": "Set texts",
+      "items": [
+        { "code": "GCE-A.LIT.SHK.1", "text": "Shakespeare: Coriolanus", "topicCodes": ["GA.LIT.CORIOLANUS"] },
+        { "code": "GCE-A.LIT.AFR.1", "text": "African drama", "topicCodes": ["GA.LIT.AFRICAN_DRAMA"] }
+      ]
+    }
+  ]
+}

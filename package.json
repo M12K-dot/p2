@@ -1,0 +1,18 @@
+{
+  "name": "p2",
+  "private": true,
+  "version": "0.1.0",
+  "description": "P2 — plateforme SaaS de mathématiques interactives et gamifiées (lycée, Cameroun)",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=20.18" },
+  "scripts": {
+    "dev": "npm run dev -w @p2/web",
+    "build": "npm run db:generate && npm run build -w @p2/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run generate -w @p2/db",
+    "db:migrate": "npm run migrate:deploy -w @p2/db",
+    "db:seed": "npm run seed -w @p2/db",
+    "db:local": "bash scripts/local-db.sh"
+  }
+}

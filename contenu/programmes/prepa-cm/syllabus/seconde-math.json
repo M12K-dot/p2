@@ -1,0 +1,38 @@
+{
+  "id": "seconde-math",
+  "locale": "fr",
+  "exams": ["CL_2NDE"],
+  "subject": "MATH",
+  "level": "2nde C et 2nde A",
+  "sourceIds": ["seconde-sujetexa-2nde-c"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Activités numériques et algébriques",
+      "items": [
+        { "code": "CL2.MATH.ALG.1", "text": "Logique et ensembles : intervalles, valeur absolue, encadrements.", "topicCodes": ["FM.LOGIQUE_ENS"] },
+        { "code": "CL2.MATH.ALG.2", "text": "Polynômes : égalité, opérations, factorisation par une racine évidente, signe d'un produit.", "topicCodes": ["FM.POLYNOMES"] },
+        { "code": "CL2.MATH.ALG.3", "text": "Trinôme du second degré : forme canonique, discriminant, résolution d'équations et signe du trinôme.", "topicCodes": ["MATH.SECOND_DEGRE"] },
+        { "code": "CL2.MATH.ALG.4", "text": "Systèmes d'équations linéaires à deux inconnues ; inéquations et régionnement du plan.", "topicCodes": ["FM.SYSTEMES_PL"] },
+        { "code": "CL2.MATH.ALG.5", "text": "Statistiques : séries à caractère quantitatif, moyenne, médiane, écart type.", "topicCodes": ["MATH.STATS"] }
+      ]
+    },
+    {
+      "title": "Fonctions",
+      "items": [
+        { "code": "CL2.MATH.FCT.1", "text": "Généralités sur les fonctions : ensemble de définition, image, antécédent, représentation graphique, sens de variation, parité.", "topicCodes": ["FM.FONCTIONS_REF"] },
+        { "code": "CL2.MATH.FCT.2", "text": "Fonctions de référence : x ↦ ax + b, x ↦ x², x ↦ 1/x ; tableaux de variation et courbes.", "topicCodes": ["FM.FONCTIONS_REF"] }
+      ]
+    },
+    {
+      "title": "Activités géométriques",
+      "items": [
+        { "code": "CL2.MATH.GEO.1", "text": "Vecteurs du plan, colinéarité, repère ; coordonnées d'un vecteur, milieu, distance.", "topicCodes": ["FM.REPERE_DROITES"] },
+        { "code": "CL2.MATH.GEO.2", "text": "Équations de droites : vecteur directeur, coefficient directeur, droites parallèles, intersection.", "topicCodes": ["FM.REPERE_DROITES"] },
+        { "code": "CL2.MATH.GEO.3", "text": "Barycentre de deux ou trois points pondérés (2nde C).", "topicCodes": ["MATH.VECT_BARY"] },
+        { "code": "CL2.MATH.GEO.4", "text": "Angles orientés, cercle trigonométrique, cosinus et sinus d'un réel (2nde C).", "topicCodes": ["MATH.TRIGO", "FM.ROTATIONS"] },
+        { "code": "CL2.MATH.GEO.5", "text": "Homothétie et transformations du plan ; géométrie dans l'espace (2nde C).", "topicCodes": ["FM.HOMOTHETIE", "FM.GEO_ESPACE"] }
+      ]
+    }
+  ]
+}

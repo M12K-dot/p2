@@ -1,0 +1,55 @@
+{
+  "id": "seconde-anglais",
+  "locale": "fr",
+  "exams": [
+    "CL_2NDE"
+  ],
+  "subject": "ANG",
+  "level": "2nde C et 2nde A",
+  "sourceIds": [
+    "seconde-sujetexa-2nde-c"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Anglais : grammaire et expression écrite (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL2.ANG.1",
+          "text": "Employer les articles (a, an, the, absence d'article) et les quantifieurs (some, any, much, many, a lot of, few, little).",
+          "topicCodes": [
+            "FX.ANG.ARTICLES"
+          ]
+        },
+        {
+          "code": "CL2.ANG.2",
+          "text": "Former et employer le comparatif et le superlatif (adjectifs courts et longs, formes irrégulières, as ... as).",
+          "topicCodes": [
+            "FX.ANG.COMPARISON"
+          ]
+        },
+        {
+          "code": "CL2.ANG.3",
+          "text": "Choisir entre gérondif (forme en -ing) et infinitif après un verbe ou une préposition.",
+          "topicCodes": [
+            "FX.ANG.GERUND_INF"
+          ]
+        },
+        {
+          "code": "CL2.ANG.4",
+          "text": "Employer les verbes modaux (can, could, may, might, must, should, have to, needn't) : capacité, permission, obligation, conseil, probabilité.",
+          "topicCodes": [
+            "FX.ANG.MODALS"
+          ]
+        },
+        {
+          "code": "CL2.ANG.5",
+          "text": "Rédiger une lettre (formelle ou amicale) et une composition guidée à partir de consignes.",
+          "topicCodes": [
+            "FX.ANG.WRITING"
+          ]
+        }
+      ]
+    }
+  ]
+}

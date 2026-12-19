@@ -1,0 +1,37 @@
+{
+  "id": "premiere-info",
+  "locale": "fr",
+  "exams": [
+    "CL_1ERE",
+    "PROBATOIRE_C",
+    "PROBATOIRE_D",
+    "PROBATOIRE_E"
+  ],
+  "subject": "INFO",
+  "level": "Première",
+  "sourceIds": [
+    "premiere-liste-manuels-2025-2026"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Informatique (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL1.INFO.1",
+          "text": "Systèmes d'information et bases de données : tables, champs, clé primaire, requêtes simples.",
+          "topicCodes": [
+            "FS.INFO.BDD"
+          ]
+        },
+        {
+          "code": "CL1.INFO.2",
+          "text": "Pages web : structure HTML, balises, liens, formulaires et notions de JavaScript.",
+          "topicCodes": [
+            "FS.INFO.WEB"
+          ]
+        }
+      ]
+    }
+  ]
+}

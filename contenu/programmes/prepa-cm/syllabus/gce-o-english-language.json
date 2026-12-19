@@ -1,0 +1,78 @@
+{
+  "id": "gce-o-english-language",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4",
+    "FORM_3"
+  ],
+  "subject": "ANG",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Grammar and vocabulary",
+      "items": [
+        {
+          "code": "GCE-O.ENG.GRM.1",
+          "text": "Subject-verb agreement (concord)",
+          "topicCodes": [
+            "GO.ANG.CONCORD"
+          ]
+        },
+        {
+          "code": "GCE-O.ENG.GRM.2",
+          "text": "Tenses, conditional sentences and reported speech",
+          "topicCodes": [
+            "GO.ANG.TENSES"
+          ]
+        },
+        {
+          "code": "GCE-O.ENG.GRM.3",
+          "text": "Prepositions and phrasal verbs",
+          "topicCodes": [
+            "GO.ANG.PREPOSITIONS"
+          ]
+        },
+        {
+          "code": "GCE-O.ENG.VOC.1",
+          "text": "Vocabulary: synonyms, antonyms and idioms",
+          "topicCodes": [
+            "GO.ANG.VOCAB"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading and writing",
+      "items": [
+        {
+          "code": "GCE-O.ENG.RDG.1",
+          "text": "Reading comprehension: understanding, inference and vocabulary in context",
+          "topicCodes": [
+            "GO.ANG.COMPREHENSION"
+          ]
+        },
+        {
+          "code": "GCE-O.ENG.WRT.1",
+          "text": "Composition: narrative, descriptive and argumentative essays",
+          "topicCodes": [
+            "GO.ANG.COMPOSITION"
+          ]
+        },
+        {
+          "code": "GCE-O.ENG.WRT.2",
+          "text": "Directed writing: formal and informal letters, speeches and articles",
+          "topicCodes": [
+            "GO.ANG.DIRECTED"
+          ]
+        }
+      ]
+    }
+  ]
+}

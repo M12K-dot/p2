@@ -1,0 +1,50 @@
+{
+  "id": "gce-o-ict",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4",
+    "FORM_3"
+  ],
+  "subject": "INFO",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Productivity software",
+      "items": [
+        {
+          "code": "GCE-O.ICT.SOF.1",
+          "text": "Word processing and document layout",
+          "topicCodes": [
+            "GO.ICT.DOCS"
+          ]
+        },
+        {
+          "code": "GCE-O.ICT.SOF.2",
+          "text": "Spreadsheets: formulas, cell references and functions",
+          "topicCodes": [
+            "GO.ICT.SPREADSHEET"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Networks and data",
+      "items": [
+        {
+          "code": "GCE-O.ICT.NET.1",
+          "text": "Internet, e-mail, HTML and databases",
+          "topicCodes": [
+            "GO.ICT.WEB_DB"
+          ]
+        }
+      ]
+    }
+  ]
+}

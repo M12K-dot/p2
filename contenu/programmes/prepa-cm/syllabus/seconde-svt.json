@@ -1,0 +1,26 @@
+{
+  "id": "seconde-svt",
+  "locale": "fr",
+  "exams": ["CL_2NDE"],
+  "subject": "SVT",
+  "level": "2nde C et 2nde A",
+  "sourceIds": ["seconde-sujetexa-2nde-c"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "La cellule, unité du vivant",
+      "items": [
+        { "code": "CL2.SVT.CEL.1", "text": "Observer la cellule au microscope optique : grossissement, préparation, dessin d'observation.", "topicCodes": ["FX.SVT.MICROSCOPE", "SVT.CELLULE"] },
+        { "code": "CL2.SVT.CEL.2", "text": "Échanges entre la cellule et son milieu : diffusion, osmose, turgescence et plasmolyse.", "topicCodes": ["FX.SVT.OSMOSE"] },
+        { "code": "CL2.SVT.CEL.3", "text": "Division cellulaire : cycle cellulaire, phases de la mitose, conservation du nombre de chromosomes.", "topicCodes": ["FX.SVT.MITOSE"] }
+      ]
+    },
+    {
+      "title": "Nutrition des plantes et environnement",
+      "items": [
+        { "code": "CL2.SVT.NUT.1", "text": "Nutrition hydrique et minérale des plantes vertes : absorption racinaire, sève brute.", "topicCodes": ["FX.SVT.NUTRI_PLANTE"] },
+        { "code": "CL2.SVT.ENV.1", "text": "Écosystèmes, réseaux trophiques et biodiversité ; sols et roches.", "topicCodes": ["FS.SVT.ECOLOGIE", "FS.SVT.SOLS_ROCHES"] }
+      ]
+    }
+  ]
+}

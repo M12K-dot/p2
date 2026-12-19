@@ -1,0 +1,76 @@
+{
+  "id": "bepc-math-3e",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_3E", "CL_4E"],
+  "subject": "MATH",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-math-supernova-repere-3e"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Nombres et calculs",
+      "items": [
+        { "code": "BEPC-MATH.NC.1", "text": "Effectuer des opérations sur les nombres relatifs et rationnels ; simplifier une fraction.", "topicCodes": ["PF.MATH.RELATIFS_4E"] },
+        { "code": "BEPC-MATH.NC.2", "text": "Décomposer un entier en produit de facteurs premiers ; calculer un PGCD et un PPCM ; rendre une fraction irréductible.", "topicCodes": ["FM.ARITH_PGCD"] },
+        { "code": "BEPC-MATH.NC.3", "text": "Utiliser les puissances, l'écriture scientifique et les racines carrées ; simplifier et rendre rationnel un dénominateur.", "topicCodes": ["FM.RADICAUX"] },
+        { "code": "BEPC-MATH.NC.4", "text": "Donner une troncature, un arrondi, un ordre de grandeur d'un résultat.", "topicCodes": ["PF.MATH.ARRONDI_4E"] },
+        { "code": "BEPC-MATH.NC.5", "text": "Comparer des réels ; utiliser les intervalles, leur intersection et leur réunion ; encadrer un nombre.", "topicCodes": ["PF.MATH.INTERVALLES_3E"] },
+        { "code": "BEPC-MATH.NC.6", "text": "Appliquer un pourcentage ; calculer des hausses et des baisses successives.", "topicCodes": ["FM.A_POURCENT"] }
+      ]
+    },
+    {
+      "title": "Calcul littéral",
+      "items": [
+        { "code": "BEPC-MATH.CL.1", "text": "Développer et réduire une expression littérale ; utiliser la distributivité simple et double.", "topicCodes": ["MATH.CALC_LITT"] },
+        { "code": "BEPC-MATH.CL.2", "text": "Connaître et utiliser les identités remarquables pour développer et factoriser.", "topicCodes": ["MATH.CALC_LITT"] },
+        { "code": "BEPC-MATH.CL.3", "text": "Factoriser une expression (facteur commun, identité remarquable) ; calculer la valeur numérique d'une expression.", "topicCodes": ["MATH.CALC_LITT"] },
+        { "code": "BEPC-MATH.CL.4", "text": "Étudier une fraction rationnelle : condition d'existence, simplification, valeur numérique.", "topicCodes": ["FM.FRAC_RAT"] }
+      ]
+    },
+    {
+      "title": "Équations, inéquations et systèmes",
+      "items": [
+        { "code": "BEPC-MATH.EQ.1", "text": "Résoudre une équation du premier degré à une inconnue et une équation produit nul.", "topicCodes": ["MATH.EQUATIONS"] },
+        { "code": "BEPC-MATH.EQ.2", "text": "Résoudre une inéquation du premier degré à une inconnue ; représenter l'ensemble des solutions sur une droite graduée.", "topicCodes": ["MATH.EQUATIONS", "PF.MATH.INTERVALLES_3E"] },
+        { "code": "BEPC-MATH.EQ.3", "text": "Résoudre un système de deux équations du premier degré à deux inconnues (substitution, combinaison, méthode graphique).", "topicCodes": ["MATH.EQUATIONS"] },
+        { "code": "BEPC-MATH.EQ.4", "text": "Mettre en équation un problème de la vie courante et interpréter la solution.", "topicCodes": ["MATH.EQUATIONS", "FM.SITUATION_BEPC"] }
+      ]
+    },
+    {
+      "title": "Applications linéaires et affines",
+      "items": [
+        { "code": "BEPC-MATH.FA.1", "text": "Reconnaître une application linéaire et une application affine ; calculer une image et un antécédent.", "topicCodes": ["MATH.FONCTIONS_AFF"] },
+        { "code": "BEPC-MATH.FA.2", "text": "Déterminer une application affine à partir de deux nombres et de leurs images ; sens de variation.", "topicCodes": ["MATH.FONCTIONS_AFF"] },
+        { "code": "BEPC-MATH.FA.3", "text": "Représenter graphiquement une application linéaire ou affine et lire graphiquement des informations.", "topicCodes": ["MATH.FONCTIONS_AFF", "FM.REPERE_DROITES"] }
+      ]
+    },
+    {
+      "title": "Organisation et gestion de données",
+      "items": [
+        { "code": "BEPC-MATH.ST.1", "text": "Organiser une série statistique : effectifs, fréquences, effectifs et fréquences cumulés, regroupement en classes.", "topicCodes": ["MATH.STATS"] },
+        { "code": "BEPC-MATH.ST.2", "text": "Calculer la moyenne, déterminer le mode et la médiane d'une série statistique.", "topicCodes": ["MATH.STATS"] },
+        { "code": "BEPC-MATH.ST.3", "text": "Construire et lire un diagramme en bâtons, un histogramme, un diagramme circulaire.", "topicCodes": ["MATH.STATS"] }
+      ]
+    },
+    {
+      "title": "Géométrie plane",
+      "items": [
+        { "code": "BEPC-MATH.GP.1", "text": "Utiliser le théorème de Pythagore et sa réciproque pour calculer une longueur ou démontrer qu'un triangle est rectangle.", "topicCodes": ["MATH.PYTHAGORE"] },
+        { "code": "BEPC-MATH.GP.2", "text": "Utiliser la propriété de Thalès, sa conséquence et sa réciproque dans un triangle.", "topicCodes": ["MATH.THALES_TRIGO"] },
+        { "code": "BEPC-MATH.GP.3", "text": "Utiliser le cosinus, le sinus et la tangente d'un angle aigu dans un triangle rectangle.", "topicCodes": ["MATH.THALES_TRIGO"] },
+        { "code": "BEPC-MATH.GP.4", "text": "Utiliser les droites remarquables d'un triangle et la droite des milieux.", "topicCodes": ["FM.TRIANGLE_4E"] },
+        { "code": "BEPC-MATH.GP.5", "text": "Utiliser les angles inscrits, les angles au centre et les polygones réguliers.", "topicCodes": ["FM.ANGLES_INSCRITS"] },
+        { "code": "BEPC-MATH.GP.6", "text": "Utiliser les translations, les vecteurs, leurs coordonnées et les équations de droites dans un repère.", "topicCodes": ["PF.MATH.TRANSLATION_4E", "FM.REPERE_DROITES", "PF.MATH.REPERAGE_4E"] },
+        { "code": "BEPC-MATH.GP.7", "text": "Construire l'image d'une figure par une homothétie et utiliser ses propriétés.", "topicCodes": ["FM.HOMOTHETIE"] }
+      ]
+    },
+    {
+      "title": "Géométrie dans l'espace",
+      "items": [
+        { "code": "BEPC-MATH.ES.1", "text": "Reconnaître les positions relatives de droites et de plans de l'espace.", "topicCodes": ["PF.MATH.ESPACE_4E"] },
+        { "code": "BEPC-MATH.ES.2", "text": "Décrire une pyramide et un cône de révolution ; calculer aires et volumes.", "topicCodes": ["FM.PYRAMIDE_CONE"] },
+        { "code": "BEPC-MATH.ES.3", "text": "Étudier la section d'une pyramide ou d'un cône par un plan parallèle à la base ; effet d'une réduction sur les longueurs, les aires et les volumes.", "topicCodes": ["FM.PYRAMIDE_CONE"] }
+      ]
+    }
+  ]
+}

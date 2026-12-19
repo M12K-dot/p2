@@ -1,0 +1,23 @@
+{
+  "id": "lower6-physics",
+  "locale": "en",
+  "exams": ["LOWER_6", "GCE_A"],
+  "subject": "PHY",
+  "level": "Lower Sixth",
+  "sourceIds": ["lower6-camgceb-advanced-level", "lower6-kamerpower-physics-780"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Measurement",
+      "items": [
+        { "code": "L6.PHY.MEA.1", "text": "Base and derived SI quantities, dimensions, homogeneity of equations and deriving relations by dimensional analysis", "topicCodes": ["GA.PHY.DIMENSIONS"] }
+      ]
+    },
+    {
+      "title": "Current electricity",
+      "items": [
+        { "code": "L6.PHY.ELE.1", "text": "Electromotive force, internal resistance, terminal potential difference and power delivered to a load", "topicCodes": ["GA.PHY.CIRCUITS"] }
+      ]
+    }
+  ]
+}

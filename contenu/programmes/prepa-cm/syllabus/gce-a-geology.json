@@ -1,0 +1,48 @@
+{
+  "id": "gce-a-geology",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "GEOL",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Geology (reconstructed, to be checked)",
+      "items": [
+        {
+          "code": "GCE-A.GEL.1",
+          "text": "Earth's internal structure and seismic waves",
+          "topicCodes": [
+            "GA.GEOL.EARTH_STRUCTURE"
+          ]
+        },
+        {
+          "code": "GCE-A.GEL.2",
+          "text": "Minerals, Bowen's reaction series and igneous rocks",
+          "topicCodes": [
+            "GA.GEOL.MINERALS_ROCKS"
+          ]
+        },
+        {
+          "code": "GCE-A.GEL.3",
+          "text": "Structural geology: folds, faults and dip",
+          "topicCodes": [
+            "GA.GEOL.STRUCTURES"
+          ]
+        },
+        {
+          "code": "GCE-A.GEL.4",
+          "text": "Dating and fossils",
+          "topicCodes": [
+            "GA.GEOL.DATING_FOSSILS"
+          ]
+        }
+      ]
+    }
+  ]
+}

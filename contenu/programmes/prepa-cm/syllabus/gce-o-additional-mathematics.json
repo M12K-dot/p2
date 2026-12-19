@@ -1,0 +1,82 @@
+{
+  "id": "gce-o-additional-mathematics",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4"
+  ],
+  "subject": "MATH",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Algebra",
+      "items": [
+        {
+          "code": "GCE-O.AMATH.ALG.1",
+          "text": "Polynomials: long division, the remainder theorem and the factor theorem",
+          "topicCodes": [
+            "GO.AMATH.POLY"
+          ]
+        },
+        {
+          "code": "GCE-O.AMATH.ALG.2",
+          "text": "Roots of a quadratic equation: sum and product of roots, nature of roots (discriminant) and quadratic inequalities",
+          "topicCodes": [
+            "GO.AMATH.QUAD"
+          ]
+        },
+        {
+          "code": "GCE-O.AMATH.ALG.3",
+          "text": "Permutations and combinations: factorial notation, nPr and nCr and simple counting problems",
+          "topicCodes": [
+            "GO.AMATH.COMB"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Trigonometry and coordinate geometry",
+      "items": [
+        {
+          "code": "GCE-O.AMATH.TRG.1",
+          "text": "Trigonometry: exact values of 30°, 45° and 60°, fundamental identities and simple trigonometric equations",
+          "topicCodes": [
+            "GO.AMATH.TRIG"
+          ]
+        },
+        {
+          "code": "GCE-O.AMATH.GEO.1",
+          "text": "Coordinate geometry: gradient, equation of a straight line, distance and midpoint, parallel and perpendicular lines",
+          "topicCodes": [
+            "GO.AMATH.LINES"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Calculus and mechanics",
+      "items": [
+        {
+          "code": "GCE-O.AMATH.CAL.1",
+          "text": "Differentiation of polynomials, gradient of a curve, stationary points and rates of change",
+          "topicCodes": [
+            "GO.AMATH.CALC"
+          ]
+        },
+        {
+          "code": "GCE-O.AMATH.MEC.1",
+          "text": "Mechanics: kinematics (displacement, velocity, acceleration) and Newton's laws applied to simple problems",
+          "topicCodes": [
+            "GO.AMATH.MECH"
+          ]
+        }
+      ]
+    }
+  ]
+}

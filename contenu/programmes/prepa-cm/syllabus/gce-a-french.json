@@ -1,0 +1,55 @@
+{
+  "id": "gce-a-french",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "FR",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "French (reconstructed, to be checked)",
+      "items": [
+        {
+          "code": "GCE-A.FRA.1",
+          "text": "French grammar: agreement and tenses",
+          "topicCodes": [
+            "GA.FR.GRAMMAIRE"
+          ]
+        },
+        {
+          "code": "GCE-A.FRA.2",
+          "text": "Figures of speech in French",
+          "topicCodes": [
+            "GA.FR.STYLISTIQUE"
+          ]
+        },
+        {
+          "code": "GCE-A.FRA.3",
+          "text": "French versification",
+          "topicCodes": [
+            "GA.FR.VERSIFICATION"
+          ]
+        },
+        {
+          "code": "GCE-A.FRA.4",
+          "text": "Set works: method of study",
+          "topicCodes": [
+            "GA.FR.OEUVRES"
+          ]
+        },
+        {
+          "code": "GCE-A.FRA.5",
+          "text": "Essay and translation",
+          "topicCodes": [
+            "GA.FR.DISSERT_TRAD"
+          ]
+        }
+      ]
+    }
+  ]
+}

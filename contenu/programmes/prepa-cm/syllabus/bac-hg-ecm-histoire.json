@@ -1,0 +1,84 @@
+{
+  "id": "bac-hg-ecm-histoire",
+  "locale": "fr",
+  "exams": [
+    "PROBATOIRE_A",
+    "PROBATOIRE_C",
+    "PROBATOIRE_D",
+    "BAC_A",
+    "BAC_C",
+    "BAC_D",
+    "CL_1ERE",
+    "CL_TLE"
+  ],
+  "subject": "HIST",
+  "level": "Première et Terminale",
+  "sourceIds": [
+    "bac-hg-ecm-liste-manuels-2025-2026",
+    "bac-hg-ecm-camer-manuels-nationalistes",
+    "bac-hg-ecm-dicames-decolonisation-tle",
+    "bac-hg-ecm-scribd-ecm-terminale"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Première, histoire : le monde de 1914 à 1945 et l'Afrique",
+      "items": [
+        {
+          "code": "BAC-HG.1ERE.GUERRES_MONDIALES",
+          "text": "Les deux guerres mondiales : causes, déroulement, bilans ; participation de l'Afrique et du Cameroun",
+          "topicCodes": [
+            "FH.HIST.GUERRES_MONDIALES"
+          ]
+        },
+        {
+          "code": "BAC-HG.1ERE.CAMEROUN_GUERRE",
+          "text": "Le Cameroun dans la Seconde Guerre mondiale : ralliement à la France libre et effort de guerre",
+          "topicCodes": [
+            "FH.HIST.GUERRES_MONDIALES",
+            "FH.HIST.MANDAT_TUTELLE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Terminale, histoire : relations internationales depuis 1945",
+      "items": [
+        {
+          "code": "BAC-HG.TLE.GUERRE_FROIDE",
+          "text": "La guerre froide : formation des blocs, crises, détente et fin de l'affrontement Est-Ouest",
+          "topicCodes": [
+            "FH.HIST.GUERRE_FROIDE"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.DECOLONISATION",
+          "text": "La décolonisation en Asie et en Afrique : causes, formes, étapes ; non-alignement et unité africaine",
+          "topicCodes": [
+            "FH.HIST.DECOLONISATION"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.DECOLONISATION_CAMEROUN",
+          "text": "La décolonisation du Cameroun : nationalisme, indépendance, plébiscite et réunification",
+          "topicCodes": [
+            "FH.HIST.NATIONALISME",
+            "FH.HIST.ETAT_UNITAIRE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Terminale, histoire : conflits contemporains (reconstitué d'après le référentiel de notions, à confirmer)",
+      "items": [
+        {
+          "code": "BAC-HG.TLE.PROCHE_ORIENT",
+          "text": "Le conflit israélo-palestinien : origines, guerres, tentatives de paix et enjeux",
+          "topicCodes": [
+            "FH.HIST.PROCHE_ORIENT"
+          ]
+        }
+      ]
+    }
+  ]
+}

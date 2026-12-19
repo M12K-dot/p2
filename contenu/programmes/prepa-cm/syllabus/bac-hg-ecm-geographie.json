@@ -1,0 +1,77 @@
+{
+  "id": "bac-hg-ecm-geographie",
+  "locale": "fr",
+  "exams": [
+    "PROBATOIRE_A",
+    "PROBATOIRE_C",
+    "PROBATOIRE_D",
+    "BAC_A",
+    "BAC_C",
+    "BAC_D",
+    "CL_1ERE",
+    "CL_TLE"
+  ],
+  "subject": "GEO",
+  "level": "Terminale",
+  "sourceIds": [
+    "bac-hg-ecm-liste-manuels-2025-2026",
+    "bac-hg-ecm-camer-manuels-nationalistes",
+    "bac-hg-ecm-dicames-decolonisation-tle",
+    "bac-hg-ecm-scribd-ecm-terminale"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Terminale, géographie : le Cameroun et le monde",
+      "items": [
+        {
+          "code": "BAC-HG.TLE.POPULATION_CAMEROUN",
+          "text": "La population du Cameroun : croissance, structure, répartition, migrations et urbanisation",
+          "topicCodes": [
+            "FH.GEO.POPULATION"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.ECONOMIE_CAMEROUN",
+          "text": "L'économie du Cameroun : agriculture, ressources, industrie, transports, atouts et contraintes",
+          "topicCodes": [
+            "FH.GEO.CAM_ECONOMIE"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.MONDIALISATION",
+          "text": "La mondialisation : flux, acteurs, espaces ; place de l'Afrique et du Cameroun",
+          "topicCodes": [
+            "FH.GEO.MONDIALISATION"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Terminale, géographie : le Cameroun, la région et la lecture de documents (reconstitué d'après le référentiel de notions, à confirmer)",
+      "items": [
+        {
+          "code": "BAC-HG.TLE.CLIMAT_CAMEROUN",
+          "text": "Les climats et la végétation du Cameroun : domaines, saisons, facteurs, liens avec les activités",
+          "topicCodes": [
+            "FH.GEO.CAM_CLIMAT"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.CARTOGRAPHIE",
+          "text": "Cartographie et lecture de documents : échelle, coordonnées, légende, croquis, graphiques et tableaux",
+          "topicCodes": [
+            "FH.GEO.CARTO"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.CEMAC",
+          "text": "La CEMAC et l'intégration régionale : membres, institutions, réalisations et obstacles",
+          "topicCodes": [
+            "FH.GEO.CEMAC"
+          ]
+        }
+      ]
+    }
+  ]
+}

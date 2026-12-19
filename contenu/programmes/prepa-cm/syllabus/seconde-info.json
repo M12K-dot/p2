@@ -1,0 +1,34 @@
+{
+  "id": "seconde-info",
+  "locale": "fr",
+  "exams": [
+    "CL_2NDE"
+  ],
+  "subject": "INFO",
+  "level": "2nde C et 2nde A",
+  "sourceIds": [
+    "seconde-sujetexa-2nde-c"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Informatique (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL2.INFO.1",
+          "text": "Algorithmique et programmation : notion d'algorithme, variables, structures séquentielle, conditionnelle et itérative.",
+          "topicCodes": [
+            "INFO.ALGO"
+          ]
+        },
+        {
+          "code": "CL2.INFO.2",
+          "text": "Réseaux informatiques et Internet : types de réseaux, matériel, adresse IP, services (web, messagerie), sécurité de base.",
+          "topicCodes": [
+            "FS.INFO.RESEAUX"
+          ]
+        }
+      ]
+    }
+  ]
+}

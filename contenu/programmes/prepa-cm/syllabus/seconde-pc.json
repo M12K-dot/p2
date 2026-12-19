@@ -1,0 +1,34 @@
+{
+  "id": "seconde-pc",
+  "locale": "fr",
+  "exams": ["CL_2NDE"],
+  "subject": "PC",
+  "level": "2nde C et 2nde A",
+  "sourceIds": ["seconde-sujetexa-2nde-c"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Physique : mécanique",
+      "items": [
+        { "code": "CL2.PC.MEC.1", "text": "Décrire un mouvement : référentiel, trajectoire, vitesse moyenne et vitesse instantanée, mouvement rectiligne uniforme.", "topicCodes": ["FX.PHY.MOUVEMENT"] },
+        { "code": "CL2.PC.MEC.2", "text": "Forces, poids, équilibre d'un solide soumis à deux ou trois forces ; principe de l'inertie.", "topicCodes": ["FX.PHY.FORCES"] }
+      ]
+    },
+    {
+      "title": "Physique : électricité et optique",
+      "items": [
+        { "code": "CL2.PC.ELE.1", "text": "Dipôles passifs et actifs : résistances, associations, générateurs.", "topicCodes": ["FX.PHY.DIPOLES"] },
+        { "code": "CL2.PC.OPT.1", "text": "Lentilles minces : construction d'images, relation de conjugaison.", "topicCodes": ["FX.PHY.LENTILLES"] }
+      ]
+    },
+    {
+      "title": "Chimie",
+      "items": [
+        { "code": "CL2.PC.CHI.1", "text": "Structure de l'atome : noyau (protons, neutrons), nombre de masse, isotopes, répartition électronique, formation des ions.", "topicCodes": ["FX.CHI.NOYAU"] },
+        { "code": "CL2.PC.CHI.2", "text": "Classification périodique des éléments et liaisons chimiques.", "topicCodes": ["FS.CHI.STRUCTURE"] },
+        { "code": "CL2.PC.CHI.3", "text": "Mole, masse molaire, concentration ; préparation d'une solution par dissolution et dilution.", "topicCodes": ["CHI.MOLE", "FX.CHI.SOLUTIONS"] },
+        { "code": "CL2.PC.CHI.4", "text": "La réaction chimique : équation-bilan et bilan de matière.", "topicCodes": ["FX.CHI.REACTION"] }
+      ]
+    }
+  ]
+}

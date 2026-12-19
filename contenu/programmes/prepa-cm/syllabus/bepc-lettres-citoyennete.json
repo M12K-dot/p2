@@ -1,0 +1,27 @@
+{
+  "id": "bepc-lettres-citoyennete",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_3E", "CL_4E"],
+  "subject": "ECM",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-lettres-ct-manuels-2024"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Vivre ensemble dans la nation",
+      "items": [
+        { "code": "BEPC-LET.ECM.VE.1", "text": "Connaître et respecter les symboles de l'État ; adopter des comportements civiques.", "topicCodes": ["FH.ECM.CIVISME"] },
+        { "code": "BEPC-LET.ECM.VE.2", "text": "Connaître les droits de l'homme, les droits et les devoirs du citoyen.", "topicCodes": ["FH.ECM.DROITS"] },
+        { "code": "BEPC-LET.ECM.VE.3", "text": "Protéger l'environnement et contribuer au développement durable.", "topicCodes": ["FH.ECM.ENVIRONNEMENT"] }
+      ]
+    },
+    {
+      "title": "Les institutions et la vie démocratique",
+      "items": [
+        { "code": "BEPC-LET.ECM.ID.1", "text": "Présenter les institutions de la République du Cameroun.", "topicCodes": ["FH.ECM.INSTITUTIONS"] },
+        { "code": "BEPC-LET.ECM.ID.2", "text": "Expliquer le rôle des élections dans la démocratie.", "topicCodes": ["FH.ECM.ELECTIONS"] },
+        { "code": "BEPC-LET.ECM.ID.3", "text": "Expliquer la décentralisation et le rôle des collectivités territoriales.", "topicCodes": ["FH.ECM.DECENTRALISATION"] }
+      ]
+    }
+  ]
+}

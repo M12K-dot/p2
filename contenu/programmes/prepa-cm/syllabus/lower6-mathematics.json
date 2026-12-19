@@ -1,0 +1,24 @@
+{
+  "id": "lower6-mathematics",
+  "locale": "en",
+  "exams": ["LOWER_6", "GCE_A"],
+  "subject": "MATH",
+  "level": "Lower Sixth",
+  "sourceIds": ["lower6-camgceb-advanced-level", "lower6-scribd-pure-maths-mechanics"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Functions and calculus",
+      "items": [
+        { "code": "L6.MATH.CAL.1", "text": "Differentiation of standard functions; product, quotient and chain rules", "topicCodes": ["PG.AMATH.DIFF"] },
+        { "code": "L6.MATH.CAL.2", "text": "Exponential and logarithmic functions: laws of logarithms, change of base, equations of the form aˣ = b", "topicCodes": ["GA.MATH.LOG_EXP"] }
+      ]
+    },
+    {
+      "title": "Trigonometry",
+      "items": [
+        { "code": "L6.MATH.TRI.1", "text": "Radian measure, arc length and sector area; trigonometric identities and solution of trigonometric equations in a given interval", "topicCodes": ["PG.AMATH.TRIG"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "bac-math-a-1ere-tle",
+  "locale": "fr",
+  "exams": ["PROBATOIRE_A", "BAC_A"],
+  "subject": "MATH",
+  "level": "Première et Terminale A (A1 à A5, ABI)",
+  "sourceIds": ["bac-math-a-cameroon-tribune-series-2022", "bac-math-a-digischool-bac-a-abi-2024"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Pourcentages et évolutions",
+      "items": [
+        { "code": "BAC-MATH-A.POURC.1", "text": "Pourcentage d'une quantité, taux d'évolution, coefficient multiplicateur ; hausse et baisse", "topicCodes": ["FM.A_POURCENT"] },
+        { "code": "BAC-MATH-A.POURC.2", "text": "Évolutions successives, taux global, taux réciproque ; indices simples base 100", "topicCodes": ["FM.A_POURCENT"] }
+      ]
+    },
+    {
+      "title": "Suites numériques",
+      "items": [
+        { "code": "BAC-MATH-A.SUI.1", "text": "Suites arithmétiques : raison, terme général, somme de termes consécutifs", "topicCodes": ["MATH.SUITES1"] },
+        { "code": "BAC-MATH-A.SUI.2", "text": "Suites géométriques : raison, terme général, somme de termes consécutifs", "topicCodes": ["MATH.SUITES1"] },
+        { "code": "BAC-MATH-A.SUI.3", "text": "Applications : intérêts simples et intérêts composés, évolution d'une population ou d'un prix", "topicCodes": ["MATH.SUITES1", "FM.A_POURCENT"] }
+      ]
+    },
+    {
+      "title": "Équations, inéquations et systèmes",
+      "items": [
+        { "code": "BAC-MATH-A.EQ.1", "text": "Équations et inéquations du premier degré ; équations du second degré (discriminant)", "topicCodes": ["MATH.EQUATIONS"] },
+        { "code": "BAC-MATH-A.EQ.2", "text": "Systèmes de deux équations du premier degré à deux inconnues ; mise en équation de problèmes concrets", "topicCodes": ["MATH.EQUATIONS"] }
+      ]
+    },
+    {
+      "title": "Fonctions numériques",
+      "items": [
+        { "code": "BAC-MATH-A.FON.1", "text": "Fonctions polynômes de degré au plus 3 : dérivée, signe de la dérivée, sens de variation, tableau de variation, extremums", "topicCodes": ["FM.A_FONCTIONS"] },
+        { "code": "BAC-MATH-A.FON.2", "text": "Lecture graphique, tableau de valeurs, tangente en un point", "topicCodes": ["FM.A_FONCTIONS"] },
+        { "code": "BAC-MATH-A.FON.3", "text": "Applications économiques : coût, recette, bénéfice, seuil de rentabilité, bénéfice maximal", "topicCodes": ["FM.A_FONCTIONS"] }
+      ]
+    },
+    {
+      "title": "Statistiques",
+      "items": [
+        { "code": "BAC-MATH-A.STA.1", "text": "Statistique à une variable : effectifs, fréquences, effectifs cumulés, mode, médiane, moyenne, variance et écart type", "topicCodes": ["MATH.STATS"] },
+        { "code": "BAC-MATH-A.STA.2", "text": "Statistique à deux variables : nuage de points, point moyen, ajustement par la méthode de Mayer, prévision", "topicCodes": ["FM.STATS2"] }
+      ]
+    },
+    {
+      "title": "Dénombrement et probabilités",
+      "items": [
+        { "code": "BAC-MATH-A.DEN.1", "text": "Principe multiplicatif, arbres, permutations, arrangements et combinaisons", "topicCodes": ["MATH.DENOMBR"] },
+        { "code": "BAC-MATH-A.DEN.2", "text": "Probabilité d'un événement en situation d'équiprobabilité ; événement contraire, réunion et intersection", "topicCodes": ["MATH.DENOMBR"] }
+      ]
+    }
+  ]
+}

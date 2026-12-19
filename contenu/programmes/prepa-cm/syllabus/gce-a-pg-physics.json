@@ -1,0 +1,62 @@
+{
+  "id": "gce-a-pg-physics",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "PHY",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Fields, waves and nuclear physics (additional topics)",
+      "items": [
+        {
+          "code": "GCE-A.PHY.PG.1",
+          "text": "Capacitors: charge, energy and RC circuits",
+          "topicCodes": [
+            "PG.APHY.CAPACITORS"
+          ]
+        },
+        {
+          "code": "GCE-A.PHY.PG.2",
+          "text": "Uniform circular motion",
+          "topicCodes": [
+            "PG.APHY.CIRCULAR"
+          ]
+        },
+        {
+          "code": "GCE-A.PHY.PG.3",
+          "text": "Gravitation: Newton's law, field and satellites",
+          "topicCodes": [
+            "PG.APHY.GRAVITATION"
+          ]
+        },
+        {
+          "code": "GCE-A.PHY.PG.4",
+          "text": "Electromagnetic induction",
+          "topicCodes": [
+            "PG.APHY.INDUCTION"
+          ]
+        },
+        {
+          "code": "GCE-A.PHY.PG.5",
+          "text": "Nuclear physics: binding energy, fission and fusion",
+          "topicCodes": [
+            "PG.APHY.NUCLEAR"
+          ]
+        },
+        {
+          "code": "GCE-A.PHY.PG.6",
+          "text": "Waves: interference, diffraction and stationary waves",
+          "topicCodes": [
+            "PG.APHY.WAVES"
+          ]
+        }
+      ]
+    }
+  ]
+}

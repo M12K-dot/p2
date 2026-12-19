@@ -1,0 +1,95 @@
+{
+  "id": "bac-math-cde-tle",
+  "locale": "fr",
+  "exams": ["BAC_C", "BAC_D", "BAC_E", "BAC_TI"],
+  "subject": "MATH",
+  "level": "Terminale C, D, E, TI",
+  "sourceIds": ["bac-math-cde-obc-bac-d-ti-2019"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Limites et continuité",
+      "items": [
+        { "code": "BAC-MATH-CDE.LIM.1", "text": "Limites d'une fonction en un réel et à l'infini ; opérations sur les limites ; formes indéterminées ; théorèmes de comparaison", "topicCodes": ["MATH.LIMITES"] },
+        { "code": "BAC-MATH-CDE.LIM.2", "text": "Asymptotes verticales, horizontales et obliques ; branches infinies", "topicCodes": ["MATH.LIMITES"] },
+        { "code": "BAC-MATH-CDE.LIM.3", "text": "Continuité ; théorème des valeurs intermédiaires ; fonction continue et strictement monotone : bijection et équation f(x) = k", "topicCodes": ["MATH.LIMITES"] }
+      ]
+    },
+    {
+      "title": "Dérivation et étude de fonctions",
+      "items": [
+        { "code": "BAC-MATH-CDE.DER.1", "text": "Dérivabilité, dérivée d'une composée, tangente, sens de variation et extremums ; étude complète de fonctions", "topicCodes": ["MATH.DERIVATION"] }
+      ]
+    },
+    {
+      "title": "Fonction logarithme népérien",
+      "items": [
+        { "code": "BAC-MATH-CDE.LN.1", "text": "Définition de ln comme primitive de x ↦ 1/x sur ]0 ; +∞[ s'annulant en 1 ; propriétés algébriques ; équations et inéquations", "topicCodes": ["FM.LN"] },
+        { "code": "BAC-MATH-CDE.LN.2", "text": "Étude de ln : dérivée, limites de référence, croissances comparées, dérivée de ln u", "topicCodes": ["FM.LN"] }
+      ]
+    },
+    {
+      "title": "Fonction exponentielle",
+      "items": [
+        { "code": "BAC-MATH-CDE.EXP.1", "text": "Fonction exponentielle, réciproque de ln ; propriétés algébriques ; équations et inéquations", "topicCodes": ["FM.EXP"] },
+        { "code": "BAC-MATH-CDE.EXP.2", "text": "Étude de exp : dérivée, limites de référence, croissances comparées, dérivée de e^u", "topicCodes": ["FM.EXP"] }
+      ]
+    },
+    {
+      "title": "Suites numériques",
+      "items": [
+        { "code": "BAC-MATH-CDE.SUI.1", "text": "Raisonnement par récurrence ; suites majorées, minorées, monotones", "topicCodes": ["MATH.SUITES"] },
+        { "code": "BAC-MATH-CDE.SUI.2", "text": "Convergence ; théorèmes de comparaison ; suites monotones bornées ; suites du type u(n+1) = f(u(n)) ; suites arithmétiques et géométriques", "topicCodes": ["MATH.SUITES", "MATH.SUITES1"] }
+      ]
+    },
+    {
+      "title": "Calcul intégral",
+      "items": [
+        { "code": "BAC-MATH-CDE.INT.1", "text": "Primitives d'une fonction continue ; primitives usuelles", "topicCodes": ["MATH.INTEGRALES"] },
+        { "code": "BAC-MATH-CDE.INT.2", "text": "Intégrale d'une fonction continue ; relation de Chasles, linéarité, positivité, inégalité de la moyenne ; intégration par parties", "topicCodes": ["MATH.INTEGRALES"] },
+        { "code": "BAC-MATH-CDE.INT.3", "text": "Calcul d'aires planes ; valeur moyenne ; volumes (séries C et E)", "topicCodes": ["MATH.INTEGRALES"] }
+      ]
+    },
+    {
+      "title": "Nombres complexes",
+      "items": [
+        { "code": "BAC-MATH-CDE.CPX.1", "text": "Forme algébrique, conjugué, module ; représentation dans le plan", "topicCodes": ["MATH.COMPLEXES"] },
+        { "code": "BAC-MATH-CDE.CPX.2", "text": "Argument, forme trigonométrique et forme exponentielle ; formules de Moivre et d'Euler", "topicCodes": ["MATH.COMPLEXES"] },
+        { "code": "BAC-MATH-CDE.CPX.3", "text": "Équations du second degré à coefficients réels ou complexes ; racines n-ièmes", "topicCodes": ["MATH.COMPLEXES"] },
+        { "code": "BAC-MATH-CDE.CPX.4", "text": "Nombres complexes et géométrie : distances, angles, nature d'un triangle, écriture complexe des transformations", "topicCodes": ["MATH.COMPLEXES", "FM.SIMILITUDES"] }
+      ]
+    },
+    {
+      "title": "Probabilités",
+      "items": [
+        { "code": "BAC-MATH-CDE.PRO.1", "text": "Probabilité conditionnelle, formule des probabilités totales, événements indépendants", "topicCodes": ["MATH.PROBA"] },
+        { "code": "BAC-MATH-CDE.PRO.2", "text": "Variable aléatoire discrète : loi, espérance, variance, écart-type", "topicCodes": ["FM.LOIS_PROBA"] },
+        { "code": "BAC-MATH-CDE.PRO.3", "text": "Épreuve de Bernoulli, schéma de Bernoulli et loi binomiale", "topicCodes": ["FM.LOIS_PROBA", "MATH.PROBA"] }
+      ]
+    },
+    {
+      "title": "Équations différentielles",
+      "items": [
+        { "code": "BAC-MATH-CDE.EQD.1", "text": "Équations y' = ay et y' = ay + b ; solution vérifiant une condition initiale ; équation avec second membre et solution particulière", "topicCodes": ["FM.EQ_DIFF"] },
+        { "code": "BAC-MATH-CDE.EQD.2", "text": "Équations y'' + ω²y = 0 et y'' + ay' + by = 0 (selon la série)", "topicCodes": ["FM.EQ_DIFF"] }
+      ]
+    },
+    {
+      "title": "Géométrie, arithmétique et statistiques (selon la série)",
+      "items": [
+        { "code": "BAC-MATH-CDE.GEO.1", "text": "Similitudes directes du plan (séries C et E)", "topicCodes": ["FM.SIMILITUDES"] },
+        { "code": "BAC-MATH-CDE.GEO.2", "text": "Coniques : parabole, ellipse, hyperbole (séries C et E)", "topicCodes": ["FM.CONIQUES"] },
+        { "code": "BAC-MATH-CDE.GEO.3", "text": "Géométrie analytique de l'espace, produit vectoriel", "topicCodes": ["FM.ESPACE_TLE"] },
+        { "code": "BAC-MATH-CDE.ARI.1", "text": "Arithmétique : divisibilité, congruences, PGCD, théorèmes de Bézout et de Gauss (séries C et E)", "topicCodes": ["MATH.ARITH"] },
+        { "code": "BAC-MATH-CDE.STA.1", "text": "Statistiques à deux variables : nuage de points, ajustement linéaire, corrélation", "topicCodes": ["FM.STATS2"] }
+      ]
+    },
+    {
+      "title": "Algèbre linéaire et graphes (reconstitué, à vérifier sur le programme officiel)",
+      "items": [
+        { "code": "BAC-MATH-CDE.ESV.1", "text": "Espaces vectoriels et applications linéaires : sous-espaces, familles libres et génératrices, bases, dimension, noyau et image (séries C et E)", "topicCodes": ["FM.ESP_VECT"] },
+        { "code": "BAC-MATH-CDE.GRA.1", "text": "Théorie des graphes : sommets, arêtes, degrés, chaînes, cycles, graphes eulériens, matrice d'adjacence, coloration (série D)", "topicCodes": ["FM.GRAPHES"] }
+      ]
+    }
+  ]
+}

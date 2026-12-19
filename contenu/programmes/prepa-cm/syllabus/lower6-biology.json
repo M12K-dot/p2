@@ -1,0 +1,17 @@
+{
+  "id": "lower6-biology",
+  "locale": "en",
+  "exams": ["LOWER_6", "GCE_A"],
+  "subject": "SVT",
+  "level": "Lower Sixth",
+  "sourceIds": ["lower6-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Molecular biology",
+      "items": [
+        { "code": "L6.BIO.MOL.1", "text": "Structure of DNA, semi-conservative replication, transcription, the genetic code and translation", "topicCodes": ["GA.SVT.DNA"] }
+      ]
+    }
+  ]
+}

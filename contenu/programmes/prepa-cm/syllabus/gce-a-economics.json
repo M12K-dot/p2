@@ -1,0 +1,27 @@
+{
+  "id": "gce-a-economics",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "ECO",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Microeconomics",
+      "items": [
+        { "code": "GCE-A.ECO.MIC.1", "text": "Scarcity, choice, opportunity cost and economic systems", "topicCodes": ["GA.ECO.SCARCITY"] },
+        { "code": "GCE-A.ECO.MIC.2", "text": "Price, income and cross elasticities of demand; price elasticity of supply", "topicCodes": ["GA.ECO.ELASTICITY"] },
+        { "code": "GCE-A.ECO.MIC.3", "text": "Costs of production in the short and long run", "topicCodes": ["GA.ECO.COSTS"] },
+        { "code": "GCE-A.ECO.MIC.4", "text": "Market structures: perfect competition, monopoly, oligopoly", "topicCodes": ["GA.ECO.MARKETS"] }
+      ]
+    },
+    {
+      "title": "Macroeconomics",
+      "items": [
+        { "code": "GCE-A.ECO.MAC.1", "text": "National income accounting and the multiplier", "topicCodes": ["GA.ECO.NATIONAL_INCOME"] },
+        { "code": "GCE-A.ECO.MAC.2", "text": "Money, inflation, monetary and fiscal policy", "topicCodes": ["GA.ECO.MONEY_POLICY"] }
+      ]
+    }
+  ]
+}

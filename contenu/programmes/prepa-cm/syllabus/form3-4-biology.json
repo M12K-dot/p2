@@ -1,0 +1,32 @@
+{
+  "id": "form3-4-biology",
+  "locale": "en",
+  "exams": ["FORM_3", "FORM_4"],
+  "subject": "SVT",
+  "level": "Form 3 - Form 4",
+  "sourceIds": ["form3-4-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Diversity and organisation of life",
+      "items": [
+        { "code": "F34.BIO.LIFE.1", "text": "Characteristics of living things, classification into kingdoms, binomial naming and simple keys", "topicCodes": ["PG.BIO.CLASSIFICATION"] },
+        { "code": "F34.BIO.LIFE.2", "text": "Cell structure: plant and animal cells", "topicCodes": ["GO.BIO.CELLS"] }
+      ]
+    },
+    {
+      "title": "Organisms and their environment",
+      "items": [
+        { "code": "F34.BIO.ECO.1", "text": "Food chains, food webs, trophic levels, pyramids and energy flow", "topicCodes": ["GO.BIO.ECOLOGY"] },
+        { "code": "F34.BIO.ECO.2", "text": "Water, carbon and nitrogen cycles", "topicCodes": ["PG.BIO.CYCLES"] },
+        { "code": "F34.BIO.ECO.3", "text": "Soils, agriculture and livestock", "topicCodes": ["PG.BIO.AGRIC_SOILS"] }
+      ]
+    },
+    {
+      "title": "Health",
+      "items": [
+        { "code": "F34.BIO.HEA.1", "text": "HIV/AIDS and malaria: causes, transmission and prevention", "topicCodes": ["PG.BIO.HIV_MALARIA"] }
+      ]
+    }
+  ]
+}

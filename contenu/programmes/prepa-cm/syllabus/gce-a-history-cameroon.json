@@ -1,0 +1,34 @@
+{
+  "id": "gce-a-history-cameroon",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "HIST",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "History of Cameroon (reconstructed, to be checked)",
+      "items": [
+        {
+          "code": "GCE-A.HIST.CMR.1",
+          "text": "Cameroon 1800–1884: jihad and European interests",
+          "topicCodes": [
+            "GA.HIST.CMR_1800_1884"
+          ]
+        },
+        {
+          "code": "GCE-A.HIST.CMR.2",
+          "text": "Cameroon since 1961",
+          "topicCodes": [
+            "GA.HIST.CMR_SINCE_1961"
+          ]
+        }
+      ]
+    }
+  ]
+}

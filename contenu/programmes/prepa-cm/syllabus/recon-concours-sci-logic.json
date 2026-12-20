@@ -1,0 +1,66 @@
+{
+  "id": "recon-concours-sci-logic",
+  "locale": "fr",
+  "exams": [
+    "ENSP",
+    "ENSTP",
+    "IUT",
+    "UCAC_ICAM"
+  ],
+  "subject": "LOGIC",
+  "level": "Post-BAC (concours)",
+  "sourceIds": [
+    "recon-concours-sci"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Logique : propositions",
+      "items": [
+        {
+          "code": "REC.CS.LOGIC.PROPOSITIONS",
+          "text": "Connecteurs ET, OU, NON, implication, table de vérité, négation et contraposée.",
+          "topicCodes": [
+            "CS.LOGIC.PROPOSITIONS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Logique : psychotechnique",
+      "items": [
+        {
+          "code": "REC.CS.LOGIC.PSYCHOTECHNIQUE",
+          "text": "Séries, analogies, intrus, angle des aiguilles, raisonnement rapide.",
+          "topicCodes": [
+            "CS.LOGIC.PSYCHOTECHNIQUE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Logique : suffisance des données",
+      "items": [
+        {
+          "code": "REC.CS.LOGIC.SUFFISANCE",
+          "text": "Question avec deux informations : décider si chacune suffit, ou les deux ensemble.",
+          "topicCodes": [
+            "CS.LOGIC.SUFFISANCE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Logique : suites",
+      "items": [
+        {
+          "code": "REC.CS.LOGIC.SUITES_LOGIQUES",
+          "text": "Suites arithmétiques, géométriques, Fibonacci, carrés, alternées.",
+          "topicCodes": [
+            "CS.LOGIC.SUITES_LOGIQUES"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "recon-concours-admin-cg",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "EAMAC",
+    "EAMAU",
+    "EMIA",
+    "ENAM",
+    "ENS_LETTRES",
+    "ESSEC",
+    "ESSTIC",
+    "GENDARMERIE",
+    "IFORD",
+    "IIA",
+    "INJS",
+    "IRIC",
+    "ISSEA",
+    "POLICE"
+  ],
+  "subject": "CG",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture générale : Afrique",
+      "items": [
+        {
+          "code": "REC.CG.CG.AFRIQUE",
+          "text": "Géographie physique, grandes régions, organisations africaines (UA, CEMAC, CEDEAO), dates clés.",
+          "topicCodes": [
+            "CG.CG.AFRIQUE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Culture générale : culture et sport",
+      "items": [
+        {
+          "code": "REC.CG.CG.CULTURE_SPORT",
+          "text": "Grands événements sportifs, football camerounais, jeux olympiques, patrimoine culturel, langues et arts.",
+          "topicCodes": [
+            "CG.CG.CULTURE_SPORT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Culture générale : environnement",
+      "items": [
+        {
+          "code": "REC.CG.CG.ENVIRONNEMENT",
+          "text": "Effet de serre, changement climatique, déforestation, déchets, accords internationaux, gestes.",
+          "topicCodes": [
+            "CG.CG.ENVIRONNEMENT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Culture générale : géographie du Cameroun",
+      "items": [
+        {
+          "code": "REC.CG.CG.GEO_CMR",
+          "text": "Position, superficie, relief, climats, fleuves, régions et chefs-lieux, ressources.",
+          "topicCodes": [
+            "CG.CG.GEO_CMR"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Culture générale : histoire du Cameroun",
+      "items": [
+        {
+          "code": "REC.CG.CG.HISTOIRE_CMR",
+          "text": "Colonisation allemande, mandat et tutelle, indépendance, réunification, État unitaire, dates clés.",
+          "topicCodes": [
+            "CG.CG.HISTOIRE_CMR"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Culture générale : ONU",
+      "items": [
+        {
+          "code": "REC.CG.CG.ONU",
+          "text": "Création de l'ONU, organes, Conseil de sécurité, institutions spécialisées, Cameroun et ONU.",
+          "topicCodes": [
+            "CG.CG.ONU"
+          ]
+        }
+      ]
+    }
+  ]
+}

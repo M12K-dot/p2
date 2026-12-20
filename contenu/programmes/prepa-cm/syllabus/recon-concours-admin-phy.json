@@ -1,0 +1,53 @@
+{
+  "id": "recon-concours-admin-phy",
+  "locale": "fr",
+  "exams": [
+    "EAMAC",
+    "EAMAU",
+    "EMIA"
+  ],
+  "subject": "PHY",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Physique : cinématique",
+      "items": [
+        {
+          "code": "REC.CG.PHY.CINEMATIQUE",
+          "text": "Vitesse, accélération, MRU, MRUA, chute libre, graphes de vitesse.",
+          "topicCodes": [
+            "CG.PHY.CINEMATIQUE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physique : dynamique",
+      "items": [
+        {
+          "code": "REC.CG.PHY.DYNAMIQUE",
+          "text": "Lois de Newton, poids, frottements, travail, énergie cinétique et puissance.",
+          "topicCodes": [
+            "CG.PHY.DYNAMIQUE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physique : électricité",
+      "items": [
+        {
+          "code": "REC.CG.PHY.ELECTRICITE",
+          "text": "Loi d'Ohm, associations de résistances, puissance, énergie, lois de Kirchhoff, courant alternatif.",
+          "topicCodes": [
+            "CG.PHY.ELECTRICITE"
+          ]
+        }
+      ]
+    }
+  ]
+}

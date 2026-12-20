@@ -3,7 +3,7 @@
  * jamais (une ligne retirée du fichier reste en base, à retirer depuis l'admin).
  */
 import type { PrismaClient } from "../../src/index";
-import { CURRICULA, SUBJECTS } from "./cameroun";
+import { CURRICULA, PROGRAMME_CURRICULA, SUBJECTS } from "./cameroun";
 
 export type ReferentielCounts = { levels: number; tracks: number; levelTracks: number; subjects: number; offerings: number };
 
@@ -23,16 +23,18 @@ export async function seedReferentiel(db: PrismaClient): Promise<ReferentielCoun
     counts.subjects++;
   }
 
-  for (const c of CURRICULA) {
+  for (const c of [...CURRICULA, ...PROGRAMME_CURRICULA]) {
+    const branch = c.branch ?? "GENERAL";
+    // Le statut n'est posé qu'à la création : l'admin peut ensuite l'ouvrir.
     const cur = await db.curriculum.upsert({
       where: { code: c.code },
-      create: { code: c.code, name: c.name, countryCode: "CM", language: c.language, subsystem: c.subsystem, branch: "GENERAL" },
-      update: { name: c.name, language: c.language, subsystem: c.subsystem, branch: "GENERAL" },
+      create: { code: c.code, name: c.name, countryCode: "CM", language: c.language, subsystem: c.subsystem, branch, ...(c.status && { status: c.status }) },
+      update: { name: c.name, language: c.language, subsystem: c.subsystem, branch },
     });
 
     const levelId = new Map<string, string>();
     for (const l of c.levels) {
-      const data = { name: l.name, order: l.order, cycle: l.cycle, examCode: l.examCode ?? null };
+      const data = { name: l.name, order: l.order, cycle: l.cycle ?? null, examCode: l.examCode ?? null };
       const row = await db.academicLevel.upsert({
         where: { curriculumId_code: { curriculumId: cur.id, code: l.code } },
         create: { ...data, code: l.code, curriculumId: cur.id },

@@ -44,8 +44,9 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"  
 npm ci
 npm run db:generate
 DIRECT_URL=… npm run db:migrate        # 13 migrations : schéma, RLS, gardes de publication, paiements
-DATABASE_URL=… DIRECT_URL=… npm run db:seed   # rôles, référentiel Cameroun, 96 programmes en relecture, formules, chapitre de démonstration
+DATABASE_URL=… DIRECT_URL=… npm run db:seed   # rôles, référentiel Cameroun, 156 programmes en relecture, formules, chapitre de démonstration
 ADMIN_PASSWORD='…' DATABASE_URL=… npm -w @p2/web run admin:create -- --email vous@exemple.com --name "Votre nom"
+DATABASE_URL=… npm -w @p2/db run programmes:publish -- --email relecteur@exemple.com   # publie les 156 programmes validés (compte REVIEWER requis)
 npm run build && npm -w @p2/web run start
 ```
 
@@ -55,8 +56,9 @@ npm run build && npm -w @p2/web run start
   transaction : l'utilisateur de `DATABASE_URL` doit pouvoir prendre ce rôle. **À vérifier sur Supabase**
   en lançant `npm -w @p2/db test` contre une base de test du projet (jamais la production : les tests la vident).
 - À la première connexion, l'administrateur doit activer la double authentification (TOTP).
-- Contenu : le chapitre de démonstration et les 96 programmes arrivent **en relecture**. Un compte relecteur
-  (rôle donné depuis l'administration) doit les approuver avant que les élèves les voient.
+- Contenu : le chapitre de démonstration et les 156 programmes arrivent **en relecture**. Un compte relecteur
+  (rôle donné depuis l'administration) doit les approuver avant que les élèves les voient. Les programmes, déjà
+  validés par le responsable du contenu, se publient d'un coup avec `programmes:publish` (avis du relecteur enregistré).
 
 ### Vercel
 

@@ -1,0 +1,27 @@
+{
+  "id": "recon-ide-math",
+  "locale": "fr",
+  "exams": [
+    "IDE"
+  ],
+  "subject": "MATH",
+  "level": "Concours IDE (post-BAC)",
+  "sourceIds": [
+    "recon-ide"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Mathématiques : calculs en soins infirmiers",
+      "items": [
+        {
+          "code": "REC.CX.MATH.CALCUL_SANTE",
+          "text": "Calcul de doses, dilutions, débits de perfusion en gouttes par minute.",
+          "topicCodes": [
+            "CX.MATH.CALCUL_SANTE"
+          ]
+        }
+      ]
+    }
+  ]
+}

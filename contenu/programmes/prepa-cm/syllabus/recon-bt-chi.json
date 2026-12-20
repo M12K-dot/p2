@@ -1,0 +1,27 @@
+{
+  "id": "recon-bt-chi",
+  "locale": "fr",
+  "exams": [
+    "BT"
+  ],
+  "subject": "CHI",
+  "level": "Brevet de technicien (BT)",
+  "sourceIds": [
+    "recon-bt"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Chimie du BT",
+      "items": [
+        {
+          "code": "REC.CX.CHI.BT_CHIMIE",
+          "text": "Engrais NPK, aluminothermie, alcools et acides carboxyliques ; calculs de masses molaires et de quantités de matière.",
+          "topicCodes": [
+            "CX.CHI.BT_CHIMIE"
+          ]
+        }
+      ]
+    }
+  ]
+}

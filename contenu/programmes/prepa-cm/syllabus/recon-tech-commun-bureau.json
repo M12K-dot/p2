@@ -1,0 +1,54 @@
+{
+  "id": "recon-tech-commun-bureau",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BTS",
+    "CAP",
+    "PROBATOIRE_TECH"
+  ],
+  "subject": "BUREAU",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Bureautique : courrier et classement",
+      "items": [
+        {
+          "code": "REC.TE.BUREAU.COURRIER",
+          "text": "Lettre administrative et commerciale, circuit du courrier, classement alphabétique, chronologique, numérique.",
+          "topicCodes": [
+            "TE.BUREAU.COURRIER"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Bureautique : organisation",
+      "items": [
+        {
+          "code": "REC.TE.BUREAU.ORGA",
+          "text": "Planning, agenda, hiérarchie, délégation, classement et gestion du temps.",
+          "topicCodes": [
+            "TE.BUREAU.ORGA"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Bureautique : tableur",
+      "items": [
+        {
+          "code": "REC.TE.BUREAU.TABLEUR",
+          "text": "Cellules, formules, fonctions SOMME, MOYENNE, SI, références relatives et absolues.",
+          "topicCodes": [
+            "TE.BUREAU.TABLEUR"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -387,14 +387,14 @@ describe("programmes repris de Prépa CM", () => {
   const code = "premiere-math";
   const sid = async () => (await prisma.syllabus.findUniqueOrThrow({ where: { code } })).id;
 
-  it("charge les 96 programmes en relecture, au statut « validé », sans rien publier, et recommence à l'identique", async () => {
+  it("charge les 156 programmes en relecture, au statut « validé », sans rien publier, et recommence à l'identique", async () => {
     const { seedProgrammes } = await import("../prisma/referentiel/seed-programmes");
     const offeringsBefore = await prisma.subjectOffering.count();
     report = await seedProgrammes(prisma);
-    expect(report.programmes).toBe(96);
-    expect(report.written).toBe(96);
-    expect(await prisma.syllabus.count()).toBe(96);
-    expect(await prisma.syllabus.count({ where: { status: "IN_REVIEW", sourceStatus: "OWNER_VALIDATED", official: false } })).toBe(96);
+    expect(report.programmes).toBe(156);
+    expect(report.written).toBe(156);
+    expect(await prisma.syllabus.count()).toBe(156);
+    expect(await prisma.syllabus.count({ where: { status: "IN_REVIEW", sourceStatus: "OWNER_VALIDATED", official: false } })).toBe(156);
     expect(await prisma.syllabusItem.count()).toBe(report.items);
     expect(await prisma.subjectOffering.count()).toBe(offeringsBefore + report.offeringsCreated);
     expect(await prisma.subjectOffering.count({ where: { sourceStatus: "OWNER_VALIDATED" } })).toBe(report.offeringsCreated);
@@ -432,7 +432,7 @@ describe("programmes repris de Prépa CM", () => {
     expect(await asUser(prisma, ids.studentA!, (tx) => tx.syllabus.count())).toBe(0);
     expect(await asUser(prisma, ids.studentA!, (tx) => tx.syllabusItem.count())).toBe(0);
     expect(await asUser(prisma, ids.teacherA!, (tx) => tx.syllabusChapter.count())).toBe(0);
-    expect(await asUser(prisma, ids.reviewer!, (tx) => tx.syllabus.count())).toBe(96);
+    expect(await asUser(prisma, ids.reviewer!, (tx) => tx.syllabus.count())).toBe(156);
     expect(await asUser(prisma, ids.studentA!, (tx) => tx.contentSource.count())).toBe(report.sources);
     await expect(asUser(prisma, ids.studentA!, (tx) => tx.syllabus.updateMany({ data: { status: "PUBLISHED" } }))).resolves.toEqual({ count: 0 });
     await expect(asUser(prisma, ids.reviewer!, (tx) => tx.syllabusItem.updateMany({ where: { chapter: { syllabusId: s } }, data: { text: "x" } })))

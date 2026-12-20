@@ -1,0 +1,64 @@
+{
+  "id": "recon-ide-svt",
+  "locale": "fr",
+  "exams": [
+    "EAUX_FORETS",
+    "IDE"
+  ],
+  "subject": "SVT",
+  "level": "Concours IDE (post-BAC)",
+  "sourceIds": [
+    "recon-ide"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "SVT : nutrition et métabolisme",
+      "items": [
+        {
+          "code": "REC.CX.SVT.METABOLISME",
+          "text": "Aliments énergétiques, besoins en énergie, IMC, régulation de la glycémie, diabète.",
+          "topicCodes": [
+            "CX.SVT.METABOLISME"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SVT : écologie",
+      "items": [
+        {
+          "code": "REC.CX.SVT.ECOLOGIE",
+          "text": "Écosystème, chaîne alimentaire, niveaux trophiques, transfert d'énergie (règle des 10 %).",
+          "topicCodes": [
+            "CX.SVT.ECOLOGIE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SVT : anatomie et physiologie",
+      "items": [
+        {
+          "code": "REC.CX.SVT.CORPS_HUMAIN",
+          "text": "Cœur et circulation, respiration, digestion, reins, système nerveux ; débit cardiaque et fréquences.",
+          "topicCodes": [
+            "CX.SVT.CORPS_HUMAIN"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SVT : microbes et immunité",
+      "items": [
+        {
+          "code": "REC.CX.SVT.IMMUNITE",
+          "text": "Microbes, défenses de l'organisme, anticorps, vaccin et sérum, VIH, maladies auto-immunes.",
+          "topicCodes": [
+            "CX.SVT.IMMUNITE"
+          ]
+        }
+      ]
+    }
+  ]
+}

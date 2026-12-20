@@ -1,0 +1,49 @@
+{
+  "id": "recon-concours-sci-cg",
+  "locale": "fr",
+  "exams": [
+    "COLTECH",
+    "ENSAI",
+    "ENSET",
+    "ENSP",
+    "ENSPT",
+    "ENSTP",
+    "ENS_SCIENCES",
+    "FASA",
+    "FMSB",
+    "IUT",
+    "UCAC_ICAM"
+  ],
+  "subject": "CG",
+  "level": "Post-BAC (concours)",
+  "sourceIds": [
+    "recon-concours-sci"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture générale : agriculture",
+      "items": [
+        {
+          "code": "REC.CS.CG.AGRICULTURE_CAMEROUN",
+          "text": "Zones agroécologiques, cultures de rente et vivrières, rendement, revenu agricole.",
+          "topicCodes": [
+            "CS.CG.AGRICULTURE_CAMEROUN"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Culture générale : Cameroun",
+      "items": [
+        {
+          "code": "REC.CS.CG.CAMEROUN_INSTITUTIONS",
+          "text": "Pouvoirs de l'État, régions, symboles, dates clés (1960, 1961, 20 mai).",
+          "topicCodes": [
+            "CS.CG.CAMEROUN_INSTITUTIONS"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "recon-enieg-fr",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "EAUX_FORETS",
+    "ENIEG",
+    "GENDARMERIE",
+    "IDE",
+    "TRESOR"
+  ],
+  "subject": "FR",
+  "level": "Concours ENIEG (post-BAC)",
+  "sourceIds": [
+    "recon-enieg"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Français : langue et grammaire",
+      "items": [
+        {
+          "code": "REC.CX.FR.LANGUE",
+          "text": "Fonctions grammaticales, valeurs des temps de l'indicatif, passage du discours direct au discours indirect.",
+          "topicCodes": [
+            "CX.FR.LANGUE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Français : rédaction",
+      "items": [
+        {
+          "code": "REC.CX.FR.REDACTION",
+          "text": "Sujet de réflexion : analyse du sujet, plan dialectique, argument et exemple, introduction et conclusion.",
+          "topicCodes": [
+            "CX.FR.REDACTION"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Français : vocabulaire",
+      "items": [
+        {
+          "code": "REC.CX.FR.VOCABULAIRE",
+          "text": "Synonymes, antonymes, paronymes, préfixes et suffixes, sens propre et figuré.",
+          "topicCodes": [
+            "CX.FR.VOCABULAIRE"
+          ]
+        }
+      ]
+    }
+  ]
+}

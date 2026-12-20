@@ -1,0 +1,35 @@
+{
+  "id": "bts-gl",
+  "locale": "fr",
+  "exams": [
+    "BTS_GL",
+    "BTS_RT"
+  ],
+  "subject": "Algorithmique",
+  "level": "BTS Génie logiciel (1re année)",
+  "sourceIds": [
+    "bts-minesup-offre-formation"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Bases de l'algorithmique",
+      "items": [
+        {
+          "code": "BTS.GL.ALGO.1",
+          "text": "Déclarer des variables, écrire des affectations et des entrées-sorties.",
+          "topicCodes": [
+            "BTS.ALGO"
+          ]
+        },
+        {
+          "code": "BTS.GL.ALGO.2",
+          "text": "Utiliser les structures conditionnelles et répétitives (si, tant que, pour).",
+          "topicCodes": [
+            "BTS.ALGO"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "concours-sci-chimie",
+  "locale": "fr",
+  "exams": ["FMSB", "ENS_SCIENCES", "ENSTP", "ENSAI", "ENSET"],
+  "subject": "CHI",
+  "level": "Bachelier C, D, E (concours d'entrée post-BAC)",
+  "sourceIds": ["concours-sci-minesup-fmsb-2021", "concours-sci-minesup-ens-yde-2022"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Chimie générale (reconstitué à partir du programme de Terminale, niveau concours)",
+      "items": [
+        { "code": "CONC-SCI.CHI.STOECHIO", "text": "Quantité de matière, réactif limitant, rendement, concentrations molaire et massique, dilution, pourcentage massique.", "topicCodes": ["CS.CHI.STOECHIO", "CHI.MOLE"] },
+        { "code": "CONC-SCI.CHI.ATOMISTIQUE", "text": "Atomistique, configuration électronique, classification périodique.", "topicCodes": ["CS.CHI.ATOMISTIQUE"] },
+        { "code": "CONC-SCI.CHI.REDOX", "text": "Nombres d'oxydation, équilibrage des réactions d'oxydoréduction.", "topicCodes": ["CS.CHI.REDOX"] }
+      ]
+    },
+    {
+      "title": "Solutions aqueuses (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.CHI.PH", "text": "pH des acides et bases forts et faibles, formules approchées et leurs conditions de validité.", "topicCodes": ["CS.CHI.PH_TAMPONS", "CHI.ACIDE_BASE"] },
+        { "code": "CONC-SCI.CHI.TAMPONS_DOSAGES", "text": "Solutions tampons, relation de Henderson, dosages et point de demi-équivalence.", "topicCodes": ["CS.CHI.PH_TAMPONS", "FS.CHI.DOSAGE"] }
+      ]
+    },
+    {
+      "title": "Chimie organique (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.CHI.ORGA", "text": "Isomérie, fonctions organiques, estérification, acides α-aminés.", "topicCodes": ["CS.CHI.ORGANIQUE", "FS.CHI.ESTERS", "FS.CHI.AMINES_AA"] }
+      ]
+    }
+  ]
+}

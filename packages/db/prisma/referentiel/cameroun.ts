@@ -7,7 +7,7 @@
  * article de presse, à confirmer. Ce qui n'a pas de source n'est pas saisi :
  * une case vide vaut mieux qu'une matière inventée.
  */
-import type { SchoolCycle, SourceStatus, TrackKind } from "../../src/index";
+import type { ContentStatus, EducationBranch, SchoolCycle, SourceStatus, TrackKind } from "../../src/index";
 
 export const SOURCES = {
   IQAS: "Gouvernement de l'Alberta, IQAS Education Guide – Cameroon, mai 2025 (structure du système, examens, séries)",
@@ -24,12 +24,15 @@ type Src = { sourceRef: string; sourceStatus: SourceStatus };
 const verified = (sourceRef: string): Src => ({ sourceRef, sourceStatus: "VERIFIED" });
 const unverified = (sourceRef: string): Src => ({ sourceRef, sourceStatus: "UNVERIFIED" });
 
-export type LevelDef = { code: string; name: string; order: number; cycle: SchoolCycle; examCode?: string };
+export type LevelDef = { code: string; name: string; order: number; cycle?: SchoolCycle; examCode?: string };
 export type TrackDef = { code: string; name: string; kind: TrackKind; order: number; description?: string; levels: string[] } & Src;
 export type OfferingDef = { level: string; track?: string; subject: string; examSubjectCode?: string; coefficient?: number; notes?: string } & Src;
 export type CurriculumDef = {
   code: string; name: string; language: "fr" | "en"; subsystem: "FRANCOPHONE" | "ANGLOPHONE";
   levels: LevelDef[]; tracks: TrackDef[]; offerings: OfferingDef[];
+  branch?: EducationBranch;
+  /** Statut à la création ; IN_REVIEW = absent de l'inscription. */
+  status?: ContentStatus;
 };
 
 /** Matières : code stable, nom français, nom anglais. */
@@ -213,3 +216,58 @@ export const CM_EN: CurriculumDef = {
 };
 
 export const CURRICULA: CurriculumDef[] = [CM_FR, CM_EN];
+
+// ─────────────── Programmes hors enseignement général (Prépa CM) ───────────────
+// Créés pour rattacher les programmes techniques, BTS et concours repris de
+// Prépa CM. Classes nommées d'après les examens cités par ces programmes, sans
+// série ni filière (aucune source) ; au statut IN_REVIEW : pas proposés à
+// l'inscription tant que P2 n'a pas de parcours pour eux.
+
+export const CM_TECH: CurriculumDef = {
+  code: "CM-TECH",
+  name: "Enseignement technique francophone (Cameroun)",
+  language: "fr",
+  subsystem: "FRANCOPHONE",
+  branch: "TECHNICAL",
+  status: "IN_REVIEW",
+  levels: [
+    { code: "CAP", name: "CAP", order: 1, cycle: "LOWER_SECONDARY", examCode: "CAP" },
+    { code: "PREMIERE_TECH", name: "Première technique", order: 2, cycle: "UPPER_SECONDARY", examCode: "PROBATOIRE_TECH" },
+    { code: "TERMINALE_TECH", name: "Terminale technique", order: 3, cycle: "UPPER_SECONDARY", examCode: "BAC_TECH" },
+    { code: "BT", name: "Brevet de technicien", order: 4, cycle: "UPPER_SECONDARY", examCode: "BT" },
+  ],
+  tracks: [],
+  offerings: [],
+};
+
+export const CM_BTS: CurriculumDef = {
+  code: "CM-BTS",
+  name: "Brevet de technicien supérieur (Cameroun)",
+  language: "fr",
+  subsystem: "FRANCOPHONE",
+  branch: "TECHNICAL",
+  status: "IN_REVIEW",
+  levels: [
+    { code: "BTS_1", name: "BTS 1re année", order: 1 },
+    { code: "BTS_2", name: "BTS 2e année", order: 2, examCode: "BTS" },
+  ],
+  tracks: [],
+  offerings: [],
+};
+
+export const CM_CONCOURS: CurriculumDef = {
+  code: "CM-CONCOURS",
+  name: "Concours d'entrée (Cameroun)",
+  language: "fr",
+  subsystem: "FRANCOPHONE",
+  status: "IN_REVIEW",
+  levels: [
+    { code: "CONCOURS_BEPC", name: "Concours niveau BEPC", order: 1 },
+    { code: "CONCOURS_BAC", name: "Concours niveau Bac", order: 2 },
+    { code: "CONCOURS_LICENCE", name: "Concours niveau licence", order: 3 },
+  ],
+  tracks: [],
+  offerings: [],
+};
+
+export const PROGRAMME_CURRICULA: CurriculumDef[] = [CM_TECH, CM_BTS, CM_CONCOURS];

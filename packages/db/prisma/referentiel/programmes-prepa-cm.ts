@@ -5,12 +5,14 @@
  * Statut : aucun de ces programmes n'est un texte officiel (« official »:
  * false dans le dépôt). Maek les a vérifiés lui-même et demande de les traiter
  * comme validés (2026-12-18) : ils portent le statut OWNER_VALIDATED, distinct
- * de VERIFIED (lu dans un texte officiel). Ils entrent en base « en relecture »
- * et ne sont publiés qu'après approbation par un relecteur.
+ * de VERIFIED (lu dans un texte officiel). Ils entrent en base « en relecture » ;
+ * `npm -w @p2/db run programmes:publish -- --email <relecteur>` les publie en
+ * enregistrant l'approbation d'un relecteur (garde en base inchangée).
  *
- * Les 156 fichiers du dépôt sont tous classés ici : intégrés (IN_SCOPE) ou
- * écartés avec leur raison (OUT_OF_SCOPE). Le rattachement est écrit à la
- * main, d'après le niveau, les examens et les titres de chapitres du fichier.
+ * Les 156 fichiers du dépôt sont tous intégrés (IN_SCOPE) : enseignement
+ * général (CM-FR, CM-EN), technique (CM-TECH), BTS (CM-BTS) et concours
+ * (CM-CONCOURS). Le rattachement est écrit à la main, d'après le niveau, les
+ * examens et les titres de chapitres du fichier.
  */
 
 export const PREPA_CM = {
@@ -25,7 +27,9 @@ export const PREPA_CM = {
 export type Scope = { level: string; tracks?: string[] | "ALL" };
 export type ChapterMap = { subject?: string; scopes?: Scope[] };
 export type ProgrammeMap = {
-  curriculum: "CM-FR" | "CM-EN";
+  curriculum: "CM-FR" | "CM-EN" | "CM-TECH" | "CM-BTS" | "CM-CONCOURS";
+  /** Langue du fichier quand elle diffère de celle du programme (épreuve d'anglais d'un concours francophone). */
+  locale?: "fr" | "en";
   subject: string;
   scopes: Scope[];
   /** Une entrée par chapitre du fichier, dans l'ordre, quand un chapitre diffère du programme (matière ou classe). */
@@ -37,6 +41,12 @@ const A_SERIES = ["A1", "A2", "A3", "A4", "A5", "ABI"];
 const CDE = ["C", "D", "E"];
 const fr = (subject: string, ...scopes: Scope[]): ProgrammeMap => ({ curriculum: "CM-FR", subject, scopes });
 const en = (subject: string, ...scopes: Scope[]): ProgrammeMap => ({ curriculum: "CM-EN", subject, scopes });
+const at = (curriculum: ProgrammeMap["curriculum"]) => (subject: string, ...levels: string[]): ProgrammeMap =>
+  ({ curriculum, subject, scopes: levels.map((level) => ({ level })) });
+const tech = at("CM-TECH");
+const bts = at("CM-BTS");
+const concours = at("CM-CONCOURS");
+const ALSO_BTS = "Le fichier cite aussi le BTS ou le HND : rattaché aux seules classes de l'enseignement technique secondaire.";
 const BEPC: Scope[] = [{ level: "QUATRIEME" }, { level: "TROISIEME" }];
 const SECONDE: Scope = { level: "SECONDE" };
 const SIXTH: Scope[] = [{ level: "LOWER_SIXTH" }, { level: "UPPER_SIXTH" }];
@@ -202,28 +212,86 @@ export const IN_SCOPE: Record<string, ProgrammeMap> = {
   "gce-a-philosophy": en("PHILOSOPHY", ...SIXTH),
   "gce-a-physics": en("PHYSICS", ...SIXTH),
   "gce-a-religious-studies": en("RELIGIOUS_STUDIES", ...SIXTH),
-};
 
-const TECH = "Enseignement technique (Probatoire et Bac F/G, BT, CAP) : P2 n'a encore ni programme technique, ni classes, ni séries techniques où le rattacher.";
-const BTS = "BTS : enseignement supérieur, hors du périmètre CM2 → Terminale.";
-const CONCOURS = "Concours d'entrée (écoles, administration, corps en tenue) : hors du périmètre CM2 → Terminale.";
+  // ── Enseignement technique (CM-TECH) ──
+  "tech-bt-math": tech("MATH", "PREMIERE_TECH", "TERMINALE_TECH", "BT"),
+  "tech-industriel": {
+    ...tech("TECHNOLOGIE", "PREMIERE_TECH", "TERMINALE_TECH", "BT"),
+    chapters: [{ subject: "ELECTROTECHNIQUE" }, { subject: "ELECTRONIQUE" }, { subject: "MECH_DRAWING_TECH" }],
+    note: "Le fichier vise les séries F1 à F4 ; P2 n'a pas de séries techniques : rattaché aux classes.",
+  },
+  "tech-tertiaire": {
+    ...tech("ACCOUNTING", "PREMIERE_TECH", "TERMINALE_TECH"),
+    chapters: [{ scopes: [{ level: "PREMIERE_TECH" }] }, { scopes: [{ level: "TERMINALE_TECH" }] }, { scopes: [{ level: "TERMINALE_TECH" }] }],
+    note: "Le fichier vise la série CG (et cite la Seconde STT, sans chapitre pour elle).",
+  },
+  "recon-bt-chi": tech("CHEMISTRY", "BT"),
+  "recon-bt-eco": tech("ECONOMICS", "BT"),
+  "recon-bt-fr": tech("LANGUE_FRANCAISE", "BT"),
+  "recon-bt-math": tech("MATH", "BT"),
+  "recon-bt-tech": tech("TECHNOLOGIE", "BT"),
+  "recon-tech-commun-bureau": { ...tech("BUREAUTIQUE", "CAP", "PREMIERE_TECH", "TERMINALE_TECH"), note: ALSO_BTS },
+  "recon-tech-commun-comm": { ...tech("COMMERCE", "CAP", "PREMIERE_TECH", "TERMINALE_TECH"), note: ALSO_BTS },
+  "recon-tech-commun-compta": { ...tech("ACCOUNTING", "TERMINALE_TECH"), note: ALSO_BTS },
+  "recon-tech-commun-ecm": { ...tech("ECM", "PREMIERE_TECH", "TERMINALE_TECH", "BT"), note: ALSO_BTS },
+  "recon-tech-commun-eco": { ...tech("ECONOMICS", "PREMIERE_TECH", "TERMINALE_TECH"), note: ALSO_BTS },
+  "recon-tech-commun-fr": { ...tech("LANGUE_FRANCAISE", "CAP", "TERMINALE_TECH"), note: ALSO_BTS },
+  "recon-tech-commun-math": { ...tech("MATH", "CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT"), note: ALSO_BTS },
+  "recon-tech-commun-phy": { ...tech("PHYSICS", "CAP"), chapters: [{ subject: "CHEMISTRY" }, { subject: "PHYSICS" }, { subject: "PHYSICS" }] },
+  "recon-tech-commun-tech": tech("TECHNOLOGIE", "CAP", "PREMIERE_TECH"),
 
-export const OUT_OF_SCOPE: Record<string, string> = {
-  ...Object.fromEntries(["tech-bt-math", "tech-industriel", "tech-tertiaire",
-    "recon-bt-chi", "recon-bt-eco", "recon-bt-fr", "recon-bt-math", "recon-bt-tech",
-    "recon-tech-commun-bureau", "recon-tech-commun-comm", "recon-tech-commun-compta", "recon-tech-commun-ecm", "recon-tech-commun-eco",
-    "recon-tech-commun-fr", "recon-tech-commun-math", "recon-tech-commun-phy", "recon-tech-commun-tech"].map((id) => [id, TECH])),
-  ...Object.fromEntries(["bts-acc", "bts-cge", "bts-elt", "bts-gl", "bts-glt", "bts-tronc-commun"].map((id) => [id, BTS])),
-  ...Object.fromEntries(["concours-admin-culture-generale", "concours-admin-enieg-calcul", "concours-admin-enieg",
-    "concours-admin-institutions-droit-economie", "concours-admin-logique", "concours-sci-biologie", "concours-sci-chimie",
-    "concours-sci-math", "concours-sci-physique",
-    "recon-concours-admin-ang-en", "recon-concours-admin-art", "recon-concours-admin-cg", "recon-concours-admin-ecm",
-    "recon-concours-admin-eco", "recon-concours-admin-fr", "recon-concours-admin-logic", "recon-concours-admin-math",
-    "recon-concours-admin-phy", "recon-concours-sci-cg", "recon-concours-sci-chi", "recon-concours-sci-info",
-    "recon-concours-sci-logic", "recon-concours-sci-svt", "recon-corps-en-tenue-cg", "recon-douanes-tresor-cg",
-    "recon-douanes-tresor-ecm", "recon-douanes-tresor-math", "recon-eaux-forets-cg", "recon-eaux-forets-ecm",
-    "recon-eaux-forets-svt", "recon-eaux-forets-tech", "recon-enieg-fr", "recon-enieg-math", "recon-ide-cg",
-    "recon-ide-chi", "recon-ide-math", "recon-ide-svt"].map((id) => [id, CONCOURS])),
+  // ── BTS (CM-BTS) : filières non modélisées, rattaché aux deux années ou à la 1re ──
+  "bts-acc": { ...bts("COMMERCE", "BTS_1"), note: "Mercatique, filières ACC, CI et COM." },
+  "bts-cge": { ...bts("ACCOUNTING", "BTS_1", "BTS_2"), note: "Filières CGE et BQF." },
+  "bts-elt": { ...bts("ELECTROTECHNIQUE", "BTS_1", "BTS_2"), note: "Filières ELT, EL et MECA." },
+  "bts-gl": { ...bts("PROGRAMMING", "BTS_1"), note: "Algorithmique, filières GL et RT." },
+  "bts-glt": { ...bts("LOGISTIQUE", "BTS_1"), note: "Filières GLT et CI." },
+  "bts-tronc-commun": {
+    ...bts("CULTURE_GENERALE", "BTS_1", "BTS_2"),
+    chapters: [{ subject: "CULTURE_GENERALE" }, { subject: "ANGLAIS" }, { subject: "MATH" }],
+  },
+
+  // ── Concours (CM-CONCOURS) ──
+  "concours-admin-culture-generale": concours("CULTURE_GENERALE", "CONCOURS_BAC", "CONCOURS_LICENCE"),
+  "concours-admin-enieg-calcul": concours("MATH", "CONCOURS_BEPC"),
+  "concours-admin-enieg": concours("CULTURE_GENERALE", "CONCOURS_BEPC", "CONCOURS_BAC"),
+  "concours-admin-institutions-droit-economie": {
+    ...concours("ECM", "CONCOURS_BAC", "CONCOURS_LICENCE"),
+    chapters: [{ subject: "ECM" }, { subject: "DROIT" }, { subject: "ECONOMICS" }],
+  },
+  "concours-admin-logique": concours("LOGIC", "CONCOURS_BAC"),
+  "concours-sci-biologie": concours("SVTEEHB", "CONCOURS_BAC"),
+  "concours-sci-chimie": concours("CHEMISTRY", "CONCOURS_BAC"),
+  "concours-sci-math": concours("MATH", "CONCOURS_BAC"),
+  "concours-sci-physique": concours("PHYSICS", "CONCOURS_BAC"),
+  "recon-concours-admin-ang-en": { ...concours("ANGLAIS", "CONCOURS_BAC"), locale: "en" },
+  "recon-concours-admin-art": concours("DESSIN", "CONCOURS_BAC"),
+  "recon-concours-admin-cg": concours("CULTURE_GENERALE", "CONCOURS_BAC"),
+  "recon-concours-admin-ecm": concours("ECM", "CONCOURS_BAC"),
+  "recon-concours-admin-eco": concours("ECONOMICS", "CONCOURS_BAC"),
+  "recon-concours-admin-fr": concours("LANGUE_FRANCAISE", "CONCOURS_BAC"),
+  "recon-concours-admin-logic": concours("LOGIC", "CONCOURS_BAC"),
+  "recon-concours-admin-math": concours("MATH", "CONCOURS_BAC"),
+  "recon-concours-admin-phy": concours("PHYSICS", "CONCOURS_BAC"),
+  "recon-concours-sci-cg": concours("CULTURE_GENERALE", "CONCOURS_BAC"),
+  "recon-concours-sci-chi": concours("CHEMISTRY", "CONCOURS_BAC"),
+  "recon-concours-sci-info": concours("COMPUTER_SCIENCE", "CONCOURS_BAC"),
+  "recon-concours-sci-logic": concours("LOGIC", "CONCOURS_BAC"),
+  "recon-concours-sci-svt": concours("SVTEEHB", "CONCOURS_BAC"),
+  "recon-corps-en-tenue-cg": concours("CULTURE_GENERALE", "CONCOURS_BAC"),
+  "recon-douanes-tresor-cg": concours("CULTURE_GENERALE", "CONCOURS_BAC"),
+  "recon-douanes-tresor-ecm": concours("ECM", "CONCOURS_BAC"),
+  "recon-douanes-tresor-math": concours("MATH", "CONCOURS_BAC"),
+  "recon-eaux-forets-cg": concours("CULTURE_GENERALE", "CONCOURS_BAC"),
+  "recon-eaux-forets-ecm": concours("ECM", "CONCOURS_BAC"),
+  "recon-eaux-forets-svt": concours("SVTEEHB", "CONCOURS_BAC"),
+  "recon-eaux-forets-tech": concours("TECHNOLOGIE", "CONCOURS_BAC"),
+  "recon-enieg-fr": concours("LANGUE_FRANCAISE", "CONCOURS_BAC"),
+  "recon-enieg-math": concours("MATH", "CONCOURS_BAC"),
+  "recon-ide-cg": concours("CULTURE_GENERALE", "CONCOURS_BAC"),
+  "recon-ide-chi": concours("CHEMISTRY", "CONCOURS_BAC"),
+  "recon-ide-math": concours("MATH", "CONCOURS_BAC"),
+  "recon-ide-svt": concours("SVTEEHB", "CONCOURS_BAC"),
 };
 
 /**
@@ -242,4 +310,12 @@ export const CLOSED_LISTS: { curriculum: string; level: string; track?: string; 
 export const NEW_SUBJECTS = [
   { code: "PCT", name: "Physique, chimie et technologie", nameEn: "Physics, Chemistry and Technology" },
   { code: "HISTOIRE_GEOGRAPHIE", name: "Histoire et géographie", nameEn: "History and Geography" },
+  { code: "TECHNOLOGIE", name: "Technologie", nameEn: "Technology" },
+  { code: "ELECTROTECHNIQUE", name: "Électrotechnique", nameEn: "Electrical Engineering" },
+  { code: "ELECTRONIQUE", name: "Électronique", nameEn: "Electronics" },
+  { code: "BUREAUTIQUE", name: "Bureautique", nameEn: "Office Skills" },
+  { code: "LOGISTIQUE", name: "Logistique et transport", nameEn: "Logistics and Transport" },
+  { code: "CULTURE_GENERALE", name: "Culture générale", nameEn: "General Knowledge" },
+  { code: "DROIT", name: "Droit", nameEn: "Law" },
+  { code: "DESSIN", name: "Dessin et architecture", nameEn: "Drawing and Architecture" },
 ];

@@ -1,0 +1,27 @@
+{
+  "id": "recon-corps-en-tenue-cg",
+  "locale": "fr",
+  "exams": [
+    "GENDARMERIE"
+  ],
+  "subject": "CG",
+  "level": "Concours corps en tenue (post-BAC)",
+  "sourceIds": [
+    "recon-corps-en-tenue"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture générale : défense",
+      "items": [
+        {
+          "code": "REC.CX.CG.DEFENSE",
+          "text": "Missions des forces de défense, droit international humanitaire (Conventions de Genève), protection des civils.",
+          "topicCodes": [
+            "CX.CG.DEFENSE"
+          ]
+        }
+      ]
+    }
+  ]
+}

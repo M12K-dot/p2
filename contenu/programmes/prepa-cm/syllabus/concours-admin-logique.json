@@ -1,0 +1,18 @@
+{
+  "id": "concours-admin-logique",
+  "locale": "fr",
+  "exams": ["POLICE", "GENDARMERIE", "DOUANES", "EMIA"],
+  "subject": "LOGIC",
+  "level": "Concours des corps en tenue (post-BAC)",
+  "sourceIds": ["concours-admin-prc-arrete-dgsn"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Tests psychotechniques et raisonnement logique (reconstitué)",
+      "items": [
+        { "code": "CONC-ADM.LOGIC.RAISONNEMENT", "text": "Syllogismes, négation des propositions, contraposée, énigmes de vérité, déductions à partir de tableaux.", "topicCodes": ["CG.LOGIC.RAISONNEMENT"] },
+        { "code": "CONC-ADM.LOGIC.SUITES", "text": "Suites de nombres et de lettres : différences, rapports, alternances.", "topicCodes": ["CG.LOGIC.SUITES_NUM", "CG.LOGIC.LETTRES_CODES"] }
+      ]
+    }
+  ]
+}

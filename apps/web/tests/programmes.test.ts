@@ -41,8 +41,8 @@ beforeAll(async () => {
 afterAll(() => db?.$disconnect());
 
 describe("relecture des programmes", () => {
-  it("liste les 96 programmes en relecture au relecteur, et rien à un élève ou un enseignant", async () => {
-    expect(await svc.listSyllabi(db, reviewer())).toHaveLength(96);
+  it("liste les 156 programmes en relecture au relecteur, et rien à un élève ou un enseignant", async () => {
+    expect(await svc.listSyllabi(db, reviewer())).toHaveLength(156);
     await expect(svc.listSyllabi(db, { id: ids.c!, roles: ["STUDENT"] })).rejects.toBeInstanceOf(ForbiddenError);
     await expect(svc.listSyllabi(db, { id: ids.c!, roles: ["TEACHER"] })).rejects.toBeInstanceOf(ForbiddenError);
   });

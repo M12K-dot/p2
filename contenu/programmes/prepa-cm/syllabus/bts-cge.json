@@ -1,0 +1,36 @@
+{
+  "id": "bts-cge",
+  "locale": "fr",
+  "exams": [
+    "BTS_CGE",
+    "BTS_BQF"
+  ],
+  "subject": "Comptabilité",
+  "level": "BTS CGE (1re et 2e année)",
+  "sourceIds": [
+    "bts-minesup-offre-formation",
+    "bts-ohada-syscohada-audcif"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Comptabilité générale SYSCOHADA",
+      "items": [
+        {
+          "code": "BTS.CGE.COMPTA.1",
+          "text": "Enregistrer les opérations courantes au journal selon le plan comptable OHADA (classes 1 à 7).",
+          "topicCodes": [
+            "BTS.COMPTA_SYSCOHADA"
+          ]
+        },
+        {
+          "code": "BTS.CGE.COMPTA.2",
+          "text": "Appliquer la partie double : total débit = total crédit pour chaque écriture.",
+          "topicCodes": [
+            "BTS.COMPTA_SYSCOHADA"
+          ]
+        }
+      ]
+    }
+  ]
+}

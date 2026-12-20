@@ -1,0 +1,68 @@
+{
+  "id": "recon-tech-commun-ecm",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BT",
+    "BTS",
+    "CL_1ERE",
+    "CL_TLE",
+    "PROBATOIRE_TECH"
+  ],
+  "subject": "ECM",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "ECM : introduction au droit",
+      "items": [
+        {
+          "code": "REC.CX.ECM.DROIT_BASES",
+          "text": "Règle de droit, sources du droit, hiérarchie des normes, personnes physiques et morales.",
+          "topicCodes": [
+            "CX.ECM.DROIT_BASES"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ECM : le contrat",
+      "items": [
+        {
+          "code": "REC.CX.ECM.DROIT_CONTRAT",
+          "text": "Conditions de validité, vices du consentement, effets et responsabilité contractuelle.",
+          "topicCodes": [
+            "CX.ECM.DROIT_CONTRAT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ECM : droit OHADA",
+      "items": [
+        {
+          "code": "REC.CX.ECM.DROIT_OHADA",
+          "text": "Acte de commerce, commerçant, sociétés commerciales (SARL, SA), registre du commerce.",
+          "topicCodes": [
+            "CX.ECM.DROIT_OHADA"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ECM : droit du travail",
+      "items": [
+        {
+          "code": "REC.CX.ECM.DROIT_TRAVAIL",
+          "text": "Contrat de travail, durée légale, congés, rupture et protection du salarié.",
+          "topicCodes": [
+            "CX.ECM.DROIT_TRAVAIL"
+          ]
+        }
+      ]
+    }
+  ]
+}

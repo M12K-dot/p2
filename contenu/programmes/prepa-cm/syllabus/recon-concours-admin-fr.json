@@ -1,0 +1,65 @@
+{
+  "id": "recon-concours-admin-fr",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "EAMAC",
+    "EAMAU",
+    "EMIA",
+    "ENAM",
+    "ENS_LETTRES",
+    "ESSEC",
+    "ESSTIC",
+    "GENDARMERIE",
+    "IFORD",
+    "IIA",
+    "INJS",
+    "IRIC",
+    "ISSEA",
+    "POLICE"
+  ],
+  "subject": "FR",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Français : grammaire",
+      "items": [
+        {
+          "code": "REC.CG.FR.GRAMMAIRE",
+          "text": "Natures et fonctions, accords, conjugaison, subordonnées, ponctuation.",
+          "topicCodes": [
+            "CG.FR.GRAMMAIRE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Français : rédaction administrative",
+      "items": [
+        {
+          "code": "REC.CG.FR.REDACTION_ADMIN",
+          "text": "Lettre officielle, demande, rapport, procès-verbal, note de service, vocabulaire administratif.",
+          "topicCodes": [
+            "CG.FR.REDACTION_ADMIN"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Français : vocabulaire",
+      "items": [
+        {
+          "code": "REC.CG.FR.VOCABULAIRE",
+          "text": "Synonymes, antonymes, homonymes, paronymes, préfixes, suffixes, expressions, niveaux de langue.",
+          "topicCodes": [
+            "CG.FR.VOCABULAIRE"
+          ]
+        }
+      ]
+    }
+  ]
+}

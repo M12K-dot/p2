@@ -1,0 +1,34 @@
+{
+  "id": "tech-tertiaire",
+  "locale": "fr",
+  "exams": ["CAP", "PROBATOIRE_TECH", "BAC_TECH"],
+  "subject": "COMPTA",
+  "level": "Seconde STT, Première et Terminale CG",
+  "sourceIds": ["tech-minesec-programmes-stt-cg", "tech-cameroon-tribune-bac-tech-2026"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Technique comptable — Première CG (reconstitué)",
+      "items": [
+        { "code": "TECH.CG.JOURNAL", "text": "Plan comptable SYSCOHADA, principe de la partie double, enregistrement au journal des opérations courantes (achats, ventes, règlements).", "topicCodes": ["TE.COMPTA.JOURNAL"] },
+        { "code": "TECH.CG.FACTURE_TVA", "text": "Facture, réductions commerciales et financières, TVA et sa déclaration.", "topicCodes": ["TE.COMPTA.FACTURE", "TE.COMPTA.TVA"] },
+        { "code": "TECH.CG.RAPPROCHEMENT", "text": "État de rapprochement bancaire.", "topicCodes": ["TE.COMPTA.RAPPROCHEMENT"] }
+      ]
+    },
+    {
+      "title": "Technique comptable — Terminale CG (reconstitué)",
+      "items": [
+        { "code": "TECH.CG.AMORT", "text": "Travaux d'inventaire : amortissement linéaire et dégressif des immobilisations, plan d'amortissement, écriture de dotation.", "topicCodes": ["TE.COMPTA.AMORT"] },
+        { "code": "TECH.CG.RESULTAT", "text": "Compte de résultat et soldes de gestion ; bilan fonctionnel.", "topicCodes": ["TE.COMPTA.RESULTAT", "CX.COMPTA.BILAN_FONCTIONNEL"] }
+      ]
+    },
+    {
+      "title": "Comptabilité analytique et gestion — Terminale CG (reconstitué)",
+      "items": [
+        { "code": "TECH.CG.COUTS", "text": "Coûts complets : charges directes et indirectes, tableau de répartition, coût d'achat, coût de production, coût de revient, résultat analytique.", "topicCodes": ["TE.COMPTA.COUTS"] },
+        { "code": "TECH.CG.SEUIL", "text": "Coûts variables : marge sur coût variable, seuil de rentabilité, point mort, marge de sécurité.", "topicCodes": ["TE.COMPTA.SEUIL"] },
+        { "code": "TECH.CG.BUDGET", "text": "Gestion budgétaire et analyse des écarts.", "topicCodes": ["TE.COMPTA.BUDGET"] }
+      ]
+    }
+  ]
+}

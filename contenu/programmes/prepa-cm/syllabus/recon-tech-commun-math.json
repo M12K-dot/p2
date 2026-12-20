@@ -1,0 +1,118 @@
+{
+  "id": "recon-tech-commun-math",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BT",
+    "BTS",
+    "CAP",
+    "CL_1ERE",
+    "CL_TLE",
+    "HND",
+    "PROBATOIRE_TECH"
+  ],
+  "subject": "MATH",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Maths : fonctions affines",
+      "items": [
+        {
+          "code": "REC.TE.MATH.AFFINE",
+          "text": "Fonction affine, coefficient directeur, ordonnée à l'origine, comparaison de tarifs.",
+          "topicCodes": [
+            "TE.MATH.AFFINE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : ajustement linéaire",
+      "items": [
+        {
+          "code": "REC.TE.MATH.AJUST",
+          "text": "Nuage de points, point moyen, droite de régression, prévision, coefficient de corrélation.",
+          "topicCodes": [
+            "TE.MATH.AJUST"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : calcul numérique",
+      "items": [
+        {
+          "code": "REC.TE.MATH.CALC_NUM",
+          "text": "Fractions, pourcentages, proportionnalité, conversions, arrondis.",
+          "topicCodes": [
+            "TE.MATH.CALC_NUM"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : emprunts",
+      "items": [
+        {
+          "code": "REC.TE.MATH.EMPRUNT",
+          "text": "Annuité constante, tableau d'amortissement, intérêt et capital restant dû.",
+          "topicCodes": [
+            "TE.MATH.EMPRUNT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : dérivée",
+      "items": [
+        {
+          "code": "REC.TE.MATH.FONCTION",
+          "text": "Dérivées usuelles, tableau de variation, extremum, tangente.",
+          "topicCodes": [
+            "TE.MATH.FONCTION"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : intérêts",
+      "items": [
+        {
+          "code": "REC.TE.MATH.INTERETS",
+          "text": "Comparaison des intérêts simples et composés, valeur acquise, durée de placement.",
+          "topicCodes": [
+            "TE.MATH.INTERETS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : statistiques",
+      "items": [
+        {
+          "code": "REC.TE.MATH.STATS",
+          "text": "Effectifs, fréquences, moyenne, médiane, mode, étendue, variance et écart type.",
+          "topicCodes": [
+            "TE.MATH.STATS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : trigonométrie",
+      "items": [
+        {
+          "code": "REC.TE.MATH.TRIGO_RECT",
+          "text": "Sinus, cosinus, tangente dans le triangle rectangle, Pythagore, calcul d'une longueur ou d'un angle.",
+          "topicCodes": [
+            "TE.MATH.TRIGO_RECT"
+          ]
+        }
+      ]
+    }
+  ]
+}

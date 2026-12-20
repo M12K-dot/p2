@@ -1,0 +1,28 @@
+{
+  "id": "recon-concours-sci-chi",
+  "locale": "fr",
+  "exams": [
+    "ENSAI",
+    "FASA"
+  ],
+  "subject": "CHI",
+  "level": "Post-BAC (concours)",
+  "sourceIds": [
+    "recon-concours-sci"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Chimie agricole",
+      "items": [
+        {
+          "code": "REC.CS.CHI.AGRI",
+          "text": "pH du sol, chaulage, engrais minéraux, calcul de doses d'engrais.",
+          "topicCodes": [
+            "CS.CHI.AGRI"
+          ]
+        }
+      ]
+    }
+  ]
+}

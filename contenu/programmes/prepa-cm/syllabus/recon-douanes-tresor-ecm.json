@@ -1,0 +1,27 @@
+{
+  "id": "recon-douanes-tresor-ecm",
+  "locale": "fr",
+  "exams": [
+    "DOUANES"
+  ],
+  "subject": "ECM",
+  "level": "Concours Douanes et Trésor (post-BAC)",
+  "sourceIds": [
+    "recon-douanes-tresor"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "ECM : législation douanière",
+      "items": [
+        {
+          "code": "REC.CX.ECM.DOUANE_CEMAC",
+          "text": "Territoire douanier, tarif extérieur commun, régimes douaniers, infractions douanières.",
+          "topicCodes": [
+            "CX.ECM.DOUANE_CEMAC"
+          ]
+        }
+      ]
+    }
+  ]
+}

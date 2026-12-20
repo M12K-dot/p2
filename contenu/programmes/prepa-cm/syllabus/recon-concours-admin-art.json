@@ -1,0 +1,51 @@
+{
+  "id": "recon-concours-admin-art",
+  "locale": "fr",
+  "exams": [
+    "EAMAU"
+  ],
+  "subject": "ART",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Architecture : bases et matériaux",
+      "items": [
+        {
+          "code": "REC.CG.ART.ARCHITECTURE",
+          "text": "Éléments d'un bâtiment, matériaux de construction, climat et habitat, plans et coupes, calculs de surface.",
+          "topicCodes": [
+            "CG.ART.ARCHITECTURE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Échelles et dessin à l'échelle",
+      "items": [
+        {
+          "code": "REC.CG.ART.ECHELLES",
+          "text": "Échelle de réduction et d'agrandissement, conversions plan réalité, surfaces sur plan.",
+          "topicCodes": [
+            "CG.ART.ECHELLES"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Perspective et représentation",
+      "items": [
+        {
+          "code": "REC.CG.ART.PERSPECTIVE",
+          "text": "Ligne d'horizon, point de fuite, perspective à un ou deux points de fuite, volumes simples, proportions.",
+          "topicCodes": [
+            "CG.ART.PERSPECTIVE"
+          ]
+        }
+      ]
+    }
+  ]
+}

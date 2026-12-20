@@ -1,0 +1,36 @@
+{
+  "id": "bts-acc",
+  "locale": "fr",
+  "exams": [
+    "BTS_ACC",
+    "BTS_CI",
+    "BTS_COM"
+  ],
+  "subject": "Mercatique",
+  "level": "BTS Action et communication commerciales (1re année)",
+  "sourceIds": [
+    "bts-minesup-offre-formation"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Démarche mercatique",
+      "items": [
+        {
+          "code": "BTS.ACC.MERCA.1",
+          "text": "Distinguer les composantes du marché et segmenter une clientèle.",
+          "topicCodes": [
+            "BTS.MARKETING"
+          ]
+        },
+        {
+          "code": "BTS.ACC.MERCA.2",
+          "text": "Construire le plan de marchéage (les 4P : produit, prix, distribution, communication).",
+          "topicCodes": [
+            "BTS.MARKETING"
+          ]
+        }
+      ]
+    }
+  ]
+}

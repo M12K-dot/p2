@@ -1,0 +1,27 @@
+{
+  "id": "recon-eaux-forets-ecm",
+  "locale": "fr",
+  "exams": [
+    "EAUX_FORETS"
+  ],
+  "subject": "ECM",
+  "level": "Concours Eaux et Forêts (post-BAC)",
+  "sourceIds": [
+    "recon-eaux-forets"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "ECM : législation forestière",
+      "items": [
+        {
+          "code": "REC.CX.ECM.LEGISLATION_FORESTIERE",
+          "text": "Régime des forêts, domaine permanent et non permanent, faune protégée, permis et infractions.",
+          "topicCodes": [
+            "CX.ECM.LEGISLATION_FORESTIERE"
+          ]
+        }
+      ]
+    }
+  ]
+}

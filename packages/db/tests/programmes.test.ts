@@ -7,21 +7,16 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SyllabusFile, SyllabusSourceFile } from "@p2/pedagogy";
-import { CURRICULA, SUBJECTS } from "../prisma/referentiel/cameroun";
-import { IN_SCOPE, NEW_SUBJECTS, OUT_OF_SCOPE, PREPA_CM } from "../prisma/referentiel/programmes-prepa-cm";
+import { CURRICULA, PROGRAMME_CURRICULA, SUBJECTS } from "../prisma/referentiel/cameroun";
+import { IN_SCOPE, NEW_SUBJECTS, PREPA_CM } from "../prisma/referentiel/programmes-prepa-cm";
 import { PROGRAMMES_DIR } from "../prisma/referentiel/seed-programmes";
 
 const files = readdirSync(join(PROGRAMMES_DIR, "syllabus")).map((f) => f.replace(/\.json$/, "")).sort();
 const read = (id: string) => SyllabusFile.parse(JSON.parse(readFileSync(join(PROGRAMMES_DIR, "syllabus", `${id}.json`), "utf8")));
 
 describe("programmes Prépa CM", () => {
-  it("classe chacun des 156 programmes du dépôt une seule fois : 96 repris, 60 écartés avec une raison", () => {
-    const inScope = Object.keys(IN_SCOPE);
-    const out = Object.keys(OUT_OF_SCOPE);
-    expect(inScope.length + out.length).toBe(PREPA_CM.total);
-    expect(new Set([...inScope, ...out]).size).toBe(PREPA_CM.total);
-    expect(inScope).toHaveLength(96);
-    for (const reason of Object.values(OUT_OF_SCOPE)) expect(reason.length).toBeGreaterThan(20);
+  it("reprend les 156 programmes du dépôt, chacun rattaché une fois", () => {
+    expect(Object.keys(IN_SCOPE)).toHaveLength(PREPA_CM.total);
   });
 
   it("copie exactement les programmes repris, tous valides, avec leurs sources", () => {
@@ -39,9 +34,9 @@ describe("programmes Prépa CM", () => {
   it("rattache chaque programme à une classe, une série ouverte et une matière connues", () => {
     const subjects = new Set([...SUBJECTS.map((s) => s.code), ...NEW_SUBJECTS.map((s) => s.code)]);
     for (const [id, m] of Object.entries(IN_SCOPE)) {
-      const cur = CURRICULA.find((c) => c.code === m.curriculum)!;
+      const cur = [...CURRICULA, ...PROGRAMME_CURRICULA].find((c) => c.code === m.curriculum)!;
       const p = read(id);
-      expect(p.locale).toBe(cur.language);
+      expect(p.locale, id).toBe(m.locale ?? cur.language);
       if (m.chapters) expect(m.chapters, id).toHaveLength(p.chapters.length);
       const scopes = [...m.scopes, ...(m.chapters ?? []).flatMap((c) => c.scopes ?? [])];
       for (const s of scopes) {

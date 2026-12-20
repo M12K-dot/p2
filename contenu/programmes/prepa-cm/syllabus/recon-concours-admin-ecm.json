@@ -1,0 +1,59 @@
+{
+  "id": "recon-concours-admin-ecm",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "EMIA",
+    "ENAM",
+    "ENS_LETTRES",
+    "ESSTIC",
+    "GENDARMERIE",
+    "INJS",
+    "IRIC",
+    "POLICE"
+  ],
+  "subject": "ECM",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "ECM : défense nationale",
+      "items": [
+        {
+          "code": "REC.CG.ECM.DEFENSE",
+          "text": "Défense nationale, forces armées, devoir militaire, protection civile, gendarmerie et police.",
+          "topicCodes": [
+            "CG.ECM.DEFENSE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ECM : fléaux sociaux",
+      "items": [
+        {
+          "code": "REC.CG.ECM.FLEAUX",
+          "text": "Corruption, drogue, VIH/sida, violence, fraude, tribalisme : causes, conséquences et prévention.",
+          "topicCodes": [
+            "CG.ECM.FLEAUX"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ECM : symboles et institutions",
+      "items": [
+        {
+          "code": "REC.CG.ECM.SYMBOLES",
+          "text": "Drapeau, hymne, devise, sceau, constitution, droits et devoirs, valeurs républicaines.",
+          "topicCodes": [
+            "CG.ECM.SYMBOLES"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "recon-tech-commun-fr",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BTS",
+    "CAP",
+    "CL_TLE",
+    "HND"
+  ],
+  "subject": "FR",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Français : étude de texte",
+      "items": [
+        {
+          "code": "REC.TE.FR.ETUDE_TEXTE",
+          "text": "Lecture d'un texte court, repérage des idées, vocabulaire, question de compréhension, réponse rédigée.",
+          "topicCodes": [
+            "TE.FR.ETUDE_TEXTE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Français : le récit",
+      "items": [
+        {
+          "code": "REC.TE.FR.RECIT",
+          "text": "Schéma narratif, temps du récit, narrateur, dialogue, rédaction d'un court récit.",
+          "topicCodes": [
+            "TE.FR.RECIT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Français : résumé et discussion",
+      "items": [
+        {
+          "code": "REC.TE.FR.RESUME_DISCUSSION",
+          "text": "Réduire un texte au quart, noter les idées, rédiger une discussion avec thèse, arguments et exemples.",
+          "topicCodes": [
+            "TE.FR.RESUME_DISCUSSION"
+          ]
+        }
+      ]
+    }
+  ]
+}

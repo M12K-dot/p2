@@ -1,0 +1,32 @@
+{
+  "id": "concours-sci-biologie",
+  "locale": "fr",
+  "exams": ["FMSB", "ENS_SCIENCES"],
+  "subject": "SVT",
+  "level": "Bachelier C, D (concours d'entrée post-BAC)",
+  "sourceIds": ["concours-sci-minesup-fmsb-2021", "concours-sci-minesup-ens-yde-2022"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Génétique (reconstitué à partir du programme de Terminale D, niveau concours)",
+      "items": [
+        { "code": "CONC-SCI.SVT.GENETIQUE_PROBA", "text": "Lois de Mendel, croisements mono- et polyhybrides, calcul rapide de probabilités en génétique, pedigrees.", "topicCodes": ["CS.SVT.GENETIQUE", "SVT.GENETIQUE"] },
+        { "code": "CONC-SCI.SVT.CODE", "text": "Code génétique, transcription et traduction, mutations.", "topicCodes": ["CS.SVT.GENETIQUE"] }
+      ]
+    },
+    {
+      "title": "Biologie cellulaire et physiologie (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.SVT.CELLULE", "text": "Cellule, organites, membrane.", "topicCodes": ["CS.SVT.CELLULE"] },
+        { "code": "CONC-SCI.SVT.METABOLISME", "text": "Enzymes et métabolisme énergétique.", "topicCodes": ["CS.SVT.METABOLISME"] },
+        { "code": "CONC-SCI.SVT.PHYSIO", "text": "Physiologie : sang, cœur, rein ; neurone, muscle et hormones ; immunologie.", "topicCodes": ["CS.SVT.PHYSIO", "CS.SVT.NERF_HORMONES", "CS.SVT.IMMUNITE"] }
+      ]
+    },
+    {
+      "title": "Culture générale scientifique (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.CG.SCIENCES", "text": "Histoire des sciences, actualité scientifique, santé publique et environnement, question de synthèse.", "topicCodes": ["CS.CG.HISTOIRE_SCIENCES", "CS.CG.ACTUALITE_SCIENTIFIQUE", "CS.CG.SANTE_ENVIRONNEMENT", "CS.CG.SYNTHESE"] }
+      ]
+    }
+  ]
+}

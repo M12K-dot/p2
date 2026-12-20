@@ -1,0 +1,27 @@
+{
+  "id": "recon-bt-eco",
+  "locale": "fr",
+  "exams": [
+    "BT"
+  ],
+  "subject": "ECO",
+  "level": "Brevet de technicien (BT)",
+  "sourceIds": [
+    "recon-bt"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Économie d'entreprise",
+      "items": [
+        {
+          "code": "REC.CX.ECO.BT_ENTREPRISE",
+          "text": "Marché, offre et demande, prix d'équilibre, croissance, firmes multinationales.",
+          "topicCodes": [
+            "CX.ECO.BT_ENTREPRISE"
+          ]
+        }
+      ]
+    }
+  ]
+}

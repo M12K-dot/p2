@@ -1,0 +1,26 @@
+{
+  "id": "concours-admin-culture-generale",
+  "locale": "fr",
+  "exams": ["ENAM", "IRIC", "ESSTIC", "ENS_LETTRES", "POLICE", "GENDARMERIE", "DOUANES"],
+  "subject": "CG",
+  "level": "Concours post-BAC et post-licence",
+  "sourceIds": ["concours-admin-kamerpower-enam-programme-cycle-a", "concours-admin-kamerpower-enam-cycle-a-recrutement", "concours-admin-infospratiques-esstic-2026", "concours-admin-cameroon-tribune-esstic", "concours-admin-prc-arrete-dgsn"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Dissertation de culture générale (reconstitué : épreuve commune ENAM, ESSTIC, IRIC, ENS lettres)",
+      "items": [
+        { "code": "CONC-ADM.CG.ANALYSE_SUJET", "text": "Analyser un sujet de culture générale : mots clés, présupposés, paradoxe, problématique.", "topicCodes": ["CG.FR.DISSERTATION", "FL.LIT.CULTURE_GENERALE"] },
+        { "code": "CONC-ADM.CG.PLAN", "text": "Construire un plan (dialectique, analytique, thématique), rédiger introduction, transitions et conclusion.", "topicCodes": ["CG.FR.DISSERTATION"] },
+        { "code": "CONC-ADM.CG.CULTURE", "text": "Mobiliser des références : histoire contemporaine, philosophie, littérature, sciences et techniques, actualité du Cameroun et du monde.", "topicCodes": ["CG.FR.DISSERTATION", "CG.CG.GEOPOLITIQUE"] }
+      ]
+    },
+    {
+      "title": "Synthèse et résumé (reconstitué : synthèse de dossier ESSTIC, note de synthèse ENAM)",
+      "items": [
+        { "code": "CONC-ADM.SYN.DOSSIER", "text": "Rédiger une note de synthèse objective à partir d'un dossier de plusieurs documents, avec un plan et une confrontation des documents.", "topicCodes": ["CG.FR.SYNTHESE"] },
+        { "code": "CONC-ADM.RES.TEXTE", "text": "Résumer un texte au quart (ou au nombre de mots imposé) en respectant l'ordre, l'énonciation et l'enchaînement logique.", "topicCodes": ["CG.FR.CONTRACTION", "FL.LIT.CONTRACTION"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "recon-concours-admin-logic",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "EMIA",
+    "GENDARMERIE",
+    "POLICE"
+  ],
+  "subject": "LOGIC",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Logique : problèmes",
+      "items": [
+        {
+          "code": "REC.CG.LOGIC.PROBLEMES",
+          "text": "Tableaux de déduction, vrai ou faux, âges, partages, trajets, dénombrement simple.",
+          "topicCodes": [
+            "CG.LOGIC.PROBLEMES"
+          ]
+        }
+      ]
+    }
+  ]
+}

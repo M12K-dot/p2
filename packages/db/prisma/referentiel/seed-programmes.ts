@@ -17,7 +17,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SyllabusFile, SyllabusSourceFile } from "@p2/pedagogy";
 import type { PrismaClient } from "../../src/index";
-import { CLOSED_LISTS, IN_SCOPE, NEW_SUBJECTS, OUT_OF_SCOPE, PREPA_CM, type Scope } from "./programmes-prepa-cm";
+import { CLOSED_LISTS, IN_SCOPE, NEW_SUBJECTS, PREPA_CM, type Scope } from "./programmes-prepa-cm";
 
 export const PROGRAMMES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../contenu/programmes/prepa-cm");
 
@@ -49,13 +49,10 @@ export async function seedProgrammes(db: PrismaClient, dir = PROGRAMMES_DIR): Pr
   const sourceCodes = new Set(sources.map((s) => s.id));
   const ids = new Set(programmes.map((p) => p.id));
   for (const id of Object.keys(IN_SCOPE)) if (!ids.has(id)) throw new Error(`Programme ${id} attendu mais absent de ${dir}`);
-  for (const id of ids) {
-    if (OUT_OF_SCOPE[id]) throw new Error(`Programme ${id} écarté (${OUT_OF_SCOPE[id]}) mais présent dans ${dir}`);
-    if (!IN_SCOPE[id]) throw new Error(`Programme ${id} sans rattachement`);
-  }
+  for (const id of ids) if (!IN_SCOPE[id]) throw new Error(`Programme ${id} sans rattachement`);
 
   const curricula = await db.curriculum.findMany({
-    where: { code: { in: ["CM-FR", "CM-EN"] } },
+    where: { code: { in: [...new Set(Object.values(IN_SCOPE).map((m) => m.curriculum))] } },
     include: { levels: { include: { tracks: { include: { track: true } } } }, tracks: true },
   });
   const curByCode = new Map(curricula.map((c) => [c.code, c]));
@@ -76,7 +73,9 @@ export async function seedProgrammes(db: PrismaClient, dir = PROGRAMMES_DIR): Pr
   const subjectCodes = new Set([...(await db.subject.findMany({ select: { code: true } })).map((s) => s.code), ...NEW_SUBJECTS.map((s) => s.code)]);
   const plan = programmes.map((p) => {
     const m = IN_SCOPE[p.id]!;
-    if (m.curriculum === "CM-FR" ? p.locale !== "fr" : p.locale !== "en") throw new Error(`${p.id} : langue ${p.locale} incompatible avec ${m.curriculum}`);
+    const cur = curByCode.get(m.curriculum);
+    if (!cur) throw new Error(`Programme ${m.curriculum} absent : chargez le référentiel d'abord`);
+    if (p.locale !== (m.locale ?? cur.language)) throw new Error(`${p.id} : langue ${p.locale} incompatible avec ${m.curriculum}`);
     if (m.chapters && m.chapters.length !== p.chapters.length) {
       throw new Error(`${p.id} : ${p.chapters.length} chapitres dans le fichier, ${m.chapters.length} dans le rattachement`);
     }

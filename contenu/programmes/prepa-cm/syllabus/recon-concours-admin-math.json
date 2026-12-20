@@ -1,0 +1,115 @@
+{
+  "id": "recon-concours-admin-math",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "EAMAC",
+    "EAMAU",
+    "EMIA",
+    "ESSEC",
+    "GENDARMERIE",
+    "IFORD",
+    "IIA",
+    "ISSEA",
+    "POLICE"
+  ],
+  "subject": "MATH",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Mathématiques : pourcentages",
+      "items": [
+        {
+          "code": "REC.CG.MATH.POURCENTAGES",
+          "text": "Taux d'évolution, coefficient multiplicateur, évolutions successives et réciproques, indices en base 100.",
+          "topicCodes": [
+            "CG.MATH.POURCENTAGES"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathématiques financières",
+      "items": [
+        {
+          "code": "REC.CG.MATH.FIN_SIMPLE",
+          "text": "Intérêt simple, valeur acquise, escompte commercial et valeur actuelle.",
+          "topicCodes": [
+            "CG.MATH.FIN_SIMPLE"
+          ]
+        },
+        {
+          "code": "REC.CG.MATH.FIN_COMPOSE",
+          "text": "Capitalisation, valeur acquise, actualisation et annuités constantes.",
+          "topicCodes": [
+            "CG.MATH.FIN_COMPOSE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : analyse",
+      "items": [
+        {
+          "code": "REC.CG.MATH.ANALYSE",
+          "text": "Limites usuelles, dérivées, variations, primitives, intégrale simple.",
+          "topicCodes": [
+            "CG.MATH.ANALYSE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : matrices",
+      "items": [
+        {
+          "code": "REC.CG.MATH.MATRICES",
+          "text": "Addition, produit de matrices, déterminant 2×2, inverse, résolution d'un système.",
+          "topicCodes": [
+            "CG.MATH.MATRICES"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : probabilités",
+      "items": [
+        {
+          "code": "REC.CG.MATH.PROBA",
+          "text": "Dénombrement, probabilité d'un événement, événements contraires, indépendants, probabilité conditionnelle.",
+          "topicCodes": [
+            "CG.MATH.PROBA"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : statistiques",
+      "items": [
+        {
+          "code": "REC.CG.MATH.STATS",
+          "text": "Moyenne, médiane, écart type, séries à deux variables, droite de régression, corrélation.",
+          "topicCodes": [
+            "CG.MATH.STATS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maths : suites",
+      "items": [
+        {
+          "code": "REC.CG.MATH.SUITES",
+          "text": "Suites arithmétiques et géométriques, terme général, somme des premiers termes, limite.",
+          "topicCodes": [
+            "CG.MATH.SUITES"
+          ]
+        }
+      ]
+    }
+  ]
+}

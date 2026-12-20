@@ -1,0 +1,36 @@
+{
+  "id": "concours-sci-math",
+  "locale": "fr",
+  "exams": ["ENSP", "ENS_SCIENCES", "ENSET", "ENSTP", "ENSPT", "ENSAI"],
+  "subject": "MATH",
+  "level": "Bachelier C, D, E (concours d'entrée post-BAC)",
+  "sourceIds": ["concours-sci-kamerpower-enspy", "concours-sci-minesup-ens-yde-2022", "concours-sci-minesup-enset-ebolowa-2021"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Analyse (reconstitué à partir du programme de Terminale C/E, niveau concours)",
+      "items": [
+        { "code": "CONC-SCI.MATH.LIMITES", "text": "Limites usuelles, formes indéterminées, limites par le nombre dérivé, croissances comparées.", "topicCodes": ["CS.MATH.ANALYSE_QCM", "MATH.LIMITES"] },
+        { "code": "CONC-SCI.MATH.DERIVEES", "text": "Dérivées, tangentes, variations et extremums traités en temps limité.", "topicCodes": ["CS.MATH.ANALYSE_QCM", "MATH.DERIVATION"] },
+        { "code": "CONC-SCI.MATH.INTEGRALES", "text": "Primitives usuelles, intégration par parties, parité et périodicité, valeur moyenne.", "topicCodes": ["CS.MATH.INTEGRALES_RAPIDES", "MATH.INTEGRALES"] },
+        { "code": "CONC-SCI.MATH.SUITES", "text": "Suites arithmétiques, géométriques, récurrentes ; sommes et limites.", "topicCodes": ["CS.MATH.SUITES_RAPIDES", "MATH.SUITES"] },
+        { "code": "CONC-SCI.MATH.EQDIFF", "text": "Équations différentielles y' = ay + b et y'' + ω²y = 0.", "topicCodes": ["FM.EQ_DIFF"] }
+      ]
+    },
+    {
+      "title": "Algèbre et géométrie (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.MATH.COMPLEXES", "text": "Nombres complexes : formes algébrique, trigonométrique et exponentielle ; formule de Moivre ; racines n-ièmes ; interprétation géométrique.", "topicCodes": ["CS.MATH.COMPLEXES_QCM", "MATH.COMPLEXES"] },
+        { "code": "CONC-SCI.MATH.GEOMETRIE", "text": "Géométrie analytique du plan et de l'espace, coniques, similitudes.", "topicCodes": ["CS.MATH.GEOMETRIE_EXPRESS", "FM.CONIQUES", "FM.SIMILITUDES"] },
+        { "code": "CONC-SCI.MATH.ARITH", "text": "Arithmétique : divisibilité, PGCD, congruences.", "topicCodes": ["MATH.ARITH"] }
+      ]
+    },
+    {
+      "title": "Dénombrement, probabilités et calcul (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.MATH.PROBA", "text": "Dénombrement, probabilités conditionnelles, loi binomiale.", "topicCodes": ["CS.MATH.DENOMBREMENT_PROBA", "MATH.PROBA"] },
+        { "code": "CONC-SCI.MATH.CALCUL", "text": "Calcul rapide sans calculatrice : puissances, fractions, ordres de grandeur.", "topicCodes": ["CS.MATH.CALC_RAPIDE"] }
+      ]
+    }
+  ]
+}

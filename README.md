@@ -9,8 +9,8 @@ finalisation (PWA, hors ligne, durcissement, tests de bout en bout). Plan : [`do
 couverture : [`docs/01-couverture-cameroun.md`](docs/01-couverture-cameroun.md) ;
 mise en production et sauvegardes : [`docs/02-deploiement.md`](docs/02-deploiement.md).
 
-Contenu publié à ce jour : un chapitre complet (Seconde, « Équations du second degré ») et 96 programmes
-repris de Prépa CM, en attente de relecture.
+Contenu à ce jour : un chapitre complet (Seconde, « Équations du second degré ») et les 156 programmes
+repris de Prépa CM (général, technique, BTS, concours), validés et publiés avec `programmes:publish`.
 
 ## Structure
 

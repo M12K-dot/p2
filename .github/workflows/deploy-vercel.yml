@@ -1,0 +1,36 @@
+# Déploie la production Vercel à chaque push sur main.
+# Le compte Vercel (Fmaek) ne voit pas ce dépôt (M12K-dot) : l'intégration Git
+# native est impossible, on passe donc par la CLI avec un token.
+# Secret requis : VERCEL_TOKEN (Settings → Secrets and variables → Actions).
+name: Deploy Vercel (production)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: team_SoEIEy2i0TYMrFOWPXJkskC6
+  VERCEL_PROJECT_ID: prj_A7Q04bhrDsSkxAc7DzojYph3aJjZ
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global vercel@latest
+      # Build côté Vercel (variables sensibles de prod non lisibles par vercel pull).
+      - run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

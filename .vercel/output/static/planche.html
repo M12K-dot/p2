@@ -2,7 +2,7 @@
 // u=chemins ; w,h=taille ; z=échelle ; y=défilement ; sel=élément à montrer ; auto=N joue N manches ; sans=1 ne valide pas la dernière ; cartes=1 ouvre une carte mémo
 const p=new URLSearchParams(location.search),w=+(p.get('w')||375),h=+(p.get('h')||900),k=+(p.get('z')||1),z=document.getElementById('z');z.style.transform='scale('+k+')';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function jouer(d,u,n){const W=d.defaultView;for(let i=0;i<n;i++){
+async function jouer(d,u,n){const W=d.defaultView;const v=d.querySelector('form[novalidate]:not(#manche):not(#exercice)');if(v&&u.includes('avant/')){const g=(await fetch('/'+u.replace(/\/$/,'')+'/reponse-0.txt').then(r=>r.text())).match(/"given":"([^"]*)"/)[1];const r=[...v.querySelectorAll('label')].find(l=>l.textContent.trim()===g);r?.click();await wait(200);v.querySelector('[type=submit]').click();await wait(1700);return}for(let i=0;i<n;i++){
   const form=d.querySelector('#manche,#exercice');if(!form)return;
   const g=await fetch('/'+u.replace(/\/$/,'')+'/geste-'+i+'.json').then(r=>r.json()).catch(()=>null);if(!g)return;
   const set=(el,v)=>{const s=Object.getOwnPropertyDescriptor(W.HTMLInputElement.prototype,'value').set;s.call(el,v);el.dispatchEvent(new W.Event('input',{bubbles:true}))};

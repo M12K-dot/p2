@@ -1,4 +1,4 @@
-<!doctype html><meta name="robots" content="noindex"><title>planche</title><style>body{margin:8px;background:#888;display:flex;gap:10px;align-items:flex-start}iframe{border:0;background:#fff;flex:none}</style><script>
+<!doctype html><meta name="robots" content="noindex"><title>planche</title><style>body{margin:8px;background:#888;display:flex;gap:10px;align-items:flex-start}iframe{border:0;background:#fff;flex:none}</style><body><script>
 const p=new URLSearchParams(location.search),w=+(p.get('w')||375),h=+(p.get('h')||900);
 for(const u of (p.get('u')||'').split(',')){const f=document.createElement('iframe');f.src='/'+u;f.width=w;f.height=h;f.onload=()=>{const y=+(p.get('y')||0);setTimeout(()=>f.contentWindow.scrollTo(0,y),400)};document.body.append(f)}
 </script>

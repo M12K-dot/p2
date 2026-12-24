@@ -1,0 +1,33 @@
+import "server-only";
+import { MEMO_KINDS, baseOfKey, memoOf, tipText, type AnswerSpec } from "@p2/pedagogy";
+
+/**
+ * Ce qu'on montre APRÈS la correction : chaque proposition du QCM avec sa
+ * raison, et une technique pour retenir. Rien de tout cela ne part avec
+ * l'énoncé : le navigateur ne le reçoit qu'une fois la réponse envoyée.
+ */
+
+type Lang = "fr" | "en";
+export type OptionReview = { id: string; label: string; correct: boolean; why: string | null };
+export type MemoTipView = { kind: string; label: string; text: string };
+export type Review = { options: OptionReview[] | null; memo: MemoTipView | null };
+
+export function reviewOf(spec: AnswerSpec, generator: string | null | undefined, lang: Lang, turn: number): Review {
+  const options = spec.type === "MULTIPLE_CHOICE" ? spec.options.map((o) => ({ id: o.id, label: o.label, correct: o.id === spec.correct, why: spec.explanations[o.id] ?? null })) : null;
+  const base = generator ? baseOfKey(generator) : null;
+  // une technique différente d'une manche à l'autre ; la version « base » ne sort jamais du programme de la classe
+  const tips = base ? memoOf(base, true).tips : [], tip = tips.length ? tips[Math.abs(turn) % tips.length]! : null;
+  return { options, memo: tip ? { kind: tip[0], label: MEMO_KINDS[tip[0]][lang === "en" ? 1 : 0], text: tipText(tip, lang) } : null };
+}
+
+/**
+ * Indices d'un exercice. Un QCM d'au moins trois choix gagne un dernier indice :
+ * un leurre écarté, avec sa raison. Avec deux choix, ce serait donner la réponse.
+ */
+export function hintsOf(i: { spec: AnswerSpec; hints: string[]; lang: Lang }): string[] {
+  const s = i.spec;
+  if (s.type !== "MULTIPLE_CHOICE" || s.options.length < 3) return i.hints;
+  const out = s.options.find((o) => o.id !== s.correct && s.explanations[o.id]);
+  if (!out) return i.hints;
+  return [...i.hints, i.lang === "en" ? `You can rule out "${out.label}". ${s.explanations[out.id]}` : `Tu peux écarter « ${out.label} ». ${s.explanations[out.id]}`];
+}

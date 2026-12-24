@@ -1,43 +1,54 @@
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { SceneArt } from "@/components/game/scene-art";
 import { buttonClass } from "@/components/ui/button";
 import { getSession, homeFor } from "@/server/auth/session";
 import { classesWithGames } from "@/server/referentiel";
 
-function Parabole() {
+/** Un aperçu fidèle du site : un jeu, une question expliquée, une carte mémo. */
+function Apercu() {
+  const options = [
+    ["A", "(x + 3)(x − 3)", "juste", "x² − 9 = x² − 3² : c'est a² − b² = (a + b)(a − b)."],
+    ["B", "(x − 3)²", "faux", "Ce carré donne x² − 6x + 9."],
+    ["C", "(x − 9)(x + 1)", "", "En développant : x² − 8x − 9."],
+  ] as const;
   return (
-    <svg viewBox="0 0 320 220" className="w-full max-w-md" role="img" aria-label="Parabole coupant l'axe en deux points, Δ positif">
-      <defs>
-        <pattern id="grille" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M20 0H0V20" fill="none" stroke="#fff" strokeOpacity=".08" />
-        </pattern>
-      </defs>
-      <rect width="320" height="220" rx="24" fill="url(#grille)" />
-      <path d="M20 150H300M160 20V205" stroke="#fff" strokeOpacity=".35" strokeWidth="1.5" />
-      <path d="M19.9 30Q160 370 300.1 30" fill="none" stroke="var(--color-soleil-400)" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="84" cy="150" r="8" fill="var(--color-laterite-500)" stroke="#fff" strokeWidth="3" />
-      <circle cx="236" cy="150" r="8" fill="var(--color-laterite-500)" stroke="#fff" strokeWidth="3" />
-      <text x="70" y="178" fill="#fff" fontFamily="var(--font-mono)" fontSize="14">x₁</text>
-      <text x="224" y="178" fill="#fff" fontFamily="var(--font-mono)" fontSize="14">x₂</text>
-      <g transform="translate(196 44)">
-        <rect width="104" height="40" rx="12" fill="#fff" />
-        <text x="14" y="26" fill="var(--color-ndop-800)" fontFamily="var(--font-mono)" fontWeight="700" fontSize="16">Δ &gt; 0</text>
-      </g>
-    </svg>
+    <div className="relative mx-auto w-full max-w-md pb-10 text-encre" aria-hidden>
+      <div className="overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-flottant)]">
+        <SceneArt scene="forge" className="h-32 w-full" />
+        <div className="p-4">
+          <div className="mb-3 flex gap-1">{["bg-kola-500", "bg-kola-500", "bg-laterite-500", "bg-craie-2", "bg-craie-2"].map((c, i) => <span key={i} className={`h-2.5 flex-1 rounded-full ${c}`} />)}</div>
+          <p className="text-lg font-semibold">Factorise x² − 9.</p>
+          <div className="mt-3 space-y-2">
+            {options.map(([l, o, etat, why]) => (
+              <div key={l} className={`flex items-start gap-2.5 rounded-2xl border-2 p-2.5 ${etat === "juste" ? "border-kola-500 bg-kola-50" : etat === "faux" ? "border-laterite-500 bg-laterite-50" : "border-trait"}`}>
+                <span className={`grid size-8 shrink-0 place-items-center rounded-lg font-display font-extrabold ${etat === "juste" ? "bg-kola-500 text-white" : etat === "faux" ? "bg-laterite-500 text-white" : "bg-ndop-50 text-ndop-700"}`}>{etat ? <Icon name={etat} size={16} /> : l}</span>
+                <span className="min-w-0"><span className="block leading-tight font-semibold">{o}</span><span className="block text-sm leading-snug text-encre-2">{why}</span></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="absolute -right-2 bottom-0 flex max-w-64 rotate-2 gap-2.5 rounded-2xl border-2 border-soleil-500 bg-soleil-100 p-3 shadow-[var(--shadow-flottant)] sm:-right-6">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-soleil-400"><Icon name="image" size={20} /></span>
+        <p className="text-sm leading-snug font-semibold"><span className="block text-soleil-700">Pour retenir</span>Une différence de deux carrés s'ouvre toujours en deux portes : + et −.</p>
+      </div>
+    </div>
   );
 }
 
 export default async function Accueil() {
   const [s, { classes, games }] = await Promise.all([getSession(), classesWithGames()]);
   const etapes = [
-    ["Révise la méthode", "Une fiche courte et un exemple résolu, étape par étape."],
-    ["Joue", "Relie, trie, range, place un point ou calcule. Sans chrono : seule la justesse compte."],
-    ["Monte de niveau", "Trois niveaux par jeu, une étoile à chaque niveau gagné."],
-    ["Bats le boss", "Il réunit tout le programme de ta classe dans un seul combat."],
+    ["pirogue", "Révise la méthode", "Une fiche courte et un exemple résolu, étape par étape."],
+    ["portes", "Joue", "Relie, trie, range, place un point ou calcule. Sans chrono : seule la justesse compte."],
+    ["cartes", "Retiens", "Des cartes à retrouver de mémoire et une technique pour chaque compétence, au bon moment."],
+    ["boss", "Bats le boss", "Il réunit tout le programme de ta classe dans un seul combat."],
   ] as const;
   return (
     <main>
-      <section className="motif-ndop text-white">
+      <section className="bg-ndop-800 text-white">
         <div className="mx-auto max-w-6xl px-5 pb-16 pt-6">
           <header className="flex items-center justify-between">
             <span className="rounded-2xl bg-white px-3 py-1.5 text-encre"><Logo /></span>
@@ -47,10 +58,9 @@ export default async function Accueil() {
               <Link href="/connexion" className={buttonClass("contour-nuit", "sm")}>Se connecter</Link>
             )}
           </header>
-          <div className="mt-14 grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+          <div className="mt-10 grid sm:mt-14 items-center gap-10 md:grid-cols-[1.1fr_1fr]">
             <div>
-              <p className="inline-flex rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-soleil-300">Mathématiques · Cameroun</p>
-              <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] sm:text-6xl">
+              <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-6xl">
                 Les maths de ta classe, <span className="text-soleil-400">en jeux.</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg text-ndop-100">
@@ -63,20 +73,20 @@ export default async function Accueil() {
                 <Link href="/inscription?profil=enseignant" className={buttonClass("discret-nuit", "lg")}>Je suis enseignant</Link>
               </div>
             </div>
-            <div className="flex justify-center"><Parabole /></div>
+            <Apercu />
           </div>
         </div>
+        <div aria-hidden className="lisiere h-2" />
       </section>
 
       <section className="texture-craie">
         <div className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="text-3xl font-bold">Comment ça marche</h2>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {etapes.map(([titre, texte], i) => (
-              <li key={titre} className="rounded-2xl border border-trait bg-white p-4 shadow-[var(--shadow-relief)]">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-ndop-700 font-display font-bold text-white">{i + 1}</span>
-                <p className="mt-3 text-lg font-bold">{titre}</p>
-                <p className="mt-1 text-encre-2">{texte}</p>
+            {etapes.map(([decor, titre, texte]) => (
+              <li key={titre} className="overflow-hidden rounded-[var(--radius-card)] border border-trait bg-white shadow-[var(--shadow-relief)]">
+                <SceneArt scene={decor} className="h-32 w-full" />
+                <div className="p-4"><p className="text-lg font-bold">{titre}</p><p className="mt-1 leading-snug text-encre-2">{texte}</p></div>
               </li>
             ))}
           </ol>

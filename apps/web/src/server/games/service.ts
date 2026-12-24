@@ -9,6 +9,7 @@ import { asUser, system } from "../db";
 import { consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
 import { LearningError, chapterState, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
 import { arena, cardFor, configOf, langOf, type GameCard, type Lang } from "./catalog";
+import { hintsOf, reviewOf, type Review } from "../learning/review";
 import { stableUuid } from "../learning/token";
 import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
 
@@ -145,7 +146,7 @@ export async function gameSession(userId: string, sessionId: string): Promise<Ga
 
 export type RoundOutcome =
   | { unreadable: string }
-  | { verdict: Verdict; solution: string[]; damage: number; lifeLost: boolean; view: GameView; rewards: RewardSummary };
+  | { verdict: Verdict; solution: string[]; review: Review; damage: number; lifeLost: boolean; view: GameView; rewards: RewardSummary };
 
 export async function submitRound(userId: string, sessionId: string, roundIndex: number, answer: unknown, hintsUsed: number): Promise<RoundOutcome> {
   const before = await asUser(userId, (tx) => tx.gameSession.findFirst({ where: { id: sessionId }, include: { game: { select: { code: true } } } }));
@@ -162,7 +163,7 @@ export async function submitRound(userId: string, sessionId: string, roundIndex:
   const result = grade(inst.spec, answer, lang);
   if (result.status === "unreadable") return { unreadable: result.message };
 
-  const hints = Math.max(0, Math.min(inst.hints.length, Math.floor(Number(hintsUsed) || 0)));
+  const hints = Math.max(0, Math.min(hintsOf({ ...inst, lang }).length, Math.floor(Number(hintsUsed) || 0)));
   const exercise = await asUser(userId, (tx) => tx.exercise.findFirst({
     where: { chapterId: g.g.chapterId, generator: r.generator, difficulty: r.difficulty, status: "PUBLISHED" },
     orderBy: [{ lessonId: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
@@ -223,7 +224,7 @@ export async function submitRound(userId: string, sessionId: string, roundIndex:
     return { step, updated, rewards };
   });
   return {
-    verdict: result, solution: inst.solution, damage: out.step.result.damage, lifeLost: out.step.result.lifeLost,
+    verdict: result, solution: inst.solution, review: reviewOf(inst.spec, r.generator, lang, roundIndex + r.seed), damage: out.step.result.damage, lifeLost: out.step.result.lifeLost,
     view: view(g, out.updated, ""), rewards: out.rewards,
   };
 }

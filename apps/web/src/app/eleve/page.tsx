@@ -1,9 +1,14 @@
 import { requireUser } from "@/server/auth/session";
 import { asUser } from "@/server/db";
 import Link from "next/link";
-import { Alert, Badge, Card, Stat } from "@/components/ui/card";
+import { Alert, Card } from "@/components/ui/card";
+import { Icon } from "@/components/icons";
+import { SceneArt } from "@/components/game/scene-art";
+import { startGameFormAction } from "@/app/actions/games";
 import { buttonClass } from "@/components/ui/button";
+import { nextStep } from "@/server/learning/next-step";
 import { arena } from "@/server/games/catalog";
+import { dueCount } from "@/server/memo/service";
 import { rewardsProfile } from "@/server/gamification/service";
 import { studentChapters } from "@/server/learning/service";
 import { studentSyllabi } from "@/server/content/programmes";
@@ -30,53 +35,73 @@ export default async function EleveAccueil() {
     }),
   );
   if (!student) return <Alert tone="erreur">{d.profileMissing}</Alert>;
-  const [subjects, programmes, access, jeux, rewards] = await Promise.all([
+  const [subjects, programmes, access, jeux, rewards, due] = await Promise.all([
     studentChapters(s.user.id), studentSyllabi(s.user.id), accessFor(system("droits d'accès de l'élève connecté"), s.user.id),
-    arena(s.user.id), rewardsProfile(s.user.id, new Date(), locale),
+    arena(s.user.id), rewardsProfile(s.user.id, new Date(), locale), dueCount(s.user.id),
   ]);
   const daily = rewards?.missions.filter((m) => m.kind === "DAILY") ?? [];
   const until = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-CM", { dateStyle: "long", timeZone: "Africa/Douala" });
+  const step = nextStep(jeux, due);
+  const sceneOf = new Map(jeux.chapters.map((c) => [c.slug, c.games[0]?.scene ?? "portes"]));
+  const level = rewards?.level ?? student.level, into = rewards?.into ?? 0, needed = rewards?.needed ?? 1;
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-wrap items-end justify-between gap-4">
+      <section className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <div>
-          <p className="text-sm font-semibold text-encre-3">{student.academicLevel?.name ?? d.noLevel}{student.track ? ` · ${student.track.code}` : ""}</p>
-          <h1 className="text-4xl font-extrabold">{d.hello(s.user.displayName)}</h1>
-          <p className="mt-1 text-encre-2">{d.pseudonym} <span className="font-mono font-semibold">{student.pseudonym}</span></p>
+          <h1 className="text-3xl font-extrabold sm:text-4xl">{d.hello(s.user.displayName)}</h1>
+          <p className="mt-0.5 text-encre-2">{student.academicLevel?.name ?? d.noLevel}{student.track ? ` ${student.track.code}` : ""} · {d.pseudonym} <span className="font-semibold">{student.pseudonym}</span>{student.leaderboardOptIn ? null : ` (${d.hidden})`}</p>
         </div>
-        <Badge tone={student.leaderboardOptIn ? "kola" : "gris"}>{student.leaderboardOptIn ? d.visible : d.hidden}</Badge>
-      </section>
-
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={d.progress}>
-        <Stat label={d.level} value={student.level} tone="ndop" />
-        <Stat label={d.xp} value={student.xpTotal} tone="soleil" />
-        <Stat label={d.streak} value={d.streakValue(rewards?.streak.current ?? 0)} hint={d.record(student.longestStreak)} tone="laterite" />
-        <Stat label={d.classes} value={student._count.classes} tone="kola" />
+        <dl className="flex w-full items-stretch gap-2 sm:w-auto" aria-label={d.progress}>
+          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-trait bg-white px-3 py-2 sm:min-w-56">
+            <span aria-hidden className="grid size-11 shrink-0 rotate-45 place-items-center rounded-xl bg-ndop-700 font-display text-lg font-extrabold text-white"><span className="-rotate-45">{level}</span></span>
+            <div className="min-w-0 flex-1 pl-1">
+              <dt className="text-sm font-semibold">{d.level} {level}</dt>
+              <dd><span className="block h-2 overflow-hidden rounded-full bg-craie-2"><span className="block h-full rounded-full bg-soleil-400" style={{ width: `${Math.min(100, (into / Math.max(1, needed)) * 100)}%` }} /></span><span className="text-xs text-encre-3 tabular-nums">{into} / {needed} XP</span></dd>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-2xl border border-trait bg-white px-3 py-2 text-laterite-600"><Icon name="flamme" /><div><dt className="sr-only">{d.streak}</dt><dd className="font-display text-lg leading-none font-bold tabular-nums">{d.streakValue(rewards?.streak.current ?? 0)}</dd></div></div>
+          <div className="flex items-center gap-1.5 rounded-2xl border border-trait bg-white px-3 py-2 text-soleil-700"><Icon name="etoile" /><div><dt className="sr-only">{t.rewards.starsLabel}</dt><dd className="font-display text-lg leading-none font-bold tabular-nums">{jeux.stars}</dd></div></div>
+        </dl>
       </section>
 
       {jeux.total ? (
-        <section aria-labelledby="arene" className="motif-ndop grid gap-6 rounded-[var(--radius-card)] p-6 text-white lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <h2 id="arene" className="text-2xl font-bold">{t.games.dashTitle}</h2>
-            <p className="mt-1 text-white/85">{t.games.dashText(jeux.total)}</p>
-            <p className="mt-3 font-semibold text-soleil-300 tabular-nums">{t.games.stars(jeux.stars, jeux.maxStars)}</p>
-            <Link href="/eleve/jeux" className={buttonClass("soleil", "lg", "mt-4")}>{t.games.dashGo}</Link>
-          </div>
-          {daily.length ? (
-            <div className="rounded-2xl bg-ndop-950/45 p-4">
-              <h3 className="font-bold">{t.games.missions}</h3>
-              <ul className="mt-2 space-y-2 text-sm">
+        <div className="grid gap-4 lg:grid-cols-[1.700fr_1fr]">
+          {step ? (
+            <section aria-labelledby="maintenant" className="flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-ndop-800 text-white sm:flex-row">
+              <SceneArt scene={step.kind === "review" ? "cartes" : step.game.boss ? "boss" : step.game.scene} className="h-36 w-full shrink-0 sm:h-auto sm:w-64" />
+              <div className="flex flex-1 flex-col items-start gap-2 p-5 sm:p-6">
+                <p className="text-sm font-semibold text-soleil-300">{d.now[step.kind]}</p>
+                <h2 id="maintenant" className="text-2xl leading-tight font-bold sm:text-3xl">{step.kind === "review" ? d.reviewTitle(step.due) : step.game.name}</h2>
+                <p className="leading-snug text-white/85">{step.kind === "review" ? d.reviewText : step.game.pitch}</p>
+                {step.kind === "review" ? <Link href="/eleve/memo" className={buttonClass("soleil", "lg", "mt-auto")}>{d.reviewGo}</Link> : (
+                  <form action={startGameFormAction} className="mt-auto pt-2">
+                    <input type="hidden" name="code" value={step.game.code} /><input type="hidden" name="chapter" value={step.chapter} />
+                    {step.kind === "resume" ? null : <input type="hidden" name="level" value={step.level} />}
+                    <button className={buttonClass("soleil", "lg")}>{step.kind === "resume" ? t.games.resume : `${t.games.play}, ${t.games.level(step.level).toLowerCase()}`}</button>
+                  </form>
+                )}
+              </div>
+            </section>
+          ) : null}
+          <Card className="flex flex-col gap-4">
+            <h2 className="text-lg font-bold">{t.games.missions}</h2>
+            {daily.length ? (
+              <ul className="space-y-3">
                 {daily.map((m) => (
-                  <li key={m.code} className="flex items-center justify-between gap-3">
-                    <span className={m.done ? "text-white/60 line-through" : ""}>{m.title}</span>
-                    <span className="shrink-0 font-semibold text-soleil-300 tabular-nums">{Math.min(m.progress, m.target)} / {m.target}</span>
+                  <li key={m.code} className="flex items-start gap-3">
+                    <span aria-hidden className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-2 ${m.done ? "border-kola-500 bg-kola-500 text-white" : "border-trait bg-craie"}`}>{m.done ? <Icon name="juste" size={13} /> : null}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className={`block leading-snug font-semibold ${m.done ? "text-kola-700" : ""}`}>{m.title}</span>
+                      <span className="mt-1 flex items-center gap-2 text-xs text-encre-3 tabular-nums"><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-craie-2"><span className="block h-full rounded-full bg-kola-500" style={{ width: `${Math.min(100, (m.progress / Math.max(1, m.target)) * 100)}%` }} /></span>{Math.min(m.progress, m.target)} / {m.target} · +{m.rewardXp} XP</span>
+                    </span>
                   </li>
                 ))}
               </ul>
-            </div>
-          ) : null}
-        </section>
+            ) : <p className="text-encre-2">{t.rewards.noMission}</p>}
+            <Link href="/eleve/jeux" className={buttonClass("contour", "md", "mt-auto")}><Icon name="jeux" size={20} />{t.games.dashTitle} ({jeux.total})</Link>
+          </Card>
+        </div>
       ) : null}
 
       {access.premium ? (
@@ -95,26 +120,31 @@ export default async function EleveAccueil() {
         <Alert tone="attention" title={d.consentTitle}>{d.consentText}</Alert>
       ) : null}
 
-      <section aria-labelledby="matieres" className="space-y-4">
+      <section aria-labelledby="matieres" className="space-y-5">
         <h2 id="matieres" className="text-2xl font-bold">{d.subjects}</h2>
         {subjects.length === 0 ? <Card><p className="text-encre-2">{d.empty}</p></Card> : subjects.map((sub) => (
-          <Card key={sub.code}>
-            <h3 className="text-lg font-bold">{locale === "en" ? sub.nameEn ?? sub.name : sub.name}</h3>
-            <ul className="mt-3 divide-y divide-trait">
-              {sub.chapters.map((c) => (
-                <li key={c.slug} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="font-semibold">{c.title}</p>
-                    <p className="text-sm text-encre-3">{d.lessonsDone(c.completed, c.lessons)}</p>
-                    <div className="mt-1.5 h-2 w-48 max-w-full rounded-full bg-craie-2" aria-hidden>
-                      <div className="h-full rounded-full bg-kola-500" style={{ width: `${c.lessons ? Math.round((c.completed / c.lessons) * 100) : 0}%` }} />
-                    </div>
-                  </div>
-                  <Link href={`/eleve/chapitre/${c.slug}`} className={buttonClass("primaire", "sm")}>{d.open}</Link>
-                </li>
-              ))}
+          <div key={sub.code}>
+            <h3 className="mb-3 text-lg font-bold text-encre-2">{locale === "en" ? sub.nameEn ?? sub.name : sub.name}</h3>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {sub.chapters.map((c) => {
+                const pct = c.lessons ? Math.round((c.completed / c.lessons) * 100) : 0;
+                return (
+                  <li key={c.slug}>
+                    <Link href={`/eleve/chapitre/${c.slug}`} className="group flex h-full overflow-hidden rounded-[var(--radius-card)] border border-trait bg-white shadow-[var(--shadow-relief)] transition-colors hover:border-ndop-400">
+                      <SceneArt scene={sceneOf.get(c.slug) ?? "portes"} className="w-20 shrink-0" />
+                      <span className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3.5">
+                        <span className="leading-tight font-semibold group-hover:text-ndop-700">{c.title}</span>
+                        <span>
+                          <span className="block h-2 overflow-hidden rounded-full bg-craie-2" aria-hidden><span className="block h-full rounded-full bg-kola-500" style={{ width: `${pct}%` }} /></span>
+                          <span className="mt-1 block text-xs text-encre-3">{d.lessonsDone(c.completed, c.lessons)}</span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
-          </Card>
+          </div>
         ))}
       </section>
       {programmes.length ? (

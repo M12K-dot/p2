@@ -36,22 +36,22 @@ export default async function ChapitrePage({ params }: { params: Promise<{ slug:
     <div className="space-y-8">
       <header className="space-y-2">
         <Link href="/eleve" className="text-sm font-semibold text-ndop-600 hover:underline">{t.back}</Link>
-        <h1 className="text-4xl font-extrabold">{st.chapter.title}</h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{st.chapter.title}</h1>
         {st.chapter.summary ? <p className="max-w-2xl text-lg text-encre-2">{st.chapter.summary}</p> : null}
         <p className="text-sm font-semibold text-encre-3">{t.lessonsDone(done, st.lessons.length)}</p>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         {st.diagnostic && !st.diagnostic.last ? (
-          <Card className="motif-ndop border-0 text-white">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-soleil-300">{t.start}</p>
+          <Card className="border-0 bg-ndop-800 text-white">
+            <p className="text-sm font-semibold text-soleil-300">{t.start}</p>
             <h2 className="mt-1 text-2xl font-bold">{t.diagTitle(st.diagnostic.items)}</h2>
             <p className="mt-2 text-white/85">{t.diagPitch}</p>
             <Link href={`/eleve/chapitre/${slug}/diagnostic`} className={cn(buttonClass("soleil", "lg"), "mt-5")}>{t.diagGo}</Link>
           </Card>
         ) : (
           <Card className="border-2 border-ndop-200">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ndop-600">{t.rec[rec.kind]}</p>
+            <p className="text-sm font-semibold text-ndop-600">{t.rec[rec.kind]}</p>
             <h2 className="mt-1 text-2xl font-bold">{rec.kind === "done" ? t.allMastered : recSkill?.name ?? t.keepGoing}</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-encre-2">{rec.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
             {rec.lessonSlug ? <Link href={`/eleve/chapitre/${slug}/lecon/${rec.lessonSlug}`} className={cn(buttonClass("primaire", "lg"), "mt-5")}>{t.continue}</Link> : null}
@@ -120,7 +120,7 @@ export default async function ChapitrePage({ params }: { params: Promise<{ slug:
         </ul>
       </section>
 
-      <Alert tone="info">{t.needsJs}</Alert>
+      <noscript><Alert tone="info">{t.needsJs}</Alert></noscript>
     </div>
   );
 }

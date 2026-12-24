@@ -6,6 +6,9 @@ import { Alert } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
 import { LessonContent } from "@/components/learning/lesson-content";
 import { ExercisePlayer } from "@/components/learning/exercise-player";
+import { FlashDeck } from "@/components/memo/flash-deck";
+import { MemoTips } from "@/components/memo/memo-skill";
+import { lessonMemo } from "@/server/memo/service";
 import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +49,7 @@ export default async function LeconPage({ params }: { params: Promise<{ slug: st
     throw e;
   }
   const { lesson, state } = page;
+  const memo = await lessonMemo(s.user.id, lesson.id); // leçon déjà contrôlée : ouverte pour cet élève
   const index = state.lessons.findIndex((l) => l.id === lesson.id);
 
   return (
@@ -57,6 +61,19 @@ export default async function LeconPage({ params }: { params: Promise<{ slug: st
       </header>
 
       <LessonContent explanation={page.explanation} example={page.workedExample} t={t} />
+
+      {memo.skills.length ? (
+        <section aria-labelledby="retenir" lang={memo.lang} className="grid gap-6 rounded-[var(--radius-card)] border-2 border-soleil-300 bg-soleil-100/40 p-5 sm:p-6 lg:grid-cols-2">
+          <div className="space-y-4">
+            <h2 id="retenir" className="text-2xl font-bold">{tt.memo.lessonTitle}</h2>
+            {memo.skills.map((k) => <MemoTips key={k.id} tips={k.tips} />)}
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-lg font-bold">{tt.memo.lessonCards}</h3>
+            <FlashDeck compact userId={s.user.id} cards={memo.skills.flatMap((k) => k.cards.map((c, i) => ({ id: `${k.id}.${i}`, skill: k.name, ...c })))} />
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="entrainement" className="space-y-3">
         <h2 id="entrainement" className="text-2xl font-bold">{t.yourTurn}</h2>

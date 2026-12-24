@@ -2,20 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { SCENES, markOf, type SceneKind, type VisualEvent, type VisualState } from "@p2/game";
-import { ARCADE_PREFIX } from "@p2/pedagogy/client";
+import { ARCADE_PREFIX, isExtraChapter } from "@p2/pedagogy/client";
 import type { Verdict } from "@p2/pedagogy";
 import { abandonGameAction, startGameFormAction, submitRoundAction } from "@/app/actions/games";
 import type { GameView } from "@/server/games/service";
 import type { RewardSummary } from "@/server/gamification/service";
 import { Alert, Badge } from "@/components/ui/card";
 import { Button, buttonClass } from "@/components/ui/button";
-import { CorrectionView } from "@/components/learning/correction";
-import { MathText } from "@/components/learning/math-text";
+import { Icon } from "@/components/icons";
+import { ActionBar } from "@/components/learning/action-bar";
+import { CorrectionView, Mark, reviewedOf } from "@/components/learning/correction";
+import { HintButton, HintList } from "@/components/learning/hints";
 import { QuestionFields, QuestionText, allFilled, answerOf, initialValues } from "@/components/learning/question-fields";
+import type { Review } from "@/server/learning/review";
 import { useT } from "@/i18n/client";
 import { GameStage } from "./game-stage";
+import { Hud } from "./hud";
 import { RewardsSummary } from "./rewards-summary";
 
 const isScene = (s: string): s is SceneKind => (SCENES as readonly string[]).includes(s);
@@ -36,7 +40,7 @@ export function toVisual(v: GameView): VisualState {
 }
 
 type Round = NonNullable<GameView["round"]>;
-type Outcome = { verdict: Verdict; solution: string[]; damage: number; lifeLost: boolean; rewards: RewardSummary };
+type Outcome = { verdict: Verdict; solution: string[]; review: Review; damage: number; lifeLost: boolean; rewards: RewardSummary };
 
 /** Les jeux de classe se choisissent dans l'arène ; ceux d'un chapitre, sur la page du chapitre. */
 const backOf = (chapterSlug: string) => (chapterSlug.startsWith(ARCADE_PREFIX) ? "/eleve/jeux" : `/eleve/chapitre/${chapterSlug}/jeux`);
@@ -56,6 +60,13 @@ export function GamePlayer({ initial }: { initial: GameView }) {
   const [event, setEvent] = useState<{ id: number; e: VisualEvent } | null>(null);
   const [pending, start] = useTransition();
   const panel = useRef<HTMLDivElement>(null);
+  const after = useRef<HTMLDivElement>(null);
+  // La correction arrive sous les yeux : sur les propositions elles-mêmes pour un QCM, sinon sur le bloc de correction.
+  useEffect(() => {
+    if (!outcome) return;
+    const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    (outcome.review.options ? panel : after).current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  }, [outcome]);
   const visual = useMemo(() => toVisual(view), [view]);
 
   const finished = view.status !== "IN_PROGRESS";
@@ -71,7 +82,7 @@ export function GamePlayer({ initial }: { initial: GameView }) {
       } catch { setError({ msg: tp.networkError }); return; } // réseau coupé : la réponse reste à l'écran, on peut renvoyer
       if (!r.ok) { setError({ msg: r.error, reload: r.reload }); return; }
       if ("unreadable" in r) { setUnreadable(r.unreadable); return; }
-      setOutcome({ verdict: r.verdict, solution: r.solution, damage: r.damage, lifeLost: r.lifeLost, rewards: r.rewards });
+      setOutcome({ verdict: r.verdict, solution: r.solution, review: r.review, damage: r.damage, lifeLost: r.lifeLost, rewards: r.rewards });
       setView(r.view);
       const id = Date.now();
       setEvent({ id, e: { kind: "round", mark: markOf(r.verdict.score, r.lifeLost), damage: r.damage, lifeLost: r.lifeLost } });
@@ -88,36 +99,36 @@ export function GamePlayer({ initial }: { initial: GameView }) {
   const locked = pending || outcome !== null;
   const back = backOf(view.game.chapterSlug), arcade = back === "/eleve/jeux";
 
+  const tone = !outcome ? "libre" : outcome.verdict.correct ? "juste" : outcome.verdict.score > 0 ? "presque" : "faux";
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Link href={back} className="text-sm font-semibold text-ndop-600 hover:underline">{arcade ? t.backArena : t.backChapter}</Link>
-          <h1 className="text-3xl font-extrabold">{view.game.name}</h1>
-          <p className="max-w-2xl text-encre-2">{view.game.pitch}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="ndop">{t.level(view.baseDifficulty)}</Badge>
-          <Badge tone="gris">{t.noTimer}</Badge>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <header className="flex items-start gap-3">
+        <Link href={back} aria-label={(arcade ? t.backArena : t.backChapter).replace("← ", "")} className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-trait bg-white text-ndop-700 hover:border-ndop-400"><Icon name="fleche" className="rotate-180" /></Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl leading-tight font-extrabold sm:text-2xl">{view.game.name}</h1>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-encre-3"><span>{t.level(view.baseDifficulty)}</span><span aria-hidden>·</span><span>{t.noTimer}</span></p>
         </div>
       </header>
 
-      <GameStage state={visual} event={event} />
+      <div className="overflow-hidden rounded-[var(--radius-card)] border border-trait shadow-[var(--shadow-relief)]">
+        <GameStage state={visual} event={event} />
+        <Hud view={view} />
+      </div>
 
-      {view.difficultyReason ? <p className="text-sm text-encre-3">{view.difficultyReason}</p> : null}
+      {view.results.length === 0 && !outcome ? <p className="text-encre-2">{view.game.pitch}{view.difficultyReason ? <span className="block text-sm text-encre-3">{view.difficultyReason}</span> : null}</p> : null}
 
-      <div ref={panel} className="scroll-mt-24">
+      <div ref={panel} className="scroll-mt-20 space-y-4">
         {round && (!finished || outcome) ? (
-          <div className="rounded-[var(--radius-card)] border border-trait bg-white p-5 shadow-[var(--shadow-relief)]">
+          <div className="rounded-[var(--radius-card)] border border-trait bg-white p-4 shadow-[var(--shadow-relief)] sm:p-6">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone="soleil">{t.round(round.index + 1, view.boss ? null : view.totalRounds)}</Badge>
-              <span className="font-semibold">{round.label}</span>
+              <span className="text-sm font-semibold text-encre-3">{round.label}</span>
               {round.extra ? <Badge tone="laterite">{t.extraRound}</Badge> : null}
             </div>
             <QuestionText q={round} />
 
-            <form className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-              <QuestionFields key={round.index} q={round} values={values} onChange={setValues} disabled={locked} />
+            <form id="manche" className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+              <QuestionFields key={round.index} q={round} values={values} onChange={setValues} disabled={locked} reviewed={reviewedOf(outcome?.verdict, outcome?.review)} />
               {missing ? <Alert tone="attention">{tp.fillAll}</Alert> : null}
               {unreadable ? <Alert tone="attention" title={tp.unreadableTitle}>{unreadable} {t.unreadable}</Alert> : null}
               {error ? (
@@ -126,46 +137,43 @@ export function GamePlayer({ initial }: { initial: GameView }) {
                   {error.reload ? <button type="button" className="font-semibold underline" onClick={() => router.refresh()}>{tp.reload}</button> : null}
                 </Alert>
               ) : null}
-              {outcome ? null : (
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button type="submit" disabled={pending} aria-busy={pending}>{pending ? t.judging : view.boss ? t.strike : t.submit}</Button>
-                  {hints < round.hints.length ? (
-                    <Button type="button" variant="discret" onClick={() => setHints((h) => h + 1)}>
-                      {hints === 0 ? tp.hint : tp.moreHint} {tp.hintsLeft(round.hints.length - hints)}
-                    </Button>
-                  ) : null}
-                </div>
-              )}
             </form>
-
-            {hints > 0 ? (
-              <ol className="mt-4 space-y-2" aria-label={tp.hints}>
-                {round.hints.slice(0, hints).map((h, i) => (
-                  <li key={i} className="rounded-2xl border-2 border-dashed border-soleil-300 bg-soleil-100/50 px-4 py-2.5 text-[0.95rem]">
-                    <span className="font-semibold text-soleil-700">{tp.hintN(i + 1)}</span><MathText>{h}</MathText>
-                  </li>
-                ))}
-                <li className="text-xs text-encre-3">{t.hintNote}</li>
-              </ol>
-            ) : null}
+            <HintList hints={round.hints} shown={hints} note={t.hintNote} />
           </div>
         ) : null}
 
         {outcome ? (
-          <div className="mt-4 space-y-4" aria-live="polite">
-            <CorrectionView verdict={outcome.verdict} solution={outcome.solution} partLabels={partLabels} />
-            <p className="font-semibold">
-              {outcome.lifeLost ? t.lifeLost : view.boss ? t.bossHit(view.boss.name, outcome.damage) : t.roundWon}
-              {view.boss ? t.bossLeft(view.boss.hp, view.boss.maxHp) : ""}
-            </p>
-            {finished ? null : <Button type="button" onClick={next}>{t.nextRound}</Button>}
+          <div ref={after} className="scroll-mt-20 space-y-4" aria-live="polite">
+            <CorrectionView verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={partLabels} />
+            {view.boss ? <p className="font-semibold">{outcome.lifeLost ? t.lifeLost : t.bossHit(view.boss.name, outcome.damage)}{t.bossLeft(view.boss.hp, view.boss.maxHp)}</p> : null}
             <RewardsSummary rewards={outcome.rewards} />
           </div>
         ) : null}
+
+        {finished && !outcome ? null : (
+          <ActionBar tone={tone} tabs={false}>
+            {outcome ? (
+              <>
+                <span className="flex min-w-0 flex-1 items-center gap-2 leading-tight">
+                  <Mark correct={outcome.verdict.correct} score={outcome.verdict.score} size={32} />
+                  <span><span className="block font-display font-bold">{outcome.verdict.correct ? all.correction.right : outcome.verdict.score > 0 ? all.correction.partialShort : all.correction.wrong}</span><span className="block text-sm text-encre-2">{outcome.lifeLost ? t.lifeLost : outcome.rewards.xp ? `+${outcome.rewards.xp} XP` : t.roundWon}</span></span>
+                </span>
+                {finished
+                  ? <Button type="button" data-suite onClick={() => document.getElementById("bilan")?.scrollIntoView({ behavior: "smooth", block: "center" })}>{t.seeSummary}</Button>
+                  : <Button type="button" data-suite onClick={next}>{t.nextRound}</Button>}
+              </>
+            ) : (
+              <>
+                <Button type="submit" form="manche" disabled={pending} aria-busy={pending} className="max-sm:flex-1">{pending ? t.judging : view.boss ? t.strike : t.submit}</Button>
+                <HintButton used={hints} total={round?.hints.length ?? 0} onClick={() => setHints((h) => h + 1)} disabled={pending} />
+              </>
+            )}
+          </ActionBar>
+        )}
       </div>
 
       {finished ? <Debrief view={view} back={back} /> : (
-        <form action={abandonGameAction} className="pt-2">
+        <form action={abandonGameAction} className="pt-2 text-center">
           <input type="hidden" name="sessionId" value={view.sessionId} />
           <input type="hidden" name="chapter" value={view.game.chapterSlug} />
           <button className="text-sm font-semibold text-encre-3 underline hover:text-piment-700">{t.quit}</button>
@@ -206,8 +214,9 @@ function Debrief({ view, back }: { view: GameView; back: string }) {
             <button className={buttonClass(won ? "soleil" : "primaire")}>{level > view.baseDifficulty ? t.nextLevel(level) : t.replay}</button>
           </form>
         )}
-        <Link href={back} className={buttonClass("contour")}>{t.backToGames}</Link>
-        {view.game.scene === "boss" && back === "/eleve/jeux" ? null : <Link href={`/eleve/chapitre/${view.game.chapterSlug}`} className={buttonClass("contour")}>{t.reviewLessons}</Link>}
+        <Link href={back} className={buttonClass(won ? "contour-nuit" : "contour")}>{t.backToGames}</Link>
+        <Link href="/eleve/memo" className={buttonClass(won ? "contour-nuit" : "contour")}><Icon name="memo" size={19} />{t.openMemo}</Link>
+        {view.game.scene === "boss" && back === "/eleve/jeux" || isExtraChapter(view.game.chapterSlug) ? null : <Link href={`/eleve/chapitre/${view.game.chapterSlug}`} className={buttonClass(won ? "contour-nuit" : "contour")}>{t.reviewLessons}</Link>}
       </div>
     </section>
   );

@@ -3,7 +3,7 @@
  * La scène ne décide de rien ; elle traduit cet état en dessin et en animations.
  */
 
-export const SCENES = ["portes", "loupe", "paires", "forge", "marche", "pirogue", "mont", "tambours", "boss"] as const;
+export const SCENES = ["portes", "loupe", "paires", "forge", "marche", "pirogue", "mont", "tambours", "cartes", "danse", "griot", "boss"] as const;
 export type SceneKind = (typeof SCENES)[number];
 export type RoundMark = "ok" | "partial" | "ko";
 
@@ -46,9 +46,14 @@ export function stepPositions(n: number, width: number, margin = 56): number[] {
   return Array.from({ length: n }, (_, i) => Math.round(margin + (span * i) / (n - 1)));
 }
 
+/** Taille du plateau : large sur ordinateur, resserrée sur téléphone pour que les étapes restent grandes à l'écran. */
+export type Stage = { w: number; h: number; ground: number };
+export const WIDE: Stage = { w: 720, h: 236, ground: 174 };
+export const NARROW: Stage = { w: 400, h: 184, ground: 130 };
+export const stageFor = (cssWidth: number): Stage => (cssWidth > 0 && cssWidth < 560 ? NARROW : WIDE);
+
 /** Ligne de base des étapes. Le mont grimpe d'une étape à l'autre, les autres décors restent à plat. */
-export const TRACK_Y = 232;
-export const stepY = (scene: SceneKind, i: number, n: number): number => (scene === "mont" && n > 1 ? Math.round(TRACK_Y - (84 * i) / (n - 1)) : TRACK_Y);
+export const stepY = (scene: SceneKind, i: number, n: number, ground = WIDE.ground): number => (scene === "mont" && n > 1 ? Math.round(ground - (ground * 0.38 * i) / (n - 1)) : ground);
 
 /** Traits du masque d'un boss, tirés de son nom : chaque classe a le sien, toujours le même. */
 export function bossLook(name: string): { crown: number; ears: number; mouth: number; scars: number } {

@@ -9,6 +9,7 @@ import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
 import { attemptIdFor, signTicket, verifyTicket, type ExerciseTicket } from "./token";
 import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
+import { hintsOf, reviewOf, type Review } from "./review";
 import { accessFor, consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
 
 export class LearningError extends Error {
@@ -52,7 +53,7 @@ export type ExerciseView = {
 
 /** Ce que voit le navigateur : l'énoncé, jamais la réponse attendue. */
 export function viewOf(token: string, i: Instance): ExerciseView {
-  const v: ExerciseView = { token, statement: i.statement, question: i.question, input: i.input, difficulty: i.difficulty, hints: i.hints, lang: i.lang };
+  const v: ExerciseView = { token, statement: i.statement, question: i.question, input: i.input, difficulty: i.difficulty, hints: hintsOf(i), lang: i.lang };
   if (i.figure) v.figure = i.figure;
   if (i.layout) v.layout = i.layout;
   // les étiquettes arrivent déjà mélangées par le générateur
@@ -228,6 +229,7 @@ export async function startLessonExercise(userId: string, chapterSlug: string, l
 export type Correction = {
   verdict: Verdict;
   solution: string[];
+  review: Review;
   masteryReasons: string[];
   lesson: { completedNow: boolean; correct: number; needed: number } | null;
   rewards: RewardSummary;
@@ -250,7 +252,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
   const result: Result = grade(inst.spec, answer, inst.lang) /* forme validée par le moteur (zod) */;
   if (result.status === "unreadable") return { unreadable: result.message };
 
-  const hints = Math.max(0, Math.min(inst.hints.length, Math.floor(Number(hintsUsed) || 0)));
+  const hints = Math.max(0, Math.min(hintsOf(inst).length, Math.floor(Number(hintsUsed) || 0)));
   const rules = await loadRules();
   const rewardRules = await loadRewardRules();
   const now = new Date();
@@ -317,7 +319,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
       quotaReached = e.message;
     }
   }
-  return { verdict: result, solution: inst.solution, masteryReasons: out.upd.reasons, lesson: out.lesson, rewards: out.rewards, next, quotaReached };
+  return { verdict: result, solution: inst.solution, review: reviewOf(inst.spec, row.generator, inst.lang, t.s), masteryReasons: out.upd.reasons, lesson: out.lesson, rewards: out.rewards, next, quotaReached };
 }
 
 // ───────── diagnostic ─────────

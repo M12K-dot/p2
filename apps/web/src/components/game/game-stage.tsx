@@ -39,8 +39,8 @@ export function GameStage({ state, event }: { state: VisualState; event: { id: n
   }, [state, event, mode]);
 
   return (
-    <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-ndop-900 shadow-[var(--shadow-relief)]">
-      <div ref={host} className="aspect-[720/320] w-full [&>canvas]:block [&>canvas]:!h-full [&>canvas]:!w-full" aria-hidden />
+    <div className="@container relative overflow-hidden bg-ndop-900">
+      <div ref={host} className="aspect-[400/184] w-full @min-[560px]:aspect-[720/236] [&>canvas]:block [&>canvas]:!h-full [&>canvas]:!w-full" aria-hidden />
       {mode !== "ready" ? (
         <div className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-white/80">
           {mode === "loading" ? t.stage : t.stageFailed}

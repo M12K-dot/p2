@@ -2,13 +2,15 @@
 
 import type { ExerciseView } from "@/server/learning/service";
 import { useT } from "@/i18n/client";
-import { AnswerInput, emptyValue, isFilled, type InputKind, type PartValue } from "./answer-input";
-import { OrderAnswer, PairsAnswer, PointAnswer, SortAnswer } from "./card-answers";
+import { AnswerInput, emptyValue, isFilled, type InputKind, type OptionReview, type PartValue } from "./answer-input";
+import { MemoryAnswer, OrderAnswer, PairsAnswer, PointAnswer, SortAnswer } from "./card-answers";
 import { FigureView } from "./figure";
 import { MathText } from "./math-text";
 
 /** Énoncé et champs de réponse, communs aux leçons et aux jeux. */
 export type Values = Record<string, PartValue>;
+/** Ce que la correction ajoute sur place : une raison par proposition, un signe par carte. */
+export type Reviewed = { options?: OptionReview[] | null; marks?: Record<string, boolean> };
 type Q = Pick<ExerciseView, "statement" | "question" | "input" | "choices" | "parts" | "figure" | "layout" | "grid" | "lang">;
 
 export const initialValues = (q: Q | null): Values =>
@@ -30,12 +32,13 @@ export function QuestionText({ q }: { q: Q }) {
   );
 }
 
-export function QuestionFields({ q, values, onChange, disabled }: { q: Q; values: Values; onChange: (v: Values) => void; disabled: boolean }) {
+export function QuestionFields({ q, values, onChange, disabled, reviewed }: { q: Q; values: Values; onChange: (v: Values) => void; disabled: boolean; reviewed?: Reviewed }) {
   const t = useT().player;
   const text = values as Record<string, string>;
   if (q.parts && q.layout) {
     const parts = q.parts.map((p) => ({ id: p.id, label: p.label, choices: p.choices ?? [] }));
-    return q.layout === "pairs" ? <PairsAnswer parts={parts} values={text} onChange={onChange} disabled={disabled} /> : <SortAnswer parts={parts} values={text} onChange={onChange} disabled={disabled} />;
+    const Cards = q.layout === "memory" ? MemoryAnswer : q.layout === "pairs" ? PairsAnswer : SortAnswer;
+    return <Cards parts={parts} values={text} onChange={onChange} disabled={disabled} marks={reviewed?.marks} />;
   }
   if (q.parts) return q.parts.map((p, i) => (
     <div key={p.id} className="rounded-2xl bg-craie p-4">
@@ -45,5 +48,5 @@ export function QuestionFields({ q, values, onChange, disabled }: { q: Q; values
   const one = (v: PartValue) => onChange({ _: v });
   if (q.input === "order") return <OrderAnswer choices={q.choices ?? []} value={String(values._ ?? "")} onChange={one} disabled={disabled} />;
   if (q.input === "point" && q.grid) return <PointAnswer grid={q.grid} value={String(values._ ?? "")} onChange={one} disabled={disabled} />;
-  return <AnswerInput kind={q.input as InputKind} label={t.yourAnswer} value={values._!} disabled={disabled} choices={q.choices} lang={q.lang} onChange={one} />;
+  return <AnswerInput kind={q.input as InputKind} label={t.yourAnswer} value={values._!} disabled={disabled} choices={q.choices} lang={q.lang} onChange={one} review={reviewed?.options} />;
 }

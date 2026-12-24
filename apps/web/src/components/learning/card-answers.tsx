@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
+import { Icon } from "@/components/icons";
 import { MathText } from "./math-text";
 import { Plane, planeHeight } from "./figure";
 
@@ -23,7 +24,91 @@ function Tag({ n }: { n: number }) {
   return <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-encre font-display text-xs font-bold text-white">{n}</span>;
 }
 
-export function PairsAnswer({ parts, values, onChange, disabled }: { parts: Part[]; values: Record<string, string>; onChange: (v: Record<string, string>) => void; disabled: boolean }) {
+/** Résultat par carte, une fois corrigé : juste, faux, ou rien tant qu'on joue. */
+export type Marks = Record<string, boolean> | undefined;
+type CardsProps = { parts: Part[]; values: Record<string, string>; onChange: (v: Record<string, string>) => void; disabled: boolean; marks?: Marks };
+
+function Verdict({ ok }: { ok: boolean }) {
+  const t = useT().correction;
+  return <span role="img" aria-label={ok ? t.markRight : t.markWrong} className={cn("ml-auto grid size-6 shrink-0 place-items-center rounded-full text-white", ok ? "bg-kola-500" : "bg-laterite-500")}><Icon name={ok ? "juste" : "faux"} size={13} /></span>;
+}
+
+/**
+ * Cartes mémo : les questions sont visibles, les réponses face cachée. L'élève
+ * cherche d'abord de tête, puis retourne une carte et décide si c'est la bonne.
+ * Rien n'est corrigé avant l'envoi du plateau entier.
+ */
+export function MemoryAnswer({ parts, values, onChange, disabled, marks }: CardsProps) {
+  const t = useT().answer;
+  const [picked, setPicked] = useState<string | null>(parts[0]?.id ?? null);
+  const [seen, setSeen] = useState<string | null>(null);
+  const rights = parts[0]?.choices ?? [];
+  const ownerOf = (r: string) => parts.findIndex((p) => values[p.id] === r);
+  const cue = parts.find((p) => p.id === picked);
+  const keep = () => {
+    if (!picked || !seen) return;
+    const next = { ...values };
+    for (const p of parts) if (next[p.id] === seen) next[p.id] = "";
+    next[picked] = seen;
+    onChange(next); setSeen(null);
+    setPicked(parts.find((p) => p.id !== picked && !next[p.id])?.id ?? null);
+  };
+  const turn = (r: string) => {
+    const o = ownerOf(r);
+    if (o >= 0) { onChange({ ...values, [parts[o]!.id]: "" }); setPicked(parts[o]!.id); setSeen(null); return; } // reprendre une carte déjà posée
+    setSeen(seen === r ? null : r);
+  };
+  return (
+    <fieldset disabled={disabled} className="space-y-4">
+      <legend className="mb-2 text-sm text-encre-2">{t.memoryHelp}</legend>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {parts.map((p, i) => {
+          const linked = !!values[p.id];
+          return (
+            <li key={p.id}>
+              <button type="button" aria-pressed={picked === p.id} onClick={() => setPicked(p.id)} data-jeu="gauche"
+                aria-label={`${p.label}${linked ? `, ${t.linkedTo(rights.find((r) => r.id === values[p.id])?.label ?? "")}` : ""}`}
+                className={cn(card, linked ? LINK[i % LINK.length] : "border-trait bg-white enabled:hover:border-ndop-300", picked === p.id && !disabled && "outline-3 outline-offset-2 outline-soleil-400")}>
+                <Tag n={i + 1} /><span className="min-w-0"><MathText>{p.label}</MathText></span>{marks && p.id in marks ? <Verdict ok={marks[p.id]!} /> : null}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {rights.map((r, i) => {
+          const o = ownerOf(r.id), up = o >= 0 || seen === r.id || disabled;
+          return (
+            <li key={r.id} className="[perspective:700px]">
+              <button type="button" onClick={() => turn(r.id)} disabled={disabled || (!cue && o < 0)} data-jeu="droite" data-face={up ? "visible" : "cachee"}
+                aria-label={up ? `${r.label}${o >= 0 ? `, ${t.linkedTo(parts[o]!.label)}` : ""}` : t.hiddenCard(i + 1)}
+                className="relative block h-24 w-full transition-transform duration-300 [transform-style:preserve-3d]" style={{ transform: up ? "rotateY(180deg)" : undefined }}>
+                <span aria-hidden className="motif-ndop absolute inset-0 grid place-items-center rounded-2xl border-3 border-ndop-300 text-white [backface-visibility:hidden]">
+                  <span className="grid size-10 rotate-45 place-items-center rounded-lg bg-soleil-400 font-display text-lg font-extrabold text-encre"><span className="-rotate-45">{i + 1}</span></span>
+                </span>
+                <span className={cn("absolute inset-0 flex items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-3 px-2 text-center text-[0.930rem] leading-tight font-semibold [backface-visibility:hidden] [transform:rotateY(180deg)]", o >= 0 ? LINK[o % LINK.length] : "border-soleil-500 bg-white")}>
+                  {o >= 0 ? <Tag n={o + 1} /> : null}<span className="min-w-0 break-words"><MathText>{r.label}</MathText></span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {disabled ? null : (
+        <div className="flex min-h-12 flex-wrap items-center gap-2" aria-live="polite">
+          {seen && cue ? (
+            <>
+              <button type="button" onClick={keep} data-jeu="garder" className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-kola-500 px-4 py-2 text-left font-semibold text-white hover:bg-kola-600"><Icon name="juste" size={17} /><span>{t.keepCard} <MathText>{cue.label}</MathText></span></button>
+              <button type="button" onClick={() => setSeen(null)} className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-trait bg-white px-4 font-semibold hover:border-ndop-400"><Icon name="retourner" size={17} />{t.turnBack}</button>
+            </>
+          ) : <p className="text-sm text-encre-3">{cue ? <>{t.thinkFirst} <b className="text-encre"><MathText>{cue.label}</MathText></b></> : t.allPlaced}</p>}
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+export function PairsAnswer({ parts, values, onChange, disabled, marks }: CardsProps) {
   const t = useT().answer;
   const [picked, setPicked] = useState<string | null>(parts[0]?.id ?? null);
   const rights = parts[0]?.choices ?? [];
@@ -46,10 +131,10 @@ export function PairsAnswer({ parts, values, onChange, disabled }: { parts: Part
             const linked = !!values[p.id];
             return (
               <li key={p.id}>
-                <button type="button" aria-pressed={picked === p.id} onClick={() => setPicked(p.id)}
+                <button type="button" aria-pressed={picked === p.id} onClick={() => setPicked(p.id)} data-jeu="gauche"
                   aria-label={`${p.label}${linked ? `, ${t.linkedTo(rights.find((r) => r.id === values[p.id])?.label ?? "")}` : ""}`}
                   className={cn(card, linked ? LINK[i % LINK.length] : "border-trait bg-white enabled:hover:border-ndop-300", picked === p.id && !disabled && "outline-3 outline-offset-2 outline-soleil-400")}>
-                  <Tag n={i + 1} /><span className="min-w-0"><MathText>{p.label}</MathText></span>
+                  <Tag n={i + 1} /><span className="min-w-0"><MathText>{p.label}</MathText></span>{marks && p.id in marks ? <Verdict ok={marks[p.id]!} /> : null}
                 </button>
               </li>
             );
@@ -60,7 +145,7 @@ export function PairsAnswer({ parts, values, onChange, disabled }: { parts: Part
             const o = ownerOf(r.id);
             return (
               <li key={r.id}>
-                <button type="button" onClick={() => link(r.id)} aria-label={`${r.label}${o >= 0 ? `, ${t.linkedTo(parts[o]!.label)}` : ""}`}
+                <button type="button" onClick={() => link(r.id)} data-jeu="droite" aria-label={`${r.label}${o >= 0 ? `, ${t.linkedTo(parts[o]!.label)}` : ""}`}
                   className={cn(card, o >= 0 ? LINK[o % LINK.length] : "border-dashed border-ndop-300 bg-white enabled:hover:bg-ndop-50")}>
                   {o >= 0 ? <Tag n={o + 1} /> : null}<span className="min-w-0"><MathText>{r.label}</MathText></span>
                 </button>
@@ -73,7 +158,7 @@ export function PairsAnswer({ parts, values, onChange, disabled }: { parts: Part
   );
 }
 
-export function SortAnswer({ parts, values, onChange, disabled }: { parts: Part[]; values: Record<string, string>; onChange: (v: Record<string, string>) => void; disabled: boolean }) {
+export function SortAnswer({ parts, values, onChange, disabled, marks }: CardsProps) {
   const t = useT().answer;
   const bins = parts[0]?.choices ?? [];
   const waiting = parts.filter((p) => !values[p.id]);
@@ -83,8 +168,8 @@ export function SortAnswer({ parts, values, onChange, disabled }: { parts: Part[
   const chip = (p: Part, inBin: boolean) => (
     <button key={p.id} type="button" aria-pressed={hand === p.id} onClick={() => { if (inBin) onChange({ ...values, [p.id]: "" }); setPicked(p.id); }}
       aria-label={inBin ? t.takeBack(p.label) : p.label}
-      className={cn("rounded-xl border-2 bg-white px-3 py-2 text-[0.98rem] font-semibold transition-transform enabled:active:scale-95", hand === p.id && !disabled ? "border-soleil-500 outline-3 outline-soleil-400/60" : "border-ndop-200 enabled:hover:border-ndop-400")}>
-      <MathText>{p.label}</MathText>
+      className={cn("inline-flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-[0.98rem] font-semibold transition-transform enabled:active:scale-95", marks && p.id in marks ? (marks[p.id] ? "border-kola-500 bg-kola-50" : "border-laterite-500 bg-laterite-50") : "bg-white", marks ? "" : hand === p.id && !disabled ? "border-soleil-500 outline-3 outline-soleil-400/60" : "border-ndop-200 enabled:hover:border-ndop-400")}>
+      <span className="min-w-0"><MathText>{p.label}</MathText></span>{marks && p.id in marks ? <Verdict ok={marks[p.id]!} /> : null}
     </button>
   );
   return (
@@ -94,7 +179,7 @@ export function SortAnswer({ parts, values, onChange, disabled }: { parts: Part[
       <div className={cn("grid gap-3", bins.length > 2 ? "sm:grid-cols-3" : "grid-cols-2")}>
         {bins.map((b) => (
           <div key={b.id} className="overflow-hidden rounded-2xl border-2 border-ndop-300 bg-craie">
-            <button type="button" onClick={() => drop(b.id)} disabled={disabled || !hand} className="flex w-full items-center justify-between gap-2 bg-ndop-700 px-3 py-2.5 text-left font-semibold text-white enabled:hover:bg-ndop-600">
+            <button type="button" onClick={() => drop(b.id)} data-jeu="panier" disabled={disabled || !hand} className="flex w-full items-center justify-between gap-2 bg-ndop-700 px-3 py-2.5 text-left font-semibold text-white enabled:hover:bg-ndop-600">
               <span><MathText>{b.label}</MathText></span>
               <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h14l-1.6 8H4.6ZM6 9l3-6M14 9l-3-6" /></svg>
             </button>
@@ -110,6 +195,33 @@ export function OrderAnswer({ choices, value, onChange, disabled }: { choices: C
   const t = useT().answer;
   const placed = value ? value.split(",") : [], left = choices.filter((c) => !placed.includes(c.id));
   const label = (id: string) => choices.find((c) => c.id === id)?.label ?? id;
+  // Des étapes rédigées se lisent l'une sous l'autre ; des nombres, sur une ligne.
+  if (choices.some((c) => c.label.length > 18)) return (
+    <fieldset disabled={disabled} className="space-y-3">
+      <legend className="mb-2 text-sm text-encre-2">{t.stepsHelp}</legend>
+      <ol className="space-y-2">
+        {choices.map((_, i) => {
+          const id = placed[i];
+          return (
+            <li key={i}>
+              {id ? (
+                <button type="button" onClick={() => onChange(placed.filter((x) => x !== id).join(","))} aria-label={t.takeBack(label(id))}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-ndop-500 bg-ndop-50 px-3 py-2 text-left leading-snug font-semibold enabled:hover:border-laterite-500">
+                  <Tag n={i + 1} /><span className="min-w-0"><MathText>{label(id)}</MathText></span>
+                </button>
+              ) : <span className="flex min-h-12 items-center gap-3 rounded-2xl border-2 border-dashed border-trait px-3 text-sm text-encre-3"><span className="grid size-6 place-items-center rounded-full bg-craie-2 font-display text-xs font-bold">{i + 1}</span>{i === placed.length ? t.nextStep : ""}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="grid gap-2" aria-label={t.cardsLeft(left.length)}>
+        {left.length ? left.map((c) => (
+          <button key={c.id} type="button" data-jeu="etape" onClick={() => onChange([...placed, c.id].join(","))}
+            className="min-h-12 rounded-2xl border-2 border-soleil-500 bg-soleil-100 px-4 py-2 text-left leading-snug font-semibold transition-transform enabled:hover:bg-soleil-300 enabled:active:scale-[0.980]"><MathText>{c.label}</MathText></button>
+        )) : <p className="text-sm text-encre-3">{t.allPlaced}</p>}
+      </div>
+    </fieldset>
+  );
   return (
     <fieldset disabled={disabled} className="space-y-3">
       <legend className="mb-2 text-sm text-encre-2">{t.orderHelp}</legend>
@@ -130,7 +242,7 @@ export function OrderAnswer({ choices, value, onChange, disabled }: { choices: C
       </ol>
       <div className="flex min-h-12 flex-wrap gap-2" aria-label={t.cardsLeft(left.length)}>
         {left.length ? left.map((c) => (
-          <button key={c.id} type="button" onClick={() => onChange([...placed, c.id].join(","))}
+          <button key={c.id} type="button" data-jeu="etape" onClick={() => onChange([...placed, c.id].join(","))}
             className="min-h-12 rounded-2xl border-2 border-soleil-500 bg-soleil-100 px-4 font-semibold transition-transform enabled:hover:bg-soleil-300 enabled:active:scale-95"><MathText>{c.label}</MathText></button>
         )) : <p className="self-center text-sm text-encre-3">{t.allPlaced}</p>}
       </div>
@@ -155,7 +267,7 @@ export function PointAnswer({ grid, value, onChange, disabled }: { grid: Grid; v
   return (
     <fieldset disabled={disabled} className="space-y-3">
       <legend className="mb-2 text-sm text-encre-2">{t.pointHelp}</legend>
-      <svg viewBox={`0 0 ${W} ${H}`} onPointerDown={pick} aria-hidden className={cn("mx-auto block w-full max-w-md touch-manipulation rounded-2xl border-2 border-ndop-200 bg-white", !disabled && "cursor-crosshair")}>
+      <svg viewBox={`0 0 ${W} ${H}`} onPointerDown={pick} aria-hidden data-jeu="grille" className={cn("mx-auto block w-full max-w-md touch-manipulation rounded-2xl border-2 border-ndop-200 bg-white", !disabled && "cursor-crosshair")}>
         <Plane {...grid} w={W}>
           {(sx, sy) => p ? (
             <>

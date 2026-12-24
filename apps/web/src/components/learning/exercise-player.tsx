@@ -8,8 +8,9 @@ import type { Correction, ExerciseView } from "@/server/learning/service";
 import { Alert, Badge } from "@/components/ui/card";
 import { Button, buttonClass } from "@/components/ui/button";
 import { QuestionFields, QuestionText, allFilled, answerOf, initialValues } from "./question-fields";
-import { MathText } from "./math-text";
-import { CorrectionView } from "./correction";
+import { ActionBar } from "./action-bar";
+import { CorrectionView, Mark, reviewedOf } from "./correction";
+import { HintButton, HintList } from "./hints";
 import { RewardsSummary } from "@/components/game/rewards-summary";
 import { useT } from "@/i18n/client";
 import { enqueue, isNetworkError } from "@/lib/offline-queue";
@@ -21,7 +22,7 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
   nextLesson: { slug: string; title: string } | null;
 }) {
   const router = useRouter();
-  const t = useT().player;
+  const all = useT(), t = all.player;
   const [ex, setEx] = useState(initial);
   const [values, setValues] = useState(() => initialValues(initial));
   const [hints, setHints] = useState(0);
@@ -92,8 +93,8 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
       <div className="rounded-[var(--radius-card)] border border-trait bg-white p-5 shadow-[var(--shadow-relief)]">
         <QuestionText q={ex} />
 
-        <form className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-          <QuestionFields key={ex.token} q={ex} values={values} onChange={setValues} disabled={locked} />
+        <form id="exercice" className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+          <QuestionFields key={ex.token} q={ex} values={values} onChange={setValues} disabled={locked} reviewed={reviewedOf(result?.verdict, result?.review)} />
 
           {missing ? <Alert tone="attention">{t.fillAll}</Alert> : null}
           {unreadable ? <Alert tone="attention" title={t.unreadableTitle}>{unreadable} {t.unreadableText}</Alert> : null}
@@ -105,33 +106,14 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
           ) : null}
 
           {savedOffline ? <Alert tone="info" title={t.offlineTitle}>{t.offlineText}</Alert> : null}
-          {result || savedOffline ? null : (
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" disabled={pending} aria-busy={pending}>{pending ? t.checking : t.submit}</Button>
-              {hints < ex.hints.length ? (
-                <Button type="button" variant="discret" onClick={() => setHints((h) => h + 1)}>
-                  {hints === 0 ? t.hint : t.moreHint} {t.hintsLeft(ex.hints.length - hints)}
-                </Button>
-              ) : null}
-            </div>
-          )}
         </form>
 
-        {hints > 0 ? (
-          <ol className="mt-4 space-y-2" aria-label={t.hints}>
-            {ex.hints.slice(0, hints).map((h, i) => (
-              <li key={i} className="rounded-2xl border-2 border-dashed border-soleil-300 bg-soleil-100/50 px-4 py-2.5 text-[0.95rem]">
-                <span className="font-semibold text-soleil-700">{t.hintN(i + 1)}</span><MathText>{h}</MathText>
-              </li>
-            ))}
-            <li className="text-xs text-encre-3">{t.hintNote}</li>
-          </ol>
-        ) : null}
+        <HintList hints={ex.hints} shown={hints} note={t.hintNote} />
       </div>
 
       {result ? (
         <div className="space-y-4" aria-live="polite">
-          <CorrectionView verdict={result.verdict} solution={result.solution} partLabels={partLabels} />
+          <CorrectionView verdict={result.verdict} solution={result.solution} review={result.review} partLabels={partLabels} />
           {result.masteryReasons.length ? (
             <div className="rounded-2xl bg-ndop-50 px-4 py-3 text-sm text-ndop-800">
               <p className="font-semibold">{t.whyTitle}</p>
@@ -145,13 +127,26 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
             </Alert>
           ) : null}
           {result.quotaReached ? <Alert tone="attention" title={t.quotaTitle}>{result.quotaReached}</Alert> : null}
-          <div className="flex flex-wrap gap-3">
-            {result.quotaReached ? null : <Button type="button" onClick={similar} disabled={pending}>{pending ? t.preparing : t.similar}</Button>}
-            {prog.completed && nextLesson ? <Link href={`/eleve/chapitre/${chapter}/lecon/${nextLesson.slug}`} className={buttonClass("soleil")}>{t.nextLesson}</Link> : null}
-            <Link href={`/eleve/chapitre/${chapter}`} className={buttonClass("contour")}>{t.backToChapter}</Link>
-          </div>
+          <Link href={`/eleve/chapitre/${chapter}`} className={buttonClass("discret", "sm")}>{t.backToChapter}</Link>
         </div>
       ) : null}
+
+      {savedOffline ? null : (
+        <ActionBar tone={!result ? "libre" : result.verdict.correct ? "juste" : result.verdict.score > 0 ? "presque" : "faux"}>
+          {result ? (
+            <>
+              <span className="flex min-w-0 flex-1 items-center gap-2 font-display font-bold"><Mark correct={result.verdict.correct} score={result.verdict.score} size={30} />{result.verdict.correct ? all.correction.right : result.verdict.score > 0 ? all.correction.partialShort : all.correction.wrong}</span>
+              {result.quotaReached ? null : <Button type="button" data-suite variant={prog.completed && nextLesson ? "contour" : "primaire"} onClick={similar} disabled={pending}>{pending ? t.preparing : t.similar}</Button>}
+              {prog.completed && nextLesson ? <Link href={`/eleve/chapitre/${chapter}/lecon/${nextLesson.slug}`} className={buttonClass("soleil")}>{t.nextLesson}</Link> : null}
+            </>
+          ) : (
+            <>
+              <Button type="submit" form="exercice" disabled={pending} aria-busy={pending} className="max-sm:flex-1">{pending ? t.checking : t.submit}</Button>
+              <HintButton used={hints} total={ex.hints.length} onClick={() => setHints((h) => h + 1)} disabled={pending} />
+            </>
+          )}
+        </ActionBar>
+      )}
     </div>
   );
 }

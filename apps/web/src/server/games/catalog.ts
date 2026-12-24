@@ -1,6 +1,6 @@
 import "server-only";
 import {
-  ARCADE_PREFIX, GameRules, difficultyFor, emptyState, localeOfGenerator, maxLevel, openLevel, starsOf,
+  ARCADE_PREFIX, GameRules, difficultyFor, emptyState, isExtraChapter, isMemoChapter, localeOfGenerator, maxLevel, openLevel, starsOf,
   type AdaptiveRules, type Difficulty, type SkillState,
 } from "@p2/pedagogy";
 import type { Tx } from "@p2/db";
@@ -38,7 +38,9 @@ export type GameCard = {
 };
 export type ArenaChapter = {
   id: string; slug: string; title: string; summary: string | null; subject: { code: string; name: string; nameEn: string | null };
-  classBoss: boolean; lessons: number; lessonsDone: number; games: GameCard[];
+  classBoss: boolean;
+  /** « memo » : cartes mémo ; « extra » : méthode et calcul malin ; « lesson » : chapitre du programme. */
+  kind: "lesson" | "memo" | "extra"; lessons: number; lessonsDone: number; games: GameCard[];
 };
 export type Arena = { levelName: string | null; trackCode: string | null; lang: Lang; chapters: ArenaChapter[]; bosses: ArenaChapter[]; stars: number; maxStars: number; won: number; total: number };
 
@@ -121,16 +123,18 @@ export async function arena(userId: string): Promise<Arena> {
       }];
     });
     games.sort((a, b) => Number(a.boss) - Number(b.boss)); // le boss en dernier
-    return { id: c.id, slug: c.slug, title: c.title, summary: c.summary, subject: c.subject, classBoss, lessons: c.lessons.length, lessonsDone: c.lessons.filter((l) => data.done.has(l.id)).length, games };
+    return { id: c.id, slug: c.slug, title: c.title, summary: c.summary, subject: c.subject, classBoss, kind: isMemoChapter(c.slug) ? "memo" as const : isExtraChapter(c.slug) ? "extra" as const : "lesson" as const, lessons: c.lessons.length, lessonsDone: c.lessons.filter((l) => data.done.has(l.id)).length, games };
   });
 
   // Boss de classe : il s'ouvre quand l'élève a gagné assez de jeux différents de sa classe.
   const regular = all.filter((c) => !c.classBoss), bosses = all.filter((c) => c.classBoss);
   const pool = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX)).flatMap((c) => c.games);
   const won = pool.filter((g) => g.wins > 0).length;
+  // Les cartes mémo et les défis comptent comme des victoires, mais ne relèvent pas la barre : le boss ne s'éloigne jamais quand on ajoute des jeux.
+  const programme = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && c.kind === "lesson").reduce((n, c) => n + c.games.length, 0);
   const shareOf = new Map(data.chapters.flatMap((c) => c.games.map((g) => [g.code, configOf(g.config).unlockShare] as const)));
   for (const g of bosses.flatMap((b) => b.games)) {
-    const needed = Math.ceil(pool.length * (shareOf.get(g.code) ?? 0));
+    const needed = Math.ceil(programme * (shareOf.get(g.code) ?? 0));
     g.gate = { won: Math.min(won, needed), needed };
     if (won < needed) {
       const left = needed - won;

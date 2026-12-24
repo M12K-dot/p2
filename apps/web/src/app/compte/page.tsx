@@ -1,5 +1,7 @@
 import { requireUser } from "@/server/auth/session";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { buttonClass } from "@/components/ui/button";
 
 export const metadata = { title: "Mon compte" };
 
@@ -26,6 +28,7 @@ export default async function ComptePage() {
             </div>
           ))}
         </dl>
+        <Link href="/compte/securite" className={buttonClass("contour", "sm", "mt-3")}>Régler la sécurité du compte</Link>
       </Card>
     </div>
   );

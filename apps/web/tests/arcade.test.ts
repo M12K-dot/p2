@@ -97,8 +97,9 @@ describe("chargement et publication", () => {
     await expect(games.startGame(id, "jeux-cm2-problemes-1")).rejects.toMatchObject({ status: 404 });
     expect(await db.mission.count({ where: { status: "IN_REVIEW" } })).toBe(4);
     const one = await publishJeux(db, reviewer, { levels: ["CM2"] });
-    expect(one.published).toBe(5);
-    expect((await arena(id)).total).toBe(11);
+    const cm2 = ARCADE_CHAPTERS.filter((c) => c.level === "CM2");
+    expect(one.published).toBe(cm2.length);
+    expect((await arena(id)).total).toBe(cm2.reduce((n, c) => n + c.games.length, 0));
     expect((await arena(await student("SIXIEME", "CM-FR"))).total).toBe(0);
     await publishJeux(db, reviewer);
     expect((await publishJeux(db, reviewer)).published).toBe(0);
@@ -192,8 +193,8 @@ describe("niveaux et étoiles", () => {
 describe("boss de classe", () => {
   it("fermé (403) tant que la moitié des jeux n'est pas gagnée ; un même jeu regagné ne compte qu'une fois", async () => {
     const id = await student("CM2", "CM-FR"), boss = "jeux-cm2-boss";
-    const pool = (await arena(id)).chapters.flatMap((c) => c.games);
-    expect(pool).toHaveLength(10);
+    const pool = (await arena(id)).chapters.filter((c) => c.kind === "lesson").flatMap((c) => c.games);
+    expect(pool).toHaveLength(10); // les cartes mémo et les défis ne relèvent pas la barre du boss
     await expect(games.startGame(id, boss)).rejects.toMatchObject({ status: 403 });
     await play(id, pool[0]!.code, 1);
     await play(id, pool[0]!.code, 1);

@@ -7,6 +7,7 @@ import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { abandonGame, startGame, submitRound, type GameView } from "@/server/games/service";
 import type { RewardSummary } from "@/server/gamification/service";
+import type { Review } from "@/server/learning/review";
 import { setLeaderboardOptIn } from "@/server/gamification/service";
 import { ARCADE_PREFIX, type Difficulty, type Verdict } from "@p2/pedagogy";
 
@@ -53,7 +54,7 @@ const RoundInput = z.object({
 
 export type RoundActionResult =
   | { ok: true; unreadable: string }
-  | { ok: true; verdict: Verdict; solution: string[]; damage: number; lifeLost: boolean; view: GameView; rewards: RewardSummary }
+  | { ok: true; verdict: Verdict; solution: string[]; review: Review; damage: number; lifeLost: boolean; view: GameView; rewards: RewardSummary }
   | Fail;
 
 export async function submitRoundAction(input: z.input<typeof RoundInput>): Promise<RoundActionResult> {

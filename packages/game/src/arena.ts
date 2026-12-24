@@ -1,20 +1,17 @@
 import * as Phaser from "phaser";
-import { C, TRACK_Y, bossLook, bossTint, endText, markColor, stepPositions, stepY, visibleSteps, type VisualEvent, type VisualState } from "./model";
+import { C, bossLook, bossTint, endText, markColor, stepPositions, stepY, visibleSteps, type Stage, type VisualEvent, type VisualState } from "./model";
 
 /**
- * Scène unique, neuf décors. Tout est dessiné en formes vectorielles (aucune
+ * Scène unique, douze décors. Tout est dessiné en formes vectorielles (aucune
  * image à télécharger : la scène reste légère pour les connexions lentes).
  * Motif de fond inspiré du tissu ndop : losanges et triangles clairs sur indigo.
  */
 
-export const W = 720;
-export const H = 320;
-/** Un peu à droite du centre : le titre et la barre de vie restent dégagés. */
-const BOSS_X = W / 2 + 44;
 const FONT = '"Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif';
 
 export class ArenaScene extends Phaser.Scene {
   private s: VisualState;
+  private st: Stage;
   private reduced: boolean;
   private layer!: Phaser.GameObjects.Container;
   private fx!: Phaser.GameObjects.Container;
@@ -23,9 +20,10 @@ export class ArenaScene extends Phaser.Scene {
   private pending: { s: VisualState; e?: VisualEvent }[] = [];
   private ready = false;
 
-  constructor(initial: VisualState, reducedMotion: boolean) {
+  constructor(initial: VisualState, reducedMotion: boolean, stage: Stage) {
     super({ key: "arena" });
     this.s = initial;
+    this.st = stage;
     this.reduced = reducedMotion;
   }
 
@@ -51,52 +49,56 @@ export class ArenaScene extends Phaser.Scene {
 
   // ───────── décor ─────────
 
+  /** Le masque se tient à droite du centre : le pion et les étapes restent dégagés. */
+  private get bossAt() { return { x: this.st.w / 2, y: this.st.ground * 0.52, k: this.st.ground / 206 }; }
+
   private drawBackground() {
+    const { w: W, h: H, ground: G } = this.st, k = W / 720;
     const g = this.add.graphics();
     g.fillStyle(C.ndop900, 1).fillRect(0, 0, W, H);
-    // bandes de tissu
-    for (let row = 0; row < 6; row++) {
-      const y = 18 + row * 52;
+    // bandes de tissu, plus discrètes près du sol
+    for (let row = 0; row * 52 + 18 < G; row++) {
+      const y = 6 + row * 52;
       g.fillStyle(C.ndop800, 1).fillRect(0, y + 30, W, 14);
       for (let x = (row % 2) * 24; x < W; x += 48) {
         g.fillStyle(C.ndop300, 0.10);
         g.fillTriangle(x, y + 30, x + 12, y + 16, x + 24, y + 30);
         g.fillStyle(C.craie, 0.06);
-        g.fillPoints([new Phaser.Math.Vector2(x + 24, y + 4), new Phaser.Math.Vector2(x + 32, y + 12), new Phaser.Math.Vector2(x + 24, y + 20), new Phaser.Math.Vector2(x + 16, y + 12)], true);
+        g.fillPoints([p(x + 24, y + 4), p(x + 32, y + 12), p(x + 24, y + 20), p(x + 16, y + 12)], true);
       }
     }
+    // un astre derrière la scène : il donne de la profondeur et change de couleur selon le décor
+    const glow = { forge: C.laterite500, marche: C.soleil400, danse: C.kola500, griot: C.laterite300, boss: C.piment700 }[this.s.scene as "forge"] ?? C.ndop500;
+    g.fillStyle(glow, 0.16).fillCircle(W / 2, G - 16, G * 0.62).fillStyle(glow, 0.18).fillCircle(W / 2, G - 16, G * 0.42);
     if (this.s.scene === "pirogue") {
       // le fleuve : trois rangs de vagues
-      g.fillStyle(C.ndop500, 1).fillRect(0, TRACK_Y + 6, W, H - TRACK_Y);
+      g.fillStyle(C.ndop500, 1).fillRect(0, G + 6, W, H - G);
       for (let row = 0; row < 3; row++) {
         g.lineStyle(3, row ? C.ndop300 : C.ndop100, row ? 0.35 : 0.7);
-        for (let x = -20 + row * 14; x < W; x += 40) g.beginPath().arc(x, TRACK_Y + 8 + row * 24, 20, 0.15 * Math.PI, 0.85 * Math.PI).strokePath();
+        for (let x = -20 + row * 14; x < W; x += 40) g.beginPath().arc(x, G + 8 + row * 22, 20, 0.15 * Math.PI, 0.85 * Math.PI).strokePath();
       }
       return;
     }
     if (this.s.scene === "mont") {
       // la montagne : un versant et deux crêtes derrière
-      g.fillStyle(C.ndop700, 1).fillPoints([p(330, TRACK_Y + 34), p(520, 96), p(596, 150), p(640, 118), p(W, 186), p(W, TRACK_Y + 34)], true);
-      g.fillStyle(C.craie, 0.85).fillPoints([p(520, 96), p(500, 112), p(514, 118), p(524, 108), p(538, 116), p(545, 114)], true);
-      g.fillStyle(C.laterite700, 1).fillPoints([p(0, TRACK_Y + 24), p(56, TRACK_Y + 20), p(W - 56, TRACK_Y - 64), p(W, TRACK_Y - 72), p(W, H), p(0, H)], true);
-      g.lineStyle(6, C.laterite500, 1).lineBetween(0, TRACK_Y + 26, 56, TRACK_Y + 20).lineBetween(56, TRACK_Y + 20, W - 56, TRACK_Y - 64).lineBetween(W - 56, TRACK_Y - 64, W, TRACK_Y - 72);
+      const top = G * 0.38;
+      g.fillStyle(C.ndop700, 1).fillPoints([p(330 * k, G + 30), p(520 * k, G * 0.3), p(596 * k, G * 0.52), p(640 * k, G * 0.42), p(W, G * 0.6), p(W, G + 30)], true);
+      g.fillStyle(C.laterite700, 1).fillPoints([p(0, G + 24), p(56 * k, G + 20), p(W - 56 * k, G + 20 - top), p(W, G + 14 - top), p(W, H), p(0, H)], true);
+      g.lineStyle(6, C.laterite500, 1).lineBetween(0, G + 26, 56 * k, G + 20).lineBetween(56 * k, G + 20, W - 56 * k, G + 20 - top).lineBetween(W - 56 * k, G + 20 - top, W, G + 14 - top);
       return;
     }
     // sol en latérite
-    g.fillStyle(C.laterite700, 1).fillRect(0, TRACK_Y + 34, W, H - TRACK_Y - 34);
-    g.fillStyle(C.laterite500, 1).fillRect(0, TRACK_Y + 30, W, 6);
+    g.fillStyle(C.laterite700, 1).fillRect(0, G + 30, W, H - G - 30);
+    g.fillStyle(C.laterite500, 1).fillRect(0, G + 26, W, 6);
   }
 
+  /** Le titre, les cœurs et la vie du boss sont affichés par la page, en vrai texte : ici, seulement le dessin. */
   private redraw() {
     this.tweens.killTweensOf([...this.layer.list]);
     this.layer.removeAll(true);
     this.guardian = null;
     this.pawn = null;
-    const s = this.s;
-    const title = this.add.text(20, 14, s.title, { fontFamily: FONT, fontSize: "20px", color: "#fbf7ef", fontStyle: "bold" });
-    this.layer.add(title);
-    this.drawHearts();
-    if (s.scene === "boss" && s.boss) this.drawGuardian();
+    if (this.s.scene === "boss" && this.s.boss) this.drawGuardian();
     this.drawTrack();
   }
 
@@ -115,16 +117,11 @@ export class ArenaScene extends Phaser.Scene {
     return g;
   }
 
-  private drawHearts() {
-    const { lives, maxLives } = this.s;
-    for (let i = 0; i < maxLives; i++) this.layer.add(this.heart(W - 28 - i * 28, 26, i < lives).setName(`heart-${i}`));
-  }
-
   private drawGuardian() {
     const b = this.s.boss!;
-    const cx = BOSS_X, cy = 122;
+    const { x: cx, y: cy, k } = this.bossAt;
     const tint = bossTint(b.hp, b.maxHp);
-    const c = this.add.container(cx, cy);
+    const c = this.add.container(cx, cy).setScale(k);
     const g = this.add.graphics();
     // corps : masque à gradins (silhouette originale, géométrique)
     g.fillStyle(C.ndop950, 0.5).fillEllipse(0, 70, 150, 18);
@@ -155,25 +152,18 @@ export class ArenaScene extends Phaser.Scene {
     this.guardian = c;
     if (this.s.status === "WON") c.setAlpha(0.2).setAngle(-14); // vaincu : le masque bascule et s'efface
     if (!this.reduced && this.s.status === "IN_PROGRESS") this.tweens.add({ targets: c, y: cy - 5, duration: 1400, yoyo: true, repeat: -1, ease: "Sine.inOut" });
-    // barre de vie
-    // sous le titre, à gauche : elle ne cache jamais le masque
-    const bw = 210, bx = 23, by = 50;
-    const bar = this.add.graphics();
-    bar.fillStyle(C.ndop950, 1).fillRoundedRect(bx - 3, by - 3, bw + 6, 16, 6);
-    bar.fillStyle(tint, 1).fillRoundedRect(bx, by, Math.max(0, (bw * b.hp) / b.maxHp), 10, 4);
-    this.layer.add(bar);
-    this.layer.add(this.add.text(bx, by + 18, `${b.hp}/${b.maxHp} ${this.s.lang === "en" ? "HP" : "PV"}${b.phase ? ` · ${b.phase}` : ""}`, { fontFamily: FONT, fontSize: "14px", color: "#d9ddf5" }));
   }
 
   private drawTrack() {
     const s = this.s;
     const n = visibleSteps(s);
-    const xs = stepPositions(n, W);
+    const { w: W, ground: G } = this.st;
+    const xs = stepPositions(n, W, W < 560 ? 40 : 56);
     const g = this.add.graphics();
     // chemin
-    const y = (i: number) => stepY(s.scene, i, n);
+    const y = (i: number) => stepY(s.scene, i, n, G);
     g.lineStyle(4, C.ndop700, 1);
-    if (xs.length > 1 && s.scene !== "pirogue" && s.scene !== "mont") g.lineBetween(xs[0]!, TRACK_Y, xs[xs.length - 1]!, TRACK_Y);
+    if (xs.length > 1 && s.scene !== "pirogue" && s.scene !== "mont") g.lineBetween(xs[0]!, G, xs[xs.length - 1]!, G);
     this.layer.add(g);
     xs.forEach((x, i) => {
       const mark = s.marks[i];
@@ -192,6 +182,7 @@ export class ArenaScene extends Phaser.Scene {
         pg.fillStyle(C.laterite700, 1).fillPoints([p(-34, 0), p(-26, 14), p(26, 14), p(34, 0), p(20, 5), p(-20, 5)], true);
         pg.fillStyle(C.soleil400, 1).fillRect(-18, 8, 36, 2.5);
       }
+      pg.fillStyle(C.encre, 0.35).fillEllipse(0, 13, 22, 6);
       pg.fillStyle(C.soleil400, 1).fillCircle(0, 0, 11);
       pg.fillStyle(C.laterite500, 1).fillCircle(0, 0, 7);
       pg.fillStyle(C.craie, 1).fillCircle(-2, -2, 2);
@@ -270,6 +261,35 @@ export class ArenaScene extends Phaser.Scene {
         g.lineStyle(current ? 3 : 1.5, edge, 1).strokeEllipse(0, -48, 42, 13);
         break;
       }
+      case "cartes": {
+        // carte à dos tissé ; retournée quand la manche est jouée
+        g.fillStyle(mark ? C.craie : C.ndop700, 1).fillRoundedRect(-19, -58, 38, 54, 6);
+        g.lineStyle(current ? 3.5 : 2, mark ? col : edge, 1).strokeRoundedRect(-19, -58, 38, 54, 6);
+        if (!mark) { g.lineStyle(2.5, C.soleil400, 0.9).strokePoints([p(0, -48), p(11, -31), p(0, -14), p(-11, -31)], true); g.fillStyle(C.laterite500, 1).fillCircle(0, -31, 3); }
+        else if (mark === "ko") g.lineStyle(5, col, 1).lineBetween(-8, -39, 8, -23).lineBetween(8, -39, -8, -23);
+        else g.lineStyle(5, col, 1).lineBetween(-9, -31, -3, -24).lineBetween(-3, -24, 10, -40);
+        break;
+      }
+      case "danse": {
+        // danseur : bras le long du corps, puis levés quand la manche est gagnée
+        const up = mark === "ok" || mark === "partial", skin = 0x6b3a1e;
+        g.lineStyle(5, skin, 1).lineBetween(0, -46, 0, -26).lineBetween(-5, -14, -8, 2).lineBetween(5, -14, 8, 2);
+        if (up) g.lineBetween(0, -42, -17, -58).lineBetween(0, -42, 17, -58); else g.lineBetween(0, -42, -13, -28).lineBetween(0, -42, 13, -28);
+        g.fillStyle(skin, 1).fillCircle(0, -56, 8);
+        g.fillStyle(mark ? col : current ? C.soleil400 : C.ndop500, 1).fillPoints([p(-6, -30), p(6, -30), p(17, -9), p(-17, -9)], true);
+        g.lineStyle(3, C.craie, mark || current ? 0.9 : 0.35).lineBetween(-7, -61, 7, -61);
+        break;
+      }
+      case "griot": {
+        // kora : calebasse, manche et cordes
+        g.lineStyle(5, C.laterite300, 1).lineBetween(4, -22, 11, -64);
+        g.fillStyle(mark ? col : C.laterite700, 1).fillCircle(0, -18, 18);
+        g.lineStyle(current ? 3.5 : 2, edge, 1).strokeCircle(0, -18, 18);
+        g.fillStyle(C.craie2, 1).fillEllipse(0, -24, 28, 11);
+        g.lineStyle(1.5, C.craie, 0.85).lineBetween(-7, -15, 9, -58).lineBetween(-1, -14, 10, -50).lineBetween(5, -14, 10, -42);
+        if (current || mark === "ok") g.lineStyle(2.5, C.soleil400, 0.9).beginPath().arc(4, -34, 28, -0.45, 0.35).strokePath();
+        break;
+      }
       case "boss": {
         g.fillStyle(mark ? col : C.ndop700, 1).fillCircle(0, -14, 10);
         g.lineStyle(current ? 3 : 1.5, edge, 1).strokeCircle(0, -14, 10);
@@ -277,7 +297,7 @@ export class ArenaScene extends Phaser.Scene {
       }
     }
     c.add(g);
-    c.add(this.add.text(0, 8, String(i + 1), { fontFamily: FONT, fontSize: "12px", color: "#b3bbea" }).setOrigin(0.5, 0));
+    c.add(this.add.text(0, 8, String(i + 1), { fontFamily: FONT, fontSize: "13px", fontStyle: "bold", color: "#d9ddf5" }).setOrigin(0.5, 0));
     return c;
   }
 
@@ -285,24 +305,25 @@ export class ArenaScene extends Phaser.Scene {
 
   private animateRound(prev: VisualState, e: Extract<VisualEvent, { kind: "round" }>) {
     if (this.reduced) return;
-    const xs = stepPositions(visibleSteps(prev), W);
-    const at = Math.min(prev.roundIndex, xs.length - 1), x = xs[at] ?? W / 2, y = stepY(prev.scene, at, xs.length);
+    const xs = stepPositions(visibleSteps(prev), this.st.w, this.st.w < 560 ? 40 : 56);
+    const at = Math.min(prev.roundIndex, xs.length - 1), x = xs[at] ?? this.st.w / 2, y = stepY(prev.scene, at, xs.length, this.st.ground);
     if (e.lifeLost) {
       this.cameras.main.shake(220, 0.006);
-      const lost = this.layer.getByName(`heart-${prev.lives - 1}`) as Phaser.GameObjects.Graphics | null;
-      if (lost) this.tweens.add({ targets: lost, scale: 1.6, alpha: 0, duration: 380, ease: "Back.in" });
+      const lost = this.heart(x, y - 46, true, 13);
+      this.fx.add(lost);
+      this.tweens.add({ targets: lost, y: y - 88, alpha: 0, scale: 1.5, duration: 760, ease: "Cubic.out", onComplete: () => lost.destroy() });
       this.burst(x, y - 30, [C.piment500, C.piment700], 10);
-      if (this.guardian) this.tweens.add({ targets: this.guardian, scale: 1.12, duration: 160, yoyo: true });
+      if (this.guardian) this.tweens.add({ targets: this.guardian, scale: this.bossAt.k * 1.12, duration: 160, yoyo: true });
       return;
     }
     this.burst(x, y - 30, e.mark === "ok" ? [C.kola500, C.soleil400, C.craie] : [C.soleil400, C.soleil300], e.mark === "ok" ? 18 : 10);
     if (this.pawn) this.tweens.add({ targets: this.pawn, y: y + 4, duration: 180, yoyo: true, ease: "Quad.out" });
     if (this.guardian && e.damage > 0) {
-      this.tweens.add({ targets: this.guardian, x: BOSS_X + 8, duration: 50, yoyo: true, repeat: 3 });
+      this.tweens.add({ targets: this.guardian, x: this.bossAt.x + 8, duration: 50, yoyo: true, repeat: 3 });
       this.tweens.add({ targets: this.guardian, alpha: 0.4, duration: 80, yoyo: true, repeat: 1 });
-      const t = this.add.text(BOSS_X + 100, 100, `−${e.damage}`, { fontFamily: FONT, fontSize: "28px", color: "#ffdc66", fontStyle: "bold" }).setOrigin(0.5);
+      const t = this.add.text(this.bossAt.x + 100 * this.bossAt.k, this.bossAt.y - 14, `−${e.damage}`, { fontFamily: FONT, fontSize: "28px", color: "#ffdc66", fontStyle: "bold" }).setOrigin(0.5);
       this.fx.add(t);
-      this.tweens.add({ targets: t, y: 50, alpha: 0, duration: 900, ease: "Cubic.out", onComplete: () => t.destroy() });
+      this.tweens.add({ targets: t, y: this.bossAt.y - 60, alpha: 0, duration: 900, ease: "Cubic.out", onComplete: () => t.destroy() });
     }
   }
 
@@ -317,12 +338,13 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   private animateEnd(won: boolean) {
+    const { w: W, h: H } = this.st, small = W < 560;
     const veil = this.add.graphics().fillStyle(C.ndop950, won ? 0.35 : 0.6).fillRect(0, 0, W, H);
     this.fx.add(veil);
     const words = endText(this.s, won);
-    const t = this.add.text(W / 2, H / 2 - 10, words.title, { fontFamily: FONT, fontSize: "34px", color: won ? "#ffdc66" : "#fbf7ef", fontStyle: "bold" }).setOrigin(0.5);
+    const t = this.add.text(W / 2, H / 2 - 10, words.title, { fontFamily: FONT, fontSize: small ? "30px" : "36px", color: won ? "#ffdc66" : "#fbf7ef", fontStyle: "bold" }).setOrigin(0.5);
     this.fx.add(t);
-    if (words.note) this.fx.add(this.add.text(W / 2, H / 2 + 26, words.note, { fontFamily: FONT, fontSize: "15px", color: "#d9ddf5" }).setOrigin(0.5));
+    if (words.note) this.fx.add(this.add.text(W / 2, H / 2 + 26, words.note, { fontFamily: FONT, fontSize: "15px", color: "#d9ddf5", align: "center", wordWrap: { width: W - 40 } }).setOrigin(0.5));
     if (!won || this.reduced) return;
     t.setScale(0.6);
     this.tweens.add({ targets: t, scale: 1, duration: 500, ease: "Back.out" });

@@ -83,6 +83,18 @@
   background-image: url("/motifs/ndop.svg");
   background-size: 96px 96px;
 }
+/* Lisière tissée : la bande de losanges qui borde un pagne ndop. */
+@utility lisiere {
+  background-color: var(--color-ndop-900);
+  background-image: linear-gradient(45deg, var(--color-soleil-400) 25%, transparent 25% 75%, var(--color-soleil-400) 75%), linear-gradient(-45deg, var(--color-soleil-400) 25%, transparent 25% 75%, var(--color-soleil-400) 75%);
+  background-size: 12px 12px;
+  background-position: 0 -3px;
+  opacity: 0.9;
+}
+@utility sans-barre {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
 @utility texture-craie {
   background-image: radial-gradient(rgb(20 22 37 / 0.045) 1px, transparent 1px);
   background-size: 14px 14px;

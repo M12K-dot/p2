@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossLook, bossTint, C, describe as say, endText, markOf, SCENES, stepPositions, stepY, TRACK_Y, visibleSteps, type VisualState } from "../src/model";
+import { bossLook, bossTint, C, describe as say, endText, markOf, SCENES, stepPositions, stageFor, stepY, visibleSteps, NARROW, WIDE, type VisualState } from "../src/model";
 
 const base: VisualState = { scene: "portes", title: "Les cinq portes", roundIndex: 2, totalRounds: 5, lives: 2, maxLives: 3, marks: ["ok", "ko"], boss: null, status: "IN_PROGRESS" };
 
@@ -35,8 +35,16 @@ describe("modèle visuel", () => {
     expect(endText(base, false).title).toBe("Partie perdue");
   });
   it("le mont grimpe, les autres décors restent à plat", () => {
-    expect([0, 2, 4].map((i) => stepY("mont", i, 5))).toEqual([TRACK_Y, TRACK_Y - 42, TRACK_Y - 84]);
-    for (const k of SCENES) if (k !== "mont") expect(stepY(k, 3, 5)).toBe(TRACK_Y);
+    for (const st of [WIDE, NARROW]) {
+      const [a, b, c] = [0, 2, 4].map((i) => stepY("mont", i, 5, st.ground));
+      expect(a).toBe(st.ground); expect(b!).toBeLessThan(a!); expect(c!).toBeLessThan(b!); expect(c!).toBeGreaterThan(48); // le drapeau reste dans l'image
+      for (const k of SCENES) if (k !== "mont") expect(stepY(k, 3, 5, st.ground)).toBe(st.ground);
+    }
+  });
+  it("un plateau resserré sur téléphone, large ailleurs ; les étapes ne se touchent pas", () => {
+    expect(stageFor(358)).toBe(NARROW); expect(stageFor(760)).toBe(WIDE); expect(stageFor(0)).toBe(WIDE);
+    const xs = stepPositions(5, NARROW.w, 40);
+    expect(xs[1]! - xs[0]!).toBeGreaterThanOrEqual(76);
   });
   it("chaque boss garde toujours le même masque ; le Δ reste au Gardien du discriminant", () => {
     expect(bossLook("Le Lion de Waza")).toEqual(bossLook("Le Lion de Waza"));

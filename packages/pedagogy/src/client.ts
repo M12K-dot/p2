@@ -6,4 +6,4 @@ export { evalPoly } from "./expr";
 export { formatPoly, formatReal } from "./format";
 export { parseRootSet, parseSingle } from "./answers";
 export { formatDecimal, readError, readThousands } from "./reading";
-export { ARCADE_PREFIX } from "./arcade/prefix";
+export { ARCADE_PREFIX, isExtraChapter } from "./arcade/prefix";

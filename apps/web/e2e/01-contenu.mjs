@@ -1,13 +1,13 @@
 // Circuit éditorial : relecture, import d'un brouillon, approbation, publication, nouvelle version.
 import { readFileSync } from "node:fs";
-import { check, done, get, post } from "./lib.mjs";
+import { check, done, get, post, q } from "./lib.mjs";
 
 const has = (h, s) => h.includes(s);
 let r = await get("/relecture"); check("relecture sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"));
 r = await get("/admin/contenu", "e2e.relecteur"); check("relecteur sur /admin/contenu → renvoyé", r.status === 307 && r.loc.endsWith("/relecture"), `${r.status} ${r.loc}`);
 r = await get("/relecture", "e2e.admin"); check("admin sur /relecture → renvoyé", r.status === 307 && r.loc.endsWith("/admin"), `${r.status} ${r.loc}`);
 r = await get("/admin/contenu", "e2e.admin"); check("admin liste 200", r.status === 200 && has(r.html, "Équations du second degré") && has(r.html, "En attente de l&#x27;avis"), String(r.status));
-const id = r.html.match(/\/admin\/contenu\/([0-9a-f-]{36})/)?.[1]; check("id de chapitre trouvé", Boolean(id));
+const [{ id }] = await q("select id from chapters where slug = 'equations-second-degre'"); check("chapitre dans la liste", r.html.includes(`/admin/contenu/${id}`));
 r = await get(`/admin/contenu/${id}`, "e2e.admin"); check("aperçu admin avec historique", r.status === 200 && has(r.html, "Historique des relectures"), String(r.status));
 r = await get("/admin/contenu/00000000-0000-4000-8000-000000000000", "e2e.admin"); check("chapitre inconnu → 404", r.status === 404, String(r.status));
 r = await get("/admin/contenu/pas-un-uuid", "e2e.admin"); check("id invalide → 404", r.status === 404, String(r.status));

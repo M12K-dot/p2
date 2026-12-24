@@ -69,6 +69,10 @@ export class QuotaExceeded extends Error {
   }
 }
 
+/** Le même message dans la langue du chapitre. */
+export const quotaMessage = (e: QuotaExceeded, lang: "fr" | "en"): string =>
+  lang === "en" ? `You have used your ${e.limit} free activities for today. Come back tomorrow, or ask your parent or your school for full access.` : e.message;
+
 /**
  * Consomme une activité gratuite (dans la transaction de l'appelant). Atomique :
  * l'incrément n'a lieu que sous la limite, deux requêtes simultanées ne la

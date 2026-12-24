@@ -30,3 +30,18 @@ export async function programmeTree(): Promise<ProgrammeOption[]> {
     })),
   }));
 }
+
+/**
+ * Classes ouvertes qui ont vraiment des jeux publiés, pour la page d'accueil :
+ * on n'annonce que ce qu'un nouvel élève trouvera.
+ */
+export async function classesWithGames(): Promise<{ classes: { name: string; en: boolean }[]; games: number }> {
+  const db = system("classes et nombre de jeux publiés (public)");
+  const levels = await db.academicLevel.findMany({
+    where: { curriculum: { status: "PUBLISHED" }, chapters: { some: { status: "PUBLISHED", games: { some: { status: "PUBLISHED" } } } } },
+    orderBy: [{ curriculum: { code: "desc" } }, { order: "asc" }],
+    select: { id: true, name: true, curriculum: { select: { subsystem: true } } },
+  });
+  const games = levels.length ? await db.game.count({ where: { status: "PUBLISHED", chapter: { status: "PUBLISHED", academicLevelId: { in: levels.map((l) => l.id) } } } }) : 0;
+  return { classes: levels.map((l) => ({ name: l.name, en: l.curriculum.subsystem === "ANGLOPHONE" })), games };
+}

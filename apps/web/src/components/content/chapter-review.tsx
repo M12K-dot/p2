@@ -4,7 +4,7 @@
  * Les exercices générés sont montrés par des exemples tirés du moteur.
  */
 import {
-  AnswerSpec, LessonExplanation, StaticExercise, WorkedExample, generate, isGeneratorKey, type Difficulty, type SimpleSpec,
+  AnswerSpec, GameRules, LessonExplanation, StaticExercise, WorkedExample, generate, isGeneratorKey, type Difficulty, type SimpleSpec,
 } from "@p2/pedagogy";
 import { LessonContent } from "@/components/learning/lesson-content";
 import { FigureView } from "@/components/learning/figure";
@@ -84,6 +84,8 @@ export type ReviewChapter = {
   skills: { code: string; name: string; description: string | null }[];
   lessons: { id: string; title: string; explanation: unknown; workedExample: unknown; skill: { name: string } | null; exercises: ExRow[] }[];
   diagnostics: { title: string; items: { exercise: ExRow }[] }[];
+  games: { code: string; name: string; rules: unknown; config: unknown }[];
+  exercises: ExRow[];
 };
 
 export function ChapterReview({ ch }: { ch: ReviewChapter }) {
@@ -115,6 +117,30 @@ export function ChapterReview({ ch }: { ch: ReviewChapter }) {
           <ol className="space-y-3">{d.items.map((it, j) => <Exercise key={it.exercise.id} ex={it.exercise} n={j + 1} />)}</ol>
         </section>
       ))}
+      {ch.games.length ? (
+        <section className="space-y-3" aria-labelledby="jeux">
+          <h2 id="jeux" className="text-2xl font-extrabold">Jeux</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {ch.games.map((g) => {
+              const rules = GameRules.safeParse(g.rules), pitch = String((g.config as { pitch?: unknown } | null)?.pitch ?? "");
+              return (
+                <li key={g.code} className="rounded-2xl border border-trait bg-white p-4">
+                  <p className="font-bold">{g.name}</p>
+                  <p className="text-sm text-encre-2">{pitch}</p>
+                  {rules.success ? <p className="mt-2 text-sm text-encre-3">{rules.data.boss ? `Boss, ${rules.data.boss.maxRounds} manches au plus` : `${rules.data.rounds.length} manches`}, {rules.data.lives} cœurs. {[...new Set(rules.data.rounds.map((r) => r.generator))].join(", ")}</p>
+                    : <p className="mt-2 text-sm text-piment-700">Règles invalides : ce jeu ne sera pas montré aux élèves.</p>}
+                </li>
+              );
+            })}
+          </ul>
+          {ch.exercises.length ? (
+            <details className="rounded-2xl border border-trait bg-craie p-4">
+              <summary className="cursor-pointer font-semibold">Questions propres aux jeux ({ch.exercises.length}), avec deux exemples chacune</summary>
+              <ol className="mt-3 space-y-3">{ch.exercises.map((x, j) => <Exercise key={x.id} ex={x} n={j + 1} />)}</ol>
+            </details>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }

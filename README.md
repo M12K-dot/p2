@@ -9,8 +9,9 @@ finalisation (PWA, hors ligne, durcissement, tests de bout en bout). Plan : [`do
 couverture : [`docs/01-couverture-cameroun.md`](docs/01-couverture-cameroun.md) ;
 mise en production et sauvegardes : [`docs/02-deploiement.md`](docs/02-deploiement.md).
 
-Contenu à ce jour : un chapitre complet (Seconde, « Équations du second degré ») et les 156 programmes
-repris de Prépa CM (général, technique, BTS, concours), validés et publiés avec `programmes:publish`.
+Contenu à ce jour : 253 jeux de maths pour 20 classes (CM2 → Terminale, Class 6 → Upper Sixth, technique),
+le chapitre complet « Équations du second degré » (Seconde) et les 156 programmes repris de Prépa CM. Les jeux
+se publient avec `jeux:publish`, les programmes avec `programmes:publish`. BTS et concours n'ont pas de jeux.
 
 ## Structure
 
@@ -18,7 +19,7 @@ repris de Prépa CM (général, technique, BTS, concours), validés et publiés 
 |---|---|
 | `packages/db` | Schéma Prisma (57 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
 | `packages/pedagogy` | Moteur mathématique exact (fractions, racines), correction avec diagnostic d'erreurs, générateurs d'exercices, moteur adaptatif, contenu du chapitre (sans dépendance à la base ni à une IA) |
-| `packages/game` | Plateau Phaser 3 (5 décors dessinés en formes vectorielles, chargé à la demande) et son banc d'essai Vite |
+| `packages/game` | Plateau Phaser 3 (9 décors dessinés en formes vectorielles, chargé à la demande) et son banc d'essai Vite |
 | `apps/web` | Application Next.js 15 (App Router, TypeScript strict, Tailwind 4) |
 | `scripts/` | Base PostgreSQL locale, copie vers le dossier partagé |
 | `docs/` | Audit, décisions d'architecture (ADR), plan des lots |
@@ -62,12 +63,22 @@ Les tests vident la base `p2_test` : ne jamais faire pointer `TEST_DATABASE_URL`
 - Le temps de réponse n'entre jamais dans la note ni dans la maîtrise.
 - Le lecteur d'exercices nécessite JavaScript.
 
-## Jeux et récompenses (lot 3)
+## Jeux de toutes les classes
+
+- `/eleve/jeux` : l'arène de la classe. Un élève n'y voit que les jeux de sa classe et de sa série ; un code de jeu d'une autre classe répond 404.
+- Trois niveaux par jeu, une étoile par niveau gagné. Le serveur refuse un niveau pas encore ouvert (403) ; un niveau s'ouvre en gagnant le précédent ou par la maîtrise déjà acquise. Regagner un niveau ne redonne ni étoile ni XP d'étoile.
+- Le boss de classe s'ouvre quand la moitié des jeux de la classe est gagnée (`config.unlockShare`, modifiable par jeu).
+- Les jeux sont définis en données dans `packages/pedagogy/src/arcade/classes.ts` ; les 102 types de questions, bilingues et exacts, dans `gen-*.ts`. Chaque type est comparé à un calcul indépendant (`tests/arcade-oracle.ts`, `ARCADE_SEEDS=1200` pour un passage long).
+- `ARCADE_FULL=1 npx vitest run tests/arcade.test.ts` (dans `apps/web`) gagne chaque jeu à chaque niveau, de bout en bout.
+- Classes sans programme officiel dans `contenu/programmes` : Sixième, Cinquième, Class 6, Form 1, Form 2 (`sansProgramme`). Leur contenu demande une relecture attentive par un enseignant.
+- Le navigateur n'importe que `@p2/pedagogy/client` : générateurs et réponses attendues restent sur le serveur.
+
+## Récompenses et jeux du second degré (lot 3)
 
 - `/eleve/chapitre/equations-second-degre/jeux` : 4 mini-jeux (Les paires de solutions, Chasse à l'erreur, La forge à formules, Les cinq portes) et le Boss « Le Gardien du discriminant », chacun ouvert par les leçons qu'il utilise.
 - La partie vit en base (`game_sessions.state`). Le navigateur ne reçoit que l'énoncé de la manche ; le serveur verrouille la partie, refuse une manche déjà jouée (409), corrige avec le même correcteur que les leçons, puis fait avancer vies, points de vie du boss et manches de rattrapage.
 - XP : par réponse juste ou partiellement juste, réduite par les indices (avec un plancher), adoucie après 15 réponses justes par jour sur la même compétence. Aucune règle ne lit la durée. Chaque gain a une clé d'idempotence : rejouer une requête ne rapporte rien.
-- Niveaux, séries (jours à l'heure de Douala), 13 badges et trophées, 3 missions du jour et 3 défis de la semaine tirés de façon stable, classements hebdomadaires et totaux.
+- Niveaux, séries (jours à l'heure de Douala), 21 badges et trophées, 3 missions du jour et 5 défis de la semaine tirés de façon stable, classements hebdomadaires et totaux, par niveau scolaire.
 - Classements : opt-in de l'élève, pseudonyme seulement, classement de classe masqué si l'enseignant le met en privé ; recalcul côté serveur puis relecture sous RLS.
 - Règles modifiables sans code : `app_settings["gamification.rules"]`, et chaque jeu (`games.rules`, validé par Zod avant usage).
 - Banc d'essai des décors sans base ni Next : `npm run dev -w @p2/game` (http://127.0.0.1:5173).

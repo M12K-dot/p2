@@ -6,7 +6,7 @@ let r = await signup("carine", "eleve", { kind: "STUDENT", username: "e2e.premc"
 check("inscription élève Première C", Boolean(C.carine), String(r.status));
 r = await get("/eleve", "carine"); check("accueil sans programme publié", r.status === 200 && !text(r.html).includes("Ton programme"), String(r.status));
 r = await get("/eleve/programme/MATH", "carine"); check("programme non publié → 404", r.status === 404, String(r.status));
-r = await get("/relecture", "e2e.relecteur"); check("accueil relecture : 96 programmes", r.status === 200 && text(r.html).includes("96 programmes"), String(r.status));
+r = await get("/relecture", "e2e.relecteur"); check("accueil relecture : 156 programmes", r.status === 200 && text(r.html).includes("156 programmes"), String(r.status));
 r = await get("/relecture/programmes", "e2e.relecteur"); check("file des programmes", r.status === 200 && text(r.html).includes("Programmes à relire") && text(r.html).includes("Anglophone"), String(r.status));
 const [pm] = await q(`select id from syllabi where code='premiere-math'`);
 check("lien vers premiere-math", r.html.includes(`/relecture/programmes/${pm.id}`));

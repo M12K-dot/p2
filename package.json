@@ -2,7 +2,7 @@
   "name": "p2",
   "private": true,
   "version": "0.1.0",
-  "description": "P2 — plateforme SaaS de mathématiques interactives et gamifiées (lycée, Cameroun)",
+  "description": "P2 — plateforme SaaS de mathématiques interactives et gamifiées (Cameroun, du CM2 à la Terminale)",
   "workspaces": ["packages/*", "apps/*"],
   "engines": { "node": ">=20.18" },
   "scripts": {

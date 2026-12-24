@@ -106,6 +106,12 @@ export async function chapterForReview(db: PrismaClient, actor: Actor, chapterId
           items: { orderBy: { order: "asc" }, select: { exercise: { select: { id: true, contentKey: true, type: true, difficulty: true, generator: true, statement: true, answerSpec: true, solution: true, hints: true } } } },
         },
       },
+      games: { where: { status: { not: "ARCHIVED" } }, orderBy: [{ createdAt: "asc" }, { code: "asc" }], select: { code: true, name: true, rules: true, config: true } },
+      // questions jouées dans les jeux sans avoir de leçon dans ce chapitre
+      exercises: {
+        where: { lessonId: null, generator: { not: null }, status: { not: "ARCHIVED" } }, orderBy: [{ generator: "asc" }, { difficulty: "asc" }],
+        select: { id: true, contentKey: true, type: true, difficulty: true, generator: true, statement: true, answerSpec: true, solution: true, hints: true },
+      },
       reviews: {
         orderBy: { createdAt: "desc" }, take: 20,
         select: { id: true, decision: true, comment: true, chapterVersion: true, createdAt: true, reviewer: { select: { profile: { select: { displayName: true } } } } },

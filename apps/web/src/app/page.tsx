@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { buttonClass } from "@/components/ui/button";
 import { getSession, homeFor } from "@/server/auth/session";
+import { classesWithGames } from "@/server/referentiel";
 
 function Parabole() {
   return (
@@ -27,16 +28,13 @@ function Parabole() {
 }
 
 export default async function Accueil() {
-  const s = await getSession();
+  const [s, { classes, games }] = await Promise.all([getSession(), classesWithGames()]);
   const etapes = [
-    "Comprendre une équation du second degré",
-    "Identifier a, b et c",
-    "Calculer le discriminant Δ",
-    "Déterminer le nombre de solutions",
-    "Calculer les racines",
-    "Résoudre des problèmes concrets",
-    "Affronter des exercices complexes",
-  ];
+    ["Révise la méthode", "Une fiche courte et un exemple résolu, étape par étape."],
+    ["Joue", "Relie, trie, range, place un point ou calcule. Sans chrono : seule la justesse compte."],
+    ["Monte de niveau", "Trois niveaux par jeu, une étoile à chaque niveau gagné."],
+    ["Bats le boss", "Il réunit tout le programme de ta classe dans un seul combat."],
+  ] as const;
   return (
     <main>
       <section className="motif-ndop text-white">
@@ -51,13 +49,13 @@ export default async function Accueil() {
           </header>
           <div className="mt-14 grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
             <div>
-              <p className="inline-flex rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-soleil-300">Seconde · Mathématiques</p>
+              <p className="inline-flex rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-soleil-300">Mathématiques · Cameroun</p>
               <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] sm:text-6xl">
-                Les équations du second degré, <span className="text-soleil-400">en mode aventure.</span>
+                Les maths de ta classe, <span className="text-soleil-400">en jeux.</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg text-ndop-100">
-                Un parcours progressif, des corrections détaillées et des défis pour comprendre vraiment,
-                pas seulement aller vite. Pensé pour les lycéens du Cameroun, même avec une petite connexion.
+                Des jeux, des corrections détaillées et des boss pour comprendre vraiment, pas seulement aller vite.
+                Pensé pour les élèves du Cameroun, en français et en anglais, même avec une petite connexion.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/inscription?profil=eleve" className={buttonClass("soleil", "lg")}>Je suis élève</Link>
@@ -72,17 +70,24 @@ export default async function Accueil() {
 
       <section className="texture-craie">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="text-3xl font-bold">Le premier chapitre, en 7 étapes</h2>
-          <p className="mt-2 max-w-2xl text-encre-2">Chaque étape réunit une explication, un exemple résolu, un exercice interactif et une correction pas à pas.</p>
-          <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {etapes.map((e, i) => (
-              <li key={e} className="flex items-start gap-3 rounded-2xl border border-trait bg-white p-4 shadow-[var(--shadow-relief)]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ndop-700 font-display font-bold text-white">{i + 1}</span>
-                <span className="font-semibold leading-snug">{e}</span>
+          <h2 className="text-3xl font-bold">Comment ça marche</h2>
+          <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {etapes.map(([titre, texte], i) => (
+              <li key={titre} className="rounded-2xl border border-trait bg-white p-4 shadow-[var(--shadow-relief)]">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-ndop-700 font-display font-bold text-white">{i + 1}</span>
+                <p className="mt-3 text-lg font-bold">{titre}</p>
+                <p className="mt-1 text-encre-2">{texte}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-sm text-encre-3">Plateforme en construction : les modules s'ouvrent au fur et à mesure de leur mise en service.</p>
+          {classes.length ? (
+            <>
+              <h2 className="mt-12 text-3xl font-bold">{games} jeux, {classes.length} classe{classes.length > 1 ? "s" : ""}</h2>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {classes.map((c) => <li key={c.name} lang={c.en ? "en" : "fr"} className={`rounded-full px-4 py-1.5 font-semibold ${c.en ? "bg-laterite-100 text-laterite-700" : "bg-ndop-100 text-ndop-800"}`}>{c.name}</li>)}
+              </ul>
+            </>
+          ) : <p className="mt-6 text-sm text-encre-3">Les jeux s'ouvrent classe par classe, après relecture.</p>}
         </div>
       </section>
     </main>

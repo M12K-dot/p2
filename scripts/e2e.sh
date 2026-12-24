@@ -47,6 +47,8 @@ run() { N=$((N + 1)); echo; echo "▸ $1"; (cd "$ROOT/apps/web" && E2E_CLIENT_IP
 run 01-contenu.mjs
 (cd "$ROOT/apps/web" && npx tsx e2e/setup-publish.mts)
 for s in 02-langues.mjs 03-programmes.mjs 04-comptes.mjs 05-paiements.mjs 06-securite-pwa.mjs; do run "$s"; done
+(cd "$ROOT/apps/web" && npx tsx e2e/setup-jeux.mts)
+run 07-jeux.mjs
 
 echo
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Tous les scénarios sont passés. Journaux : $WORK"; else echo "Scénarios en échec : ${FAILED[*]} (journaux : $WORK)"; exit 1; fi

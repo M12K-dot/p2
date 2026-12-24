@@ -9,7 +9,7 @@ import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
 import { attemptIdFor, signTicket, verifyTicket, type ExerciseTicket } from "./token";
 import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
-import { accessFor, consumeActivity, QuotaExceeded } from "@/server/billing/entitlements";
+import { accessFor, consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
 
 export class LearningError extends Error {
   constructor(public status: 402 | 403 | 404 | 409 | 422, message: string) { super(message); }
@@ -213,7 +213,7 @@ export async function lessonPage(userId: string, chapterSlug: string, lessonSlug
 export async function startLessonExercise(userId: string, chapterSlug: string, lessonSlug: string): Promise<ExerciseView> {
   const { state, lesson } = await lessonPage(userId, chapterSlug, lessonSlug); // contrôle : leçon publiée et ouverte pour cet élève
   const access = await accessFor(system("droits d'accès de l'élève connecté"), userId);
-  if (!access.premium && access.remaining === 0) throw new LearningError(402, new QuotaExceeded(access.limit, access.resetAt).message);
+  if (!access.premium && access.remaining === 0) throw new LearningError(402, quotaMessage(new QuotaExceeded(access.limit, access.resetAt), state.chapter.lang));
   const skill = state.skills.find((s) => s.code === lesson.skillCode);
   const wanted = difficultyFor(skill?.state ?? emptyState(), state.rules).difficulty;
   const rows = await asUser(userId, (tx) => tx.exercise.findMany({ where: { lessonId: lesson.id, status: "PUBLISHED" }, orderBy: { difficulty: "asc" } }));
@@ -262,7 +262,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
     try {
       await consumeActivity(tx, userId, now); // offre gratuite : une activité par réponse corrigée
     } catch (e) {
-      if (e instanceof QuotaExceeded) throw new LearningError(402, e.message);
+      if (e instanceof QuotaExceeded) throw new LearningError(402, quotaMessage(e, inst.lang));
       throw e;
     }
     let attemptId: string;

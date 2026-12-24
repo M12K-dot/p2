@@ -1,0 +1,39 @@
+// Jeux de classe : accueil, arène, ouverture d'une partie, niveau fermé, autre classe, autre élève, anglais.
+import { check, done, forms, get, post, q, text } from "./lib.mjs";
+
+// relecture d'un boss de classe : le relecteur voit les jeux et leurs questions
+const [b] = await q("select c.id from chapters c join academic_levels l on l.id = c.academic_level_id where c.slug = 'jeux-boss' and l.code = 'CM2'");
+let r = await get(`/admin/contenu/${b.id}`, "e2e.admin"); check("aperçu d'un boss : jeu et questions", r.status === 200 && text(r.html).includes("Questions propres aux jeux (21)") && r.html.includes("Le Sage du baobab"), String(r.status));
+r = await get("/"); check("accueil : classes et jeux réels", r.status === 200 && /\d+ jeux, 16 classes/.test(text(r.html)) && r.html.includes("Upper Sixth"), text(r.html).match(/\d+ jeux[^<]*/)?.[0]);
+r = await get("/eleve/jeux"); check("arène sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
+r = await get("/eleve/jeux", "jeux.cm2");
+check("arène de CM2 : 11 jeux, boss fermé", r.status === 200 && forms(r.html).filter((f) => f.includes('name="code"')).length === 10 && r.html.includes("Le Sage du baobab") && text(r.html).includes("0 / 5 jeux gagnés"), String(r.status));
+check("aucun jeu d'une autre classe", ![...r.html.matchAll(/name="code" value="([^"]+)"/g)].some((m) => !m[1].startsWith("jeux-cm2-")));
+r = await get("/eleve", "jeux.cm2"); check("tableau de bord : arène et missions du jour", r.status === 200 && r.html.includes("Les jeux de ta classe") && r.html.includes("Missions du jour"));
+const form = (code) => (f) => f.includes(`value="${code}"`);
+r = await post("/eleve/jeux", "jeux.cm2", form("jeux-cm2-problemes-1"), { level: "3" });
+check("niveau 3 forcé → refusé avec l'explication", r.status === 303 && r.loc.startsWith("/eleve/jeux?erreur="), `${r.status} ${r.loc}`);
+r = await post("/eleve/jeux", "jeux.cm2", form("jeux-cm2-problemes-1"), { code: "jeux-form-3-equations-1", level: "1" });
+check("jeu d'une autre classe → refusé", r.status === 303 && r.loc.startsWith("/eleve/jeux?erreur="), `${r.status} ${r.loc}`);
+r = await post("/eleve/jeux", "jeux.cm2", form("jeux-cm2-problemes-1"), { level: "1" });
+check("partie ouverte", r.status === 303 && /^\/eleve\/partie\/[0-9a-f-]{36}$/.test(r.loc), `${r.status} ${r.loc}`);
+const partie = r.loc;
+r = await get(partie, "jeux.cm2"); check("page de partie", r.status === 200 && r.html.includes("Marchand à Mokolo") && text(r.html).includes("Manche 1 sur 5"), String(r.status));
+check("la page ne contient ni réponse ni graine", !/\\?"(expected|answerSpec|seed|correct)\\?":/.test(r.html));
+r = await get(partie, "jeux.cm2bis"); check("partie d'un autre élève → 404", r.status === 404, String(r.status));
+r = await get(partie, "jeux.form3"); check("partie d'un élève d'une autre classe → 404", r.status === 404, String(r.status));
+// une page par type de figure et de saisie : chaque jeu de Form 3 s'ouvre sans erreur, en anglais
+r = await get("/eleve/jeux", "jeux.form3");
+check("arène en anglais", r.html.includes('<html lang="en"') && r.html.includes("Games for my class") && r.html.includes("Choose your level") && !r.html.includes("Choisis ton niveau"));
+const codes = [...new Set([...r.html.matchAll(/value="(jeux-form-3-[a-z0-9-]+)"/g)].map((m) => m[1]))];
+let ok = 0;
+for (const c of codes) {
+  const o = await post("/eleve/jeux", "jeux.form3", form(c), { level: "1" }), p = o.status === 303 ? await get(o.loc, "jeux.form3") : { status: 0, html: "" };
+  if (p.status === 200 && text(p.html).includes("Round 1 of 5")) ok++; else console.log("   ", c, o.status, o.loc, p.status);
+}
+check(`les ${codes.length} jeux de Form 3 s'ouvrent`, ok === codes.length && ok === 10, `${ok}/${codes.length}`);
+r = await get("/eleve/recompenses", "jeux.form3"); check("récompenses en anglais", r.html.includes("My rewards") && r.html.includes("Class champion") && !r.html.includes("Mes récompenses"));
+r = await get("/eleve/classement", "jeux.form3"); check("classement du niveau, en anglais", r.html.includes("All Form 3 students"));
+r = await get("/eleve/chapitre/jeux-boss", "jeux.cm2"); check("boss de classe : pas de page de chapitre, retour à l'arène", r.status === 307 && r.loc.endsWith("/eleve/jeux"), `${r.status} ${r.loc}`);
+const [n] = await q("select count(*)::int as n from game_sessions s join students st on st.user_id = s.student_id where st.pseudonym = 'Test-jeux-cm2'"); check("une seule partie créée malgré les essais refusés", n.n === 1, String(n.n));
+await done("07 jeux");

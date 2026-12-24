@@ -47,9 +47,12 @@ DIRECT_URL=… npm run db:migrate        # 13 migrations : schéma, RLS, gardes 
 DATABASE_URL=… DIRECT_URL=… npm run db:seed   # rôles, référentiel Cameroun, 156 programmes en relecture, formules, chapitre de démonstration
 ADMIN_PASSWORD='…' DATABASE_URL=… npm -w @p2/web run admin:create -- --email vous@exemple.com --name "Votre nom"
 DATABASE_URL=… npm -w @p2/db run programmes:publish -- --email relecteur@exemple.com   # publie les 156 programmes validés (compte REVIEWER requis)
+DATABASE_URL=… npm -w @p2/db run jeux:publish -- --email relecteur@exemple.com         # publie les jeux de toutes les classes ; --classes CM2,SECONDE pour en choisir
 npm run build && npm -w @p2/web run start
 ```
 
+- Jeux de classe : aucune migration. Déployer d'abord l'application, puis `db:seed`, puis `jeux:publish` (l'ancienne
+  version de l'application ne sait pas lire ces jeux).
 - Le seed est idempotent et n'écrase jamais un prix modifié depuis l'administration.
 - Les migrations créent les rôles `anon` et `authenticated` s'ils n'existent pas (Supabase les a déjà).
   L'application exécute ses requêtes élève/parent/enseignant avec `SET LOCAL ROLE authenticated` dans une

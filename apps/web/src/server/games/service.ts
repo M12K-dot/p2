@@ -6,7 +6,7 @@ import {
 } from "@p2/pedagogy";
 import { Prisma } from "@p2/db";
 import { asUser, system } from "../db";
-import { consumeActivity, QuotaExceeded } from "@/server/billing/entitlements";
+import { consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
 import { LearningError, chapterState, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
 import { arena, cardFor, configOf, langOf, type GameCard, type Lang } from "./catalog";
 import { stableUuid } from "../learning/token";
@@ -125,7 +125,7 @@ export async function startGame(userId: string, code: string, level?: Difficulty
     try {
       await consumeActivity(tx, userId); // offre gratuite : une partie lancée = une activité
     } catch (e) {
-      if (e instanceof QuotaExceeded) throw new LearningError(402, e.message);
+      if (e instanceof QuotaExceeded) throw new LearningError(402, quotaMessage(e, lang));
       throw e;
     }
     return tx.gameSession.create({ data: { studentId: userId, gameId: g.g.id, seed: String(seed), state: state as unknown as Prisma.InputJsonValue } });

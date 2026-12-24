@@ -34,7 +34,7 @@ export function GameTile({ g, chapter, t, classBoss = false }: { g: GameCard; ch
   const muted = dark ? "text-white/70" : "text-encre-3";
   return (
     <li className={cn("flex overflow-hidden rounded-[var(--radius-card)] border", dark ? "border-0 bg-ndop-800 text-white sm:col-span-full max-sm:flex-col sm:flex-row" : "border-trait bg-white shadow-[var(--shadow-relief)] sm:flex-col")}>
-      <SceneArt scene={dark ? "boss" : g.scene} className={cn("shrink-0", dark ? "h-40 w-full sm:h-auto sm:w-72" : "mt-3.5 ml-3.5 size-20 self-start rounded-2xl sm:m-0 sm:h-32 sm:w-full sm:rounded-none")} />
+      <SceneArt scene={dark ? "boss" : g.scene} className={cn("shrink-0", dark ? "h-40 w-full sm:h-auto sm:w-72" : "mt-3.5 ml-3.5 size-20 self-start rounded-2xl sm:m-0 sm:h-auto sm:aspect-[14/5] sm:w-full sm:rounded-none")} />
       <div className={cn("flex min-w-0 flex-1 flex-col gap-3", dark ? "p-5 sm:p-6" : "p-3.5 sm:p-4")}>
         <div lang={g.lang}>
           <h3 className={cn("leading-tight font-bold", dark ? "text-2xl" : "text-lg")}>{g.name}</h3>

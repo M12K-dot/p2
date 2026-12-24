@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossTint, C, describe as say, markOf, stepPositions, visibleSteps, type VisualState } from "../src/model";
+import { bossLook, bossTint, C, describe as say, endText, markOf, SCENES, stepPositions, stepY, TRACK_Y, visibleSteps, type VisualState } from "../src/model";
 
 const base: VisualState = { scene: "portes", title: "Les cinq portes", roundIndex: 2, totalRounds: 5, lives: 2, maxLives: 3, marks: ["ok", "ko"], boss: null, status: "IN_PROGRESS" };
 
@@ -27,5 +27,20 @@ describe("modèle visuel", () => {
   it("résumé accessible : vies, manches, état", () => {
     expect(say(base)).toBe("Les cinq portes. Vies : 2 sur 3. Manches réussies : 1 sur 2 jouées (5 au total).");
     expect(say({ ...base, status: "WON" })).toContain("Partie gagnée.");
+  });
+  it("résumé et fin de partie en anglais, avec le nom du boss", () => {
+    const boss = { name: "The Lion of Buea", hp: 0, maxHp: 100, phase: "" };
+    expect(say({ ...base, lang: "en" })).toBe("Les cinq portes. Hearts: 2 out of 3. Rounds won: 1 out of 2 played (5 in total).");
+    expect(endText({ ...base, lang: "en", boss, status: "WON" }, true)).toEqual({ title: "Boss defeated!", note: "The Lion of Buea" });
+    expect(endText(base, false).title).toBe("Partie perdue");
+  });
+  it("le mont grimpe, les autres décors restent à plat", () => {
+    expect([0, 2, 4].map((i) => stepY("mont", i, 5))).toEqual([TRACK_Y, TRACK_Y - 42, TRACK_Y - 84]);
+    for (const k of SCENES) if (k !== "mont") expect(stepY(k, 3, 5)).toBe(TRACK_Y);
+  });
+  it("chaque boss garde toujours le même masque ; le Δ reste au Gardien du discriminant", () => {
+    expect(bossLook("Le Lion de Waza")).toEqual(bossLook("Le Lion de Waza"));
+    expect(bossLook("Le Gardien du discriminant").mouth).toBe(0);
+    expect(bossLook("Le Lion de Waza").mouth).toBeGreaterThan(0);
   });
 });

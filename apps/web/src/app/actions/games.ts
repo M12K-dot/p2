@@ -8,7 +8,7 @@ import { LearningError } from "@/server/learning/service";
 import { abandonGame, startGame, submitRound, type GameView } from "@/server/games/service";
 import type { RewardSummary } from "@/server/gamification/service";
 import { setLeaderboardOptIn } from "@/server/gamification/service";
-import type { Verdict } from "@p2/pedagogy";
+import { ARCADE_PREFIX, type Difficulty, type Verdict } from "@p2/pedagogy";
 
 type Fail = { ok: false; error: string; reload?: boolean };
 const CODE = z.string().regex(/^[a-z0-9-]{1,80}$/);
@@ -21,16 +21,22 @@ const fail = (e: unknown): Fail => {
   return { ok: false, error: "Une erreur inattendue s'est produite. Réessaie." };
 };
 
+const LEVEL = z.coerce.number().int().min(1).max(3);
+/** Page de retour : l'arène pour un jeu de classe, la page du chapitre sinon. */
+const backTo = (chapter: string | undefined) => (chapter?.startsWith(ARCADE_PREFIX) ? "/eleve/jeux" : chapter ? `/eleve/chapitre/${chapter}/jeux` : "/eleve/jeux");
+
 /** Formulaire « Jouer » : ouvre (ou reprend) la partie puis envoie sur sa page. */
 export async function startGameFormAction(formData: FormData) {
   const s = await requireUser({ roles: ["STUDENT"] });
   const code = CODE.safeParse(formData.get("code"));
   const chapter = CODE.safeParse(formData.get("chapter"));
-  const back = chapter.success ? `/eleve/chapitre/${chapter.data}/jeux` : "/eleve";
+  const level = formData.has("level") ? LEVEL.safeParse(formData.get("level")) : null;
+  const back = backTo(chapter.data);
+  if (level && !level.success) redirect(back);
   if (!code.success) redirect(back);
   let view: GameView;
   try {
-    view = await startGame(s.user.id, code.data);
+    view = await startGame(s.user.id, code.data, level?.data as Difficulty | undefined);
   } catch (e) {
     if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`);
     throw e;
@@ -59,6 +65,7 @@ export async function submitRoundAction(input: z.input<typeof RoundInput>): Prom
     if (r.view.status !== "IN_PROGRESS") {
       revalidatePath(`/eleve/chapitre/${r.view.game.chapterSlug}`, "layout");
       revalidatePath("/eleve/recompenses");
+      revalidatePath("/eleve/jeux");
     }
     return { ok: true, ...r };
   } catch (e) { return fail(e); }
@@ -72,7 +79,7 @@ export async function abandonGameAction(formData: FormData) {
     try { await abandonGame(s.user.id, id.data); }
     catch (e) { if (!(e instanceof LearningError)) throw e; }
   }
-  redirect(chapter.success ? `/eleve/chapitre/${chapter.data}/jeux` : "/eleve");
+  redirect(backTo(chapter.data));
 }
 
 /** L'élève choisit lui-même d'apparaître (sous son pseudonyme) dans les classements. */

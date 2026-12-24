@@ -2,8 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import {
   AdaptiveRules, DEFAULT_RULES, ExerciseStatement, StaticExercise, applyAttempt, diagnose, difficultyFor, emptyState,
-  generate, grade, inputFor, isGeneratorKey, LessonExplanation, recommend, unlockState, WorkedExample,
-  type AnswerSpec, type Difficulty, type Recommendation, type Result, type SkillNode, type SkillState, type Verdict,
+  generate, grade, inputFor, isGeneratorKey, LessonExplanation, localeOfGenerator, recommend, unlockState, WorkedExample,
+  type AnswerSpec, type Difficulty, type Figure, type Layout, type Recommendation, type Result, type SkillNode, type SkillState, type Verdict,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
@@ -26,7 +26,9 @@ export async function loadRules(): Promise<AdaptiveRules> {
 // ───────── instances d'exercice ─────────
 
 type ExerciseRow = { id: string; version: number; type: string; difficulty: number; statement: unknown; answerSpec: unknown; solution: unknown; hints: unknown; generator: string | null; skillId: string };
-type Instance = { statement: string; question: string; input: string; spec: AnswerSpec; solution: string[]; hints: string[]; difficulty: Difficulty };
+type Instance = { statement: string; question: string; input: string; spec: AnswerSpec; solution: string[]; hints: string[]; difficulty: Difficulty;
+  /** Langue de l'exercice : sert à lire la réponse (12,500 ou 12 500) et à écrire la correction. */
+  lang: "fr" | "en"; figure?: Figure | undefined; layout?: Layout | undefined };
 
 /** Reconstruit l'exercice côté serveur (jamais depuis le navigateur), contenu revalidé. */
 export function instanceOf(ex: ExerciseRow, seed: number, difficulty: Difficulty): Instance {
@@ -34,22 +36,28 @@ export function instanceOf(ex: ExerciseRow, seed: number, difficulty: Difficulty
   if (st.kind === "generated") {
     if (!ex.generator || !isGeneratorKey(ex.generator) || ex.generator !== st.generator) throw new Error(`exercice ${ex.id} : générateur incohérent`);
     const g = generate(ex.generator, seed, difficulty);
-    return { statement: g.statement, question: g.question, input: g.input, spec: g.spec, solution: g.solution, hints: g.hints, difficulty };
+    return { statement: g.statement, question: g.question, input: g.input, spec: g.spec, solution: g.solution, hints: g.hints, difficulty, lang: localeOfGenerator(ex.generator), figure: g.figure, layout: g.layout };
   }
   const s = StaticExercise.parse({ statement: ex.statement, answerSpec: ex.answerSpec, solution: ex.solution, hints: ex.hints });
   if (inputFor(s.answerSpec) !== s.statement.input) throw new Error(`exercice ${ex.id} : type de réponse incohérent`);
-  return { statement: s.statement.statement, question: s.statement.question, input: s.statement.input, spec: s.answerSpec, solution: s.solution.steps, hints: s.hints, difficulty: ex.difficulty as Difficulty };
+  return { statement: s.statement.statement, question: s.statement.question, input: s.statement.input, spec: s.answerSpec, solution: s.solution.steps, hints: s.hints, difficulty: ex.difficulty as Difficulty, lang: "fr" };
 }
 
 export type PartView = { id: string; label: string; input: string; choices?: { id: string; label: string }[] };
 export type ExerciseView = {
   token: string; statement: string; question: string; input: string; difficulty: Difficulty;
   choices?: { id: string; label: string }[]; parts?: PartView[]; hints: string[];
+  lang: "fr" | "en"; figure?: Figure; layout?: Layout; grid?: { xmin: number; xmax: number; ymin: number; ymax: number };
 };
 
 /** Ce que voit le navigateur : l'énoncé, jamais la réponse attendue. */
 export function viewOf(token: string, i: Instance): ExerciseView {
-  const v: ExerciseView = { token, statement: i.statement, question: i.question, input: i.input, difficulty: i.difficulty, hints: i.hints };
+  const v: ExerciseView = { token, statement: i.statement, question: i.question, input: i.input, difficulty: i.difficulty, hints: i.hints, lang: i.lang };
+  if (i.figure) v.figure = i.figure;
+  if (i.layout) v.layout = i.layout;
+  // les étiquettes arrivent déjà mélangées par le générateur
+  if (i.spec.type === "ORDER") v.choices = i.spec.items;
+  if (i.spec.type === "POINT") v.grid = i.spec.grid;
   if (i.spec.type === "MULTIPLE_CHOICE") v.choices = i.spec.options;
   if (i.spec.type === "MULTI_STEP") v.parts = i.spec.parts.map((p) => ({ id: p.id, label: p.label, input: inputFor(p.spec), ...(p.spec.type === "MULTIPLE_CHOICE" ? { choices: p.spec.options } : {}) }));
   return v;
@@ -64,11 +72,11 @@ export const toState = (p: { mastery: Prisma.Decimal; status: SkillState["status
   p ? { mastery: Number(p.mastery), status: p.status, attempts: p.attempts, correct: p.correct, errorCounts: (p.errorCounts ?? {}) as Record<string, number>, lastAttemptAt: p.lastAttemptAt, nextReviewAt: p.nextReviewAt } : emptyState();
 
 /** Met à jour la maîtrise d'une compétence après une réponse corrigée (ligne verrouillée : pas de mise à jour perdue). */
-export async function recordMastery(tx: Tx, userId: string, skillId: string, v: Verdict, hints: number, rules: AdaptiveRules, now: Date) {
+export async function recordMastery(tx: Tx, userId: string, skillId: string, v: Verdict, hints: number, rules: AdaptiveRules, now: Date, lang: "fr" | "en" = "fr") {
   await tx.learningProgress.upsert({ where: { studentId_skillId: { studentId: userId, skillId } }, create: { studentId: userId, skillId }, update: {} });
   await tx.$queryRaw`SELECT id FROM learning_progress WHERE student_id = ${userId}::uuid AND skill_id = ${skillId}::uuid FOR UPDATE`;
   const lp = await tx.learningProgress.findUniqueOrThrow({ where: { studentId_skillId: { studentId: userId, skillId } } });
-  const upd = applyAttempt(toState(lp), { score: v.score, hintsUsed: hints, errorType: v.errorType, correct: v.correct }, rules, now);
+  const upd = applyAttempt(toState(lp), { score: v.score, hintsUsed: hints, errorType: v.errorType, correct: v.correct }, rules, now, lang);
   await tx.learningProgress.update({
     where: { id: lp.id },
     data: { mastery: upd.state.mastery, status: upd.state.status, attempts: upd.state.attempts, correct: upd.state.correct, errorCounts: upd.state.errorCounts, lastAttemptAt: now, nextReviewAt: upd.state.nextReviewAt },
@@ -82,7 +90,7 @@ export type LessonStatus = "COMPLETED" | "IN_PROGRESS" | "AVAILABLE" | "LOCKED";
  * Chapitres d'un élève : ceux de sa classe, communs à toutes les séries ou
  * ouverts à la sienne. Un chapitre d'une autre classe reste introuvable (404).
  */
-function forStudent(st: { academicLevelId: string | null; trackId: string | null }) {
+export function forStudent(st: { academicLevelId: string | null; trackId: string | null }) {
   return {
     academicLevelId: st.academicLevelId ?? "00000000-0000-0000-0000-000000000000",
     OR: [{ tracks: { none: {} } }, ...(st.trackId ? [{ tracks: { some: { trackId: st.trackId } } }] : [])],
@@ -95,7 +103,8 @@ export async function studentChapters(userId: string) {
     const student = await tx.student.findUnique({ where: { userId }, select: { academicLevelId: true, trackId: true } });
     if (!student?.academicLevelId) return [];
     const rows = await tx.chapter.findMany({
-      where: { status: "PUBLISHED", ...forStudent(student) },
+      // un boss de classe n'a pas de leçon : il se trouve dans l'arène, pas ici
+      where: { status: "PUBLISHED", lessons: { some: { status: "PUBLISHED" } }, ...forStudent(student) },
       orderBy: [{ subject: { name: "asc" } }, { order: "asc" }],
       select: {
         id: true, slug: true, title: true, summary: true,
@@ -125,6 +134,7 @@ async function loadChapter(userId: string, chapterSlug: string) {
     const chapter = await tx.chapter.findFirst({
       where: { slug: chapterSlug, status: "PUBLISHED", ...forStudent(student) },
       include: {
+        academicLevel: { select: { curriculum: { select: { subsystem: true } } } },
         lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" } },
         skills: { orderBy: { order: "asc" }, include: { prerequisites: { include: { requires: { select: { code: true } } } } } },
         diagnostics: { where: { status: "PUBLISHED" }, take: 1, orderBy: { createdAt: "asc" }, include: { _count: { select: { items: true } } } },
@@ -142,9 +152,20 @@ async function loadChapter(userId: string, chapterSlug: string) {
   });
 }
 
+/** « Valide d'abord … », avec l'autre chemin (la maîtrise des prérequis) quand il existe vraiment. */
+function lockedReason(prevTitle: string, unlock: { unlocked: boolean; reason: string } | null, lang: "fr" | "en"): string {
+  const other = unlock && !unlock.unlocked ? unlock.reason.replace(/^(À débloquer : a|To unlock: r)/, (m) => m.at(-1)!) : null;
+  if (lang === "en") return `Complete "${prevTitle}" first${other ? `, or ${other}` : "."}`;
+  return `Valide d'abord « ${prevTitle} »${other ? ` ou ${other}` : "."}`;
+}
+
 export async function chapterState(userId: string, chapterSlug: string, now = new Date()) {
   const [data, rules] = await Promise.all([loadChapter(userId, chapterSlug), loadRules()]);
   const { chapter } = data;
+  // les classes techniques ne sont pas encore ouvertes : leur programme reste masqué par la RLS, donc nul ici
+  const level = chapter.academicLevel as { curriculum: { subsystem: string } | null } | null;
+  const lang = level?.curriculum?.subsystem === "ANGLOPHONE" ? "en" as const : "fr" as const;
+  const tr = (fr: string, en: string) => (lang === "en" ? en : fr);
   const codeOf = new Map(chapter.skills.map((s) => [s.id, s.code]));
   const nodes: SkillNode[] = chapter.skills.map((s) => ({ code: s.code, name: s.name, order: s.order, prerequisites: s.prerequisites.map((p) => p.requires.code) }));
   const states = new Map<string, SkillState>(data.progress.map((p) => [codeOf.get(p.skillId)!, toState(p)]));
@@ -157,18 +178,18 @@ export async function chapterState(userId: string, chapterSlug: string, now = ne
     const prev = chapter.lessons[i - 1];
     const done = lp.get(l.id)?.status === "COMPLETED";
     let status: LessonStatus, reason: string;
-    if (done) { status = "COMPLETED"; reason = "Leçon validée."; }
-    else if (!prev || lp.get(prev.id)?.status === "COMPLETED") { status = (correct.get(l.id) ?? 0) > 0 ? "IN_PROGRESS" : "AVAILABLE"; reason = prev ? `Ouverte : « ${prev.title} » est validée.` : "Première leçon du chapitre."; }
-    else if (skill && skill.prerequisites.length && unlockState(skill, states, nodes, rules).unlocked) { status = (correct.get(l.id) ?? 0) > 0 ? "IN_PROGRESS" : "AVAILABLE"; reason = "Ouverte : ton diagnostic et tes exercices montrent que les prérequis sont acquis."; }
-    else { status = "LOCKED"; reason = `Valide d'abord « ${prev.title} »${skill ? ` ou ${unlockState(skill, states, nodes, rules).reason.replace(/^À débloquer : a/, "a")}` : ""}.`; }
+    if (done) { status = "COMPLETED"; reason = tr("Leçon validée.", "Lesson completed."); }
+    else if (!prev || lp.get(prev.id)?.status === "COMPLETED") { status = (correct.get(l.id) ?? 0) > 0 ? "IN_PROGRESS" : "AVAILABLE"; reason = prev ? tr(`Ouverte : « ${prev.title} » est validée.`, `Open: "${prev.title}" is completed.`) : tr("Première leçon du chapitre.", "First lesson of the chapter."); }
+    else if (skill && skill.prerequisites.length && unlockState(skill, states, nodes, rules).unlocked) { status = (correct.get(l.id) ?? 0) > 0 ? "IN_PROGRESS" : "AVAILABLE"; reason = tr("Ouverte : ton diagnostic et tes exercices montrent que les prérequis sont acquis.", "Open: your diagnostic test and exercises show you have what you need."); }
+    else { status = "LOCKED"; reason = lockedReason(prev.title, skill ? unlockState(skill, states, nodes, rules, lang) : null, lang); }
     return { id: l.id, slug: l.slug, title: l.title, order: l.order, skillCode: skill?.code ?? null, status, reason, correct: correct.get(l.id) ?? 0, needed: expl.completion.correctNeeded };
   });
 
   const skills = nodes.map((n) => ({ ...n, state: states.get(n.code) ?? emptyState() }));
-  const rec: Recommendation = recommend(nodes, states, rules, now);
+  const rec: Recommendation = recommend(nodes, states, rules, now, lang);
   const recLesson = rec.skill ? lessons.find((l) => l.skillCode === rec.skill && l.status !== "LOCKED") ?? null : null;
   return {
-    chapter: { id: chapter.id, slug: chapter.slug, title: chapter.title, summary: chapter.summary },
+    chapter: { id: chapter.id, slug: chapter.slug, title: chapter.title, summary: chapter.summary, lang },
     diagnostic: chapter.diagnostics[0] ? { testId: chapter.diagnostics[0].id, items: chapter.diagnostics[0]._count.items, last: data.lastDiagnostic } : null,
     lessons, skills, recommendation: { ...rec, lessonSlug: recLesson?.slug ?? null }, rules,
   };
@@ -226,7 +247,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
   const inst = instanceOf(row, t.s, t.d);
   if (row.lessonId && t.c === "LESSON" && row.lessonId !== t.x) throw new LearningError(403, "Exercice non valable pour cette leçon.");
 
-  const result: Result = grade(inst.spec, answer) /* forme validée par le moteur (zod) */;
+  const result: Result = grade(inst.spec, answer, inst.lang) /* forme validée par le moteur (zod) */;
   if (result.status === "unreadable") return { unreadable: result.message };
 
   const hints = Math.max(0, Math.min(inst.hints.length, Math.floor(Number(hintsUsed) || 0)));
@@ -259,7 +280,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw new LearningError(409, "Cet exercice a déjà été corrigé.");
       throw e;
     }
-    const upd = await recordMastery(tx, userId, row.skillId, result, hints, rules, now);
+    const upd = await recordMastery(tx, userId, row.skillId, result, hints, rules, now, inst.lang);
 
     let lesson: Correction["lesson"] = null;
     if (lessonMeta) {
@@ -281,7 +302,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
     const rewards = await award(tx, userId, [
       { kind: "answer", attemptId, skillId: row.skillId, difficulty: inst.difficulty, score: result.score, correct: result.correct, hintsUsed: hints },
       ...(lesson?.completedNow && lessonMeta ? [{ kind: "lesson_completed" as const, lessonId: lessonMeta.id, title: lessonMeta.title }] : []),
-    ], rewardRules, now);
+    ], rewardRules, now, inst.lang);
     return { upd, lesson, rewards };
   });
 
@@ -337,7 +358,7 @@ export async function submitDiagnostic(userId: string, chapterSlug: string, answ
     const idx = tickets.findIndex((k) => k.t!.e === it.exerciseId);
     const x = tickets[idx]!;
     const inst = instanceOf(it.exercise, 0, it.exercise.difficulty as Difficulty);
-    return { it, idx, t: x.t as ExerciseTicket, answer: x.answer, inst, r: grade(inst.spec, x.answer) };
+    return { it, idx, t: x.t as ExerciseTicket, answer: x.answer, inst, r: grade(inst.spec, x.answer, inst.lang) };
   });
   const unreadable = Object.fromEntries(graded.filter((g) => g.r.status === "unreadable").map((g) => [String(g.idx), (g.r as { message: string }).message]));
   if (Object.keys(unreadable).length) return { unreadable };

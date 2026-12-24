@@ -1,7 +1,7 @@
 import "server-only";
 import {
-  BadgeCriteria, DEFAULT_REWARD_RULES, MissionCriteria, RewardRules, badgeEarned, badgeProgress, dayBounds, dayKey, levelFromXp,
-  missionIncrements, pickDaily, updateStreak, weekBounds, weekKey, xpForAnswer,
+  BadgeCriteria, DEFAULT_REWARD_RULES, GameRules, MissionCriteria, REWARD_TEXT_EN, RewardRules, badgeEarned, badgeProgress, dayBounds, dayKey, levelFromXp,
+  missionIncrements, pickDaily, starsOf, updateStreak, weekBounds, weekKey, xpForAnswer,
   type BadgeStats, type Difficulty, type MissionMetric, type ProgressEvent,
 } from "@p2/pedagogy";
 import type { Tx } from "@p2/db";
@@ -23,11 +23,23 @@ export async function loadRewardRules(): Promise<RewardRules> {
   return parsed.success ? parsed.data : DEFAULT_REWARD_RULES;
 }
 
+type Lang = "fr" | "en";
+/** Nom d'une récompense dans la langue voulue. Le texte français vient de la base ; un nom changé par l'administration est gardé tel quel en français. */
+export function rewardText(code: string, name: string, description: string, lang: Lang): { name: string; description: string } {
+  const en = lang === "en" ? REWARD_TEXT_EN[code] : undefined;
+  return en ? { name: en[0], description: en[1] ?? description } : { name, description };
+}
+
 export type AwardEvent =
   | { kind: "answer"; attemptId: string; skillId: string; difficulty: Difficulty; score: number; correct: boolean; hintsUsed: number }
   | { kind: "lesson_completed"; lessonId: string; title: string }
   | { kind: "diagnostic"; testId: string }
-  | { kind: "game_finished"; sessionId: string; gameCode: string; gameName: string; won: boolean; boss: { rewardXp: number; rewardBadgeId: string | null } | null };
+  | { kind: "game_finished"; sessionId: string; gameId: string; gameCode: string; gameName: string; won: boolean;
+      /** Gagnée sans perdre de cœur. */
+      flawless: boolean;
+      /** Première victoire à ce niveau : étoiles gagnées. */
+      earned: { level: Difficulty; stars: number } | null;
+      boss: { rewardXp: number; rewardBadgeId: string | null } | null };
 
 export type RewardSummary = {
   gained: { label: string; xp: number }[];
@@ -45,7 +57,8 @@ export type RewardSummary = {
 type Xp = { key: string; amount: number; reason: "EXERCISE" | "LESSON_COMPLETED" | "DIAGNOSTIC" | "GAME" | "BOSS_VICTORY" | "MISSION" | "STREAK"; sourceType: string; sourceId: string | null; label: string };
 
 /** Enregistre les gains liés à des événements déjà validés par le serveur. À appeler dans une transaction système. */
-export async function award(tx: Tx, studentId: string, events: AwardEvent[], rules: RewardRules, now = new Date()): Promise<RewardSummary> {
+export async function award(tx: Tx, studentId: string, events: AwardEvent[], rules: RewardRules, now = new Date(), lang: Lang = "fr"): Promise<RewardSummary> {
+  const t = (fr: string, en: string) => (lang === "en" ? en : fr);
   // verrou sur l'élève : sérialise les gains concurrents (deux onglets, deux réponses)
   const [student] = await tx.$queryRaw<{ xp_total: number; level: number; current_streak: number; longest_streak: number; last_activity_date: Date | null }[]>`
     SELECT xp_total, level, current_streak, longest_streak, last_activity_date FROM students WHERE user_id = ${studentId}::uuid FOR UPDATE`;
@@ -68,23 +81,25 @@ export async function award(tx: Tx, studentId: string, events: AwardEvent[], rul
         const correct = counts[0]?.correct ?? 0;
         const any = counts[0]?.any ?? 0;
         const x = xpForAnswer(rules, { score: e.score, difficulty: e.difficulty, hintsUsed: e.hintsUsed, correctTodayOnSkill: correct });
-        if (x.xp > 0) xps.push({ key: `attempt:${e.attemptId}`, amount: x.xp, reason: "EXERCISE", sourceType: "exercise_attempt", sourceId: e.attemptId, label: e.score < 1 ? "Réponse en partie juste" : e.hintsUsed ? "Bonne réponse (avec indice)" : "Bonne réponse" });
+        if (x.xp > 0) xps.push({ key: `attempt:${e.attemptId}`, amount: x.xp, reason: "EXERCISE", sourceType: "exercise_attempt", sourceId: e.attemptId, label: e.score < 1 ? t("Réponse en partie juste", "Partly correct answer") : e.hintsUsed ? t("Bonne réponse (avec indice)", "Correct answer (with a hint)") : t("Bonne réponse", "Correct answer") });
         progress.push({ kind: "answer", correct: e.correct, hintsUsed: e.hintsUsed, skill: e.skillId, firstOnSkillToday: any === 0 });
         break;
       }
       case "lesson_completed":
-        xps.push({ key: `lesson:${studentId}:${e.lessonId}`, amount: rules.xp.lessonCompleted, reason: "LESSON_COMPLETED", sourceType: "lesson", sourceId: e.lessonId, label: `Leçon terminée : ${e.title}` });
+        xps.push({ key: `lesson:${studentId}:${e.lessonId}`, amount: rules.xp.lessonCompleted, reason: "LESSON_COMPLETED", sourceType: "lesson", sourceId: e.lessonId, label: t(`Leçon terminée : ${e.title}`, `Lesson completed: ${e.title}`) });
         progress.push({ kind: "lesson_completed" });
         break;
       case "diagnostic":
         activity = true;
-        xps.push({ key: `diagnostic:${studentId}:${e.testId}`, amount: rules.xp.diagnosticCompleted, reason: "DIAGNOSTIC", sourceType: "diagnostic_test", sourceId: e.testId, label: "Diagnostic terminé" });
+        xps.push({ key: `diagnostic:${studentId}:${e.testId}`, amount: rules.xp.diagnosticCompleted, reason: "DIAGNOSTIC", sourceType: "diagnostic_test", sourceId: e.testId, label: t("Diagnostic terminé", "Diagnostic test finished") });
         break;
       case "game_finished":
-        xps.push({ key: `game:${e.sessionId}:played`, amount: rules.xp.gamePlayed, reason: "GAME", sourceType: "game_session", sourceId: e.sessionId, label: `Partie jouée : ${e.gameName}` });
-        if (e.won && e.boss) xps.push({ key: `game:${e.sessionId}:boss`, amount: e.boss.rewardXp, reason: "BOSS_VICTORY", sourceType: "game_session", sourceId: e.sessionId, label: `Victoire contre ${e.gameName}` });
-        else if (e.won) xps.push({ key: `game:${e.sessionId}:won`, amount: rules.xp.gameWon, reason: "GAME", sourceType: "game_session", sourceId: e.sessionId, label: `Victoire : ${e.gameName}` });
-        progress.push({ kind: "game_finished", won: e.won, boss: !!e.boss });
+        xps.push({ key: `game:${e.sessionId}:played`, amount: rules.xp.gamePlayed, reason: "GAME", sourceType: "game_session", sourceId: e.sessionId, label: t(`Partie jouée : ${e.gameName}`, `Game played: ${e.gameName}`) });
+        // Rebattre un boss au même niveau rapporte une victoire simple : on avance en montant de niveau.
+        if (e.won && e.boss && (e.earned || !(await alreadyBeaten(tx, studentId, e)))) xps.push({ key: `game:${e.sessionId}:boss`, amount: e.boss.rewardXp, reason: "BOSS_VICTORY", sourceType: "game_session", sourceId: e.sessionId, label: t(`Victoire contre ${e.gameName}`, `Victory over ${e.gameName}`) });
+        else if (e.won) xps.push({ key: `game:${e.sessionId}:won`, amount: rules.xp.gameWon, reason: "GAME", sourceType: "game_session", sourceId: e.sessionId, label: t(`Victoire : ${e.gameName}`, `Victory: ${e.gameName}`) });
+        if (e.earned) xps.push({ key: `star:${studentId}:${e.gameId}:${e.earned.level}`, amount: rules.xp.starEarned * e.earned.stars, reason: "GAME", sourceType: "game_session", sourceId: e.sessionId, label: e.earned.stars > 1 ? t(`${e.earned.stars} étoiles gagnées`, `${e.earned.stars} stars earned`) : t("Étoile gagnée", "Star earned") });
+        progress.push({ kind: "game_finished", won: e.won, boss: !!e.boss, starsGained: e.earned?.stars ?? 0, flawless: e.flawless });
         break;
     }
   }
@@ -97,7 +112,7 @@ export async function award(tx: Tx, studentId: string, events: AwardEvent[], rul
     if (s.changed) {
       streak = s.streak;
       extended = true;
-      if (s.milestone) xps.push({ key: `streak:${studentId}:${streak.lastDay}`, amount: s.milestone.xp, reason: "STREAK", sourceType: "streak", sourceId: null, label: `${s.milestone.days} jours de suite` });
+      if (s.milestone) xps.push({ key: `streak:${studentId}:${streak.lastDay}`, amount: s.milestone.xp, reason: "STREAK", sourceType: "streak", sourceId: null, label: t(`${s.milestone.days} jours de suite`, `${s.milestone.days} days in a row`) });
     }
   }
 
@@ -113,8 +128,9 @@ export async function award(tx: Tx, studentId: string, events: AwardEvent[], rul
       const done = value >= m.target;
       await tx.studentMission.update({ where: { id: m.id }, data: { progress: value, completedAt: done ? now : null } });
       if (done) {
-        xps.push({ key: `mission:${m.id}`, amount: m.rewardXp, reason: "MISSION", sourceType: "student_mission", sourceId: m.id, label: `Mission accomplie : ${m.title}` });
-        missionsCompleted.push({ title: m.title, xp: m.rewardXp });
+        const title = rewardText(m.code, m.title, "", lang).name;
+        xps.push({ key: `mission:${m.id}`, amount: m.rewardXp, reason: "MISSION", sourceType: "student_mission", sourceId: m.id, label: t(`Mission accomplie : ${title}`, `Mission complete: ${title}`) });
+        missionsCompleted.push({ title, xp: m.rewardXp });
       }
     }
   }
@@ -139,12 +155,17 @@ export async function award(tx: Tx, studentId: string, events: AwardEvent[], rul
   });
 
   // badges : réévalués sur les faits enregistrés
-  const badges = await grantBadges(tx, studentId, lvl.level, events);
+  const badges = await grantBadges(tx, studentId, lvl.level, events, lang);
 
   return { gained, xp, xpTotal, level: lvl.level, levelUp: lvl.level > student.level, into: lvl.into, needed: lvl.needed, streak: { current: streak.current, longest: streak.longest, extended }, badges, missionsCompleted };
 }
 
-type ActiveMission = { id: string; title: string; kind: "DAILY" | "WEEKLY"; criteria: MissionCriteria; rewardXp: number; progress: number; target: number; completedAt: Date | null; periodKey: string };
+/** Ce boss a-t-il déjà été battu dans une autre partie ? */
+async function alreadyBeaten(tx: Tx, studentId: string, e: { gameId: string; sessionId: string }): Promise<boolean> {
+  return (await tx.gameSession.count({ where: { studentId, gameId: e.gameId, status: "WON", id: { not: e.sessionId } } })) > 0;
+}
+
+type ActiveMission = { id: string; code: string; title: string; kind: "DAILY" | "WEEKLY"; criteria: MissionCriteria; rewardXp: number; progress: number; target: number; completedAt: Date | null; periodKey: string };
 
 /** Missions du jour (tirage commun) et défis de la semaine, créés à la première activité de la période. */
 async function activeMissions(tx: Tx, studentId: string, rules: RewardRules, now: Date): Promise<ActiveMission[]> {
@@ -196,13 +217,28 @@ async function badgeStats(tx: Tx, studentId: string, level: number): Promise<Bad
          WHERE a.student_id = ${studentId}::uuid AND a.context <> 'DIAGNOSTIC') t
        WHERE t.is_correct AND t.prev = false) AS comebacks`;
   const bosses = await tx.gameSession.findMany({ where: { studentId, status: "WON", game: { mechanic: "BOSS_BATTLE" } }, select: { game: { select: { code: true } } }, distinct: ["gameId"] });
+  // étoiles : le plus haut niveau gagné de chaque jeu ; parfaite : aucune manche n'a coûté de cœur
+  const wins = await tx.$queryRaw<{ rules: unknown; lvl: number; flawless: number }[]>`
+    SELECT g.rules, max(COALESCE((s.state->'game'->>'baseDifficulty')::int, 1)) AS lvl,
+           count(*) FILTER (WHERE NOT COALESCE(s.state->'game'->'results', '[]'::jsonb) @> '[{"lifeLost": true}]'::jsonb)::int AS flawless
+    FROM game_sessions s JOIN games g ON g.id = s.game_id
+    WHERE s.student_id = ${studentId}::uuid AND s.status = 'WON' GROUP BY g.id, g.rules`;
+  const lessons = await tx.$queryRaw<{ slug: string; n: number }[]>`
+    SELECT c.slug, count(*)::int AS n FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id JOIN chapters c ON c.id = l.chapter_id
+    WHERE p.student_id = ${studentId}::uuid AND p.status = 'COMPLETED' GROUP BY c.slug`;
+  const mastered = await tx.$queryRaw<{ slug: string; n: number }[]>`
+    SELECT c.slug, count(*)::int AS n FROM learning_progress p JOIN skills k ON k.id = p.skill_id JOIN chapters c ON c.id = k.chapter_id
+    WHERE p.student_id = ${studentId}::uuid AND p.status = 'MASTERED' GROUP BY c.slug`;
+  const stars = wins.reduce((n, w) => { const r = GameRules.safeParse(w.rules); return n + (r.success ? starsOf(r.data, [w.lvl]) : 0); }, 0);
+  const byChapter = (rows: { slug: string; n: number }[]) => Object.fromEntries(rows.map((r) => [r.slug, r.n]));
   return {
     lessonsCompleted: row!.lessons, skillsMastered: row!.mastered, longestStreak: row!.longest, noHintCorrect: row!.nohint,
     gamesWon: row!.won, bossesWon: bosses.map((b) => b.game.code), diagnosticDone: row!.diag > 0, comebacks: row!.comebacks, level,
+    stars, flawlessWins: wins.reduce((n, w) => n + w.flawless, 0), lessonsByChapter: byChapter(lessons), masteredByChapter: byChapter(mastered),
   };
 }
 
-async function grantBadges(tx: Tx, studentId: string, level: number, events: AwardEvent[]): Promise<RewardSummary["badges"]> {
+async function grantBadges(tx: Tx, studentId: string, level: number, events: AwardEvent[], lang: Lang): Promise<RewardSummary["badges"]> {
   const [all, owned] = await Promise.all([
     tx.badge.findMany({ orderBy: [{ tier: "asc" }, { code: "asc" }] }),
     tx.userBadge.findMany({ where: { userId: studentId }, select: { badgeId: true } }),
@@ -219,14 +255,14 @@ async function grantBadges(tx: Tx, studentId: string, level: number, events: Awa
     const byBoss = bossBadge.has(b.id);
     if (!byBoss && !(c.success && badgeEarned(c.data, stats))) continue;
     await tx.userBadge.create({ data: { userId: studentId, badgeId: b.id, sourceType: byBoss ? "boss_battle" : "criteria", sourceId: byBoss ? sessionOf.get(b.id) ?? null : null } });
-    granted.push({ code: b.code, name: b.name, description: b.description, isTrophy: b.isTrophy, iconKey: b.iconKey });
+    granted.push({ code: b.code, ...rewardText(b.code, b.name, b.description, lang), isTrophy: b.isTrophy, iconKey: b.iconKey });
   }
   return granted;
 }
 
 // ───────── lecture : profil de récompenses ─────────
 
-export async function rewardsProfile(userId: string, now = new Date()) {
+export async function rewardsProfile(userId: string, now = new Date(), lang: Lang = "fr") {
   const rules = await loadRewardRules();
   return asUser(userId, async (tx) => {
     const student = await tx.student.findUnique({ where: { userId }, select: { pseudonym: true, xpTotal: true, level: true, currentStreak: true, longestStreak: true, lastActivityDate: true, leaderboardOptIn: true } });
@@ -251,19 +287,20 @@ export async function rewardsProfile(userId: string, now = new Date()) {
       pseudonym: student.pseudonym,
       leaderboardOptIn: student.leaderboardOptIn,
       xpTotal: student.xpTotal,
+      stars: stats.stars,
       weekXp: weekXp._sum.amount ?? 0,
       level: lvl.level, into: lvl.into, needed: lvl.needed,
       streak: { current: streakAlive ? student.currentStreak : 0, longest: student.longestStreak, activeToday: last === dayKey(rules, now) },
       badges: badges.map((b) => {
         const c = BadgeCriteria.safeParse(b.criteria);
-        return { code: b.code, name: b.name, description: b.description, iconKey: b.iconKey, isTrophy: b.isTrophy, tier: b.tier, awardedAt: ownedAt.get(b.id) ?? null, progress: c.success ? badgeProgress(c.data, stats) : null };
+        return { code: b.code, ...rewardText(b.code, b.name, b.description, lang), iconKey: b.iconKey, isTrophy: b.isTrophy, tier: b.tier, awardedAt: ownedAt.get(b.id) ?? null, progress: c.success ? badgeProgress(c.data, stats) : null };
       }),
       missions: defs.map((d) => {
         const r = rows.find((x) => x.missionId === d.id && x.periodKey === d.periodKey);
-        return { code: d.code, title: d.title, kind: d.kind, rewardXp: d.rewardXp, progress: r?.progress ?? 0, target: r?.target ?? d.criteria.target, done: !!r?.completedAt };
+        return { code: d.code, title: rewardText(d.code, d.title, "", lang).name, kind: d.kind, rewardXp: d.rewardXp, progress: r?.progress ?? 0, target: r?.target ?? d.criteria.target, done: !!r?.completedAt };
       }),
       recent: recent.map((r) => ({ amount: r.amount, reason: r.reason, at: r.createdAt })),
-      rules: { hintPenalty: rules.xp.hintPenalty, softCap: rules.xp.dailySkillSoftCap, exercise: rules.xp.exercise },
+      rules: { hintPenalty: rules.xp.hintPenalty, softCap: rules.xp.dailySkillSoftCap, exercise: rules.xp.exercise, star: rules.xp.starEarned },
     };
   });
 }

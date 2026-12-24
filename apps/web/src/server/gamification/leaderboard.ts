@@ -8,6 +8,8 @@ import { loadRewardRules } from "./service";
  *  - On classe l'XP gagnée sur la période : elle récompense la justesse et la
  *    régularité, jamais la vitesse (voir rewards.ts).
  *  - Seuls les élèves qui l'ont choisi apparaissent, sous leur pseudonyme.
+ *  - Le classement ouvert à tous ne compare que des élèves du même niveau scolaire :
+ *    la portée GLOBAL porte alors l'identifiant du niveau (Seconde, Form 4…).
  *  - Un classement de classe n'existe que si l'enseignant ne l'a pas mis en privé.
  *  - Les lignes sont recalculées par le serveur, puis relues sous RLS : un élève
  *    ne voit que les classements de sa portée.
@@ -45,6 +47,7 @@ async function recompute(rules: RewardRules, scope: "GLOBAL" | "CLASS", scopeId:
              END::int AS score
       FROM students s
       WHERE s.leaderboard_opt_in
+        AND (${scope} <> 'GLOBAL' OR ${scopeId}::uuid IS NULL OR s.academic_level_id = ${scopeId}::uuid)
         AND (${scope} = 'GLOBAL' OR EXISTS (SELECT 1 FROM class_memberships cm WHERE cm.class_id = ${scopeId}::uuid AND cm.student_id = s.user_id AND cm.status = 'ACTIVE'))
       ORDER BY score DESC, s.pseudonym ASC
       LIMIT ${rules.leaderboard.size}`;
@@ -59,15 +62,16 @@ async function recompute(rules: RewardRules, scope: "GLOBAL" | "CLASS", scopeId:
   });
 }
 
-export async function leaderboards(userId: string, period: Period, now = new Date()): Promise<{ boards: Board[]; optIn: boolean }> {
+export async function leaderboards(userId: string, period: Period, now = new Date(), lang: "fr" | "en" = "fr"): Promise<{ boards: Board[]; optIn: boolean }> {
   const rules = await loadRewardRules();
   const me = await asUser(userId, (tx) => tx.student.findUnique({
     where: { userId },
-    select: { leaderboardOptIn: true, xpTotal: true, classes: { where: { status: "ACTIVE", class: { archivedAt: null } }, select: { class: { select: { id: true, name: true, leaderboardVisibility: true } } } } },
+    select: { leaderboardOptIn: true, xpTotal: true, academicLevel: { select: { id: true, name: true } }, classes: { where: { status: "ACTIVE", class: { archivedAt: null } }, select: { class: { select: { id: true, name: true, leaderboardVisibility: true } } } } },
   }));
   if (!me) return { boards: [], optIn: false };
   const classes = me.classes.map((c) => c.class).filter((c) => c.leaderboardVisibility !== "PRIVATE");
-  await recompute(rules, "GLOBAL", null, period, now);
+  const level = me.academicLevel;
+  await recompute(rules, "GLOBAL", level?.id ?? null, period, now);
   for (const c of classes) await recompute(rules, "CLASS", c.id, period, now);
 
   const periodKey = periodKeyOf(rules, period, now);
@@ -78,7 +82,7 @@ export async function leaderboards(userId: string, period: Period, now = new Dat
 
   // relecture sous RLS : seules les portées autorisées remontent
   const rows = await asUser(userId, (tx) => tx.leaderboard.findMany({
-    where: { period, periodKey, OR: [{ scope: "GLOBAL", scopeId: null }, { scope: "CLASS", scopeId: { in: classes.map((c) => c.id) } }] },
+    where: { period, periodKey, OR: [{ scope: "GLOBAL", scopeId: level?.id ?? null }, { scope: "CLASS", scopeId: { in: classes.map((c) => c.id) } }] },
     include: { entries: { orderBy: [{ rank: "asc" }, { displayName: "asc" }] } },
   }));
   const boards: Board[] = rows
@@ -88,7 +92,9 @@ export async function leaderboards(userId: string, period: Period, now = new Dat
       return {
         id: lb.id,
         scope: lb.scope as "GLOBAL" | "CLASS",
-        title: lb.scope === "GLOBAL" ? "Tous les élèves volontaires" : `Classe ${classes.find((c) => c.id === lb.scopeId)?.name ?? ""}`.trim(),
+        title: lb.scope === "GLOBAL"
+          ? (level ? (lang === "en" ? `All ${level.name} students` : `Tous les élèves de ${level.name}`) : lang === "en" ? "All students" : "Tous les élèves")
+          : `${lang === "en" ? "Class" : "Classe"} ${classes.find((c) => c.id === lb.scopeId)?.name ?? ""}`.trim(),
         period,
         computedAt: lb.computedAt,
         entries: lb.entries.map((e) => ({ rank: e.rank, displayName: e.displayName, score: e.score, me: e.studentId === userId })),
@@ -98,4 +104,5 @@ export async function leaderboards(userId: string, period: Period, now = new Dat
   return { boards, optIn: me.leaderboardOptIn };
 }
 
-export const periodLabel = (rules: RewardRules, period: Period, now: Date) => (period === "WEEKLY" ? `semaine du ${dayKey(rules, weekBounds(rules, now).start)}` : "depuis le début");
+/** Premier jour de la semaine locale, « 2026-12-21 ». */
+export const periodStart = (rules: RewardRules, now: Date) => dayKey(rules, weekBounds(rules, now).start);

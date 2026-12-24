@@ -162,7 +162,7 @@ describe("Boss Battle", () => {
     expect(r.badges.map((b) => b.code)).toContain("TROPHEE_GARDIEN");
     const trophy = await db.badge.findUniqueOrThrow({ where: { code: "TROPHEE_GARDIEN" } });
     expect(await db.userBadge.count({ where: { userId: ids.a!, badgeId: trophy.id } })).toBe(1);
-    // deuxième victoire : nouvelle XP de boss (nouvelle partie), mais pas de second trophée
+    // deuxième victoire : pas de second trophée ; le boss ne paie plein tarif qu'à chaque nouveau niveau
     await play(ids.a!, "gardien-discriminant", Array(8).fill("ideal"));
     expect(await db.userBadge.count({ where: { userId: ids.a!, badgeId: trophy.id } })).toBe(1);
   });

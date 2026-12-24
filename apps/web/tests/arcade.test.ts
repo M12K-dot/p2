@@ -1,0 +1,264 @@
+/** Jeux de toutes les classes : qui voit quoi, qui peut jouer quoi, et ce que rapporte une partie. */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { randomBytes } from "node:crypto";
+import type { PrismaClient } from "@p2/db";
+import { ARCADE_CHAPTERS, CLASSES, GameRules, currentRound, generate, type AnswerSpec, type GameState } from "@p2/pedagogy";
+import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
+import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
+import { seedEq2 } from "../../../packages/db/prisma/seed-content";
+import { publishJeux, seedJeux } from "../../../packages/db/prisma/seed-jeux";
+
+process.env.DATABASE_URL = TEST_DB;
+process.env.TOTP_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+process.env.IP_HASH_SALT = "sel-de-test-0123456789";
+
+const { registerUser } = await import("@/server/auth/service");
+const { arena } = await import("@/server/games/catalog");
+const games = await import("@/server/games/service");
+const learning = await import("@/server/learning/service");
+const gam = await import("@/server/gamification/service");
+const lb = await import("@/server/gamification/leaderboard");
+
+let db: PrismaClient, reviewer: string;
+let n = 0;
+async function student(level: string, curriculum: string, track?: string): Promise<string> {
+  const d = { db, totpKey: process.env.TOTP_ENCRYPTION_KEY!, ipSalt: process.env.IP_HASH_SALT!, sessionTtlDays: 30, now: () => new Date() };
+  const id = (await registerUser(d, { kind: "STUDENT", username: `arene.${++n}`, password: "maths2026a", displayName: `Eleve ${n}`, levelId: await levelId(db) })).userId;
+  // classe et série posées directement : les classes techniques sont fermées à l'inscription
+  const trackId = track ? (await db.track.findFirstOrThrow({ where: { code: track, curriculum: { code: curriculum } } })).id : null;
+  await db.student.update({ where: { userId: id }, data: { academicLevelId: await levelId(db, level, curriculum), trackId } });
+  return id;
+}
+
+beforeAll(async () => {
+  db = await freshDb();
+  await seedReferentiel(db);
+  reviewer = await makeReviewer(db);
+  await seedEq2(db, { approveAs: reviewer });
+  await db.appSetting.create({ data: { key: "billing.freeDailyActivities", value: 1000 } });
+  await seedJeux(db);
+}, 60_000);
+afterAll(() => db?.$disconnect());
+
+/** Réponse juste, dans la forme envoyée par le navigateur. */
+function right(spec: AnswerSpec): unknown {
+  switch (spec.type) {
+    case "NUMERIC": case "EXPRESSION": case "COEFFICIENTS": return spec.expected;
+    case "ROOT_SET": return spec.expected.length ? spec.expected.join(" ; ") : "∅";
+    case "MULTIPLE_CHOICE": return spec.correct;
+    case "SHORT_TEXT": return spec.accepted[0];
+    case "ORDER": return spec.expected.join(",");
+    case "POINT": return `${spec.x};${spec.y}`;
+    case "MULTI_STEP": return Object.fromEntries(spec.parts.map((p) => [p.id, right(p.spec)]));
+  }
+}
+function wrong(spec: AnswerSpec): unknown {
+  switch (spec.type) {
+    case "NUMERIC": return "987654321";
+    case "EXPRESSION": return "x + 987654";
+    case "COEFFICIENTS": return { a: "999", b: "998", c: "997" };
+    case "ROOT_SET": return "987654";
+    case "MULTIPLE_CHOICE": return spec.options.find((o) => o.id !== spec.correct)!.id;
+    case "SHORT_TEXT": return "zzz";
+    case "ORDER": return [...spec.expected].reverse().join(",");
+    case "POINT": return `${spec.x === 0 ? 1 : 0};${spec.y === 0 ? 1 : 0}`;
+    case "MULTI_STEP": return Object.fromEntries(spec.parts.map((p) => [p.id, wrong(p.spec)]));
+  }
+}
+async function specOf(sessionId: string): Promise<AnswerSpec> {
+  const s = await db.gameSession.findUniqueOrThrow({ where: { id: sessionId }, include: { game: true } });
+  const r = currentRound(GameRules.parse(s.game.rules), (s.state as { game: GameState }).game)!;
+  return generate(r.generator, r.seed, r.difficulty).spec;
+}
+async function play(userId: string, code: string, level: 1 | 2 | 3, how: (i: number) => boolean = () => true) {
+  let v = await games.startGame(userId, code, level), last: Exclude<Awaited<ReturnType<typeof games.submitRound>>, { unreadable: string }> | null = null;
+  for (let i = 0; v.status === "IN_PROGRESS"; i++) {
+    const spec = await specOf(v.sessionId), r = await games.submitRound(userId, v.sessionId, v.roundIndex, how(i) ? right(spec) : wrong(spec), 0);
+    if ("unreadable" in r) throw new Error(`${code} : ${r.unreadable}`);
+    last = r; v = r.view;
+  }
+  return { v, rewards: last!.rewards };
+}
+const codesOf = (a: Awaited<ReturnType<typeof arena>>) => [...a.chapters, ...a.bosses].flatMap((c) => c.games.map((g) => g.code));
+
+describe("chargement et publication", () => {
+  it("relancer le seed n'ajoute rien et n'écrase pas une correction de l'administration", async () => {
+    const g = await db.game.findFirstOrThrow({ where: { code: { startsWith: "jeux-cm2-" } } });
+    await db.game.update({ where: { id: g.id }, data: { name: "Nom corrigé" } });
+    const r = await seedJeux(db);
+    expect(r).toEqual({ chapters: 0, skills: 0, lessons: 0, exercises: 0, games: 0, skipped: [] });
+    expect((await db.game.findUniqueOrThrow({ where: { id: g.id } })).name).toBe("Nom corrigé");
+    await db.game.update({ where: { id: g.id }, data: { name: g.name } });
+  });
+  it("rien n'est visible avant la relecture ; la publication peut se faire classe par classe", async () => {
+    const id = await student("CM2", "CM-FR");
+    expect((await arena(id)).total).toBe(0);
+    await expect(games.startGame(id, "jeux-cm2-problemes-1")).rejects.toMatchObject({ status: 404 });
+    expect(await db.mission.count({ where: { status: "IN_REVIEW" } })).toBe(4);
+    const one = await publishJeux(db, reviewer, { levels: ["CM2"] });
+    expect(one.published).toBe(5);
+    expect((await arena(id)).total).toBe(11);
+    expect((await arena(await student("SIXIEME", "CM-FR"))).total).toBe(0);
+    await publishJeux(db, reviewer);
+    expect((await publishJeux(db, reviewer)).published).toBe(0);
+    expect(await db.mission.count({ where: { status: "IN_REVIEW" } })).toBe(0);
+  }, 60_000);
+  it("BTS et concours n'ont aucun jeu", async () => {
+    expect(await db.game.count({ where: { chapter: { academicLevel: { curriculum: { code: { in: ["CM-BTS", "CM-CONCOURS"] } } } } } })).toBe(0);
+  });
+});
+
+describe("chaque classe ne voit que ses jeux", () => {
+  it.each(CLASSES.map((c) => [c.name, c] as const))("%s", async (_, c) => {
+    const id = await student(c.level, c.curriculum), a = await arena(id);
+    const expected = ARCADE_CHAPTERS.filter((x) => x.level === c.level && x.curriculum === c.curriculum && !x.tracks.length).flatMap((x) => x.games.map((g) => g.code));
+    expect(codesOf(a).filter((x) => x.startsWith("jeux-")).sort()).toEqual(expected.sort());
+    // la fiche de méthode du premier chapitre s'ouvre, dans la langue de la classe
+    const st = await learning.chapterState(id, a.chapters.find((x) => x.slug.startsWith("jeux-"))!.slug);
+    expect(st.lessons.length).toBeGreaterThan(0);
+    expect(st.chapter.lang).toBe(c.locale);
+    expect((await learning.startLessonExercise(id, st.chapter.slug, st.lessons[0]!.slug)).lang).toBe(c.locale);
+    // un jeu d'une autre classe est introuvable, même en connaissant son code
+    const other = ARCADE_CHAPTERS.find((x) => x.level !== c.level)!.games[0]!.code;
+    await expect(games.startGame(id, other)).rejects.toMatchObject({ status: 404 });
+    await expect(games.gamesForChapter(id, ARCADE_CHAPTERS.find((x) => x.level !== c.level && !ARCADE_CHAPTERS.some((y) => y.level === c.level && y.slug === x.slug))!.slug)).rejects.toMatchObject({ status: 404 });
+  });
+  it("Première : les jeux de la série C n'apparaissent pas en A, et réciproquement chacun a son contenu", async () => {
+    const c = codesOf(await arena(await student("PREMIERE", "CM-FR", "C"))), a = codesOf(await arena(await student("PREMIERE", "CM-FR", "A4")));
+    expect(c.length).toBeGreaterThan(a.length);
+    const onlyC = c.find((x) => !a.includes(x))!;
+    await expect(games.startGame(await student("PREMIERE", "CM-FR", "A4"), onlyC)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+/**
+ * Partie complète, gagnée, sur chaque jeu de chaque classe et à chaque niveau,
+ * boss compris. Longue : `ARCADE_FULL=1 npx vitest run tests/arcade.test.ts`.
+ */
+describe.runIf(process.env.ARCADE_FULL)("tous les jeux, tous les niveaux, joués jusqu'au bout", () => {
+  it("chaque élève gagne tous les jeux de sa classe et toutes ses étoiles", async () => {
+    const tracks: Record<string, string> = { PREMIERE: "C", TERMINALE: "C" };
+    const done = await Promise.all(CLASSES.map(async (c) => {
+      const id = await student(c.level, c.curriculum, tracks[c.level]), a = await arena(id);
+      const list = [...a.chapters.filter((x) => x.slug.startsWith("jeux-")), ...a.bosses].flatMap((x) => x.games);
+      for (const g of list) for (let l = 1; l <= g.maxStars; l++) {
+        const { v } = await play(id, g.code, l as 1 | 2 | 3);
+        if (v.status !== "WON") throw new Error(`${g.code} niveau ${l} : ${v.status}`);
+      }
+      const end = await arena(id), arcade = [...end.chapters.filter((x) => x.slug.startsWith("jeux-")), ...end.bosses].flatMap((x) => x.games);
+      expect(arcade.every((g) => g.stars === g.maxStars), c.name).toBe(true);
+      return arcade.length;
+    }));
+    console.log(`${done.reduce((x, y) => x + y, 0)} jeux gagnés à tous leurs niveaux, ${done.length} classes`);
+  }, 600_000);
+});
+
+describe("niveaux et étoiles", () => {
+  const CODE = "jeux-quatrieme-equations-1";
+  it("un niveau fermé est refusé par le serveur ; le gagner ouvre le suivant et rapporte une étoile, une seule fois", async () => {
+    const id = await student("QUATRIEME", "CM-FR");
+    await expect(games.startGame(id, CODE, 3)).rejects.toMatchObject({ status: 403 });
+    await expect(games.startGame(id, CODE, 2)).rejects.toMatchObject({ status: 403 });
+    const first = await play(id, CODE, 1);
+    expect(first.v.status).toBe("WON");
+    expect(first.rewards.gained).toContainEqual({ label: "Étoile gagnée", xp: 20 });
+    expect(first.rewards.badges.map((b) => b.code)).toContain("SANS_FAUTE_1");
+    const again = await play(id, CODE, 1);
+    expect(again.rewards.gained.some((g) => /toile/.test(g.label))).toBe(false);
+    const two = await play(id, CODE, 2);
+    expect(two.rewards.gained).toContainEqual({ label: "Étoile gagnée", xp: 20 });
+    const card = (await arena(id)).chapters.flatMap((c) => c.games).find((g) => g.code === CODE)!;
+    expect(card).toMatchObject({ stars: 2, maxStars: 3, openLevel: 3, wins: 3 });
+    expect((await gam.rewardsProfile(id))!.stars).toBe(2);
+  });
+  it("une partie perdue ne donne ni étoile ni niveau", async () => {
+    const id = await student("QUATRIEME", "CM-FR");
+    const { v, rewards } = await play(id, CODE, 1, () => false);
+    expect(v.status).toBe("LOST");
+    expect(v.lives).toBe(0);
+    expect(rewards.gained.some((g) => /^Victoire|toile/.test(g.label))).toBe(false);
+    expect((await arena(id)).stars).toBe(0);
+    await expect(games.startGame(id, CODE, 2)).rejects.toMatchObject({ status: 403 });
+  });
+  it("gagner avec une erreur ne compte pas comme partie parfaite", async () => {
+    const id = await student("QUATRIEME", "CM-FR");
+    const { v } = await play(id, CODE, 1, (i) => i !== 1);
+    expect(v.status).toBe("WON");
+    expect((await gam.rewardsProfile(id))!.badges.find((b) => b.code === "SANS_FAUTE_1")!.progress).toEqual({ done: 0, target: 1 });
+  });
+});
+
+describe("boss de classe", () => {
+  it("fermé (403) tant que la moitié des jeux n'est pas gagnée ; un même jeu regagné ne compte qu'une fois", async () => {
+    const id = await student("CM2", "CM-FR"), boss = "jeux-cm2-boss";
+    const pool = (await arena(id)).chapters.flatMap((c) => c.games);
+    expect(pool).toHaveLength(10);
+    await expect(games.startGame(id, boss)).rejects.toMatchObject({ status: 403 });
+    await play(id, pool[0]!.code, 1);
+    await play(id, pool[0]!.code, 1);
+    for (const g of pool.slice(1, 4)) await play(id, g.code, 1);
+    expect((await arena(id)).bosses[0]!.games[0]!).toMatchObject({ unlocked: false, gate: { won: 4, needed: 5 }, lockReason: "Gagne encore 1 jeu de ta classe pour affronter ce boss." });
+    await expect(games.startGame(id, boss)).rejects.toMatchObject({ status: 403 });
+    await play(id, pool[4]!.code, 1);
+    const win = await play(id, boss, 1);
+    expect(win.v).toMatchObject({ status: "WON", boss: { name: "Le Sage du baobab", hp: 0 } });
+    expect(win.rewards.gained).toContainEqual({ label: "Victoire contre Le Sage du baobab", xp: 150 });
+    expect(win.rewards.badges.map((b) => b.code)).toContain("TROPHEE_BOSS_CLASSE");
+    // le rebattre au même niveau ne rapporte plus que l'XP d'une victoire ordinaire
+    const second = await play(id, boss, 1);
+    expect(second.rewards.gained).toContainEqual({ label: "Victoire : Le Sage du baobab", xp: 30 });
+  }, 30_000);
+  it("un boss n'encombre pas la liste des chapitres à réviser", async () => {
+    const subjects = await learning.studentChapters(await student("CM2", "CM-FR"));
+    expect(subjects.flatMap((s) => s.chapters).map((c) => c.slug)).not.toContain("jeux-boss");
+    expect(subjects.flatMap((s) => s.chapters)).toHaveLength(4);
+  });
+});
+
+describe("anti-IDOR", () => {
+  it("un élève de la même classe ne peut ni voir, ni jouer, ni abandonner la partie d'un autre", async () => {
+    const a = await student("SECONDE", "CM-FR"), b = await student("SECONDE", "CM-FR");
+    const code = (await arena(a)).chapters.find((c) => c.slug.startsWith("jeux-"))!.games[0]!.code;
+    const v = await games.startGame(a, code, 1), answer = right(await specOf(v.sessionId));
+    await expect(games.gameSession(b, v.sessionId)).rejects.toMatchObject({ status: 404 });
+    await expect(games.submitRound(b, v.sessionId, 0, answer, 0)).rejects.toMatchObject({ status: 404 });
+    await expect(games.abandonGame(b, v.sessionId)).rejects.toMatchObject({ status: 404 });
+    expect((await arena(b)).chapters.flatMap((c) => c.games).some((g) => g.inProgress || g.plays)).toBe(false);
+    expect((await games.gameSession(a, v.sessionId)).status).toBe("IN_PROGRESS");
+  });
+  it("la page de jeu ne reçoit jamais la réponse ni la graine", async () => {
+    const id = await student("TROISIEME", "CM-FR");
+    for (const g of (await arena(id)).chapters.flatMap((c) => c.games)) {
+      const v = await games.startGame(id, g.code, 1);
+      expect(JSON.stringify(v)).not.toMatch(/"expected"|"correct"|"answerSpec"|"spec"|"seed"|"solution"/);
+      await games.abandonGame(id, v.sessionId);
+    }
+  });
+});
+
+describe("classes anglophones", () => {
+  it("textes, corrections et récompenses en anglais ; 12,500 se lit douze mille cinq cents", async () => {
+    const id = await student("FORM_3", "CM-EN"), a = await arena(id);
+    expect(a.lang).toBe("en");
+    expect(a.bosses[0]!.games[0]!.lockReason).toMatch(/^Win \d+ more games/);
+    const { v, rewards } = await play(id, a.chapters[0]!.games[0]!.code, 1);
+    expect(v.game.lang).toBe("en");
+    expect(rewards.gained.map((g) => g.label)).toEqual(expect.arrayContaining(["Star earned", "Correct answer", expect.stringMatching(/^Victory: /)]));
+    const st = await learning.chapterState(id, a.chapters[0]!.slug);
+    expect(st.recommendation.reasons.join(" ")).not.toMatch(/Maîtrise|chapitre|niveau/);
+    expect((await gam.rewardsProfile(id, new Date(), "en"))!.badges.find((b) => b.code === "ETOILES_5")!.name).toBe("Five stars");
+  });
+});
+
+describe("classement par niveau scolaire", () => {
+  it("un élève de CM2 n'est pas comparé à un élève de Terminale", async () => {
+    const a = await student("CM2", "CM-FR"), b = await student("TERMINALE", "CM-FR", "C");
+    for (const id of [a, b]) { await gam.setLeaderboardOptIn(id, true); await db.student.update({ where: { userId: id }, data: { xpTotal: 500 } }); }
+    const later = new Date(Date.now() + 3600_000), names = async (id: string) => (await lb.leaderboards(id, "ALL_TIME", later)).boards.filter((x) => x.scope === "GLOBAL");
+    const [ba] = await names(a), [bb] = await names(b);
+    expect(ba!.title).toBe("Tous les élèves de CM2");
+    expect(ba!.entries).toHaveLength(1);
+    expect(bb!.entries).toHaveLength(1);
+    expect(ba!.entries[0]!.displayName).not.toBe(bb!.entries[0]!.displayName);
+  });
+});

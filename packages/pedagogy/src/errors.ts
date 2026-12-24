@@ -103,6 +103,11 @@ export const ERRORS = {
     explain: (v) => `Ton expression n'est pas égale à celle attendue (${v.expected}).`,
     method: "Développe et réduis chaque expression, puis compare terme à terme.",
   },
+  SWAPPED_XY: {
+    label: "Abscisse et ordonnée inversées",
+    explain: (v) => `Tu as échangé les deux coordonnées. Le point est ${v.expected}.`,
+    method: "On avance d'abord sur l'axe horizontal (abscisse), puis on monte ou on descend (ordonnée).",
+  },
 } satisfies Record<string, Entry>;
 
 export type ErrorCode = keyof typeof ERRORS;

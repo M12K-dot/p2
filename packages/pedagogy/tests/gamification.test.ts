@@ -79,7 +79,7 @@ describe("séries", () => {
 });
 
 describe("badges", () => {
-  const s: BadgeStats = { lessonsCompleted: 2, skillsMastered: 1, longestStreak: 3, noHintCorrect: 9, gamesWon: 0, bossesWon: [], diagnosticDone: true, comebacks: 0, level: 2 };
+  const s: BadgeStats = { lessonsCompleted: 2, skillsMastered: 1, longestStreak: 3, noHintCorrect: 9, gamesWon: 0, bossesWon: [], diagnosticDone: true, comebacks: 0, level: 2, stars: 0, flawlessWins: 0, lessonsByChapter: {}, masteredByChapter: {} };
   it("critères évalués sur des faits, jamais sur la vitesse", () => {
     expect(badgeEarned({ type: "lessons_completed", count: 1 }, s)).toBe(true);
     expect(badgeEarned({ type: "no_hint_correct", count: 10 }, s)).toBe(false);

@@ -128,11 +128,11 @@ export const BADGES: BadgeDef[] = [
   { code: "PERSEVERANCE", name: "Persévérance", description: "5 fois, tu as réussi juste après t'être trompé sur la même compétence.", iconKey: "baobab", isTrophy: false, tier: 1, criteria: { type: "comebacks", count: 5 } },
   { code: "SERIE_3", name: "Trois jours de suite", description: "Tu as travaillé 3 jours d'affilée.", iconKey: "flamme", isTrophy: false, tier: 1, criteria: { type: "streak", days: 3 } },
   { code: "SERIE_7", name: "Une semaine entière", description: "Tu as travaillé 7 jours d'affilée.", iconKey: "flamme", isTrophy: false, tier: 2, criteria: { type: "streak", days: 7 } },
-  { code: "MAITRISE_3", name: "Trois compétences maîtrisées", description: "Trois compétences du chapitre au vert.", iconKey: "etoile", isTrophy: false, tier: 1, criteria: { type: "skills_mastered", count: 3 } },
+  { code: "MAITRISE_3", name: "Trois compétences maîtrisées", description: "Trois compétences au vert.", iconKey: "etoile", isTrophy: false, tier: 1, criteria: { type: "skills_mastered", count: 3 } },
   { code: "JOUEUR_3", name: "Stratège", description: "3 parties gagnées.", iconKey: "damier", isTrophy: false, tier: 1, criteria: { type: "games_won", count: 3 } },
   { code: "NIVEAU_5", name: "Niveau 5", description: "Tu as atteint le niveau 5.", iconKey: "echelle", isTrophy: false, tier: 1, criteria: { type: "level", level: 5 } },
-  { code: "TROPHEE_CHAPITRE", name: "Chapitre bouclé", description: "Les 7 leçons du chapitre terminées.", iconKey: "coupe", isTrophy: true, tier: 3, criteria: { type: "lessons_completed", count: 7 } },
-  { code: "TROPHEE_MAITRE", name: "Maître des équations", description: "Les 7 compétences du chapitre maîtrisées.", iconKey: "couronne", isTrophy: true, tier: 3, criteria: { type: "skills_mastered", count: 7 } },
+  { code: "TROPHEE_CHAPITRE", name: "Chapitre bouclé", description: "Les 7 leçons du chapitre terminées.", iconKey: "coupe", isTrophy: true, tier: 3, criteria: { type: "lessons_completed", count: 7, chapter: "equations-second-degre" } },
+  { code: "TROPHEE_MAITRE", name: "Maître des équations", description: "Les 7 compétences du chapitre maîtrisées.", iconKey: "couronne", isTrophy: true, tier: 3, criteria: { type: "skills_mastered", count: 7, chapter: "equations-second-degre" } },
   { code: "TROPHEE_GARDIEN", name: "Vainqueur du Gardien", description: "Tu as battu le Gardien du discriminant.", iconKey: "bouclier", isTrophy: true, tier: 3, criteria: { type: "boss_won", game: "gardien-discriminant" } },
 ];
 

@@ -5,7 +5,7 @@
  * recalculées par le moteur, aucune réponse saisie « de tête »).
  */
 import type { LessonExplanation, StaticExercise, WorkedExample } from "../content";
-import type { Difficulty, GeneratorKey } from "../generators";
+import type { Difficulty, ChapterGeneratorKey } from "../generators";
 
 export type ChapterSkill = { code: string; name: string; description: string; order: number; prerequisites: string[] };
 export type ChapterLesson = {
@@ -16,7 +16,7 @@ export type ChapterLesson = {
   explanation: LessonExplanation;
   workedExample: WorkedExample;
   /** Exercices générés proposés dans la leçon, par difficulté. */
-  generator: GeneratorKey;
+  generator: ChapterGeneratorKey;
   difficulties: Difficulty[];
 };
 export type DiagnosticItem = { key: string; skill: string; difficulty: Difficulty; exercise: StaticExercise };

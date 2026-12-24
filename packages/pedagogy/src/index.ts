@@ -6,6 +6,7 @@ export * from "./answers";
 export * from "./errors";
 export * from "./validate";
 export * from "./generators";
+export * from "./arcade";
 export * from "./adaptive";
 export * from "./content";
 export * from "./games";

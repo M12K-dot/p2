@@ -1,13 +1,18 @@
 /**
  * Moteur adaptatif explicable. Les règles sont des données (table
  * adaptive_rule_sets) modifiables depuis l'administration ; chaque décision
- * renvoie ses raisons en français, affichables à l'élève, au parent et à
+ * renvoie ses raisons, dans la langue du chapitre, affichables à l'élève, au parent et à
  * l'enseignant. Le temps de réponse n'intervient jamais : on récompense la
  * compréhension, pas la vitesse.
  */
 import { z } from "zod";
 import { ERRORS, type ErrorCode } from "./errors";
-import type { Difficulty } from "./generators";
+import type { Difficulty } from "./rng";
+
+/** Langue des raisons affichées : celle du chapitre travaillé. */
+export type ReasonLocale = "fr" | "en";
+type Say = (fr: string, en: string) => string;
+const say = (l: ReasonLocale): Say => (fr, en) => (l === "en" ? en : fr);
 
 export const AdaptiveRules = z.object({
   version: z.literal(1),
@@ -79,7 +84,7 @@ export type SkillState = {
 };
 export const emptyState = (): SkillState => ({ mastery: 0, status: "NOT_STARTED", attempts: 0, correct: 0, errorCounts: {}, lastAttemptAt: null, nextReviewAt: null });
 
-const pct = (x: number) => `${Math.round(x * 100)} %`;
+const pct = (x: number, l: ReasonLocale = "fr") => `${Math.round(x * 100)}${l === "en" ? "%" : " %"}`;
 const round4 = (x: number) => Math.round(x * 10000) / 10000;
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
@@ -96,22 +101,24 @@ export function applyAttempt(
   attempt: { score: number; hintsUsed: number; errorType: string | null; correct: boolean },
   r: AdaptiveRules,
   now: Date,
+  l: ReasonLocale = "fr",
 ): { state: SkillState; reasons: string[] } {
+  const t = say(l);
   const reasons: string[] = [];
   const hints = Math.max(0, Math.min(10, Math.floor(attempt.hintsUsed)));
   const effective = Math.max(0, Math.min(1, attempt.score)) * (1 - r.mastery.hintPenalty) ** hints;
-  if (hints > 0) reasons.push(`${hints} indice${hints > 1 ? "s" : ""} utilisé${hints > 1 ? "s" : ""} : la réponse compte pour ${pct(effective)}.`);
+  if (hints > 0) reasons.push(t(`${hints} indice${hints > 1 ? "s" : ""} utilisé${hints > 1 ? "s" : ""} : la réponse compte pour ${pct(effective)}.`, `${hints} hint${hints > 1 ? "s" : ""} used: the answer counts for ${pct(effective, l)}.`));
   const mastery = round4((1 - r.mastery.alpha) * prev.mastery + r.mastery.alpha * effective);
   const attempts = prev.attempts + 1;
   const errorCounts = { ...prev.errorCounts };
   if (attempt.errorType) errorCounts[attempt.errorType] = (errorCounts[attempt.errorType] ?? 0) + 1;
   const status = statusFor(mastery, attempts, prev.status, r);
-  reasons.push(`Maîtrise : ${pct(prev.mastery)} → ${pct(mastery)}.`);
+  reasons.push(t(`Maîtrise : ${pct(prev.mastery)} → ${pct(mastery)}.`, `Mastery: ${pct(prev.mastery, l)} → ${pct(mastery, l)}.`));
   if (status !== prev.status) {
     reasons.push(
-      status === "MASTERED" ? `Compétence maîtrisée : au moins ${pct(r.mastery.masteredAt)} sur ${r.mastery.minAttempts} réponses ou plus.`
-      : status === "FRAGILE" ? (prev.status === "MASTERED" ? "Une erreur récente rend cette compétence fragile : une révision est prévue." : `Compétence en bonne voie (au moins ${pct(r.mastery.fragileAt)}), à consolider.`)
-      : "Compétence en cours d'apprentissage.",
+      status === "MASTERED" ? t(`Compétence maîtrisée : au moins ${pct(r.mastery.masteredAt)} sur ${r.mastery.minAttempts} réponses ou plus.`, `Skill mastered: at least ${pct(r.mastery.masteredAt, l)} over ${r.mastery.minAttempts} answers or more.`)
+      : status === "FRAGILE" ? (prev.status === "MASTERED" ? t("Une erreur récente rend cette compétence fragile : une révision est prévue.", "A recent mistake makes this skill fragile: a review is planned.") : t(`Compétence en bonne voie (au moins ${pct(r.mastery.fragileAt)}), à consolider.`, `Skill on track (at least ${pct(r.mastery.fragileAt, l)}), keep practising.`))
+      : t("Compétence en cours d'apprentissage.", "You are learning this skill."),
     );
   }
   const nextReviewAt = status === "MASTERED" ? addDays(now, r.review.masteredAfterDays) : status === "FRAGILE" ? addDays(now, r.review.fragileAfterDays) : null;
@@ -121,23 +128,24 @@ export function applyAttempt(
   };
 }
 
-export function difficultyFor(state: SkillState, r: AdaptiveRules): { difficulty: Difficulty; reason: string } {
-  const m = state.mastery;
-  if (m >= r.difficulty.level3At) return { difficulty: 3, reason: `Maîtrise ${pct(m)} ≥ ${pct(r.difficulty.level3At)} : exercices de niveau 3.` };
-  if (m >= r.difficulty.level2At) return { difficulty: 2, reason: `Maîtrise ${pct(m)} ≥ ${pct(r.difficulty.level2At)} : exercices de niveau 2.` };
-  return { difficulty: 1, reason: state.attempts === 0 ? "Première découverte : on commence au niveau 1." : `Maîtrise ${pct(m)} : on consolide au niveau 1.` };
+export function difficultyFor(state: SkillState, r: AdaptiveRules, l: ReasonLocale = "fr"): { difficulty: Difficulty; reason: string } {
+  const m = state.mastery, t = say(l);
+  if (m >= r.difficulty.level3At) return { difficulty: 3, reason: t(`Maîtrise ${pct(m)} ≥ ${pct(r.difficulty.level3At)} : exercices de niveau 3.`, `Mastery ${pct(m, l)} ≥ ${pct(r.difficulty.level3At, l)}: level 3 exercises.`) };
+  if (m >= r.difficulty.level2At) return { difficulty: 2, reason: t(`Maîtrise ${pct(m)} ≥ ${pct(r.difficulty.level2At)} : exercices de niveau 2.`, `Mastery ${pct(m, l)} ≥ ${pct(r.difficulty.level2At, l)}: level 2 exercises.`) };
+  return { difficulty: 1, reason: state.attempts === 0 ? t("Première découverte : on commence au niveau 1.", "New skill: we start at level 1.") : t(`Maîtrise ${pct(m)} : on consolide au niveau 1.`, `Mastery ${pct(m, l)}: we build it up at level 1.`) };
 }
 
 export type SkillNode = { code: string; name: string; order: number; prerequisites: string[] };
 
-export function unlockState(skill: SkillNode, states: Map<string, SkillState>, all: SkillNode[], r: AdaptiveRules): { unlocked: boolean; reason: string } {
+export function unlockState(skill: SkillNode, states: Map<string, SkillState>, all: SkillNode[], r: AdaptiveRules, l: ReasonLocale = "fr"): { unlocked: boolean; reason: string } {
+  const t = say(l);
   const missing = skill.prerequisites.filter((p) => {
     const s = states.get(p);
     return !s || (s.status !== "MASTERED" && s.mastery < r.unlock.prerequisiteMastery);
   });
-  if (missing.length === 0) return { unlocked: true, reason: skill.prerequisites.length ? "Prérequis acquis." : "Aucun prérequis." };
+  if (missing.length === 0) return { unlocked: true, reason: skill.prerequisites.length ? t("Prérequis acquis.", "You have what you need for this one.") : t("Aucun prérequis.", "Nothing needed first.") };
   const names = missing.map((c) => all.find((s) => s.code === c)?.name ?? c);
-  return { unlocked: false, reason: `À débloquer : atteins ${pct(r.unlock.prerequisiteMastery)} de maîtrise en ${names.join(", ")}.` };
+  return { unlocked: false, reason: t(`À débloquer : atteins ${pct(r.unlock.prerequisiteMastery)} de maîtrise en ${names.join(", ")}.`, `To unlock: reach ${pct(r.unlock.prerequisiteMastery, l)} mastery in ${names.join(", ")}.`) };
 }
 
 export type Recommendation = {
@@ -148,7 +156,8 @@ export type Recommendation = {
 };
 
 /** Prochaine activité conseillée, avec ses raisons. */
-export function recommend(skills: SkillNode[], states: Map<string, SkillState>, r: AdaptiveRules, now: Date): Recommendation {
+export function recommend(skills: SkillNode[], states: Map<string, SkillState>, r: AdaptiveRules, now: Date, l: ReasonLocale = "fr"): Recommendation {
+  const t = say(l);
   const sorted = [...skills].sort((a, b) => a.order - b.order);
   const st = (c: string) => states.get(c) ?? emptyState();
   const name = (c: string) => skills.find((s) => s.code === c)?.name ?? c;
@@ -161,7 +170,7 @@ export function recommend(skills: SkillNode[], states: Map<string, SkillState>, 
     const target = top ? r.remediation.errorToSkill[top] : undefined;
     if (top && count! >= r.remediation.repeatedErrorAt && target && target !== s.code && skills.some((k) => k.code === target) && st(target).status !== "MASTERED") {
       const label = top in ERRORS ? ERRORS[top as ErrorCode].label.toLowerCase() : top;
-      return { kind: "remediation", skill: target, difficulty: difficultyFor(st(target), r).difficulty, reasons: [`Erreur répétée ${count} fois en « ${s.name} » : ${label}.`, `On revoit d'abord « ${name(target)} ».`] };
+      return { kind: "remediation", skill: target, difficulty: difficultyFor(st(target), r).difficulty, reasons: [t(`Erreur répétée ${count} fois en « ${s.name} » : ${label}.`, `Same mistake ${count} times in "${s.name}".`), t(`On revoit d'abord « ${name(target)} ».`, `Let's go over "${name(target)}" first.`)] };
     }
   }
   // 2. Révisions arrivées à échéance (fragiles d'abord).
@@ -169,18 +178,18 @@ export function recommend(skills: SkillNode[], states: Map<string, SkillState>, 
     .sort((a, b) => (st(a.code).status === "FRAGILE" ? 0 : 1) - (st(b.code).status === "FRAGILE" ? 0 : 1));
   if (due.length) {
     const s = due[0]!, x = st(s.code);
-    return { kind: "review", skill: s.code, difficulty: difficultyFor(x, r).difficulty, reasons: [x.status === "FRAGILE" ? `« ${s.name} » est fragile : révision prévue.` : `Révision espacée de « ${s.name} » pour ne pas oublier.`] };
+    return { kind: "review", skill: s.code, difficulty: difficultyFor(x, r).difficulty, reasons: [x.status === "FRAGILE" ? t(`« ${s.name} » est fragile : révision prévue.`, `"${s.name}" is fragile: time to review it.`) : t(`Révision espacée de « ${s.name} » pour ne pas oublier.`, `Spaced review of "${s.name}" so you don't forget it.`)] };
   }
   // 3. Première compétence ouverte et non maîtrisée.
   for (const s of sorted) {
     const x = st(s.code);
     if (x.status === "MASTERED") continue;
-    const u = unlockState(s, states, skills, r);
+    const u = unlockState(s, states, skills, r, l);
     if (!u.unlocked) continue;
-    const d = difficultyFor(x, r);
-    return { kind: x.attempts === 0 ? "learn" : "practice", skill: s.code, difficulty: d.difficulty, reasons: [x.attempts === 0 ? `Prochaine étape du chapitre : « ${s.name} ».` : `« ${s.name} » n'est pas encore maîtrisée (${pct(x.mastery)}).`, d.reason] };
+    const d = difficultyFor(x, r, l);
+    return { kind: x.attempts === 0 ? "learn" : "practice", skill: s.code, difficulty: d.difficulty, reasons: [x.attempts === 0 ? t(`Prochaine étape du chapitre : « ${s.name} ».`, `Next step in this chapter: "${s.name}".`) : t(`« ${s.name} » n'est pas encore maîtrisée (${pct(x.mastery)}).`, `"${s.name}" is not mastered yet (${pct(x.mastery, l)}).`), d.reason] };
   }
-  return { kind: "done", skill: null, difficulty: 3, reasons: ["Toutes les compétences ouvertes sont maîtrisées. Place aux défis et au Boss."] };
+  return { kind: "done", skill: null, difficulty: 3, reasons: [t("Toutes les compétences ouvertes sont maîtrisées. Place aux défis et au Boss.", "You have mastered every open skill. Time for the challenges and the Boss.")] };
 }
 
 /** Résultat du diagnostic initial : niveau de départ et maîtrise initiale par compétence. */

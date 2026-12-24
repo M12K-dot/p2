@@ -12,6 +12,8 @@ import { isGeneratorKey, type Difficulty, type GeneratorKey } from "./generators
 const RoundSpec = z.object({
   generator: z.string().refine(isGeneratorKey, "générateur inconnu"),
   difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  /** Niveau le plus haut pour cette classe, quand le niveau 3 sort du programme. */
+  max: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   /** Nom de la manche affiché au joueur (« Porte 2 : le discriminant »). */
   label: z.string().min(1).max(80),
 });
@@ -74,7 +76,7 @@ export function roundAt(rules: GameRules, state: GameState, index: number): { ge
   if (index < 0 || index >= totalRounds(rules)) return null;
   const extra = index >= rules.rounds.length;
   const spec = extra ? rules.boss!.extraRounds[(index - rules.rounds.length) % rules.boss!.extraRounds.length]! : rules.rounds[index]!;
-  return { generator: spec.generator as GeneratorKey, difficulty: spec.difficulty ?? state.baseDifficulty, seed: roundSeed(state.seed, index), label: spec.label, extra };
+  return { generator: spec.generator as GeneratorKey, difficulty: spec.difficulty ?? (Math.min(state.baseDifficulty, spec.max ?? 3) as Difficulty), seed: roundSeed(state.seed, index), label: spec.label, extra };
 }
 
 export const currentRound = (rules: GameRules, state: GameState) => state.status === "IN_PROGRESS" ? roundAt(rules, state, state.results.length) : null;
@@ -111,6 +113,20 @@ export function applyRound(rules: GameRules, state: GameState, verdict: { score:
   }
   return { state: { ...state, results, lives, hp, status }, result };
 }
+
+/** Nombre de niveaux (donc d'étoiles) d'un jeu : 1 quand toutes ses manches ont une difficulté imposée. */
+export function maxLevel(rules: GameRules): Difficulty {
+  return Math.max(1, ...[...rules.rounds, ...(rules.boss?.extraRounds ?? [])].map((r) => (r.difficulty ? 1 : (r.max ?? 3)))) as Difficulty;
+}
+/**
+ * Étoiles d'un jeu : le plus haut niveau gagné. Refaire un niveau facile n'en
+ * rapporte pas, et le temps de réponse ne compte pas.
+ */
+export const starsOf = (rules: GameRules, wonLevels: readonly number[]): 0 | Difficulty =>
+  Math.min(maxLevel(rules), Math.max(0, ...wonLevels)) as 0 | Difficulty;
+/** Plus haut niveau ouvert : un de plus que le dernier gagné, ou celui que la maîtrise justifie déjà. */
+export const openLevel = (rules: GameRules, stars: number, adaptive: Difficulty): Difficulty =>
+  Math.min(maxLevel(rules), Math.max(stars + 1, adaptive)) as Difficulty;
 
 /** Bilan pédagogique d'une partie : quelles erreurs revenir travailler. */
 export function debrief(state: GameState): { rounds: number; succeeded: number; accuracy: number; errors: Record<string, number> } {

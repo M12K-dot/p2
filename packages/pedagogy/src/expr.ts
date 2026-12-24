@@ -20,6 +20,8 @@ export function normalizeInput(s: string): string {
     .replace(/²/g, "^2")
     .replace(/³/g, "^3")
     .normalize("NFKC")
+    // « 12 500 » : l'espace des milliers n'est pas une multiplication.
+    .replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d])/g, (m) => m.replace(/ /g, ""))
     .replace(/[−–—]/g, "-")
     .replace(/[×·∙]/g, "*")
     .replace(/÷/g, "/")

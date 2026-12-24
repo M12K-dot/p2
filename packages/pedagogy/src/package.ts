@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import { LessonExplanation, StaticExercise, WorkedExample, inputFor } from "./content";
-import { GENERATORS, isGeneratorKey } from "./generators";
+import { GENERATORS, isChapterGenerator } from "./generators";
 
 export const PACKAGE_FORMAT = "p2.chapter/1";
 
@@ -19,7 +19,7 @@ const StaticItem = StaticExercise.extend({ kind: z.literal("static"), key, skill
 const GeneratedItem = z.object({
   kind: z.literal("generated"),
   key,
-  generator: z.string().refine(isGeneratorKey, "générateur inconnu"),
+  generator: z.string().refine(isChapterGenerator, "générateur inconnu"),
   difficulty,
 });
 export const PackageExercise = z.discriminatedUnion("kind", [StaticItem, GeneratedItem]);

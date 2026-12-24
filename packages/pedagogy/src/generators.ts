@@ -8,9 +8,12 @@ import { Q, type Real, exact } from "./numbers";
 import { formatPoly, formatQ, formatQuadratic, formatReal, paren } from "./format";
 import { type Quadratic, discriminant, solve } from "./quadratic";
 import type { AnswerSpec, SimpleSpec } from "./validate";
+import { Rng, type Difficulty, type InputKind } from "./rng";
+import { ARCADE_GENERATORS, isArcadeKey, runArcade, type ArcadeKey } from "./arcade/registry";
+import type { Figure, Layout } from "./arcade/figures";
 
-export type Difficulty = 1 | 2 | 3;
-export type InputKind = "roots" | "number" | "coefficients" | "choice" | "expression" | "text";
+export { Rng } from "./rng";
+export type { Difficulty, InputKind } from "./rng";
 
 export type Instance = {
   generator: GeneratorKey;
@@ -25,30 +28,11 @@ export type Instance = {
   /** Correction rédigée, étape par étape. */
   solution: string[];
   hints: string[];
+  /** Figure à dessiner avec l'énoncé (courbe, triangle, diagramme…). */
+  figure?: Figure;
+  /** Présentation des manches à plusieurs réponses : cartes à relier ou paniers de tri. */
+  layout?: Layout;
 };
-
-// ───────── hasard reproductible ─────────
-
-export class Rng {
-  private s: number;
-  constructor(seed: number) { this.s = seed >>> 0 || 0x9e3779b9; }
-  /** mulberry32 */
-  next(): number {
-    let t = (this.s = (this.s + 0x6d2b79f5) >>> 0);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  }
-  int(min: number, max: number): number { return min + Math.floor(this.next() * (max - min + 1)); }
-  /** Entier non nul. */
-  nz(min: number, max: number): number { let v = 0; while (v === 0) v = this.int(min, max); return v; }
-  pick<T>(xs: readonly T[]): T { return xs[Math.floor(this.next() * xs.length)]!; }
-  shuffle<T>(xs: readonly T[]): T[] {
-    const a = [...xs];
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; }
-    return a;
-  }
-}
 
 export const randomSeed = () => Math.floor(Math.random() * 2 ** 31) + 1;
 
@@ -457,11 +441,20 @@ export const GENERATORS = {
   "paires.v1": { skill: "EQ2_NB_SOLUTIONS", run: paires },
   "formule.v1": { skill: "EQ2_RACINES", run: formule },
 } as const;
-export type GeneratorKey = keyof typeof GENERATORS;
-export const isGeneratorKey = (k: string): k is GeneratorKey => Object.hasOwn(GENERATORS, k);
+/** Générateurs rattachés à une compétence dans le code (chapitre pilote). */
+export type ChapterGeneratorKey = keyof typeof GENERATORS;
+export const isChapterGenerator = (k: string): k is ChapterGeneratorKey => Object.hasOwn(GENERATORS, k);
+/** Tous les générateurs jouables : chapitre pilote et arcade (bilingue, partagé entre classes). */
+export type GeneratorKey = ChapterGeneratorKey | ArcadeKey;
+export const isGeneratorKey = (k: string): k is GeneratorKey => isChapterGenerator(k) || isArcadeKey(k);
+export const ARCADE_KEYS: readonly ArcadeKey[] = ARCADE_GENERATORS;
+
+/** Langue des textes produits par un générateur. */
+export const localeOfGenerator = (k: string): "fr" | "en" => (k.endsWith(".en.v1") ? "en" : "fr");
 
 export function generate(key: GeneratorKey, seed: number, difficulty: Difficulty): Instance {
   if (!Number.isInteger(seed) || seed < 1 || seed > 2 ** 31) throw new Error("graine invalide");
-  const body = GENERATORS[key].run(new Rng(seed * 7919 + difficulty), difficulty);
+  const rng = new Rng(seed * 7919 + difficulty);
+  const body = isChapterGenerator(key) ? GENERATORS[key].run(rng, difficulty) : runArcade(key, rng, difficulty);
   return { generator: key, seed, difficulty, ...body };
 }

@@ -10,7 +10,7 @@
  *  - toutes les valeurs sont des données modifiables par l'administration.
  */
 import { z } from "zod";
-import type { Difficulty } from "./generators";
+import type { Difficulty } from "./rng";
 
 const pos = z.number().int().min(0).max(10_000);
 
@@ -31,6 +31,8 @@ export const RewardRules = z.object({
     gamePlayed: pos,
     gameWon: pos,
     bossVictory: pos,
+    /** Première victoire à un niveau donné d'un jeu : récompense la progression, pas la répétition. */
+    starEarned: pos.default(20),
     /** Bonus de série : jours consécutifs → XP. */
     streakMilestones: z.record(z.string().regex(/^\d+$/), pos),
   }),
@@ -62,6 +64,7 @@ export const DEFAULT_REWARD_RULES: RewardRules = {
     gamePlayed: 10,
     gameWon: 30,
     bossVictory: 150,
+    starEarned: 20,
     streakMilestones: { "3": 20, "7": 50, "14": 100, "30": 200 },
   },
   levels: { base: 100, growth: 1.2, max: 60 },
@@ -148,12 +151,18 @@ export function updateStreak(r: RewardRules, s: Streak, now: Date): { streak: St
 // ───────── badges ─────────
 
 export const BadgeCriteria = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("lessons_completed"), count: z.number().int().min(1) }),
-  z.object({ type: z.literal("skills_mastered"), count: z.number().int().min(1) }),
+  /** `chapter` (slug) : ne compte que ce chapitre. */
+  z.object({ type: z.literal("lessons_completed"), count: z.number().int().min(1), chapter: z.string().optional() }),
+  z.object({ type: z.literal("skills_mastered"), count: z.number().int().min(1), chapter: z.string().optional() }),
   z.object({ type: z.literal("streak"), days: z.number().int().min(2) }),
   z.object({ type: z.literal("no_hint_correct"), count: z.number().int().min(1) }),
   z.object({ type: z.literal("games_won"), count: z.number().int().min(1) }),
-  z.object({ type: z.literal("boss_won"), game: z.string().optional() }),
+  /** `game` : ce boss précis ; `prefix` : un boss de cette famille (boss de classe). */
+  z.object({ type: z.literal("boss_won"), game: z.string().optional(), prefix: z.string().optional() }),
+  /** Étoiles cumulées : une par niveau gagné dans chaque jeu. */
+  z.object({ type: z.literal("stars"), count: z.number().int().min(1) }),
+  /** Parties gagnées sans perdre un seul cœur. */
+  z.object({ type: z.literal("flawless_wins"), count: z.number().int().min(1) }),
   z.object({ type: z.literal("diagnostic_done") }),
   /** Réussir une compétence sur laquelle on s'était trompé (persévérance). */
   z.object({ type: z.literal("comebacks"), count: z.number().int().min(1) }),
@@ -164,16 +173,24 @@ export type BadgeCriteria = z.infer<typeof BadgeCriteria>;
 export type BadgeStats = {
   lessonsCompleted: number; skillsMastered: number; longestStreak: number; noHintCorrect: number;
   gamesWon: number; bossesWon: string[]; diagnosticDone: boolean; comebacks: number; level: number;
+  stars: number; flawlessWins: number;
+  /** Mêmes faits, comptés par chapitre (clé : slug). */
+  lessonsByChapter: Record<string, number>; masteredByChapter: Record<string, number>;
 };
+
+const lessonsOf = (c: { chapter?: string | undefined }, s: BadgeStats) => (c.chapter ? s.lessonsByChapter[c.chapter] ?? 0 : s.lessonsCompleted);
+const masteredOf = (c: { chapter?: string | undefined }, s: BadgeStats) => (c.chapter ? s.masteredByChapter[c.chapter] ?? 0 : s.skillsMastered);
 
 export function badgeEarned(c: BadgeCriteria, s: BadgeStats): boolean {
   switch (c.type) {
-    case "lessons_completed": return s.lessonsCompleted >= c.count;
-    case "skills_mastered": return s.skillsMastered >= c.count;
+    case "lessons_completed": return lessonsOf(c, s) >= c.count;
+    case "skills_mastered": return masteredOf(c, s) >= c.count;
     case "streak": return s.longestStreak >= c.days;
     case "no_hint_correct": return s.noHintCorrect >= c.count;
     case "games_won": return s.gamesWon >= c.count;
-    case "boss_won": return c.game ? s.bossesWon.includes(c.game) : s.bossesWon.length > 0;
+    case "boss_won": return s.bossesWon.some((b) => (!c.game || b === c.game) && (!c.prefix || b.startsWith(c.prefix)));
+    case "stars": return s.stars >= c.count;
+    case "flawless_wins": return s.flawlessWins >= c.count;
     case "diagnostic_done": return s.diagnosticDone;
     case "comebacks": return s.comebacks >= c.count;
     case "level": return s.level >= c.level;
@@ -183,12 +200,14 @@ export function badgeEarned(c: BadgeCriteria, s: BadgeStats): boolean {
 /** Progression vers un badge, pour l'afficher (« 3 / 5 »). */
 export function badgeProgress(c: BadgeCriteria, s: BadgeStats): { done: number; target: number } {
   switch (c.type) {
-    case "lessons_completed": return { done: Math.min(s.lessonsCompleted, c.count), target: c.count };
-    case "skills_mastered": return { done: Math.min(s.skillsMastered, c.count), target: c.count };
+    case "lessons_completed": return { done: Math.min(lessonsOf(c, s), c.count), target: c.count };
+    case "skills_mastered": return { done: Math.min(masteredOf(c, s), c.count), target: c.count };
     case "streak": return { done: Math.min(s.longestStreak, c.days), target: c.days };
     case "no_hint_correct": return { done: Math.min(s.noHintCorrect, c.count), target: c.count };
     case "games_won": return { done: Math.min(s.gamesWon, c.count), target: c.count };
     case "boss_won": return { done: badgeEarned(c, s) ? 1 : 0, target: 1 };
+    case "stars": return { done: Math.min(s.stars, c.count), target: c.count };
+    case "flawless_wins": return { done: Math.min(s.flawlessWins, c.count), target: c.count };
     case "diagnostic_done": return { done: s.diagnosticDone ? 1 : 0, target: 1 };
     case "comebacks": return { done: Math.min(s.comebacks, c.count), target: c.count };
     case "level": return { done: Math.min(s.level, c.level), target: c.level };
@@ -197,7 +216,7 @@ export function badgeProgress(c: BadgeCriteria, s: BadgeStats): { done: number; 
 
 // ───────── missions ─────────
 
-export const MissionMetric = z.enum(["correct_answers", "no_hint_correct", "lessons_completed", "games_won", "games_played", "boss_won", "skills_practiced"]);
+export const MissionMetric = z.enum(["correct_answers", "no_hint_correct", "lessons_completed", "games_won", "games_played", "boss_won", "skills_practiced", "stars_earned", "flawless_wins"]);
 export type MissionMetric = z.infer<typeof MissionMetric>;
 export const MissionCriteria = z.object({ metric: MissionMetric, target: z.number().int().min(1).max(500) });
 export type MissionCriteria = z.infer<typeof MissionCriteria>;
@@ -206,7 +225,7 @@ export type MissionCriteria = z.infer<typeof MissionCriteria>;
 export type ProgressEvent =
   | { kind: "answer"; correct: boolean; hintsUsed: number; skill: string; firstOnSkillToday: boolean }
   | { kind: "lesson_completed" }
-  | { kind: "game_finished"; won: boolean; boss: boolean };
+  | { kind: "game_finished"; won: boolean; boss: boolean; starsGained?: number; flawless?: boolean };
 
 export function missionIncrements(e: ProgressEvent): Partial<Record<MissionMetric, number>> {
   switch (e.kind) {
@@ -217,7 +236,7 @@ export function missionIncrements(e: ProgressEvent): Partial<Record<MissionMetri
         ...(e.firstOnSkillToday ? { skills_practiced: 1 } : {}),
       };
     case "lesson_completed": return { lessons_completed: 1 };
-    case "game_finished": return { games_played: 1, ...(e.won ? { games_won: 1 } : {}), ...(e.won && e.boss ? { boss_won: 1 } : {}) };
+    case "game_finished": return { games_played: 1, ...(e.won ? { games_won: 1 } : {}), ...(e.won && e.boss ? { boss_won: 1 } : {}), ...(e.starsGained ? { stars_earned: e.starsGained } : {}), ...(e.won && e.flawless ? { flawless_wins: 1 } : {}) };
   }
 }
 

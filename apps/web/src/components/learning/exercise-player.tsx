@@ -113,7 +113,7 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
 
       {result ? (
         <div className="space-y-4" aria-live="polite">
-          <CorrectionView verdict={result.verdict} solution={result.solution} review={result.review} partLabels={partLabels} />
+          <CorrectionView cards={ex.layout === "pairs" || ex.layout === "memory"} verdict={result.verdict} solution={result.solution} review={result.review} partLabels={partLabels} />
           {result.masteryReasons.length ? (
             <div className="rounded-2xl bg-ndop-50 px-4 py-3 text-sm text-ndop-800">
               <p className="font-semibold">{t.whyTitle}</p>

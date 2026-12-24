@@ -29,7 +29,7 @@ export default async function Etablissement({ params }: { params: Promise<{ id: 
         <h1 className="text-3xl font-extrabold">{d.school.name}</h1>
         <p className="text-encre-2">{[d.school.city, d.school.region].filter(Boolean).join(", ") || "Ville non renseignée"}</p>
       </header>
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Enseignants" value={d.teachers.length} tone="ndop" />
         <Stat label="Classes actives" value={d.classes.length} tone="soleil" />
         <Stat label="Élèves inscrits" value={students} tone="kola" />

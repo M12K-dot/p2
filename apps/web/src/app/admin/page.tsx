@@ -1,3 +1,4 @@
+import { STATUS_LABEL } from "@/components/content/status";
 import { requireUser } from "@/server/auth/session";
 import { asUser } from "@/server/db";
 import { Card, Stat } from "@/components/ui/card";
@@ -23,17 +24,17 @@ export default async function AdminAccueil() {
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-extrabold">Vue d'ensemble</h1>
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Comptes">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Comptes">
         <Stat label="Élèves" value={count("STUDENT")} tone="soleil" />
         <Stat label="Parents" value={count("PARENT")} tone="kola" />
         <Stat label="Enseignants" value={count("TEACHER")} tone="ndop" />
-        <Stat label="Établissements" value={schools} hint={`${classes} classe(s) active(s)`} tone="laterite" />
+        <Stat label="Établissements" value={schools} hint={classes > 1 ? `${classes} classes actives` : `${classes} classe active`} tone="laterite" />
       </section>
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <h2 className="text-lg font-bold">Contenu pédagogique</h2>
           {chapters.length === 0 ? <p className="mt-2 text-encre-2">Aucun chapitre en base.</p> : (
-            <ul className="mt-2 space-y-1">{chapters.map((c) => <li key={c.status}>{c.status} : <strong>{c._count._all}</strong> chapitre(s)</li>)}</ul>
+            <ul className="mt-2 space-y-1">{chapters.map((c) => <li key={c.status}>{STATUS_LABEL[c.status]} : <strong>{c._count._all}</strong> chapitre(s)</li>)}</ul>
           )}
         </Card>
         <Card>

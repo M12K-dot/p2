@@ -29,7 +29,7 @@ export function CheckoutForm({ plans, methods, hidden = {}, children }: {
           <label key={p.id} className="flex items-center gap-3 rounded-xl border border-trait p-3 has-[:checked]:border-ndop-500 has-[:checked]:bg-ndop-50">
             <input type="radio" name="planId" value={p.id} defaultChecked={i === 0} required />
             <span className="font-semibold">{p.name}</span>
-            <span className="ml-auto font-mono">{xaf.format(p.priceAmount)} FCFA / {per(p.interval)}</span>
+            <span className="ml-auto shrink-0 whitespace-nowrap font-semibold tabular-nums">{xaf.format(p.priceAmount)} FCFA / {per(p.interval)}</span>
           </label>
         ))}
       </fieldset>

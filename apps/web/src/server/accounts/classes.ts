@@ -132,7 +132,7 @@ export async function classDetail(db: PrismaClient, actor: Actor, classId: strin
 async function assignableChapters(db: Db, c: { academicLevelId: string; trackId: string | null }) {
   return db.chapter.findMany({
     where: {
-      status: "PUBLISHED", academicLevelId: c.academicLevelId,
+      status: "PUBLISHED", lessons: { some: { status: "PUBLISHED" } }, academicLevelId: c.academicLevelId,
       OR: [{ tracks: { none: {} } }, ...(c.trackId ? [{ tracks: { some: { trackId: c.trackId } } }] : [])],
     },
     orderBy: [{ subject: { name: "asc" } }, { order: "asc" }],

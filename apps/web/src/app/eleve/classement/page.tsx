@@ -54,7 +54,7 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
         {boards.map((b) => (
           <Card key={b.id}>
             <h2 className="text-lg font-bold">{b.title}</h2>
-            <p className="text-sm text-encre-3">{period === "WEEKLY" ? t.weekOf(periodStart(rules, now)) : t.sinceStart}{b.computedAt ? t.computed(fmt.format(b.computedAt)) : ""}</p>
+            <p className="text-sm text-encre-3">{period === "WEEKLY" ? t.weekOf(new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-CM", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${periodStart(rules, now)}T00:00:00Z`))) : t.sinceStart}{b.computedAt ? t.computed(fmt.format(b.computedAt)) : ""}</p>
             {b.entries.length ? (
               <ol className="mt-3 space-y-1">
                 {b.entries.map((e, i) => (

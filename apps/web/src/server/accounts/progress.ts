@@ -30,7 +30,8 @@ async function load(tx: Tx, studentId: string) {
   const profile = await tx.userProfile.findUnique({ where: { userId: studentId }, select: { displayName: true } });
   const chapters = st.academicLevelId ? await tx.chapter.findMany({
     where: {
-      status: "PUBLISHED", academicLevelId: st.academicLevelId,
+      // les cartes mémo, les défis et le boss n'ont pas de leçon : ils se suivent dans l'arène de l'élève
+      status: "PUBLISHED", lessons: { some: { status: "PUBLISHED" } }, academicLevelId: st.academicLevelId,
       OR: [{ tracks: { none: {} } }, ...(st.trackId ? [{ tracks: { some: { trackId: st.trackId } } }] : [])],
     },
     orderBy: [{ subject: { name: "asc" } }, { order: "asc" }],

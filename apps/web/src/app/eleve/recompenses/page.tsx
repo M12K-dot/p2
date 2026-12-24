@@ -42,7 +42,7 @@ export default async function RecompensesPage() {
         <p className="max-w-2xl text-lg text-encre-2">{t.intro}</p>
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label={t.summaryAria}>
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label={t.summaryAria}>
         <Card className="p-4 sm:col-span-2">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-encre-3">{t.levelLabel}</p>
           <p className="mt-1 font-display text-3xl font-bold text-ndop-700 tabular-nums">{p.level}</p>

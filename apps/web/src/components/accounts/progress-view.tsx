@@ -17,7 +17,7 @@ export function ProgressView({ p }: { p: NonNullable<StudentProgress> }) {
           {" · "}accord parental : <Badge tone={p.consent === "GRANTED" ? "kola" : "soleil"}>{CONSENT[p.consent]}</Badge>
         </p>
       </header>
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicateurs">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Indicateurs">
         <Stat label="Niveau" value={p.level} hint={`${p.xp} XP`} tone="ndop" />
         <Stat label="Série en cours" value={`${p.streak} j`} hint={`Record : ${p.bestStreak} j`} tone="laterite" />
         <Stat label="Exercices (7 jours)" value={p.week.attempts} hint={rate === null ? "Aucun cette semaine" : `${rate} % justes`} tone="soleil" />
@@ -31,7 +31,7 @@ export function ProgressView({ p }: { p: NonNullable<StudentProgress> }) {
               <li key={c.id} className="grid gap-2 py-3 sm:grid-cols-[1fr_auto] sm:items-center">
                 <div>
                   <p className="font-semibold">{c.title} <span className="text-sm font-normal text-encre-3">· {c.subject}</span></p>
-                  <p className="text-sm text-encre-3">{c.completed} leçon(s) terminée(s) sur {c.lessons} · {c.mastered} compétence(s) maîtrisée(s) sur {c.skills}</p>
+                  <p className="text-sm text-encre-3">{c.completed} {c.completed > 1 ? "leçons terminées" : "leçon terminée"} sur {c.lessons} · {c.mastered} {c.mastered > 1 ? "compétences maîtrisées" : "compétence maîtrisée"} sur {c.skills}</p>
                 </div>
                 <div className="h-2 w-40 rounded-full bg-craie-2" role="img" aria-label={`Maîtrise ${Math.round(c.mastery * 100)} %`}>
                   <div className="h-full rounded-full bg-kola-500" style={{ width: `${Math.round(c.mastery * 100)}%` }} />

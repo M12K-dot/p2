@@ -9,8 +9,8 @@ export function Stat({ label, value, hint, tone = "ndop" }: { label: string; val
   const tones = { ndop: "text-ndop-700", soleil: "text-soleil-700", kola: "text-kola-600", laterite: "text-laterite-600" };
   return (
     <Card className="p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-encre-3">{label}</p>
-      <p className={cn("mt-1 font-display text-3xl font-bold tabular-nums", tones[tone])}>{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.06em] text-encre-3 sm:tracking-[0.12em]">{label}</p>
+      <p className={cn("mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl", tones[tone])}>{value}</p>
       {hint ? <p className="mt-1 text-sm text-encre-3">{hint}</p> : null}
     </Card>
   );

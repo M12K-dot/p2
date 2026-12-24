@@ -79,6 +79,8 @@ describe("liaison parent ↔ élève", () => {
     const p = await progress.studentProgress(as("maman", "PARENT"), ids.awa!);
     expect(p?.name).toBe("awa");
     expect(p?.chapters.length).toBeGreaterThan(0);
+    // un chapitre de jeux sans leçon n'a rien à montrer ici (« 0 leçon sur 0 »)
+    expect(p?.chapters.every((c) => c.lessons > 0)).toBe(true);
     await expect(progress.studentProgress(as("papa", "PARENT"), ids.awa!)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(progress.studentProgress(as("maman", "PARENT"), ids.bello!)).rejects.toBeInstanceOf(ForbiddenError);
     expect((await family.familyForStudent(db, as("awa", "STUDENT"))).parents.map((x) => x.name)).toEqual(["maman"]);

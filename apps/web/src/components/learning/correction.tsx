@@ -92,12 +92,21 @@ function OrderReview({ given, expected }: { given: string[]; expected: string[] 
 }
 
 /** Correction détaillée : l'erreur expliquée, la réponse attendue, la méthode, les étapes, et de quoi retenir. */
-export function CorrectionView({ verdict, solution, review, compact = false, partLabels }: { verdict: Verdict; solution: string[]; review?: Review; compact?: boolean; partLabels?: Record<string, string> }) {
+export function CorrectionView({ verdict, solution, review, compact = false, cards = false, partLabels }: { /** Cartes à relier ou à retourner. */ cards?: boolean; verdict: Verdict; solution: string[]; review?: Review; compact?: boolean; partLabels?: Record<string, string> }) {
   const t = useT().correction;
   const parts = verdict.parts ? Object.entries(verdict.parts as Record<string, PartResult>) : null;
   const wrong = parts?.filter(([, p]) => p.status === "unreadable" || !p.correct) ?? [];
   const [mine, theirs] = [String(verdict.given ?? "").split(/\s+→\s+/), String(verdict.expected ?? "").split(/\s+→\s+/)];
   const ordered = !parts && !review?.options && theirs.length > 2 && mine.length === theirs.length;
+  // Une carte mal placée a sa vraie place ailleurs sur le plateau : c'est l'explication la plus utile.
+  const belongs = (given: string, id: string) => {
+    if (!cards) return null;
+    const home = parts!.find(([k, q]) => k !== id && q.status !== "unreadable" && q.expected === given);
+    return home ? t.belongs(given, partLabels?.[home[0]] ?? home[0]) : null;
+  };
+  // « Ce n'est pas la bonne réponse » n'apprend rien de plus que la réponse barrée au-dessus.
+  const why = (p: Verdict, id: string) => belongs(p.given, id) ?? (p.feedback === t.generic ? null : p.feedback);
+  const plain = verdict.given === verdict.expected; // réponse écrite comme attendu : inutile de la montrer deux fois
   const inOptions = !!review?.options; // chaque proposition porte déjà son explication
   return (
     <div className={cn("space-y-4 rounded-[var(--radius-card)] border-2 p-4 sm:p-5",
@@ -106,13 +115,14 @@ export function CorrectionView({ verdict, solution, review, compact = false, par
         <Mark correct={verdict.correct} score={verdict.score} />
         <div className="min-w-0">
           <p className="font-display text-xl font-bold">{verdict.correct ? t.right : verdict.score > 0 ? t.partial : t.wrong}</p>
-          <p className="mt-0.5 text-encre-2">{inOptions && !verdict.correct ? t.seeOptions : <MathText>{verdict.feedback}</MathText>}</p>
+          {inOptions && !verdict.correct ? <p className="mt-0.5 text-encre-2">{t.seeOptions}</p>
+            : parts && parts.length > 1 ? (wrong.length ? <p className="mt-0.5 text-encre-2">{t.partsRight(parts.length - wrong.length, parts.length)}</p> : null)
+            : verdict.correct && plain ? null : <p className="mt-0.5 text-encre-2"><MathText>{verdict.feedback}</MathText></p>}
         </div>
       </div>
 
       {parts ? (
         <>
-          {parts.length > 1 ? <p className="text-sm font-semibold text-encre-2">{t.partsRight(parts.length - wrong.length, parts.length)}</p> : null}
           {wrong.length ? (
             <ol className="space-y-2">
               {wrong.map(([id, p]) => (
@@ -122,7 +132,7 @@ export function CorrectionView({ verdict, solution, review, compact = false, par
                     <>
                       <p className="mt-1">{t.yourAnswer} <span className="font-semibold text-laterite-700 line-through decoration-2"><MathText>{p.given}</MathText></span></p>
                       <p>{t.expectedPart} <span className="font-semibold text-kola-700"><MathText>{p.expected}</MathText></span></p>
-                      <p className="mt-1 text-sm text-encre-2"><MathText>{p.feedback}</MathText></p>
+                      {why(p, id) ? <p className="mt-1 text-sm text-encre-2"><MathText>{why(p, id)!}</MathText></p> : null}
                     </>
                   )}
                 </li>
@@ -130,7 +140,7 @@ export function CorrectionView({ verdict, solution, review, compact = false, par
             </ol>
           ) : null}
         </>
-      ) : inOptions ? null : ordered ? (verdict.correct ? null : <OrderReview given={mine} expected={theirs} />) : (
+      ) : inOptions ? null : ordered ? (verdict.correct ? null : <OrderReview given={mine} expected={theirs} />) : verdict.correct && plain ? null : (
         <dl className="grid gap-2 sm:grid-cols-2">
           <div className="rounded-2xl bg-white px-4 py-3">
             <dt className="text-sm text-encre-3">{t.readAs}</dt>

@@ -144,7 +144,7 @@ export function GamePlayer({ initial }: { initial: GameView }) {
 
         {outcome ? (
           <div ref={after} className="scroll-mt-20 space-y-4" aria-live="polite">
-            <CorrectionView verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={partLabels} />
+            <CorrectionView cards={round?.layout === "pairs" || round?.layout === "memory"} verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={partLabels} />
             {view.boss ? <p className="font-semibold">{outcome.lifeLost ? t.lifeLost : t.bossHit(view.boss.name, outcome.damage)}{t.bossLeft(view.boss.hp, view.boss.maxHp)}</p> : null}
             <RewardsSummary rewards={outcome.rewards} />
           </div>

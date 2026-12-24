@@ -166,7 +166,7 @@ const fr = {
     partialShort: "Presque", expectedPart: "Réponse attendue :", seeOptions: "Sous chaque proposition, tu trouves pourquoi elle est juste ou fausse.",
     optionRight: "Bonne réponse.", optionRightMine: "Bien vu.", optionMine: "Ton choix.", markRight: "juste", markWrong: "faux",
     partsRight: (a: number, b: number) => `${a} juste${s(a, "", "s")} sur ${b}`,
-    method: "Méthode", steps: "La solution pas à pas", showSteps: "Voir la première étape", nextStep: (i: number, n: number) => `Étape ${i} sur ${n}`, allSteps: "Tout afficher", guessNext: "Cherche la suite avant de l'afficher.", memo: "Pour retenir", yourOrder: "Ton ordre", rightOrder: "Le bon ordre",
+    method: "Méthode", steps: "La solution pas à pas", showSteps: "Voir la première étape", nextStep: (i: number, n: number) => `Étape ${i} sur ${n}`, allSteps: "Tout afficher", guessNext: "Cherche la suite avant de l'afficher.", memo: "Pour retenir", generic: "Ce n'est pas la bonne réponse.", belongs: (x: string, y: string) => `${x} va avec : ${y}`, yourOrder: "Ton ordre", rightOrder: "Le bon ordre",
   },
   diagnostic: {
     title: "Diagnostic",
@@ -443,7 +443,7 @@ const en: Messages = {
     partialShort: "Almost", expectedPart: "Expected answer:", seeOptions: "Under each option, you can read why it is right or wrong.",
     optionRight: "Right answer.", optionRightMine: "Well spotted.", optionMine: "Your choice.", markRight: "right", markWrong: "wrong",
     partsRight: (a, b) => `${a} right out of ${b}`,
-    showSteps: "Show the first step", nextStep: (i, n) => `Step ${i} of ${n}`, allSteps: "Show all", guessNext: "Work out the next one before you show it.", memo: "To remember", yourOrder: "Your order", rightOrder: "The right order",
+    showSteps: "Show the first step", nextStep: (i, n) => `Step ${i} of ${n}`, allSteps: "Show all", guessNext: "Work out the next one before you show it.", memo: "To remember", generic: "This is not the right answer.", belongs: (x, y) => `${x} goes with: ${y}`, yourOrder: "Your order", rightOrder: "The right order",
     method: "Method", steps: "Step-by-step solution",
   },
   diagnostic: {

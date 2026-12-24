@@ -35,7 +35,7 @@ export default async function ClassePage({ params }: { params: Promise<{ id: str
         <h1 className="text-3xl font-extrabold">{c.name}</h1>
         <p className="text-encre-2">{c.academicLevel.name}{c.track ? ` · série ${c.track.code}` : " · toutes séries"} · {c.schoolYear}{c.school ? ` · ${c.school.name}` : ""}</p>
       </header>
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Élèves" value={c.members.length} tone="ndop" />
         <Stat label="Ont commencé" value={active} hint={`${c.lessonsTotal} leçon(s) publiée(s) pour la classe`} tone="kola" />
         <Stat label="Devoirs" value={c.assignments.length} tone="soleil" />

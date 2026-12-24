@@ -56,7 +56,7 @@ export default async function Commercial() {
         </Alert>
       ) : null}
 
-      <section className="grid gap-3 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Encaissé sur 12 mois" value={xaf(year)} tone="kola" />
         <Stat label="Paiements réussis" value={succeeded.count} tone="ndop" />
         <Stat label="En attente" value={d.pending.length} tone="soleil" />

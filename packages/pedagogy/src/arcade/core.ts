@@ -81,11 +81,14 @@ export const surdText = (k: number, m: number) => (m === 1 ? String(k) : k === 1
 
 /** Assez petit pour n'accepter que la valeur exacte : 1 003 n'est jamais « presque » 1 000. */
 const EXACT = 1e-9;
-export function num(expected: number | Q | string, o: { decimal?: boolean; /** false : accepte aussi une somme comme 1 + √3. */ plain?: boolean; excluded?: { value: number | Q; reason: string }[] } = {}): Extract<SimpleSpec, { type: "NUMERIC" }> {
+export function num(expected: number | Q | string, o: { decimal?: boolean; /** false : accepte aussi une somme comme 1 + √3. */ plain?: boolean; excluded?: { value: number | Q; reason: string }[]; /** Résultats d'erreurs fréquentes, avec ce qui a dérapé. Une erreur qui tombe sur la bonne réponse est ignorée. */ pit?: readonly (readonly [value: number | Q | string, why: string])[] } = {}): Extract<SimpleSpec, { type: "NUMERIC" }> {
   const s = (x: number | Q | string) => (typeof x === "number" ? q(x).toString() : x.toString());
+  const seen = new Set([s(expected)]);
+  const pitfalls = (o.pit ?? []).map(([v, why]) => ({ value: s(v), why })).filter((p) => !seen.has(p.value) && seen.add(p.value));
   return {
     type: "NUMERIC", expected: s(expected), role: "value", allowApprox: false, tolerance: EXACT,
     excluded: (o.excluded ?? []).map((e) => ({ value: s(e.value), reason: e.reason })),
+    ...(pitfalls.length ? { pitfalls } : {}),
     ...(o.decimal ? { decimal: true } : {}),
     ...(o.plain === false ? {} : { plain: true }),
   };

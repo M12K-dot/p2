@@ -19,5 +19,5 @@ export type Figure = { alt: string } & (
   | { kind: "venn"; names: [string, string]; onlyA: string; both: string; onlyB: string; outside: string }
   | { kind: "table"; head: string[]; rows: string[][] }
 );
-/** Une manche à plusieurs réponses se joue en reliant des cartes ou en triant dans des paniers. */
-export type Layout = "pairs" | "sort";
+/** Une manche à plusieurs réponses se joue en reliant des cartes, en triant dans des paniers, ou en retournant des cartes mémo. */
+export type Layout = "pairs" | "sort" | "memory";

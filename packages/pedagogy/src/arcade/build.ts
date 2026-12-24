@@ -2,31 +2,36 @@
 import { LessonExplanation, WorkedExample } from "../content";
 import type { GameRules } from "../games";
 import { generate, type Difficulty } from "../generators";
-import { CLASSES, type ClassSpec, type GenRef, type Scene } from "./classes";
+import { CLASSES, type ClassSpec, type GameSpec, type GenRef, type Scene } from "./classes";
 import type { Loc } from "./core";
-import { type ArcadeKey, type ArcadeName, arcadeKey } from "./registry";
+import { type ArcadeKey, type ArcadeName, arcadeKey, baseOf } from "./registry";
 import { SKILL_NAMES } from "./skills";
 import { ARCADE_PREFIX } from "./prefix";
+import { type PlusSpec, plusOf } from "./plus";
 
 const refOf = (g: GenRef): { name: ArcadeName; max: Difficulty } => { const [name, m] = g.split(":"); return { name: name as ArcadeName, max: (m ? Number(m) : 3) as Difficulty }; };
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
+/** Nom de la compétence travaillée, dans la langue de la classe. */
+const skillName = (n: ArcadeName, L: 0 | 1) => SKILL_NAMES[baseOf(n)][L];
 /** Nom de compétence dans une phrase : seule l'initiale baisse, jamais un nom propre ni un sigle (Pythagore, PGCD). */
 const PROPER = /^(Pythagor|Thal|Venn|Argand|Newton|Euler|\p{Lu}{2})/u;
 const inline = (s: string) => (PROPER.test(s) ? s : s[0]!.toLowerCase() + s.slice(1));
-export const arcadeSkillCode = (level: string, name: ArcadeName) => `${level}_${name}`.toUpperCase().replace(/-/g, "_");
+export const arcadeSkillCode = (level: string, name: ArcadeName) => `${level}_${baseOf(name)}`.toUpperCase().replace(/-/g, "_");
 
 const ROUND: Record<Scene | "boss", readonly [fr: string, en: string]> = {
   portes: ["Porte", "Door"], loupe: ["Indice", "Clue"], paires: ["Plateau", "Board"], forge: ["Pièce", "Piece"], marche: ["Étal", "Stall"],
-  pirogue: ["Étape", "Stage"], mont: ["Camp", "Camp"], tambours: ["Battement", "Beat"], boss: ["Assaut", "Attack"],
+  pirogue: ["Étape", "Stage"], mont: ["Camp", "Camp"], tambours: ["Battement", "Beat"], cartes: ["Tour", "Turn"], danse: ["Pas", "Step"], griot: ["Corde", "String"], boss: ["Assaut", "Attack"],
 };
 const GOAL: Record<Scene, readonly [fr: string, en: string]> = {
   portes: ["Une bonne réponse ouvre la porte suivante.", "Each right answer opens the next door."], loupe: ["Observe, élimine, et trouve la bonne réponse.", "Look closely, rule things out, find the answer."],
   paires: ["Relie les cartes qui vont ensemble.", "Match the cards that belong together."], forge: ["Forge chaque pièce avec un calcul juste.", "Shape each piece with a correct calculation."],
   marche: ["Fais le bon choix à chaque étal.", "Make the right choice at every stall."], pirogue: ["Chaque bonne réponse fait avancer la pirogue.", "Each right answer moves the canoe forward."],
   mont: ["Monte d'un camp à chaque bonne réponse.", "Climb one camp with each right answer."], tambours: ["Garde le rythme : une bonne réponse, un battement.", "Keep the beat: one right answer, one beat."],
+  cartes: ["Retrouve la réponse de tête, puis retourne la carte.", "Find the answer in your head, then turn the card over."], danse: ["Remets les étapes d'une solution dans l'ordre.", "Put the steps of a solution in order."],
+  griot: ["Calcule de tête : la correction te montre l'astuce.", "Work it out in your head: the correction shows you the trick."],
 };
 const MECHANIC: Record<Scene, GameRules["mechanic"]> = {
-  portes: "DOOR_SEQUENCE", loupe: "FIX_THE_ERROR", paires: "MATCH_PAIRS", forge: "COMPLETE_FORMULA", marche: "MULTI_STEP_QUEST", pirogue: "MULTI_STEP_QUEST", mont: "DOOR_SEQUENCE", tambours: "MULTI_STEP_QUEST",
+  portes: "DOOR_SEQUENCE", loupe: "FIX_THE_ERROR", paires: "MATCH_PAIRS", forge: "COMPLETE_FORMULA", marche: "MULTI_STEP_QUEST", pirogue: "MULTI_STEP_QUEST", mont: "DOOR_SEQUENCE", tambours: "MULTI_STEP_QUEST", cartes: "MATCH_PAIRS", danse: "MULTI_STEP_QUEST", griot: "DOOR_SEQUENCE",
 };
 
 export type ArcadeExercise = { generator: ArcadeKey; difficulty: Difficulty; skill: string };
@@ -37,7 +42,7 @@ export type ArcadeGame = {
 };
 export type ArcadeChapter = {
   curriculum: string; level: string; subject: string; tracks: readonly string[]; locale: Loc;
-  slug: string; title: string; summary: string; order: number; kind: "chapter" | "boss";
+  slug: string; title: string; summary: string; order: number; kind: "chapter" | "extra" | "boss";
   skills: { code: string; name: string; order: number }[]; lessons: ArcadeLesson[]; pool: ArcadeExercise[]; games: ArcadeGame[];
 };
 
@@ -49,7 +54,7 @@ function lesson(c: ClassSpec, name: ArcadeName, max: Difficulty, order: number):
   const ask = (s: string, q: string) => (s ? `${s} ${q}` : q);
   const skill = arcadeSkillCode(c.level, name), levels = ([1, 2, 3] as Difficulty[]).filter((d) => d <= max);
   return {
-    slug: `methode-${name}`, title: SKILL_NAMES[name][en ? 1 : 0], order, skill,
+    slug: `methode-${name}`, title: skillName(name, en ? 1 : 0), order, skill,
     explanation: LessonExplanation.parse({
       intro: en ? "The rule to remember, one worked example, then your turn." : "La règle à retenir, un exemple résolu, puis à toi de jouer.",
       blocks: rules.map((text) => ({ kind: "text", text })), completion: { correctNeeded: 3 },
@@ -60,11 +65,20 @@ function lesson(c: ClassSpec, name: ArcadeName, max: Difficulty, order: number):
 }
 
 function chaptersOf(c: ClassSpec): ArcadeChapter[] {
-  const L = c.locale === "en" ? 1 : 0, base = { curriculum: c.curriculum, level: c.level, locale: c.locale };
+  const L: 0 | 1 = c.locale === "en" ? 1 : 0, base = { curriculum: c.curriculum, level: c.level, locale: c.locale };
   const owner = new Map<ArcadeName, true>(); // une compétence appartient au premier chapitre qui la travaille
   const round = (g: GenRef, label: string) => { const { name, max } = refOf(g); return { generator: arcadeKey(name, c.locale), ...(max < 3 ? { max } : {}), label }; };
-  const names = (gens: readonly GenRef[]) => gens.map((g) => inline(SKILL_NAMES[refOf(g).name][L])).join(", ");
+  const names = (gens: readonly GenRef[]) => [...new Set(gens.map((g) => inline(skillName(refOf(g).name, L))))].join(", ");
   const pool = (gens: readonly GenRef[]): ArcadeExercise[] => gens.flatMap((g) => { const { name, max } = refOf(g); return ([1, 2, 3] as Difficulty[]).filter((d) => d <= max).map((difficulty) => ({ generator: arcadeKey(name, c.locale), difficulty, skill: arcadeSkillCode(c.level, name) })); });
+
+  const gamesOf = (slug: string, games: readonly GameSpec[]) => games.map(([scene, name, gens], k): ArcadeGame => ({
+    code: `${ARCADE_PREFIX}${low(c.level)}-${slug}-${k + 1}`, name, scene,
+    pitch: `${GOAL[scene][L]} ${L ? "You practise" : "Tu travailles"} : ${names(gens)}.`.replace(" : ", L ? ": " : " : "),
+    rules: {
+      version: 1, mechanic: MECHANIC[scene], lives: 3, passScore: 0.6, winAccuracy: 0.6,
+      rounds: Array.from({ length: 5 }, (_, n) => round(gens[n % gens.length]!, `${ROUND[scene][L]} ${n + 1}`)),
+    },
+  }));
 
   const chapters = c.chapters.map((ch, i): ArcadeChapter => {
     const mine = ch.gens.filter((g) => !owner.has(refOf(g).name));
@@ -73,22 +87,15 @@ function chaptersOf(c: ClassSpec): ArcadeChapter[] {
     return {
       ...base, subject: ch.subject ?? c.subject, tracks: ch.tracks ?? [], kind: "chapter",
       slug: `${ARCADE_PREFIX}${ch.slug}`, title: ch.title, summary: ch.summary, order: 100 + i,
-      skills: mine.map((g, k) => ({ code: arcadeSkillCode(c.level, refOf(g).name), name: SKILL_NAMES[refOf(g).name][L], order: k + 1 })),
+      skills: mine.map((g, k) => ({ code: arcadeSkillCode(c.level, refOf(g).name), name: skillName(refOf(g).name, L), order: k + 1 })),
       lessons: mine.map((g, k) => lesson(c, refOf(g).name, refOf(g).max, k + 1)),
       pool: pool(used),
-      games: ch.games.map(([scene, name, gens], k): ArcadeGame => ({
-        code: `${ARCADE_PREFIX}${low(c.level)}-${ch.slug}-${k + 1}`, name, scene,
-        pitch: `${GOAL[scene][L]} ${L ? "You practise" : "Tu travailles"} : ${names(gens)}.`.replace(" : ", L ? ": " : " : "),
-        rules: {
-          version: 1, mechanic: MECHANIC[scene], lives: 3, passScore: 0.6, winAccuracy: 0.6,
-          rounds: Array.from({ length: 5 }, (_, n) => round(gens[n % gens.length]!, `${ROUND[scene][L]} ${n + 1}`)),
-        },
-      })),
+      games: gamesOf(ch.slug, ch.games),
     };
   });
 
   const bosses = c.bosses.map((b, i): ArcadeChapter => {
-    const main = b.gens.slice(0, 5), extra = b.gens.slice(5), label = (g: GenRef, n: number) => `${ROUND.boss[L]} ${n} : ${inline(SKILL_NAMES[refOf(g).name][L])}`.replace(" : ", L ? ": " : " : ");
+    const main = b.gens.slice(0, 5), extra = b.gens.slice(5), label = (g: GenRef, n: number) => `${ROUND.boss[L]} ${n} : ${inline(skillName(refOf(g).name, L))}`.replace(" : ", L ? ": " : " : ");
     return {
       ...base, subject: c.subject, tracks: b.tracks ?? [], kind: "boss", slug: `${ARCADE_PREFIX}${b.slug}`, title: b.name, order: 900 + i,
       summary: L ? `The final challenge of ${c.name}.` : `Le grand défi de la classe : ${c.name}.`, skills: [], lessons: [], pool: pool(b.gens),
@@ -104,7 +111,16 @@ function chaptersOf(c: ClassSpec): ArcadeChapter[] {
       }],
     };
   });
-  return [...chapters, ...bosses];
+  // Mémo, étapes et calcul mental : seules les compétences encore sans chapitre y naissent, tout le reste appartient déjà au programme.
+  const extras = plusOf(c).map((p: PlusSpec): ArcadeChapter => {
+    const used = [...new Set(p.games.flatMap((g) => g[2]))], fresh = [...new Set(used.map((g) => baseOf(refOf(g).name)))].filter((n) => !owner.has(n));
+    fresh.forEach((n) => owner.set(n, true));
+    return {
+      ...base, subject: p.subject, tracks: p.tracks, kind: "extra", slug: `${ARCADE_PREFIX}${p.slug}`, title: p.title, summary: p.summary, order: p.order,
+      skills: fresh.map((n, k) => ({ code: arcadeSkillCode(c.level, n), name: skillName(n, L), order: k + 1 })), lessons: [], pool: pool(used), games: gamesOf(p.slug, p.games),
+    };
+  });
+  return [...chapters, ...extras, ...bosses];
 }
 
 export const ARCADE_CHAPTERS: readonly ArcadeChapter[] = CLASSES.flatMap(chaptersOf);

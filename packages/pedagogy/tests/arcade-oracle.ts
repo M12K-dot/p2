@@ -114,6 +114,9 @@ const mat = (s: string) => (clean(s).match(/\[[^\]]+\|[^\]]+\]/g) ?? []).map((m)
 
 // ───────── un oracle par type de question ─────────
 export const ORACLES: Record<string, Oracle> = {
+  // calcul mental : le texte affiché est évalué tel quel ; l'estimation gagnante est la plus proche de la valeur exacte
+  "calcul-mental": (i) => { const t = i.statement.replace(" = ?", ""), m = /^(\d+)% of (\d+)$/.exec(t); return m ? (+m[1]! * +m[2]!) / 100 : ev(t); },
+  estimation: (i) => { const v = ev(i.statement.replace(" = ?", "")), gap = (l: string) => Math.abs(ev(l) - v), best = Math.min(...i.spec.options.map((o: any) => gap(o.label))); return only(i, (l) => gap(l) === best); },
   // nombres
   numeration: (i, d) => { const n = String(N(i.statement)[0]); const w = /(?:the|whole) ([a-z ]+?) (?:place|does)/.exec(i.question)![1]!; const p = PLACE[w]!; return d < 3 ? Number(n[n.length - 1 - p]) : Math.floor(Number(n) / 10 ** p); },
   operations: (i, d) => { if (d < 3) return ev(i.statement); const [a, b] = N(i.statement) as [number, number]; return [Math.trunc(a / b), a % b]; },

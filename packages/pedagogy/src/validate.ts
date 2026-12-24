@@ -26,6 +26,8 @@ const NumericSpec = z.object({
   quadratic: QuadCtx.optional(),
   /** Solutions de l'équation rejetées par le contexte du problème (une longueur négative…). */
   excluded: z.array(z.object({ value: z.string(), reason: z.string().max(200) })).max(3).default([]),
+  /** Résultats d'erreurs fréquentes : si l'élève tombe dessus, on lui dit ce qui a dérapé. */
+  pitfalls: z.array(z.object({ value: z.string(), why: z.string().max(200) })).max(4).optional(),
   /** Écrit la correction en nombre décimal (« 2,5 ») plutôt qu'en fraction, quand c'est exact. */
   decimal: z.boolean().optional(),
   /** Un résultat, pas un calcul : « 3/7 + 2/7 » est renvoyé à l'élève sans être compté. */
@@ -249,6 +251,7 @@ function gradeNumeric(spec: z.infer<typeof NumericSpec>, raw: string): Result {
     const d = discriminant(q);
     return verdict(false, 0, "COUNT_RULE", G, E, { delta: formatQ(d), sign: d.sign() > 0 ? "positif" : d.isZero() ? "nul" : "négatif" });
   }
+  for (const p of spec.pitfalls ?? []) if (equals(given, evalNumber(p.value))) return { ...verdict(false, 0, null, G, E), feedback: p.why };
   if (equals(given, neg(expected)) && !isZero(expected)) return verdict(false, 0, "SIGN_ERROR", G, E, { expected: E });
   return verdict(false, 0, null, G, E);
 }

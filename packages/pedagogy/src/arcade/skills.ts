@@ -1,7 +1,7 @@
 /** Nom de la compétence travaillée par chaque type de question, dans les deux langues. */
-import type { ArcadeName } from "./registry";
+import type { BaseName } from "./registry";
 
-export const SKILL_NAMES: Record<ArcadeName, readonly [fr: string, en: string]> = {
+export const SKILL_NAMES: Record<BaseName, readonly [fr: string, en: string]> = {
   numeration: ["Lire les grands nombres", "Read large numbers"], operations: ["Les quatre opérations", "The four operations"], priorites: ["Les priorités de calcul", "Order of operations"],
   "decimaux-ranger": ["Ranger des décimaux", "Order decimals"], "decimaux-calcul": ["Calculer avec des décimaux", "Calculate with decimals"], "fraction-figure": ["Lire une fraction sur une figure", "Read a fraction from a picture"],
   "fraction-egales": ["Fractions égales", "Equal fractions"], "fraction-calcul": ["Calculer avec des fractions", "Calculate with fractions"], "fraction-ranger": ["Comparer des fractions", "Compare fractions"],
@@ -30,5 +30,5 @@ export const SKILL_NAMES: Record<ArcadeName, readonly [fr: string, en: string]> 
   congruences: ["Congruences", "Congruences"], "equa-diff": ["Équations différentielles", "Differential equations"], radians: ["Radians, arcs et secteurs", "Radians, arcs and sectors"], "binome-newton": ["Binôme de Newton", "Binomial expansion"],
   "reste-polynome": ["Reste et racine d'un polynôme", "Remainder and factor theorems"], logarithmes: ["Logarithmes", "Logarithms"], "equation-trigo": ["Équations trigonométriques", "Trig equations"], "vecteurs-3d": ["Vecteurs de l'espace", "Vectors in 3D"],
   "matrice-produit": ["Matrices", "Matrices"], "serie-somme": ["Séries", "Series"], cinematique: ["Mouvement rectiligne", "Motion in a straight line"], "quantite-mouvement": ["Quantité de mouvement", "Momentum and collisions"],
-  coniques: ["Coniques", "Conics"], amortissement: ["Amortissement", "Depreciation"], "croissance-ranger": ["Comparer puissances et racines", "Compare powers and roots"],
+  coniques: ["Coniques", "Conics"], amortissement: ["Amortissement", "Depreciation"], "croissance-ranger": ["Comparer puissances et racines", "Compare powers and roots"], "calcul-mental": ["Calcul mental", "Mental maths"], estimation: ["Ordres de grandeur", "Estimating"],
 };

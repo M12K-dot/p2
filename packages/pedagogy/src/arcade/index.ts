@@ -1,4 +1,5 @@
-export { ARCADE_NAMES, arcadeKey, isArcadeKey, type ArcadeKey, type ArcadeName } from "./registry";
+export { ARCADE_NAMES, BASE_NAMES, VARIANT_NAMES, arcadeKey, baseOf, baseOfKey, isArcadeKey, type ArcadeKey, type ArcadeName, type BaseName } from "./registry";
+export { MEMOS, MEMO_KINDS, cardText, memoOf, tipText, type Memo, type MemoCard, type MemoKind, type MemoTip } from "./memos";
 export type { Loc } from "./core";
 export type { Curve, Figure, Layout } from "./figures";
 export { CLASSES, type ClassSpec, type Scene } from "./classes";
@@ -7,4 +8,4 @@ export { CLASSES, type ClassSpec, type Scene } from "./classes";
 export type { ArcadeChapter, ArcadeExercise, ArcadeGame } from "./build";
 export { SKILL_NAMES } from "./skills";
 export * from "./rewards";
-export { ARCADE_PREFIX } from "./prefix";
+export { ARCADE_PREFIX, isExtraChapter, isMemoChapter } from "./prefix";

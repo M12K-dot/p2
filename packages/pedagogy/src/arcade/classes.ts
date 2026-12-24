@@ -9,7 +9,7 @@
 import type { ArcadeName } from "./registry";
 import type { Loc } from "./core";
 
-export type Scene = "portes" | "loupe" | "paires" | "forge" | "marche" | "pirogue" | "mont" | "tambours";
+export type Scene = "portes" | "loupe" | "paires" | "forge" | "marche" | "pirogue" | "mont" | "tambours" | "cartes" | "danse" | "griot";
 export type GenRef = ArcadeName | `${ArcadeName}:${1 | 2}`;
 export type GameSpec = readonly [scene: Scene, name: string, gens: readonly GenRef[]];
 export type ChapterSpec = { slug: string; title: string; summary: string; gens: readonly GenRef[]; games: readonly GameSpec[]; tracks?: readonly string[]; subject?: string };

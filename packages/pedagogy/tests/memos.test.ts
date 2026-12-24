@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { BASE_NAMES, MEMOS, MEMO_KINDS, SKILL_NAMES, arcadeKey, cardText, generate, memoOf, type BaseName } from "../src";
+import { ARCADE_CHAPTERS } from "../src/arcade-content";
+import { isExtraChapter, isMemoChapter } from "../src";
+import { eq, ev, same } from "./arcade-oracle";
+
+const LOCALES = ["fr", "en"] as const;
+const FRENCH = /\b(le|la|les|est|une|des|du|combien|quel|quelle|pour|avec|dans|ou|et|vaut)\b/i;
+
+describe("contenu des mémos", () => {
+  it("chaque compétence a deux techniques de nature différente et au moins quatre cartes sans doublon", () => {
+    expect(Object.keys(MEMOS).sort()).toEqual([...BASE_NAMES].sort());
+    for (const n of BASE_NAMES) for (const base of [false, true]) {
+      const m = memoOf(n, base);
+      expect(new Set(m.tips.map((t) => t[0])).size, n).toBeGreaterThanOrEqual(2);
+      for (const t of m.tips) { expect(t[0] in MEMO_KINDS).toBe(true); for (const x of [t[1], t[2]]) { expect(x.length, `${n} : ${x}`).toBeLessThanOrEqual(170); expect(x).toMatch(/[.?!)]$/); } }
+      expect(m.cards.length, n).toBeGreaterThanOrEqual(4);
+      for (const l of LOCALES) {
+        const deck = m.cards.map((c) => cardText(c, l));
+        for (const k of [0, 1] as const) expect(new Set(deck.map((c) => c[k])).size, `${n} ${l}`).toBe(deck.length);
+        for (const [cue, answer] of deck) { expect(cue.length, cue).toBeLessThanOrEqual(62); expect(answer.length, answer).toBeLessThanOrEqual(48); }
+      }
+      for (const t of [...m.tips.map((t) => t[2]), ...m.cards.flatMap((c) => cardText(c, "en"))]) if (FRENCH.test(t) || /[éèàùçœ]/.test(t)) expect.fail(`${n} : du français en anglais « ${t} »`);
+    }
+  });
+
+  it("les cartes calculables sont justes (évaluées par l'oracle, sans le moteur)", () => {
+    let checked = 0;
+    const value = (s: string) => { try { return ev(s.replace(/(?<![√\d])\d+\/\d+/g, "($&)")); } catch { return null; } };
+    const expr = (a: string, b: string, v: string) => { try { return same(a, b, v); } catch { return null; } };
+    for (const n of BASE_NAMES) for (const c of memoOf(n).cards) {
+      const [cue, answer] = cardText(c, "en");
+      const a = value(cue), b = value(answer);
+      if (a !== null && b !== null) { expect(eq(a, b), `${n} : ${cue} = ${answer}`).toBe(true); checked++; continue; }
+      const hole = /^(.+) = (.+) × \?$/.exec(cue);
+      if (hole) { expect(ev(hole[1]!), cue).toBe(ev(hole[2]!) * ev(answer)); checked++; continue; }
+      const eqn = /^([^=]+) = ([^=]+)$/.exec(cue), sol = answer.split(" or ").map((s) => /^x = (.+)$/.exec(s)?.[1]);
+      if (eqn && sol.every(Boolean) && value(sol[0]!) !== null) { try { for (const s of sol) expect(eq(ev(eqn[1]!, { x: ev(s!) }), ev(eqn[2]!, { x: ev(s!) })), `${cue} : ${answer}`).toBe(true); checked++; continue; } catch (e) { if (e instanceof Error && /inattendu|attendue|reste/.test(e.message)) { /* pas une équation numérique */ } else throw e; } }
+      if (/x/.test(cue) && /^[\dx²³√()+−×/ ]+$/.test(cue + answer)) { const r = expr(cue, answer, "x"); if (r !== null) { expect(r, `${n} : ${cue} = ${answer}`).toBe(true); checked++; } }
+    }
+    expect(checked).toBeGreaterThanOrEqual(60);
+  });
+});
+
+describe("étapes dans l'ordre", () => {
+  const lines = (name: string, seed: number, d: 1 | 2 | 3) => { const i = generate(arcadeKey(name as BaseName, "en"), seed, d); if (i.spec.type !== "ORDER") throw new Error(name); const at = new Map(i.spec.items.map((x) => [x.id, x.label])); return { goal: i.statement, seq: i.spec.expected.map((x) => at.get(x)!) }; };
+  it("chaque ligne d'un calcul garde la valeur de la précédente", () => {
+    for (const n of ["operations", "priorites", "fraction-calcul", "puissances"]) for (const d of [1, 2, 3] as const) for (let s = 1; s < 80; s++) {
+      const { goal, seq } = lines(`etapes-${n}`, s, d), start = /(?:work out|write|simplify) (.+?)(?: by| with| as|\.$)/.exec(goal)![1]!;
+      for (const l of seq) expect(eq(ev(l), ev(start)), `${goal} → ${l}`).toBe(true);
+    }
+  });
+  it("la solution vérifie l'équation, le système et chaque ligne", () => {
+    for (const d of [1, 2, 3] as const) for (let s = 1; s < 120; s++) {
+      const { goal, seq } = lines("etapes-equation-1", s, d), x = ev(seq.at(-1)!.split(" = ")[1]!);
+      for (const l of [goal.replace("We solve ", "").replace(/\.$/, ""), ...seq]) { const [a, b] = l.split(" = ") as [string, string]; expect(eq(ev(a, { x }), ev(b, { x })), `${goal} → ${l}`).toBe(true); }
+      const sys = lines("etapes-systeme", s, d), X = ev(sys.seq[3]!.split(" = ")[1]!), Y = ev(/y = (\S+?)\.$/.exec(sys.seq[4]!)![1]!), m = /^We solve y = (.+) and (.+) = (.+)\.$/.exec(sys.goal)!;
+      expect(eq(ev(m[1]!, { x: X }), Y) && eq(ev(m[2]!, { x: X, y: Y }), ev(m[3]!)), sys.goal).toBe(true);
+    }
+  });
+  it("PGCD, pourcentage, Pythagore, trinôme, intégrale : le résultat final est recalculé", () => {
+    const nums = (t: string) => (t.replace(/,(?=\d{3})/g, "").replace(/−/g, "-").match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number), g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+    for (const d of [1, 2, 3] as const) for (let s = 1; s < 80; s++) {
+      const p = lines("etapes-pgcd-ppcm", s, d), [a, b] = nums(p.goal); expect(nums(p.seq.at(-1)!)[0]).toBe(g(a!, b!));
+      const k = lines("etapes-pourcentage", s, d), [P, t] = nums(k.goal); expect(nums(k.seq.at(-1)!)[0], k.goal).toBeCloseTo(P! * (1 + (/up/.test(k.goal) ? 1 : -1) * Math.abs(t!) / 100));
+      const y = lines("etapes-pythagore", s, d), v = nums(y.goal); if (d < 3) expect(nums(y.seq.at(-1)!)[0], y.goal).toBeCloseTo(d === 1 ? Math.hypot(v[0]!, v[1]!) : Math.sqrt(v[1]! ** 2 - v[0]! ** 2)); else expect(/not/.test(y.seq.at(-1)!), y.goal).toBe(Math.hypot(v[0]!, v[1]!) !== v[2]);
+      const q = lines("etapes-signe-trinome", s, d), f = /of (.+)\.$/.exec(q.goal)![1]!, r = nums(q.seq[3]!.split("roots, ")[1]!); for (const x of r) expect(eq(ev(f, { x }), 0), q.goal).toBe(true); if (d > 1) expect(ev(f, { x: (r[0]! + r[1]!) / 2 }) < 0, q.goal).toBe(/negative/.test(q.seq[4]!));
+      const I = lines("etapes-integrale", s, d), m = /f\(x\) = (.+) from (\S+) to (\S+)\.$/.exec(I.goal)!, lo = ev(m[2]!), hi = ev(m[3]!); let S = 0; for (let j = 0; j < 400; j++) S += ev(m[1]!, { x: lo + ((j + 0.5) * (hi - lo)) / 400 }) * (hi - lo) / 400; expect(ev(I.seq.at(-1)!.split(" = ")[1]!), I.goal).toBeCloseTo(S, 1);
+    }
+  });
+});
+
+describe("chapitres ajoutés", () => {
+  const extra = ARCADE_CHAPTERS.filter((c) => c.kind === "extra");
+  it("chaque classe a ses cartes mémo, ses étapes et son calcul mental, sans toucher aux chapitres du programme", () => {
+    for (const level of new Set(ARCADE_CHAPTERS.map((c) => c.level))) {
+      const mine = extra.filter((c) => c.level === level);
+      expect(mine.some((c) => c.slug === "jeux-memo") && mine.some((c) => c.slug === "jeux-defis"), level).toBe(true);
+      expect(new Set(mine.flatMap((c) => c.games.map((g) => g.scene)))).toEqual(new Set(["cartes", "danse", "griot"]));
+    }
+    for (const c of ARCADE_CHAPTERS) { expect(isExtraChapter(c.slug), c.slug).toBe(c.kind === "extra"); if (isMemoChapter(c.slug)) expect(c.lessons).toHaveLength(0); }
+  });
+  it("un mémo ne montre jamais une carte hors du programme de la classe", () => {
+    for (const c of extra) for (const e of c.pool) {
+      const m = /^memo-(.+?)(-base)?\.(fr|en)\.v1$/.exec(e.generator); if (!m || !MEMOS[m[1] as BaseName].plus) continue;
+      const refs = ARCADE_CHAPTERS.filter((x) => x.level === c.level && x.kind === "chapter").flatMap((x) => x.pool.filter((p) => p.generator === `${m[1]}.${m[3]}.v1`));
+      if (!m[2]) expect(refs.some((p) => p.difficulty === 3), `${c.level} ${e.generator}`).toBe(true);
+    }
+  });
+  it("le nom de la compétence est le même que dans le programme", () => { expect(Object.keys(SKILL_NAMES).sort()).toEqual([...BASE_NAMES].sort()); });
+});

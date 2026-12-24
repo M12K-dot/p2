@@ -28,7 +28,7 @@ export const nombres = {
     return {
       statement: c.t(`On considère le nombre ${c.n(N)}.`, `Look at the number ${c.n(N)}.`),
       question: c.t(`Combien contient-il de ${["", "dizaines", "centaines", "milliers", "dizaines de mille"][p]} entières ?`.replace("milliers entières", "milliers entiers"), `How many whole ${["", "tens", "hundreds", "thousands", "ten thousands"][p]} does it contain?`),
-      input: "number", spec: num(count),
+      input: "number", spec: num(count, { pit: [[Math.floor(N / 10 ** p) % 10, c.t("C'est le chiffre de ce rang. On demande combien il y en a en tout.", "That is the digit in that place. The question asks how many there are in all.")]] }),
       solution: [c.t(`On cherche combien de fois ${c.n(10 ** p)} tient dans ${c.n(N)}.`, `Find how many times ${c.n(10 ** p)} fits into ${c.n(N)}.`), c.t(`On supprime ${p === 1 ? "le dernier chiffre" : `les ${p} derniers chiffres`} : ${c.n(count)}.`, `Remove the last ${p === 1 ? "digit" : `${p} digits`}: ${c.n(count)}.`)],
       hints: [c.t("« Nombre de dizaines » n'est pas « chiffre des dizaines ».", "\"Number of tens\" is not the same as \"tens digit\".")],
     };
@@ -40,7 +40,7 @@ export const nombres = {
       return {
         statement: c.t(`On pose la division euclidienne de ${c.n(a)} par ${b}.`, `Divide ${c.n(a)} by ${b} (whole-number division).`),
         question: c.t("Donne le quotient et le reste.", "Give the quotient and the remainder."),
-        ...multi([["q", c.t("Quotient", "Quotient"), num(k)], ["r", c.t("Reste", "Remainder"), num(rest)]]),
+        ...multi([["q", c.t("Quotient", "Quotient"), num(k, { pit: [[k + 1, c.t("C'est un de trop : ce quotient dépasse le nombre de départ.", "One too many: this quotient goes past the starting number.")], [rest, c.t("C'est le reste, pas le quotient.", "That is the remainder, not the quotient.")]] })], ["r", c.t("Reste", "Remainder"), num(rest, { pit: [[k, c.t("C'est le quotient, pas le reste.", "That is the quotient, not the remainder.")]] })]]),
         solution: [`${c.n(a)} = ${b} × ${k} + ${rest}`, c.t(`Le reste ${rest} est bien plus petit que ${b}.`, `The remainder ${rest} is smaller than ${b}, as it must be.`)],
         hints: [c.t("Le reste est toujours plus petit que le diviseur.", "The remainder is always smaller than the divisor.")],
       };
@@ -60,22 +60,25 @@ export const nombres = {
   },
 
   priorites: (r, d, c) => {
-    let text: string, steps: string[], v: number;
+    let text: string, steps: string[], v: number, slip: number;
     if (d === 1) {
       const a = r.int(3, 40), b = r.int(2, 9), e = r.int(2, 9), m = r.pick([true, false]);
       v = m ? a + b * e : b * e + a; text = m ? `${a} + ${b} × ${e}` : `${b} × ${e} + ${a}`;
+      slip = m ? (a + b) * e : b * (e + a);
       steps = [`${b} × ${e} = ${b * e}`, `${b * e} + ${a} = ${v}`];
     } else if (d === 2) {
       const x = r.int(5, 15), y = r.int(1, x - 2), b = r.int(2, 7), a = b * (x - y) + r.int(1, 30);
       v = a - b * (x - y); text = `${a} − ${b} × (${x} − ${y})`;
+      slip = (a - b) * (x - y);
       steps = [`${x} − ${y} = ${x - y}`, `${b} × ${x - y} = ${b * (x - y)}`, `${a} − ${b * (x - y)} = ${v}`];
     } else {
       const a = r.int(2, 9), b = r.int(2, 9), e = r.int(3, 8), g = r.int(2, 9), k = r.int(2, 6);
       v = (a + b) * e - k; text = `(${a} + ${b}) × ${e} − ${g * k} ÷ ${g}`;
+      slip = a + b * e - k;
       steps = [`${a} + ${b} = ${a + b}`, `${a + b} × ${e} = ${(a + b) * e}`, `${g * k} ÷ ${g} = ${k}`, `${(a + b) * e} − ${k} = ${v}`];
     }
     return {
-      statement: text, question: c.t("Calcule en respectant les priorités.", "Work it out in the right order."), input: "number", spec: num(v),
+      statement: text, question: c.t("Calcule en respectant les priorités.", "Work it out in the right order."), input: "number", spec: num(v, { pit: [[slip, c.t("Tu as calculé dans l'ordre de lecture. Les parenthèses, puis × et ÷, passent avant + et −.", "You worked in reading order. Brackets, then × and ÷, come before + and −.")]] }),
       solution: steps, hints: [c.t("Les parenthèses d'abord, puis × et ÷, puis + et −.", "Brackets first, then × and ÷, then + and −.")],
     };
   },
@@ -113,7 +116,7 @@ export const nombres = {
       hint = c.t("Calcule sans la virgule, puis place-la : 1 chiffre + 1 chiffre après la virgule.", "Multiply without the point, then place it: 1 + 1 decimal places.");
     }
     return {
-      statement: `${c.dec(a)} ${op} ${c.dec(b)}`, question: c.t("Calcule.", "Work it out."), input: "number", spec: num(v, { decimal: true }),
+      statement: `${c.dec(a)} ${op} ${c.dec(b)}`, question: c.t("Calcule.", "Work it out."), input: "number", spec: num(v, { decimal: true, pit: op === "×" ? [[v.mul(q(10)), c.t("La virgule est un rang trop à droite : compte les chiffres après la virgule.", "The point is one place too far right: count the decimal places.")], [v.div(q(10)), c.t("La virgule est un rang trop à gauche : compte les chiffres après la virgule.", "The point is one place too far left: count the decimal places.")]] : [[op === "+" ? a.sub(b) : a.add(b), c.t("Relis le signe de l'opération.", "Read the operation sign again.")]] }),
       solution: [`${c.dec(a)} ${op} ${c.dec(b)} = ${c.dec(v)}`], hints: [hint],
     };
   },
@@ -124,7 +127,7 @@ export const nombres = {
       return {
         statement: c.t(`Une barre est partagée en ${T} parts égales.`, `A bar is cut into ${T} equal parts.`),
         question: c.t(`Combien de parts faut-il colorier pour en avoir ${F(a, b)} ?`, `How many parts must be shaded to show ${F(a, b)} of it?`),
-        input: "number", spec: num(a * k), figure: { kind: "parts", total: T, shaded: 0, alt: c.t(`Barre de ${T} parts égales, aucune coloriée.`, `Bar of ${T} equal parts, none shaded.`) },
+        input: "number", spec: num(a * k, { pit: [[a, c.t("C'est le numérateur. Mais ici, une part de la fraction regroupe plusieurs cases.", "That is the numerator. But here one part of the fraction covers several boxes.")], [T - a * k, c.t("Tu as compté les cases qui restent blanches.", "You counted the boxes that stay white.")]] }), figure: { kind: "parts", total: T, shaded: 0, alt: c.t(`Barre de ${T} parts égales, aucune coloriée.`, `Bar of ${T} equal parts, none shaded.`) },
         solution: [`${T} ÷ ${b} = ${k}`, `${k} × ${a} = ${a * k}`], hints: [c.t(`Trouve d'abord combien de parts font 1/${b} de la barre.`, `First find how many parts make 1/${b} of the bar.`)],
       };
     }
@@ -132,7 +135,7 @@ export const nombres = {
     const figure = { kind: "parts" as const, total: b, shaded: a, alt: c.t(`Barre de ${b} parts égales dont ${a} coloriée${a > 1 ? "s" : ""}.`, `Bar of ${b} equal parts, ${a} shaded.`) };
     if (d === 1) return {
       statement: c.t("La barre entière vaut 1.", "The whole bar is worth 1."), question: c.t("Quelle fraction de la barre est coloriée ?", "What fraction of the bar is shaded?"), figure,
-      input: "number", spec: num(q(a, b)), solution: [c.t(`${a} part${a > 1 ? "s" : ""} coloriée${a > 1 ? "s" : ""} sur ${b} : ${F(a, b)}.`, `${a} part${a > 1 ? "s" : ""} shaded out of ${b}: ${F(a, b)}.`)], hints: [c.t("Parts coloriées / parts en tout.", "Shaded parts / total number of parts.")],
+      input: "number", spec: num(q(a, b), { pit: [[q(b - a, b), c.t("C'est la fraction qui n'est PAS coloriée.", "That is the fraction that is NOT shaded.")], [q(a, b - a || 1), c.t("Tu as comparé les parts coloriées aux blanches. Le bas compte TOUTES les parts.", "You compared shaded with white parts. The bottom counts ALL the parts.")]] }), solution: [c.t(`${a} part${a > 1 ? "s" : ""} coloriée${a > 1 ? "s" : ""} sur ${b} : ${F(a, b)}.`, `${a} part${a > 1 ? "s" : ""} shaded out of ${b}: ${F(a, b)}.`)], hints: [c.t("Parts coloriées / parts en tout.", "Shaded parts / total number of parts.")],
     };
     return {
       statement: c.t("La barre entière vaut 1. Écris la fraction coloriée avec les plus petits nombres possibles.", "The whole bar is worth 1. Write the shaded fraction in its lowest terms."), question: c.t("Donne le numérateur et le dénominateur.", "Give the numerator and the denominator."), figure,
@@ -173,9 +176,13 @@ export const nombres = {
       a = q(x, D); b = q(y, E); A = F(x, D); B = F(y, E);
       steps = op === "×" ? [`(${x} × ${y}) / (${D} × ${E}) = ${F(x * y, D * E)}`] : [c.t(`Diviser, c'est multiplier par l'inverse : ${A} × ${F(E, y)}.`, `Dividing is multiplying by the reciprocal: ${A} × ${F(E, y)}.`), `${F(x * E, D * y)}`];
     }
+    const [n1, d1] = A.split("/").map(Number) as [number, number], [n2, d2] = B.split("/").map(Number) as [number, number];
+    const slips: [Q, string][] = op === "+" ? [[q(n1 + n2, d1 + d2), c.t("On n'additionne jamais les dénominateurs : ils disent la taille des parts.", "Never add the denominators: they give the size of the parts.")]]
+      : op === "−" ? (d1 === d2 ? [[q(n1 - n2), c.t("Le dénominateur ne disparaît pas : la taille des parts n'a pas changé.", "The denominator does not disappear: the size of the parts has not changed.")]] : [[q(n1 - n2, Math.abs(d1 - d2) || 1), c.t("On ne soustrait pas les dénominateurs : mets d'abord les fractions au même dénominateur.", "Do not subtract the denominators: use a common denominator first.")]])
+      : op === "×" ? [[q(n1 * d2, d1 * n2), c.t("On ne retourne la deuxième fraction que pour diviser.", "You only flip the second fraction when you divide.")]] : [[q(n1 * n2, d1 * d2), c.t("Tu as multiplié sans retourner la deuxième fraction.", "You multiplied without flipping the second fraction.")], [q(d1 * n2, n1 * d2), c.t("C'est la deuxième fraction qu'on retourne, pas la première.", "Flip the second fraction, not the first.")]];
     const v = op === "+" ? a.add(b) : op === "−" ? a.sub(b) : op === "×" ? a.mul(b) : a.div(b);
     return {
-      statement: `${A} ${op} ${B}`, question: c.t("Calcule. Donne une fraction ou un entier.", "Work it out. Give a fraction or a whole number."), input: "number", spec: num(v),
+      statement: `${A} ${op} ${B}`, question: c.t("Calcule. Donne une fraction ou un entier.", "Work it out. Give a fraction or a whole number."), input: "number", spec: num(v, { pit: slips }),
       solution: steps.at(-1)!.endsWith(formatQ(v)) ? steps : [...steps, c.t(`Forme la plus simple : ${formatQ(v)}.`, `Lowest terms: ${formatQ(v)}.`)],
       hints: [d === 3 ? c.t("Pour diviser, retourne la deuxième fraction puis multiplie.", "To divide, turn the second fraction upside down, then multiply.") : c.t("On n'additionne jamais les dénominateurs.", "Never add the denominators.")],
     };
@@ -197,12 +204,12 @@ export const nombres = {
     const unit = 25 * r.int(2, 40), whole = unit * b, part = unit * a;
     if (d < 3) return {
       statement: c.t(`${who} a ${c.fcfa(whole)} et dépense ${F(a, b)} de cette somme au marché.`, `${who} has ${c.fcfa(whole)} and spends ${F(a, b)} of it at the market.`),
-      question: c.t("Combien dépense cet élève, en FCFA ?", "How much is spent, in FCFA?"), input: "number", spec: num(part),
+      question: c.t("Combien dépense cet élève, en FCFA ?", "How much is spent, in FCFA?"), input: "number", spec: num(part, { pit: [[whole - part, c.t("C'est ce qui reste, pas ce qui est dépensé.", "That is what is left, not what is spent.")], [unit, c.t("C'est une seule part. Il faut encore en prendre plusieurs.", "That is one part only. You still have to take several.")]] }),
       solution: [`${c.n(whole)} ÷ ${b} = ${c.n(unit)}`, `${c.n(unit)} × ${a} = ${c.n(part)}`], hints: [c.t(`Commence par 1/${b} de la somme.`, `Start with 1/${b} of the money.`)],
     };
     return {
       statement: c.t(`${who} a dépensé ${c.fcfa(part)}, soit ${F(a, b)} de son argent.`, `${who} spent ${c.fcfa(part)}, which is ${F(a, b)} of the money.`),
-      question: c.t("Quelle somme avait cet élève au départ, en FCFA ?", "How much money was there at first, in FCFA?"), input: "number", spec: num(whole),
+      question: c.t("Quelle somme avait cet élève au départ, en FCFA ?", "How much money was there at first, in FCFA?"), input: "number", spec: num(whole, { pit: [[unit, c.t("C'est la valeur d'une seule part. Il faut toutes les parts.", "That is the value of one part. You need all the parts.")], [q(part * a, b), c.t("Tu as pris la fraction de la dépense. Ici, on remonte vers le total.", "You took the fraction of the amount spent. Here you go back up to the total.")]] }),
       solution: [a === 1 ? c.t(`1/${b} vaut ${c.n(part)}.`, `1/${b} is ${c.n(part)}.`) : c.t(`${F(a, b)} vaut ${c.n(part)}, donc 1/${b} vaut ${c.n(part)} ÷ ${a} = ${c.n(unit)}.`, `${F(a, b)} is ${c.n(part)}, so 1/${b} is ${c.n(part)} ÷ ${a} = ${c.n(unit)}.`), `${c.n(unit)} × ${b} = ${c.n(whole)}`],
       hints: [c.t(`Cherche d'abord ce que vaut 1/${b}.`, `First find what 1/${b} is worth.`)],
     };
@@ -215,7 +222,7 @@ export const nombres = {
       const down = r.pick([true, false]), v = q(r.int(2, 95), r.pick([1, 10])), w = v.mul(q(f));
       const [from, to, x, y] = down ? [big, small, v, w] : [small, big, w, v];
       return {
-        statement: `${c.dec(x)} ${from} = … ${to}`, question: c.t("Complète la conversion d'aire.", "Complete the area conversion."), input: "number", spec: num(y, { decimal: true }),
+        statement: `${c.dec(x)} ${from} = … ${to}`, question: c.t("Complète la conversion d'aire.", "Complete the area conversion."), input: "number", spec: num(y, { decimal: true, pit: [[down ? x.mul(q(Math.round(Math.sqrt(f)))) : x.div(q(Math.round(Math.sqrt(f)))), c.t("Tu as converti une longueur. Pour une aire, chaque rang compte deux fois.", "You converted a length. For an area, each step counts twice.")], [down ? x.div(q(f)) : x.mul(q(f)), c.t("Le sens est inversé : vers une unité plus petite, le nombre grandit.", "Wrong direction: towards a smaller unit, the number gets bigger.")]] }),
         solution: [`1 ${big} = ${c.n(f)} ${small}`, `${c.dec(x)} ${from} = ${c.dec(y)} ${to}`], hints: [c.t("Pour les aires, chaque rang compte deux chiffres.", "For areas, each step is worth two places.")],
       };
     }
@@ -225,7 +232,7 @@ export const nombres = {
     const down = d === 1 || r.pick([true, false]);
     const [from, to, x, y] = down ? [U[i]!, U[j]!, v, v.mul(q(f))] : [U[j]!, U[i]!, v, v.div(q(f))];
     return {
-      statement: `${c.dec(x)} ${from} = … ${to}`, question: c.t("Complète la conversion.", "Complete the conversion."), input: "number", spec: num(y, { decimal: true }),
+      statement: `${c.dec(x)} ${from} = … ${to}`, question: c.t("Complète la conversion.", "Complete the conversion."), input: "number", spec: num(y, { decimal: true, pit: [[down ? x.div(q(f)) : x.mul(q(f)), c.t("Le sens est inversé : vers une unité plus petite, le nombre grandit.", "Wrong direction: towards a smaller unit, the number gets bigger.")], [down ? x.mul(q(f * 10)) : x.div(q(f * 10)), c.t("Un rang de trop : recompte les unités entre les deux.", "One step too many: count the units in between again.")], [down ? x.mul(q(f, 10)) : x.div(q(f, 10)), c.t("Il manque un rang : recompte les unités entre les deux.", "One step short: count the units in between again.")]] }),
       solution: [`1 ${U[i]} = ${c.n(f)} ${U[j]}`, `${c.dec(x)} ${from} = ${c.dec(y)} ${to}`],
       hints: [c.t(`Ordre des unités : ${U.join(", ")}.`, `Order of the units: ${U.join(", ")}.`), c.t("Vers une unité plus petite, le nombre grandit.", "Going to a smaller unit makes the number bigger.")],
     };
@@ -256,12 +263,12 @@ export const nombres = {
     if (d === 3) {
       if (r.pick([true, false])) return {
         statement: c.t(`Un champ rectangulaire a une aire de ${c.n(w * h)} m² et une longueur de ${w} m.`, `A rectangular field has an area of ${c.n(w * h)} m² and a length of ${w} m.`), question: c.t("Quelle est sa largeur, en mètres ?", "What is its width, in metres?"),
-        input: "number", spec: num(h), solution: [`${c.n(w * h)} ÷ ${w} = ${h}`], hints: [c.t("Aire = longueur × largeur.", "Area = length × width.")],
+        input: "number", spec: num(h, { pit: [[w * h - w, c.t("L'aire s'obtient en multipliant : pour revenir en arrière, on divise.", "Area comes from multiplying: to go back, you divide.")]] }), solution: [`${c.n(w * h)} ÷ ${w} = ${h}`], hints: [c.t("Aire = longueur × largeur.", "Area = length × width.")],
       };
       const b = 2 * r.int(4, 25), H = r.int(3, 30);
       return {
         statement: c.t(`Un terrain triangulaire a une base de ${b} m et une hauteur de ${H} m.`, `A triangular plot has a base of ${b} m and a height of ${H} m.`), question: c.t("Quelle est son aire, en m² ?", "What is its area, in m²?"),
-        input: "number", spec: num((b * H) / 2), solution: [`(${b} × ${H}) ÷ 2 = ${(b * H) / 2}`], hints: [c.t("Un triangle est la moitié d'un rectangle : pense à diviser par 2.", "A triangle is half a rectangle: remember to divide by 2.")],
+        input: "number", spec: num((b * H) / 2, { pit: [[b * H, c.t("C'est l'aire du rectangle entier. Le triangle en occupe la moitié : divise par 2.", "That is the area of the whole rectangle. The triangle fills half of it: divide by 2.")], [b + H, c.t("L'aire se calcule avec un produit, pas avec une somme.", "Area is a product, not a sum.")]] }), solution: [`(${b} × ${H}) ÷ 2 = ${(b * H) / 2}`], hints: [c.t("Un triangle est la moitié d'un rectangle : pense à diviser par 2.", "A triangle is half a rectangle: remember to divide by 2.")],
       };
     }
     const area = d === 2 ? true : r.pick([true, false]);
@@ -269,7 +276,7 @@ export const nombres = {
     return {
       statement: c.t("Voici le plan d'une cour rectangulaire.", "Here is the plan of a rectangular yard."), figure,
       question: area ? c.t("Quelle est son aire, en m² ?", "What is its area, in m²?") : c.t("Quel est son périmètre, en mètres ?", "What is its perimeter, in metres?"),
-      input: "number", spec: num(v), solution: [area ? `${w} × ${h} = ${c.n(v)}` : `2 × (${w} + ${h}) = ${v}`], hints: [c.t("Le périmètre fait le tour ; l'aire mesure la surface.", "The perimeter goes round the shape; the area covers it.")],
+      input: "number", spec: num(v, { pit: [[area ? 2 * (w + h) : w * h, c.t("Tu as confondu aire et périmètre : le périmètre fait le tour, l'aire couvre la surface.", "You mixed up area and perimeter: the perimeter goes round, the area covers the surface.")], [w + h, c.t("Tu n'as compté que deux côtés.", "You only counted two sides.")]] }), solution: [area ? `${w} × ${h} = ${c.n(v)}` : `2 × (${w} + ${h}) = ${v}`], hints: [c.t("Le périmètre fait le tour ; l'aire mesure la surface.", "The perimeter goes round the shape; the area covers it.")],
     };
   },
 
@@ -279,7 +286,7 @@ export const nombres = {
       const k = r.int(12, 40), unit = 25 * r.int(8, 40), total = k * unit, sell = unit + 25 * r.int(1, 8);
       return {
         statement: c.t(`Une commerçante achète ${k} cahiers pour ${c.fcfa(total)}. Elle revend chaque cahier ${c.fcfa(sell)}.`, `A trader buys ${k} exercise books for ${c.fcfa(total)}. She sells each one for ${c.fcfa(sell)}.`),
-        question: c.t("Quel est son bénéfice total, en FCFA ?", "What is her total profit, in FCFA?"), input: "number", spec: num(k * sell - total),
+        question: c.t("Quel est son bénéfice total, en FCFA ?", "What is her total profit, in FCFA?"), input: "number", spec: num(k * sell - total, { pit: [[sell - unit, c.t("C'est le bénéfice sur UN cahier. Multiplie par le nombre de cahiers.", "That is the profit on ONE exercise book. Multiply by how many there are.")], [k * sell, c.t("C'est l'argent reçu. Il faut encore enlever l'achat.", "That is the money received. You still have to take away what was paid.")]] }),
         solution: [c.t(`Vente : ${k} × ${sell} = ${c.n(k * sell)}.`, `Sales: ${k} × ${sell} = ${c.n(k * sell)}.`), c.t(`Bénéfice : ${c.n(k * sell)} − ${c.n(total)} = ${c.n(k * sell - total)}.`, `Profit: ${c.n(k * sell)} − ${c.n(total)} = ${c.n(k * sell - total)}.`)],
         hints: [c.t("Calcule d'abord ce que rapporte toute la vente.", "First work out how much all the sales bring in.")],
       };
@@ -290,7 +297,7 @@ export const nombres = {
         ? c.t(`Un article acheté ${c.fcfa(buy)} est revendu ${c.fcfa(sell)}.`, `An item bought for ${c.fcfa(buy)} is sold for ${c.fcfa(sell)}.`)
         : c.t(`Un article est acheté ${c.fcfa(buy)}, avec ${c.fcfa(cost)} de transport. Il est revendu ${c.fcfa(sell)}.`, `An item is bought for ${c.fcfa(buy)}, plus ${c.fcfa(cost)} for transport. It is sold for ${c.fcfa(sell)}.`),
       question: gain > 0 ? c.t("Quel est le bénéfice, en FCFA ?", "What is the profit, in FCFA?") : c.t("Quelle est la perte, en FCFA ?", "What is the loss, in FCFA?"),
-      input: "number", spec: num(Math.abs(gain)),
+      input: "number", spec: num(Math.abs(gain), { pit: [[d === 1 ? sell + buy : Math.abs(sell - buy), c.t("Tu as oublié les frais de transport : ils font partie du prix de revient.", "You forgot the transport cost: it is part of the cost price.")]] }),
       solution: [...(d === 2 ? [c.t(`Prix de revient : ${c.n(buy)} + ${c.n(cost)} = ${c.n(price)}.`, `Cost price: ${c.n(buy)} + ${c.n(cost)} = ${c.n(price)}.`)] : []), gain > 0 ? `${c.n(sell)} − ${c.n(price)} = ${c.n(gain)}` : `${c.n(price)} − ${c.n(sell)} = ${c.n(-gain)}`],
       hints: [c.t("Prix de revient = prix d'achat + frais.", "Cost price = buying price + expenses.")],
     };
@@ -299,20 +306,20 @@ export const nombres = {
   pourcentage: (r, d, c) => {
     const p = r.pick(d === 1 ? [10, 20, 25, 50] : [5, 8, 12, 15, 30, 35, 40]), N = 100 * r.int(5, 240), part = (N * p) / 100;
     if (d === 1) return {
-      statement: c.t(`${p} % de ${c.n(N)}`, `${p}% of ${c.n(N)}`), question: c.t("Calcule.", "Work it out."), input: "number", spec: num(part),
+      statement: c.t(`${p} % de ${c.n(N)}`, `${p}% of ${c.n(N)}`), question: c.t("Calcule.", "Work it out."), input: "number", spec: num(part, { pit: [[N - part, c.t("C'est ce qui reste quand on enlève le pourcentage.", "That is what is left once the percentage is taken off.")], [q(N, p), c.t("Diviser par le pourcentage ne marche que pour 10 % : passe par 1 %.", "Dividing by the percentage only works for 10%: go through 1%.")]] }),
       solution: [`${c.n(N)} × ${p} ÷ 100 = ${c.n(part)}`], hints: [c.t("1 % de la somme, c'est la somme divisée par 100.", "1% is the amount divided by 100.")],
     };
     if (d === 2) {
       const up = r.pick([true, false]), v = up ? N + part : N - part;
       return {
         statement: up ? c.t(`Un prix de ${c.fcfa(N)} augmente de ${p} %.`, `A price of ${c.fcfa(N)} goes up by ${p}%.`) : c.t(`Un prix de ${c.fcfa(N)} baisse de ${p} %.`, `A price of ${c.fcfa(N)} goes down by ${p}%.`),
-        question: c.t("Quel est le nouveau prix, en FCFA ?", "What is the new price, in FCFA?"), input: "number", spec: num(v),
+        question: c.t("Quel est le nouveau prix, en FCFA ?", "What is the new price, in FCFA?"), input: "number", spec: num(v, { pit: [[part, c.t("C'est la variation seule. Le nouveau prix part du prix de départ.", "That is only the change. The new price starts from the old one.")], [up ? N - part : N + part, c.t("Le sens est inversé : relis si le prix monte ou descend.", "Wrong direction: check whether the price goes up or down.")], [up ? N + p : N - p, c.t("Un pourcentage n'est pas une somme en francs : calcule d'abord ce qu'il représente.", "A percentage is not an amount in francs: first work out what it is worth.")]] }),
         solution: [`${p} % : ${c.n(part)}`, `${c.n(N)} ${up ? "+" : "−"} ${c.n(part)} = ${c.n(v)}`], hints: [c.t("Calcule la variation, puis ajoute-la ou retire-la.", "Work out the change, then add or subtract it.")],
       };
     }
     return {
       statement: c.t(`Dans une commune, sur ${c.n(N)} élèves, ${c.n(part)} vont à l'école à pied.`, `In one district, out of ${c.n(N)} students, ${c.n(part)} walk to school.`), question: c.t("Quel pourcentage cela représente-t-il ?", "What percentage is that?"),
-      input: "number", spec: num(p), solution: [`${c.n(part)} ÷ ${c.n(N)} × 100 = ${p}`], hints: [c.t("Partie ÷ total × 100.", "Part ÷ total × 100.")],
+      input: "number", spec: num(p, { pit: [[100 - p, c.t("C'est le pourcentage de ceux qui ne sont PAS concernés.", "That is the percentage of those who do NOT.")]] }), solution: [`${c.n(part)} ÷ ${c.n(N)} × 100 = ${p}`], hints: [c.t("Partie ÷ total × 100.", "Part ÷ total × 100.")],
     };
   },
 
@@ -322,7 +329,7 @@ export const nombres = {
       if (last >= 0 && last <= 20) xs.push(last); else { xs.length = 0; for (let i = 0; i < k; i++) xs.push(m); xs[0] = m - 2; xs[1] = m + 2; }
       const S = xs.reduce((a, b) => a + b, 0);
       return {
-        statement: c.t(`Notes sur 20 : ${xs.join(" ; ")}.`, `Marks out of 20: ${xs.join(", ")}.`), question: c.t("Quelle est la moyenne ?", "What is the average?"), input: "number", spec: num(q(S, k), { decimal: true }),
+        statement: c.t(`Notes sur 20 : ${xs.join(" ; ")}.`, `Marks out of 20: ${xs.join(", ")}.`), question: c.t("Quelle est la moyenne ?", "What is the average?"), input: "number", spec: num(q(S, k), { decimal: true, pit: [[S, c.t("C'est la somme. Il reste à diviser par le nombre de notes.", "That is the sum. You still have to divide by the number of marks.")]] }),
         solution: [`(${xs.join(" + ")}) ÷ ${k} = ${S} ÷ ${k} = ${c.dec(q(S, k))}`], hints: [c.t("Somme des notes ÷ nombre de notes.", "Sum of the marks ÷ number of marks.")],
       };
     }
@@ -331,14 +338,14 @@ export const nombres = {
       const M = x < 0 || x > 20 ? Math.round((a + b + 12) / 3) : m, X = 3 * M - a - b;
       return {
         statement: c.t(`Après deux devoirs notés ${a} et ${b} sur 20, ${r.pick(NAMES)} veut une moyenne de ${M} sur trois devoirs.`, `After two tests marked ${a} and ${b} out of 20, ${r.pick(NAMES)} wants an average of ${M} over three tests.`),
-        question: c.t("Quelle note faut-il au troisième devoir ?", "What mark is needed in the third test?"), input: "number", spec: num(X),
+        question: c.t("Quelle note faut-il au troisième devoir ?", "What mark is needed in the third test?"), input: "number", spec: num(X, { pit: [[M, c.t("La moyenne voulue ne suffit pas : les autres notes la tirent vers le haut ou vers le bas.", "The target average is not enough: the other marks pull it up or down.")], [3 * M, c.t("C'est le total voulu. Enlève les deux notes déjà obtenues.", "That is the total you need. Take away the two marks already given.")]] }),
         solution: [c.t(`Total voulu : 3 × ${M} = ${3 * M}.`, `Total needed: 3 × ${M} = ${3 * M}.`), `${3 * M} − ${a} − ${b} = ${X}`], hints: [c.t("Cherche d'abord le total des trois notes.", "Find the total of the three marks first.")],
       };
     }
     const [a, b] = distinct(r, 2, () => r.int(2, 7)) as [number, number], u = 500 * r.int(2, 20), T = (a + b) * u;
     return {
       statement: c.t(`Deux associés se partagent ${c.fcfa(T)} : le premier reçoit ${a} parts et le second ${b} parts.`, `Two partners share ${c.fcfa(T)} in the ratio ${a} : ${b}.`), question: c.t("Combien reçoit chacun, en FCFA ?", "How much does each one get, in FCFA?"),
-      ...multi([["a", c.t("Premier", "First"), num(a * u)], ["b", c.t("Second", "Second"), num(b * u)]]),
+      ...multi([["a", c.t("Premier", "First"), num(a * u, { pit: [[b * u, c.t("Tu as inversé les deux personnes.", "You swapped the two people.")], [q(T, 2), c.t("Le partage n'est pas égal : compte les parts de chacun.", "The shares are not equal: count each person's parts.")]] })], ["b", c.t("Second", "Second"), num(b * u)]]),
       solution: [`${a} + ${b} = ${a + b}`, `${c.n(T)} ÷ ${a + b} = ${c.n(u)}`, `${a} × ${c.n(u)} = ${c.n(a * u)} ; ${b} × ${c.n(u)} = ${c.n(b * u)}`], hints: [c.t("Compte le nombre total de parts.", "Count the total number of shares.")],
     };
   },
@@ -346,12 +353,12 @@ export const nombres = {
   // ───────── 6e-5e / Form 1-2 ─────────
 
   relatifs: (r, d, c) => {
-    let a = r.nz(-15, 15), b = r.nz(-15, 15), text: string, v: number, steps: string[] = [];
-    if (d === 1) { if (a > 0 && b > 0) a = -a; text = `${z(a)} + ${par(b)}`; v = a + b; }
-    else if (d === 2) { b = -Math.abs(b); text = `${z(a)} − ${par(b)}`; v = a - b; steps = [c.t(`Soustraire ${par(b)}, c'est ajouter ${-b} : ${z(a)} + ${-b}.`, `Subtracting ${par(b)} is adding ${-b}: ${z(a)} + ${-b}.`)]; }
-    else { a = r.nz(-9, 9); b = r.nz(-9, 9); const e = r.nz(-12, 12); text = `${z(a)} × ${par(b)} + ${par(e)}`; v = a * b + e; steps = [`${z(a)} × ${par(b)} = ${z(a * b)}`]; }
+    let a = r.nz(-15, 15), b = r.nz(-15, 15), text: string, v: number, steps: string[] = [], slips: [number, number];
+    if (d === 1) { if (a > 0 && b > 0) a = -a; text = `${z(a)} + ${par(b)}`; v = a + b; slips = [-a + b, Math.abs(a) + Math.abs(b)]; }
+    else if (d === 2) { b = -Math.abs(b); text = `${z(a)} − ${par(b)}`; v = a - b; slips = [a + b, b - a]; steps = [c.t(`Soustraire ${par(b)}, c'est ajouter ${-b} : ${z(a)} + ${-b}.`, `Subtracting ${par(b)} is adding ${-b}: ${z(a)} + ${-b}.`)]; }
+    else { a = r.nz(-9, 9); b = r.nz(-9, 9); const e = r.nz(-12, 12); text = `${z(a)} × ${par(b)} + ${par(e)}`; v = a * b + e; slips = [-a * b + e, a * b - e]; steps = [`${z(a)} × ${par(b)} = ${z(a * b)}`]; }
     return {
-      statement: text, question: c.t("Calcule.", "Work it out."), input: "number", spec: num(v), solution: [...steps, `${text} = ${z(v)}`],
+      statement: text, question: c.t("Calcule.", "Work it out."), input: "number", spec: num(v, { pit: [[slips[0], c.t("Un signe s'est perdu : − (−) devient +, et deux signes contraires donnent un produit négatif.", "A sign got lost: − (−) becomes +, and two different signs give a negative product.")], [slips[1], c.t("Refais-le sur la droite graduée : dans quel sens te déplaces-tu ?", "Do it again on the number line: which way do you move?")]] }), solution: [...steps, `${text} = ${z(v)}`],
       hints: [d === 3 ? c.t("Deux signes contraires donnent un produit négatif.", "Two different signs give a negative product.") : c.t("Déplace-toi sur une droite graduée.", "Move along a number line.")],
     };
   },
@@ -414,7 +421,7 @@ export const nombres = {
     };
     return {
       statement: c.t(`On considère les nombres ${a} et ${b}.`, `Take the numbers ${a} and ${b}.`), question: c.t("Donne leur PGCD et leur PPCM.", "Give their HCF and their LCM."),
-      ...multi([["g", c.t("PGCD", "HCF"), num(g)], ["m", c.t("PPCM", "LCM"), num(m)]]),
+      ...multi([["g", c.t("PGCD", "HCF"), num(g)], ["m", c.t("PPCM", "LCM"), num(m, { pit: [[a * b, c.t("Le produit est bien un multiple commun, mais pas le plus petit : divise-le par le PGCD.", "The product is a common multiple, but not the lowest: divide it by the HCF.")], [g, c.t("C'est le PGCD, il divise les deux nombres.", "That is the HCF: it divides both numbers.")]] })]]),
       solution: [`${a} = ${g} × ${x} ; ${b} = ${g} × ${y}`, c.t(`PGCD = ${g} ; PPCM = ${g} × ${x} × ${y} = ${c.n(m)}.`, `HCF = ${g}; LCM = ${g} × ${x} × ${y} = ${c.n(m)}.`)], hints: [c.t("PGCD × PPCM = produit des deux nombres.", "HCF × LCM = product of the two numbers.")],
     };
   },
@@ -425,13 +432,13 @@ export const nombres = {
       const cm = r.int(2, 14), e = r.pick([50_000, 100_000, 200_000, 250_000]), km = q(cm * e, 100_000);
       return {
         statement: c.t(`Sur une carte au 1/${c.n(e)}, deux villes sont à ${cm} cm l'une de l'autre.`, `On a map with scale 1 : ${c.n(e)}, two towns are ${cm} cm apart.`), question: c.t("Quelle est la distance réelle, en km ?", "What is the real distance, in km?"),
-        input: "number", spec: num(km, { decimal: true }), solution: [`${cm} × ${c.n(e)} = ${c.n(cm * e)} cm`, `${c.n(cm * e)} cm = ${c.dec(km)} km`], hints: [c.t("1 km = 100 000 cm.", "1 km = 100,000 cm.")],
+        input: "number", spec: num(km, { decimal: true, pit: [[cm * e, c.t("C'est la distance en centimètres. Convertis en kilomètres.", "That is the distance in centimetres. Convert it to kilometres.")], [q(cm * e, 1000), c.t("1 km vaut 100 000 cm, pas 1 000.", "1 km is 100,000 cm, not 1,000.")]] }), solution: [`${cm} × ${c.n(e)} = ${c.n(cm * e)} cm`, `${c.n(cm * e)} cm = ${c.dec(km)} km`], hints: [c.t("1 km = 100 000 cm.", "1 km = 100,000 cm.")],
       };
     }
     const what = r.pick([["kg de riz", "kg of rice"], ["litres d'huile", "litres of oil"], ["mètres de pagne", "metres of cloth"]] as const);
     return {
       statement: c.t(`${a} ${what[0]} coûtent ${c.fcfa(a * unit)}. Le prix est proportionnel à la quantité.`, `${a} ${what[1]} cost ${c.fcfa(a * unit)}. The price is proportional to the quantity.`),
-      question: c.t(`Combien coûtent ${b} ${what[0]}, en FCFA ?`, `How much do ${b} ${what[1]} cost, in FCFA?`), input: "number", spec: num(b * unit),
+      question: c.t(`Combien coûtent ${b} ${what[0]}, en FCFA ?`, `How much do ${b} ${what[1]} cost, in FCFA?`), input: "number", spec: num(b * unit, { pit: [[a * unit + (b - a), c.t("Le prix ne monte pas d'un franc par unité : cherche le prix d'une seule unité.", "The price does not go up one franc per unit: find the price of one unit.")], [unit, c.t("C'est le prix d'une seule unité. Multiplie par la quantité.", "That is the price of one unit. Multiply by the quantity.")]] }),
       figure: { kind: "table", head: [c.t("Quantité", "Quantity"), String(a), String(b)], rows: [[c.t("Prix (FCFA)", "Price (FCFA)"), c.n(a * unit), "?"]], alt: c.t(`Tableau : ${a} coûtent ${c.n(a * unit)}, ${b} coûtent ?`, `Table: ${a} cost ${c.n(a * unit)}, ${b} cost ?`) },
       solution: [`${c.n(a * unit)} ÷ ${a} = ${c.n(unit)}`, `${b} × ${c.n(unit)} = ${c.n(b * unit)}`], hints: [c.t("Cherche le prix d'une seule unité.", "Find the price of one unit.")],
     };
@@ -441,17 +448,17 @@ export const nombres = {
     const a = 5 * r.int(5, 18), b = 5 * r.int(5, Math.min(18, (170 - a) / 5)), e = 180 - a - b;
     if (d === 1) return {
       statement: c.t("Dans ce triangle, deux angles sont connus.", "Two angles of this triangle are known."), figure: { kind: "triangle", angles: [a, b, e], labels: [`${a}°`, `${b}°`, "?"], alt: c.t(`Triangle avec des angles de ${a}° et ${b}°.`, `Triangle with angles ${a}° and ${b}°.`) },
-      question: c.t("Combien mesure le troisième, en degrés ?", "What is the third angle, in degrees?"), input: "number", spec: num(e), solution: [`180 − ${a} − ${b} = ${e}`], hints: [c.t("La somme des angles d'un triangle est 180°.", "The angles of a triangle add up to 180°.")],
+      question: c.t("Combien mesure le troisième, en degrés ?", "What is the third angle, in degrees?"), input: "number", spec: num(e, { pit: [[a + b, c.t("C'est la somme des deux angles connus. Enlève-la de 180°.", "That is the sum of the two known angles. Take it away from 180°.")], [360 - a - b, c.t("360°, c'est pour un quadrilatère ou un tour complet. Un triangle fait 180°.", "360° is for a quadrilateral or a full turn. A triangle has 180°.")]] }), solution: [`180 − ${a} − ${b} = ${e}`], hints: [c.t("La somme des angles d'un triangle est 180°.", "The angles of a triangle add up to 180°.")],
     };
     const top = 2 * r.int(10, 65), base = (180 - top) / 2;
     if (d === 2) return {
       statement: c.t(`Un triangle isocèle a un angle au sommet de ${top}°.`, `An isosceles triangle has a top angle of ${top}°.`), figure: { kind: "triangle", angles: [base, base, top], labels: ["?", "?", `${top}°`], alt: c.t(`Triangle isocèle, angle au sommet ${top}°.`, `Isosceles triangle, top angle ${top}°.`) },
-      question: c.t("Combien mesure chaque angle à la base, en degrés ?", "What is each base angle, in degrees?"), input: "number", spec: num(base), solution: [`(180 − ${top}) ÷ 2 = ${base}`], hints: [c.t("Les deux angles à la base sont égaux.", "The two base angles are equal.")],
+      question: c.t("Combien mesure chaque angle à la base, en degrés ?", "What is each base angle, in degrees?"), input: "number", spec: num(base, { pit: [[180 - top, c.t("C'est la somme des DEUX angles à la base : partage-la en deux.", "That is the sum of BOTH base angles: split it in two.")], [top, c.t("L'angle au sommet est seul : ce sont les deux angles à la base qui sont égaux.", "The top angle stands alone: the two base angles are the equal ones.")]] }), solution: [`(180 − ${top}) ÷ 2 = ${base}`], hints: [c.t("Les deux angles à la base sont égaux.", "The two base angles are equal.")],
     };
     const k = r.int(2, 5), x = r.pick([10, 12, 15, 18, 20].filter((v) => (1 + k) * v < 170)), last = 180 - (1 + k) * x;
     return {
       statement: c.t(`Dans un triangle, un angle mesure ${last}°. Des deux autres, l'un est ${k} fois plus grand que l'autre.`, `One angle of a triangle is ${last}°. Of the other two, one is ${k} times the other.`), question: c.t("Combien mesure le plus petit de ces deux angles, en degrés ?", "What is the smaller of these two angles, in degrees?"),
-      input: "number", spec: num(x), solution: [`180 − ${last} = ${180 - last}`, `x + ${k}x = ${180 - last}`, `x = ${180 - last} ÷ ${k + 1} = ${x}`], hints: [c.t("Appelle x le plus petit angle.", "Call the smaller angle x.")],
+      input: "number", spec: num(x, { pit: [[k * x, c.t("C'est le plus grand des deux.", "That is the larger of the two.")], [q(180 - last, k), c.t("Il y a k + 1 parts, pas k : le petit angle compte aussi.", "There are k + 1 parts, not k: the small angle counts too.")]] }), solution: [`180 − ${last} = ${180 - last}`, `x + ${k}x = ${180 - last}`, `x = ${180 - last} ÷ ${k + 1} = ${x}`], hints: [c.t("Appelle x le plus petit angle.", "Call the smaller angle x.")],
     };
   },
 
@@ -479,8 +486,8 @@ export const nombres = {
     const figure = { kind: "bars" as const, labels: days, values: v, ymax: step * 10, step, alt: c.t(`Diagramme en bâtons : ${days.map((x, i) => `${x} ${v[i]}`).join(", ")}.`, `Bar chart: ${days.map((x, i) => `${x} ${v[i]}`).join(", ")}.`) };
     const statement = c.t("Livres empruntés chaque jour à la bibliothèque de l'école.", "Books borrowed each day from the school library.");
     if (d === 1) { const i = r.int(0, 4); return { statement, figure, question: c.t(`Combien de livres ont été empruntés (${days[i]}) ?`, `How many books were borrowed on ${days[i]}?`), input: "number", spec: num(v[i]!), solution: [c.t(`La barre s'arrête à ${v[i]}.`, `The bar stops at ${v[i]}.`)], hints: [c.t("Suis le haut de la barre jusqu'à l'axe vertical.", "Follow the top of the bar to the vertical axis.")] }; }
-    if (d === 2) { const hi = Math.max(...v), lo = Math.min(...v); return { statement, figure, question: c.t("Quel est l'écart entre le jour le plus chargé et le jour le plus calme ?", "What is the difference between the busiest and the quietest day?"), input: "number", spec: num(hi - lo), solution: [`${hi} − ${lo} = ${hi - lo}`], hints: [c.t("Repère la barre la plus haute et la plus basse.", "Find the tallest and the shortest bar.")] }; }
-    return { statement, figure, question: c.t("Combien de livres par jour en moyenne ?", "How many books per day on average?"), input: "number", spec: num(q(S, 5), { decimal: true }), solution: [`(${v.join(" + ")}) ÷ 5 = ${S} ÷ 5 = ${decimal(q(S, 5), c.l)}`], hints: [c.t("Additionne les cinq jours, puis divise par 5.", "Add the five days, then divide by 5.")] };
+    if (d === 2) { const hi = Math.max(...v), lo = Math.min(...v); return { statement, figure, question: c.t("Quel est l'écart entre le jour le plus chargé et le jour le plus calme ?", "What is the difference between the busiest and the quietest day?"), input: "number", spec: num(hi - lo, { pit: [[hi, c.t("C'est le jour le plus chargé. On demande l'écart avec le plus calme.", "That is the busiest day. The question asks for the difference with the quietest.")], [hi + lo, c.t("Un écart se calcule avec une soustraction.", "A difference is a subtraction.")]] }), solution: [`${hi} − ${lo} = ${hi - lo}`], hints: [c.t("Repère la barre la plus haute et la plus basse.", "Find the tallest and the shortest bar.")] }; }
+    return { statement, figure, question: c.t("Combien de livres par jour en moyenne ?", "How many books per day on average?"), input: "number", spec: num(q(S, 5), { decimal: true, pit: [[S, c.t("C'est le total de la semaine. Divise par 5 jours.", "That is the total for the week. Divide by 5 days.")]] }), solution: [`(${v.join(" + ")}) ÷ 5 = ${S} ÷ 5 = ${decimal(q(S, 5), c.l)}`], hints: [c.t("Additionne les cinq jours, puis divise par 5.", "Add the five days, then divide by 5.")] };
   },
 
   /** Choisir l'opération avant de calculer : le vrai piège des problèmes. */

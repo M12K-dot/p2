@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_NAMES, arcadeKey, generate, grade, type AnswerSpec, type Difficulty, type Instance } from "../src";
+import { BASE_NAMES, VARIANT_NAMES, arcadeKey, generate, grade, type AnswerSpec, type Difficulty, type Instance } from "../src";
 import { ORACLES, eq, ev } from "./arcade-oracle";
 
 const SEEDS = Number(process.env.ARCADE_SEEDS ?? 150);
@@ -58,16 +58,17 @@ const BAD = /undefined|NaN|Infinity|\[object|\+ −|− −|\+ \+|\(1x|(?<![\d.,
 const FRENCH = /\b(le|la|les|est|une|des|du|combien|donne|calcule|quel|quelle|pour|avec|dans|ou|et|vaut)\b/i;
 
 it("chaque type de question a son oracle, et aucun oracle n'est orphelin", () => {
-  expect(Object.keys(ORACLES).sort()).toEqual([...ARCADE_NAMES].sort());
+  expect(Object.keys(ORACLES).sort()).toEqual([...BASE_NAMES].sort());
 });
 
-describe.each(ARCADE_NAMES.map((n) => [n] as const))("%s", (name) => {
-  it("réponse confirmée par un calcul indépendant, réponse juste acceptée, réponse fausse refusée", () => {
+// Les variantes (cartes mémo, étapes) n'ont pas d'oracle ici : memos.test.ts vérifie leur contenu.
+describe.each([...BASE_NAMES, ...VARIANT_NAMES].map((n) => [n] as const))("%s", (name) => {
+  it("réponse confirmée par un calcul indépendant, réponse juste acceptée, réponse fausse refusée", { timeout: 20_000 }, () => {
     const seen = new Map<Difficulty, Set<string>>(D.map((d) => [d, new Set<string>()]));
-    for (const d of D) for (const seed of seeds) {
+    for (const d of D) for (const seed of name in ORACLES ? seeds : seeds.slice(0, 60)) {
       const at = `${name} d${d} graine ${seed}`;
       const en = generate(arcadeKey(name, "en"), seed, d), fr = generate(arcadeKey(name, "fr"), seed, d);
-      const o = ORACLES[name]!(en, d);
+      const o = name in ORACLES ? ORACLES[name]!(en, d) : "ok";
       if (!agree(o, value(en.spec))) expect.fail(`${at} : ${en.statement} | ${en.question}\n  moteur ${JSON.stringify(value(en.spec))} / oracle ${JSON.stringify(o instanceof Set ? [...o] : o)}`);
       if (!agree(value(en.spec) instanceof Set || typeof value(en.spec) !== "string" ? value(en.spec) : "ok", value(fr.spec))) expect.fail(`${at} : le français et l'anglais diffèrent`);
       for (const [i, l] of [[en, "en"], [fr, "fr"]] as const) {

@@ -3,6 +3,8 @@ import { asUser } from "@/server/db";
 import Link from "next/link";
 import { Alert, Badge, Card, Stat } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
+import { arena } from "@/server/games/catalog";
+import { rewardsProfile } from "@/server/gamification/service";
 import { studentChapters } from "@/server/learning/service";
 import { studentSyllabi } from "@/server/content/programmes";
 import { getT } from "@/i18n/server";
@@ -28,9 +30,11 @@ export default async function EleveAccueil() {
     }),
   );
   if (!student) return <Alert tone="erreur">{d.profileMissing}</Alert>;
-  const [subjects, programmes, access] = await Promise.all([
+  const [subjects, programmes, access, jeux, rewards] = await Promise.all([
     studentChapters(s.user.id), studentSyllabi(s.user.id), accessFor(system("droits d'accès de l'élève connecté"), s.user.id),
+    arena(s.user.id), rewardsProfile(s.user.id, new Date(), locale),
   ]);
+  const daily = rewards?.missions.filter((m) => m.kind === "DAILY") ?? [];
   const until = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-CM", { dateStyle: "long", timeZone: "Africa/Douala" });
 
   return (
@@ -47,9 +51,33 @@ export default async function EleveAccueil() {
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={d.progress}>
         <Stat label={d.level} value={student.level} tone="ndop" />
         <Stat label={d.xp} value={student.xpTotal} tone="soleil" />
-        <Stat label={d.streak} value={d.streakValue(student.currentStreak)} hint={d.record(student.longestStreak)} tone="laterite" />
+        <Stat label={d.streak} value={d.streakValue(rewards?.streak.current ?? 0)} hint={d.record(student.longestStreak)} tone="laterite" />
         <Stat label={d.classes} value={student._count.classes} tone="kola" />
       </section>
+
+      {jeux.total ? (
+        <section aria-labelledby="arene" className="motif-ndop grid gap-6 rounded-[var(--radius-card)] p-6 text-white lg:grid-cols-[1.2fr_1fr]">
+          <div>
+            <h2 id="arene" className="text-2xl font-bold">{t.games.dashTitle}</h2>
+            <p className="mt-1 text-white/85">{t.games.dashText(jeux.total)}</p>
+            <p className="mt-3 font-semibold text-soleil-300 tabular-nums">{t.games.stars(jeux.stars, jeux.maxStars)}</p>
+            <Link href="/eleve/jeux" className={buttonClass("soleil", "lg", "mt-4")}>{t.games.dashGo}</Link>
+          </div>
+          {daily.length ? (
+            <div className="rounded-2xl bg-ndop-950/45 p-4">
+              <h3 className="font-bold">{t.games.missions}</h3>
+              <ul className="mt-2 space-y-2 text-sm">
+                {daily.map((m) => (
+                  <li key={m.code} className="flex items-center justify-between gap-3">
+                    <span className={m.done ? "text-white/60 line-through" : ""}>{m.title}</span>
+                    <span className="shrink-0 font-semibold text-soleil-300 tabular-nums">{Math.min(m.progress, m.target)} / {m.target}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {access.premium ? (
         <p className="rounded-2xl border border-kola-500 bg-kola-50 px-4 py-3 text-sm font-semibold text-kola-700">{d.accessFull(until.format(access.until), access.source === "school")}</p>

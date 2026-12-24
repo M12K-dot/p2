@@ -1,11 +1,16 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
+import { ARCADE_PREFIX } from "@p2/pedagogy";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { gameSession } from "@/server/games/service";
+import { getT } from "@/i18n/server";
 import { GamePlayer } from "@/components/game/game-player";
 
-export const metadata = { title: "Partie" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t.games.pageTitle };
+}
 
 export default async function PartiePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,6 +21,6 @@ export default async function PartiePage({ params }: { params: Promise<{ id: str
     if (e instanceof LearningError && (e.status === 404 || e.status === 403)) notFound();
     throw e;
   });
-  if (view.status === "ABANDONED") redirect(`/eleve/chapitre/${view.game.chapterSlug}/jeux`);
+  if (view.status === "ABANDONED") redirect(view.game.chapterSlug.startsWith(ARCADE_PREFIX) ? "/eleve/jeux" : `/eleve/chapitre/${view.game.chapterSlug}/jeux`);
   return <GamePlayer key={view.sessionId} initial={view} />;
 }

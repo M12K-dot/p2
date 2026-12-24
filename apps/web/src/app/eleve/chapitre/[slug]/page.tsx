@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/server/auth/session";
 import { chapterState, LearningError } from "@/server/learning/service";
 import { Alert, Badge, Card } from "@/components/ui/card";
@@ -25,6 +25,7 @@ export default async function ChapitrePage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const s = await requireUser({ roles: ["STUDENT"] });
   const st = await load(s.user.id, slug);
+  if (st.lessons.length === 0) redirect("/eleve/jeux"); // un boss de classe n'a pas de leçon
   const { t: tt } = await getT();
   const t = tt.chapter;
   const rec = st.recommendation;
@@ -57,15 +58,15 @@ export default async function ChapitrePage({ params }: { params: Promise<{ slug:
           </Card>
         )}
 
-        <Card>
+        {st.diagnostic ? <Card>
           <h2 className="text-lg font-bold">{t.diagnostic}</h2>
-          {st.diagnostic?.last ? (
+          {st.diagnostic.last ? (
             <>
               <p className="mt-1 text-encre-2">{t.lastResult(Math.round(Number(st.diagnostic.last.score) * 100), st.diagnostic.last.startLevel)}</p>
               <Link href={`/eleve/chapitre/${slug}/diagnostic`} className={cn(buttonClass("contour", "sm"), "mt-3")}>{t.redo}</Link>
             </>
           ) : <p className="mt-1 text-encre-2">{t.notYet}</p>}
-        </Card>
+        </Card> : null}
       </div>
 
       <Card className="flex flex-wrap items-center justify-between gap-4 border-2 border-soleil-300">

@@ -19,6 +19,9 @@ const GLYPHS: Record<string, ReactNode> = {
   coupe: (<g {...STROKE}><path d="M17 13h14v6a7 7 0 0 1-14 0Z" fill="currentColor" fillOpacity={0.25} /><path d="M17 15h-4c0 4 2 6 5 6.5M31 15h4c0 4-2 6-5 6.5M24 26v5M19 35h10M21 31h6" /></g>),
   couronne: (<g {...STROKE}><path d="M13 31 15 17l6 6 3-9 3 9 6-6 2 14Z" fill="currentColor" fillOpacity={0.25} /><path d="M14 35h20" /></g>),
   bouclier: (<g {...STROKE}><path d="M24 12 34 16v7c0 6-4 10-10 13-6-3-10-7-10-13v-7Z" fill="currentColor" fillOpacity={0.2} /><path d="M19.5 27.5h9L24 19Z" /></g>),
+  constellation: (<g {...STROKE}><path d="M13 32 20 20 29 25 35 13" strokeOpacity={0.55} /><path d="m13 28.6 1 2.3 2.4 1-2.4 1.1-1 2.4-1-2.4-2.4-1.1 2.4-1ZM20 15.500l1.3 3.1 3.2 1.4-3.2 1.300L20 24.500l-1.3-3.2-3.2-1.3 3.2-1.400ZM29 21.300l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1ZM35 9.500l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z" fill="currentColor" strokeWidth="1" /></g>),
+  coeur: (<g {...STROKE}><path d="M24 34.500C15 28.5 12.5 24 12.5 20a5.8 5.8 0 0 1 11.5-1.600A5.8 5.8 0 0 1 35.5 20c0 4-2.5 8.5-11.5 14.500Z" fill="currentColor" fillOpacity={0.25} /><path d="m18.5 23.5 4 4 7-7.5" /></g>),
+  masque: (<g {...STROKE}><path d="M14 15c3.5-3.5 16.5-3.5 20 0 1 8-3 17-10 20.500C17 32 13 23 14 15Z" fill="currentColor" fillOpacity={0.22} /><path d="M18.5 21.500h3.500M26 21.500h3.500M24 21v6M20.5 30h7M19 12l-2-3M24 11V7.500M29 12l2-3" /></g>),
 };
 
 export function BadgeIcon({ iconKey, trophy, earned, size = 56, title }: { iconKey: string; trophy: boolean; earned: boolean; size?: number; title?: string }) {

@@ -1,0 +1,180 @@
+"use client";
+
+import { useId, useState } from "react";
+import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/client";
+import { MathText } from "./math-text";
+import { Plane, planeHeight } from "./figure";
+
+/**
+ * Réponses qui se jouent : relier des cartes, trier dans des paniers, ranger,
+ * placer un point. Tout se fait en touchant (ou au clavier) ; pas de
+ * glisser-déposer, difficile sur un petit téléphone. Chaque composant produit
+ * exactement la réponse que le correcteur attend.
+ */
+type Choice = { id: string; label: string };
+type Part = { id: string; label: string; choices: Choice[] };
+
+/** Couleurs des liens : fond, bord. Le numéro répète l'information pour les daltoniens. */
+const LINK = ["bg-ndop-100 border-ndop-500", "bg-soleil-100 border-soleil-500", "bg-laterite-100 border-laterite-500", "bg-kola-100 border-kola-500", "bg-craie-2 border-encre-3", "bg-piment-50 border-piment-500"];
+const card = "relative flex min-h-13 w-full items-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-left text-[0.98rem] font-semibold leading-snug transition-[transform,background-color,border-color] duration-150 disabled:cursor-default enabled:active:scale-[0.98]";
+
+function Tag({ n }: { n: number }) {
+  return <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-encre font-display text-xs font-bold text-white">{n}</span>;
+}
+
+export function PairsAnswer({ parts, values, onChange, disabled }: { parts: Part[]; values: Record<string, string>; onChange: (v: Record<string, string>) => void; disabled: boolean }) {
+  const t = useT().answer;
+  const [picked, setPicked] = useState<string | null>(parts[0]?.id ?? null);
+  const rights = parts[0]?.choices ?? [];
+  const ownerOf = (r: string) => parts.findIndex((p) => values[p.id] === r);
+  const link = (r: string) => {
+    if (!picked) return;
+    const next = { ...values };
+    for (const p of parts) if (next[p.id] === r) next[p.id] = "";
+    next[picked] = r;
+    onChange(next);
+    const free = parts.find((p) => p.id !== picked && !next[p.id]);
+    setPicked(free?.id ?? null);
+  };
+  return (
+    <fieldset disabled={disabled}>
+      <legend className="mb-2 text-sm text-encre-2">{t.pairsHelp}</legend>
+      <div className="grid grid-cols-2 gap-3">
+        <ul className="space-y-2">
+          {parts.map((p, i) => {
+            const linked = !!values[p.id];
+            return (
+              <li key={p.id}>
+                <button type="button" aria-pressed={picked === p.id} onClick={() => setPicked(p.id)}
+                  aria-label={`${p.label}${linked ? `, ${t.linkedTo(rights.find((r) => r.id === values[p.id])?.label ?? "")}` : ""}`}
+                  className={cn(card, linked ? LINK[i % LINK.length] : "border-trait bg-white enabled:hover:border-ndop-300", picked === p.id && !disabled && "outline-3 outline-offset-2 outline-soleil-400")}>
+                  <Tag n={i + 1} /><span className="min-w-0"><MathText>{p.label}</MathText></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <ul className="space-y-2">
+          {rights.map((r) => {
+            const o = ownerOf(r.id);
+            return (
+              <li key={r.id}>
+                <button type="button" onClick={() => link(r.id)} aria-label={`${r.label}${o >= 0 ? `, ${t.linkedTo(parts[o]!.label)}` : ""}`}
+                  className={cn(card, o >= 0 ? LINK[o % LINK.length] : "border-dashed border-ndop-300 bg-white enabled:hover:bg-ndop-50")}>
+                  {o >= 0 ? <Tag n={o + 1} /> : null}<span className="min-w-0"><MathText>{r.label}</MathText></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </fieldset>
+  );
+}
+
+export function SortAnswer({ parts, values, onChange, disabled }: { parts: Part[]; values: Record<string, string>; onChange: (v: Record<string, string>) => void; disabled: boolean }) {
+  const t = useT().answer;
+  const bins = parts[0]?.choices ?? [];
+  const waiting = parts.filter((p) => !values[p.id]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const hand = picked && parts.some((p) => p.id === picked) ? picked : waiting[0]?.id ?? null;
+  const drop = (bin: string) => { if (!hand) return; onChange({ ...values, [hand]: bin }); setPicked(null); };
+  const chip = (p: Part, inBin: boolean) => (
+    <button key={p.id} type="button" aria-pressed={hand === p.id} onClick={() => { if (inBin) onChange({ ...values, [p.id]: "" }); setPicked(p.id); }}
+      aria-label={inBin ? t.takeBack(p.label) : p.label}
+      className={cn("rounded-xl border-2 bg-white px-3 py-2 text-[0.98rem] font-semibold transition-transform enabled:active:scale-95", hand === p.id && !disabled ? "border-soleil-500 outline-3 outline-soleil-400/60" : "border-ndop-200 enabled:hover:border-ndop-400")}>
+      <MathText>{p.label}</MathText>
+    </button>
+  );
+  return (
+    <fieldset disabled={disabled} className="space-y-3">
+      <legend className="mb-2 text-sm text-encre-2">{t.sortHelp}</legend>
+      <div className="flex min-h-13 flex-wrap gap-2" aria-label={t.cardsLeft(waiting.length)}>{waiting.length ? waiting.map((p) => chip(p, false)) : <p className="self-center text-sm text-encre-3">{t.allPlaced}</p>}</div>
+      <div className={cn("grid gap-3", bins.length > 2 ? "sm:grid-cols-3" : "grid-cols-2")}>
+        {bins.map((b) => (
+          <div key={b.id} className="overflow-hidden rounded-2xl border-2 border-ndop-300 bg-craie">
+            <button type="button" onClick={() => drop(b.id)} disabled={disabled || !hand} className="flex w-full items-center justify-between gap-2 bg-ndop-700 px-3 py-2.5 text-left font-semibold text-white enabled:hover:bg-ndop-600">
+              <span><MathText>{b.label}</MathText></span>
+              <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h14l-1.6 8H4.6ZM6 9l3-6M14 9l-3-6" /></svg>
+            </button>
+            <div className="flex min-h-16 flex-wrap content-start gap-2 p-2.5">{parts.filter((p) => values[p.id] === b.id).map((p) => chip(p, true))}</div>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function OrderAnswer({ choices, value, onChange, disabled }: { choices: Choice[]; value: string; onChange: (v: string) => void; disabled: boolean }) {
+  const t = useT().answer;
+  const placed = value ? value.split(",") : [], left = choices.filter((c) => !placed.includes(c.id));
+  const label = (id: string) => choices.find((c) => c.id === id)?.label ?? id;
+  return (
+    <fieldset disabled={disabled} className="space-y-3">
+      <legend className="mb-2 text-sm text-encre-2">{t.orderHelp}</legend>
+      <ol className="flex flex-wrap items-stretch gap-2">
+        {choices.map((_, i) => {
+          const id = placed[i];
+          return (
+            <li key={i} className="min-w-18 flex-1">
+              {id ? (
+                <button type="button" onClick={() => onChange(placed.filter((x) => x !== id).join(","))} aria-label={t.takeBack(label(id))}
+                  className="flex h-full min-h-14 w-full flex-col items-center justify-center rounded-2xl border-2 border-ndop-500 bg-ndop-50 px-2 py-1.5 font-semibold enabled:hover:border-laterite-500">
+                  <span className="text-[0.7rem] font-bold text-ndop-600">{i + 1}</span><MathText>{label(id)}</MathText>
+                </button>
+              ) : <span className="grid h-full min-h-14 place-items-center rounded-2xl border-2 border-dashed border-trait font-display font-bold text-encre-3">{i + 1}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="flex min-h-12 flex-wrap gap-2" aria-label={t.cardsLeft(left.length)}>
+        {left.length ? left.map((c) => (
+          <button key={c.id} type="button" onClick={() => onChange([...placed, c.id].join(","))}
+            className="min-h-12 rounded-2xl border-2 border-soleil-500 bg-soleil-100 px-4 font-semibold transition-transform enabled:hover:bg-soleil-300 enabled:active:scale-95"><MathText>{c.label}</MathText></button>
+        )) : <p className="self-center text-sm text-encre-3">{t.allPlaced}</p>}
+      </div>
+    </fieldset>
+  );
+}
+
+type Grid = { xmin: number; xmax: number; ymin: number; ymax: number };
+const minus = (n: number) => String(n).replace("-", "−");
+
+export function PointAnswer({ grid, value, onChange, disabled }: { grid: Grid; value: string; onChange: (v: string) => void; disabled: boolean }) {
+  const t = useT().answer, id = useId();
+  const m = /^(-?\d+);(-?\d+)$/.exec(value), p = m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+  const W = 340, H = planeHeight(grid, W), clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  const set = (x: number, y: number) => onChange(`${clamp(x, grid.xmin, grid.xmax)};${clamp(y, grid.ymin, grid.ymax)}`);
+  const pick = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (disabled) return;
+    const r = e.currentTarget.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H;
+    set(Math.round(grid.xmin + ((px - 14) / (W - 28)) * (grid.xmax - grid.xmin)), Math.round(grid.ymax - ((py - 14) / (H - 28)) * (grid.ymax - grid.ymin)));
+  };
+  const step = (axis: "x" | "y", d: number) => { const q = p ?? { x: 0, y: 0 }; set(q.x + (axis === "x" ? d : 0), q.y + (axis === "y" ? d : 0)); };
+  return (
+    <fieldset disabled={disabled} className="space-y-3">
+      <legend className="mb-2 text-sm text-encre-2">{t.pointHelp}</legend>
+      <svg viewBox={`0 0 ${W} ${H}`} onPointerDown={pick} aria-hidden className={cn("mx-auto block w-full max-w-md touch-manipulation rounded-2xl border-2 border-ndop-200 bg-white", !disabled && "cursor-crosshair")}>
+        <Plane {...grid} w={W}>
+          {(sx, sy) => p ? (
+            <>
+              <path d={`M${sx(p.x)} ${sy(0)}V${sy(p.y)}H${sx(0)}`} fill="none" stroke="var(--color-laterite-500)" strokeWidth={2} strokeDasharray="5 4" />
+              <circle cx={sx(p.x)} cy={sy(p.y)} r={8} fill="var(--color-soleil-400)" stroke="var(--color-ndop-700)" strokeWidth={3} />
+            </>
+          ) : null}
+        </Plane>
+      </svg>
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        {(["x", "y"] as const).map((axis) => (
+          <div key={axis} className="flex items-center gap-2" role="group" aria-labelledby={`${id}-${axis}`}>
+            <span id={`${id}-${axis}`} className="font-display text-lg font-bold text-ndop-700">{axis} =</span>
+            <button type="button" onClick={() => step(axis, -1)} aria-label={t.less(axis)} className="grid size-10 place-items-center rounded-xl border-2 border-trait bg-white text-lg font-bold enabled:hover:border-ndop-400">−</button>
+            <output className="min-w-8 text-center font-mono text-lg font-semibold" aria-live="polite">{p ? minus(p[axis]) : "?"}</output>
+            <button type="button" onClick={() => step(axis, 1)} aria-label={t.more(axis)} className="grid size-10 place-items-center rounded-xl border-2 border-trait bg-white text-lg font-bold enabled:hover:border-ndop-400">+</button>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

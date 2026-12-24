@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { describe, mountGame, type GameHandle, type VisualEvent, type VisualState } from "@p2/game";
+import { useT } from "@/i18n/client";
 
 /**
  * Le plateau Phaser. Il ne décide de rien : il dessine l'état que le serveur
@@ -9,6 +10,7 @@ import { describe, mountGame, type GameHandle, type VisualEvent, type VisualStat
  * Le même état est lu à voix haute par les lecteurs d'écran (zone polie).
  */
 export function GameStage({ state, event }: { state: VisualState; event: { id: number; e: VisualEvent } | null }) {
+  const t = useT().games;
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<GameHandle | null>(null);
   const first = useRef(state);
@@ -41,7 +43,7 @@ export function GameStage({ state, event }: { state: VisualState; event: { id: n
       <div ref={host} className="aspect-[720/320] w-full [&>canvas]:block [&>canvas]:!h-full [&>canvas]:!w-full" aria-hidden />
       {mode !== "ready" ? (
         <div className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-white/80">
-          {mode === "loading" ? "Préparation du plateau…" : "Le plateau animé ne peut pas s'afficher sur cet appareil. La partie fonctionne quand même : tout se joue ci-dessous."}
+          {mode === "loading" ? t.stage : t.stageFailed}
         </div>
       ) : null}
       <p className="sr-only" aria-live="polite">{describe(state)}</p>

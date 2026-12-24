@@ -2,6 +2,7 @@
 import type { Verdict } from "@p2/pedagogy";
 import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
+import { MathText } from "./math-text";
 
 type PartResult = Verdict | { status: "unreadable"; message: string };
 
@@ -26,7 +27,7 @@ export function CorrectionView({ verdict, solution, compact = false, partLabels 
         <Mark correct={verdict.correct} score={verdict.score} />
         <div className="min-w-0">
           <p className="font-display text-xl font-bold">{verdict.correct ? t.right : verdict.score > 0 ? t.partial : t.wrong}</p>
-          <p className="mt-0.5 text-encre-2">{verdict.feedback}</p>
+          <p className="mt-0.5 text-encre-2"><MathText>{verdict.feedback}</MathText></p>
         </div>
       </div>
 
@@ -34,13 +35,13 @@ export function CorrectionView({ verdict, solution, compact = false, partLabels 
         <ol className="space-y-2">
           {Object.entries(verdict.parts as Record<string, PartResult>).map(([id, p]) => (
             <li key={id} className="rounded-2xl bg-white/80 px-4 py-3">
-              <p className="text-sm font-semibold text-encre-3">{partLabels?.[id] ?? id}</p>
+              <p className="text-sm font-semibold text-encre-3"><MathText>{partLabels?.[id] ?? id}</MathText></p>
               {p.status === "unreadable" ? <p className="text-laterite-700">{p.message}</p> : (
                 <div className="mt-1 flex items-start gap-2">
                   <span className={cn("font-bold", p.correct ? "text-kola-600" : p.score > 0 ? "text-soleil-700" : "text-laterite-600")}>{p.correct ? "✓" : p.score > 0 ? "½" : "✗"}</span>
                   <div className="min-w-0 space-y-0.5">
-                    <p>{t.yourAnswer} <span className="font-mono font-semibold">{p.given}</span> · {t.expected} <span className="font-mono font-semibold">{p.expected}</span></p>
-                    {!p.correct ? <p className="text-sm text-encre-2">{p.feedback}</p> : null}
+                    <p>{t.yourAnswer} <span className="font-mono font-semibold"><MathText>{p.given}</MathText></span> · {t.expected} <span className="font-mono font-semibold"><MathText>{p.expected}</MathText></span></p>
+                    {!p.correct ? <p className="text-sm text-encre-2"><MathText>{p.feedback}</MathText></p> : null}
                   </div>
                 </div>
               )}
@@ -51,11 +52,11 @@ export function CorrectionView({ verdict, solution, compact = false, partLabels 
         <dl className="grid gap-2 sm:grid-cols-2">
           <div className="rounded-2xl bg-white/80 px-4 py-3">
             <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-encre-3">{t.readAs}</dt>
-            <dd className="mt-1 font-mono text-lg font-semibold">{verdict.given}</dd>
+            <dd className="mt-1 font-mono text-lg font-semibold"><MathText>{verdict.given}</MathText></dd>
           </div>
           <div className="rounded-2xl bg-white/80 px-4 py-3">
             <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-encre-3">{t.expectedAnswer}</dt>
-            <dd className="mt-1 font-mono text-lg font-semibold">{verdict.expected}</dd>
+            <dd className="mt-1 font-mono text-lg font-semibold"><MathText>{verdict.expected}</MathText></dd>
           </div>
         </dl>
       )}
@@ -63,15 +64,15 @@ export function CorrectionView({ verdict, solution, compact = false, partLabels 
       {verdict.method ? (
         <div className="rounded-2xl border-l-4 border-ndop-500 bg-white/80 px-4 py-3">
           <p className="text-sm font-semibold text-ndop-700">{t.method}</p>
-          <p className="mt-0.5">{verdict.method}</p>
+          <p className="mt-0.5"><MathText>{verdict.method}</MathText></p>
         </div>
       ) : null}
 
       {solution.length ? (
         <details open={!compact && !verdict.correct} className="group rounded-2xl bg-white/80 px-4 py-3">
           <summary className="cursor-pointer font-semibold text-ndop-700">{t.steps}</summary>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 font-mono text-[0.95rem] leading-relaxed">
-            {solution.map((s, i) => <li key={i}>{s}</li>)}
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-[0.98rem] leading-relaxed">
+            {solution.map((s, i) => <li key={i}><MathText>{s}</MathText></li>)}
           </ol>
         </details>
       ) : null}

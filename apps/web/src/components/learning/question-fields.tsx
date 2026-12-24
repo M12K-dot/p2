@@ -1,0 +1,49 @@
+"use client";
+
+import type { ExerciseView } from "@/server/learning/service";
+import { useT } from "@/i18n/client";
+import { AnswerInput, emptyValue, isFilled, type InputKind, type PartValue } from "./answer-input";
+import { OrderAnswer, PairsAnswer, PointAnswer, SortAnswer } from "./card-answers";
+import { FigureView } from "./figure";
+import { MathText } from "./math-text";
+
+/** Énoncé et champs de réponse, communs aux leçons et aux jeux. */
+export type Values = Record<string, PartValue>;
+type Q = Pick<ExerciseView, "statement" | "question" | "input" | "choices" | "parts" | "figure" | "layout" | "grid" | "lang">;
+
+export const initialValues = (q: Q | null): Values =>
+  !q ? {} : q.parts ? Object.fromEntries(q.parts.map((p) => [p.id, emptyValue(p.input)])) : { _: emptyValue(q.input) };
+export const answerOf = (q: Q, v: Values): unknown => (q.parts ? v : v._);
+export function allFilled(q: Q, v: Values): boolean {
+  if (q.parts) return q.parts.every((p) => isFilled(p.input, v[p.id]!));
+  if (q.input === "order") return typeof v._ === "string" && v._.split(",").filter(Boolean).length === (q.choices?.length ?? 0);
+  return isFilled(q.input, v._!);
+}
+
+export function QuestionText({ q }: { q: Q }) {
+  return (
+    <div lang={q.lang}>
+      {q.statement ? <p className="text-[1.05rem] leading-relaxed"><MathText>{q.statement}</MathText></p> : null}
+      {q.figure ? <FigureView figure={q.figure} /> : null}
+      <p className="mt-2 text-[1.05rem] font-semibold"><MathText>{q.question}</MathText></p>
+    </div>
+  );
+}
+
+export function QuestionFields({ q, values, onChange, disabled }: { q: Q; values: Values; onChange: (v: Values) => void; disabled: boolean }) {
+  const t = useT().player;
+  const text = values as Record<string, string>;
+  if (q.parts && q.layout) {
+    const parts = q.parts.map((p) => ({ id: p.id, label: p.label, choices: p.choices ?? [] }));
+    return q.layout === "pairs" ? <PairsAnswer parts={parts} values={text} onChange={onChange} disabled={disabled} /> : <SortAnswer parts={parts} values={text} onChange={onChange} disabled={disabled} />;
+  }
+  if (q.parts) return q.parts.map((p, i) => (
+    <div key={p.id} className="rounded-2xl bg-craie p-4">
+      <AnswerInput kind={p.input as InputKind} label={`${i + 1}. ${p.label}`} value={values[p.id]!} disabled={disabled} choices={p.choices} lang={q.lang} onChange={(v) => onChange({ ...values, [p.id]: v })} />
+    </div>
+  ));
+  const one = (v: PartValue) => onChange({ _: v });
+  if (q.input === "order") return <OrderAnswer choices={q.choices ?? []} value={String(values._ ?? "")} onChange={one} disabled={disabled} />;
+  if (q.input === "point" && q.grid) return <PointAnswer grid={q.grid} value={String(values._ ?? "")} onChange={one} disabled={disabled} />;
+  return <AnswerInput kind={q.input as InputKind} label={t.yourAnswer} value={values._!} disabled={disabled} choices={q.choices} lang={q.lang} onChange={one} />;
+}

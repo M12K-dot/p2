@@ -7,17 +7,13 @@ import { newExerciseAction, submitExerciseAction } from "@/app/actions/learning"
 import type { Correction, ExerciseView } from "@/server/learning/service";
 import { Alert, Badge } from "@/components/ui/card";
 import { Button, buttonClass } from "@/components/ui/button";
-import { AnswerInput, emptyValue, isFilled, type InputKind, type PartValue } from "./answer-input";
+import { QuestionFields, QuestionText, allFilled, answerOf, initialValues } from "./question-fields";
+import { MathText } from "./math-text";
 import { CorrectionView } from "./correction";
 import { RewardsSummary } from "@/components/game/rewards-summary";
 import { useT } from "@/i18n/client";
 import { enqueue, isNetworkError } from "@/lib/offline-queue";
 
-
-function initialValues(ex: ExerciseView): Record<string, PartValue> {
-  if (ex.parts) return Object.fromEntries(ex.parts.map((p) => [p.id, emptyValue(p.input)]));
-  return { _: emptyValue(ex.input) };
-}
 
 export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson }: {
   chapter: string; lesson: string; initial: ExerciseView;
@@ -45,14 +41,13 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const answer = () => (ex.parts ? values : values._);
-  const filled = ex.parts ? ex.parts.every((p) => isFilled(p.input, values[p.id]!)) : isFilled(ex.input, values._!);
+  const filled = allFilled(ex, values);
 
   const submit = () => {
     if (!filled) { setMissing(true); return; }
     setMissing(false); setUnreadable(null); setError(null);
     start(async () => {
-      const input = { chapter, token: ex.token, answer: answer(), hintsUsed: hints, durationMs: Date.now() - startedAt.current };
+      const input = { chapter, token: ex.token, answer: answerOf(ex, values), hintsUsed: hints, durationMs: Date.now() - startedAt.current };
       let r: Awaited<ReturnType<typeof submitExerciseAction>>;
       try {
         r = await submitExerciseAction(input);
@@ -95,19 +90,10 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
       </div>
 
       <div className="rounded-[var(--radius-card)] border border-trait bg-white p-5 shadow-[var(--shadow-relief)]">
-        <p className="text-[1.05rem] leading-relaxed">{ex.statement}</p>
-        <p className="mt-2 font-semibold">{ex.question}</p>
+        <QuestionText q={ex} />
 
         <form className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-          {ex.parts ? ex.parts.map((p, i) => (
-            <div key={p.id} className="rounded-2xl bg-craie p-4">
-              <AnswerInput kind={p.input as InputKind} label={`${i + 1}. ${p.label}`} value={values[p.id]!} disabled={locked} choices={p.choices}
-                onChange={(v) => setValues((s) => ({ ...s, [p.id]: v }))} />
-            </div>
-          )) : (
-            <AnswerInput kind={ex.input as InputKind} label={t.yourAnswer} value={values._!} disabled={locked} choices={ex.choices}
-              onChange={(v) => setValues({ _: v })} />
-          )}
+          <QuestionFields key={ex.token} q={ex} values={values} onChange={setValues} disabled={locked} />
 
           {missing ? <Alert tone="attention">{t.fillAll}</Alert> : null}
           {unreadable ? <Alert tone="attention" title={t.unreadableTitle}>{unreadable} {t.unreadableText}</Alert> : null}
@@ -135,7 +121,7 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
           <ol className="mt-4 space-y-2" aria-label={t.hints}>
             {ex.hints.slice(0, hints).map((h, i) => (
               <li key={i} className="rounded-2xl border-2 border-dashed border-soleil-300 bg-soleil-100/50 px-4 py-2.5 text-[0.95rem]">
-                <span className="font-semibold text-soleil-700">{t.hintN(i + 1)}</span>{h}
+                <span className="font-semibold text-soleil-700">{t.hintN(i + 1)}</span><MathText>{h}</MathText>
               </li>
             ))}
             <li className="text-xs text-encre-3">{t.hintNote}</li>

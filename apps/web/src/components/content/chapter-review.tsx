@@ -7,6 +7,8 @@ import {
   AnswerSpec, LessonExplanation, StaticExercise, WorkedExample, generate, isGeneratorKey, type Difficulty, type SimpleSpec,
 } from "@p2/pedagogy";
 import { LessonContent } from "@/components/learning/lesson-content";
+import { FigureView } from "@/components/learning/figure";
+import { MathText } from "@/components/learning/math-text";
 import { Badge, Card } from "@/components/ui/card";
 
 type ExRow = { id: string; contentKey: string | null; type: string; difficulty: number; generator: string | null; statement: unknown; answerSpec: unknown; solution: unknown; hints: unknown };
@@ -18,6 +20,8 @@ function simple(spec: SimpleSpec): string {
     case "NUMERIC": return `valeur : ${spec.expected}`;
     case "ROOT_SET": return spec.expected.length ? `solutions : ${spec.expected.join(" ; ")}` : "aucune solution réelle";
     case "COEFFICIENTS": return `a = ${spec.expected.a}, b = ${spec.expected.b}, c = ${spec.expected.c}`;
+    case "ORDER": return `ordre : ${spec.expected.map((id) => spec.items.find((i) => i.id === id)?.label ?? id).join(" → ")}`;
+    case "POINT": return `point (${spec.x} ; ${spec.y})`;
     case "EXPRESSION": return `expression : ${spec.expected}`;
   }
 }
@@ -41,8 +45,8 @@ function Exercise({ ex, n }: { ex: ExRow; n: number }) {
         <ol className="mt-2 space-y-2">
           {samples.map((s, i) => (
             <li key={i} className="rounded-xl bg-craie-2 px-3 py-2 text-[0.95rem]">
-              <p>{s.statement}</p><p className="font-semibold">{s.question}</p>
-              <p className="mt-1 text-sm text-ndop-800">Attendu : {expectedAnswer(s.spec)}</p>
+              <p><MathText>{s.statement}</MathText></p>{s.figure ? <FigureView figure={s.figure} /> : null}<p className="font-semibold"><MathText>{s.question}</MathText></p>
+              <p className="mt-1 text-sm text-ndop-800">Attendu : <MathText>{expectedAnswer(s.spec)}</MathText></p>
             </li>
           ))}
         </ol>

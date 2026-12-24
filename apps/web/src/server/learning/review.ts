@@ -12,8 +12,17 @@ export type OptionReview = { id: string; label: string; correct: boolean; why: s
 export type MemoTipView = { kind: string; label: string; text: string };
 export type Review = { options: OptionReview[] | null; memo: MemoTipView | null };
 
-export function reviewOf(spec: AnswerSpec, generator: string | null | undefined, lang: Lang, turn: number): Review {
-  const options = spec.type === "MULTIPLE_CHOICE" ? spec.options.map((o) => ({ id: o.id, label: o.label, correct: o.id === spec.correct, why: spec.explanations[o.id] ?? null })) : null;
+/** Pourquoi la bonne réponse est juste : ce que dit l'énoncé, sinon la solution quand elle tient en une phrase ou deux. */
+function whyRight(spec: Extract<AnswerSpec, { type: "MULTIPLE_CHOICE" }>, solution: string[], generator: string | null | undefined): string | null {
+  const own = spec.explanations[spec.correct];
+  if (own) return own;
+  if (generator?.startsWith("memo-")) return null; // la carte se lit déjà : question et réponse
+  const all = solution.join(" ");
+  return all.length <= 170 ? all || null : solution[0]!.length <= 170 ? solution[0]! : null;
+}
+
+export function reviewOf(spec: AnswerSpec, solution: string[], generator: string | null | undefined, lang: Lang, turn: number): Review {
+  const options = spec.type === "MULTIPLE_CHOICE" ? spec.options.map((o) => ({ id: o.id, label: o.label, correct: o.id === spec.correct, why: o.id === spec.correct ? whyRight(spec, solution, generator) : spec.explanations[o.id] ?? null })) : null;
   const base = generator ? baseOfKey(generator) : null;
   // une technique différente d'une manche à l'autre ; la version « base » ne sort jamais du programme de la classe
   const tips = base ? memoOf(base, true).tips : [], tip = tips.length ? tips[Math.abs(turn) % tips.length]! : null;

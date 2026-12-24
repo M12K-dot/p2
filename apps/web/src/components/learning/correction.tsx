@@ -71,11 +71,33 @@ export function MemoTip({ kind, label, text }: { kind: string; label: string; te
   );
 }
 
+/** Une réponse remise en ordre se lit en liste : chaque ligne bien placée est cochée. */
+function OrderReview({ given, expected }: { given: string[]; expected: string[] }) {
+  const t = useT().correction;
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {[{ title: t.yourOrder, list: given, mine: true }, { title: t.rightOrder, list: expected, mine: false }].map((c) => (
+        <div key={c.title} className="rounded-2xl bg-white px-4 py-3">
+          <p className="text-sm text-encre-3">{c.title}</p>
+          <ol className="mt-1.5 space-y-1.5">
+            {c.list.map((x, i) => {
+              const ok = !c.mine || expected[i] === x;
+              return <li key={i} className="flex items-start gap-2 leading-snug font-semibold"><span className={cn("grid size-6 shrink-0 place-items-center rounded-full font-display text-xs font-bold text-white", ok ? "bg-kola-500" : "bg-laterite-500")}>{c.mine ? <><Icon name={ok ? "juste" : "faux"} size={12} /><span className="sr-only">{ok ? t.markRight : t.markWrong}</span></> : i + 1}</span><span className="min-w-0"><MathText>{x}</MathText></span></li>;
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Correction détaillée : l'erreur expliquée, la réponse attendue, la méthode, les étapes, et de quoi retenir. */
 export function CorrectionView({ verdict, solution, review, compact = false, partLabels }: { verdict: Verdict; solution: string[]; review?: Review; compact?: boolean; partLabels?: Record<string, string> }) {
   const t = useT().correction;
   const parts = verdict.parts ? Object.entries(verdict.parts as Record<string, PartResult>) : null;
   const wrong = parts?.filter(([, p]) => p.status === "unreadable" || !p.correct) ?? [];
+  const [mine, theirs] = [String(verdict.given ?? "").split(/\s+→\s+/), String(verdict.expected ?? "").split(/\s+→\s+/)];
+  const ordered = !parts && !review?.options && theirs.length > 2 && mine.length === theirs.length;
   const inOptions = !!review?.options; // chaque proposition porte déjà son explication
   return (
     <div className={cn("space-y-4 rounded-[var(--radius-card)] border-2 p-4 sm:p-5",
@@ -108,7 +130,7 @@ export function CorrectionView({ verdict, solution, review, compact = false, par
             </ol>
           ) : null}
         </>
-      ) : inOptions ? null : (
+      ) : inOptions ? null : ordered ? (verdict.correct ? null : <OrderReview given={mine} expected={theirs} />) : (
         <dl className="grid gap-2 sm:grid-cols-2">
           <div className="rounded-2xl bg-white px-4 py-3">
             <dt className="text-sm text-encre-3">{t.readAs}</dt>
@@ -128,7 +150,7 @@ export function CorrectionView({ verdict, solution, review, compact = false, par
         </div>
       ) : null}
 
-      {solution.length ? <Steps key={solution[0]} steps={solution} open={!compact && !verdict.correct} /> : null}
+      {solution.length && !(ordered && solution.join() === theirs.join()) ? <Steps key={solution[0]} steps={solution} open={!compact && !verdict.correct} /> : null}
       {review?.memo ? <MemoTip {...review.memo} /> : null}
     </div>
   );

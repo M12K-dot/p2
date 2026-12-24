@@ -27,7 +27,7 @@ export function HintButton({ used, total, onClick, disabled }: { used: number; t
   if (used >= total) return null;
   return (
     <button type="button" onClick={onClick} disabled={disabled} data-indice className="inline-flex min-h-11 items-center gap-2 rounded-2xl px-3 font-semibold text-ndop-700 hover:bg-ndop-50 disabled:opacity-60">
-      <span className="text-soleil-700"><Icon name="ampoule" size={20} /></span>{used === 0 ? t.hint : t.moreHint}<span className="text-sm text-encre-3">{t.hintsLeft(total - used)}</span>
+      <span className="text-soleil-700"><Icon name="ampoule" size={20} /></span>{used === 0 ? t.hint : t.moreHint}<span className="text-sm text-encre-3"><span className="max-sm:sr-only">{t.hintsLeft(total - used)}</span><span aria-hidden className="sm:hidden">({total - used})</span></span>
     </button>
   );
 }

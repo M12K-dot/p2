@@ -7,7 +7,8 @@ let r = await get(`/admin/contenu/${b.id}`, "e2e.admin"); check("aperçu d'un bo
 r = await get("/"); check("accueil : classes et jeux réels", r.status === 200 && /\d+ jeux, 16 classes/.test(text(r.html)) && r.html.includes("Upper Sixth"), text(r.html).match(/\d+ jeux[^<]*/)?.[0]);
 r = await get("/eleve/jeux"); check("arène sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/jeux", "jeux.cm2");
-check("arène de CM2 : 11 jeux, boss fermé", r.status === 200 && forms(r.html).filter((f) => f.includes('name="code"')).length === 10 && r.html.includes("Le Sage du baobab") && text(r.html).includes("0 / 5 jeux gagnés"), String(r.status));
+const tuiles = forms(r.html).filter((f) => f.includes('name="code"'));
+check("arène de CM2 : les 10 jeux du programme, les jeux de mémo et de méthode, boss fermé", r.status === 200 && tuiles.filter((f) => !/jeux-cm2-(memo|defis)-/.test(f)).length === 10 && tuiles.some((f) => f.includes("jeux-cm2-memo-1")) && tuiles.some((f) => f.includes("jeux-cm2-defis-1")) && r.html.includes("Le Sage du baobab") && text(r.html).includes("0 / 5 jeux gagnés"), String(r.status));
 check("aucun jeu d'une autre classe", ![...r.html.matchAll(/name="code" value="([^"]+)"/g)].some((m) => !m[1].startsWith("jeux-cm2-")));
 r = await get("/eleve", "jeux.cm2"); check("tableau de bord : arène et missions du jour", r.status === 200 && r.html.includes("Les jeux de ta classe") && r.html.includes("Missions du jour"));
 const form = (code) => (f) => f.includes(`value="${code}"`);
@@ -31,7 +32,10 @@ for (const c of codes) {
   const o = await post("/eleve/jeux", "jeux.form3", form(c), { level: "1" }), p = o.status === 303 ? await get(o.loc, "jeux.form3") : { status: 0, html: "" };
   if (p.status === 200 && text(p.html).includes("Round 1 of 5")) ok++; else console.log("   ", c, o.status, o.loc, p.status);
 }
-check(`les ${codes.length} jeux de Form 3 s'ouvrent`, ok === codes.length && ok === 10, `${ok}/${codes.length}`);
+check(`les ${codes.length} jeux de Form 3 s'ouvrent`, ok === codes.length && codes.filter((c) => !/-(memo|defis)-/.test(c)).length === 10 && ok > 15, `${ok}/${codes.length}`);
+r = await get("/eleve/memo"); check("carnet mémo sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
+r = await get("/eleve/memo", "jeux.cm2"); check("carnet mémo de CM2 : cartes et techniques de sa classe", r.status === 200 && r.html.includes("Carnet mémo") && r.html.includes('id="memo-operations"') && !r.html.includes('id="memo-integrale"'), String(r.status));
+r = await get("/eleve/memo", "jeux.form3"); check("carnet mémo en anglais", r.status === 200 && r.html.includes("Memo book") && r.html.includes("Five ways to remember better") && !r.html.includes("Carnet mémo"));
 r = await get("/eleve/recompenses", "jeux.form3"); check("récompenses en anglais", r.html.includes("My rewards") && r.html.includes("Class champion") && !r.html.includes("Mes récompenses"));
 r = await get("/eleve/classement", "jeux.form3"); check("classement du niveau, en anglais", r.html.includes("All Form 3 students"));
 r = await get("/eleve/chapitre/jeux-boss", "jeux.cm2"); check("boss de classe : pas de page de chapitre, retour à l'arène", r.status === 307 && r.loc.endsWith("/eleve/jeux"), `${r.status} ${r.loc}`);

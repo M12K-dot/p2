@@ -319,7 +319,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
       quotaReached = e.message;
     }
   }
-  return { verdict: result, solution: inst.solution, review: reviewOf(inst.spec, row.generator, inst.lang, t.s), masteryReasons: out.upd.reasons, lesson: out.lesson, rewards: out.rewards, next, quotaReached };
+  return { verdict: result, solution: inst.solution, review: reviewOf(inst.spec, inst.solution, row.generator, inst.lang, t.s), masteryReasons: out.upd.reasons, lesson: out.lesson, rewards: out.rewards, next, quotaReached };
 }
 
 // ───────── diagnostic ─────────

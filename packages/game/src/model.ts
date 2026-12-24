@@ -76,7 +76,7 @@ export function bossTint(hp: number, maxHp: number): number {
 
 /** Texte lisible par un lecteur d'écran : la scène est décorative, ce résumé ne l'est pas. */
 export function describe(s: VisualState): string {
-  const en = s.lang === "en", parts = [`${s.title}.`], ok = s.marks.filter((m) => m !== "ko").length;
+  const en = s.lang === "en", parts = [/[?!.…]$/.test(s.title) ? s.title : `${s.title}.`], ok = s.marks.filter((m) => m !== "ko").length;
   if (en) {
     if (s.boss) parts.push(`${s.boss.name}: ${s.boss.hp} health points out of ${s.boss.maxHp}${s.boss.phase ? `, phase "${s.boss.phase}"` : ""}.`);
     parts.push(`Hearts: ${s.lives} out of ${s.maxLives}.`, `Rounds won: ${ok} out of ${s.marks.length} played${s.boss ? "" : ` (${s.totalRounds} in total)`}.`);

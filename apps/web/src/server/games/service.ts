@@ -224,7 +224,7 @@ export async function submitRound(userId: string, sessionId: string, roundIndex:
     return { step, updated, rewards };
   });
   return {
-    verdict: result, solution: inst.solution, review: reviewOf(inst.spec, r.generator, lang, roundIndex + r.seed), damage: out.step.result.damage, lifeLost: out.step.result.lifeLost,
+    verdict: result, solution: inst.solution, review: reviewOf(inst.spec, inst.solution, r.generator, lang, roundIndex + r.seed), damage: out.step.result.damage, lifeLost: out.step.result.lifeLost,
     view: view(g, out.updated, ""), rewards: out.rewards,
   };
 }

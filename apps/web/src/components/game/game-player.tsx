@@ -122,7 +122,7 @@ export function GamePlayer({ initial }: { initial: GameView }) {
           <div className="rounded-[var(--radius-card)] border border-trait bg-white p-4 shadow-[var(--shadow-relief)] sm:p-6">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone="soleil">{t.round(round.index + 1, view.boss ? null : view.totalRounds)}</Badge>
-              <span className="text-sm font-semibold text-encre-3">{round.label}</span>
+              {/^\S+( \S+)? \d+$/.test(round.label) ? null : <span className="text-sm font-semibold text-encre-3">{round.label}</span>}
               {round.extra ? <Badge tone="laterite">{t.extraRound}</Badge> : null}
             </div>
             <QuestionText q={round} />
@@ -164,7 +164,7 @@ export function GamePlayer({ initial }: { initial: GameView }) {
               </>
             ) : (
               <>
-                <Button type="submit" form="manche" disabled={pending} aria-busy={pending} className="max-sm:flex-1">{pending ? t.judging : view.boss ? t.strike : t.submit}</Button>
+                <Button type="submit" form="manche" disabled={pending} aria-busy={pending} className="whitespace-nowrap max-sm:flex-1">{pending ? t.judging : view.boss ? t.strike : t.submit}</Button>
                 <HintButton used={hints} total={round?.hints.length ?? 0} onClick={() => setHints((h) => h + 1)} disabled={pending} />
               </>
             )}

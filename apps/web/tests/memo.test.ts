@@ -83,7 +83,7 @@ describe("correction : ce qu'on apprend, et quand", () => {
     for (let seed = 1; seed <= 40; seed++) {
       const i = generate("memo-operations.fr.v1", seed, 2);
       if (i.spec.type !== "MULTIPLE_CHOICE") throw new Error("QCM attendu");
-      const r = reviewOf(i.spec, "memo-operations.fr.v1", "fr", seed), good = i.spec.options.find((o) => o.id === (i.spec as { correct: string }).correct)!;
+      const r = reviewOf(i.spec, i.solution, "memo-operations.fr.v1", "fr", seed), good = i.spec.options.find((o) => o.id === (i.spec as { correct: string }).correct)!;
       expect(r.options!.filter((o) => o.correct).map((o) => o.label)).toEqual([good.label]);
       expect(r.options!.filter((o) => !o.correct).every((o) => o.why)).toBe(true);
       expect(r.memo?.text).toBeTruthy();

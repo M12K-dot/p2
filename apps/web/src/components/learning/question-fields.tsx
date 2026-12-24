@@ -41,8 +41,8 @@ export function QuestionFields({ q, values, onChange, disabled, reviewed }: { q:
     return <Cards parts={parts} values={text} onChange={onChange} disabled={disabled} marks={reviewed?.marks} />;
   }
   if (q.parts) return q.parts.map((p, i) => (
-    <div key={p.id} className="rounded-2xl bg-craie p-4">
-      <AnswerInput kind={p.input as InputKind} label={`${i + 1}. ${p.label}`} value={values[p.id]!} disabled={disabled} choices={p.choices} lang={q.lang} onChange={(v) => onChange({ ...values, [p.id]: v })} />
+    <div key={p.id} className="rounded-2xl bg-craie p-3 sm:p-4">
+      <AnswerInput kind={p.input as InputKind} label={`${i + 1}. ${p.label}`} value={values[p.id]!} disabled={disabled} choices={p.choices} lang={q.lang} brief={i > 0} onChange={(v) => onChange({ ...values, [p.id]: v })} />
     </div>
   ));
   const one = (v: PartValue) => onChange({ _: v });

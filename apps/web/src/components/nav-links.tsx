@@ -47,7 +47,7 @@ export function TabBar({ items, children }: { items: NavItem[]; children: ReactN
           const active = isActive(path, it);
           return (
             <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined}
-              className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 text-[0.700rem] font-semibold", active ? "text-ndop-700" : "text-encre-3")}>
+              className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 text-[0.650rem] font-semibold tracking-tight", active ? "text-ndop-700" : "text-encre-3")}>
               <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", active && "bg-soleil-300 text-encre")}>{it.icon ? <Icon name={it.icon} /> : null}</span>
               <span className="max-w-full truncate px-0.5">{it.label}</span>
             </Link>

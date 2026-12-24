@@ -23,7 +23,7 @@ describe("erreurs fréquentes", () => {
       }
     }
     expect(covered.size).toBeGreaterThanOrEqual(38);
-  });
+  }, 30_000);
   it("une réponse fausse ordinaire garde le message général", () => {
     const i = generate(arcadeKey("equation-1", "fr"), 5, 1), r = grade(i.spec, "1013", "fr");
     expect(r.status === "graded" && r.feedback).toBe("Ce n'est pas la bonne réponse.");

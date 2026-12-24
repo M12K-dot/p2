@@ -52,6 +52,9 @@ export class ArenaScene extends Phaser.Scene {
   /** Le masque se tient à droite du centre : le pion et les étapes restent dégagés. */
   private get bossAt() { return { x: this.st.w / 2, y: this.st.ground * 0.52, k: this.st.ground / 206 }; }
 
+  /** Les étapes remplissent la scène ; pour un boss, de simples perles sous le masque. */
+  private get stepK() { return this.s.scene === "boss" ? 1.1 : this.st.w < 560 ? 1.32 : 1.6; }
+
   private drawBackground() {
     const { w: W, h: H, ground: G } = this.st, k = W / 720;
     const g = this.add.graphics();
@@ -170,12 +173,12 @@ export class ArenaScene extends Phaser.Scene {
       const current = i === s.roundIndex && s.status === "IN_PROGRESS";
       const obj = this.stepShape(s.scene, x, y(i), i, mark, current);
       this.layer.add(obj);
-      if (current && !this.reduced) this.tweens.add({ targets: obj, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: "Sine.inOut" });
+      if (current && !this.reduced) this.tweens.add({ targets: obj, scale: this.stepK * 1.08, duration: 700, yoyo: true, repeat: -1, ease: "Sine.inOut" });
     });
     // pion du joueur devant l'étape en cours
     const at = Math.min(s.roundIndex, n - 1);
     if (xs.length) {
-      const pawn = this.add.container(xs[at]!, y(at) + 18);
+      const pawn = this.add.container(xs[at]!, y(at) + 14);
       const pg = this.add.graphics();
       if (s.scene === "pirogue") {
         // l'élève est dans la pirogue, au pied du ponton
@@ -193,7 +196,7 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   private stepShape(scene: VisualState["scene"], x: number, y: number, i: number, mark: VisualState["marks"][number] | undefined, current: boolean) {
-    const c = this.add.container(x, y);
+    const c = this.add.container(x, y).setScale(this.stepK);
     const g = this.add.graphics();
     const col = markColor(mark);
     const edge = current ? C.soleil400 : C.ndop300;
@@ -297,7 +300,7 @@ export class ArenaScene extends Phaser.Scene {
       }
     }
     c.add(g);
-    c.add(this.add.text(0, 8, String(i + 1), { fontFamily: FONT, fontSize: "13px", fontStyle: "bold", color: "#d9ddf5" }).setOrigin(0.5, 0));
+    c.add(this.add.text(0, 5, String(i + 1), { fontFamily: FONT, fontSize: "10px", resolution: 3, fontStyle: "bold", color: "#d9ddf5" }).setOrigin(0.5, 0));
     return c;
   }
 

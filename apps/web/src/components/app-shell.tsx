@@ -71,7 +71,7 @@ export async function AppShell({
       <main className="mx-auto max-w-6xl px-4 py-6 md:py-8">{children}</main>
       {tabs.length ? (
         <TabBar items={tabs}>
-          <Menu up label={t.shell.menu} triggerClass="flex h-16 flex-col items-center justify-center gap-0.5 text-[0.700rem] font-semibold text-encre-3 group-open:text-ndop-700"
+          <Menu up label={t.shell.menu} triggerClass="flex h-16 flex-col items-center justify-center gap-0.5 text-[0.650rem] font-semibold tracking-tight text-encre-3 group-open:text-ndop-700"
             trigger={<><span className="grid h-7 w-12 place-items-center"><Icon name="plus" /></span>{t.shell.more}</>}>{menu(beyond)}</Menu>
         </TabBar>
       ) : null}

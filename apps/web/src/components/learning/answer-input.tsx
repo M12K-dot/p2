@@ -55,7 +55,7 @@ const KEYS: Record<"roots" | "number" | "expression", { label: string; insert: s
   ],
 };
 
-function TextAnswer({ kind, value, onChange, disabled, label, error, lang }: { kind: "roots" | "number" | "expression"; value: string; onChange: (v: string) => void; disabled?: boolean; label: string; error?: string; lang: Lang }) {
+function TextAnswer({ kind, value, onChange, disabled, label, error, lang, brief }: { brief?: boolean; kind: "roots" | "number" | "expression"; value: string; onChange: (v: string) => void; disabled?: boolean; label: string; error?: string; lang: Lang }) {
   const t = useT().answer;
   const id = useId();
   const ref = useRef<HTMLInputElement>(null);
@@ -85,8 +85,8 @@ function TextAnswer({ kind, value, onChange, disabled, label, error, lang }: { k
           </button>
         ))}
       </div>
-      <p id={`${id}-lu`} aria-live="polite" className={cn("min-h-6 text-sm", error ? "text-piment-700" : p?.ok === false ? "text-laterite-700" : "text-encre-3")}>
-        {error ?? (p ? (p.ok ? <>{t.readAs} <span className="font-mono font-semibold text-encre">{p.text}</span></> : p.text) : t.readHere)}
+      <p id={`${id}-lu`} aria-live="polite" className={cn("min-h-6 text-sm", error ? "text-piment-700" : p?.ok === false ? "text-laterite-700" : "text-encre-3", brief && "empty:hidden")}>
+        {error ?? (p ? (p.ok ? <>{t.readAs} <span className="font-mono font-semibold text-encre">{p.text}</span></> : p.text) : brief ? "" : t.readHere)}
       </p>
     </div>
   );
@@ -179,14 +179,16 @@ export function AnswerInput(props: {
   choices?: { id: string; label: string }[];
   /** Langue de l'exercice : règle la lecture des nombres (12,500 en anglais, 12 500 en français). */
   lang?: Lang;
+  /** Sans la phrase d'aide : elle est déjà donnée par le premier champ. */
+  brief?: boolean;
   /** Après correction : l'explication de chaque proposition. */
   review?: OptionReview[] | null;
 }) {
-  const { kind, value, onChange, disabled, label, error, lang = "fr", review } = props;
+  const { kind, value, onChange, disabled, label, error, lang = "fr", review, brief } = props;
   if (kind === "coefficients") return <CoeffAnswer value={typeof value === "object" ? value : { a: "", b: "", c: "" }} onChange={onChange} disabled={disabled} label={label} error={error} lang={lang} />;
   if (kind === "text") return <WordAnswer value={typeof value === "string" ? value : ""} onChange={onChange} disabled={disabled} label={label} error={error} />;
   if (kind === "choice") return <ChoiceAnswer choices={props.choices ?? []} value={typeof value === "string" ? value : ""} onChange={onChange} disabled={disabled} label={label} error={error} review={review} />;
-  return <TextAnswer kind={kind} value={typeof value === "string" ? value : ""} onChange={onChange} disabled={disabled} label={label} error={error} lang={lang} />;
+  return <TextAnswer kind={kind} value={typeof value === "string" ? value : ""} onChange={onChange} disabled={disabled} label={label} error={error} lang={lang} brief={brief} />;
 }
 
 export const emptyValue = (kind: string): PartValue => (kind === "coefficients" ? { a: "", b: "", c: "" } : "");

@@ -141,7 +141,7 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
             </>
           ) : (
             <>
-              <Button type="submit" form="exercice" disabled={pending} aria-busy={pending} className="max-sm:flex-1">{pending ? t.checking : t.submit}</Button>
+              <Button type="submit" form="exercice" disabled={pending} aria-busy={pending} className="whitespace-nowrap max-sm:flex-1">{pending ? t.checking : t.submit}</Button>
               <HintButton used={hints} total={ex.hints.length} onClick={() => setHints((h) => h + 1)} disabled={pending} />
             </>
           )}

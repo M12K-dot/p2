@@ -14,7 +14,7 @@ function Apercu() {
     ["C", "(x − 9)(x + 1)", "", "En développant : x² − 8x − 9."],
   ] as const;
   return (
-    <div className="relative mx-auto w-full max-w-md pb-10 text-encre" aria-hidden>
+    <div className="relative mx-auto w-full max-w-md pb-16 text-encre" aria-hidden>
       <div className="overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-flottant)]">
         <SceneArt scene="forge" className="h-32 w-full" />
         <div className="p-4">

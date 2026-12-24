@@ -1,4 +1,20 @@
-<!doctype html><meta name="robots" content="noindex"><title>planche</title><style>body{margin:8px;background:#888;display:flex;gap:10px;align-items:flex-start}iframe{border:0;background:#fff;flex:none}</style><body><script>
-const p=new URLSearchParams(location.search),w=+(p.get('w')||375),h=+(p.get('h')||900);
-for(const u of (p.get('u')||'').split(',')){const f=document.createElement('iframe');f.src='/'+u;f.width=w;f.height=h;f.onload=()=>{const y=+(p.get('y')||0);setTimeout(()=>f.contentWindow.scrollTo(0,y),400)};document.body.append(f)}
+<!doctype html><meta name="robots" content="noindex"><title>planche</title><style>body{margin:8px;background:#777;overflow:hidden}#z{display:flex;gap:10px;align-items:flex-start;transform-origin:0 0}iframe{border:0;background:#fff;flex:none}</style><body><div id="z" aria-hidden="true"></div><script>
+// u=chemins ; w,h=taille ; z=échelle ; y=défilement ; sel=élément à montrer ; auto=N joue N manches ; sans=1 ne valide pas la dernière ; cartes=1 ouvre une carte mémo
+const p=new URLSearchParams(location.search),w=+(p.get('w')||375),h=+(p.get('h')||900),k=+(p.get('z')||1),z=document.getElementById('z');z.style.transform='scale('+k+')';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function jouer(d,u,n){const W=d.defaultView;for(let i=0;i<n;i++){
+  const form=d.querySelector('#manche,#exercice');if(!form)return;
+  const g=await fetch('/'+u.replace(/\/$/,'')+'/geste-'+i+'.json').then(r=>r.json()).catch(()=>null);if(!g)return;
+  const set=(el,v)=>{const s=Object.getOwnPropertyDescriptor(W.HTMLInputElement.prototype,'value').set;s.call(el,v);el.dispatchEvent(new W.Event('input',{bubbles:true}))};
+  const all=q=>[...form.querySelectorAll(q)];
+  if(g.choix)form.querySelector('[data-choix="'+g.choix+'"] input')?.click();
+  if(g.texte){const t=all('input:not([type=radio])');g.texte.forEach((v,j)=>t[j]&&set(t[j],v))}
+  if(g.ordre)for(const j of g.ordre){all('[data-jeu=etape]')[j]?.click();await wait(40)}
+  if(g.point){const s=form.querySelector('[data-jeu=grille]'),r=s.getBoundingClientRect(),q=g.grid,x=r.left+r.width*(14+(g.point[0]-q.xmin)/(q.xmax-q.xmin)*312)/340,H=340*r.height/r.width,y=r.top+r.height*(14+(q.ymax-g.point[1])/(q.ymax-q.ymin)*(H-28))/H;s.dispatchEvent(new W.PointerEvent('pointerdown',{bubbles:true,clientX:x,clientY:y}))}
+  if(g.parts){const f=all('fieldset'),radios={},paniers=all('[data-jeu=panier]').length,droite=all('[data-jeu=droite]').length;let t=0;const txt=all('input:not([type=radio])');
+    for(const [j,v] of g.parts.entries()){if(paniers)all('[data-jeu=panier]')[v].click();else if(droite){all('[data-jeu=gauche]')[j].click();await wait(40);all('[data-jeu=droite]')[v].click();await wait(40);form.querySelector('[data-jeu=garder]')?.click()}else if(typeof v==='string')set(txt[t++],v);else{const r=[...new Set(all('input[type=radio]').map(x=>x.name))][j-t];all('input[type=radio]').filter(x=>x.name===r)[v]?.click()}await wait(40)}}
+  await wait(250);if(p.get('sans')&&i===n-1)return;
+  d.querySelector('[type=submit][form]').click();await wait(1700);
+  if(i<n-1){d.querySelector('button[data-suite]')?.click();await wait(900)}}}
+for(const u of (p.get('u')||'').split(',')){const f=document.createElement('iframe');f.src='/'+u;f.width=w;f.height=h;f.onload=async()=>{const d=f.contentDocument;const st=d.createElement('style');st.textContent='vercel-live-feedback{display:none!important}html{scrollbar-width:none;scroll-behavior:auto!important}';d.head.append(st);await wait(1100);if(p.get('auto'))await jouer(d,u,+p.get('auto'));if(p.get('cartes')){d.querySelector('[data-cartes]')?.click();await wait(300);if(p.get('cartes')>1){d.querySelector('[data-carte]')?.click();await wait(700)}}if(p.get('menu')){d.querySelectorAll('nav details summary, header details summary').forEach(x=>{if(x.offsetParent)x.click()})}const s=p.get('sel');if(s){d.querySelector(s)?.scrollIntoView({block:p.get('b')||'start'})}else if(p.has('y'))f.contentWindow.scrollTo(0,+p.get('y'))};z.append(f)}
 </script>

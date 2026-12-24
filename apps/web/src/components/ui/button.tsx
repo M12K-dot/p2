@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primaire" | "soleil" | "contour" | "discret" | "danger";
+type Variant = "primaire" | "soleil" | "contour" | "discret" | "contour-nuit" | "discret-nuit" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -9,6 +9,9 @@ const variants: Record<Variant, string> = {
   soleil: "bg-soleil-400 text-encre hover:bg-soleil-300 shadow-[0_4px_0_0_var(--color-soleil-700)] active:translate-y-[2px] active:shadow-[0_2px_0_0_var(--color-soleil-700)]",
   contour: "border-2 border-encre/15 bg-white text-encre hover:border-ndop-400",
   discret: "text-ndop-700 hover:bg-ndop-50",
+  // sur fond indigo : une classe ajoutée ne remplace pas le fond d'une variante, il faut la sienne
+  "contour-nuit": "border-2 border-white/30 text-white hover:border-white",
+  "discret-nuit": "text-white hover:bg-white/10",
   danger: "bg-piment-500 text-white hover:bg-piment-700",
 };
 const sizes: Record<Size, string> = {

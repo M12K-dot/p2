@@ -44,7 +44,7 @@ export default async function Accueil() {
             {s ? (
               <Link href={homeFor(s.user.roles)} className={buttonClass("soleil", "sm")}>Mon espace</Link>
             ) : (
-              <Link href="/connexion" className={buttonClass("contour", "sm", "border-white/30 bg-transparent text-white hover:border-white")}>Se connecter</Link>
+              <Link href="/connexion" className={buttonClass("contour-nuit", "sm")}>Se connecter</Link>
             )}
           </header>
           <div className="mt-14 grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
@@ -59,8 +59,8 @@ export default async function Accueil() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/inscription?profil=eleve" className={buttonClass("soleil", "lg")}>Je suis élève</Link>
-                <Link href="/inscription?profil=parent" className={buttonClass("contour", "lg", "border-white/30 bg-transparent text-white hover:border-white")}>Je suis parent</Link>
-                <Link href="/inscription?profil=enseignant" className={buttonClass("discret", "lg", "text-white hover:bg-white/10")}>Je suis enseignant</Link>
+                <Link href="/inscription?profil=parent" className={buttonClass("contour-nuit", "lg")}>Je suis parent</Link>
+                <Link href="/inscription?profil=enseignant" className={buttonClass("discret-nuit", "lg")}>Je suis enseignant</Link>
               </div>
             </div>
             <div className="flex justify-center"><Parabole /></div>

@@ -27,19 +27,6 @@ export const ERRORS_EN: Record<ErrorCode, { label: string; explain: (v: Vars) =>
   SWAPPED_XY: { label: "x and y swapped", explain: (v) => `You swapped the two coordinates. The point is ${v.expected}.`, method: "Go along the horizontal axis first (x), then up or down (y)." },
 };
 
-/** Saisies illisibles : un message par code, sans reprendre le texte français. */
-export const UNREADABLE_EN: Record<string, string> = {
-  EMPTY: "Empty answer.",
-  SYNTAX: "I could not read this. Check how it is written.",
-  FORMAT: "Wrong answer format.",
-  DIV_ZERO: "Division by zero is not possible.",
-  NEG_SQRT: "You cannot take the square root of a negative number here.",
-  BAD_EXPONENT: "The power must be a whole number that is not too large.",
-  NOT_A_RESULT: "Give the result, not the calculation.",
-  SIMPLIFY: "This can be simplified: write it as a simpler number.",
-  UNSUPPORTED: "This form is not supported. Write a simpler expression.",
-};
-
 /** Nom d'une erreur, dans la langue demandée (le code brut si l'erreur est inconnue). */
 export const errorLabel = (code: string, locale: "fr" | "en" = "fr"): string =>
   Object.hasOwn(ERRORS, code) ? (locale === "en" ? ERRORS_EN : ERRORS)[code as ErrorCode].label : code;

@@ -11,7 +11,8 @@ import { formatPoly, formatQ, formatReal } from "./format";
 import { parseRootSet, parseSingle } from "./answers";
 import { type Quadratic, discriminant, setNotation, solve } from "./quadratic";
 import { ERRORS, type ErrorCode } from "./errors";
-import { ERRORS_EN, UNREADABLE_EN } from "./errors-en";
+import { ERRORS_EN } from "./errors-en";
+import { formatDecimal, readError, readThousands, type GradeLocale } from "./reading";
 
 const rationalString = z.string().regex(/^-?\d+(\/\d+)?$/, "rationnel attendu, ex. -3/2");
 export const QuadCtx = z.object({ a: rationalString, b: rationalString, c: rationalString });
@@ -119,30 +120,11 @@ function qOf(s: string): Q {
  * Langue de la correction en cours. `grade` est synchrone et remet la valeur
  * en sortant : deux corrections ne peuvent pas se mélanger.
  */
-export type GradeLocale = "fr" | "en";
 let L: GradeLocale = "fr";
 const tr = (fr: string, en: string) => (L === "en" ? en : fr);
 const errorEntry = (c: ErrorCode) => (L === "en" ? ERRORS_EN[c] : ERRORS[c]);
 /** « ≈ 1,41 » → « ≈ 1.41 » pour un élève anglophone. */
 const show = (x: Real) => (L === "en" ? formatReal(x).replace(/(\d),(\d)/g, "$1.$2").replace(/(\d)[\u00a0\u202f](\d)/g, "$1,$2") : formatReal(x));
-/** 5/2 → « 2,5 » (ou « 2.5 ») ; inchangé si le nombre n'est pas décimal. */
-export function formatDecimal(x: Real, locale: GradeLocale = "fr"): string | null {
-  if (x.kind !== "exact" || !x.q.isZero()) return null;
-  let d = x.p.d, k = 0, scale = 1n;
-  while (d % 10n === 0n) d /= 10n;
-  while (d % 2n === 0n) d /= 2n;
-  while (d % 5n === 0n) d /= 5n;
-  if (d !== 1n) return null;
-  while ((x.p.n * scale) % x.p.d !== 0n) { scale *= 10n; k++; }
-  const v = (x.p.n * scale) / x.p.d;
-  const s = (v < 0n ? -v : v).toString().padStart(k + 1, "0");
-  const int = s.slice(0, s.length - k).replace(/\B(?=(\d{3})+(?!\d))/g, locale === "en" ? "," : " ");
-  return `${v < 0n ? "−" : ""}${int}${k ? `${locale === "en" ? "." : ","}${s.slice(-k)}` : ""}`;
-}
-/** « 12,500 » tapé par un élève anglophone vaut douze mille cinq cents. */
-export const readThousands = (s: string, locale: GradeLocale) =>
-  locale === "en" ? s.replace(/(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/g, (m) => m.replace(/,/g, "")) : s;
-
 function verdict(correct: boolean, score: number, errorType: ErrorCode | null, given: string, expected: string, extra?: Record<string, string>): Verdict {
   const e = errorType ? errorEntry(errorType) : null;
   return {
@@ -154,17 +136,8 @@ function verdict(correct: boolean, score: number, errorType: ErrorCode | null, g
 
 const unreadable = (e: unknown): Unreadable => ({
   status: "unreadable",
-  message: e instanceof MathError
-    ? (L === "en" ? UNREADABLE_EN[e.code] ?? "I could not read this answer." : e.message)
-    : tr("Je n'ai pas compris cette réponse.", "I could not read this answer."),
+  message: readError(e, L),
 });
-
-/** Message d'une saisie illisible, pour l'aperçu pendant la frappe. */
-export const readError = (e: unknown, locale: GradeLocale): string => {
-  const previous = L;
-  L = locale;
-  try { return unreadable(e).message; } finally { L = previous; }
-};
 
 /** Point d'entrée unique. `answer` provient de l'élève : il est validé ici. */
 export function grade(specInput: unknown, answerInput: unknown, locale: GradeLocale = "fr"): Result {

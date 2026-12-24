@@ -2,7 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
-import { ARCADE_CHAPTERS, CLASSES, GameRules, currentRound, generate, type AnswerSpec, type GameState } from "@p2/pedagogy";
+import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { CLASSES, GameRules, currentRound, generate, type AnswerSpec, type GameState } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedEq2 } from "../../../packages/db/prisma/seed-content";

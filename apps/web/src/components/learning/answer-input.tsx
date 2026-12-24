@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { evalPoly, formatDecimal, formatPoly, formatReal, parseRootSet, parseSingle, readError, readThousands } from "@p2/pedagogy";
+import { evalPoly, formatDecimal, formatPoly, formatReal, parseRootSet, parseSingle, readError, readThousands } from "@p2/pedagogy/client";
 import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
 import { MathText } from "./math-text";

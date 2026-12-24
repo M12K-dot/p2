@@ -6,10 +6,9 @@ import { CLASSES, type ClassSpec, type GenRef, type Scene } from "./classes";
 import type { Loc } from "./core";
 import { type ArcadeKey, type ArcadeName, arcadeKey } from "./registry";
 import { SKILL_NAMES } from "./skills";
+import { ARCADE_PREFIX } from "./prefix";
 
 const refOf = (g: GenRef): { name: ArcadeName; max: Difficulty } => { const [name, m] = g.split(":"); return { name: name as ArcadeName, max: (m ? Number(m) : 3) as Difficulty }; };
-/** Préfixe commun aux chapitres et aux jeux de l'arcade ; il évite toute collision avec le contenu déjà en base. */
-export const ARCADE_PREFIX = "jeux-";
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
 export const arcadeSkillCode = (level: string, name: ArcadeName) => `${level}_${name}`.toUpperCase().replace(/-/g, "_");
 

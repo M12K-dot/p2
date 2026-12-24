@@ -9,6 +9,8 @@ import { C, TRACK_Y, bossLook, bossTint, endText, markColor, stepPositions, step
 
 export const W = 720;
 export const H = 320;
+/** Un peu à droite du centre : le titre et la barre de vie restent dégagés. */
+const BOSS_X = W / 2 + 44;
 const FONT = '"Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif';
 
 export class ArenaScene extends Phaser.Scene {
@@ -120,7 +122,7 @@ export class ArenaScene extends Phaser.Scene {
 
   private drawGuardian() {
     const b = this.s.boss!;
-    const cx = W / 2, cy = 112;
+    const cx = BOSS_X, cy = 122;
     const tint = bossTint(b.hp, b.maxHp);
     const c = this.add.container(cx, cy);
     const g = this.add.graphics();
@@ -151,14 +153,16 @@ export class ArenaScene extends Phaser.Scene {
     c.add(g);
     this.layer.add(c);
     this.guardian = c;
+    if (this.s.status === "WON") c.setAlpha(0.2).setAngle(-14); // vaincu : le masque bascule et s'efface
     if (!this.reduced && this.s.status === "IN_PROGRESS") this.tweens.add({ targets: c, y: cy - 5, duration: 1400, yoyo: true, repeat: -1, ease: "Sine.inOut" });
     // barre de vie
-    const bw = 260, bx = cx - bw / 2, by = 16 + 34;
+    // sous le titre, à gauche : elle ne cache jamais le masque
+    const bw = 210, bx = 23, by = 50;
     const bar = this.add.graphics();
     bar.fillStyle(C.ndop950, 1).fillRoundedRect(bx - 3, by - 3, bw + 6, 16, 6);
     bar.fillStyle(tint, 1).fillRoundedRect(bx, by, Math.max(0, (bw * b.hp) / b.maxHp), 10, 4);
     this.layer.add(bar);
-    this.layer.add(this.add.text(cx, by + 22, `${b.name} · ${b.hp}/${b.maxHp} ${this.s.lang === "en" ? "HP" : "PV"}${b.phase ? ` · ${b.phase}` : ""}`, { fontFamily: FONT, fontSize: "13px", color: "#d9ddf5" }).setOrigin(0.5, 0));
+    this.layer.add(this.add.text(bx, by + 18, `${b.hp}/${b.maxHp} ${this.s.lang === "en" ? "HP" : "PV"}${b.phase ? ` · ${b.phase}` : ""}`, { fontFamily: FONT, fontSize: "14px", color: "#d9ddf5" }));
   }
 
   private drawTrack() {
@@ -294,9 +298,9 @@ export class ArenaScene extends Phaser.Scene {
     this.burst(x, y - 30, e.mark === "ok" ? [C.kola500, C.soleil400, C.craie] : [C.soleil400, C.soleil300], e.mark === "ok" ? 18 : 10);
     if (this.pawn) this.tweens.add({ targets: this.pawn, y: y + 4, duration: 180, yoyo: true, ease: "Quad.out" });
     if (this.guardian && e.damage > 0) {
-      this.tweens.add({ targets: this.guardian, x: W / 2 + 8, duration: 50, yoyo: true, repeat: 3 });
+      this.tweens.add({ targets: this.guardian, x: BOSS_X + 8, duration: 50, yoyo: true, repeat: 3 });
       this.tweens.add({ targets: this.guardian, alpha: 0.4, duration: 80, yoyo: true, repeat: 1 });
-      const t = this.add.text(W / 2 + 70, 90, `−${e.damage}`, { fontFamily: FONT, fontSize: "28px", color: "#ffdc66", fontStyle: "bold" }).setOrigin(0.5);
+      const t = this.add.text(BOSS_X + 100, 100, `−${e.damage}`, { fontFamily: FONT, fontSize: "28px", color: "#ffdc66", fontStyle: "bold" }).setOrigin(0.5);
       this.fx.add(t);
       this.tweens.add({ targets: t, y: 50, alpha: 0, duration: 900, ease: "Cubic.out", onComplete: () => t.destroy() });
     }

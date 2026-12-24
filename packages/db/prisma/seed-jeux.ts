@@ -7,7 +7,8 @@
  * `jeux:publish` le publie au nom d'un relecteur.
  */
 import { randomUUID } from "node:crypto";
-import { ARCADE_BADGES, ARCADE_CHAPTERS, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
+import { ARCADE_BADGES, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
+import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { publishChapter, recordReview, type createPrisma, type ExerciseType, type Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;

@@ -4,7 +4,7 @@
  * modifiables par l'administration.
  */
 import type { BadgeDef, MissionDef } from "../chapters/eq2-games";
-import { ARCADE_PREFIX } from "./build";
+import { ARCADE_PREFIX } from "./prefix";
 
 export const ARCADE_BADGES: BadgeDef[] = [
   { code: "ETOILES_5", name: "Cinq étoiles", description: "Gagne 5 étoiles dans les jeux.", iconKey: "etoile", isTrophy: false, tier: 1, criteria: { type: "stars", count: 5 } },

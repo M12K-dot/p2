@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  ARCADE_BADGES, ARCADE_CHAPTERS, ARCADE_MISSIONS, BadgeCriteria, CLASSES, DEFAULT_REWARD_RULES, GameRules, LessonExplanation, MissionCriteria, REWARD_TEXT_EN, RewardRules, WorkedExample,
+  ARCADE_BADGES, ARCADE_MISSIONS, BadgeCriteria, CLASSES, DEFAULT_REWARD_RULES, GameRules, LessonExplanation, MissionCriteria, REWARD_TEXT_EN, RewardRules, WorkedExample,
   applyRound, badgeEarned, badgeProgress, currentRound, eq2Seconde, generate, initialState, isGeneratorKey, localeOfGenerator, maxLevel, missionIncrements, openLevel, starsOf, type BadgeStats, type Difficulty,
 } from "../src";
+import { ARCADE_CHAPTERS } from "../src/arcade-content";
 
 const of = (level: string) => ARCADE_CHAPTERS.filter((c) => c.level === level);
 

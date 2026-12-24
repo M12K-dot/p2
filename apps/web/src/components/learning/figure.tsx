@@ -135,7 +135,9 @@ function Drawing({ f }: { f: Figure }) {
     }
     case "circle-angle": {
       const c: P = [120, 112], r = 88, half = (Math.min(168, f.center) * Math.PI) / 360, at = (t: number): P => [c[0] + r * Math.sin(t), c[1] + r * Math.cos(t)];
-      const A = at(-half), B = at(half), M = at(Math.PI - 0.35);
+      const A = at(-half), B = at(half);
+      // sommet loin de l'arc, et corde qui ne frôle pas le centre
+      const M = at(half <= 1 ? Math.PI - half - 0.6 : Math.PI - 0.2), mid: P = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], md = Math.hypot(mid[0] - M[0], mid[1] - M[1]);
       return (
         <Frame w={240} h={224} alt={f.alt}>
           <circle cx={c[0]} cy={c[1]} r={r} fill={SOFT} stroke={INK} strokeWidth={3} />
@@ -143,7 +145,7 @@ function Drawing({ f }: { f: Figure }) {
           <polyline points={pts([A, M, B])} fill="none" stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
           <circle cx={c[0]} cy={c[1]} r={3.5} fill={CLAY} />
           <Label x={c[0]} y={c[1] - 15} color={CLAY}>{f.labels.center}</Label>
-          <Label x={M[0] + (M[0] > c[0] ? 4 : -4)} y={M[1] + 34}>{f.labels.inscribed}</Label>
+          <Label x={M[0] + ((mid[0] - M[0]) * 44) / md} y={M[1] + ((mid[1] - M[1]) * 44) / md}>{f.labels.inscribed}</Label>
           <Label x={c[0] - 14} y={c[1] + 2} color={CLAY} size={13}>O</Label>
         </Frame>
       );

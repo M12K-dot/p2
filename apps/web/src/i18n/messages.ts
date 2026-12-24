@@ -9,6 +9,8 @@ export type Locale = (typeof LOCALES)[number];
 export const isLocale = (v: unknown): v is Locale => v === "fr" || v === "en";
 
 const s = (n: number, one: string, many: string) => (n > 1 ? many : one);
+/** En anglais, zéro prend le pluriel : « 0 stars ». */
+const pl = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 const fr = {
   shell: {
@@ -195,7 +197,7 @@ const fr = {
     none: "Aucun jeu n'est encore publié pour ce chapitre.", needsJs: "Les jeux ont besoin de JavaScript activé dans ton navigateur.",
     record: (w: number, p: number, best: number | null) => `${w} victoire${s(w, "", "s")} sur ${p} partie${s(p, "", "s")}${best !== null ? ` · meilleure précision ${best} %` : ""}`,
     level: (n: number) => `Niveau ${n}`, levelLocked: (n: number) => `Niveau ${n}, fermé : gagne le niveau ${n - 1}`, levelWon: (n: number) => `Niveau ${n}, gagné`,
-    chooseLevel: "Choisis ton niveau", advised: "conseillé",
+    chooseLevel: "Touche une étoile pour jouer", advised: "conseillé",
     stars: (a: number, b: number) => `${a} étoile${s(a, "", "s")} sur ${b}`,
     // arène
     arena: "Les jeux de ma classe",
@@ -310,18 +312,18 @@ const en: Messages = {
     visible: "Shown on leaderboards",
     hidden: "Not on public leaderboards",
     progress: "My progress",
-    level: "Level", xp: "XP", streak: "Current streak", streakValue: (d) => `${d} ${s(d, "day", "days")}`, record: (d) => `Best: ${d} ${s(d, "day", "days")}`, classes: "Classes",
+    level: "Level", xp: "XP", streak: "Current streak", streakValue: (d) => `${d} ${pl(d, "day", "days")}`, record: (d) => `Best: ${d} ${pl(d, "day", "days")}`, classes: "Classes",
     consentTitle: "Parental consent pending",
     consentText: "As you are under 18, a parent or your school will need to confirm your registration. Your account works, and we only collect your first name, your username and your class.",
     subjects: "Your subjects",
-    lessonsDone: (d, n) => `${d} of ${n} ${s(n, "lesson", "lessons")} completed`,
+    lessonsDone: (d, n) => `${d} of ${n} ${pl(n, "lesson", "lessons")} completed`,
     open: "Open",
     empty: "No chapter has been published for your class yet. Chapters are added as they are checked by a teacher.",
     profileMissing: "Student profile not found.",
     programmes: "Your syllabus",
     programmesIntro: "What is taught in your class this year, subject by subject. Practice chapters are added over time.",
     programmeLink: "View syllabus",
-    programmeCount: (c, i) => `${c} ${s(c, "chapter", "chapters")}, ${i} ${s(i, "topic", "topics")}`,
+    programmeCount: (c, i) => `${c} ${pl(c, "chapter", "chapters")}, ${i} ${pl(i, "topic", "topics")}`,
   },
   programme: {
     back: "← My journey",
@@ -331,7 +333,7 @@ const en: Messages = {
   },
   chapter: {
     back: "← My journey",
-    lessonsDone: (d, n) => `${d} of ${n} ${s(n, "lesson", "lessons")} completed`,
+    lessonsDone: (d, n) => `${d} of ${n} ${pl(n, "lesson", "lessons")} completed`,
     start: "To begin",
     diagTitle: (n) => `Diagnostic test: ${n} questions`,
     diagPitch: "It finds your starting point and opens the lessons you already master. No timer: take your time.",
@@ -347,14 +349,14 @@ const en: Messages = {
     gamesTitle: "Chapter games",
     gamesText: "Put the method into practice: one star to win per level.",
     gamesGo: "See the games",
-    steps: (n) => `The ${n} ${s(n, "step", "steps")}`,
+    steps: (n) => `The ${n} ${pl(n, "step", "steps")}`,
     toValidate: (c, n) => `${c} / ${n} correct answers to complete`,
     lessonStatus: { COMPLETED: "Completed", IN_PROGRESS: "In progress", AVAILABLE: "Open", LOCKED: "Locked" },
     skills: "My skills",
     skillsNote: "Mastery goes up with correct answers and down with mistakes. Answer time is never taken into account.",
     skillStatus: { NOT_STARTED: "Not started", LEARNING: "Learning", FRAGILE: "Fragile", MASTERED: "Mastered" },
     masteryOf: (name) => `Mastery: ${name}`,
-    mastery: (p, c, a) => `Mastery ${p}% · ${c} correct out of ${a} ${s(a, "attempt", "attempts")}`,
+    mastery: (p, c, a) => `Mastery ${p}% · ${c} correct out of ${a} ${pl(a, "attempt", "attempts")}`,
     needsJs: "The exercise player needs JavaScript enabled in your browser.",
   },
   lesson: {
@@ -430,7 +432,7 @@ const en: Messages = {
     sortHelp: "Tap a card, then the basket it belongs to.",
     orderHelp: "Tap the cards in order. Tap a slot to empty it.",
     pointHelp: "Tap the grid to place the point, or set x and y with the buttons.",
-    linkedTo: (x) => `matched with ${x}`, takeBack: (x) => `Take back ${x}`, cardsLeft: (n) => `${n} ${s(n, "card", "cards")} left to place`, allPlaced: "Everything is placed. You can still change it before you submit.",
+    linkedTo: (x) => `matched with ${x}`, takeBack: (x) => `Take back ${x}`, cardsLeft: (n) => `${n} ${pl(n, "card", "cards")} left to place`, allPlaced: "Everything is placed. You can still change it before you submit.",
     less: (a) => `Decrease ${a}`, more: (a) => `Increase ${a}`,
   },
   games: {
@@ -439,10 +441,10 @@ const en: Messages = {
     chapterIntro: "Answers are marked as in the lessons: only being right counts, never speed.",
     chapterBoss: "End-of-chapter boss", classBoss: "Class boss",
     none: "No game has been published for this chapter yet.", needsJs: "The games need JavaScript enabled in your browser.",
-    record: (w, p, best) => `${w} ${s(w, "win", "wins")} in ${p} ${s(p, "game", "games")}${best !== null ? ` · best accuracy ${best}%` : ""}`,
+    record: (w, p, best) => `${w} ${pl(w, "win", "wins")} in ${p} ${pl(p, "game", "games")}${best !== null ? ` · best accuracy ${best}%` : ""}`,
     level: (n) => `Level ${n}`, levelLocked: (n) => `Level ${n}, locked: win level ${n - 1}`, levelWon: (n) => `Level ${n}, won`,
-    chooseLevel: "Choose your level", advised: "advised",
-    stars: (a, b) => `${a} ${s(a, "star", "stars")} out of ${b}`,
+    chooseLevel: "Tap a star to play", advised: "advised",
+    stars: (a, b) => `${a} ${pl(a, "star", "stars")} out of ${b}`,
     arena: "Games for my class",
     arenaIntro: "Win one star per level. Each level you win opens the next one, and winning half of the games opens your class boss.",
     arenaEmpty: "The games for your class are coming soon: they are being checked.",
@@ -459,7 +461,7 @@ const en: Messages = {
     lifeLost: "You lose a heart.", roundWon: "Round won.", bossHit: (name, d) => `${name} loses ${d} health points.`, bossLeft: (hp, max) => ` ${hp} left out of ${max}.`,
     quit: "Leave this game", stage: "Setting up the board…", stageFailed: "The animated board can't be shown on this device. The game still works: everything is played below.",
     summary: "Game summary", abandoned: "Game left", won: "You won!", bossWon: (name) => `${name} is defeated!`, lost: "Game lost, but not for nothing",
-    score: (ok, n, acc) => `${ok} ${s(ok, "round", "rounds")} won out of ${n}, average accuracy ${acc}%.`,
+    score: (ok, n, acc) => `${ok} ${pl(ok, "round", "rounds")} won out of ${n}, average accuracy ${acc}%.`,
     toReview: "To work on", times: (n) => ` (${n} times)`, noError: "No typical mistake spotted.",
     backToGames: "Back to the games", reviewLessons: "Review the method", nextLevel: (n) => `Play level ${n}`, replay: "Play this level again",
   },
@@ -468,10 +470,10 @@ const en: Messages = {
     aria: "Rewards", summaryAria: "Summary", none: "No XP this time", levelUp: (n) => `· Level ${n} reached!`, level: (n) => `Level ${n}`, levelLabel: "Level",
     toNext: (a, b, l) => `${a} / ${b} XP to level ${l}`,
     noneText: "XP rewards right or partly right answers. Nothing is lost: your mastery takes every attempt into account.",
-    streakLine: (d) => `Streak: ${d} ${s(d, "day", "days")} in a row.`, missionDone: (t, xp) => `Mission complete: ${t} (+${xp} XP)`,
+    streakLine: (d) => `Streak: ${d} ${pl(d, "day", "days")} in a row.`, missionDone: (t, xp) => `Mission complete: ${t} (+${xp} XP)`,
     unlocked: (trophy) => (trophy ? "Trophy unlocked" : "Badge unlocked"),
     xpTotal: "Total XP", thisWeek: (n) => `${n} this week`, starsLabel: "Stars", starsHint: "One for each level won in a game",
-    streak: "Streak", streakValue: (d) => `${d} ${s(d, "day", "days")}`, streakToday: (r) => `Today already counts · best ${r} ${s(r, "day", "days")}`, streakKeep: (r) => `Work today to keep it · best ${r} ${s(r, "day", "days")}`,
+    streak: "Streak", streakValue: (d) => `${d} ${pl(d, "day", "days")}`, streakToday: (r) => `Today already counts · best ${r} ${pl(r, "day", "days")}`, streakKeep: (r) => `Work today to keep it · best ${r} ${pl(r, "day", "days")}`,
     missions: "Missions", daily: "Today's missions", dailyNote: "New ones every day at midnight (Douala time).", weekly: "Weekly challenges", weeklyNote: "New ones every Monday.",
     done: "Complete", noMission: "No mission published yet.", outOf: (a, b) => `${a} out of ${b}`,
     badges: "Trophies and badges", owned: (a, b) => `${a} of ${b} earned`, got: (d) => `Earned on ${d}`,

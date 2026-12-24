@@ -24,7 +24,7 @@ r = await get(partie, "jeux.cm2bis"); check("partie d'un autre élève → 404",
 r = await get(partie, "jeux.form3"); check("partie d'un élève d'une autre classe → 404", r.status === 404, String(r.status));
 // une page par type de figure et de saisie : chaque jeu de Form 3 s'ouvre sans erreur, en anglais
 r = await get("/eleve/jeux", "jeux.form3");
-check("arène en anglais", r.html.includes('<html lang="en"') && r.html.includes("Games for my class") && r.html.includes("Choose your level") && !r.html.includes("Choisis ton niveau"));
+check("arène en anglais", r.html.includes('<html lang="en"') && r.html.includes("Games for my class") && r.html.includes("Tap a star to play") && !r.html.includes("Touche une étoile pour jouer"));
 const codes = [...new Set([...r.html.matchAll(/value="(jeux-form-3-[a-z0-9-]+)"/g)].map((m) => m[1]))];
 let ok = 0;
 for (const c of codes) {

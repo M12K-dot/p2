@@ -10,6 +10,9 @@ import { ARCADE_PREFIX } from "./prefix";
 
 const refOf = (g: GenRef): { name: ArcadeName; max: Difficulty } => { const [name, m] = g.split(":"); return { name: name as ArcadeName, max: (m ? Number(m) : 3) as Difficulty }; };
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
+/** Nom de compétence dans une phrase : seule l'initiale baisse, jamais un nom propre ni un sigle (Pythagore, PGCD). */
+const PROPER = /^(Pythagor|Thal|Venn|Argand|Newton|Euler|\p{Lu}{2})/u;
+const inline = (s: string) => (PROPER.test(s) ? s : s[0]!.toLowerCase() + s.slice(1));
 export const arcadeSkillCode = (level: string, name: ArcadeName) => `${level}_${name}`.toUpperCase().replace(/-/g, "_");
 
 const ROUND: Record<Scene | "boss", readonly [fr: string, en: string]> = {
@@ -60,7 +63,7 @@ function chaptersOf(c: ClassSpec): ArcadeChapter[] {
   const L = c.locale === "en" ? 1 : 0, base = { curriculum: c.curriculum, level: c.level, locale: c.locale };
   const owner = new Map<ArcadeName, true>(); // une compétence appartient au premier chapitre qui la travaille
   const round = (g: GenRef, label: string) => { const { name, max } = refOf(g); return { generator: arcadeKey(name, c.locale), ...(max < 3 ? { max } : {}), label }; };
-  const names = (gens: readonly GenRef[]) => gens.map((g) => SKILL_NAMES[refOf(g).name][L].toLowerCase()).join(", ");
+  const names = (gens: readonly GenRef[]) => gens.map((g) => inline(SKILL_NAMES[refOf(g).name][L])).join(", ");
   const pool = (gens: readonly GenRef[]): ArcadeExercise[] => gens.flatMap((g) => { const { name, max } = refOf(g); return ([1, 2, 3] as Difficulty[]).filter((d) => d <= max).map((difficulty) => ({ generator: arcadeKey(name, c.locale), difficulty, skill: arcadeSkillCode(c.level, name) })); });
 
   const chapters = c.chapters.map((ch, i): ArcadeChapter => {
@@ -85,7 +88,7 @@ function chaptersOf(c: ClassSpec): ArcadeChapter[] {
   });
 
   const bosses = c.bosses.map((b, i): ArcadeChapter => {
-    const main = b.gens.slice(0, 5), extra = b.gens.slice(5), label = (g: GenRef, n: number) => `${ROUND.boss[L]} ${n} : ${SKILL_NAMES[refOf(g).name][L].toLowerCase()}`.replace(" : ", L ? ": " : " : ");
+    const main = b.gens.slice(0, 5), extra = b.gens.slice(5), label = (g: GenRef, n: number) => `${ROUND.boss[L]} ${n} : ${inline(SKILL_NAMES[refOf(g).name][L])}`.replace(" : ", L ? ": " : " : ");
     return {
       ...base, subject: c.subject, tracks: b.tracks ?? [], kind: "boss", slug: `${ARCADE_PREFIX}${b.slug}`, title: b.name, order: 900 + i,
       summary: L ? `The final challenge of ${c.name}.` : `Le grand défi de la classe : ${c.name}.`, skills: [], lessons: [], pool: pool(b.gens),

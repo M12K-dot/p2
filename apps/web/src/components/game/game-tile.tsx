@@ -13,7 +13,7 @@ export function Emblem({ scene, size = 48 }: { scene: string; size?: number }) {
     portes: <g {...s}><path d="M10 50V26a10 10 0 0 1 20 0v24M34 50V26a10 10 0 0 1 20 0v24" /><path d="M6 50h52" /></g>,
     loupe: <g {...s}><circle cx="27" cy="27" r="13" /><path d="m37 37 13 13" /><path d="M21 27h12" /></g>,
     paires: <g {...s}><rect x="8" y="18" width="18" height="26" rx="4" /><rect x="38" y="18" width="18" height="26" rx="4" /><path d="M26 31h12" /></g>,
-    forge: <g {...s}><path d="M14 30h36l-6 14H20Z" /><path d="M24 30V20h16v10M32 14v6" /></g>,
+    forge: <g {...s}><path d="M8 26h40c0 7-6 11-13 11v6l7 9H16l7-9v-6C15 37 8 33 8 26Z" /><path d="M48 26h9" /><path d="m30 18 4-9 12 5-4 9Z" /></g>,
     marche: <g {...s}><path d="M8 26 14 12h36l6 14Z" /><path d="M8 26a6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0" /><path d="M13 32v20h38V32M13 42h38" /></g>,
     pirogue: <g {...s}><path d="M6 34c6 10 14 12 26 12s20-2 26-12c-8 3-16 4-26 4S14 37 6 34Z" /><path d="M36 38 48 10M45 9l6 3" /><path d="M6 54c4-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 12 0" /></g>,
     mont: <g {...s}><path d="M5 52 25 18l10 16 7-10 17 28Z" /><path d="m19 28 6 5 5-6" /><path d="M42 24V10l9 4-9 4" /></g>,

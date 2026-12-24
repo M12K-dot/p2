@@ -17,7 +17,8 @@
     "test": "vitest run",
     "content:import": "tsx prisma/import-chapter.ts",
     "content:export-eq2": "tsx prisma/export-eq2.ts",
-    "programmes:publish": "tsx prisma/publish-programmes.ts"
+    "programmes:publish": "tsx prisma/publish-programmes.ts",
+    "jeux:publish": "tsx prisma/publish-jeux.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

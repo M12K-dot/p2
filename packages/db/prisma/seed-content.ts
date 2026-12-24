@@ -3,12 +3,12 @@
  * Idempotent et respectueux de l'administration : un élément déjà présent
  * n'est jamais réécrit, pour ne pas écraser une correction faite depuis l'admin.
  */
-import { DEFAULT_REWARD_RULES, DEFAULT_RULES, GENERATORS, StaticExercise, eq2Seconde, type GeneratorKey } from "@p2/pedagogy";
+import { DEFAULT_REWARD_RULES, DEFAULT_RULES, GENERATORS, StaticExercise, eq2Seconde, type ChapterGeneratorKey } from "@p2/pedagogy";
 import { publishChapter, recordReview, type createPrisma, type ExerciseType } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
 
-const TYPE_OF: Record<GeneratorKey, ExerciseType> = {
+const TYPE_OF: Record<ChapterGeneratorKey, ExerciseType> = {
   "reconnaitre.v1": "MULTIPLE_CHOICE",
   "coefficients.v1": "COEFFICIENTS",
   "discriminant.v1": "NUMERIC",
@@ -130,8 +130,8 @@ async function seedGamification(db: Db, chapterId: string, skillId: Map<string, 
 
   // Une ligne d'exercice par (générateur, difficulté) joué en partie, pour rattacher les tentatives.
   let poolCreated = 0;
-  const used = new Set<GeneratorKey>();
-  for (const g of GAMES) for (const r of [...g.rules.rounds, ...(g.rules.boss?.extraRounds ?? [])]) used.add(r.generator as GeneratorKey);
+  const used = new Set<ChapterGeneratorKey>();
+  for (const g of GAMES) for (const r of [...g.rules.rounds, ...(g.rules.boss?.extraRounds ?? [])]) used.add(r.generator as ChapterGeneratorKey);
   for (const gen of used) for (const d of [1, 2, 3]) {
     const exists = await db.exercise.findFirst({ where: { chapterId, generator: gen, difficulty: d } });
     if (exists) continue;

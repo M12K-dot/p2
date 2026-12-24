@@ -4,6 +4,7 @@ export * from "./format";
 export * from "./quadratic";
 export * from "./answers";
 export * from "./errors";
+export { errorLabel } from "./errors-en";
 export * from "./validate";
 export * from "./generators";
 export * from "./arcade";

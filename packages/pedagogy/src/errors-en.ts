@@ -1,5 +1,5 @@
 /** Explications d'erreurs en anglais (Lower/Upper Sixth, Forms, Class 6). Mêmes codes que errors.ts. */
-import type { ErrorCode } from "./errors";
+import { ERRORS, type ErrorCode } from "./errors";
 
 type Vars = Record<string, string>;
 const FORMULA = "Δ = b² − 4ac; if Δ > 0, x = (−b ± √Δ)/(2a); if Δ = 0, x = −b/(2a); if Δ < 0, there is no real solution.";
@@ -39,3 +39,7 @@ export const UNREADABLE_EN: Record<string, string> = {
   SIMPLIFY: "This can be simplified: write it as a simpler number.",
   UNSUPPORTED: "This form is not supported. Write a simpler expression.",
 };
+
+/** Nom d'une erreur, dans la langue demandée (le code brut si l'erreur est inconnue). */
+export const errorLabel = (code: string, locale: "fr" | "en" = "fr"): string =>
+  Object.hasOwn(ERRORS, code) ? (locale === "en" ? ERRORS_EN : ERRORS)[code as ErrorCode].label : code;

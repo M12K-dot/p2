@@ -5,6 +5,7 @@
  */
 import { createPrisma, type RoleCode } from "../src/index";
 import { seedEq2 } from "./seed-content";
+import { seedJeux } from "./seed-jeux";
 import { seedReferentiel } from "./referentiel/seed-referentiel";
 import { seedProgrammes } from "./referentiel/seed-programmes";
 
@@ -48,8 +49,11 @@ async function main() {
       update: {},
     });
     const content = await seedEq2(db);
+    // Jeux de toutes les classes : chargés en relecture, publiés par `jeux:publish`.
+    const jeux = await seedJeux(db);
+    if (jeux.skipped.length) console.warn(`Classes absentes de la base, jeux non chargés : ${jeux.skipped.join(", ")}`);
     console.log(
-      `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 2 formules ; ${content}.`,
+      `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 2 formules ; ${content} ; jeux ajoutés : ${jeux.games} (${jeux.chapters} chapitres, ${jeux.lessons} fiches, ${jeux.exercises} exercices).`,
     );
   } finally {
     await db.$disconnect();

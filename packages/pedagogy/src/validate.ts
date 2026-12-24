@@ -159,6 +159,13 @@ const unreadable = (e: unknown): Unreadable => ({
     : tr("Je n'ai pas compris cette réponse.", "I could not read this answer."),
 });
 
+/** Message d'une saisie illisible, pour l'aperçu pendant la frappe. */
+export const readError = (e: unknown, locale: GradeLocale): string => {
+  const previous = L;
+  L = locale;
+  try { return unreadable(e).message; } finally { L = previous; }
+};
+
 /** Point d'entrée unique. `answer` provient de l'élève : il est validé ici. */
 export function grade(specInput: unknown, answerInput: unknown, locale: GradeLocale = "fr"): Result {
   const previous = L;

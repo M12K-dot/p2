@@ -9,7 +9,8 @@ finalisation (PWA, hors ligne, durcissement, tests de bout en bout). Plan : [`do
 couverture : [`docs/01-couverture-cameroun.md`](docs/01-couverture-cameroun.md) ;
 mise en production et sauvegardes : [`docs/02-deploiement.md`](docs/02-deploiement.md).
 
-Contenu à ce jour : 253 jeux de maths pour 20 classes (CM2 → Terminale, Class 6 → Upper Sixth, technique),
+Contenu à ce jour : 462 jeux de maths pour 20 classes (CM2 → Terminale, Class 6 → Upper Sixth, technique), dont 387 dans les
+16 classes ouvertes à l'inscription, des cartes et techniques de mémorisation pour 104 compétences (page « Carnet mémo »),
 le chapitre complet « Équations du second degré » (Seconde) et les 156 programmes repris de Prépa CM. Les jeux
 se publient avec `jeux:publish`, les programmes avec `programmes:publish`. BTS et concours n'ont pas de jeux.
 
@@ -19,7 +20,7 @@ se publient avec `jeux:publish`, les programmes avec `programmes:publish`. BTS e
 |---|---|
 | `packages/db` | Schéma Prisma (57 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
 | `packages/pedagogy` | Moteur mathématique exact (fractions, racines), correction avec diagnostic d'erreurs, générateurs d'exercices, moteur adaptatif, contenu du chapitre (sans dépendance à la base ni à une IA) |
-| `packages/game` | Plateau Phaser 3 (9 décors dessinés en formes vectorielles, chargé à la demande) et son banc d'essai Vite |
+| `packages/game` | Plateau Phaser 3 (12 décors dessinés en formes vectorielles, chargé à la demande) et son banc d'essai Vite |
 | `apps/web` | Application Next.js 15 (App Router, TypeScript strict, Tailwind 4) |
 | `scripts/` | Base PostgreSQL locale, copie vers le dossier partagé |
 | `docs/` | Audit, décisions d'architecture (ADR), plan des lots |

@@ -37,7 +37,7 @@ export default async function ArenePage({ searchParams }: { searchParams: Promis
             </p>
           </div>
         </div>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{c.games.map((g) => <GameTile key={g.code} g={g} chapter={c.slug} t={t} />)}</ul>
+        <ul className={cn("mt-3 grid gap-3 sm:grid-cols-2 sm:gap-4", c.games.length !== 2 && "lg:grid-cols-3")}>{c.games.map((g) => <GameTile key={g.code} g={g} chapter={c.slug} t={t} />)}</ul>
       </li>
     );
   };

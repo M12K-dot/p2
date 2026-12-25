@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
+import { Fold } from "@/components/ui/fold";
 import { FlashDeck } from "@/components/memo/flash-deck";
 import { MemoSkillCard } from "@/components/memo/memo-skill";
 import { getT } from "@/i18n/server";
@@ -53,7 +54,7 @@ export default async function MemoPage() {
               {due.length > 6 ? <p className="text-sm text-encre-3">{t.dueMore(due.length - 6)}</p> : null}
             </>
           ) : <p className="text-encre-2">{t.dueNone}</p>}
-          {book.hasGames ? <Link href="/eleve/jeux#jeux-memo" className={buttonClass("soleil", "md", "mt-auto self-start")}><Icon name="jeux" size={20} />{t.playMemo}</Link> : null}
+          {book.hasGames ? <Link href="/eleve/jeux/cartes" className={buttonClass("soleil", "md", "mt-auto self-start")}><Icon name="jeux" size={20} />{t.playMemo}</Link> : null}
         </Card>
       </div>
 
@@ -75,13 +76,14 @@ export default async function MemoPage() {
         </ol>
       </section>
 
-      <section aria-labelledby="techniques" className="space-y-6">
+      <section aria-labelledby="techniques" className="space-y-3">
         <div><h2 id="techniques" className="text-2xl font-bold sm:text-3xl">{t.bySkill}</h2><p className="mt-1 max-w-2xl text-encre-2">{t.bySkillText}</p></div>
         {book.chapters.map((c) => (
-          <section key={c.slug} lang={book.lang}>
-            <h3 className="mb-3 text-xl font-bold"><Link href={`/eleve/chapitre/${c.slug}`} className="hover:underline">{c.title}</Link></h3>
+          // une leçon à la fois : le volet garde les techniques d'une leçon loin de celles de la suivante
+          <Fold key={c.slug} lang={book.lang} title={<h3>{c.title}</h3>} aside={c.skills.length}>
+            <Link href={`/eleve/chapitre/${c.slug}`} className="mb-1 inline-flex min-h-11 items-center font-semibold text-ndop-600 hover:underline">{t.workOn}</Link>
             <ul className="grid gap-3 md:grid-cols-2">{c.skills.map((k) => <li key={k.id} id={`memo-${k.id}`} className="scroll-mt-24"><MemoSkillCard skill={k} t={t} due={k.due} /></li>)}</ul>
-          </section>
+          </Fold>
         ))}
       </section>
     </div>

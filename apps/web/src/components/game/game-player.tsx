@@ -18,6 +18,7 @@ import { HintButton, HintList } from "@/components/learning/hints";
 import { QuestionFields, QuestionText, allFilled, answerOf, initialValues } from "@/components/learning/question-fields";
 import type { Review } from "@/server/learning/review";
 import { useT } from "@/i18n/client";
+import { placePath } from "@/lib/game-places";
 import { GameStage } from "./game-stage";
 import { Hud } from "./hud";
 import { RewardsSummary } from "./rewards-summary";
@@ -42,10 +43,8 @@ export function toVisual(v: GameView): VisualState {
 type Round = NonNullable<GameView["round"]>;
 type Outcome = { verdict: Verdict; solution: string[]; review: Review; damage: number; lifeLost: boolean; rewards: RewardSummary };
 
-/** Les jeux de classe se choisissent dans l'arène ; ceux d'un chapitre, sur la page du chapitre. */
-const backOf = (chapterSlug: string) => (chapterSlug.startsWith(ARCADE_PREFIX) ? "/eleve/jeux" : `/eleve/chapitre/${chapterSlug}/jeux`);
-
-export function GamePlayer({ initial }: { initial: GameView }) {
+/** `place` : la page d'où l'élève est parti (sa leçon, un type de révision). Il y revient, à la hauteur de ce jeu. */
+export function GamePlayer({ initial, place }: { initial: GameView; place: string }) {
   const router = useRouter();
   const all = useT(), t = all.games, tp = all.player;
   const [view, setView] = useState(initial);
@@ -97,13 +96,13 @@ export function GamePlayer({ initial }: { initial: GameView }) {
 
   const partLabels = round?.parts ? Object.fromEntries(round.parts.map((p) => [p.id, p.label])) : undefined;
   const locked = pending || outcome !== null;
-  const back = backOf(view.game.chapterSlug), arcade = back === "/eleve/jeux";
+  const back = placePath(place, { game: view.game.code }), lesson = back.startsWith("/eleve/chapitre/");
 
   const tone = !outcome ? "libre" : outcome.verdict.correct ? "juste" : outcome.verdict.score > 0 ? "presque" : "faux";
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="flex items-start gap-3">
-        <Link href={back} aria-label={(arcade ? t.backArena : t.backChapter).replace("← ", "")} className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-trait bg-white text-ndop-700 hover:border-ndop-400"><Icon name="fleche" className="rotate-180" /></Link>
+        <Link href={back} aria-label={lesson ? t.backLesson : t.backToGames} className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-trait bg-white text-ndop-700 hover:border-ndop-400"><Icon name="fleche" className="rotate-180" /></Link>
         <div className="min-w-0 flex-1">
           <h1 className="text-xl leading-tight font-extrabold sm:text-2xl">{view.game.name}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-encre-3"><span>{t.level(view.baseDifficulty)}</span><span aria-hidden>·</span><span>{t.noTimer}</span></p>
@@ -172,10 +171,10 @@ export function GamePlayer({ initial }: { initial: GameView }) {
         )}
       </div>
 
-      {finished ? <Debrief view={view} back={back} /> : (
+      {finished ? <Debrief view={view} back={back} place={place} label={lesson ? t.backLesson : t.backToGames} /> : (
         <form action={abandonGameAction} className="pt-2 text-center">
           <input type="hidden" name="sessionId" value={view.sessionId} />
-          <input type="hidden" name="chapter" value={view.game.chapterSlug} />
+          <input type="hidden" name="chapter" value={place} /><input type="hidden" name="code" value={view.game.code} />
           <button className="text-sm font-semibold text-encre-3 underline hover:text-piment-700">{t.quit}</button>
         </form>
       )}
@@ -183,7 +182,7 @@ export function GamePlayer({ initial }: { initial: GameView }) {
   );
 }
 
-function Debrief({ view, back }: { view: GameView; back: string }) {
+function Debrief({ view, back, place, label }: { view: GameView; back: string; place: string; label: string }) {
   const t = useT().games;
   const d = view.debrief;
   const won = view.status === "WON";
@@ -209,14 +208,14 @@ function Debrief({ view, back }: { view: GameView; back: string }) {
         {view.status === "ABANDONED" ? null : (
           <form action={startGameFormAction}>
             <input type="hidden" name="code" value={view.game.code} />
-            <input type="hidden" name="chapter" value={view.game.chapterSlug} />
+            <input type="hidden" name="chapter" value={place} />
             <input type="hidden" name="level" value={level} />
             <button className={buttonClass(won ? "soleil" : "primaire")}>{level > view.baseDifficulty ? t.nextLevel(level) : t.replay}</button>
           </form>
         )}
-        <Link href={back} className={buttonClass(won ? "contour-nuit" : "contour")}>{t.backToGames}</Link>
+        <Link href={back} className={buttonClass(won ? "contour-nuit" : "contour")}>{label}</Link>
         <Link href="/eleve/memo" className={buttonClass(won ? "contour-nuit" : "contour")}><Icon name="memo" size={19} />{t.openMemo}</Link>
-        {view.game.scene === "boss" && back === "/eleve/jeux" || isExtraChapter(view.game.chapterSlug) ? null : <Link href={`/eleve/chapitre/${view.game.chapterSlug}`} className={buttonClass(won ? "contour-nuit" : "contour")}>{t.reviewLessons}</Link>}
+        {(view.game.scene === "boss" && view.game.chapterSlug.startsWith(ARCADE_PREFIX)) || isExtraChapter(view.game.chapterSlug) ? null : <Link href={`/eleve/chapitre/${view.game.chapterSlug}`} className={buttonClass(won ? "contour-nuit" : "contour")}>{t.reviewLessons}</Link>}
       </div>
     </section>
   );

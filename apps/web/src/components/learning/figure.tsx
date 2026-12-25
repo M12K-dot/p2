@@ -35,12 +35,14 @@ function outside(p: P, q: P, c: P, d = 16): P {
   return [mx + (s * nx * d) / n, my + (s * ny * d) / n];
 }
 
-export function Plane({ xmin, xmax, ymin, ymax, children, w = 340 }: { xmin: number; xmax: number; ymin: number; ymax: number; children?: (sx: (x: number) => number, sy: (y: number) => number) => ReactNode; w?: number }) {
+/** `bare` : le même repère, sans sa grille (pour dessiner par-dessus). */
+export function Plane({ xmin, xmax, ymin, ymax, children, w = 340, bare = false }: { xmin: number; xmax: number; ymin: number; ymax: number; children?: (sx: (x: number) => number, sy: (y: number) => number) => ReactNode; w?: number; bare?: boolean }) {
   const pad = 14, u = (w - 2 * pad) / (xmax - xmin), h = Math.min(w, u * (ymax - ymin) + 2 * pad), v = (h - 2 * pad) / (ymax - ymin);
   const sx = (x: number) => pad + (x - xmin) * u, sy = (y: number) => h - pad - (y - ymin) * v;
   const step = (a: number, b: number) => ((b - a) > 24 ? 5 : (b - a) > 14 ? 2 : 1);
   const range = (a: number, b: number) => { const s = step(a, b), out: number[] = []; for (let i = Math.ceil(a / s) * s; i <= b; i += s) out.push(i); return out; };
   const ox = sx(Math.min(Math.max(0, xmin), xmax)), oy = sy(Math.min(Math.max(0, ymin), ymax));
+  if (bare) return <>{children?.(sx, sy)}</>;
   return (
     <>
       <rect x={pad} y={pad} width={w - 2 * pad} height={h - 2 * pad} fill="#fff" />
@@ -52,7 +54,7 @@ export function Plane({ xmin, xmax, ymin, ymax, children, w = 340 }: { xmin: num
         <path d={`M${pad} ${oy}H${w - pad}m-6 -4 6 4 -6 4`} fill="none" />
         <path d={`M${ox} ${h - pad}V${pad}m-4 6 4 -6 4 6`} fill="none" />
       </g>
-      <g fontSize={10.5} fill={MUTE} style={{ fontFamily: "var(--font-sans)" }}>
+      <g fontSize={11} fill={MUTE} stroke="#fff" strokeWidth={3} paintOrder="stroke" style={{ fontFamily: "var(--font-sans)" }}>
         {range(xmin, xmax).filter((x) => x !== 0).map((x) => <text key={x} x={sx(x)} y={oy + 11} textAnchor="middle">{String(x).replace("-", "−")}</text>)}
         {range(ymin, ymax).filter((y) => y !== 0).map((y) => <text key={y} x={ox - 5} y={sy(y) + 3.5} textAnchor="end">{String(y).replace("-", "−")}</text>)}
       </g>
@@ -62,12 +64,31 @@ export function Plane({ xmin, xmax, ymin, ymax, children, w = 340 }: { xmin: num
 }
 export const planeHeight = (g: { xmin: number; xmax: number; ymin: number; ymax: number }, w = 340) => Math.min(w, ((w - 28) / (g.xmax - g.xmin)) * (g.ymax - g.ymin) + 28);
 
+/**
+ * Tracé d'un polynôme, coupé exactement au bord du cadre : on cherche où la
+ * courbe sort, au lieu de s'arrêter au dernier point calculé. Sans cela, une
+ * courbe raide semblait finir en l'air, un carreau ou plus avant le bord.
+ */
 export function curvePath(poly: number[], g: { xmin: number; xmax: number; ymin: number; ymax: number }, sx: (x: number) => number, sy: (y: number) => number): string {
-  const n = poly.length <= 2 ? 80 : 160, val = (x: number) => poly.reduceRight((acc, c) => acc * x + c, 0);
+  const val = (x: number) => poly.reduceRight((acc, c) => acc * x + c, 0);
+  const inside = (x: number) => { const y = val(x); return y >= g.ymin - 1e-9 && y <= g.ymax + 1e-9; };
+  /** Bord entre un point dedans et un point dehors. */
+  const edge = (a: number, b: number) => { for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (inside(m)) a = m; else b = m; } return a; };
+  const pt = (x: number) => `${f2(sx(x))} ${f2(sy(val(x)))}`;
+  if (poly.length <= 2) { // une droite, même presque verticale, se coupe par le calcul
+    const [p = 0, m = 0] = poly;
+    const xs = m === 0 ? (p >= g.ymin && p <= g.ymax ? [g.xmin, g.xmax] : []) : [(g.ymin - p) / m, (g.ymax - p) / m].sort((a, b) => a - b);
+    const a = Math.max(g.xmin, xs[0] ?? Infinity), b = Math.min(g.xmax, xs[1] ?? -Infinity);
+    return a < b ? `M${pt(a)}L${pt(b)}` : "";
+  }
+  const n = 220, at = (i: number) => g.xmin + ((g.xmax - g.xmin) * i) / n;
   let d = "", pen = false;
   for (let i = 0; i <= n; i++) {
-    const x = g.xmin + ((g.xmax - g.xmin) * i) / n, y = val(x), ok = y >= g.ymin - 0.001 && y <= g.ymax + 0.001;
-    if (ok) d += `${pen ? "L" : "M"}${f2(sx(x))} ${f2(sy(y))}`;
+    const x = at(i), ok = inside(x);
+    if (ok && !pen) d += i > 0 ? `M${pt(edge(x, at(i - 1)))}L${pt(x)}` : `M${pt(x)}`;
+    else if (ok) d += `L${pt(x)}`;
+    else if (pen) d += `L${pt(edge(at(i - 1), x))}`;
+    // un sommet peut dépasser entre deux points dehors : assez rare et assez fin pour ne pas se voir (220 pas)
     pen = ok;
   }
   return d;

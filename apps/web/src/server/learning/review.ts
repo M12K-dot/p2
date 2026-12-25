@@ -1,5 +1,5 @@
 import "server-only";
-import { MEMO_KINDS, baseOfKey, memoOf, tipText, type AnswerSpec } from "@p2/pedagogy";
+import { MEMO_KINDS, baseOfKey, isBoard, memoOf, solutionOf, tipText, type AnswerSpec, type BoardSolution } from "@p2/pedagogy";
 
 /**
  * Ce qu'on montre APRÈS la correction : chaque proposition du QCM avec sa
@@ -10,7 +10,7 @@ import { MEMO_KINDS, baseOfKey, memoOf, tipText, type AnswerSpec } from "@p2/ped
 type Lang = "fr" | "en";
 export type OptionReview = { id: string; label: string; correct: boolean; why: string | null };
 export type MemoTipView = { kind: string; label: string; text: string };
-export type Review = { options: OptionReview[] | null; memo: MemoTipView | null };
+export type Review = { options: OptionReview[] | null; memo: MemoTipView | null; /** Plateau de manipulation : la bonne construction, à montrer sur celle de l'élève. */ board?: BoardSolution };
 
 /** Pourquoi la bonne réponse est juste : ce que dit l'énoncé, sinon la solution quand elle tient en une phrase ou deux. */
 function whyRight(spec: Extract<AnswerSpec, { type: "MULTIPLE_CHOICE" }>, solution: string[], generator: string | null | undefined): string | null {
@@ -26,7 +26,7 @@ export function reviewOf(spec: AnswerSpec, solution: string[], generator: string
   const base = generator ? baseOfKey(generator) : null;
   // une technique différente d'une manche à l'autre ; la version « base » ne sort jamais du programme de la classe
   const tips = base ? memoOf(base, true).tips : [], tip = tips.length ? tips[Math.abs(turn) % tips.length]! : null;
-  return { options, memo: tip ? { kind: tip[0], label: MEMO_KINDS[tip[0]][lang === "en" ? 1 : 0], text: tipText(tip, lang) } : null };
+  return { options, memo: tip ? { kind: tip[0], label: MEMO_KINDS[tip[0]][lang === "en" ? 1 : 0], text: tipText(tip, lang) } : null, ...(isBoard(spec) ? { board: solutionOf(spec) } : {}) };
 }
 
 /**

@@ -43,16 +43,31 @@ export type ChapterRow = {
   lastReview: { decision: ReviewDecision; comment: string | null; reviewer: string; version: number; at: Date } | null;
 };
 
-/** Liste éditoriale. Relecteur : seulement ce qui attend un avis (hors ses propres chapitres). */
-export async function listChapters(db: PrismaClient, actor: Actor, filter: { status?: ContentStatus } = {}): Promise<ChapterRow[]> {
+/** Chapitres par page dans l'administration (la liste n'a plus de plafond : on la parcourt page par page). */
+export const CHAPTERS_PER_PAGE = 100;
+
+const chapterWhere = (actor: Actor, filter: { status?: ContentStatus }) =>
+  !actor.roles.includes("ADMIN")
+    ? { status: "IN_REVIEW" as const, OR: [{ authorUserId: null }, { authorUserId: { not: actor.id } }] }
+    : filter.status ? { status: filter.status } : {};
+
+/** Nombre de chapitres de la liste éditoriale, avec les mêmes droits et le même filtre. */
+export async function countChapters(db: PrismaClient, actor: Actor, filter: { status?: ContentStatus } = {}): Promise<number> {
   assertRole(actor, "ADMIN", "REVIEWER");
-  const reviewerOnly = !actor.roles.includes("ADMIN");
+  return db.chapter.count({ where: chapterWhere(actor, filter) });
+}
+
+/**
+ * Liste éditoriale. Relecteur : seulement ce qui attend un avis (hors ses propres chapitres).
+ * Sans `page`, toute la liste ; avec `page` (à partir de 1), une page de CHAPTERS_PER_PAGE chapitres.
+ */
+export async function listChapters(db: PrismaClient, actor: Actor, filter: { status?: ContentStatus; page?: number } = {}): Promise<ChapterRow[]> {
+  assertRole(actor, "ADMIN", "REVIEWER");
+  const page = filter.page && Number.isInteger(filter.page) && filter.page > 0 ? filter.page : null;
   const rows = await db.chapter.findMany({
-    where: reviewerOnly
-      ? { status: "IN_REVIEW", OR: [{ authorUserId: null }, { authorUserId: { not: actor.id } }] }
-      : filter.status ? { status: filter.status } : {},
-    orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
-    take: 1000, // toutes les classes et matières : au-delà de 200, des chapitres disparaissaient de la liste
+    where: chapterWhere(actor, filter),
+    orderBy: [{ status: "asc" }, { updatedAt: "desc" }, { id: "asc" }],
+    ...(page ? { skip: (page - 1) * CHAPTERS_PER_PAGE, take: CHAPTERS_PER_PAGE } : {}),
     select: {
       id: true, title: true, slug: true, status: true, version: true, updatedAt: true,
       academicLevel: { select: { name: true, curriculum: { select: { subsystem: true } } } },

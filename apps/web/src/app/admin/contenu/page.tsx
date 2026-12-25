@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ContentStatus } from "@p2/db";
 import { requireUser } from "@/server/auth/session";
 import { system } from "@/server/db";
-import { listChapters } from "@/server/content/service";
+import { CHAPTERS_PER_PAGE, countChapters, listChapters } from "@/server/content/service";
 import { Card } from "@/components/ui/card";
 import { ImportForm, StepForm } from "@/components/forms/content-forms";
 import { DECISION_LABEL, STATUS_LABEL, StatusBadge, approvedCurrent, fmtDate } from "@/components/content/status";
@@ -10,11 +10,22 @@ import { DECISION_LABEL, STATUS_LABEL, StatusBadge, approvedCurrent, fmtDate } f
 export const metadata = { title: "Contenu pédagogique" };
 const FILTERS: (ContentStatus | "TOUS")[] = ["TOUS", "DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"];
 
-export default async function ContenuAdmin({ searchParams }: { searchParams: Promise<{ statut?: string }> }) {
+export default async function ContenuAdmin({ searchParams }: { searchParams: Promise<{ statut?: string; page?: string }> }) {
   const s = await requireUser({ roles: ["ADMIN"] });
-  const { statut } = await searchParams;
+  const { statut, page: p } = await searchParams;
   const status = FILTERS.includes(statut as ContentStatus) && statut !== "TOUS" ? (statut as ContentStatus) : undefined;
-  const rows = await listChapters(system("liste éditoriale : rôle ADMIN vérifié"), { id: s.user.id, roles: s.user.roles }, { status });
+  const db = system("liste éditoriale : rôle ADMIN vérifié"), actor = { id: s.user.id, roles: s.user.roles };
+  const total = await countChapters(db, actor, { status }), pages = Math.max(1, Math.ceil(total / CHAPTERS_PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(p ?? "1", 10) || 1));
+  const rows = await listChapters(db, actor, { status, page });
+  const href = (n: number) => `/admin/contenu?${new URLSearchParams({ ...(status ? { statut: status } : {}), page: String(n) })}`;
+  const pager = pages > 1 ? (
+    <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
+      {page > 1 ? <Link href={href(page - 1)} className="font-semibold underline">Précédent</Link> : null}
+      <span>Page {page} / {pages}</span>
+      {page < pages ? <Link href={href(page + 1)} className="font-semibold underline">Suivant</Link> : null}
+    </nav>
+  ) : null;
 
   return (
     <div className="space-y-8">
@@ -38,6 +49,8 @@ export default async function ContenuAdmin({ searchParams }: { searchParams: Pro
         })}
       </nav>
 
+      <p className="text-sm text-encre-2">{total} chapitre{total > 1 ? "s" : ""}{pages > 1 ? `, ${CHAPTERS_PER_PAGE} par page` : ""}.</p>
+      {pager}
       <div className="space-y-3">
         {rows.length === 0 ? <Card><p className="text-encre-3">Aucun chapitre pour ce filtre.</p></Card> : rows.map((c) => (
           <Card key={c.id} className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

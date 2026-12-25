@@ -39,7 +39,7 @@ export default async function ArenePage({ searchParams }: { searchParams: Promis
       <header className="space-y-3">
         {many && subject ? <BackLink href="/eleve/jeux">{t.allSubjects}</BackLink> : null}
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <div className="flex max-w-2xl items-center gap-4">
+          <div className="flex w-full max-w-2xl items-center gap-4">
             {many && subject ? <SubjectMark code={subject.code} className="size-16" /> : null}
             <div className="min-w-0">
               {many && subject

@@ -22,7 +22,7 @@ export function StarBar({ stars, max, t, className }: { stars: number; max: numb
 }
 
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
-  return <Link href={href} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-1 font-semibold text-ndop-600 hover:underline"><Icon name="fleche" size={18} className="rotate-180" />{children}</Link>;
+  return <Link href={href} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-1 font-semibold text-ndop-600 hover:underline"><Icon name="retour" size={18} />{children}</Link>;
 }
 
 const row = "group flex items-center gap-3.5 rounded-[var(--radius-card)] border border-trait bg-white p-3.5 shadow-[var(--shadow-relief)] transition-colors hover:border-ndop-400 sm:p-4";

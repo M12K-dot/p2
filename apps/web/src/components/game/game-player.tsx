@@ -102,7 +102,7 @@ export function GamePlayer({ initial, place }: { initial: GameView; place: strin
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="flex items-start gap-3">
-        <Link href={back} aria-label={lesson ? t.backLesson : t.backToGames} className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-trait bg-white text-ndop-700 hover:border-ndop-400"><Icon name="fleche" className="rotate-180" /></Link>
+        <Link href={back} aria-label={lesson ? t.backLesson : t.backToGames} className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-trait bg-white text-ndop-700 hover:border-ndop-400"><Icon name="retour" /></Link>
         <div className="min-w-0 flex-1">
           <h1 className="text-xl leading-tight font-extrabold sm:text-2xl">{view.game.name}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-encre-3"><span>{t.level(view.baseDifficulty)}</span><span aria-hidden>·</span><span>{t.noTimer}</span></p>

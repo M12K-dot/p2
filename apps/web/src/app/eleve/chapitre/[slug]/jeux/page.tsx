@@ -41,7 +41,7 @@ export default async function JeuxPage({ params, searchParams }: { params: Promi
   const { lesson, before, after } = data, sections = byType(lesson.games);
   const step = (l: LessonGames, next: boolean) => (
     <Link href={`/eleve/chapitre/${l.slug}/jeux`} className={cn(buttonClass(next ? "primaire" : "contour", "lg"), "h-auto min-h-14 min-w-0 justify-between gap-3 py-2.5 text-left", next ? "sm:col-start-2" : "")}>
-      {next ? null : <Icon name="fleche" size={20} className="shrink-0 rotate-180" />}
+      {next ? null : <Icon name="retour" size={20} className="shrink-0" />}
       <span className="min-w-0 flex-1"><span className={cn("block text-sm", next ? "text-white/75" : "text-encre-3")}>{next ? t.after : t.before}</span><span className="block leading-tight">{l.title}</span></span>
       {next ? <Icon name="fleche" size={20} className="shrink-0" /> : null}
     </Link>

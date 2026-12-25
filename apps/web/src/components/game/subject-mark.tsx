@@ -36,6 +36,8 @@ const MARKS: Record<string, ReactNode> = {
   EDUCATION_ARTISTIQUE: <><path {...chalk} d="M24 8C14 8 7 15 7 24s7 16 16 16c4 0 4-3 3-5-2-4 1-6 5-6h4c4 0 6-3 6-7 0-8-8-14-17-14Z" /><g {...dot}><circle cx="16" cy="21" r="2.600" /><circle cx="23" cy="15" r="2.600" /><circle cx="32" cy="18" r="2.600" /></g></>,
   // un sifflet d'arbitre
   EPS: <><path {...chalk} d="M42 15H18a11 11 0 1 0 11 12l1-4h12Z" /><circle {...sun} cx="18" cy="26" r="4.500" /><path {...sun} d="M20 10V5M27 10l2-4" /></>,
+  // un tambour de cérémonie
+  CULTURES_NATIONALES: <><path {...chalk} d="M10 14c0 10 5 12 5 26h18c0-14 5-16 5-26" /><ellipse {...sun} cx="24" cy="14" rx="14" ry="5" /><path {...chalk} d="m13 24 5 8 6-10 6 10 5-8" /></>,
   // l'ampoule d'un montage : physique, chimie et technologie
   PCT: <><circle {...sun} cx="24" cy="18" r="10" /><path {...chalk} d="m20 18 2.500 3 3-5 2.500 4M20 28v5h8v-5M22 38h4M7 33h9M32 33h9" /></>,
 };

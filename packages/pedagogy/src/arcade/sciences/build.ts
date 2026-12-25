@@ -14,9 +14,9 @@ import { SCIENCES, SCI_QUESTS, casOf, isNewQuest, premieresOf, questStep, type S
 import { bossOf } from "./boss";
 import { PROGRAMMES, type SciClass, type SciLesson } from "./programmes";
 
-const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct", /* CM2, préparation au CEP */ MATH: "cep", SCIENCES: "sci", LANGUE_FRANCAISE: "fra", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ANGLAIS: "ang", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps" };
+const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct", /* CM2, préparation au CEP */ MATH: "cep", SCIENCES: "sci", LANGUE_FRANCAISE: "fra", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ANGLAIS: "ang", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul" };
 /** Matières de lettres du CM2 : on y parle d'exercices, pas de situations de laboratoire. */
-const LETTRES = new Set(["LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS"]);
+const LETTRES = new Set(["LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES"]);
 /** Les classes qui débutent la matière n'ont pas de troisième niveau. */
 const MAX2 = new Set(["FORM_1", "FORM_2", "QUATRIEME"]);
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
@@ -70,7 +70,7 @@ const FRESH_MIN = 2;
  * Épreuves blanches du CEP : douze questions prises dans douze leçons, dans l'ordre du programme, comme la première partie de l'épreuve.
  * D'une épreuve à l'autre, une leçon ne ressort jamais avec la même question.
  */
-const BLANCHES: Readonly<Record<string, string>> = { MATH: "de maths", SCIENCES: "de sciences", LANGUE_FRANCAISE: "de français", HISTORY: "d'histoire", GEOGRAPHY: "de géographie", ECM: "d'éducation civique", ANGLAIS: "d'anglais", ICT: "d'informatique" };
+const BLANCHES: Readonly<Record<string, string>> = { MATH: "de maths", SCIENCES: "de sciences", LANGUE_FRANCAISE: "de français", HISTORY: "d'histoire", GEOGRAPHY: "de géographie", ECM: "d'éducation civique", ANGLAIS: "d'anglais", ICT: "d'informatique", CULTURES_NATIONALES: "de cultures nationales" };
 const BLANCHES_N = 10, BLANCHE_ROUNDS = 12;
 
 const cache = new Map<string, ReturnType<typeof generate>>();

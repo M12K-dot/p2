@@ -44,18 +44,18 @@ describe("préparation au CEP", () => {
     const times = new Map<number, number>(); for (const g of seen) times.set(rank(notionOf(g)), (times.get(rank(notionOf(g))) ?? 0) + 1);
     expect(times.size).toBe(order.length - 1); expect(Math.min(...times.values())).toBeGreaterThanOrEqual(3);
   });
-  it("français, histoire, géographie, éducation civique, anglais, informatique, arts, sport : 85 leçons, deux notions et trois scènes chacune, trois jeux par leçon", () => {
+  it("français, histoire, géographie, éducation civique, anglais, informatique, arts, sport, cultures : 93 leçons, deux notions et trois scènes chacune, trois jeux par leçon", () => {
     const progs = SCIENCE_PROGRAMMES.filter((c) => c.level === "CM2" && !BASES.includes(c.subject)), lessons = progs.flatMap((p) => p.chapters.flatMap((h) => h.lessons)), names = NOTION_NAMES.filter(isLettres);
-    expect(Object.fromEntries(progs.map((p) => [p.subject, p.chapters.flatMap((h) => h.lessons).length]))).toEqual({ LANGUE_FRANCAISE: 28, HISTORY: 10, GEOGRAPHY: 11, ECM: 11, ANGLAIS: 10, ICT: 7, EDUCATION_ARTISTIQUE: 5, EPS: 3 });
-    expect(lessons.flatMap((l) => l.gens as readonly string[]).sort()).toEqual([...names].sort()); expect(names.length).toBe(170);
+    expect(Object.fromEntries(progs.map((p) => [p.subject, p.chapters.flatMap((h) => h.lessons).length]))).toEqual({ LANGUE_FRANCAISE: 28, HISTORY: 10, GEOGRAPHY: 11, ECM: 11, ANGLAIS: 10, ICT: 7, EDUCATION_ARTISTIQUE: 5, EPS: 3, CULTURES_NATIONALES: 8 });
+    expect(lessons.flatMap((l) => l.gens as readonly string[]).sort()).toEqual([...names].sort()); expect(names.length).toBe(186);
     expect(names.filter((n) => casOf(n).length !== 3)).toEqual([]);
     for (const c of lettres) for (const l of c.lessons) expect(["", "-cas", "-controle"].filter((x) => !c.games.some((g) => g.code.endsWith(`-${l.slug.replace("lecon-", "")}${x}`))), l.slug).toEqual([]);
-    expect(lettres.filter((c) => c.kind === "boss").length).toBe(8);
+    expect(lettres.filter((c) => c.kind === "boss").length).toBe(9);
   });
   it("épreuves blanches des matières de lettres : leçons dans l'ordre, jamais deux fois la même question d'une épreuve à l'autre", () => {
     const by = new Map<string, string[][]>();
     for (const c of lettres) for (const g of c.games) if (/-blanche-\d+$/.test(g.code)) by.set(c.subject, [...(by.get(c.subject) ?? []), g.rules.rounds.map((r) => r.generator)]);
-    expect(Object.fromEntries([...by].map(([k, v]) => [k, v.length]))).toEqual({ LANGUE_FRANCAISE: 10, HISTORY: 8, GEOGRAPHY: 8, ECM: 8, ANGLAIS: 8, ICT: 8 });
+    expect(Object.fromEntries([...by].map(([k, v]) => [k, v.length]))).toEqual({ LANGUE_FRANCAISE: 10, HISTORY: 8, GEOGRAPHY: 8, ECM: 8, ANGLAIS: 8, ICT: 8, CULTURES_NATIONALES: 8 });
     for (const [k, papers] of by) { const all = papers.flat(); expect(new Set(all).size, k).toBe(all.length); expect(papers.every((p) => p.length >= 7), k).toBe(true); }
   });
   it("les jeux de maths du CM2 déjà en ligne sont inchangés", () => {

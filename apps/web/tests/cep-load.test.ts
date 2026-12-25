@@ -70,7 +70,7 @@ it("coupé en route, rien ne paraît ; relancé, tout paraît d'un coup ; rien d
 
 it("un élève de CM2 voit ses anciens jeux, les leçons du CEP et les sciences ; un élève de 3e n'en voit rien", async () => {
   const id = await student("CM2"), a = await arena(id), subjects = subjectsOf(a);
-  expect(subjects.map((s) => s.code)).toEqual(["MATH", "LANGUE_FRANCAISE", "SCIENCES", "ANGLAIS", "HISTORY", "GEOGRAPHY", "ECM", "ICT", "EDUCATION_ARTISTIQUE", "EPS"]);
+  expect(subjects.map((s) => s.code)).toEqual(["MATH", "LANGUE_FRANCAISE", "SCIENCES", "ANGLAIS", "HISTORY", "GEOGRAPHY", "ECM", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES"]);
   expect(subjects[0]!.lessons.map((l) => l.slug).slice(0, 5)).toEqual(["jeux-nombres-operations", "jeux-fractions-decimaux", "jeux-mesures", "jeux-problemes", "jeux-cep-nombres-et-ensembles"]);
   expect(subjects[0]!.lessons.length).toBe(10); const [maths, , sciences] = subjects; expect(sciences!.lessons.length).toBe(7);
   expect([maths!, sciences!].map((s) => s.bosses.map((b) => b.game.name))).toEqual([["Le Sage du baobab", "Le Jury du CEP"], ["La Gardienne de la forêt"]]);

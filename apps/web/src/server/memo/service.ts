@@ -45,7 +45,7 @@ export async function memoBook(userId: string, now = new Date()): Promise<MemoBo
     if (!student) throw new LearningError(403, "Réservé aux élèves.");
     const chapters = !student.academicLevelId ? [] : await tx.chapter.findMany({
       // la physique, la chimie, les sciences, les matières de lettres et les leçons « CEP » du CM2 n'ont pas de cartes mémo : inutile de lire leurs milliers d'exercices
-      where: { status: "PUBLISHED", ...forStudent(student), subject: { code: { notIn: ["PHYSICS", "CHEMISTRY", "PCT", "SCIENCES", "LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS"] } }, NOT: { slug: { startsWith: "jeux-cep-" } } }, orderBy: [{ order: "asc" }, { slug: "asc" }],
+      where: { status: "PUBLISHED", ...forStudent(student), subject: { code: { notIn: ["PHYSICS", "CHEMISTRY", "PCT", "SCIENCES", "LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES"] } }, NOT: { slug: { startsWith: "jeux-cep-" } } }, orderBy: [{ order: "asc" }, { slug: "asc" }],
       select: {
         slug: true, title: true, subject: { select: { code: true } }, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, slug: true, title: true } },
         exercises: { where: { status: "PUBLISHED", generator: { not: null } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { generator: true, skillId: true, lessonId: true } },

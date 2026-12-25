@@ -272,7 +272,7 @@ export function lecteur(sg: Signes) {
   /** `a`, petit, est nettement plus haut que sa voisine : un exposant, pas la lettre d'à côté. */
   const perche = (a: Boite, b: Boite, X: number) => haut(a) < 1.15 * X && a.y1 < b.y1 - 0.4 * X && a.y0 < b.y0 - 0.2 * X;
   /** `a`, petit, pend sous la ligne de sa voisine : un indice. */
-  const pendu = (a: Boite, b: Boite, X: number) => haut(a) < 1.15 * X && haut(b) > 0.9 * X && a.y1 > b.y1 + 0.18 * X && a.y0 > b.y0 + 0.3 * X;
+  const pendu = (a: Boite, b: Boite, X: number) => haut(a) < 1.3 * X && haut(b) > 0.9 * X && a.y1 > b.y1 + 0.18 * X && a.y0 > b.y0 + 0.3 * X;
   const decale = (a: Boite, b: Boite, X: number) => perche(a, b, X) || pendu(a, b, X);
   function lignes(e: Encre, mots: readonly Mot[]): Ligne[] {
     const X = e.X, votes = mots.flatMap((m) => m.s), els = blocs(e, votes);
@@ -288,7 +288,7 @@ export function lecteur(sg: Signes) {
     // Un exposant ou un indice collé à une lettre la suit, même si d'autres signes sont à sa hauteur plus loin.
     const suit = new Map<object, (typeof morceaux)[number]>();
     for (const m of morceaux) {
-      if (m.l.length > 5 || m.l.some((g) => haut(g) > 1.25 * X)) continue;
+      if (m.l.length > 6 || m.l.some((g) => haut(g) > 1.32 * X)) continue;
       const v = morceaux.filter((o) => o !== m && suit.get(o) !== m).flatMap((o) => o.l.map((g) => ({ o, g, d: m.z.x0 - g.x1 }))).filter(({ g, d }) => d > -0.4 * X && d < 0.5 * X && haut(g) > 0.9 * X && haut(g) < 2.4 * X && commun(g.y0, g.y1, m.z.y0, m.z.y1) > 0.1 && decale(m.z, g, X)).sort((a, b) => a.d - b.d)[0];
       if (v && (v.o.l.length > 1 || haut(v.g) > 1.2 * X)) suit.set(m, v.o);
     }
@@ -362,6 +362,8 @@ export function lecteur(sg: Signes) {
       const nombre = NOMBRE.test(m.t) && m.c > 80 && Math.abs(signesVus - chiffres - lettres.length - (m.t.match(/[()[\]]/g)?.length ?? 0) - (m.t.includes("%") ? 1 : 0)) <= (m.t.includes("%") ? 2 : 0);
       // une virgule ou un point d'encre que la lecture des mots n'a pas vus : 91,26 n'est pas 9126
       const points = nombre ? s.filter((k) => haut(k) < 0.6 * X && larg(k) < 0.5 * X && haut(k) > 0.12 * X && my(k) > ecrit(mx(k)) - 0.3 * X).length : 0;
+      // les deux lectures ne voient pas le même chiffre : on relit signe par signe
+      if (nombre) { const g = s.filter((k) => haut(k) > 0.6 * X).sort((a, b) => a.x0 - b.x0), c = m.t.replace(/[.,;:]/g, ""); if (g.length === c.length && g.some((k, i) => { const [t, p] = tete(k); return /\d/.test(c[i]!) && /\d/.test(t) && t !== c[i] && p > 0.6; })) continue; }
       if (nombre && points > (m.t.match(/[.,;:]/g)?.length ?? 0)) continue;
       const repere = !pieces.length && REPERE.test(m.t) && m.c > 55 && m.x0 < z.x0 + 0.5 * X, seul = /^(?:à|[AayY]-t-\p{L}+[.?]?|%|n°|N°)$/u.test(m.t) && m.c > 45;
       if (!mot && !nombre && !repere && !seul) continue;

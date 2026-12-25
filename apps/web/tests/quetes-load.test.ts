@@ -5,6 +5,7 @@ import { MORE_GAMES } from "@p2/pedagogy";
 import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { freshDb, makeReviewer } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
+import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
 import { seedEq2 } from "../../../packages/db/prisma/seed-content";
 import { publishJeux, seedJeux } from "../../../packages/db/prisma/seed-jeux";
 import { loadSciences } from "../../../packages/db/prisma/sciences-au-deploiement";
@@ -21,7 +22,7 @@ beforeAll(async () => {
   const ex = await db.exercise.findMany({ where: { chapter: { slug: { startsWith: "jeux-" } } }, select: { id: true, generator: true } });
   await db.exercise.deleteMany({ where: { id: { in: ex.filter((e) => NEW.test(e.generator ?? "") && !/^(repere|proportion|tableau)\./.test(e.generator!)).map((e) => e.id) } } });
   await publishJeux(db, reviewer, { levels: [...new Set(ARCADE_CHAPTERS.map((c) => c.level))].filter((l) => !CLOSED.includes(l)) });
-  await loadSciences(db); // la physique et la chimie sont en ligne avant les quêtes : elles ne doivent pas bouger
+  await seedProgrammes(db); await loadSciences(db); // la physique et la chimie sont en ligne avant les quêtes : elles ne doivent pas bouger
 }, 300_000);
 afterAll(() => db?.$disconnect());
 

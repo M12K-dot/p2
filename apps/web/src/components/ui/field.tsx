@@ -18,5 +18,5 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
 }
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(control, "appearance-none bg-[length:12px] pr-10", className)} {...rest}>{children}</select>;
+  return <select className={cn(control, className)} {...rest}>{children}</select>;
 }

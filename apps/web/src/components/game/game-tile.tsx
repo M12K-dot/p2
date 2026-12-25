@@ -17,8 +17,8 @@ function LevelStar({ n, state, dark }: { n: number; state: "won" | "open" | "loc
   const ink = state === "won" ? "var(--color-encre)" : line;
   return (
     <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden>
-      <path d={STAR} fill={fill} stroke={line} strokeWidth="2.6" strokeLinejoin="round" strokeDasharray={state === "locked" ? "3 4" : undefined} opacity={state === "locked" ? 0.6 : 1} />
-      <text x="24" y="29.5" textAnchor="middle" fontSize="14" fontWeight="800" fill={ink} opacity={state === "locked" ? 0.7 : 1} style={{ fontFamily: "var(--font-display)" }}>{n}</text>
+      <path d={STAR} fill={fill} stroke={line} strokeWidth={state === "locked" ? 1.8 : 2.6} strokeLinejoin="round" strokeDasharray={state === "locked" ? "2.5 3" : undefined} />
+      <text x="24" y="29.5" textAnchor="middle" fontSize="15" fontWeight="800" fill={ink} style={{ fontFamily: "var(--font-display)" }}>{n}</text>
     </svg>
   );
 }

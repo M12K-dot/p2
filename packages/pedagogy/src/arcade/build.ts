@@ -1,10 +1,11 @@
 /** Passe des définitions de classes (classes.ts) aux chapitres, exercices et jeux enregistrés en base. */
-import { LessonExplanation, WorkedExample } from "../content";
+import { type Block, LessonExplanation, WorkedExample } from "../content";
 import type { GameRules } from "../games";
 import { generate, type Difficulty } from "../generators";
 import { CLASSES, type ClassSpec, type GameSpec, type GenRef, type Scene } from "./classes";
 import type { Loc } from "./core";
-import { type ArcadeKey, type ArcadeName, arcadeKey, baseOf } from "./registry";
+import { type ArcadeKey, type ArcadeName, type BaseName, arcadeKey, baseOf } from "./registry";
+import { MEMO_KINDS, cardText, memoOf, tipText } from "./memos";
 import { SKILL_NAMES } from "./skills";
 import { ARCADE_PREFIX } from "./prefix";
 import { type PlusSpec, plusOf } from "./plus";
@@ -47,6 +48,24 @@ export type ArcadeChapter = {
   skills: { code: string; name: string; order: number }[]; lessons: ArcadeLesson[]; pool: ArcadeExercise[]; games: ArcadeGame[];
 };
 
+/**
+ * Ce que la fiche apprend en plus de la règle : deux façons de retenir (mémos),
+ * l'essentiel en tableau (cartes mémo) et le piège le plus fréquent, tiré des
+ * erreurs que le correcteur reconnaît. Tout vient de contenus déjà relus.
+ */
+function teach(name: ArcadeName, l: Loc, max: Difficulty, order: number) {
+  const L = l === "en" ? 1 : 0, out: Block[] = [];
+  let memo: ReturnType<typeof memoOf> | null = null;
+  try { memo = memoOf(baseOf(name) as BaseName, max < 3); } catch { memo = null; }
+  for (const tip of memo?.tips.slice(0, 2) ?? []) out.push({ kind: "rule", title: MEMO_KINDS[tip[0] as keyof typeof MEMO_KINDS][L], text: tipText(tip, l) });
+  const rows = (memo?.cards ?? []).map((c) => cardText(c, l)).filter(([a, b]) => a.length <= 150 && b.length <= 150).slice(0, 5).map(([a, b]) => [a, b]);
+  if (rows.length >= 2) out.push({ kind: "table", head: L ? ["To remember", "Answer"] : ["À retenir", "Réponse"], rows });
+  const why = new Set<string>();
+  for (let s = 0; s < 8 && why.size < 1; s++) { const sp = generate(arcadeKey(name, l), 301 + 17 * s + order, (1 + (s % Math.min(3, max))) as Difficulty).spec as { pitfalls?: { why: string }[] }; for (const p of sp.pitfalls ?? []) if (p.why.length > 12) why.add(p.why); }
+  for (const w of [...why].slice(0, 1)) out.push({ kind: "warning", text: w });
+  return out;
+}
+
 /** Fiche méthode : la règle, puis un exemple résolu. Tout vient du générateur, donc reste juste s'il évolue. */
 function lesson(c: ClassSpec, name: ArcadeName, max: Difficulty, order: number): ArcadeLesson {
   const key = arcadeKey(name, c.locale), en = c.locale === "en";
@@ -58,7 +77,7 @@ function lesson(c: ClassSpec, name: ArcadeName, max: Difficulty, order: number):
     slug: `methode-${name}`, title: skillName(name, en ? 1 : 0), order, skill,
     explanation: LessonExplanation.parse({
       intro: en ? "The rule to remember, one worked example, then your turn." : "La règle à retenir, un exemple résolu, puis à toi de jouer.",
-      blocks: rules.map((text) => ({ kind: "text", text })), completion: { correctNeeded: 3 },
+      blocks: [...rules.map((text) => ({ kind: "text" as const, text })), ...teach(name, c.locale, max, order)], completion: { correctNeeded: 3 },
     }),
     workedExample: WorkedExample.parse({ statement: ask(ex.statement, ex.question), steps: ex.solution, answer: ex.solution.at(-1)! }),
     exercises: levels.map((difficulty) => ({ generator: key, difficulty, skill })),

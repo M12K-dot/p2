@@ -12,6 +12,15 @@ const sg = (v: number) => (v === 0 ? "" : ` ${v < 0 ? "−" : "+"} ${Math.abs(v)
 const kx = (k: number, v = "x") => (k === 1 ? v : k === -1 ? `−${v}` : `${z(k)}${v}`);
 const lin = (a: number, b: number) => `${kx(a)}${sg(b)}`;
 
+/** Objets du quotidien : la même méthode dans d'autres situations. */
+export const ITEMS: readonly (readonly [string, string, string, string])[] = [
+  ["Un article", "un article", "An item", "an item"], ["Un pagne", "un pagne", "A wrapper", "a wrapper"], ["Un téléphone", "un téléphone", "A phone", "a phone"],
+  ["Un sac de riz", "un sac de riz", "A bag of rice", "a bag of rice"], ["Un vélo", "un vélo", "A bicycle", "a bicycle"], ["Une paire de chaussures", "une paire de chaussures", "A pair of shoes", "a pair of shoes"],
+  ["Un cartable", "un cartable", "A school bag", "a school bag"], ["Une radio", "une radio", "A radio", "a radio"],
+];
+/** Lots vendus à l'unité : [français pluriel, anglais pluriel]. */
+export const LOTS: readonly (readonly [string, string])[] = [["pagnes", "wrappers"], ["cahiers", "exercise books"], ["kilos de mangues", "kilos of mangoes"], ["litres d'essence", "litres of fuel"], ["sacs de ciment", "bags of cement"], ["régimes de plantain", "bunches of plantain"], ["stylos", "pens"]];
+
 function steps(r: Rng, c: Ctx, goal: string, lines: readonly string[], hint: string): Body {
   if (new Set(lines).size !== lines.length) throw new Error(`étapes en double : ${lines.join(" / ")}`);
   const o = order(r, lines.map((x, i) => [x, i] as const), "asc");
@@ -81,7 +90,8 @@ export const G_PLUS: Record<EtapeSkillPlus, Gen> = {
   proportion: (r, d, c) => {
     const u = d === 1 ? 50 * r.int(2, 20) : 25 * r.int(4, 60), a = r.int(2, 9), b = r.int(2, 15);
     if (a === b) return G_PLUS.proportion(r, d === 1 ? 2 : 1, c);
-    return steps(r, c, c.t(`${a} pagnes coûtent ${c.fcfa(a * u)}. On cherche le prix de ${b} pagnes.`, `${a} wrappers cost ${c.fcfa(a * u)}. We look for the price of ${b} wrappers.`), [c.t(`Un pagne : ${c.n(a * u)} ÷ ${a}`, `One wrapper: ${c.n(a * u)} ÷ ${a}`), c.t(`Un pagne : ${c.fcfa(u)}`, `One wrapper: ${c.fcfa(u)}`), `${c.n(u)} × ${b}`, c.fcfa(b * u)], c.t("Retour à l'unité, puis on multiplie.", "Back to one item, then multiply."));
+    const [lf, le] = r.pick(LOTS);
+    return steps(r, c, c.t(`${a} ${lf} coûtent ${c.fcfa(a * u)}. On cherche le prix de ${b} ${lf}.`, `${a} ${le} cost ${c.fcfa(a * u)}. We look for the price of ${b} ${le}.`), [c.t(`Pour 1 : ${c.n(a * u)} ÷ ${a}`, `For 1: ${c.n(a * u)} ÷ ${a}`), c.t(`Pour 1 : ${c.fcfa(u)}`, `For 1: ${c.fcfa(u)}`), `${c.n(u)} × ${b}`, c.fcfa(b * u)], c.t("Retour à l'unité, puis on multiplie.", "Back to one item, then multiply."));
   },
   "equa-diff": (r, d, c) => {
     const a = r.nz(-4, 4), k = r.nz(-6, 6), e = (v: number) => (v === 1 ? "eˣ" : `e^(${kx(v)})`);

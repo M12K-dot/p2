@@ -37,7 +37,7 @@ export const WorkedExample = z.object({
 });
 export type WorkedExample = z.infer<typeof WorkedExample>;
 
-export const InputKindSchema = z.enum(["roots", "number", "coefficients", "choice", "expression", "text", "multi", "order", "point", "curve", "interval", "angles", "bars", "shape", "spots", "signs", "region", "area", "tree", "witness"]);
+export const InputKindSchema = z.enum(["roots", "number", "coefficients", "choice", "expression", "text", "multi", "order", "point", "curve", "interval", "angles", "bars", "shape", "spots", "signs", "region", "area", "tree", "witness", "labo"]);
 
 /** Exercice écrit à la main : énoncé, réponse attendue et correction fixes. */
 export const StaticStatement = z.object({ kind: z.literal("static"), statement: text, question: text, input: InputKindSchema });
@@ -79,5 +79,6 @@ export function inputFor(spec: AnswerSpec): z.infer<typeof InputKindSchema> {
     case "AREA": return "area";
     case "TREE": return "tree";
     case "WITNESS": return "witness";
+    default: return "labo"; // plateaux de laboratoire (labo.ts)
   }
 }

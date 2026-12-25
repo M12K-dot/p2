@@ -12,12 +12,12 @@ for (const who of ["jeux.cm2", "jeux.seconde", "jeux.lsixth"]) {
   check(`${who} : ${types.length} pages de révision, chacune d'une seule matière`, types.length >= 3 && types.every((p) => p.codes.length && p.codes.every((c) => home.get(c).subject === new URL(p.url, "http://x").searchParams.get("matiere"))));
   check(`${who} : aucune page de choix ne contient d'exercice ouvert`, pages[0].codes.length === 0);
   check(`${who} : ${Object.keys(of).length} jeux rangés, page la plus longue : ${Math.max(...lessons.map((p) => p.codes.length))} par leçon`, lessons.every((p) => p.codes.length <= 12));
-  if (who === "jeux.lsixth") check("deux matières : on choisit d'abord la matière", subjects.length === 2 && pages[0].html.includes("Choose your subject") && !pages[0].html.includes('id="lecon-'), subjects.join());
+  if (who === "jeux.lsixth") check("quatre matières : on choisit d'abord la matière", subjects.length === 4 && pages[0].html.includes("Choose your subject") && !pages[0].html.includes('id="lecon-'), subjects.join());
 }
 let r = await get("/eleve/chapitre/jeux-operations-inconnues/jeux", "jeux.cm2"); check("leçon inconnue → 404", r.status === 404, String(r.status));
 r = await get("/eleve/jeux/inconnu", "jeux.cm2"); check("type inconnu → 404", r.status === 404, String(r.status));
 r = await get("/eleve/jeux/cartes?matiere=PHYSICS", "jeux.cm2"); check("matière absente de la classe : on montre celle de l'élève", r.status === 200 && r.html.includes("jeux-cm2-memo-1"), String(r.status));
-r = await get("/eleve/jeux?matiere=PHYSICS", "jeux.lsixth"); check("matière absente : retour au choix", r.status === 200 && r.html.includes("Choose your subject"));
+r = await get("/eleve/jeux?matiere=PCT", "jeux.lsixth"); check("matière absente : retour au choix", r.status === 200 && r.html.includes("Choose your subject"));
 r = await get("/eleve/jeux/cartes"); check("révision sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), r.loc);
 
 // anciens liens
@@ -37,6 +37,6 @@ r = await post("/eleve/jeux/cartes?matiere=MATH", "jeux.cm2", form(memo)); p = a
 check("depuis les cartes : retour aux cartes", p.html.includes(`href="/eleve/jeux/cartes?matiere=MATH#${memo}"`), r.loc);
 r = await get(`${r.loc.split("?")[0]}?de=${encodeURIComponent("https://ailleurs.example")}`, "jeux.cm2"); check("lieu inconnu dans l'adresse → ignoré", r.status === 200 && !/href="[^"]*ailleurs/.test(r.html));
 const quit = forms(p.html).find((f) => f.includes('name="sessionId"')); check("abandonner garde le lieu", quit?.includes('value="cartes:MATH"') && quit.includes(memo));
-r = await get("/eleve", "jeux.lsixth"); check("tableau de bord : une matière par volet", (r.html.match(/<details[^>]*group\/volet/g) ?? []).length === 2 && /<details open="" [^>]*group\/volet[\s\S]{0,400}?Pure Mathematics/.test(r.html), r.html.match(/<details[^>]*group\/volet[\s\S]{0,300}/)?.[0]);
+r = await get("/eleve", "jeux.lsixth"); check("tableau de bord : une matière par volet", (r.html.match(/<details[^>]*group\/volet/g) ?? []).length === 4 && /<details open="" [^>]*group\/volet[\s\S]{0,400}?Pure Mathematics/.test(r.html), r.html.match(/<details[^>]*group\/volet[\s\S]{0,300}/)?.[0]);
 r = await get("/eleve/memo", "jeux.cm2"); check("carnet mémo : une leçon par volet, lien vers les cartes", (r.html.match(/<details[^>]*group\/volet/g) ?? []).length === 4 && r.html.includes('href="/eleve/jeux/cartes"'));
 await done("09 rangement");

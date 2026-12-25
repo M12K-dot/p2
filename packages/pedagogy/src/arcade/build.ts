@@ -4,7 +4,7 @@ import type { GameRules } from "../games";
 import { generate, type Difficulty } from "../generators";
 import { CLASSES, type ClassSpec, type GameSpec, type GenRef, type Scene } from "./classes";
 import type { Loc } from "./core";
-import { type ArcadeKey, type ArcadeName, type BaseName, arcadeKey, baseOf } from "./registry";
+import { type ArcadeKey, type MathName, type BaseName, arcadeKey, baseOf } from "./registry";
 import { MEMO_KINDS, cardText, memoOf, tipText } from "./memos";
 import { SKILL_NAMES } from "./skills";
 import { ARCADE_PREFIX } from "./prefix";
@@ -12,14 +12,14 @@ import { type PlusSpec, plusOf } from "./plus";
 import { type QuestName, questSteps } from "./gen-quetes";
 import { MORE_GAMES, QUEST_TITLES } from "./quests-by-class";
 
-const refOf = (g: GenRef): { name: ArcadeName; max: Difficulty } => { const [name, m] = g.split(":"); return { name: name as ArcadeName, max: (m ? Number(m) : 3) as Difficulty }; };
+const refOf = (g: GenRef): { name: MathName; max: Difficulty } => { const [name, m] = g.split(":"); return { name: name as MathName, max: (m ? Number(m) : 3) as Difficulty }; };
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
 /** Nom de la compétence travaillée, dans la langue de la classe. */
-const skillName = (n: ArcadeName, L: 0 | 1) => SKILL_NAMES[baseOf(n)][L];
+const skillName = (n: MathName, L: 0 | 1) => SKILL_NAMES[baseOf(n)][L];
 /** Nom de compétence dans une phrase : seule l'initiale baisse, jamais un nom propre ni un sigle (Pythagore, PGCD). */
 const PROPER = /^(Pythagor|Thal|Venn|Argand|Newton|Euler|\p{Lu}{2})/u;
 const inline = (s: string) => (PROPER.test(s) ? s : s[0]!.toLowerCase() + s.slice(1));
-export const arcadeSkillCode = (level: string, name: ArcadeName) => `${level}_${baseOf(name)}`.toUpperCase().replace(/-/g, "_");
+export const arcadeSkillCode = (level: string, name: MathName) => `${level}_${baseOf(name)}`.toUpperCase().replace(/-/g, "_");
 
 const ROUND: Record<Scene | "boss", readonly [fr: string, en: string]> = {
   portes: ["Porte", "Door"], loupe: ["Indice", "Clue"], paires: ["Plateau", "Board"], forge: ["Pièce", "Piece"], marche: ["Étal", "Stall"],
@@ -82,7 +82,7 @@ export type ArcadeChapter = {
  * l'essentiel en tableau (cartes mémo) et le piège le plus fréquent, tiré des
  * erreurs que le correcteur reconnaît. Tout vient de contenus déjà relus.
  */
-function teach(name: ArcadeName, l: Loc, max: Difficulty, order: number) {
+function teach(name: MathName, l: Loc, max: Difficulty, order: number) {
   const L = l === "en" ? 1 : 0, out: Block[] = [];
   let memo: ReturnType<typeof memoOf> | null = null;
   try { memo = memoOf(baseOf(name) as BaseName, max < 3); } catch { memo = null; }
@@ -96,7 +96,7 @@ function teach(name: ArcadeName, l: Loc, max: Difficulty, order: number) {
 }
 
 /** Fiche méthode : la règle, puis un exemple résolu. Tout vient du générateur, donc reste juste s'il évolue. */
-function lesson(c: ClassSpec, name: ArcadeName, max: Difficulty, order: number): ArcadeLesson {
+function lesson(c: ClassSpec, name: MathName, max: Difficulty, order: number): ArcadeLesson {
   const key = arcadeKey(name, c.locale), en = c.locale === "en";
   const ex = generate(key, 7 + order, Math.min(2, max) as Difficulty), other = generate(key, 101 + order, 1);
   const rules = [...new Set([...ex.hints, ...other.hints])];
@@ -115,7 +115,7 @@ function lesson(c: ClassSpec, name: ArcadeName, max: Difficulty, order: number):
 
 function chaptersOf(c: ClassSpec): ArcadeChapter[] {
   const L: 0 | 1 = c.locale === "en" ? 1 : 0, base = { curriculum: c.curriculum, level: c.level, locale: c.locale };
-  const owner = new Map<ArcadeName, true>(); // une compétence appartient au premier chapitre qui la travaille
+  const owner = new Map<MathName, true>(); // une compétence appartient au premier chapitre qui la travaille
   const round = (g: GenRef, label: string) => { const { name, max } = refOf(g); return { generator: arcadeKey(name, c.locale), ...(max < 3 ? { max } : {}), label }; };
   const names = (gens: readonly GenRef[]) => [...new Set(gens.map((g) => inline(skillName(refOf(g).name, L))))].join(", ");
   const pool = (gens: readonly GenRef[]): ArcadeExercise[] => gens.flatMap((g) => { const { name, max } = refOf(g); return ([1, 2, 3] as Difficulty[]).filter((d) => d <= max).map((difficulty) => ({ generator: arcadeKey(name, c.locale), difficulty, skill: arcadeSkillCode(c.level, name) })); });

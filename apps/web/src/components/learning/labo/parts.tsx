@@ -1,0 +1,88 @@
+"use client";
+
+import { useRef, type PointerEvent, type ReactNode } from "react";
+import type { LabView } from "@p2/pedagogy/client";
+import { cn } from "@/lib/cn";
+
+/** Pièces communes aux plateaux de physique et de chimie : couleurs, dessins en données, boutons, glisser. */
+export type Lang = "fr" | "en";
+export type View<K extends LabView["kind"]> = Extract<LabView, { kind: K }>;
+export type LabProps<K extends LabView["kind"]> = { board: View<K>; value: string; onChange: (v: string) => void; disabled: boolean; lang: Lang };
+type Shape = NonNullable<View<"vect">["pic"]>[number];
+
+export const INK = "var(--color-ndop-700)", SUN = "var(--color-soleil-400)", CLAY = "var(--color-laterite-500)", LEAF = "var(--color-kola-500)", MUTE = "var(--color-encre-3)", LINE = "var(--color-trait)", WATER = "#a9d3ee";
+const TONES: Record<string, string> = { ink: INK, sun: SUN, clay: CLAY, leaf: LEAF, mute: MUTE, line: LINE, soft: "var(--color-ndop-100)", red: "#d5493b", blue: "#9ccbea", white: "#fff", none: "none" };
+export const tone = (t: string | undefined, or = "none") => (t ? (TONES[t] ?? or) : or);
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+export const minus = (x: number | string) => String(x).replace(/-/g, "−");
+
+/** Nombre écrit comme en classe : 12,5 et 1 200 en français, 12.5 et 1,200 en anglais. */
+export function nf(x: number, digits: number, lang: Lang): string {
+  const s = Math.abs(x).toFixed(digits), [i = "0", f] = s.split("."), g = i.length > 4 || lang === "en" ? i.replace(/\B(?=(\d{3})+(?!\d))/g, lang === "en" ? "," : " ") : i;
+  return `${x < 0 && Number(s) !== 0 ? "−" : ""}${g}${f ? (lang === "en" ? "." : ",") + f : ""}`;
+}
+
+/** Dessin livré par le serveur sous forme de tracés et de textes, jamais de HTML. */
+export function Pic({ shapes }: { shapes: readonly Shape[] }) {
+  return shapes.map((s, i) => ("d" in s
+    ? <path key={i} d={s.d} fill={tone(s.fill)} stroke={tone(s.stroke)} strokeWidth={s.w ?? 2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash ? "6 5" : undefined} />
+    : <text key={i} x={s.x} y={s.y} fontSize={s.size ?? 13} textAnchor={s.at ?? "middle"} fill={tone(s.tone, INK)} fontWeight={600} style={{ fontFamily: "var(--font-sans)" }}>{s.text}</text>));
+}
+
+export function T({ x, y, children, size = 12, at = "middle", fill = MUTE, bold = false }: { x: number; y: number; children: ReactNode; size?: number; at?: "start" | "middle" | "end"; fill?: string; bold?: boolean }) {
+  return <text x={x} y={y} fontSize={size} textAnchor={at} fill={fill} fontWeight={bold ? 700 : 500} style={{ fontFamily: "var(--font-sans)" }}>{children}</text>;
+}
+
+export const btn = "grid min-h-11 min-w-11 place-items-center rounded-xl border-2 border-trait bg-white px-2 text-lg font-bold text-encre-2 enabled:hover:border-ndop-400 enabled:active:translate-y-0.5 disabled:opacity-40";
+export const chip = "inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left text-[0.95rem] font-semibold leading-snug";
+export const svgBox = "mx-auto block w-full max-w-md select-none rounded-2xl border-2 border-ndop-200 bg-white";
+/** Couronne posée sur l'élément au clavier : visible aussi à l'intérieur d'un SVG. */
+export const focusable = "outline-none focus-visible:[filter:drop-shadow(0_0_3px_var(--color-soleil-500))_drop-shadow(0_0_1px_var(--color-soleil-700))]";
+
+export function Board({ help, disabled, name, children }: { help: string; disabled: boolean; name: string; children: ReactNode }) {
+  return (
+    <fieldset disabled={disabled} className="min-w-0 space-y-3" data-jeu={name}>
+      <legend className="mb-2 text-sm text-encre-2">{help}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+/** Compteur à deux boutons ; le nombre est annoncé quand il change. */
+export function Stepper({ label, value, text, onStep, min = false, max = false, disabled, wide = false, children }: { label: string; value?: number; text: string; onStep: (d: 1 | -1) => void; min?: boolean; max?: boolean; disabled: boolean; wide?: boolean; children?: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className={cn("inline-flex items-center gap-1.5 rounded-2xl bg-craie p-1.5", wide && "w-full justify-between")}>
+      <button type="button" className={btn} aria-label={`${label} −`} disabled={disabled || min} onClick={() => onStep(-1)} data-moins>−</button>
+      <output aria-live="polite" data-value={value} className="min-w-10 text-center text-[0.98rem] font-bold text-encre">{children ?? text}</output>
+      <button type="button" className={btn} aria-label={`${label} +`} disabled={disabled || max} onClick={() => onStep(1)} data-plus>+</button>
+    </div>
+  );
+}
+
+/** Position du doigt dans le repère du dessin (le SVG est mis à l'échelle par la page). */
+export function at(e: PointerEvent<SVGSVGElement>, w: number, h: number) {
+  const r = e.currentTarget.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * w, y: ((e.clientY - r.top) / r.height) * h };
+}
+/** Glisser dans un SVG : `grab` dit ce qui est pris (null : rien), `drag` reçoit chaque nouvelle position. */
+export function useDrag<K>(w: number, h: number, disabled: boolean, grab: (p: { x: number; y: number }) => K | null, drag: (k: K, p: { x: number; y: number }) => void) {
+  const held = useRef<{ k: K } | null>(null);
+  return {
+    onPointerDown(e: PointerEvent<SVGSVGElement>) {
+      if (disabled) return;
+      const p = at(e, w, h), k = grab(p);
+      if (k === null) return;
+      held.current = { k }; e.currentTarget.setPointerCapture(e.pointerId); drag(k, p);
+    },
+    onPointerMove(e: PointerEvent<SVGSVGElement>) { if (held.current) drag(held.current.k, at(e, w, h)); },
+    onPointerUp() { held.current = null; },
+    onPointerCancel() { held.current = null; },
+  };
+}
+export const ARROWS: Record<string, readonly [dx: number, dy: number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+/** Flèche avec sa pointe, d'un point à l'autre. */
+export function arrowPath(x1: number, y1: number, x2: number, y2: number, head = 9): string {
+  if (Math.hypot(x2 - x1, y2 - y1) < 1) return "";
+  const a = Math.atan2(y2 - y1, x2 - x1), p = (t: number) => `${(x2 - head * Math.cos(a + t)).toFixed(1)} ${(y2 - head * Math.sin(a + t)).toFixed(1)}`;
+  return `M${x1} ${y1}L${x2} ${y2}M${p(0.45)}L${x2} ${y2}L${p(-0.45)}`;
+}

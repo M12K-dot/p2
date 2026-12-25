@@ -17,6 +17,8 @@ import { LearningError, forStudent, loadRules, toState } from "../learning/servi
  */
 
 export type Lang = "fr" | "en";
+/** Matières dont le boss ne dépend que de leurs propres jeux. */
+const SCIENCES = new Set(["PHYSICS", "CHEMISTRY", "PCT"]);
 type GameConfig = { pitch: string; unlockAfter: string[]; scene: string; /** Part des jeux de la classe à gagner avant ce boss. */ unlockShare: number | null };
 export const configOf = (c: unknown): GameConfig => {
   const o = (c ?? {}) as Partial<GameConfig>;
@@ -140,21 +142,22 @@ export async function arena(userId: string): Promise<Arena> {
 
   // Boss de classe : il s'ouvre quand l'élève a gagné assez de jeux différents de sa classe.
   const regular = all.filter((c) => !c.classBoss), bosses = all.filter((c) => c.classBoss);
-  const pool = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX)).flatMap((c) => c.games);
-  const won = pool.filter((g) => g.wins > 0).length;
+  // Physique, chimie et PCT : chaque matière a son boss, qui ne compte que ses propres jeux. Les boss de maths ne comptent pas ceux des sciences.
+  const side = (subject: string) => (SCIENCES.has(subject) ? subject : "AUTRES");
   // Les cartes mémo et les défis comptent comme des victoires, mais ne relèvent pas la barre : le boss ne s'éloigne jamais quand on ajoute des jeux.
   // Seuls comptent les jeux de leçon arrivés avec le boss : un jeu ajouté plus tard à la classe ne recule pas la barre.
   const bornOf = new Map(data.chapters.flatMap((c) => c.games.map((g) => [g.code, g.createdAt.getTime()] as const)));
-  const lessonGames = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && c.kind === "lesson").flatMap((c) => c.games);
+  const lessonGames = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && c.kind === "lesson").flatMap((c) => c.games.map((g) => ({ code: g.code, side: side(c.subject.code) })));
   const shareOf = new Map(data.chapters.flatMap((c) => c.games.map((g) => [g.code, configOf(g.config).unlockShare] as const)));
-  for (const g of bosses.flatMap((b) => b.games)) {
-    const born = (bornOf.get(g.code) ?? Infinity) + 10 * 60_000, programme = lessonGames.filter((x) => (bornOf.get(x.code) ?? 0) <= born).length;
+  for (const [g, mine] of bosses.flatMap((b) => b.games.map((x) => [x, side(b.subject.code)] as const))) {
+    const won = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && side(c.subject.code) === mine).flatMap((c) => c.games).filter((x) => x.wins > 0).length;
+    const born = (bornOf.get(g.code) ?? Infinity) + 10 * 60_000, programme = lessonGames.filter((x) => x.side === mine && (bornOf.get(x.code) ?? 0) <= born).length;
     const needed = Math.ceil(programme * (shareOf.get(g.code) ?? 0));
     g.gate = { won: Math.min(won, needed), needed };
     if (won < needed) {
       const left = needed - won;
       g.unlocked = false;
-      g.lockReason = g.lang === "en" ? `Win ${left} more game${left > 1 ? "s" : ""} in your class to face this boss.` : `Gagne encore ${left} jeu${left > 1 ? "x" : ""} de ta classe pour affronter ce boss.`;
+      g.lockReason = g.lang === "en" ? `Win ${left} more game${left > 1 ? "s" : ""} ${mine === "AUTRES" ? "in your class" : "in this subject"} to face this boss.` : `Gagne encore ${left} jeu${left > 1 ? "x" : ""} ${mine === "AUTRES" ? "de ta classe" : "de cette matière"} pour affronter ce boss.`;
     }
   }
   const everything = all.flatMap((c) => c.games);

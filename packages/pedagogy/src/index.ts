@@ -10,6 +10,7 @@ export * from "./boards";
 export * from "./boards-plus";
 export * from "./boards-all";
 export * from "./claims";
+export { LAB_TYPES, LabSpec, gradeLab, idealLab, isLab, labView, type LabView, type Shape } from "./labo";
 export * from "./reading";
 export * from "./generators";
 export * from "./arcade";

@@ -4,7 +4,7 @@
  * Les exercices générés sont montrés par des exemples tirés du moteur.
  */
 import {
-  AnswerSpec, GameRules, LessonExplanation, StaticExercise, WorkedExample, anySolutionOf, curveText, generate, grade, intervalText, isBoard, isGeneratorKey, isPlus, radText, ratOf, segOf,
+  AnswerSpec, GameRules, LessonExplanation, StaticExercise, WorkedExample, anySolutionOf, curveText, generate, grade, gradeLab, idealLab, intervalText, isBoard, isGeneratorKey, isLab, isPlus, radText, ratOf, segOf,
   type BoardSpec, type Coeffs, type Difficulty, type PlusSpec, type SimpleSpec,
 } from "@p2/pedagogy";
 import { LessonContent } from "@/components/learning/lesson-content";
@@ -49,6 +49,7 @@ function plus(spec: PlusSpec): string {
 export function expectedAnswer(specInput: unknown): string {
   const spec = AnswerSpec.parse(specInput);
   if (isBoard(spec)) return isPlus(spec) ? plus(spec) : board(spec);
+  if (isLab(spec)) { const g = gradeLab(spec, idealLab(spec), false); return "expected" in g ? g.expected : ""; }
   if (spec.type === "MULTI_STEP") return spec.parts.map((p) => `${p.label} → ${simple(p.spec)}`).join(" · ");
   return simple(spec);
 }

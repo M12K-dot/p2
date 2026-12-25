@@ -7,7 +7,8 @@ Terminale, sous-systèmes francophone et anglophone.
 jeux, référentiel et programmes, comptes parents/enseignants/établissements, offres et paiements,
 finalisation (PWA, hors ligne, durcissement, tests de bout en bout). Plan : [`docs/00-audit-et-plan.md`](docs/00-audit-et-plan.md) ;
 couverture : [`docs/01-couverture-cameroun.md`](docs/01-couverture-cameroun.md) ;
-mise en production et sauvegardes : [`docs/02-deploiement.md`](docs/02-deploiement.md).
+mise en production et sauvegardes : [`docs/02-deploiement.md`](docs/02-deploiement.md) ;
+physique, chimie et PCT : [`docs/03-physique-chimie.md`](docs/03-physique-chimie.md).
 
 Contenu à ce jour : 462 jeux de maths pour 20 classes (CM2 → Terminale, Class 6 → Upper Sixth, technique), dont 387 dans les
 16 classes ouvertes à l'inscription, des cartes et techniques de mémorisation pour 104 compétences (page « Carnet mémo »),

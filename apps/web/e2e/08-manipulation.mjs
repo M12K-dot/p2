@@ -6,7 +6,7 @@ const PLATEAU = /data-jeu="(courbe|droite|cercle|barres)"/;
 for (const [who, prefix, lang] of [["jeux.seconde", "jeux-seconde-", "fr"], ["jeux.lsixth", "jeux-lower-sixth-", "en"]]) {
   const r = await get("/eleve/jeux", who);
   check(`${who} : arène de sa classe`, r.status === 200 && r.html.includes(`<html lang="${lang}"`), String(r.status));
-  const { of } = await gamePages(who), codes = Object.keys(of).filter((c) => c.startsWith(prefix));
+  const { of } = await gamePages(who), codes = Object.keys(of).filter((c) => c.startsWith(prefix) && !/-(phy|chi)-/.test(c));
   let boards = 0, opened = 0, leaks = 0;
   const kinds = new Set();
   for (const c of codes) {

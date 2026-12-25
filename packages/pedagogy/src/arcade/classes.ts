@@ -8,11 +8,11 @@
  * (« couvre toutes les leçons de tous les programmes ») mais restent fermées : leurs chapitres
  * ne sont pas publiés tant que le propriétaire du projet ne les ouvre pas.
  */
-import type { ArcadeName } from "./registry";
+import type { MathName } from "./registry";
 import type { Loc } from "./core";
 
 export type Scene = "portes" | "loupe" | "paires" | "forge" | "marche" | "pirogue" | "mont" | "tambours" | "cartes" | "danse" | "griot" | "atelier" | "quete";
-export type GenRef = ArcadeName | `${ArcadeName}:${1 | 2}`;
+export type GenRef = MathName | `${MathName}:${1 | 2}`;
 export type GameSpec = readonly [scene: Scene, name: string, gens: readonly GenRef[]];
 export type ChapterSpec = { slug: string; title: string; summary: string; gens: readonly GenRef[]; games: readonly GameSpec[]; tracks?: readonly string[]; subject?: string };
 export type BossSpec = { slug: string; name: string; gens: readonly GenRef[]; tracks?: readonly string[] };

@@ -51,6 +51,7 @@ for s in 02-langues.mjs 03-programmes.mjs 04-comptes.mjs 05-paiements.mjs 06-sec
 run 07-jeux.mjs
 run 08-manipulation.mjs
 run 09-rangement.mjs
+run 10-sciences.mjs
 
 echo
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Tous les scénarios sont passés. Journaux : $WORK"; else echo "Scénarios en échec : ${FAILED[*]} (journaux : $WORK)"; exit 1; fi

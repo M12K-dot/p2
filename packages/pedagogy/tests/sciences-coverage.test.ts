@@ -61,7 +61,7 @@ describe("chaque leçon de physique et de chimie a son jeu", () => {
  * Le deuxième envoi (cas/suite-*.ts, quetes/*-suite.ts) est-il écrit ? À passer à `true` une fois tous les lots réunis :
  * les seuils montent alors au double du premier envoi, et ils valent pour toutes les classes (elles sont toutes ouvertes).
  */
-const SUITE_ECRITE = false;
+const SUITE_ECRITE = true;
 /** Classes sans quête, et avec des leçons sans situation, tant que la suite n'est pas là. */
 const A_COMPLETER = new Set(SUITE_ECRITE ? [] : ["CAP", "BT", "BTS_1", "BTS_2", "CONCOURS_BAC"]);
 /** Genre d'un jeu, dans l'ordre où il est venu sur le site : base, situations, quêtes, puis la suite, puis les nouvelles quêtes. */

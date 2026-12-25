@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { pickCards, type FlashCard } from "@/lib/leitner";
-import { markDone, type WayLesson } from "@/lib/memo-ways";
+import { markDone, talkCards, type WayLesson } from "@/lib/memo-ways";
 import { Helps, LessonPicker, SortRow, WayEnd, useLesson, type WayProps } from "./parts";
 
 const SECONDS = 60, POINTS = 5;
@@ -49,7 +49,7 @@ function Talk({ userId, lesson, onBusy, onOther }: { userId: string; lesson: Way
           <button key={a.name} type="button" data-public aria-pressed={who === i} onClick={() => setWho(i)} className={cn("rounded-2xl border-2 px-4 py-3 text-left", who === i ? "border-ndop-700 bg-ndop-50" : "border-trait bg-white hover:border-ndop-400")}><b className="block">{a.name}</b><span className="text-sm text-encre-2">{a.rule}</span></button>
         ))}
       </div>
-      <Button type="button" size="lg" data-parler disabled={!ready} onClick={() => talk(pickCards(lesson.cards, boxes, Date.now(), POINTS))}>{t.start}</Button>
+      <Button type="button" size="lg" data-parler disabled={!ready} onClick={() => talk(talkCards(lesson.cards, (left, n) => pickCards(left, boxes, Date.now(), n), POINTS))}>{t.start}</Button>
     </Card>
   );
   if (step === "talk") return (
@@ -62,7 +62,7 @@ function Talk({ userId, lesson, onBusy, onOther }: { userId: string; lesson: Way
       <ul className="space-y-2.5">
         {points.map((c) => { const open = stuck.includes(c.id); return (
           <li key={c.id}><button type="button" data-bloque aria-expanded={open} disabled={open} onClick={() => setStuck([...stuck, c.id])} className={cn("flex min-h-13 w-full items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-left", open ? "border-soleil-500 bg-soleil-100" : "border-trait bg-white hover:border-ndop-400")}>
-            <span className="min-w-0 flex-1 leading-snug font-semibold break-words"><MathText>{c.q}</MathText>{open ? <span className="mt-0.5 block text-ndop-800"><MathText>{`→ ${c.a}`}</MathText></span> : null}</span>
+            <span className="min-w-0 flex-1 leading-snug font-semibold break-words">{c.kind === "p" ? <span className="block text-sm text-laterite-700">{c.ask}</span> : null}<MathText>{c.q}</MathText>{open ? <span className="mt-0.5 block text-ndop-800"><MathText>{`→ ${c.a}`}</MathText></span> : null}</span>
             <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-soleil-700"><Icon name="ampoule" size={18} />{open ? null : t.stuck}</span>
           </button></li>
         ); })}

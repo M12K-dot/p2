@@ -86,11 +86,11 @@ export const PROG_MEMOS: Record<keyof typeof programmes, Memo> = {
   },
   "racines-complexes": {
     tips: [["phrase", "Δ négatif ? Pas de panique : √(−Δ) devient i√(−Δ), et les deux solutions sont conjuguées.", "Negative Δ? No problem: √(−Δ) becomes i√(−Δ), and the two solutions are conjugates."], ["image", "Les racines n-ièmes forment un polygone régulier posé sur un cercle.", "The nth roots form a regular polygon sitting on a circle."]],
-    cards: [["Solutions si Δ < 0", "(−b ± i√(−Δ))/2a", "Solutions if Δ < 0", "(−b ± i√(−Δ))/2a"], ["z² + 1 = 0", "z = i ou z = −i", "z² + 1 = 0", "z = i or z = −i"], ["Nombre de solutions de zⁿ = a", "n", "Number of solutions of zⁿ = a", "n"], ["Module des solutions de z³ = 8", "2", "Modulus of the solutions of z³ = 8", "2"]],
+    cards: [["Solutions si Δ < 0", "(−b ± i√(−Δ))/2a", "Solutions if Δ < 0", "(−b ± i√(−Δ))/2a"], ["z² + 1 = 0", "z = i ou z = −i", "z² + 1 = 0", "z = i or z = −i"], ["Nombre de solutions de zⁿ = a, avec a ≠ 0", "n", "Number of solutions of zⁿ = a, with a ≠ 0", "n"], ["Module des solutions de z³ = 8", "2", "Modulus of the solutions of z³ = 8", "2"]],
   },
   similitude: {
     tips: [["phrase", "z′ = az + b : le module de a donne le rapport, son argument donne l'angle.", "z′ = az + b: the modulus of a gives the ratio, its argument gives the angle."], ["test", "Le centre ne bouge pas : vérifie que ω = aω + b.", "The centre does not move: check that ω = aω + b."]],
-    cards: [["Rapport de z′ = 2iz", "2", "Ratio of z′ = 2iz", "2"], ["Angle de z′ = 2iz", "90°", "Angle of z′ = 2iz", "90°"], ["Centre de z′ = az + b", "b/(1 − a)", "Centre of z′ = az + b", "b/(1 − a)"], ["a réel positif", "homothétie", "a a positive real", "enlargement"], ["|a| = 1", "rotation", "|a| = 1", "rotation"]],
+    cards: [["Rapport de z′ = 2iz", "2", "Ratio of z′ = 2iz", "2"], ["Angle de z′ = 2iz", "90°", "Angle of z′ = 2iz", "90°"], ["Centre de z′ = az + b", "b/(1 − a)", "Centre of z′ = az + b", "b/(1 − a)"], ["a réel positif, a ≠ 1", "homothétie", "a positive real, a ≠ 1", "enlargement"], ["|a| = 1, avec a ≠ 1", "rotation", "|a| = 1, with a ≠ 1", "rotation"]],
   },
   "plans-3d": {
     tips: [["lien", "Les coefficients de x, y et z dans l'équation du plan sont les coordonnées d'un vecteur normal.", "The coefficients of x, y and z in the equation of a plane are a normal vector."], ["astuce", "Distance d'un point au plan : remplace ses coordonnées, puis divise par la norme du vecteur normal.", "Distance from a point to a plane: substitute its coordinates, then divide by the length of the normal vector."]],
@@ -102,7 +102,7 @@ export const PROG_MEMOS: Record<keyof typeof programmes, Memo> = {
   },
   "noyau-image": {
     tips: [["phrase", "Noyau : tout ce que f écrase sur zéro. Image : tout ce que f peut atteindre.", "Kernel: everything f squashes to zero. Image: everything f can reach."], ["test", "Dans le plan : dim Ker f + dim Im f = 2. Déterminant non nul : noyau réduit à 0.", "In the plane: dim Ker f + dim Im f = 2. Non-zero determinant: the kernel is just 0."]],
-    cards: [["u dans le noyau", "f(u) = 0", "u in the kernel", "f(u) = 0"], ["Déterminant non nul", "f bijective", "Non-zero determinant", "f bijective"], ["Théorème du rang, plan", "dim Ker + dim Im = 2", "Rank theorem in the plane", "dim Ker + dim Im = 2"], ["Rang de f", "dim Im f", "Rank of f", "dim Im f"], ["Noyau de f", "vecteurs envoyés sur 0", "Kernel of f", "vectors sent to 0"], ["Image de f", "vecteurs atteints par f", "Image of f", "vectors reached by f"], ["dim noyau + dim image", "dimension de départ", "dim kernel + dim image", "starting dimension"], ["Noyau réduit à 0", "f injective", "Kernel is only 0", "f is one-to-one"]],
+    cards: [["u dans le noyau", "f(u) = 0", "u in the kernel", "f(u) = 0"], ["Déterminant non nul", "f bijective", "Non-zero determinant", "f bijective"], ["Théorème du rang, plan", "dim Ker + dim Im = 2", "Rank theorem in the plane", "dim Ker + dim Im = 2"], ["Rang de f", "dim Im f", "Rank of f", "dim Im f"], ["Noyau de f", "vecteurs envoyés sur 0", "Kernel of f", "vectors sent to 0"], ["Image de f", "vecteurs atteints par f", "Image of f", "vectors reached by f"], ["dim noyau + dim image", "dimension de départ", "dim kernel + dim image", "starting dimension"], ["Noyau d'une application linéaire injective", "{0}", "Kernel of a one-to-one linear map", "{0}"]],
   },
   graphes: {
     tips: [["astuce", "Chaque arête a deux bouts : la somme des degrés vaut deux fois le nombre d'arêtes.", "Each edge has two ends: the degrees add up to twice the number of edges."], ["rythme", "Zéro sommet impair : un cycle. Deux sommets impairs : une chaîne. Plus : rien.", "No odd vertex: a circuit. Two odd vertices: a trail. More: neither."]],
@@ -134,7 +134,7 @@ export const PROG_MEMOS: Record<keyof typeof programmes, Memo> = {
   },
   poisson: {
     tips: [["phrase", "Poisson compte les événements rares : moyenne et variance valent toutes deux λ.", "Poisson counts rare events: the mean and the variance are both λ."], ["astuce", "Deux Poisson indépendantes s'ajoutent : leurs λ s'ajoutent aussi.", "Two independent Poisson variables add: so do their λs."]],
-    cards: [["P(X = k), loi de Poisson", "e^(−λ) λᵏ / k!", "P(X = k), Poisson", "e^(−λ) λᵏ / k!"], ["Espérance de Po(λ)", "λ", "Mean of Po(λ)", "λ"], ["Variance de Po(λ)", "λ, aussi", "Variance of Po(λ)", "λ as well"], ["B(n ; p), n grand, p petit", "Po(np)", "B(n, p), large n, small p", "Po(np)"]],
+    cards: [["P(X = k), loi de Poisson", "e^(−λ) λᵏ / k!", "P(X = k), Poisson", "e^(−λ) λᵏ / k!"], ["Espérance de Po(λ)", "λ", "Mean of Po(λ)", "λ"], ["Variance de Po(5)", "5", "Variance of Po(5)", "5"], ["B(n ; p), n grand, p petit", "Po(np)", "B(n, p), large n, small p", "Po(np)"]],
   },
   "intervalle-confiance": {
     tips: [["phrase", "Plus l'échantillon est grand, plus l'erreur type σ/√n est petite.", "The larger the sample, the smaller the standard error σ/√n."], ["astuce", "À 95 %, on va à 1,96 erreur type de chaque côté de la moyenne.", "At 95%, go 1.96 standard errors either side of the mean."]],

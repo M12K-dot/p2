@@ -1,5 +1,5 @@
 import "server-only";
-import { MEMO_KINDS, askOf, baseOfKey, cardId, cardText, isExtraChapter, MEMOS, SKILL_NAMES, isMemoChapter, memoOf, tipText, type BaseName, type MemoKind } from "@p2/pedagogy";
+import { MEMO_KINDS, askOf, baseOfKey, cardId, cardText, fondNote, isExtraChapter, isShort, MEMOS, SKILL_NAMES, isMemoChapter, memoOf, tipText, type BaseName, type MemoKind } from "@p2/pedagogy";
 import type { FlashCard } from "@/lib/leitner";
 import { asUser } from "../db";
 import { LearningError, forStudent } from "../learning/service";
@@ -11,7 +11,9 @@ import { LearningError, forStudent } from "../learning/service";
  */
 type Lang = "fr" | "en";
 export type MemoTipText = { kind: MemoKind; label: string; text: string };
-export type MemoSkill = { id: BaseName; name: string; tips: MemoTipText[]; cards: FlashCard[]; due: boolean; mastery: number | null };
+/** La leçon qui enseigne la compétence. Fermée : le lien mène au chapitre, où l'élève voit ce qu'il doit valider avant. */
+export type MemoLesson = { href: string; title: string; open: boolean };
+export type MemoSkill = { id: BaseName; name: string; tips: MemoTipText[]; cards: FlashCard[]; due: boolean; mastery: number | null; lesson: MemoLesson | null };
 export type MemoChapter = { slug: string; title: string; lessons: number; skills: MemoSkill[] };
 export type MemoBook = { lang: Lang; chapters: MemoChapter[]; due: MemoSkill[]; cards: number; hasGames: boolean };
 
@@ -23,11 +25,17 @@ export function memoSkill(id: BaseName, lang: Lang, full = false): Pick<MemoSkil
     id, name,
     tips: m.tips.map((t) => ({ kind: t[0], label: MEMO_KINDS[t[0]][lang === "en" ? 1 : 0], text: tipText(t, lang) })),
     cards: m.cards.map((c, i) => {
-      const [q, a] = cardText(c, lang), at = place.indexOf(c);
-      return { id: cardId(id, c), skill: name, q, a, ask, tip: tipText(m.tips[i % m.tips.length]!, lang), ...(at < 0 ? {} : { old: `${id}.${at}` }) };
-    }),
+      const [q, a] = cardText(c, lang), at = place.indexOf(c), note = fondNote(c, lang), short = isShort(c);
+      return {
+        id: cardId(id, c), skill: name, of: id, q, a, short, ask: short ? ask : note?.kind === "p" ? note.label : null, tip: tipText(m.tips[i % m.tips.length]!, lang),
+        ...(note ? { kind: note.kind, label: note.label, why: note.why } : {}), ...(at < 0 ? {} : { old: `${id}.${at}` }),
+      };
+      // le sens d'abord, puis ce qu'il faut savoir, l'emploi, l'exemple, et l'erreur à repérer une fois la règle connue
+    }).sort((x, y) => RANK[x.kind ?? "f"] - RANK[y.kind ?? "f"]),
   };
 }
+
+const RANK = { s: 0, f: 1, q: 2, e: 3, p: 4 } as const;
 
 const langOfKey = (k: string): Lang => (k.includes(".en.") ? "en" : "fr");
 
@@ -38,10 +46,11 @@ export async function memoBook(userId: string, now = new Date()): Promise<MemoBo
     const chapters = !student.academicLevelId ? [] : await tx.chapter.findMany({
       where: { status: "PUBLISHED", ...forStudent(student) }, orderBy: [{ order: "asc" }, { slug: "asc" }],
       select: {
-        slug: true, title: true, lessons: { where: { status: "PUBLISHED" }, select: { id: true } },
-        exercises: { where: { status: "PUBLISHED", generator: { not: null } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { generator: true, skillId: true } },
+        slug: true, title: true, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, slug: true, title: true } },
+        exercises: { where: { status: "PUBLISHED", generator: { not: null } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { generator: true, skillId: true, lessonId: true } },
       },
     });
+    const done = new Set((await tx.lessonProgress.findMany({ where: { studentId: userId, status: "COMPLETED", lessonId: { in: chapters.flatMap((c) => c.lessons.map((l) => l.id)) } }, select: { lessonId: true } })).map((p) => p.lessonId));
     const progress = await tx.learningProgress.findMany({ where: { studentId: userId, attempts: { gt: 0 }, skillId: { in: [...new Set(chapters.flatMap((c) => c.exercises.map((e) => e.skillId)))] } }, select: { skillId: true, mastery: true, nextReviewAt: true } });
     const of = new Map(progress.map((p) => [p.skillId, p]));
     // Une compétence est travaillée dans plusieurs chapitres (leçon, mémo, boss) : on garde sa maîtrise la plus basse et sa révision la plus proche.
@@ -68,7 +77,10 @@ export async function memoBook(userId: string, now = new Date()): Promise<MemoBo
         const base = baseOfKey(e.generator!);
         if (!base || placed.has(base)) continue;
         placed.add(base);
-        skills.push({ ...memoSkill(base, lang, whole.has(base)), ...seen.get(base)! });
+        // le premier exercice de la compétence n'est pas toujours rattaché à une leçon (jeu du chapitre) : on cherche celui qui l'est
+        const at = c.lessons.findIndex((l) => c.exercises.some((x) => x.lessonId === l.id && baseOfKey(x.generator!) === base)), l = c.lessons[at];
+        const open = !!l && (at === 0 || done.has(l.id) || done.has(c.lessons[at - 1]!.id));
+        skills.push({ ...memoSkill(base, lang, whole.has(base)), ...seen.get(base)!, lesson: l ? { href: `/eleve/chapitre/${c.slug}${open ? `/lecon/${l.slug}` : ""}`, title: l.title, open } : null });
       }
       if (skills.length) out.push({ slug: c.slug, title: c.title, lessons: c.lessons.length, skills });
     }

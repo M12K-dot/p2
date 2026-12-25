@@ -265,6 +265,10 @@ const fr = {
     boxesAria: "Tes cartes par étape", toLearn: "à apprendre", every: (d: number) => (d === 1 ? "revient demain" : `revient dans ${d} jours`),
     onDevice: "Une carte sue le jour prévu avance d'une calebasse et revient plus tard ; une carte ratée repart de la première. Ce rangement est gardé sur cet appareil.",
     dueTitle: "À revoir aujourd'hui", dueText: "D'après tes exercices, c'est le bon moment pour ces compétences.", dueNone: "Rien d'urgent. Tes cartes et tes jeux entretiennent ce que tu sais déjà.", dueMore: (n: number) => `et ${n} autre${s(n, "", "s")} plus bas`, dueBadge: "À revoir",
+    right: "Juste !", wrong: "Pas cette fois.", youSaid: "Ta réponse :", next: "Carte suivante", wasRight: "C'était juste", dontKnow: "Je ne sais pas", checkIt: "Vérifier",
+    choose: "Choisis la bonne réponse", chooseCue: "À quelle question répond cette carte ?", write: "Écris la réponse", trueOrFalse: "Vrai ou faux ?", yes: "Vrai", no: "Faux",
+    reread: (l: string) => `Relire : ${l}`, unlock: (l: string) => `À débloquer : ${l}`, practise: "S'entraîner",
+    focus: { label: "Que veux-tu revoir ?", all: "Tout, au bon moment", kinds: "Un genre de carte", sens: "Le sens et l'emploi", erreurs: "Les erreurs à trouver", exemples: "Les exemples", chapters: "Un chapitre" },
     playMemo: "Jouer aux jeux de mémo",
     howTitle: "Cinq façons de mieux retenir", howText: "Relire donne l'impression de savoir. Ces cinq activités te font chercher dans ta mémoire, avec les leçons de ta classe : choisis-en une et commence.",
     methods: [
@@ -563,6 +567,10 @@ const en: Messages = {
     boxesAria: "Your cards by stage", toLearn: "to learn", every: (d) => (d === 1 ? "back tomorrow" : `back in ${d} days`),
     onDevice: "A card you know on the right day moves on one calabash and comes back later; a card you miss goes back to the first. This is kept on this device.",
     dueTitle: "Due for review today", dueText: "Your exercises show that now is the right time for these skills.", dueNone: "Nothing urgent. Your cards and games keep what you know fresh.", dueMore: (n) => `and ${n} more below`, dueBadge: "Due",
+    right: "Correct!", wrong: "Not this time.", youSaid: "Your answer:", next: "Next card", wasRight: "I was right", dontKnow: "I don't know", checkIt: "Check",
+    choose: "Choose the right answer", chooseCue: "Which question does this card answer?", write: "Write the answer", trueOrFalse: "True or false?", yes: "True", no: "False",
+    reread: (l) => `Read again: ${l}`, unlock: (l) => `To unlock: ${l}`, practise: "Practise",
+    focus: { label: "What do you want to review?", all: "Everything, at the right time", kinds: "One kind of card", sens: "Meaning and use", erreurs: "Mistakes to find", exemples: "Examples", chapters: "One chapter" },
     playMemo: "Play the memo games",
     howTitle: "Five ways to remember better", howText: "Reading again makes you feel you know it. These five activities make you search your memory, using your own class lessons: pick one and start.",
     methods: [

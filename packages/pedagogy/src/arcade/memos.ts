@@ -8,6 +8,7 @@
  * `plus` contient ce qui sort du programme quand la classe s'arrête au niveau 2.
  */
 import { ASK, MORE } from "./memos-more";
+import { fondOf, isShort } from "./memos-fond";
 import type { BaseName } from "./registry";
 import { PROG_MEMOS } from "./memos-programmes";
 
@@ -457,8 +458,10 @@ export const MEMOS: Record<BaseName, Memo> = {
 /** Compétences dont une partie des cartes dépasse le niveau 2 : la version « base » sert aux classes plafonnées. */
 export const memoOf = (name: BaseName, base = false): { tips: readonly MemoTip[]; cards: readonly MemoCard[] } => {
   const m = MEMOS[name], more = MORE[name] ?? [], plus = base ? undefined : m.plus;
-  return { tips: [...m.tips, ...(plus?.tips ?? [])], cards: [...m.cards, ...(plus?.cards ?? []), ...more] };
+  return { tips: [...m.tips, ...(plus?.tips ?? [])], cards: [...m.cards, ...(plus?.cards ?? []), ...more, ...fondOf(name)] };
 };
+/** Les cartes qu'un jeu peut mélanger : réponses courtes, une seule bonne par question. */
+export const gameCards = (name: BaseName, base = false): readonly MemoCard[] => memoOf(name, base).cards.filter(isShort);
 /** Consigne d'un paquet, quand la question seule ne dit pas quoi faire. */
 export const askOf = (name: BaseName, l: "fr" | "en"): string | null => ASK[name]?.[l === "fr" ? 0 : 1] ?? null;
 /**

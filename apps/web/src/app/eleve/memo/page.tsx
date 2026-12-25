@@ -7,6 +7,7 @@ import { FlashDeck } from "@/components/memo/flash-deck";
 import { MemoSkillCard } from "@/components/memo/memo-skill";
 import { getT } from "@/i18n/server";
 import { WayDone } from "@/components/memo/ways/parts";
+import { staggered } from "@/lib/leitner";
 import { WAYS, WAY_ICON } from "@/lib/memo-ways";
 import { requireUser } from "@/server/auth/session";
 import { memoBook } from "@/server/memo/service";
@@ -29,7 +30,7 @@ export default async function MemoPage() {
   );
   const skills = book.chapters.flatMap((c) => c.skills), due = book.due;
   // les compétences à revoir passent devant dans la séance de cartes
-  const deck = [...due, ...skills.filter((k) => !k.due)].flatMap((k) => k.cards);
+  const deck = staggered([...due, ...skills.filter((k) => !k.due)]);
 
   return (
     <div className="space-y-10">
@@ -41,7 +42,7 @@ export default async function MemoPage() {
       <div className="grid gap-4 lg:grid-cols-[1.500fr_1fr]">
         <Card className="sm:p-6" lang={book.lang}>
           <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t.session}</h2>
-          <FlashDeck userId={s.user.id} cards={deck} />
+          <FlashDeck userId={s.user.id} cards={deck} groups={book.chapters.map((c) => ({ id: c.slug, label: c.title, skills: c.skills.map((k) => k.id) }))} lessons={Object.fromEntries(skills.flatMap((k) => (k.lesson ? [[k.id, k.lesson]] : [])))} />
         </Card>
         <Card className="flex flex-col gap-3 sm:p-6">
           <h2 className="text-xl font-bold">{t.dueTitle}</h2>

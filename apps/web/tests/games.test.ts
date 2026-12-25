@@ -250,3 +250,40 @@ describe("classements", () => {
     expect(a.boards.some((x) => x.scope === "CLASS")).toBe(false);
   });
 });
+
+describe("avantages réservés aux abonnés", () => {
+  const reserve = (off: string[]) => {
+    const value = Object.fromEntries(off.map((k) => [k, false]));
+    return db.appSetting.upsert({ where: { key: "billing.freeBenefits" }, create: { key: "billing.freeBenefits", value }, update: { value } });
+  };
+  it("boss et niveau 3 : refusés sans abonnement, ouverts avec Premium, partie commencée jamais coupée", async () => {
+    const d = { db, totpKey: process.env.TOTP_ENCRYPTION_KEY!, ipSalt: process.env.IP_HASH_SALT!, sessionTtlDays: 30, now: () => new Date() };
+    const id = (await registerUser(d, { kind: "STUDENT", username: "jeu.delta", password: "maths2026d", displayName: "Delta", levelId: await levelId(db) })).userId;
+    await db.appSetting.upsert({ where: { key: "billing.freeDailyActivities" }, create: { key: "billing.freeDailyActivities", value: 500 }, update: { value: 500 } });
+    const all = await db.lesson.findMany({ select: { slug: true } });
+    await completeLessons(id, all.map((l) => l.slug));
+    const { arena } = await import("@/server/games/catalog");
+    const cards = [...(await arena(id)).chapters, ...(await arena(id)).bosses].flatMap((c) => c.games);
+    const boss = cards.find((g) => g.boss)!, plain = cards.find((g) => !g.boss && g.unlocked && g.maxStars === 3)!;
+    expect(boss).toBeTruthy();
+    await reserve(["boss", "jeux_niveau3"]);
+    expect(boss.unlocked).toBe(true);
+    await expect(games.startGame(id, boss.code)).rejects.toMatchObject({ status: 402, benefit: "boss" });
+    // le niveau 3 gagné reste réservé
+    const g = await db.game.findUniqueOrThrow({ where: { code: plain.code } });
+    for (const lvl of [1, 2]) await db.gameSession.create({ data: { studentId: id, gameId: g.id, seed: "1", status: "WON", accuracy: 1, endedAt: new Date(), state: { game: { baseDifficulty: lvl } } } });
+    await expect(games.startGame(id, plain.code, 3)).rejects.toMatchObject({ status: 402, benefit: "jeux_niveau3" });
+    expect(await db.gameSession.count({ where: { studentId: id, status: "IN_PROGRESS" } })).toBe(0);
+    expect(await db.usageQuota.count({ where: { userId: id } })).toBe(0);
+    await db.learningProgress.updateMany({ where: { studentId: id }, data: { mastery: 1 } });
+    const plan = await db.subscriptionPlan.create({ data: { code: "PREMIUM", name: "Premium", audience: "PARENT", priceAmount: 0, interval: "MONTH", features: {}, isPremium: true } });
+    const grant = await db.accessGrant.create({ data: { planId: plan.id, userId: id, endsAt: new Date(Date.now() + 86_400_000) } });
+    const v = await games.startGame(id, plain.code, 3);
+    expect(v.baseDifficulty).toBe(3);
+    await db.accessGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } });
+    expect((await games.startGame(id, plain.code)).sessionId).toBe(v.sessionId);
+    await db.accessGrant.update({ where: { id: grant.id }, data: { revokedAt: null } });
+    expect((await games.startGame(id, boss.code)).boss).not.toBeNull();
+    await reserve([]);
+  });
+});

@@ -4,6 +4,8 @@
  * TypeScript). Le contenu pédagogique, lui, est écrit dans la langue de son
  * programme et n'est jamais traduit automatiquement.
  */
+import { waysEn, waysFr } from "./memo-ways";
+
 export const LOCALES = ["fr", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const isLocale = (v: unknown): v is Locale => v === "fr" || v === "en";
@@ -256,16 +258,16 @@ const fr = {
     onDevice: "Une carte sue le jour prévu avance d'une calebasse et revient plus tard ; une carte ratée repart de la première. Ce rangement est gardé sur cet appareil.",
     dueTitle: "À revoir aujourd'hui", dueText: "D'après tes exercices, c'est le bon moment pour ces compétences.", dueNone: "Rien d'urgent. Tes cartes et tes jeux entretiennent ce que tu sais déjà.", dueMore: (n: number) => `et ${n} autre${s(n, "", "s")} plus bas`, dueBadge: "À revoir",
     playMemo: "Jouer aux jeux de mémo",
-    howTitle: "Cinq façons de mieux retenir", howText: "Relire donne l'impression de savoir. Ces méthodes demandent un effort de mémoire, et c'est cet effort qui fixe la leçon.",
+    howTitle: "Cinq façons de mieux retenir", howText: "Relire donne l'impression de savoir. Ces cinq activités te font chercher dans ta mémoire, avec les leçons de ta classe : choisis-en une et commence.",
     methods: [
-      { name: "Se tester avant de relire", how: "Ferme le cahier et écris tout ce dont tu te souviens. Rouvre-le ensuite pour compléter.", tonight: "Ce soir : une feuille blanche, cinq minutes, une leçon." },
-      { name: "Espacer les révisions", how: "Revois une leçon le lendemain, puis trois jours après, puis une semaine après. Quatre fois dix minutes valent mieux que quarante d'un coup.", tonight: "Ce soir : revois la leçon d'hier avant celle du jour." },
-      { name: "Mélanger les exercices", how: "Alterne trois types de problèmes au lieu d'en faire dix pareils : tu apprends aussi à choisir la bonne méthode.", tonight: "Ce soir : un exercice de trois chapitres différents." },
-      { name: "Expliquer à voix haute", how: "Raconte la méthode à un petit frère, une amie ou un mur. L'endroit où tu bloques est celui qu'il faut revoir.", tonight: "Ce soir : une règle, une minute, sans lire." },
-      { name: "Le chemin de l'école", how: "Pose chaque étape d'une méthode à un endroit de ton trajet : le portail, le carrefour, la boutique. Refais le chemin dans ta tête pour retrouver l'ordre.", tonight: "Demain matin : trois étapes, trois endroits." },
+      { name: "Se tester avant de relire", how: "Une feuille blanche, une leçon : écris tout ce que tu sais, puis compare et comble les trous.", tonight: "cinq minutes, une feuille, le cahier fermé." },
+      { name: "Espacer les révisions", how: "Un calendrier te ramène chaque leçon au bon moment : demain, dans trois jours, dans une semaine, dans trois semaines.", tonight: "revois la leçon d'hier avant celle du jour." },
+      { name: "Mélanger les exercices", how: "Six exercices corrigés de trois leçons différentes. Tu apprends aussi à reconnaître la bonne méthode.", tonight: "un exercice de trois chapitres différents." },
+      { name: "Expliquer à voix haute", how: "Une minute pour raconter une leçon à un petit frère, une amie ou un mur, avec de l'aide là où tu bloques.", tonight: "une règle, une minute, sans lire." },
+      { name: "Le chemin de l'école", how: "Pose chaque étape d'une méthode à un endroit de ton vrai trajet, puis refais le chemin pour les retrouver dans l'ordre.", tonight: "demain matin, trois étapes, trois endroits." },
     ],
     bySkill: "Une technique par compétence", bySkillText: "Une phrase, une image, un geste ou une vérification rapide : garde celle qui te parle.",
-    seeCards: (n: number) => `Voir les ${n} cartes`, lessonTitle: "Pour retenir", lessonCards: "Teste ta mémoire",
+    seeCards: (n: number) => `Voir les ${n} cartes`, lessonTitle: "Pour retenir", lessonCards: "Teste ta mémoire", workOn: "Travailler cette leçon", ways: waysFr,
   },
   rewards: {
     title: "Mes récompenses", intro: "L'XP récompense ce que tu comprends et ta régularité. Elle ne dépend jamais de ta vitesse.",
@@ -547,16 +549,16 @@ const en: Messages = {
     onDevice: "A card you know on the right day moves on one calabash and comes back later; a card you miss goes back to the first. This is kept on this device.",
     dueTitle: "Due for review today", dueText: "Your exercises show that now is the right time for these skills.", dueNone: "Nothing urgent. Your cards and games keep what you know fresh.", dueMore: (n) => `and ${n} more below`, dueBadge: "Due",
     playMemo: "Play the memo games",
-    howTitle: "Five ways to remember better", howText: "Reading again makes you feel you know it. These methods make your memory work, and that effort is what makes a lesson stick.",
+    howTitle: "Five ways to remember better", howText: "Reading again makes you feel you know it. These five activities make you search your memory, using your own class lessons: pick one and start.",
     methods: [
-      { name: "Test yourself before you reread", how: "Close your book and write down everything you remember. Then open it and fill the gaps.", tonight: "Tonight: a blank page, five minutes, one lesson." },
-      { name: "Space your revision", how: "Go over a lesson the next day, then three days later, then a week later. Four times ten minutes beats forty in one go.", tonight: "Tonight: review yesterday's lesson before today's." },
-      { name: "Mix your exercises", how: "Switch between three types of problem instead of doing ten of the same: you also learn to choose the right method.", tonight: "Tonight: one exercise from three different chapters." },
-      { name: "Explain it out loud", how: "Teach the method to a younger child, a friend or a wall. The place where you get stuck is the one to review.", tonight: "Tonight: one rule, one minute, no reading." },
-      { name: "The road to school", how: "Put each step of a method somewhere on your way: the gate, the junction, the shop. Walk the road in your head to find the order again.", tonight: "Tomorrow morning: three steps, three places." },
+      { name: "Test yourself before you reread", how: "A blank page, one lesson: write all you know, then compare and fill the gaps.", tonight: "five minutes, one sheet of paper, book closed." },
+      { name: "Space your revision", how: "A calendar brings each lesson back at the right time: tomorrow, in three days, in a week, in three weeks.", tonight: "review yesterday's lesson before today's." },
+      { name: "Mix your exercises", how: "Six marked exercises from three different lessons. You also learn to recognise the right method.", tonight: "one exercise from three different chapters." },
+      { name: "Explain it out loud", how: "One minute to teach a lesson to a younger child, a friend or a wall, with help where you get stuck.", tonight: "one rule, one minute, no reading." },
+      { name: "The road to school", how: "Put each step of a method somewhere on your real way to school, then walk the road to find them in order.", tonight: "tomorrow morning, three steps, three places." },
     ],
     bySkill: "A technique for every skill", bySkillText: "A phrase, a picture, a gesture or a quick check: keep the one that works for you.",
-    seeCards: (n) => `See the ${n} cards`, lessonTitle: "To remember", lessonCards: "Test your memory",
+    seeCards: (n) => `See the ${n} cards`, lessonTitle: "To remember", lessonCards: "Test your memory", workOn: "Work on this lesson", ways: waysEn,
   },
   rewards: {
     title: "My rewards", intro: "XP rewards what you understand and how regularly you work. It never depends on your speed.",

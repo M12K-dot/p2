@@ -13,6 +13,7 @@ process.env.IP_HASH_SALT = "sel-de-test-0123456789";
 
 const { registerUser } = await import("@/server/auth/service");
 const { dueCount, lessonMemo, memoBook } = await import("@/server/memo/service");
+const { MIX_SIZE, lessonsOf, routeOf, startMix } = await import("@/server/memo/ways");
 const { hintsOf, reviewOf } = await import("@/server/learning/review");
 const { nextStep } = await import("@/server/learning/next-step");
 const { arena } = await import("@/server/games/catalog");
@@ -75,6 +76,61 @@ describe("carnet mémo", () => {
   it("la leçon montre la technique de sa propre compétence", async () => {
     const l = await db.lesson.findFirstOrThrow({ where: { slug: "methode-operations", chapter: { academicLevel: { code: "CM2" } } } });
     expect((await lessonMemo(cm2, l.id)).skills.map((s) => s.id)).toEqual(["operations"]);
+  });
+});
+
+describe("les cinq façons : exercices mélangés et chemin", () => {
+  it("six exercices de trois leçons de la classe, jamais deux pareils de suite, sans la réponse", async () => {
+    const book = await memoBook(form3), items = await startMix(form3, []);
+    expect(items).toHaveLength(MIX_SIZE); expect(new Set(items.map((i) => i.lesson)).size).toBe(3); expect(new Set(items.map((i) => i.slug)).size).toBe(3);
+    expect(items.every((x, i) => i === 0 || x.lesson !== items[i - 1]!.lesson)).toBe(true);
+    const mine = new Set(lessonsOf(book).map((l) => l.id)); expect(items.every((i) => mine.has(i.lesson as never) && i.exercise.lang === "en")).toBe(true);
+    expect(new Set(items.map((i) => i.exercise.token)).size).toBe(MIX_SIZE);
+    expect(JSON.stringify(items)).not.toMatch(/"(correct|expected|solution|explanations|spec|seed)"/);
+  });
+  it("une leçon d'une autre classe est refusée, comme un mélange d'une seule leçon", async () => {
+    const other = lessonsOf(await memoBook(form3)).find((l) => !["operations", "conversion"].includes(l.id))!, mine = new Set(lessonsOf(await memoBook(cm2)).map((l) => l.id as string));
+    const foreign = lessonsOf(await memoBook(form3)).map((l) => l.id as string).find((id) => !mine.has(id)) ?? other.id;
+    await expect(startMix(cm2, [foreign, "operations", "conversion"])).rejects.toMatchObject({ status: 403 });
+    await expect(startMix(cm2, ["inventee", "operations"])).rejects.toMatchObject({ status: 403 });
+    await expect(startMix(cm2, ["operations"])).rejects.toMatchObject({ status: 422 });
+    const t = (await registerUser(d(), { kind: "TEACHER", email: "prof.melange@ex.cm", password: "maths2026t", displayName: "Prof" })).userId;
+    await expect(startMix(t, [])).rejects.toMatchObject({ status: 403 });
+  });
+  it("la réponse est corrigée par le serveur, une seule fois, et seulement pour cet élève", async () => {
+    const me = await student("CM2", "CM-FR"), other = await student("CM2", "CM-FR"), [item] = await startMix(me, ["operations", "conversion"]);
+    const ex = item!.exercise, wrong = ex.input === "number" ? "123456789" : ex.choices ? ex.choices[0]!.id : ex.parts ? Object.fromEntries(ex.parts.map((p) => [p.id, p.choices?.[0]?.id ?? "1"])) : "1";
+    await expect(learning.submitExercise(other, ex.token, wrong, 0, 1000, item!.slug)).rejects.toMatchObject({ status: 403 });
+    const out = await learning.submitExercise(me, ex.token, wrong, 0, 1000, item!.slug);
+    if ("unreadable" in out) throw new Error(out.unreadable);
+    expect(out.lesson).toBeNull(); expect(out.next).toBeNull(); expect(out.solution.length).toBeGreaterThan(0);
+    const att = await db.exerciseAttempt.findMany({ where: { studentId: me } }); expect(att.map((a) => a.context)).toEqual(["PRACTICE"]);
+    expect((await db.learningProgress.findMany({ where: { studentId: me } })).map((p) => p.attempts)).toEqual([1]);
+    expect(await db.exerciseAttempt.count({ where: { studentId: other } })).toBe(0);
+    await expect(learning.submitExercise(me, ex.token, wrong, 0, 1000, item!.slug)).rejects.toMatchObject({ status: 409 });
+  });
+  it("offre gratuite : pas plus d'exercices que d'activités restantes, puis un message clair", async () => {
+    const me = await student("CM2", "CM-FR"), limit = (value: number) => db.appSetting.update({ where: { key: "billing.freeDailyActivities" }, data: { value } });
+    try {
+      await limit(2); expect(await startMix(me, [])).toHaveLength(2);
+      await limit(0); await expect(startMix(me, [])).rejects.toMatchObject({ status: 402 });
+    } finally { await limit(1000); }
+  });
+  it("un exercice du mélange ne dépasse jamais le niveau publié pour la classe", async () => {
+    const strong = await student("CM2", "CM-FR"), skills = await db.skill.findMany({ where: { code: { startsWith: "CM2_" } } });
+    await db.learningProgress.createMany({ data: skills.map((s) => ({ studentId: strong, skillId: s.id, mastery: 0.99, attempts: 9, correct: 9, status: "MASTERED" as const })) });
+    for (const l of lessonsOf(await memoBook(strong))) {
+      const max = Math.max(...(await db.exercise.findMany({ where: { status: "PUBLISHED", generator: `${l.id}.fr.v1`, chapter: { academicLevel: { code: "CM2" } } }, select: { difficulty: true } })).map((e) => e.difficulty));
+      const [x] = await startMix(strong, [l.id, l.id === "operations" ? "conversion" : "operations"]); expect(x!.exercise.difficulty, l.id).toBeLessThanOrEqual(max);
+    }
+  });
+  it("le chemin : une méthode à rejouer avec d'autres nombres, sinon les cartes de la leçon", () => {
+    for (let s = 1; s < 40; s++) for (const id of ["pourcentage", "equation-1", "pgcd-ppcm", "pythagore"]) {
+      const r = routeOf(id, "en", s * 31)!;
+      expect(r.replay.goal).not.toBe(r.learn.goal); expect(r.replay.lines.length).toBe(r.learn.lines.length);
+      expect(r.learn.lines.length).toBeGreaterThanOrEqual(2); expect(r.learn.lines.length).toBeLessThanOrEqual(5); expect(new Set(r.replay.lines).size).toBe(r.replay.lines.length);
+    }
+    expect(routeOf("premiers", "fr")).toBeNull();
   });
 });
 

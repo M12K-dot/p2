@@ -16,6 +16,11 @@ export type Boxes = Record<string, { b: number; at: number }>;
 /** Jours d'attente avant de revoir une carte, par boîte. */
 export const BOXES = [0, 1, 3, 7, 21] as const;
 const DAY = 86_400_000, MAX = 2000;
+const midnight = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+/** Jours de calendrier entre deux moments (l'heure ne compte pas). */
+export const calendarDays = (from: number, to: number) => Math.round((midnight(to) - midnight(from)) / DAY);
+/** Dans combien de jours une carte déjà vue revient (0 = aujourd'hui ou en retard) ; null si elle n'a jamais été vue. */
+export const daysUntil = (x: { b: number; at: number } | undefined, now: number): number | null => (x ? Math.max(0, BOXES[x.b]! - calendarDays(x.at, now)) : null);
 const key = (userId: string) => `p2.memo.v1.${userId}`;
 
 export function readBoxes(userId: string): Boxes {
@@ -30,7 +35,8 @@ export function writeBoxes(userId: string, b: Boxes): boolean {
   const kept = Object.entries(b).sort((x, y) => y[1].at - x[1].at).slice(0, MAX);
   try { localStorage.setItem(key(userId), JSON.stringify(Object.fromEntries(kept))); return true; } catch { return false; /* mémoire pleine ou bloquée : la séance continue sans rangement */ }
 }
-export const isDue = (x: { b: number; at: number } | undefined, now: number) => !x || now - x.at >= BOXES[x.b]! * DAY - DAY / 4;
+/** « Revient demain » veut dire demain, matin compris : on compte en jours, pas en heures. */
+export const isDue = (x: { b: number; at: number } | undefined, now: number) => !daysUntil(x, now);
 /** Cartes à voir : d'abord celles déjà commencées, puis les nouvelles ; on alterne les compétences. */
 export function dueCards(cards: FlashCard[], boxes: Boxes, now: number): FlashCard[] {
   const due = cards.filter((c) => isDue(boxes[c.id], now));

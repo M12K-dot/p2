@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { Messages } from "@/i18n/messages";
 import type { MemoSkill } from "@/server/memo/service";
+import { WAY_ICON } from "@/lib/memo-ways";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/card";
 import { MathText } from "@/components/learning/math-text";
@@ -18,7 +20,7 @@ export function MemoTips({ tips }: { tips: MemoSkill["tips"] }) {
   );
 }
 
-export function MemoSkillCard({ skill, t, due }: { skill: Pick<MemoSkill, "name" | "tips" | "cards">; t: Messages["memo"]; due: boolean }) {
+export function MemoSkillCard({ skill, t, due }: { skill: Pick<MemoSkill, "id" | "name" | "tips" | "cards">; t: Messages["memo"]; due: boolean }) {
   return (
     <article className="flex h-full flex-col gap-3 rounded-[var(--radius-card)] border border-trait bg-white p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3"><h4 className="font-display text-lg leading-tight font-bold">{skill.name}</h4>{due ? <Badge tone="laterite">{t.dueBadge}</Badge> : null}</div>
@@ -29,6 +31,11 @@ export function MemoSkillCard({ skill, t, due }: { skill: Pick<MemoSkill, "name"
           {skill.cards.map((c) => <div key={c.id} className="grid grid-cols-2 gap-3 py-2 leading-snug"><dt className="min-w-0 break-words text-encre-2"><MathText>{c.q}</MathText></dt><dd className="min-w-0 break-words font-semibold text-ndop-800"><MathText>{c.a}</MathText></dd></div>)}
         </dl>
       </details>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`${t.workOn} : ${skill.name}`}>
+        {(["tester", "expliquer", "chemin"] as const).map((w) => (
+          <Link key={w} href={`/eleve/memo/${w}?lecon=${skill.id}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border-2 border-trait px-3 text-sm font-semibold hover:border-ndop-400"><span className="text-ndop-600"><Icon name={WAY_ICON[w]} size={18} /></span>{t.ways.short[w]}</Link>
+        ))}
+      </div>
     </article>
   );
 }

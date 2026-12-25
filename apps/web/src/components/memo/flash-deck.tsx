@@ -136,7 +136,7 @@ export function FlashDeck({ userId, cards, compact = false }: { userId: string; 
   );
 }
 /** Une calebasse qui se remplit : la part des cartes rangées à cette étape. */
-function Calebasse({ fill, n }: { fill: number; n: number }) {
+export function Calebasse({ fill, n }: { fill: number; n: number }) {
   const h = Math.round(34 * Math.min(1, Math.max(fill, fill > 0 ? 0.180 : 0)));
   return (
     <svg viewBox="0 0 56 60" className={cn("w-12 sm:w-14")} aria-hidden>

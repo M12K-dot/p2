@@ -9,10 +9,13 @@ type Dial = View<"gauge">["gauges"][number];
 const W = 320;
 /** Graduations écrites : au plus six, sur des valeurs rondes de l'appareil. */
 function majors(g: Dial, most = 6): number[] {
+  if (g.skin === "ph" && most === 6) return Array.from({ length: g.n + 1 }, (_, k) => k).filter((k) => Math.abs((k * g.step) / 2 - Math.round((k * g.step) / 2)) < 1e-6);
   const every = [1, 2, 5, 10, 20, 25, 50, 100, 200].find((k) => g.n / k <= most - 1) ?? g.n, out: number[] = [];
   for (let k = 0; k <= g.n; k += every) out.push(k);
   return out;
 }
+/** Décimales utiles aux seules graduations écrites : 0, 5, 10 plutôt que 0,0, 5,0, 10,0. */
+const roundDigits = (g: Dial, ks: number[]) => { for (let d = 0; d < g.digits; d++) if (ks.every((k) => { const v = (g.min + k * g.step) * 10 ** d; return Math.abs(v - Math.round(v)) < 1e-6; })) return d; return g.digits; };
 const minors = (g: Dial) => (g.n <= 60 ? Array.from({ length: g.n + 1 }, (_, i) => i) : majors(g, 26));
 const valueText = (g: Dial, k: number, lang: Lang) => `${nf(g.min + k * g.step, g.digits, lang)}${g.unit ? ` ${g.unit}` : ""}`;
 /** Teintes de l'indicateur universel, de pH 0 à pH 14. */
@@ -21,12 +24,13 @@ const PH = ["#c8202f", "#dc3b2c", "#e8622c", "#f08c2e", "#f5b335", "#f5d63f", "#
 /** Appareil vertical : thermomètre, verre gradué, dynamomètre à ressort. */
 function Tall({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
   const top = 16, bot = 166, y = (i: number) => bot - (i / g.n) * (bot - top), x = 150, spring = g.skin === "ressort", glass = g.skin === "verre", w = glass ? 64 : 16;
+  const md = roundDigits(g, majors(g));
   // un ressort s'allonge vers le bas : la graduation se lit de haut en bas
   const yy = spring ? (i: number) => top + 28 + (i / g.n) * (bot - top - 28) : y;
   return (
     <g>
       {minors(g).map((i) => <path key={i} d={`M${x + (spring ? 26 : w / 2 + 3)} ${yy(i)}h6`} stroke={MUTE} strokeWidth={1} />)}
-      {majors(g).map((i) => <g key={`m${i}`}><path d={`M${x + (spring ? 26 : w / 2 + 3)} ${yy(i)}h12`} stroke={INK} strokeWidth={2} /><T x={x + (spring ? 26 : w / 2 + 3) + 17} y={yy(i) + 4} at="start">{nf(g.min + i * g.step, g.digits, lang)}</T></g>)}
+      {majors(g).map((i) => <g key={`m${i}`}><path d={`M${x + (spring ? 26 : w / 2 + 3)} ${yy(i)}h12`} stroke={INK} strokeWidth={2} /><T x={x + (spring ? 26 : w / 2 + 3) + 17} y={yy(i) + 4} at="start">{nf(g.min + i * g.step, md, lang)}</T></g>)}
       {spring ? (
         <>
           <path d={`M${x - 34} ${top - 8}h68M${x} ${top - 8}v10`} stroke={INK} strokeWidth={4} strokeLinecap="round" />
@@ -53,20 +57,20 @@ function Needle({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
   const round = g.skin === "pression", cx = W / 2, cy = round ? 100 : 142, R = round ? 78 : 112, a0 = round ? 225 : 170, span = round ? 270 : 160;
   const p = (i: number, r: number) => { const a = ((a0 - (i / g.n) * span) * Math.PI) / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)] as const; };
   const seg = (i: number, r1: number, r2: number) => { const [x1, y1] = p(i, r1), [x2, y2] = p(i, r2); return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; };
-  const [nx, ny] = p(k, R - 14);
+  const [nx, ny] = p(k, R - 14), md = roundDigits(g, majors(g));
   return (
     <g>
       {round ? <circle cx={cx} cy={cy} r={R + 14} fill="var(--color-ndop-50)" stroke={INK} strokeWidth={4} /> : <path d={`M${cx - R - 16} ${cy + 22}V${cy - 20}Q${cx - R - 10} ${cy - R - 14} ${cx} ${cy - R - 14}Q${cx + R + 10} ${cy - R - 14} ${cx + R + 16} ${cy - 20}V${cy + 22}z`} fill="var(--color-ndop-50)" stroke={INK} strokeWidth={4} strokeLinejoin="round" />}
       <path d={minors(g).map((i) => seg(i, R - 6, R)).join("")} stroke={MUTE} strokeWidth={1.2} /><path d={majors(g).map((i) => seg(i, R - 10, R)).join("")} stroke={INK} strokeWidth={2.5} />
-      {majors(g).map((i) => { const [x, y] = p(i, R - 23); return <T key={i} x={x} y={y + 4} size={11.5}>{nf(g.min + i * g.step, g.digits, lang)}</T>; })}
+      {majors(g).map((i) => { const [x, y] = p(i, R - 23); return <T key={i} x={x} y={y + 4} size={11.5}>{nf(g.min + i * g.step, md, lang)}</T>; })}
       <path d={`M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}`} stroke={CLAY} strokeWidth={4} strokeLinecap="round" /><circle cx={cx} cy={cy} r={8} fill={INK} />
-      <T x={cx} y={round ? cy + 46 : cy + 16} bold fill={INK} size={13}>{g.unit}</T>
+      <T x={round ? cx : cx + 16} y={round ? cy + 46 : cy + 15} at={round ? "middle" : "start"} bold fill={INK} size={13}>{g.unit}</T>
     </g>
   );
 }
 /** Règle à curseur, bande de pH ou compteur à chiffres. */
 function Flat({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
-  const x0 = 24, x1 = W - 24, x = (i: number) => x0 + (i / g.n) * (x1 - x0), y = 62, ph = g.skin === "ph";
+  const md = roundDigits(g, majors(g)), x0 = 34, x1 = W - 34, x = (i: number) => x0 + (i / g.n) * (x1 - x0), y = 62, ph = g.skin === "ph";
   if (g.skin === "compteur") {
     return <g><rect x={50} y={16} width={W - 100} height={62} rx={12} fill={INK} /><text x={W / 2} y={60} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff" style={{ fontFamily: "var(--font-mono, monospace)", letterSpacing: "0.06em" }}>{valueText(g, k, lang)}</text></g>;
   }
@@ -74,7 +78,7 @@ function Flat({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
     <g>
       {ph ? PH.map((c, i) => <rect key={c} x={x0 + (i / 15) * (x1 - x0)} y={y - 30} width={(x1 - x0) / 15 + 0.5} height={26} fill={c} />) : <rect x={x0 - 10} y={y - 14} width={x1 - x0 + 20} height={46} rx={8} fill="var(--color-soleil-100)" stroke={INK} strokeWidth={2.5} />}
       <path d={minors(g).map((i) => `M${x(i).toFixed(1)} ${ph ? y : y - 14}v7`).join("")} stroke={MUTE} strokeWidth={1.1} /><path d={majors(g).map((i) => `M${x(i).toFixed(1)} ${ph ? y : y - 14}v12`).join("")} stroke={INK} strokeWidth={2.2} />
-      {majors(g).map((i) => <T key={i} x={x(i)} y={y + (ph ? 26 : 16)}>{nf(g.min + i * g.step, g.digits, lang)}</T>)}
+      {majors(g).map((i) => <T key={i} x={x(i)} y={y + (ph ? 26 : 16)}>{nf(g.min + i * g.step, md, lang)}</T>)}
       <path d={`M${x(k)} ${ph ? y - 34 : y - 16}l-9 -14h18z`} fill={CLAY} stroke={INK} strokeWidth={2} strokeLinejoin="round" /><path d={`M${x(k)} ${ph ? y - 34 : y - 16}v${ph ? 34 : 14}`} stroke={CLAY} strokeWidth={2.5} />
     </g>
   );
@@ -87,7 +91,7 @@ export function DialFace({ g, k, lang, onSet, disabled }: { g: Dial; k: number; 
   const drag = useDrag<true>(W, H, disabled, (p) => (g.skin === "compteur" ? null : needle ? (Math.hypot(p.x - W / 2, p.y - (g.skin === "pression" ? 100 : 142)) > 14 ? true : null) : true), (_, p) => {
     if (tall) return set(g.skin === "ressort" ? ((p.y - 44) / 122) * g.n : ((166 - p.y) / 150) * g.n);
     if (needle) { const round = g.skin === "pression", a = (Math.atan2((round ? 100 : 142) - p.y, p.x - W / 2) * 180) / Math.PI, a0 = round ? 225 : 170, span = round ? 270 : 160, d = (((a0 - a) % 360) + 360) % 360; return set((d > (span + 360) / 2 ? 0 : Math.min(d, span) / span) * g.n); }
-    set(((p.x - 24) / (W - 48)) * g.n);
+    set(((p.x - 34) / (W - 68)) * g.n);
   });
   const big = g.n > 40 ? 10 : g.n > 24 ? 5 : 0, text = valueText(g, k, lang);
   return (

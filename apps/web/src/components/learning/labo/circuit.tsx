@@ -9,8 +9,8 @@ import { Board, CLAY, INK, LINE, MUTE, SUN, T, focusable, svgBox, type LabProps 
 // ───────── montage ─────────
 
 /** Symboles normalisés, dessinés de gauche à droite sur 50 de long. `on` : éclat d'une lampe, de 0 à 1. */
-function Symbol({ kind, on = 0 }: { kind: CompKind; on?: number }) {
-  const s = { stroke: INK, strokeWidth: 3, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const, letter = (c: string, fill = "#fff") => <><path d="M-25 0H-13M13 0H25" {...s} /><circle r={13} {...s} fill={fill} /><T x={0} y={5} bold fill={INK} size={14}>{c}</T></>;
+function Symbol({ kind, on = 0, turn = 0 }: { kind: CompKind; on?: number; /** Angle du montage : la lettre d'un appareil reste droite. */ turn?: number }) {
+  const s = { stroke: INK, strokeWidth: 3, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const, letter = (c: string, fill = "#fff") => <><path d="M-25 0H-13M13 0H25" {...s} /><circle r={13} {...s} fill={fill} /><g transform={`rotate(${-turn})`}><T x={0} y={5} bold fill={INK} size={14}>{c}</T></g></>;
   switch (kind) {
     case "pile": return <><path d="M-25 0H-5M5 0H25M-5 -8V8" {...s} /><path d="M5 -16V16" {...s} /></>;
     case "lampe": return <>{on > 0.02 ? <circle r={13 + 9 * on} fill={SUN} opacity={0.25 + 0.5 * on} /> : null}<path d="M-25 0H-13M13 0H25" {...s} /><circle r={13} {...s} fill={on > 0.02 ? "var(--color-soleil-300)" : "#fff"} /><path d="M-9 -9L9 9M9 -9L-9 9" {...s} strokeWidth={2.5} /></>;
@@ -45,8 +45,8 @@ export function CircuitBoard({ board: b, value, onChange, disabled }: LabProps<"
         {b.wires.map((d, i) => <path key={i} d={d} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />)}
         {b.slots.map((s, i) => {
           const c = comp(s), cx = (s.x1 + s.x2) / 2, cy = (s.y1 + s.y2) / 2, len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1) || 50, ang = (Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI, flat = Math.abs(ang) < 45 || Math.abs(ang) > 135;
-          const drawing = c ? <g transform={`rotate(${ang}) scale(${len / 50} 1)`}><Symbol kind={c.kind} on={glow(s.id)} /></g> : null;
-          const name = c && c.label && c.kind !== "fil" ? <T x={flat ? cx : cx + 20} y={flat ? cy - 20 : cy + 4} at={flat ? "middle" : cx > b.w * 0.75 ? "end" : "start"} size={10.5}>{flat || cx <= b.w * 0.75 ? c.label : ""}</T> : null;
+          const drawing = c ? <g transform={`rotate(${ang}) scale(${len / 50} 1)`}><Symbol kind={c.kind} on={glow(s.id)} turn={ang} /></g> : null;
+          const right = cx > b.w * 0.75, name = c && c.label && !["fil", "amp", "volt"].includes(c.kind) ? <T x={flat ? cx : cx + (right ? -20 : 20)} y={flat ? cy - 20 : cy + 4} at={flat ? "middle" : right ? "end" : "start"} size={10.5}>{c.label}</T> : null;
           if (s.fixed) return <g key={s.id}><g transform={`translate(${cx} ${cy})`}>{drawing}</g>{name}</g>;
           return (
             <g key={s.id} role="button" tabIndex={disabled ? -1 : 0} data-emplacement={s.id} aria-label={`${t.slot(i + 1)}${c ? `, ${c.label}` : `, ${t.empty}`}`} className={cn(focusable, !disabled && "cursor-pointer")} onClick={() => put(s.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); put(s.id); } }}>

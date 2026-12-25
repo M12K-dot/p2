@@ -64,7 +64,7 @@ export function CountBoard({ board: b, value, onChange, disabled }: LabProps<"co
     <Board help={b.style === "rings" ? t.ringsHelp : b.style === "boxes" ? t.boxesHelp : b.style === "nucleus" ? t.nucleusHelp : t.countHelp} disabled={disabled} name="compteurs">
       {b.style === "rings" || b.style === "nucleus" ? (
         <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-72 rounded-2xl border-2 border-ndop-200 bg-white" aria-hidden>
-          {b.style === "nucleus" ? nucleus() : <>{b.items.map((it, i) => <g key={i}><circle cx={c} cy={c} r={ring(i)} fill="none" stroke={MUTE} strokeWidth={1.6} /><T x={c + ring(i) * 0.71 + 6} y={c + ring(i) * 0.71 + 12} size={11}>{it.label}</T>{dots(v[i]!, ring(i), SUN)}</g>)}<circle cx={c} cy={c} r={20} fill={CLAY} /><T x={c} y={c + 5} bold fill="#fff" size={15}>{b.centre}</T></>}
+          {b.style === "nucleus" ? nucleus() : <>{b.items.map((it, i) => <g key={i}><circle cx={c} cy={c} r={ring(i)} fill="none" stroke={MUTE} strokeWidth={1.6} /><T x={c + ring(i) * 0.38 + 7} y={c + ring(i) * 0.92 + 11} size={11.5} bold>{it.label}</T>{dots(v[i]!, ring(i), SUN)}</g>)}<circle cx={c} cy={c} r={20} fill={CLAY} /><T x={c} y={c + 5} bold fill="#fff" size={15}>{b.centre}</T></>}
         </svg>
       ) : null}
       {b.style === "list" && b.centre ? <p className="text-center font-display text-xl font-bold">{b.centre}</p> : null}

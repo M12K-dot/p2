@@ -40,8 +40,8 @@ export function VectBoard({ board: b, value, onChange, disabled }: LabProps<"vec
       <svg viewBox={`0 0 ${W} ${H}`} {...drag} className={cn(svgBox, "touch-none", !disabled && "cursor-crosshair")}>
         <Grid cols={b.cols} rows={b.rows} /><Pic shapes={b.pic} />
         {b.arrows.map((a, i) => {
-          const j = free.findIndex((x) => x.i === i), [dx, dy] = a.fixed ? [a.dx, a.dy] : of(j), x1 = a.x * SQ, y1 = H - a.y * SQ, x2 = x1 + dx * SQ, y2 = y1 - dy * SQ, c = tone(a.tone, CLAY), far = Math.hypot(dx, dy) || 1, zero = !dx && !dy;
-          const lx = clamp((x1 + x2) / 2 + (zero ? 0 : (dy / far) * 13), 26, W - 26), ly = clamp((y1 + y2) / 2 + (zero ? 20 : (dx / far) * 13 + 4), 12, H - 5);
+          const j = free.findIndex((x) => x.i === i), [dx, dy] = a.fixed ? [a.dx, a.dy] : of(j), x1 = a.x * SQ, y1 = H - a.y * SQ, x2 = x1 + dx * SQ, y2 = y1 - dy * SQ, c = a.tone === "blue" ? "#2e7fb0" : tone(a.tone, CLAY), far = Math.hypot(dx, dy) || 1, zero = !dx && !dy;
+          const lx = clamp((x1 + x2) / 2 + (zero ? 0 : (dy / far) * (13 + a.label.length * 3.4)), 26, W - 26), ly = clamp((y1 + y2) / 2 + (zero ? 20 : (dx / far) * 13 + 4), 12, H - 5);
           return (
             <g key={i} {...(a.fixed ? {} : { role: "slider", tabIndex: disabled ? -1 : 0, "aria-label": a.label, "aria-valuenow": dx, "aria-valuetext": t.vector(minus(dx), minus(dy)), onKeyDown: onArrow((x, y) => { setSel(j); set(j, dx + x, dy + y); }), onFocus: () => setSel(j), className: focusable })}>
               <circle cx={x1} cy={y1} r={4.5} fill={c} />
@@ -71,12 +71,12 @@ export function PlotBoard({ board: b, value, onChange, disabled, lang }: LabProp
   const ks = b.fixed.map((f, i) => f ?? clamp(ints(value, ",")[i] || 0, 0, b.n)), first = b.fixed.findIndex((f) => f === null), [sel, setSel] = useState(first);
   const set = (i: number, k: number) => { if (b.fixed[i] !== null) return; const v = ks.map((x, j) => (j === i ? clamp(Math.round(k), 0, b.n) : x)).join(","); if (v !== value) onChange(v); };
   const drag = useDrag<number>(W, H, disabled, (p) => { const i = clamp(Math.round(((p.x - L - 14) / (R - L - 24)) * (n - 1)), 0, n - 1); if (b.fixed[i] !== null || Math.abs(xs(i) - p.x) > 26) return null; setSel(i); return i; }, (i, p) => set(i, ((bot - p.y) / (bot - top)) * b.n));
-  const every = [1, 2, 5, 10, 20].find((k) => b.n / k <= 7) ?? b.n, say = (k: number) => nf(b.ymin + k * b.step, b.digits, lang), pts = ks.map((k, i) => [xs(i), y(k)] as const);
+  const every = [1, 2, 5, 10, 20].find((k) => b.n / k <= 7) ?? b.n, k0 = Array.from({ length: every }, (_, k) => k).find((k) => { const v = (b.ymin + k * b.step) / (every * b.step); return Math.abs(v - Math.round(v)) < 1e-6; }) ?? 0, ticks = Array.from({ length: b.n + 1 }, (_, k) => k).filter((k) => k % every === k0), say = (k: number) => nf(b.ymin + k * b.step, b.digits, lang), whole = ticks.every((k) => Math.abs(b.ymin + k * b.step - Math.round(b.ymin + k * b.step)) < 1e-6), pts = ks.map((k, i) => [xs(i), y(k)] as const);
   return (
     <Board help={t.plotHelp} disabled={disabled} name="graphique">
       <svg viewBox={`0 0 ${W} ${H}`} {...drag} className={cn(svgBox, "touch-none")}>
-        <path d={Array.from({ length: b.n + 1 }, (_, k) => (b.n <= 30 || k % every === 0 ? `M${L} ${y(k).toFixed(1)}H${R}` : "")).join("")} stroke={LINE} strokeWidth={0.8} />
-        {Array.from({ length: Math.floor(b.n / every) + 1 }, (_, j) => <g key={j}><path d={`M${L - 5} ${y(j * every)}H${R}`} stroke={LINE} strokeWidth={1.6} /><T x={L - 8} y={y(j * every) + 4} at="end" size={11}>{say(j * every)}</T></g>)}
+        <path d={Array.from({ length: b.n + 1 }, (_, k) => (b.n <= 30 || k % every === k0 ? `M${L} ${y(k).toFixed(1)}H${R}` : "")).join("")} stroke={LINE} strokeWidth={0.8} />
+        {ticks.map((k) => <g key={k}><path d={`M${L - 5} ${y(k)}H${R}`} stroke={LINE} strokeWidth={1.6} /><T x={L - 8} y={y(k) + 4} at="end" size={11}>{nf(b.ymin + k * b.step, whole ? 0 : b.digits, lang)}</T></g>)}
         {b.xs.map((x, i) => <g key={i}><path d={`M${xs(i)} ${bot}V${top}`} stroke={LINE} strokeWidth={sel === i ? 2.4 : 1} /><T x={xs(i)} y={bot + 17} size={11.5}>{minus(x)}</T></g>)}
         <path d={`M${L} ${top - 8}V${bot}H${R + 6}`} fill="none" stroke={INK} strokeWidth={2.2} /><T x={8} y={14} at="start" bold fill={INK}>{b.yTitle}</T><T x={R} y={H - 8} at="end" bold fill={INK}>{b.xTitle}</T>
         <path d={b.join === "smooth" ? smooth(pts) : pts.map(([x, z], i) => `${i ? "L" : "M"}${x} ${z}`).join("")} fill="none" stroke={CLAY} strokeWidth={3} strokeLinejoin="round" />
@@ -201,7 +201,7 @@ export function OpticBoard({ board: b, value, onChange, disabled }: LabProps<"op
 
 export function LeverBoard({ board: b, value, onChange, disabled, lang }: LabProps<"lever">) {
   const t = useT().answer.labo, W = 340, H = 210, cx = W / 2, unit = (W / 2 - 22) / b.arm, got = new Map(value.split(",").filter(Boolean).map((p) => { const [k = "", v = "0"] = p.split("="); return [k, Number(v)] as const; }));
-  const [held, setHeld] = useState<string | null>(b.chips[0]?.id ?? null);
+  const bw = Math.min(34, unit - 2), [held, setHeld] = useState<string | null>(b.chips[0]?.id ?? null);
   const put = (id: string, pos: number | null) => { const m = new Map(got); if (pos) m.set(id, pos); else m.delete(id); onChange([...m].map(([k, v]) => `${k}=${v}`).join(",")); setHeld(b.chips.find((c) => c.id !== id && !m.has(c.id))?.id ?? id); };
   const torque = b.given.reduce((s, g) => s + g.pos * g.w, 0) + b.chips.reduce((s, c) => s + (got.get(c.id) ?? 0) * c.w, 0), tilt = b.readout ? clamp(torque * 1.2, -9, 9) : 0, y0 = 56;
   const stacks = new Map<number, number>(), all = [...b.given.map((g) => ({ ...g, id: null as string | null })), ...b.chips.filter((c) => got.has(c.id)).map((c) => ({ pos: got.get(c.id)!, w: c.w, id: c.id as string | null }))].map((m) => { const d = stacks.get(m.pos) ?? 0; stacks.set(m.pos, d + 1); return { ...m, d }; });
@@ -218,7 +218,7 @@ export function LeverBoard({ board: b, value, onChange, disabled, lang }: LabPro
             </g>
           ))}
           <circle cx={cx} cy={y0} r={6} fill={INK} />
-          {all.map((m, i) => { const x = cx + m.pos * unit, y = y0 + 22 + m.d * 34; return <g key={i} className={m.id && !disabled ? "cursor-pointer" : undefined} onClick={() => { if (m.id && !disabled) put(m.id, null); }}><path d={`M${x} ${m.d ? y - 6 : y0 + 6}V${y}`} stroke={INK} strokeWidth={2} /><rect x={x - 17} y={y} width={34} height={28} rx={5} fill={m.id ? CLAY : MUTE} stroke={INK} strokeWidth={2} /><T x={x} y={y + 18} size={11.5} bold fill="#fff">{nf(m.w, Number.isInteger(m.w) ? 0 : 1, lang)}</T></g>; })}
+          {all.map((m, i) => { const x = cx + m.pos * unit, y = y0 + 22 + m.d * 34; return <g key={i} className={m.id && !disabled ? "cursor-pointer" : undefined} onClick={() => { if (m.id && !disabled) put(m.id, null); }}><path d={`M${x} ${m.d ? y - 6 : y0 + 6}V${y}`} stroke={INK} strokeWidth={2} /><rect x={x - bw / 2} y={y} width={bw} height={28} rx={5} fill={m.id ? CLAY : MUTE} stroke={INK} strokeWidth={2} /><T x={x} y={y + 18} size={bw < 30 ? 10.5 : 11.5} bold fill="#fff">{nf(m.w, Number.isInteger(m.w) ? 0 : 1, lang)}</T></g>; })}
         </g>
       </svg>
       <div className="flex flex-wrap justify-center gap-2">
@@ -246,7 +246,7 @@ export function LevelsBoard({ board: b, value, onChange, disabled }: LabProps<"l
           </g>
         ))}
         {from !== null ? <circle cx={116} cy={ys[from]} r={8} fill="#2e62b8" stroke="#fff" strokeWidth={2} /> : null}
-        {a && z ? <><path d={arrowPath(116, ys[Number(a)]!, 116, ys[Number(z)]!, 11)} fill="none" stroke={CLAY} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" /><circle cx={116} cy={ys[Number(z)]} r={7} fill="#2e62b8" stroke="#fff" strokeWidth={2} /></> : null}
+        {a && z ? <><path d={arrowPath(116, ys[Number(a)]!, 116, ys[Number(z)]! + (Number(a) < Number(z) ? 9 : -9), 11)} fill="none" stroke={CLAY} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" /><circle cx={116} cy={ys[Number(z)]} r={7} fill="#2e62b8" stroke="#fff" strokeWidth={2} /></> : null}
       </svg>
       <p aria-live="polite" className="text-center text-sm text-encre-3">{a && z ? `${b.levels[Number(a)]!.label} → ${b.levels[Number(z)]!.label}` : from === null ? t.levelStart : t.levelEnd}</p>
     </Board>

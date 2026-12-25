@@ -50,7 +50,7 @@ export async function listSchools(db: PrismaClient, actor: Actor) {
   return db.school.findMany({
     orderBy: { name: "asc" },
     include: {
-      members: { where: { status: "ACTIVE" }, select: { role: true, user: { select: { email: true, profile: { select: { displayName: true } } } } } },
+      members: { where: { status: "ACTIVE" }, select: { role: true, userId: true, user: { select: { email: true, profile: { select: { displayName: true } } } } } },
       _count: { select: { classes: { where: { archivedAt: null } } } },
     },
   });

@@ -25,7 +25,7 @@ export default async function NouveauCompte({ searchParams }: { searchParams: Pr
     <div className="max-w-2xl space-y-6">
       <Link href="/admin/utilisateurs" className="text-sm font-semibold text-ndop-700 hover:underline">← Utilisateurs</Link>
       <header>
-        <h1 className="text-3xl font-extrabold">Créer un compte</h1>
+        <h1 className="souligne text-3xl font-extrabold">Créer un compte</h1>
         <p className="mt-1 text-encre-2">Vous ne choisissez pas le mot de passe : vous recevez un lien à remettre au titulaire, qui le choisit lui-même.</p>
       </header>
       <nav aria-label="Type de compte" className="flex flex-wrap gap-2">

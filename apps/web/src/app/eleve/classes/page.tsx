@@ -24,7 +24,7 @@ export default async function MesClasses() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">{c.title}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{c.title}</h1>
         <p className="mt-1 max-w-2xl text-encre-2">{c.intro}</p>
       </div>
       <section aria-labelledby="devoirs" className="space-y-3">
@@ -54,7 +54,7 @@ export default async function MesClasses() {
           <h2 className="mb-3 text-lg font-bold">{c.joinTitle}</h2>
           <ActionForm action={studentJoinClassAction} submit={c.join}>
             <Field label={c.codeLabel} htmlFor="code">
-              <Input id="code" name="code" required autoComplete="off" autoCapitalize="characters" placeholder="ABCD-EFGH" className="font-mono uppercase tracking-widest" maxLength={12} />
+              <Input id="code" name="code" required autoComplete="off" autoCapitalize="characters" placeholder="ABCD-EFGH" className="font-mono" maxLength={12} />
             </Field>
           </ActionForm>
         </Card>

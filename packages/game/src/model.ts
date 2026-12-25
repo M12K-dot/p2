@@ -25,53 +25,33 @@ export type VisualEvent =
   | { kind: "round"; mark: RoundMark; damage: number; lifeLost: boolean }
   | { kind: "end"; won: boolean };
 
-/** Palette Ndop (mêmes valeurs que les jetons de design du site). */
-export const C = {
-  ndop950: 0x0a0d26, ndop900: 0x10153a, ndop800: 0x18204f, ndop700: 0x212a6b, ndop500: 0x3a48a8, ndop300: 0x8592d9, ndop100: 0xd9ddf5,
-  laterite500: 0xd4622d, laterite300: 0xf0a27a, laterite700: 0x923b17,
-  soleil400: 0xf9c937, soleil300: 0xffdc66, soleil700: 0x8f6a00,
-  kola500: 0x22874d, kola100: 0xcdebd7,
-  piment500: 0xcc2f2f, piment700: 0x8f1d1d,
-  craie: 0xfbf7ef, craie2: 0xf3ecdf, encre: 0x141625, trait: 0xe2dacb,
-} as const;
+/** Les craies et l'ardoise (mêmes valeurs que les jetons de design du site). */
+export const C = { ardoise: 0x1f2b28, ardoise2: 0x2c3a36, blanche: 0xf3f5f0, jaune: 0xf6d55c, verte: 0x9ddbb0, rose: 0xf2a3ac, bleue: 0x8fc7ee } as const;
 
 export const markOf = (score: number, lifeLost: boolean): RoundMark => (lifeLost ? "ko" : score >= 1 ? "ok" : "partial");
-export const markColor = (m: RoundMark | undefined) => (m === "ok" ? C.kola500 : m === "partial" ? C.soleil400 : m === "ko" ? C.piment500 : C.ndop700);
+export const markColor = (m: RoundMark | undefined) => (m === "ok" ? C.verte : m === "partial" ? C.jaune : m === "ko" ? C.rose : C.blanche);
 
-/** Positions des étapes (portes, copies, plateaux…) réparties sur la largeur. */
-export function stepPositions(n: number, width: number, margin = 56): number[] {
+/** Positions des manches, réparties sur la droite graduée. */
+export function stepPositions(n: number, width: number, margin = 28): number[] {
   if (n <= 0) return [];
   if (n === 1) return [width / 2];
   const span = width - margin * 2;
   return Array.from({ length: n }, (_, i) => Math.round(margin + (span * i) / (n - 1)));
 }
 
-/** Taille du plateau : large sur ordinateur, resserrée sur téléphone pour que les étapes restent grandes à l'écran. */
+/** Taille du tableau, à côté de la figure de la leçon : plus large sur ordinateur. `ground` : hauteur de la droite graduée. */
 export type Stage = { w: number; h: number; ground: number };
-export const WIDE: Stage = { w: 720, h: 236, ground: 174 };
-export const NARROW: Stage = { w: 400, h: 184, ground: 130 };
-export const stageFor = (cssWidth: number): Stage => (cssWidth > 0 && cssWidth < 560 ? NARROW : WIDE);
-
-/** Ligne de base des étapes. Le mont grimpe d'une étape à l'autre, les autres décors restent à plat. */
-export const stepY = (scene: SceneKind, i: number, n: number, ground = WIDE.ground): number => (scene === "mont" && n > 1 ? Math.round(ground - (ground * 0.38 * i) / (n - 1)) : ground);
-
-/** Traits du masque d'un boss, tirés de son nom : chaque classe a le sien, toujours le même. */
-export function bossLook(name: string): { crown: number; ears: number; mouth: number; scars: number } {
-  let h = 2166136261;
-  for (const ch of name) h = Math.imul(h ^ ch.codePointAt(0)!, 16777619) >>> 0;
-  // le boss du chapitre « second degré » garde sa bouche en Δ
-  return { crown: h % 3, ears: (h >>> 5) % 3, mouth: /discriminant/i.test(name) ? 0 : 1 + ((h >>> 9) % 3), scars: (h >>> 13) % 3 };
-}
+export const WIDE: Stage = { w: 480, h: 168, ground: 104 };
+export const NARROW: Stage = { w: 236, h: 124, ground: 78 };
+export const stageFor = (cssWidth: number): Stage => (cssWidth > 0 && cssWidth < 340 ? NARROW : WIDE);
 
 /** Nombre d'étapes à dessiner : pour un boss, les manches jouées + la courante, au moins les manches de base. */
 export const visibleSteps = (s: VisualState) => (s.boss ? Math.max(s.totalRounds, s.marks.length + (s.status === "IN_PROGRESS" ? 1 : 0)) : s.totalRounds);
 
-/** Couleur du boss selon sa phase : il « s'échauffe » quand ses PV baissent. */
-export function bossTint(hp: number, maxHp: number): number {
-  const r = maxHp > 0 ? hp / maxHp : 0;
-  if (r > 0.6) return C.ndop500;
-  if (r > 0.25) return C.laterite500;
-  return C.piment500;
+/** La vie d'un boss comptée en bâtons, par paquets de cinq : combien restent debout sur `n`. Il en reste au moins un tant qu'il tient. */
+export function sticks(hp: number, maxHp: number, n = 20): number {
+  if (hp <= 0 || maxHp <= 0) return 0;
+  return Math.min(n, Math.max(1, Math.round((hp / maxHp) * n)));
 }
 
 /** Texte lisible par un lecteur d'écran : la scène est décorative, ce résumé ne l'est pas. */
@@ -95,7 +75,7 @@ export function describe(s: VisualState): string {
 /** Mots affichés dans la scène à la fin d'une partie. */
 export function endText(s: VisualState, won: boolean): { title: string; note: string | null } {
   const en = s.lang === "en";
-  if (!won) return { title: en ? "Game lost" : "Partie perdue", note: en ? "Read the summary below: it says what to review." : "Lis le bilan sous la scène : il dit quoi revoir." };
+  if (!won) return { title: en ? "Game lost" : "Partie perdue", note: en ? "Read the summary below." : "Lis le bilan plus bas." };
   if (s.boss) return { title: en ? "Boss defeated!" : "Boss vaincu !", note: s.boss.name };
   return { title: en ? "Victory!" : "Victoire !", note: null };
 }

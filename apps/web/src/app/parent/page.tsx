@@ -23,12 +23,12 @@ export default async function ParentAccueil({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Bonjour {s.user.displayName}</h1>
+        <h1 className="souligne text-3xl font-extrabold">Bonjour {s.user.displayName}</h1>
         <p className="mt-1 text-encre-2">Retrouvez ici la progression de chacun de vos enfants.</p>
       </div>
       {retire ? <Alert tone="succes">L'association est retirée : vous ne voyez plus la progression de cet enfant.</Alert> : null}
       {links.length === 0 ? (
-        <Card className="texture-craie">
+        <Card>
           <h2 className="text-lg font-bold">Aucun enfant associé pour l'instant</h2>
           <p className="mt-1 text-encre-2">Demandez à votre enfant d'ouvrir « Ma famille » dans son espace et de créer un code, puis saisissez-le ci-dessous.</p>
         </Card>
@@ -55,7 +55,7 @@ export default async function ParentAccueil({ searchParams }: { searchParams: Pr
         <p className="mb-3 text-sm text-encre-2">Le code est créé par votre enfant et ne sert qu'une fois. En l'associant, vous donnez votre accord parental à son inscription.</p>
         <ActionForm action={parentRedeemAction} submit="Associer">
           <Field label="Code donné par votre enfant" htmlFor="code">
-            <Input id="code" name="code" required autoComplete="off" placeholder="ABCD-EFGH" className="font-mono uppercase tracking-widest" maxLength={12} />
+            <Input id="code" name="code" required autoComplete="off" placeholder="ABCD-EFGH" className="font-mono" maxLength={12} />
           </Field>
         </ActionForm>
       </Card>

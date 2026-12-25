@@ -4,6 +4,8 @@ import { requireUser } from "@/server/auth/session";
 import { ForbiddenError } from "@/server/authz";
 import { system } from "@/server/db";
 import { schoolBilling } from "@/server/billing/service";
+import { grantsFor } from "@/server/billing/grants";
+import { GiftNotice } from "@/components/billing/account-access";
 import { CheckoutForm } from "@/components/billing/checkout-form";
 import { day, dayTime, methodLabel, PaymentBadge, xaf } from "@/components/billing/labels";
 import { Badge, Card } from "@/components/ui/card";
@@ -21,15 +23,17 @@ export default async function AbonnementEtablissement({ params }: { params: Prom
     throw e;
   }
   const current = d.subscriptions.find((x) => x.active);
+  const gifts = await grantsFor(system("abonnements offerts : responsable déjà vérifié par schoolBilling"), { schoolId: d.school.id });
   return (
     <div className="space-y-8">
       <header>
         <Link href={`/etablissement/${d.school.id}`} className="text-sm text-encre-3 hover:underline">← {d.school.name}</Link>
-        <h1 className="text-3xl font-extrabold">Abonnement de l'établissement</h1>
+        <h1 className="souligne text-3xl font-extrabold">Abonnement de l'établissement</h1>
         <p className="mt-1 max-w-2xl text-encre-2">
-          L'abonnement donne l'accès complet à tous les élèves inscrits dans une classe active de l'établissement, pour toute la période.
+          L'abonnement ouvre ce qui est écrit sous la formule à tous les élèves inscrits dans une classe active de l'établissement, pour toute la période.
         </p>
       </header>
+      <GiftNotice grants={gifts} />
       {current ? (
         <Card className="border-kola-500">
           <div className="flex items-center gap-2"><h2 className="text-lg font-bold">{current.plan.name}</h2><Badge tone="kola">Actif</Badge></div>

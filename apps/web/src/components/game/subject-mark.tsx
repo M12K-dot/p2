@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Emblèmes des matières, dessinés sur une grille de 48 : craie pour le tracé, soleil pour l'idée à retenir. */
+/** Emblèmes des matières, dessinés sur une grille de 48 : craie blanche pour le tracé, craie jaune pour l'idée à retenir. */
 const chalk = { fill: "none", stroke: "#fff", strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const sun = { ...chalk, stroke: "var(--color-soleil-400)" } as const;
 const dot = { fill: "var(--color-soleil-400)" } as const;
@@ -21,12 +21,12 @@ const MARKS: Record<string, ReactNode> = {
   // l'ampoule d'un montage : physique, chimie et technologie
   PCT: <><circle {...sun} cx="24" cy="18" r="10" /><path {...chalk} d="m20 18 2.500 3 3-5 2.500 4M20 28v5h8v-5M22 38h4M7 33h9M32 33h9" /></>,
 };
-/** Matière sans emblème : le losange du tissu ndop. */
-const OTHER = <><path {...chalk} d="m24 6 18 18-18 18L6 24Z" /><path {...sun} d="m24 15 9 9-9 9-9-9Z" /></>;
+/** Matière sans emblème : un cahier ouvert. */
+const OTHER = <><path {...chalk} d="M24 13c-4-3-9-4-16-4v27c7 0 12 1 16 4 4-3 9-4 16-4V9c-7 0-12 1-16 4Z" /><path {...sun} d="M24 13v27" /></>;
 
 export function SubjectMark({ code, className }: { code: string; className?: string }) {
   return (
-    <span aria-hidden className={cn("motif-ndop grid shrink-0 place-items-center rounded-2xl", className ?? "size-14")}>
+    <span aria-hidden className={cn("tableau grid shrink-0 place-items-center rounded-md", className ?? "size-14")}>
       <svg viewBox="0 0 48 48" className="size-[72%]">{MARKS[code] ?? OTHER}</svg>
     </span>
   );

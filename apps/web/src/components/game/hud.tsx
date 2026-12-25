@@ -1,5 +1,6 @@
 "use client";
 import type { GameView } from "@/server/games/service";
+import { Icon } from "@/components/icons";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
@@ -23,12 +24,12 @@ export function Hud({ view }: { view: GameView }) {
   const t = useT().games;
   const total = view.boss ? Math.max(view.totalRounds, view.results.length + (view.status === "IN_PROGRESS" ? 1 : 0)) : view.totalRounds;
   return (
-    <div className="space-y-2.5 bg-white px-4 py-3">
+    <div className="space-y-2.5 border-t border-trait bg-white px-4 py-3">
       <div className="flex items-center gap-4">
         <ol className="flex flex-1 gap-1" aria-label={t.roundsAria(view.results.length, total)}>
           {Array.from({ length: total }, (_, i) => {
             const r = view.results[i], now = i === view.results.length && view.status === "IN_PROGRESS";
-            return <li key={i} aria-hidden className={cn("h-3 min-w-0 flex-1 rounded-full transition-colors duration-500", r ? (r.lifeLost ? "bg-laterite-500" : r.score >= 1 ? "bg-kola-500" : "bg-soleil-400") : now ? "bg-ndop-300" : "bg-craie-2")} />;
+            return <li key={i} aria-hidden className={cn("grid h-5 max-w-9 min-w-0 flex-1 place-items-center rounded-[2px] border-[1.5px] transition-colors duration-500", r ? (r.lifeLost ? "border-piment-500 text-piment-500" : r.score >= 1 ? "border-kola-500 bg-kola-500 text-white" : "border-soleil-700 bg-soleil-300 text-encre") : now ? "border-ndop-700 bg-ndop-100" : "border-trait")}>{r ? r.lifeLost ? <Icon name="faux" size={13} /> : r.score >= 1 ? <Icon name="juste" size={14} /> : <span className="text-xs leading-none font-bold">½</span> : null}</li>;
           })}
         </ol>
         <Hearts lives={view.lives} max={view.maxLives} />
@@ -36,8 +37,8 @@ export function Hud({ view }: { view: GameView }) {
       {view.boss ? (
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-semibold"><span>{view.boss.name}{view.boss.phase ? <span className="text-laterite-700"> · {view.boss.phase}</span> : null}</span><span className="tabular-nums text-encre-2">{t.hp(view.boss.hp, view.boss.maxHp)}</span></div>
-          <div className="mt-1 h-3.5 overflow-hidden rounded-full bg-craie-2" role="meter" aria-valuemin={0} aria-valuemax={view.boss.maxHp} aria-valuenow={view.boss.hp} aria-label={view.boss.name}>
-            <div className="h-full rounded-full bg-laterite-500 transition-[width] duration-700 ease-out" style={{ width: `${(view.boss.hp / Math.max(1, view.boss.maxHp)) * 100}%` }} />
+          <div className="mt-1 h-3.5 overflow-hidden rounded-[2px] border-[1.5px] border-encre-3" role="meter" aria-valuemin={0} aria-valuemax={view.boss.maxHp} aria-valuenow={view.boss.hp} aria-label={view.boss.name}>
+            <div className="h-full bg-laterite-500 transition-[width] duration-700 ease-out" style={{ width: `${(view.boss.hp / Math.max(1, view.boss.maxHp)) * 100}%` }} />
           </div>
         </div>
       ) : null}

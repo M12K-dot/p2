@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Board, BoardSolution } from "@p2/pedagogy";
+import { Icon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
 import {
@@ -369,7 +370,7 @@ function AnglesBoard({ board: b, value, onChange, disabled, review }: Props<Angl
       <legend className="mb-2 text-sm text-encre-2">{b.many ? t.anglesHelpMany : t.anglesHelpOne}</legend>
       <svg viewBox={`0 0 ${S} ${S}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setLens(false); }} onKeyDown={key}
         tabIndex={disabled ? -1 : 0} role="group" aria-label={b.many ? t.placed(chosen.length) : t.anglesHelpOne} data-jeu="cercle"
-        className="mx-auto block w-full max-w-sm touch-none select-none rounded-full outline-none focus-visible:ring-4 focus-visible:ring-soleil-300">
+        className="mx-auto block w-full max-w-sm touch-none select-none rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ndop-500">
         {scene(true)}
         {missed.map((d) => { const p = pos(d), v = pos(d, R - 27); return <g key={d} className="animate-pose" data-bonne><circle cx={p.x} cy={p.y} r={12} fill="#fff" stroke={LEAF} strokeWidth={4.5} strokeDasharray="6 4" /><circle cx={p.x} cy={p.y} r={3.5} fill={LEAF} /><text x={v.x} y={v.y} textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill="var(--color-kola-700)" stroke="var(--color-ndop-50)" strokeWidth={5} paintOrder="stroke" style={FONT}>{d}°</text></g>; })}
         {review?.correct ? chosen.map((d, i) => <Burst key={d} {...pos(d)} r={25} delay={i * 120} />) : null}
@@ -377,9 +378,9 @@ function AnglesBoard({ board: b, value, onChange, disabled, review }: Props<Angl
       </svg>
       {review ? (review.correct || !missed.length ? null : <Legend items={[{ color: CLAY, label: t.yours }, { color: LEAF, label: t.right }]} />) : (
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Notch onStep={() => turn(-1)} label={t.rotate("minus")}>↻</Notch>
+          <Notch onStep={() => turn(-1)} label={t.rotate("minus")}><Icon name="retourner" size={20} className="mx-auto -scale-x-100" /></Notch>
           {b.many ? <button type="button" onClick={() => toggle(cursor)} className="h-11 rounded-xl border-2 border-ndop-300 bg-ndop-50 px-3 text-sm font-semibold text-ndop-800">{t.toggle}</button> : null}
-          <Notch onStep={() => turn(1)} label={t.rotate("plus")}>↺</Notch>
+          <Notch onStep={() => turn(1)} label={t.rotate("plus")}><Icon name="retourner" size={20} className="mx-auto" /></Notch>
           {b.many && chosen.length ? <button type="button" onClick={() => onChange("")} className={toolClass()}>{t.clear}</button> : null}
         </div>
       )}

@@ -26,7 +26,7 @@ export function ImportForm() {
       </Field>
       <Field label="…ou collez le contenu JSON" htmlFor="json">
         <textarea id="json" name="json" rows={5} spellCheck={false}
-          className="w-full rounded-2xl border-2 border-encre/15 bg-white p-3 font-mono text-xs focus:border-ndop-500 focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-encre-3/80 bg-white p-3 font-mono text-xs focus:border-ndop-500 focus:outline-none" />
       </Field>
       <Submit pendingLabel="Import en cours…">Importer en brouillon</Submit>
     </form>
@@ -55,7 +55,7 @@ export function ReviewForm({ chapterId }: { chapterId: string }) {
       <Result state={state} />
       <Field label="Vos remarques" htmlFor="comment" hint="Obligatoires pour demander des modifications : précisez la leçon ou l'exercice concerné.">
         <textarea id="comment" name="comment" rows={5} maxLength={4000}
-          className="w-full rounded-2xl border-2 border-encre/15 bg-white p-3 text-sm focus:border-ndop-500 focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-encre-3/80 bg-white p-3 text-sm focus:border-ndop-500 focus:outline-none" />
       </Field>
       <div className="flex flex-wrap gap-3">
         <Submit name="decision" value="APPROVED" pendingLabel="Envoi…">Approuver ce chapitre</Submit>

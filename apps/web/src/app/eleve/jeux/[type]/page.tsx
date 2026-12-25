@@ -30,12 +30,12 @@ export default async function TypePage({ params, searchParams }: { params: Promi
     <div className="space-y-6">
       <header className="space-y-1">
         <BackLink href={lessonsPath(subject.code)}>{subjectName(subject, locale)}</BackLink>
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{t.types[type]}</h1>
+        <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{t.types[type]}</h1>
         <p className="max-w-2xl text-encre-2 sm:text-lg">{t.typeText[type]}</p>
       </header>
       {open.length > 1 ? (
         <nav aria-label={t.subjectsNav} className="flex flex-wrap gap-2">
-          {open.map((x) => <Link key={x.code} href={`/eleve/jeux/${type}?matiere=${x.code}`} aria-current={x === subject ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-2xl border-2 px-4 font-semibold", x === subject ? "border-ndop-700 bg-ndop-700 text-white" : "border-trait bg-white hover:border-ndop-400")}>{subjectName(x, locale)}</Link>)}
+          {open.map((x) => <Link key={x.code} href={`/eleve/jeux/${type}?matiere=${x.code}`} aria-current={x === subject ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-xl border-2 px-4 font-semibold", x === subject ? "border-ndop-700 bg-ndop-700 text-white" : "border-encre-3 bg-white hover:border-ndop-700")}>{subjectName(x, locale)}</Link>)}
         </nav>
       ) : null}
       {sp.erreur ? <Alert tone="attention">{String(sp.erreur).slice(0, 200)}</Alert> : null}

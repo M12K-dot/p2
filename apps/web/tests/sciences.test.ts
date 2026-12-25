@@ -121,3 +121,25 @@ describe("parties entières, gagnées avec les bonnes réponses", () => {
     expect(attempts).toBe(codes.reduce((n, x) => n + rounds.get(x)!, 0)); // une réponse enregistrée par manche
   }, 180_000);
 });
+
+describe("physique et chimie réservées aux abonnés", () => {
+  it("exercices, jeux et mélanges se ferment ensemble ; les maths et la lecture de la leçon restent ouvertes", async () => {
+    const { startMix, lessonsOf } = await import("@/server/memo/ways"), { memoBook } = await import("@/server/memo/service");
+    const id = await student("FORM_3", "CM-EN"), ch = SCIENCE_CHAPTERS.find((x) => x.level === "FORM_3" && x.subject === "PHYSICS")!;
+    const st = await learning.chapterState(id, ch.slug), first = st.lessons[0]!.slug;
+    const key = "billing.freeBenefits", game = await db.game.findFirstOrThrow({ where: { status: "PUBLISHED", chapter: { slug: ch.slug, academicLevel: { code: "FORM_3" } } } });
+    await db.appSetting.create({ data: { key, value: { sciences: false } } });
+    await expect(learning.startLessonExercise(id, ch.slug, first)).rejects.toMatchObject({ status: 402, benefit: "sciences" });
+    expect((await learning.lessonPage(id, ch.slug, first)).explanation).toBeTruthy();
+    await expect(games.startGame(id, game.code, 1)).rejects.toMatchObject({ status: 402, benefit: "sciences" });
+    const book = await memoBook(id), science = new Set(book.chapters.filter((c) => c.subject !== "MATH").map((c) => c.slug));
+    const lessons = lessonsOf(book), sci = lessons.filter((l) => science.has(l.slug)), math = lessons.filter((l) => !science.has(l.slug));
+    expect(math.length).toBeGreaterThan(2);
+    expect((await startMix(id, [])).every((i) => !science.has(i.slug))).toBe(true);
+    if (sci.length) await expect(startMix(id, [sci[0]!.id, math[0]!.id])).rejects.toMatchObject({ status: 402, benefit: "sciences" });
+    await db.appSetting.update({ where: { key }, data: { value: { memo_melange: false } } });
+    await expect(startMix(id, [])).rejects.toMatchObject({ status: 402, benefit: "memo_melange" });
+    expect((await learning.startLessonExercise(id, ch.slug, first)).token).toBeTruthy();
+    await db.appSetting.delete({ where: { key } });
+  }, 60_000);
+});

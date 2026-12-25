@@ -44,7 +44,7 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"  
 ```bash
 npm ci
 npm run db:generate
-DIRECT_URL=… npm run db:migrate        # schéma, RLS, gardes de publication, paiements, liens de mot de passe, clés d'accès
+DIRECT_URL=… npm run db:migrate        # 17 migrations : schéma, RLS, gardes de publication, paiements, liens de mot de passe, abonnements offerts, clés d'accès
 DATABASE_URL=… DIRECT_URL=… npm run db:seed   # rôles, référentiel Cameroun, 156 programmes en relecture, formules, chapitre de démonstration
 ADMIN_PASSWORD='…' DATABASE_URL=… npm -w @p2/web run admin:create -- --email vous@exemple.com --name "Votre nom"
 DATABASE_URL=… npm -w @p2/db run programmes:publish -- --email relecteur@exemple.com   # publie les 156 programmes validés (compte REVIEWER requis)

@@ -54,7 +54,8 @@ run 08-manipulation.mjs
 run 09-rangement.mjs
 run 10-sciences.mjs
 run 11-mot-de-passe.mjs
-run 12-face-id.mjs
+run 12-abonnements.mjs
+run 13-face-id.mjs
 
 echo
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Tous les scénarios sont passés. Journaux : $WORK"; else echo "Scénarios en échec : ${FAILED[*]} (journaux : $WORK)"; exit 1; fi

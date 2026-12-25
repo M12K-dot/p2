@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "P2 maths — les maths en mode aventure",
-    short_name: "P2 maths",
+    name: "P2 : les maths de ta classe, en jeux",
+    short_name: "P2",
     description: "Leçons, exercices corrigés et jeux de maths pour les élèves du Cameroun.",
     lang: "fr",
     start_url: "/tableau-de-bord",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#fbf7ef",
-    theme_color: "#212a6b",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     categories: ["education"],
     icons: [
       { src: "/icones/p2-192.png", sizes: "192x192", type: "image/png" },

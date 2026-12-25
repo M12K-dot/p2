@@ -4,6 +4,10 @@ import { requireUser } from "@/server/auth/session";
 import { chapterState, LearningError } from "@/server/learning/service";
 import { Alert, Badge, Card } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
+import { Icon } from "@/components/icons";
+import { Board } from "@/components/figures/board";
+import { figureOf } from "@/components/figures/figure-of";
+import { Gauge } from "@/components/ui/gauge";
 import { cn } from "@/lib/cn";
 import { getT } from "@/i18n/server";
 
@@ -36,21 +40,26 @@ export default async function ChapitrePage({ params }: { params: Promise<{ slug:
     <div className="space-y-8">
       <header className="space-y-2">
         <Link href="/eleve" className="text-sm font-semibold text-ndop-600 hover:underline">{t.back}</Link>
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{st.chapter.title}</h1>
-        {st.chapter.summary ? <p className="max-w-2xl text-lg text-encre-2">{st.chapter.summary}</p> : null}
+        <div className="flex items-start gap-4 max-sm:flex-col-reverse sm:justify-between sm:gap-8">
+          <div className="min-w-0">
+            <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{st.chapter.title}</h1>
+            {st.chapter.summary ? <p className="mt-2 max-w-2xl text-lg text-encre-2">{st.chapter.summary}</p> : null}
+          </div>
+          <Board name={figureOf(slug)} className="w-40 shrink-0 rounded-md sm:w-56" />
+        </div>
         <p className="text-sm font-semibold text-encre-3">{t.lessonsDone(done, st.lessons.length)}</p>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         {st.diagnostic && !st.diagnostic.last ? (
-          <Card className="border-0 bg-ndop-800 text-white">
-            <p className="text-sm font-semibold text-soleil-300">{t.start}</p>
+          <div className="tableau rounded-[var(--radius-card)] p-5">
+            <p className="text-sm font-semibold text-craie-jaune">{t.start}</p>
             <h2 className="mt-1 text-2xl font-bold">{t.diagTitle(st.diagnostic.items)}</h2>
             <p className="mt-2 text-white/85">{t.diagPitch}</p>
             <Link href={`/eleve/chapitre/${slug}/diagnostic`} className={cn(buttonClass("soleil", "lg"), "mt-5")}>{t.diagGo}</Link>
-          </Card>
+          </div>
         ) : (
-          <Card className="border-2 border-ndop-200">
+          <Card className="border-2 border-ndop-700">
             <p className="text-sm font-semibold text-ndop-600">{t.rec[rec.kind]}</p>
             <h2 className="mt-1 text-2xl font-bold">{rec.kind === "done" ? t.allMastered : recSkill?.name ?? t.keepGoing}</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-encre-2">{rec.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
@@ -69,34 +78,33 @@ export default async function ChapitrePage({ params }: { params: Promise<{ slug:
         </Card> : null}
       </div>
 
-      <Card className="flex flex-wrap items-center justify-between gap-4 border-2 border-soleil-300">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-carreau py-4">
         <div>
           <h2 className="text-xl font-bold">{t.gamesTitle}</h2>
           <p className="text-encre-2">{t.gamesText}</p>
         </div>
-        <Link href={`/eleve/chapitre/${slug}/jeux`} className={buttonClass("soleil")}>{t.gamesGo}</Link>
-      </Card>
+        <Link href={`/eleve/chapitre/${slug}/jeux`} className={buttonClass("primaire")}><Icon name="jeux" size={20} />{t.gamesGo}</Link>
+      </div>
 
       <section aria-labelledby="lecons" className="space-y-3">
         <h2 id="lecons" className="text-2xl font-bold">{t.steps(st.lessons.length)}</h2>
-        <ol className="space-y-2">
+        <ol className="marge border-y border-carreau">
           {st.lessons.map((l, i) => {
             const meta = { label: t.lessonStatus[l.status], tone: LESSON_TONE[l.status] };
             const inner = (
-              <div className={cn("flex items-center gap-4 rounded-[var(--radius-card)] border bg-white p-4 transition-colors",
-                l.status === "LOCKED" ? "border-trait opacity-75" : "border-trait hover:border-ndop-400")}>
-                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold",
-                  l.status === "COMPLETED" ? "bg-kola-500 text-white" : l.status === "LOCKED" ? "bg-craie-2 text-encre-3" : "bg-ndop-700 text-white")}>
-                  {l.status === "COMPLETED" ? "✓" : i + 1}
+              <div className={cn("flex min-h-18 items-center transition-colors", l.status !== "LOCKED" && "group-hover:bg-ndop-50/60")}>
+                <span className={cn("flex w-14 shrink-0 justify-center font-display text-xl font-bold",
+                  l.status === "COMPLETED" ? "text-kola-600" : l.status === "LOCKED" ? "text-encre-3" : "text-laterite-600")}>
+                  {l.status === "COMPLETED" ? <Icon name="juste" size={26} /> : l.status === "LOCKED" ? <Icon name="cadenas" size={20} /> : i + 1}
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 py-3 pr-2 pl-3">
                   <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{l.title}</p><Badge tone={meta.tone}>{meta.label}</Badge></div>
                   <p className="text-sm text-encre-3">{l.status === "LOCKED" ? l.reason : t.toValidate(Math.min(l.correct, l.needed), l.needed)}</p>
                 </div>
-                {l.status !== "LOCKED" ? <span aria-hidden className="text-xl text-ndop-500">→</span> : null}
+                {l.status !== "LOCKED" ? <Icon name="fleche" size={20} className="shrink-0 text-ndop-700" /> : null}
               </div>
             );
-            return <li key={l.id}>{l.status === "LOCKED" ? inner : <Link href={`/eleve/chapitre/${slug}/lecon/${l.slug}`}>{inner}</Link>}</li>;
+            return <li key={l.id} className="border-b border-carreau last:border-b-0">{l.status === "LOCKED" ? inner : <Link className="group block" href={`/eleve/chapitre/${slug}/lecon/${l.slug}`}>{inner}</Link>}</li>;
           })}
         </ol>
       </section>
@@ -104,14 +112,14 @@ export default async function ChapitrePage({ params }: { params: Promise<{ slug:
       <section aria-labelledby="competences" className="space-y-3">
         <h2 id="competences" className="text-2xl font-bold">{t.skills}</h2>
         <p className="text-sm text-encre-3">{t.skillsNote}</p>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid border-t border-carreau sm:grid-cols-2 sm:gap-x-8">
           {st.skills.map((k) => {
             const m = { label: t.skillStatus[k.state.status], tone: SKILL_TONE[k.state.status] };
             return (
-              <li key={k.code} className="rounded-[var(--radius-card)] border border-trait bg-white p-4">
+              <li key={k.code} className="border-b border-carreau py-3.5">
                 <div className="flex items-start justify-between gap-2"><p className="font-semibold">{k.name}</p><Badge tone={m.tone}>{m.label}</Badge></div>
-                <div className="mt-3 h-2.5 rounded-full bg-craie-2" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(k.state.mastery * 100)} aria-label={t.masteryOf(k.name)}>
-                  <div className={cn("h-full rounded-full", k.state.status === "MASTERED" ? "bg-kola-500" : k.state.status === "FRAGILE" ? "bg-laterite-500" : "bg-ndop-500")} style={{ width: `${Math.round(k.state.mastery * 100)}%` }} />
+                <div className="mt-2" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(k.state.mastery * 100)} aria-label={t.masteryOf(k.name)}>
+                  <Gauge value={k.state.mastery} max={1} tone={k.state.status === "MASTERED" ? "juste" : "encre"} />
                 </div>
                 <p className="mt-1.5 text-xs text-encre-3 tabular-nums">{t.mastery(Math.round(k.state.mastery * 100), k.state.correct, k.state.attempts)}</p>
               </li>

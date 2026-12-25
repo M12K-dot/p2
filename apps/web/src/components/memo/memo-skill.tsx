@@ -35,7 +35,7 @@ export function MemoSkillCard({ skill, t, due }: { skill: Pick<MemoSkill, "id" |
       {skill.lesson ? <LessonLinks lesson={skill.lesson} /> : null}
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`${t.workOn} : ${skill.name}`}>
         {(["tester", "expliquer", "chemin"] as const).map((w) => (
-          <Link key={w} href={`/eleve/memo/${w}?lecon=${skill.id}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border-2 border-trait px-3 text-sm font-semibold hover:border-ndop-400"><span className="text-ndop-600"><Icon name={WAY_ICON[w]} size={18} /></span>{t.ways.short[w]}</Link>
+          <Link key={w} href={`/eleve/memo/${w}?lecon=${skill.id}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border-2 border-trait px-3 text-sm font-semibold hover:border-ndop-700"><span className="text-ndop-600"><Icon name={WAY_ICON[w]} size={18} /></span>{t.ways.short[w]}</Link>
         ))}
       </div>
     </article>

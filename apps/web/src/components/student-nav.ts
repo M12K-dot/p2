@@ -3,7 +3,7 @@ import type { NavItem } from "./nav-links";
 
 /** Navigation de l'élève : la même partout, page « Mon compte » comprise. */
 export const studentNav = (t: Messages): NavItem[] => [
-  { href: "/eleve", label: t.studentNav.home, exact: true, icon: "aventure" },
+  { href: "/eleve", label: t.studentNav.home, exact: true, icon: "accueil" },
   { href: "/eleve/jeux", label: t.studentNav.games, icon: "jeux" },
   { href: "/eleve/memo", label: t.studentNav.memo, icon: "memo" },
   { href: "/eleve/recompenses", label: t.studentNav.rewards, icon: "recompenses" },

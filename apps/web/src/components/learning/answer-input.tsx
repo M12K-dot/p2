@@ -13,7 +13,7 @@ type Lang = "fr" | "en";
 export type InputKind = "roots" | "number" | "coefficients" | "choice" | "expression" | "text";
 
 const control =
-  "w-full h-12 rounded-2xl border-2 border-trait bg-white px-4 font-mono text-lg text-encre placeholder:font-sans placeholder:text-base placeholder:text-encre-3/70 focus:border-ndop-500 focus:outline-none aria-[invalid=true]:border-piment-500";
+  "w-full h-12 rounded-2xl border-2 border-encre-3/80 bg-white px-4 font-mono text-lg text-encre placeholder:font-sans placeholder:text-base placeholder:text-encre-3/70 focus:border-ndop-500 focus:outline-none aria-[invalid=true]:border-piment-500";
 
 /** Lecture en direct : l'élève voit exactement ce que le correcteur comprendra. */
 export function preview(kind: InputKind, v: PartValue, lang: Lang = "fr"): { ok: boolean; text: string } | null {
@@ -80,7 +80,7 @@ function TextAnswer({ kind, value, onChange, disabled, label, error, lang, brief
         {KEYS[kind].map((k) => (
           <button key={k.label} type="button" title={t.keys[k.title]} aria-label={t.insert(t.keys[k.title])} disabled={disabled}
             onClick={() => insert(k.insert)}
-            className="h-9 min-w-10 rounded-xl border-2 border-trait bg-craie px-2 font-mono text-base font-semibold text-encre-2 hover:border-ndop-400 disabled:opacity-50">
+            className="h-9 min-w-10 rounded-xl border-2 border-encre-3/80 bg-craie px-2 font-mono text-base font-semibold text-encre-2 hover:border-ndop-700 disabled:opacity-50">
             {k.label}
           </button>
         ))}
@@ -148,9 +148,9 @@ function ChoiceAnswer({ choices, value, onChange, disabled, label, error, review
           const r = review?.find((x) => x.id === c.id), mine = value === c.id;
           const state = r ? (r.correct ? "right" : mine ? "wrong" : "other") : mine ? "picked" : "free";
           return (
-            <label key={c.id} data-choix={c.id} className={cn("flex items-start gap-3 rounded-2xl border-2 p-3 transition-[transform,background-color,border-color,box-shadow] duration-150 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-soleil-400",
-              state === "free" && "cursor-pointer border-trait bg-white shadow-[0_3px_0_0_var(--color-trait)] hover:border-ndop-300 active:translate-y-0.5 active:shadow-none",
-              state === "picked" && "border-ndop-500 bg-ndop-50 shadow-[0_3px_0_0_var(--color-ndop-300)]", state === "right" && "border-kola-500 bg-kola-50", state === "wrong" && "border-laterite-500 bg-laterite-50", state === "other" && "border-trait bg-craie/60")}>
+            <label key={c.id} data-choix={c.id} className={cn("flex items-start gap-3 rounded-2xl border-2 p-3 transition-[transform,background-color,border-color,box-shadow] duration-150 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ndop-500",
+              state === "free" && "cursor-pointer border-encre-3/80 bg-white hover:border-ndop-700 active:translate-y-0.5",
+              state === "picked" && "border-ndop-500 bg-ndop-50", state === "right" && "border-kola-500 bg-kola-50", state === "wrong" && "border-laterite-500 bg-laterite-50", state === "other" && "border-trait bg-craie/60")}>
               <input type="radio" name={name} value={c.id} checked={mine} disabled={disabled} onChange={() => onChange(c.id)} className="sr-only" />
               <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-xl font-display text-base font-extrabold",
                 state === "right" ? "bg-kola-500 text-white" : state === "wrong" ? "bg-laterite-500 text-white" : state === "picked" ? "bg-ndop-700 text-white" : "bg-ndop-50 text-ndop-700")}>

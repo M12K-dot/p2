@@ -1,3 +1,4 @@
+import { plainPitch } from "@/lib/pitch";
 import "server-only";
 import {
   ARCADE_PREFIX, GameRules, baseOfKey, difficultyFor, emptyState, isExtraChapter, isMemoChapter, localeOfGenerator, maxLevel, openLevel, starsOf,
@@ -24,7 +25,7 @@ export const configOf = (c: unknown): GameConfig => {
   const o = (c ?? {}) as Partial<GameConfig>;
   const share = Number(o.unlockShare);
   return {
-    pitch: String(o.pitch ?? ""), unlockAfter: Array.isArray(o.unlockAfter) ? o.unlockAfter.map(String) : [], scene: String(o.scene ?? "portes"),
+    pitch: plainPitch(String(o.pitch ?? "")), unlockAfter: Array.isArray(o.unlockAfter) ? o.unlockAfter.map(String) : [], scene: String(o.scene ?? "portes"),
     unlockShare: o.unlockShare != null && share > 0 && share <= 1 ? share : null,
   };
 };

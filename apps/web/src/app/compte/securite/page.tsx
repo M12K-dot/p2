@@ -43,7 +43,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="max-w-3xl space-y-8">
-      <h1 className="text-3xl font-extrabold">Sécurité</h1>
+      <h1 className="souligne text-3xl font-extrabold">Sécurité</h1>
       {raison === "admin-2fa" && !s.user.mfaEnabled ? (
         <Alert tone="attention" title="Étape obligatoire">L'espace d'administration s'ouvre après deux vérifications : ton mot de passe, puis cet appareil. Active-le ci-dessous, une seule fois. Si cet appareil ne le permet pas, ouvre les codes plus bas.</Alert>
       ) : null}

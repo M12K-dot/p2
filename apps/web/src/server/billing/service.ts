@@ -16,7 +16,8 @@ import { Prisma, type BillingInterval, type PlanAudience, type PrismaClient, typ
 import { z } from "zod";
 import { assertRole, ForbiddenError, type Actor } from "@/server/authz";
 import { provider, ProviderError, type MobileNetwork, type ProviderPayment } from "./providers";
-import { DEFAULT_FREE_DAILY } from "./entitlements";
+import { BENEFITS, FREE_BENEFITS_KEY, freezeOffer, LIVE_BENEFITS, MAX_DAILY, mergeOffers, offerOf, readDaily, thawOffer, type BenefitKey, type Offer } from "./benefits";
+import { freeOffer } from "./entitlements";
 
 type Db = PrismaClient | Tx;
 
@@ -78,6 +79,19 @@ async function audit(db: Db, actorId: string | null, action: string, entityType:
 
 export async function activePlans(db: Db, audience: PlanAudience) {
   return db.subscriptionPlan.findMany({ where: { audience, isActive: true }, orderBy: { priceAmount: "asc" } });
+}
+
+/** Ce qu'une formule apporte de plus que l'offre gratuite, en clair : ce que l'acheteur lit avant de payer. */
+export function gainsOf(offer: Offer, free: { benefits: Set<BenefitKey>; daily: number }): string[] {
+  const out: string[] = LIVE_BENEFITS.filter((k) => offer.benefits.has(k) && !free.benefits.has(k)).map((k) => BENEFITS[k].label);
+  if (offer.daily === null) out.unshift("Exercices et parties sans limite par jour");
+  else if (offer.daily > free.daily) out.unshift(`${offer.daily} activités par jour au lieu de ${free.daily}`);
+  return out;
+}
+
+async function plansOnSale(db: Db, audience: PlanAudience) {
+  const [plans, free] = [await activePlans(db, audience), await freeOffer(db)];
+  return plans.map((p) => ({ ...p, gains: gainsOf(offerOf(p), free) }));
 }
 
 /** Prix après code promotionnel éventuel (le code doit viser cette formule ou toutes). */
@@ -181,7 +195,7 @@ export async function startCheckout(db: PrismaClient, actor: Actor, raw: unknown
       data: {
         paymentId: pay.id, provider: input.method, eventType: "checkout", signatureValid: true,
         // Jamais le numéro en clair : seulement ses 3 derniers chiffres, pour s'y retrouver.
-        payload: { planCode: plan.code, amount, promotion: promotion?.code ?? null, network: input.network ?? null, phoneEnd: phone ? phone.slice(-3) : null },
+        payload: { planCode: plan.code, amount, offer: freezeOffer(offerOf(plan)), promotion: promotion?.code ?? null, network: input.network ?? null, phoneEnd: phone ? phone.slice(-3) : null },
       },
     });
     return pay;
@@ -298,11 +312,14 @@ async function applyResult(db: PrismaClient, paymentId: string, status: "PENDING
     const stillActive = sub.status === "ACTIVE" && sub.currentPeriodEnd && sub.currentPeriodEnd > now;
     const start = stillActive ? sub.currentPeriodEnd! : now;
     const end = addPeriod(start, sub.plan.interval, sub.plan.intervalCount);
+    const checkout = await tx.paymentTransaction.findFirst({ where: { paymentId: pay.id, eventType: "checkout" } });
+    // Le client garde ce qu'il a acheté jusqu'à la fin de sa période, même si la formule change ensuite.
+    const snapshot = (sub.planSnapshot ?? {}) as Prisma.JsonObject;
+    const kept = stillActive ? thawOffer(snapshot.offer) : null, bought = thawOffer((checkout?.payload as Prisma.JsonObject | null)?.offer) ?? offerOf(sub.plan);
     await tx.subscription.update({
       where: { id: sub.id },
-      data: { status: "ACTIVE", currentPeriodStart: stillActive ? sub.currentPeriodStart : now, currentPeriodEnd: end, canceledAt: null },
+      data: { planSnapshot: { ...snapshot, offer: freezeOffer(kept ? mergeOffers(kept, bought) : bought) }, status: "ACTIVE", currentPeriodStart: stillActive ? sub.currentPeriodStart : now, currentPeriodEnd: end, canceledAt: null },
     });
-    const checkout = await tx.paymentTransaction.findFirst({ where: { paymentId: pay.id, eventType: "checkout" } });
     const promo = (checkout?.payload as { promotion?: string | null } | null)?.promotion;
     if (promo) await tx.promotion.updateMany({ where: { code: promo }, data: { redemptions: { increment: 1 } } });
     await tx.notification.create({
@@ -396,15 +413,31 @@ const PlanUpdate = z.object({
   isActive: z.boolean(),
   maxStudents: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(1).max(10_000).nullable()),
 });
+const Benefits = z.array(z.enum(LIVE_BENEFITS as [BenefitKey, ...BenefitKey[]], "Avantage inconnu"));
+const PlanOffer = z.object({
+  benefits: Benefits,
+  daily: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number("Nombre d'activités invalide").int().min(0).max(MAX_DAILY, `${MAX_DAILY} activités au plus ; laissez vide pour ne pas limiter`).nullable()),
+});
+/** Chaque avantage réglable est écrit, coché ou non ; ceux d'une version future restent intacts. */
+const writeBenefits = (before: unknown, on: BenefitKey[]) => {
+  const old = (typeof before === "object" && before !== null && !Array.isArray(before) ? before : {}) as Prisma.JsonObject;
+  return { ...Object.fromEntries(Object.entries(old).filter(([k]) => k in BENEFITS)), ...Object.fromEntries(LIVE_BENEFITS.map((k) => [k, on.includes(k)])) };
+};
 
 export async function updatePlan(db: PrismaClient, actor: Actor, planId: string, raw: unknown) {
   assertRole(actor, "ADMIN");
   const id = Id.parse(planId);
   const input = PlanUpdate.parse(raw);
+  if (input.isActive && input.priceAmount === 0) throw new BillingError(400, "Fixez un prix avant de proposer cette formule à la vente.");
   // Les abonnements en cours gardent le prix payé (planSnapshot) ; le nouveau prix vaut pour les prochains paiements.
   const before = await db.subscriptionPlan.findUniqueOrThrow({ where: { id } });
-  await db.subscriptionPlan.update({ where: { id }, data: input });
-  await audit(db, actor.id, "plan.update", "plan", id, { before: { name: before.name, priceAmount: before.priceAmount, isActive: before.isActive }, after: input });
+  // Premium a toujours tout : ses avantages ne se règlent pas.
+  const offer = !before.isPremium && typeof raw === "object" && raw !== null && "benefits" in raw ? PlanOffer.parse(raw) : null;
+  const data = offer ? { ...input, features: writeBenefits(before.features, offer.benefits), quotas: { ...(before.quotas as Prisma.JsonObject), activites: offer.daily } } : input;
+  await db.$transaction(async (tx) => {
+    await tx.subscriptionPlan.update({ where: { id }, data });
+    await audit(tx, actor.id, "plan.update", "plan", id, { before: { name: before.name, priceAmount: before.priceAmount, isActive: before.isActive, features: before.features, quotas: before.quotas }, after: data });
+  });
 }
 
 const PromoInput = z.object({
@@ -436,22 +469,25 @@ export async function setPromotionActive(db: PrismaClient, actor: Actor, promoti
   await audit(db, actor.id, active ? "promotion.enable" : "promotion.disable", "promotion", id);
 }
 
-export async function updateBillingSettings(db: PrismaClient, actor: Actor, raw: { freeDaily: unknown; manualInstructions: unknown }) {
+export async function updateBillingSettings(db: PrismaClient, actor: Actor, raw: { freeDaily: unknown; manualInstructions: unknown; benefits?: unknown }) {
   assertRole(actor, "ADMIN");
   const freeDaily = z.coerce.number().int().min(0).max(1000).parse(raw.freeDaily);
   const instructions = z.string().trim().max(1000).parse(raw.manualInstructions ?? "");
+  const benefits = raw.benefits === undefined ? null : Benefits.parse(raw.benefits);
+  const value = benefits && writeBenefits(await setting(db, FREE_BENEFITS_KEY), benefits);
   await db.$transaction([
+    ...(value ? [db.appSetting.upsert({ where: { key: FREE_BENEFITS_KEY }, create: { key: FREE_BENEFITS_KEY, value }, update: { value } })] : []),
     db.appSetting.upsert({ where: { key: "billing.freeDailyActivities" }, create: { key: "billing.freeDailyActivities", value: freeDaily }, update: { value: freeDaily } }),
     db.appSetting.upsert({ where: { key: "billing.manualInstructions" }, create: { key: "billing.manualInstructions", value: instructions }, update: { value: instructions } }),
   ]);
-  await audit(db, actor.id, "billing.settings", "app_setting", "billing", { freeDaily, manual: instructions.length > 0 });
+  await audit(db, actor.id, "billing.settings", "app_setting", "billing", { freeDaily, manual: instructions.length > 0, ...(benefits ? { benefits } : {}) });
 }
 
 /** Tableau de bord commercial : recettes encaissées, abonnements, paiements en attente. */
 export async function commercialStats(db: PrismaClient, actor: Actor, now = new Date()) {
   assertRole(actor, "ADMIN");
   const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
-  const [byMonth, active, pending, plans, promotions, totals, freeDaily, instructions] = await Promise.all([
+  const [byMonth, active, pending, plans, promotions, totals, free, instructions] = await Promise.all([
     db.$queryRaw<{ month: string; amount: bigint; count: bigint }[]>`
       SELECT to_char(date_trunc('month', confirmed_at AT TIME ZONE 'Africa/Douala'), 'YYYY-MM') AS month, sum(amount)::bigint AS amount, count(*)::bigint AS count
       FROM payments WHERE status = 'SUCCEEDED' AND confirmed_at >= ${since} AND (failure_reason IS NULL OR failure_reason NOT LIKE 'underpaid:%')
@@ -464,15 +500,16 @@ export async function commercialStats(db: PrismaClient, actor: Actor, now = new 
     db.subscriptionPlan.findMany({ orderBy: [{ audience: "asc" }, { priceAmount: "asc" }] }),
     db.promotion.findMany({ orderBy: { createdAt: "desc" }, include: { plan: { select: { name: true } } } }),
     db.payment.groupBy({ by: ["status"], _count: { _all: true }, _sum: { amount: true } }),
-    db.appSetting.findUnique({ where: { key: "billing.freeDailyActivities" } }),
+    freeOffer(db),
     manualInstructions(db),
   ]);
   return {
     months: byMonth.map((m) => ({ month: m.month, amount: Number(m.amount), count: Number(m.count) })),
-    active: plans.map((p) => ({ plan: p, count: active.find((a) => a.planId === p.id)?._count._all ?? 0 })),
+    active: plans.map((p) => ({ plan: p, benefits: [...offerOf(p).benefits], daily: readDaily(p.quotas), count: active.find((a) => a.planId === p.id)?._count._all ?? 0 })),
     pending, plans, promotions,
     totals: Object.fromEntries(totals.map((t) => [t.status, { count: t._count._all, amount: t._sum.amount ?? 0 }])),
-    freeDaily: typeof freeDaily?.value === "number" ? freeDaily.value : DEFAULT_FREE_DAILY,
+    free: { benefits: [...free.benefits], daily: free.daily },
+    freeDaily: free.daily,
     manualInstructions: instructions,
     saspayEnabled: provider("SASPAY").enabled(),
   };
@@ -483,7 +520,7 @@ export async function commercialStats(db: PrismaClient, actor: Actor, now = new 
 export async function parentBilling(db: PrismaClient, actor: Actor, now = new Date()) {
   assertRole(actor, "PARENT");
   const [plans, subs, payments, children] = await Promise.all([
-    activePlans(db, "PARENT"),
+    plansOnSale(db, "PARENT"),
     db.subscription.findMany({
       where: { ownerUserId: actor.id }, orderBy: { createdAt: "desc" },
       include: { plan: true, seats: { select: { studentId: true } } },
@@ -507,7 +544,7 @@ export async function schoolBilling(db: PrismaClient, actor: Actor, schoolId: st
   const m = await db.schoolMembership.findFirst({ where: { schoolId: id.data, userId: actor.id, role: "SCHOOL_ADMIN", status: "ACTIVE" } });
   if (!m) throw new ForbiddenError();
   const [plans, subs, payments, school] = await Promise.all([
-    activePlans(db, "SCHOOL"),
+    plansOnSale(db, "SCHOOL"),
     db.subscription.findMany({ where: { schoolId: id.data }, orderBy: { createdAt: "desc" }, include: { plan: true } }),
     db.payment.findMany({ where: { subscription: { schoolId: id.data } }, orderBy: { createdAt: "desc" }, take: 20, include: { subscription: { include: { plan: { select: { name: true } } } } } }),
     db.school.findUniqueOrThrow({ where: { id: id.data }, select: { id: true, name: true } }),

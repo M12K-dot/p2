@@ -2,9 +2,10 @@ import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { difficultyFor, generate, isArcadeKey, type Difficulty } from "@p2/pedagogy";
 import { alternate, mixPick, type WayLesson } from "@/lib/memo-ways";
-import { accessFor, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
+import { accessFor, benefitsOf, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
+import { SCIENCE_SUBJECTS } from "@/server/billing/benefits";
 import { asUser, system } from "../db";
-import { LearningError, forStudent, instanceOf, loadRules, toState, viewOf, type ExerciseView } from "../learning/service";
+import { BenefitLockedError, LearningError, forStudent, instanceOf, loadRules, toState, viewOf, type ExerciseView } from "../learning/service";
 import { signTicket } from "../learning/token";
 import { memoBook, type MemoBook } from "./service";
 
@@ -39,14 +40,18 @@ export type MixItem = { lesson: string; name: string; slug: string; exercise: Ex
  */
 export async function startMix(userId: string, wanted: readonly string[]): Promise<MixItem[]> {
   const book = await memoBook(userId), all = lessonsOf(book);
-  const picked = wanted.length ? [...new Set(wanted)].map((id) => all.find((l) => l.id === id)) : mixPick(all);
+  const open = await benefitsOf(system("droits d'accès de l'élève connecté"), userId);
+  if (!open.has("memo_melange")) throw new BenefitLockedError("memo_melange", book.lang);
+  const closed = new Set(open.has("sciences") ? [] : book.chapters.filter((c) => SCIENCE_SUBJECTS.has(c.subject)).map((c) => c.slug));
+  const picked = wanted.length ? [...new Set(wanted)].map((id) => all.find((l) => l.id === id)) : mixPick(all.filter((l) => !closed.has(l.slug)));
   // une leçon d'une autre classe, ou inventée, n'entre pas dans le mélange
   if (picked.some((l) => !l)) throw new LearningError(403, book.lang === "en" ? "This lesson is not in your class programme." : "Cette leçon n'est pas au programme de ta classe.");
   const lessons = picked as WayLesson[];
+  if (lessons.some((l) => closed.has(l.slug))) throw new BenefitLockedError("sciences", book.lang);
   if (lessons.length < 2 || lessons.length > 3) throw new LearningError(422, book.lang === "en" ? "Choose two or three lessons." : "Choisis deux ou trois leçons.");
 
   const access = await accessFor(system("droits d'accès de l'élève connecté"), userId);
-  if (!access.premium && access.remaining === 0) throw new LearningError(402, quotaMessage(new QuotaExceeded(access.limit, access.resetAt), book.lang));
+  if (!access.premium && access.remaining === 0) throw new LearningError(402, quotaMessage(new QuotaExceeded(access.limit, access.resetAt, access.subscribed), book.lang));
   const total = access.premium ? MIX_SIZE : Math.min(MIX_SIZE, access.remaining);
 
   const keys = lessons.map((l) => `${l.id}.${book.lang}.v1`), rules = await loadRules();

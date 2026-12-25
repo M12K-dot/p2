@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { MathText } from "@/components/learning/math-text";
+import { Gauge } from "@/components/ui/gauge";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { BOXES, adoptBoxes, boxesOf, dueCards, judgeCard, mergeBoxes, moveCard, pickCards, readBoxes, settled, startSession, writeBoxes, type Boxes, type FlashCard, type Session } from "@/lib/leitner";
@@ -71,15 +72,15 @@ export function CardSession({ cards, peers = cards, boxes, onJudge, onStop, onEn
     </>
   );
   const cue = quiz.way === "envers" ? card.a : card.q;
-  const option = "min-h-13 w-full rounded-2xl border-2 border-encre/15 bg-white px-4 py-2.5 text-left leading-snug font-semibold break-words hover:border-ndop-400";
+  const option = "min-h-13 w-full rounded-2xl border-2 border-encre-3/80 bg-white px-4 py-2.5 text-left leading-snug font-semibold break-words hover:border-ndop-700";
   return (
     <div className="space-y-4">
       <div>
         <div className="flex items-center justify-between gap-3 text-sm font-semibold text-encre-3"><span>{t.progress(settled(s), s.total)}</span><button type="button" onClick={onStop} className="min-h-10 px-2 underline underline-offset-2 hover:text-encre">{t.stop}</button></div>
-        <div aria-hidden className="h-2 overflow-hidden rounded-full bg-craie-2"><div className="h-full rounded-full bg-kola-500 transition-[width] duration-300" style={{ width: `${(settled(s) / s.total) * 100}%` }} /></div>
+        <Gauge value={settled(s)} max={s.total} tone="juste" />
       </div>
       {shown ? (
-        <div key={`${turn}.verso`} ref={face} tabIndex={-1} data-carte="verso" className={cn(box, "min-h-56 bg-white outline-none", said ? (said.ok ? "border-kola-500" : "border-laterite-500") : "border-soleil-400")}>
+        <div key={`${turn}.verso`} ref={face} tabIndex={-1} data-carte="verso" className={cn(box, "min-h-56 bg-white outline-none", said ? (said.ok ? "border-kola-500" : "border-laterite-500") : "border-ndop-700")}>
           {said ? <p data-verdict={said.ok ? "juste" : "faux"} className={cn("font-semibold", said.ok ? "text-kola-700" : "text-laterite-700")}>{said.ok ? t.right : <>{t.wrong} <span className="font-normal text-encre-2">{t.youSaid} <MathText>{said.text}</MathText></span></>}</p> : null}
           <span className="max-w-full text-sm break-words text-encre-3">{card.ask ? `${card.ask} : ` : ""}<MathText>{card.q}</MathText></span>
           <span className={cn(big, size(card.a), "text-ndop-700")}><MathText>{card.a}</MathText></span>
@@ -87,13 +88,13 @@ export function CardSession({ cards, peers = cards, boxes, onJudge, onStop, onEn
           {(back || said?.ok === false) && card.tip && !card.why ? <span className="mt-1 max-w-md rounded-xl bg-soleil-100 px-3 py-2 text-sm leading-snug font-semibold text-encre"><MathText>{card.tip}</MathText></span> : null}
         </div>
       ) : quiz.way === "carte" ? (
-        <button key={`${turn}.recto`} ref={face} type="button" onClick={() => { moved.current = true; setShown(true); }} data-carte="recto" className={cn(box, "motif-ndop min-h-56 border-ndop-300 text-white")}>
+        <button key={`${turn}.recto`} ref={face} type="button" onClick={() => { moved.current = true; setShown(true); }} data-carte="recto" className={cn(box, "tableau min-h-56 border-tableau")}>
           {head}
           <span className={cn(big, size(cue))}><MathText>{cue}</MathText></span>
-          <span className="inline-flex items-center gap-2 rounded-full bg-soleil-400 px-3 py-1 text-sm font-semibold text-encre"><Icon name="retourner" size={16} />{t.flip}</span>
+          <span className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-soleil-400 px-3 py-1 text-sm font-semibold text-encre"><Icon name="retourner" size={16} />{t.flip}</span>
         </button>
       ) : (
-        <div key={`${turn}.recto`} ref={face} tabIndex={-1} data-carte={quiz.way} className={cn(box, "motif-ndop min-h-36 border-ndop-300 text-white outline-none")}>
+        <div key={`${turn}.recto`} ref={face} tabIndex={-1} data-carte={quiz.way} className={cn(box, "tableau min-h-36 border-tableau outline-none")}>
           {quiz.way === "envers" ? <span className="text-sm text-ndop-100">{card.skill}</span> : head}
           <span className={cn(big, size(cue))}><MathText>{cue}</MathText></span>
           {quiz.way === "vrai" ? <span className={cn(big, "text-xl text-soleil-300 sm:text-2xl")}><MathText>{`→ ${quiz.shown}`}</MathText></span> : null}
@@ -110,16 +111,16 @@ export function CardSession({ cards, peers = cards, boxes, onJudge, onStop, onEn
       : quiz.way === "ecrire" ? (
         <form data-ecrire className="space-y-2.5" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) reply(typed.trim(), sameAnswer(typed, card.a)); }}>
           <label className="block"><span className="mb-1 block font-semibold">{t.write}</span>
-            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={40} className="h-13 w-full rounded-2xl border-2 border-encre/15 bg-white px-4 text-lg font-semibold" /></label>
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={40} className="h-13 w-full rounded-2xl border-2 border-encre-3/80 bg-white px-4 text-lg font-semibold" /></label>
           <div className="grid grid-cols-2 gap-3">
-            <button type="button" data-sais-pas onClick={() => { moved.current = true; setShown(true); }} className="min-h-13 rounded-2xl border-2 border-encre/15 bg-white px-3 font-semibold hover:border-ndop-400">{t.dontKnow}</button>
+            <button type="button" data-sais-pas onClick={() => { moved.current = true; setShown(true); }} className="min-h-13 rounded-2xl border-2 border-encre-3/80 bg-white px-3 font-semibold hover:border-ndop-700">{t.dontKnow}</button>
             <button type="submit" disabled={!typed.trim()} className="min-h-13 rounded-2xl bg-ndop-700 px-3 font-semibold text-white enabled:hover:bg-ndop-800 disabled:opacity-50">{t.checkIt}</button>
           </div>
         </form>
       ) : quiz.way === "vrai" ? (
         <div role="group" aria-label={t.trueOrFalse} className="space-y-2.5">
           <p className="font-semibold">{t.trueOrFalse}</p>
-          <div className="grid grid-cols-2 gap-3">{([true, false] as const).map((v) => <button key={String(v)} type="button" data-option onClick={() => reply(v ? t.yes : t.no, v === quiz.good)} className="min-h-13 rounded-2xl border-2 border-encre/15 bg-white px-3 font-semibold hover:border-ndop-400">{v ? t.yes : t.no}</button>)}</div>
+          <div className="grid grid-cols-2 gap-3">{([true, false] as const).map((v) => <button key={String(v)} type="button" data-option onClick={() => reply(v ? t.yes : t.no, v === quiz.good)} className="min-h-13 rounded-2xl border-2 border-encre-3/80 bg-white px-3 font-semibold hover:border-ndop-700">{v ? t.yes : t.no}</button>)}</div>
         </div>
       ) : (
         <div role="group" aria-label={quiz.way === "choix" ? t.choose : t.chooseCue} className="space-y-2.5">
@@ -134,7 +135,7 @@ export function CardSession({ cards, peers = cards, boxes, onJudge, onStop, onEn
 export type LessonLink = { href: string; title: string; open: boolean };
 /** Où reprendre une compétence : sa leçon, et l'exercice qui la fait pratiquer. */
 export function LessonLinks({ lesson }: { lesson: LessonLink }) {
-  const t = useT().memo, link = "inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-xl border-2 border-trait bg-white px-3 py-1.5 text-sm font-semibold hover:border-ndop-400";
+  const t = useT().memo, link = "inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-xl border-2 border-encre-3/80 bg-white px-3 py-1.5 text-sm font-semibold hover:border-ndop-700";
   return (
     <span className="flex flex-wrap gap-2">
       <Link href={lesson.href} data-lecon-lien className={link}><span className="shrink-0 text-ndop-600"><Icon name="lien" size={18} /></span><span className="min-w-0">{lesson.open ? t.reread(lesson.title) : t.unlock(lesson.title)}</span></Link>
@@ -184,7 +185,7 @@ export function FlashDeck({ userId, cards, compact = false, groups = [], lessons
       {groups.length ? (
         <div>
           <label htmlFor={focusId} className="mb-1 block text-sm font-semibold text-encre-3">{t.focus.label}</label>
-          <select id={focusId} data-focus value={focus} onChange={(e) => { setFocus(e.target.value); setLast(null); setRun(null); }} className="h-12 w-full min-w-0 rounded-2xl border-2 border-encre/15 bg-white px-3 text-base font-semibold hover:border-ndop-400">
+          <select id={focusId} data-focus value={focus} onChange={(e) => { setFocus(e.target.value); setLast(null); setRun(null); }} className="h-12 w-full min-w-0 rounded-2xl border-2 border-encre-3/80 bg-white px-3 text-base font-semibold hover:border-ndop-700">
             <option value="">{t.focus.all}</option>
             <optgroup label={t.focus.kinds}>{(Object.keys(KINDS) as (keyof typeof KINDS)[]).map((k) => <option key={k} value={k}>{t.focus[k]}</option>)}</optgroup>
             <optgroup label={t.focus.chapters}>{groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</optgroup>
@@ -201,7 +202,7 @@ export function FlashDeck({ userId, cards, compact = false, groups = [], lessons
           <ol className="grid grid-cols-5 gap-2" aria-label={t.boxesAria}>
             {counts.map((n, i) => (
               <li key={i} className="flex flex-col items-center gap-1 text-center">
-                <Calebasse fill={cards.length ? n / cards.length : 0} n={i + 1} />
+                <Boite fill={cards.length ? n / cards.length : 0} n={i + 1} />
                 <span className="font-display text-lg font-bold tabular-nums">{ready ? n : "·"}</span>
                 <span className="text-xs leading-tight text-encre-3">{i ? t.every(BOXES[i]!) : t.toLearn}</span>
               </li>
@@ -213,16 +214,15 @@ export function FlashDeck({ userId, cards, compact = false, groups = [], lessons
     </div>
   );
 }
-/** Une calebasse qui se remplit : la part des cartes rangées à cette étape. */
-export function Calebasse({ fill, n }: { fill: number; n: number }) {
-  const h = Math.round(34 * Math.min(1, Math.max(fill, fill > 0 ? 0.180 : 0)));
+/** Une boîte de fiches : plus il y a de cartes rangées à cette étape, plus elle est pleine. `n` : le numéro écrit dessus. */
+export function Boite({ fill, n }: { fill: number; n: number }) {
+  const cards = fill > 0 ? Math.max(1, Math.round(5 * Math.min(1, fill))) : 0;
   return (
-    <svg viewBox="0 0 56 60" className={cn("w-12 sm:w-14")} aria-hidden>
-      <defs><clipPath id={`cal-${n}`}><path d="M23 4h10v9c0 4 3 6 6.500 9A19 19 0 1 1 16.500 22C20 19 23 17 23 13Z" /></clipPath></defs>
-      <path d="M23 4h10v9c0 4 3 6 6.500 9A19 19 0 1 1 16.500 22C20 19 23 17 23 13Z" fill="var(--color-craie-2)" />
-      <rect x="6" y={55 - h} width="44" height={h} fill="var(--color-soleil-400)" clipPath={`url(#cal-${n})`} />
-      <path d="M23 4h10v9c0 4 3 6 6.500 9A19 19 0 1 1 16.500 22C20 19 23 17 23 13Z" fill="none" stroke="var(--color-laterite-700)" strokeWidth="2.500" />
-      <path d="M12 34l5 5 5-5 5 5 5-5 5 5 5-5" fill="none" stroke="var(--color-laterite-700)" strokeWidth="1.800" strokeLinejoin="round" />
+    <svg viewBox="0 0 56 48" className="w-12 sm:w-14" aria-hidden>
+      {Array.from({ length: cards }, (_, i) => <path key={i} d={`M${10 + (i % 2) * 2} ${20 - i * 3.500}h34v14h-34Z`} fill="#fff" stroke="var(--color-encre-3)" strokeWidth="1.500" />).reverse()}
+      <path d="M5 23h46v21H5Z" fill="var(--color-ndop-700)" />
+      <path d="M21 28h14v11H21Z" fill="#fff" />
+      <text x="28" y="37" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--color-ndop-700)" style={{ fontFamily: "var(--font-display)" }}>{n}</text>
     </svg>
   );
 }

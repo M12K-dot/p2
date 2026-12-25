@@ -20,16 +20,16 @@ export default async function AdminProgrammes({ searchParams }: { searchParams: 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Programmes</h1>
+        <h1 className="souligne text-3xl font-extrabold">Programmes</h1>
         <p className="mt-1 max-w-3xl text-encre-2">
           Programmes chargés depuis le dépôt (aujourd'hui : Prépa CM). Un relecteur les approuve un par un ; seuls les programmes publiés sont visibles des élèves.
           Une correction se fait dans le fichier du programme, puis au rechargement : le programme repasse alors en relecture.
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="En relecture" value={count("IN_REVIEW")} tone="soleil" />
-        <Stat label="Publiés" value={count("PUBLISHED")} tone="ndop" />
-        <Stat label="Modifications demandées" value={count("DRAFT")} tone="laterite" />
+        <Stat label="En relecture" value={count("IN_REVIEW")} />
+        <Stat label="Publiés" value={count("PUBLISHED")} />
+        <Stat label="Modifications demandées" value={count("DRAFT")} />
       </div>
       <nav className="flex flex-wrap gap-2 text-sm" aria-label="Filtrer par statut">
         <Link href="/admin/programmes" className={!status ? "font-bold underline" : "hover:underline"}>Tous ({all.length})</Link>

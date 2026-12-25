@@ -432,7 +432,7 @@ function SignsBoard({ board: b, value, onChange, disabled, review }: Props<"sign
                   <div key={k} role="cell" className={box}>
                     <button type="button" ref={(el) => { if (el) cells.current.set(`${i}.${k}`, el); else cells.current.delete(`${i}.${k}`); }} aria-label={`${r.label}, ${where(k)} : ${c === "?" ? t.emptyCell : t.symbol(c)}`} aria-pressed={on} disabled={disabled} data-case={`${i}.${k}`}
                       onClick={() => setSel({ i, k })} onKeyDown={key(i, k)}
-                      className={cn("grid size-full min-h-11 place-items-center rounded-lg border-2 touch-manipulation focus-visible:outline-3 focus-visible:outline-soleil-400",
+                      className={cn("grid size-full min-h-11 place-items-center rounded-lg border-2 touch-manipulation focus-visible:outline-3 focus-visible:outline-ndop-500",
                         want ? (bad ? "border-laterite-300 bg-laterite-50" : "border-transparent bg-kola-50") : on ? "border-soleil-400 bg-soleil-100" : c === "?" ? "border-dashed border-ndop-300 bg-ndop-50" : "border-transparent hover:border-ndop-300")}>
                       {bad ? <span className="flex flex-col items-center" data-bonne><span className="opacity-60 [&_*]:!text-sm"><s className="text-sm font-bold text-laterite-700">{SIGN_TEXT[c]}</s></span><span className="-mt-0.5 animate-pose">{glyph(r.kind, right!, KOLA7)}</span></span> : c === "?" ? <span className="text-encre-3">·</span> : glyph(r.kind, c, want ? KOLA7 : INK)}
                     </button>

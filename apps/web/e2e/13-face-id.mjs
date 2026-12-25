@@ -4,7 +4,7 @@ import { Device } from "./authenticator.mjs";
 import { B, C, check, done, get, post, q, text } from "./lib.mjs";
 
 const UA = { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Version/26.1 Mobile/15E148 Safari/604.1" };
-const IP = { "x-forwarded-for": process.env.E2E_CLIENT_IP ?? "10.99.0.12" };
+const IP = { "x-forwarded-for": process.env.E2E_CLIENT_IP ?? "10.99.0.13" };
 const linkIn = (h) => text(h).match(/\/nouveau-mot-de-passe#([A-Za-z0-9_-]{43})/)?.[1];
 const sessionOf = (r) => r.cookies.find((c) => c.startsWith("p2_session=") && c.length > 20);
 const login = async (key, identifier, password, extra = "") => {
@@ -95,4 +95,4 @@ o = await act("passkeyLoginOptionsAction", V, "tel");
 x = await act("passkeyLoginAction", V, "tel", [phone.sign(o.value.options)]); check("après Face ID : retour à Sécurité", x.value?.to === "/compte/securite", x.body.slice(0, 200));
 const log = (await q("select distinct action from audit_logs where actor_user_id=$1", [uid])).map((l) => l.action);
 check("journal : ajout, usage et refus", ["auth.passkey_added", "auth.passkey_used", "auth.passkey_failed"].every((a) => log.includes(a)), log.join(" "));
-await done("12 Face ID");
+await done("13 Face ID");

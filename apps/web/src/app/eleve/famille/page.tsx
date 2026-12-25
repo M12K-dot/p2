@@ -19,7 +19,7 @@ export default async function MaFamille() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-3xl font-extrabold">{f.title}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{f.title}</h1>
         <p className="mt-1 text-encre-2">{f.intro}</p>
       </div>
       <Card>

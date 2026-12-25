@@ -8,6 +8,7 @@ import { requireUser } from "@/server/auth/session";
 import { ForbiddenError, type Actor } from "@/server/authz";
 import { system } from "@/server/db";
 import * as billing from "@/server/billing/service";
+import * as grants from "@/server/billing/grants";
 import type { ActionState } from "@/components/forms/action-form";
 
 const db = () => system("paiements : droits vérifiés par le service appelé");
@@ -93,7 +94,8 @@ export async function adminCancelPaymentAction(_: ActionState, f: FormData): Pro
 }
 export async function adminUpdatePlanAction(_: ActionState, f: FormData): Promise<ActionState> {
   return run(["ADMIN"], async (a) => {
-    await billing.updatePlan(db(), a, str(f, "planId"), { name: str(f, "name"), priceAmount: str(f, "priceAmount"), isActive: f.get("isActive") === "on", maxStudents: str(f, "maxStudents") });
+    await billing.updatePlan(db(), a, str(f, "planId"), { name: str(f, "name"), priceAmount: str(f, "priceAmount"), isActive: f.get("isActive") === "on", maxStudents: str(f, "maxStudents"),
+      ...(f.has("offer") ? { benefits: f.getAll("benefits").map(String), daily: str(f, "daily") } : {}) });
     return { ok: "Formule enregistrée. Le nouveau prix vaut pour les prochains paiements." };
   }, ["/admin/commercial"]);
 }
@@ -115,7 +117,28 @@ export async function adminTogglePromotionAction(_: ActionState, f: FormData): P
 }
 export async function adminBillingSettingsAction(_: ActionState, f: FormData): Promise<ActionState> {
   return run(["ADMIN"], async (a) => {
-    await billing.updateBillingSettings(db(), a, { freeDaily: str(f, "freeDaily"), manualInstructions: str(f, "manualInstructions") });
+    await billing.updateBillingSettings(db(), a, { freeDaily: str(f, "freeDaily"), manualInstructions: str(f, "manualInstructions"), benefits: f.getAll("benefits").map(String) });
     return { ok: "Réglages enregistrés." };
   }, ["/admin/commercial"]);
+}
+
+// ── Abonnements offerts ──
+const accountPaths = (f: FormData) => [`/admin/utilisateurs/${str(f, "userId")}`, "/admin/commercial"];
+export async function giveAccessAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(["ADMIN"], async (a) => {
+    await grants.giveAccess(db(), a, { userId: str(f, "userId"), target: str(f, "target"), planId: str(f, "planId"), until: str(f, "until") });
+    return { ok: "Abonnement offert. Il est actif tout de suite." };
+  }, accountPaths(f));
+}
+export async function changeAccessEndAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(["ADMIN"], async (a) => {
+    await grants.changeAccessEnd(db(), a, str(f, "grantId"), str(f, "until"));
+    return { ok: "Date de fin changée." };
+  }, accountPaths(f));
+}
+export async function revokeAccessAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(["ADMIN"], async (a) => {
+    await grants.revokeAccess(db(), a, str(f, "grantId"));
+    return { ok: "Abonnement retiré." };
+  }, accountPaths(f));
 }

@@ -4,6 +4,8 @@ import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
 import { system } from "@/server/db";
 import { deleteAccountAction, passwordLinkAction, userRoleAction, userStatusAction } from "@/app/actions/accounts";
+import { accountAccess } from "@/server/billing/grants";
+import { AccountAccess } from "@/components/billing/account-access";
 import { confirmationOf, deletionPreview } from "@/server/accounts/admin-users";
 import { ActionForm } from "@/components/forms/action-form";
 import { Badge, Card } from "@/components/ui/card";
@@ -34,11 +36,12 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
   const self = u.id === s.user.id;
   const student = codes.includes("STUDENT");
   const del = self ? null : await deletionPreview(db, { id: s.user.id, roles: s.user.roles }, u.id);
+  const access = await accountAccess(db, { id: s.user.id, roles: s.user.roles }, u.id);
   return (
     <div className="space-y-8">
       <Link href="/admin/utilisateurs" className="text-sm font-semibold text-ndop-700 hover:underline">← Utilisateurs</Link>
       <header className="space-y-1">
-        <h1 className="text-3xl font-extrabold">{u.profile?.displayName ?? "Compte"}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{u.profile?.displayName ?? "Compte"}</h1>
         <p className="text-encre-2"><span className="font-mono">{u.username ?? u.email}</span> · {codes.map((c) => ROLE[c] ?? c).join(", ")}</p>
         <p className="text-sm text-encre-3">Créé le {fmt.format(u.createdAt)} · dernière connexion {u.lastLoginAt ? fmt.format(u.lastLoginAt) : "jamais"} · {u._count.sessions} session(s) · 2FA {u.totp?.enabledAt || u._count.passkeys ? "activée" : "non activée"}</p>
         <Badge tone={u.status === "ACTIVE" ? "kola" : "laterite"}>{u.status}</Badge>
@@ -68,6 +71,7 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
           </Card>
         </div>
       )}
+      <AccountAccess userId={u.id} access={access} />
       <Card>
         <h2 className="text-lg font-bold">Mot de passe</h2>
         <p className="mb-3 mt-1 text-sm text-encre-2">
@@ -89,6 +93,7 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
                 {codes.includes("TEACHER") ? <li>{del.classes > 0 ? `${n(del.classes, "classe est archivée", "classes sont archivées")} (${n(del.pupils, "élève inscrit", "élèves inscrits")}). Les élèves gardent leur compte et leur travail.` : "Aucune classe active n'est touchée."}</li> : null}
                 {del.orphanSchools.length > 0 ? <li><strong>{del.orphanSchools.join(", ")}</strong> n'aura plus de responsable. Vous pourrez en créer un nouveau depuis « Créer un compte ».</li> : null}
                 {del.subscriptionUntil ? <li>L'abonnement déjà payé reste valable jusqu'au {day.format(del.subscriptionUntil)} pour les élèves qu'il couvre.</li> : null}
+                {del.gifts > 0 ? <li>{del.gifts > 1 ? "Ses abonnements offerts s'arrêtent" : "Son abonnement offert s'arrête"} aussitôt.</li> : null}
                 <li>{del.payments > 0 ? `${n(del.payments, "paiement reste", "paiements restent")} dans la comptabilité, sans nom. ` : ""}Le journal garde la trace de la suppression, sans nom.</li>
               </ul>
               <ActionForm action={deleteAccountAction} hidden={{ userId: u.id }} submit="Supprimer définitivement" pendingLabel="Suppression…" variant="danger">

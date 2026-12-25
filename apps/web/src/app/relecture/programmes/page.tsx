@@ -22,7 +22,7 @@ export default async function ProgrammesARelire({ searchParams }: { searchParams
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Programmes à relire</h1>
+        <h1 className="souligne text-3xl font-extrabold">Programmes à relire</h1>
         <p className="mt-1 max-w-3xl text-encre-2">
           Un programme dit ce qui s'enseigne dans une classe, chapitre par chapitre. Vérifiez qu'il correspond au programme en vigueur
           et qu'il vise les bonnes classes et séries. Votre approbation le publie ; il n'est visible des élèves qu'après.

@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Icône P2 : parabole exacte y = k(x − 171)(x − 341) (Bézier quadratique), ses deux racines sur l'axe et son sommet. -->
-  <defs>
-    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#212a6b"/><stop offset="1" stop-color="#10153a"/>
-    </linearGradient>
-    <pattern id="ndop" width="64" height="64" patternUnits="userSpaceOnUse">
-      <path d="M32 8 40 16 32 24 24 16Z M32 40 40 48 32 56 24 48Z" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/>
-    </pattern>
-  </defs>
-  <rect width="512" height="512" fill="url(#fond)"/>
-  <rect width="512" height="512" fill="url(#ndop)"/>
-  <path d="M96 300 H416 M256 96 V440" stroke="#8592d9" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>
-  <path d="M118 136 Q256 664 394 136" fill="none" stroke="#f9c937" stroke-width="30" stroke-linecap="round"/>
-  <path d="M256 376 280 400 256 424 232 400Z" fill="#d4622d"/>
-  <circle cx="171" cy="300" r="18" fill="#22874d" stroke="#10153a" stroke-width="5"/><circle cx="341" cy="300" r="18" fill="#22874d" stroke="#10153a" stroke-width="5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="4" fill="#fff"/><path d="M2 23h39v39H2Z" fill="#1a3fa0"/><path d="M11 29h13.5a9.500 9.500 0 0 1 0 19H19.500v8H11ZM19.500 36v5h4a2.500 2.500 0 0 0 0-5Z" fill="#fff" fill-rule="evenodd"/><path d="M2 2h39v17H2ZM45 23h17v39H45Z" fill="#8ba4e2"/><path d="M45 2h17v17H45Z" fill="#d3333d"/></svg>

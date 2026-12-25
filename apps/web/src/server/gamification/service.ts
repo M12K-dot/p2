@@ -262,6 +262,11 @@ async function grantBadges(tx: Tx, studentId: string, level: number, events: Awa
 
 // ───────── lecture : profil de récompenses ─────────
 
+function nextMilestone(rules: RewardRules, current: number): { days: number; xp: number } | null {
+  const next = Object.entries(rules.xp.streakMilestones).map(([d, xp]) => ({ days: Number(d), xp })).filter((m) => m.days > current && m.xp > 0).sort((a, b) => a.days - b.days)[0];
+  return next ?? null;
+}
+
 export async function rewardsProfile(userId: string, now = new Date(), lang: Lang = "fr") {
   const rules = await loadRewardRules();
   return asUser(userId, async (tx) => {
@@ -282,6 +287,10 @@ export async function rewardsProfile(userId: string, now = new Date(), lang: Lan
     const ownedAt = new Map(owned.map((o) => [o.badgeId, o.awardedAt]));
     const rows = defs.length ? await tx.studentMission.findMany({ where: { studentId: userId, OR: defs.map((d) => ({ missionId: d.id, periodKey: d.periodKey })) } }) : [];
     const week = weekBounds(rules, now);
+    // jours travaillés cette semaine : ceux qui ont au moins une réponse corrigée, à l'heure de l'établissement
+    const worked = new Set((await tx.$queryRaw<{ day: string }[]>`
+      SELECT DISTINCT to_char(created_at + make_interval(mins => ${rules.utcOffsetMinutes}::int), 'YYYY-MM-DD') AS day
+      FROM exercise_attempts WHERE student_id = ${userId}::uuid AND created_at >= ${week.start} AND created_at < ${week.end}`).map((r) => r.day));
     const weekXp = await tx.xpTransaction.aggregate({ where: { studentId: userId, createdAt: { gte: week.start, lt: week.end } }, _sum: { amount: true } });
     return {
       pseudonym: student.pseudonym,
@@ -291,13 +300,17 @@ export async function rewardsProfile(userId: string, now = new Date(), lang: Lan
       weekXp: weekXp._sum.amount ?? 0,
       level: lvl.level, into: lvl.into, needed: lvl.needed,
       streak: { current: streakAlive ? student.currentStreak : 0, longest: student.longestStreak, activeToday: last === dayKey(rules, now) },
+      /** Lundi à dimanche. */
+      week: Array.from({ length: 7 }, (_, i) => { const day = dayKey(rules, new Date(week.start.getTime() + i * 86_400_000 + 43_200_000)); return { day, worked: worked.has(day), today: day === dayKey(rules, now), past: day < dayKey(rules, now) }; }),
+      /** Prochain bonus de régularité : à combien de jours, combien d'XP. */
+      nextStreak: nextMilestone(rules, streakAlive ? student.currentStreak : 0),
       badges: badges.map((b) => {
         const c = BadgeCriteria.safeParse(b.criteria);
-        return { code: b.code, ...rewardText(b.code, b.name, b.description, lang), iconKey: b.iconKey, isTrophy: b.isTrophy, tier: b.tier, awardedAt: ownedAt.get(b.id) ?? null, progress: c.success ? badgeProgress(c.data, stats) : null };
+        return { code: b.code, ...rewardText(b.code, b.name, b.description, lang), iconKey: b.iconKey, isTrophy: b.isTrophy, tier: b.tier, awardedAt: ownedAt.get(b.id) ?? null, criterion: c.success ? c.data.type : null, progress: c.success ? badgeProgress(c.data, stats) : null };
       }),
       missions: defs.map((d) => {
         const r = rows.find((x) => x.missionId === d.id && x.periodKey === d.periodKey);
-        return { code: d.code, title: rewardText(d.code, d.title, "", lang).name, kind: d.kind, rewardXp: d.rewardXp, progress: r?.progress ?? 0, target: r?.target ?? d.criteria.target, done: !!r?.completedAt };
+        return { code: d.code, title: rewardText(d.code, d.title, "", lang).name, kind: d.kind, metric: d.criteria.metric, rewardXp: d.rewardXp, progress: r?.progress ?? 0, target: r?.target ?? d.criteria.target, done: !!r?.completedAt };
       }),
       recent: recent.map((r) => ({ amount: r.amount, reason: r.reason, at: r.createdAt })),
       rules: { hintPenalty: rules.xp.hintPenalty, softCap: rules.xp.dailySkillSoftCap, exercise: rules.xp.exercise, star: rules.xp.starEarned },

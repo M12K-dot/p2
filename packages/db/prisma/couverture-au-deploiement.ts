@@ -1,7 +1,8 @@
 /**
  * Chargement unique, en production, des jeux ajoutés le 25 déc. 2026 :
  * jeux des leçons des programmes (lots 1 et 2) et « Méthode et calcul malin ».
- * Ne fait rien hors production Vercel, ni si le chargement est déjà fait
+ * Fait le 25 déc. 2026 par le build Vercel (198 jeux, 11 chapitres neufs), puis
+ * retiré du build. Ne fait rien hors production Vercel, ni si le chargement est déjà fait
  * (marque dans le journal). À retirer du build une fois passé.
  *
  * Seules les classes déjà ouvertes reçoivent des jeux publiés ; les classes

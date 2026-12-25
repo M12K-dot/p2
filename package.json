@@ -7,7 +7,7 @@
   "engines": { "node": ">=20.18" },
   "scripts": {
     "dev": "npm run dev -w @p2/web",
-    "build": "npm run db:generate && npm run build -w @p2/web",
+    "build": "npm run db:generate && npm run build -w @p2/web && tsx packages/db/prisma/suite-maths-au-deploiement.ts",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:generate": "npm run generate -w @p2/db",

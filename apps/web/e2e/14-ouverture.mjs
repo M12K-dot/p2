@@ -6,6 +6,8 @@ let r = await get("/inscription?profil=eleve"), h = text(r.html);
 const titres = [...h.matchAll(/<optgroup label="([^"]*)"/g)].map((m) => m[1]);
 check("cinq programmes, chacun son titre", titres.length === 5 && new Set(titres).size === 5 && titres[0] === "Sous-système francophone", titres.join(" | "));
 check("les huit classes sont proposées", ouvertes.length === 8 && ouvertes.every((l) => h.includes(`<option value="${l.id}">${l.name}</option>`)));
+const classe = (code) => r.html.replace(/\\"/g, '"').split(`{"id":"${ouvertes.find((l) => l.code === code).id}"`)[1]?.split('"trackLabel"')[0] ?? "";
+check("les matières de chaque classe partent avec le formulaire", classe("BTS_1").includes('"Physique"') && classe("BTS_1").includes('"Chimie"') && !classe("BTS_1").includes("Mathématiques") && classe("CAP").includes("Mathématiques"), classe("BTS_1").slice(0, 160));
 check("la classe vide n'est pas proposée", !h.includes(vide.id) && !h.includes(vide.name));
 r = await signup("vide", "eleve", { username: "ouv.vide", displayName: "Awa", password: "maths2026x", levelId: vide.id });
 check("la classe vide refuse une inscription forcée", r.status === 200 && !C.vide && text(r.html).includes("Classe inconnue"), String(r.status));

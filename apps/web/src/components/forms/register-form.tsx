@@ -2,6 +2,7 @@
 import { useActionState, useMemo, useState } from "react";
 import { registerAction } from "@/app/actions/auth";
 import { Field, Input, Select } from "@/components/ui/field";
+import { matieresLabel, type Matiere } from "@/lib/matieres";
 import { Alert } from "@/components/ui/card";
 import { Submit } from "./submit";
 
@@ -10,13 +11,15 @@ type Kind = "STUDENT" | "PARENT" | "TEACHER";
 export type Programme = {
   id: string;
   label: string;
-  levels: { id: string; name: string; trackLabel: string; tracks: { id: string; name: string }[] }[];
+  levels: { id: string; name: string; subjects: Matiere[]; trackLabel: string; tracks: { id: string; name: string }[] }[];
 };
 
 export function RegisterForm({ kind, programmes }: { kind: Kind; programmes: Programme[] }) {
   const [state, action] = useActionState(registerAction, undefined);
   const [levelId, setLevelId] = useState("");
+  const [trackId, setTrackId] = useState("");
   const level = useMemo(() => programmes.flatMap((p) => p.levels).find((l) => l.id === levelId), [programmes, levelId]);
+  const subjects = level ? <span aria-live="polite">{matieresLabel(level.subjects, trackId)}</span> : undefined;
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="kind" value={kind} />
@@ -29,8 +32,8 @@ export function RegisterForm({ kind, programmes }: { kind: Kind; programmes: Pro
           <Field label="Identifiant de connexion" htmlFor="username" hint="Pas besoin d'e-mail. Lettres, chiffres, point ou tiret.">
             <Input id="username" name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9._-]+" autoCapitalize="none" spellCheck={false} />
           </Field>
-          <Field label="Ta classe" htmlFor="levelId" hint="Général, technique, BTS ou concours : choisis la classe de ton programme.">
-            <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+          <Field label="Ta classe" htmlFor="levelId" hint={subjects ?? "Général, technique, BTS ou concours : choisis la classe de ton programme."}>
+            <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => { setLevelId(e.target.value); setTrackId(""); }}>
               <option value="" disabled>Choisir…</option>
               {programmes.map((p) => (
                 <optgroup key={p.id} label={p.label}>
@@ -41,7 +44,7 @@ export function RegisterForm({ kind, programmes }: { kind: Kind; programmes: Pro
           </Field>
           {level && level.tracks.length > 0 ? (
             <Field label={level.trackLabel} htmlFor="trackId">
-              <Select key={level.id} id="trackId" name="trackId" required defaultValue="">
+              <Select key={level.id} id="trackId" name="trackId" required value={trackId} onChange={(e) => setTrackId(e.target.value)}>
                 <option value="" disabled>Choisir…</option>
                 {level.tracks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </Select>

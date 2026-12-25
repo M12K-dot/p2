@@ -1,8 +1,9 @@
 /** Ouverture des classes techniques, BTS et concours, sur une base pareille à la production d'avant. */
+import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { publishChapter, recordReview, type PrismaClient } from "@p2/db";
 import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
-import { freshDb, makeReviewer } from "./helpers";
+import { freshDb, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
 import { publishJeux, seedJeux, seedSciences } from "../../../packages/db/prisma/seed-jeux";
@@ -10,6 +11,17 @@ import { ACCORD, PROGRAMMES_A_OUVRIR, VIA_OUVERTURE, ouvrirClasses } from "../..
 import { OPEN_LEVEL, byProgramme, programmeLabel } from "@/server/classes-ouvertes";
 import { createClass } from "@/server/accounts/classes";
 import { registerUser, type AuthDeps } from "@/server/auth/service";
+import { matieresLabel } from "@/lib/matieres";
+import { GameRules, currentRound, generate, type AnswerSpec, type GameState } from "@p2/pedagogy";
+import { sampleAnswer } from "../../../packages/pedagogy/tests/sample-answer";
+
+process.env.DATABASE_URL = TEST_DB;
+process.env.TOTP_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+process.env.IP_HASH_SALT = "sel-de-test-0123456789";
+const { openProgrammes } = await import("@/server/accounts/programmes-inscription");
+const { programmeTree } = await import("@/server/referentiel");
+const { arena } = await import("@/server/games/catalog");
+const games = await import("@/server/games/service");
 
 const NEW = ["CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT", "BTS_1", "BTS_2", "CONCOURS_BEPC", "CONCOURS_BAC"];
 const closed = { academicLevel: { curriculum: { code: { in: [...PROGRAMMES_A_OUVRIR] } } } };
@@ -19,8 +31,33 @@ const deps = () => ({ db, totpKey: "", ipSalt: "x", sessionTtlDays: 1 }) as Auth
 const level = (code: string) => db.academicLevel.findFirstOrThrow({ where: { code }, select: { id: true } });
 const student = async (code: string) => registerUser(deps(), { kind: "STUDENT", username: `eleve.${++n}`, displayName: "Awa", password: "motdepasse1", levelId: (await level(code)).id });
 
+/** Réponse juste, dans la forme envoyée par le navigateur. */
+function right(spec: AnswerSpec): unknown {
+  switch (spec.type) {
+    case "NUMERIC": case "EXPRESSION": case "COEFFICIENTS": return spec.expected;
+    case "ROOT_SET": return spec.expected.length ? spec.expected.join(" ; ") : "∅";
+    case "MULTIPLE_CHOICE": return spec.correct;
+    case "SHORT_TEXT": return spec.accepted[0];
+    case "POINT": return `${spec.x};${spec.y}`;
+    case "MULTI_STEP": return Object.fromEntries(spec.parts.map((p) => [p.id, right(p.spec)]));
+    default: return sampleAnswer(spec);
+  }
+}
+async function play(userId: string, code: string, difficulty: 1 | 2 | 3) {
+  let v = await games.startGame(userId, code, difficulty);
+  while (v.status === "IN_PROGRESS") {
+    const s = await db.gameSession.findUniqueOrThrow({ where: { id: v.sessionId }, include: { game: true } });
+    const r = currentRound(GameRules.parse(s.game.rules), (s.state as { game: GameState }).game)!;
+    const o = await games.submitRound(userId, v.sessionId, v.roundIndex, right(generate(r.generator, r.seed, r.difficulty).spec), 0);
+    if ("unreadable" in o) throw new Error(`${code} : ${o.unreadable}`);
+    v = o.view;
+  }
+  return v;
+}
+
 beforeAll(async () => {
   db = await freshDb();
+  await db.appSetting.create({ data: { key: "billing.freeDailyActivities", value: 1000 } });
   await seedReferentiel(db); reviewer = await makeReviewer(db);
   await seedProgrammes(db); // apporte aussi la matière PCT
   await seedJeux(db); await seedSciences(db);
@@ -94,3 +131,36 @@ it("chaque programme a son propre titre, l'enseignement général d'abord", asyn
   expect(c.map((x) => x.code)).toEqual(["CM-FR", "CM-EN", "CM-TECH", "CM-BTS", "CM-CONCOURS"]);
   expect(new Set(c.map(programmeLabel)).size).toBe(5);
 });
+
+it("matières annoncées à l'inscription : celles qui ont des jeux, rien d'autre", async () => {
+  const levels = (await openProgrammes()).flatMap((p) => p.levels), label = (name: string, track?: string) => {
+    const l = levels.find((x) => x.name === name)!; return matieresLabel(l.subjects, track && l.tracks.find((t) => t.name.startsWith(track))!.id);
+  };
+  const name = async (code: string) => (await db.academicLevel.findFirstOrThrow({ where: { code } })).name;
+  expect(label(await name("CAP"))).toBe("Matières dans P2 : mathématiques, physique et chimie.");
+  expect(label(await name("PREMIERE_TECH"))).toBe("Une seule matière dans P2 : mathématiques.");
+  expect(label(await name("BT"))).toBe("Matières dans P2 : mathématiques et chimie (une seule leçon).");
+  expect(label(await name("BTS_1"))).toBe("Matières dans P2 : physique et chimie.");
+  expect(label(await name("BTS_2"))).toBe("Une seule matière dans P2 : physique.");
+  expect(label(await name("CONCOURS_BEPC"))).toBe("Une seule matière dans P2 : mathématiques.");
+  expect(label(await name("CONCOURS_BAC"))).toBe("Matières dans P2 : mathématiques, physique et chimie.");
+  expect(matieresLabel([])).toBe("Cette classe n'a pas encore de jeux.");
+  expect(matieresLabel([{ name: "Mathématiques", lessons: 5, tracks: [] }, { name: "Physique", lessons: 5, tracks: ["c"] }])).toBe("Les matières dépendent de la série.");
+  expect(matieresLabel([{ name: "Mathématiques", lessons: 5, tracks: [] }, { name: "Physique", lessons: 5, tracks: ["c"] }], "a")).toBe("Une seule matière dans P2 : mathématiques.");
+  expect((await programmeTree()).flatMap((p) => p.levels).map((l) => l.subjects)).toEqual(levels.map((l) => l.subjects));
+}, 60_000);
+
+it("les 13 boss de ces classes se débloquent et se battent, à chaque niveau", async () => {
+  const beaten = (await Promise.all(NEW.map(async (code) => {
+    const { userId } = await student(code), out: string[] = [];
+    // toutes les parties d'un élève se suivent ; les classes avancent côte à côte
+    for (const c of (await arena(userId)).chapters.filter((x) => x.kind === "lesson")) for (const g of c.games) expect((await play(userId, g.code, 1)).status, g.code).toBe("WON");
+    for (const g of (await arena(userId)).bosses.flatMap((c) => c.games)) {
+      expect(g.unlocked, `${g.code} : ${g.lockReason}`).toBe(true);
+      for (let l = 1; l <= g.maxStars; l++) expect(await play(userId, g.code, l as 1 | 2 | 3), `${g.code} niveau ${l}`).toMatchObject({ status: "WON", boss: { hp: 0 } });
+      out.push(g.code);
+    }
+    return out;
+  }))).flat();
+  expect(beaten).toHaveLength(13);
+}, 600_000);

@@ -7,6 +7,7 @@
  * pareil dans les deux langues ; à quatre textes : [fr, fr, en, en].
  * `plus` contient ce qui sort du programme quand la classe s'arrête au niveau 2.
  */
+import { ASK, MORE } from "./memos-more";
 import type { BaseName } from "./registry";
 import { PROG_MEMOS } from "./memos-programmes";
 
@@ -455,9 +456,20 @@ export const MEMOS: Record<BaseName, Memo> = {
 
 /** Compétences dont une partie des cartes dépasse le niveau 2 : la version « base » sert aux classes plafonnées. */
 export const memoOf = (name: BaseName, base = false): { tips: readonly MemoTip[]; cards: readonly MemoCard[] } => {
-  const m = MEMOS[name];
-  return base || !m.plus ? m : { tips: [...m.tips, ...(m.plus.tips ?? [])], cards: [...m.cards, ...m.plus.cards] };
+  const m = MEMOS[name], more = MORE[name] ?? [], plus = base ? undefined : m.plus;
+  return { tips: [...m.tips, ...(plus?.tips ?? [])], cards: [...m.cards, ...(plus?.cards ?? []), ...more] };
 };
+/** Consigne d'un paquet, quand la question seule ne dit pas quoi faire. */
+export const askOf = (name: BaseName, l: "fr" | "en"): string | null => ASK[name]?.[l === "fr" ? 0 : 1] ?? null;
+/**
+ * Identifiant stable d'une carte : il dépend de sa question, pas de sa place.
+ * Ajouter ou déplacer une carte ne mélange donc plus les révisions d'un élève.
+ */
+export function cardId(name: BaseName, c: MemoCard): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < c[0].length; i++) h = Math.imul(h ^ c[0].charCodeAt(i), 0x01000193) >>> 0;
+  return `${name}.c${h.toString(36)}`;
+}
 /** En anglais, « (3 ; 0) » s'écrit « (3, 0) ». */
 const comma = (s: string) => s.replace(/ ; /g, ", ").replace(/ %/g, "%");
 /** Une carte dans la langue demandée. */

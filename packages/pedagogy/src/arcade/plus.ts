@@ -10,6 +10,7 @@ import { ETAPE_SKILLS, type EtapeSkill } from "./gen-etapes";
 import { ETAPE_SKILLS_PLUS } from "./gen-etapes-plus";
 import { MALIN_BASE, type MalinName } from "./gen-malin";
 import { memoName } from "./gen-memo";
+import { FROZEN_PLUS } from "./plus-frozen";
 import { type BaseName, baseOf } from "./registry";
 
 const split = (g: GenRef) => { const [name, max] = g.split(":"); return { name: baseOf(name as BaseName), max: max ? (Number(max) as 1 | 2) : 3 }; };
@@ -91,8 +92,34 @@ export function plusOf(c: ClassSpec): PlusSpec[] {
     const first = g.chapters[0]!;
     return [{ slug: `defis-${first.slug}`, order: 851 + i, gens: [], subject: g.subject, tracks: g.tracks, games, title: g.chapters.length === 1 ? t(`Méthode et calcul malin : ${first.title}`, `Method and clever maths: ${first.title}`) : t(`Méthode et calcul malin, séries ${g.tracks.join(", ")}`, `Method and clever maths, series ${g.tracks.join(", ")}`), summary: t("Remettre une méthode dans l'ordre, calculer de tête avec une astuce.", "Put a method in order, work it out in your head with a trick.") }];
   });
-  return [...memos, {
+  const all: PlusSpec[] = [...memos, {
     slug: "defis", order: 850, gens: [], subject: main.subject, tracks: main.tracks, games: [...etapes, ...mental, ...more(main.chapters)],
     title: t("Méthode et calcul malin", "Method and clever maths"), summary: t("Remettre une solution dans l'ordre, calculer de tête, estimer un résultat.", "Put a solution in order, work in your head, estimate a result."),
   }, ...extra];
+  return all.map((p) => keepPublished(c.level, p, t(" (suite)", " (continued)")));
+}
+
+/**
+ * Un jeu déjà publié garde sa place, son nom et ses manches : les ajouts d'un
+ * programme ne décalent ni ne changent aucun jeu joué par les élèves. Ce qui
+ * est nouveau vient après : un jeu neuf, ou la « suite » d'un jeu publié avec
+ * les seules compétences qu'il n'avait pas.
+ */
+function keepPublished(level: string, p: PlusSpec, suite: string): PlusSpec {
+  const old = FROZEN_PLUS[`${level}/${p.slug}`];
+  if (!old) return p;
+  const byName = new Map(old.games.map((g) => [g[1], g]));
+  const seen = new Set(old.games.flatMap((g) => g[2]));
+  const added: GameSpec[] = [];
+  for (const g of p.games) {
+    const was = byName.get(g[1]);
+    const fresh = g[2].filter((x) => !seen.has(x));
+    if (was && !fresh.length) continue;
+    if (!was && !fresh.length) continue;
+    fresh.forEach((x) => seen.add(x));
+    // une suite reprend aussi des compétences du jeu d'origine : une partie ne repose pas cinq fois la même manche
+    const mix = [...fresh, ...g[2].filter((x) => !fresh.includes(x))].slice(0, Math.max(fresh.length, 5));
+    added.push([g[0], was ? `${g[1]}${suite}` : g[1], mix]);
+  }
+  return { ...p, order: old.order, games: [...old.games, ...added] };
 }

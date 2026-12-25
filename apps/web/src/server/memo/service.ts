@@ -1,5 +1,6 @@
 import "server-only";
-import { MEMO_KINDS, baseOfKey, cardText, isExtraChapter, SKILL_NAMES, isMemoChapter, memoOf, tipText, type BaseName, type MemoKind } from "@p2/pedagogy";
+import { MEMO_KINDS, askOf, baseOfKey, cardId, cardText, isExtraChapter, MEMOS, SKILL_NAMES, isMemoChapter, memoOf, tipText, type BaseName, type MemoKind } from "@p2/pedagogy";
+import type { FlashCard } from "@/lib/leitner";
 import { asUser } from "../db";
 import { LearningError, forStudent } from "../learning/service";
 
@@ -10,16 +11,21 @@ import { LearningError, forStudent } from "../learning/service";
  */
 type Lang = "fr" | "en";
 export type MemoTipText = { kind: MemoKind; label: string; text: string };
-export type MemoSkill = { id: BaseName; name: string; tips: MemoTipText[]; cards: { q: string; a: string }[]; due: boolean; mastery: number | null };
+export type MemoSkill = { id: BaseName; name: string; tips: MemoTipText[]; cards: FlashCard[]; due: boolean; mastery: number | null };
 export type MemoChapter = { slug: string; title: string; lessons: number; skills: MemoSkill[] };
 export type MemoBook = { lang: Lang; chapters: MemoChapter[]; due: MemoSkill[]; cards: number; hasGames: boolean };
 
 export function memoSkill(id: BaseName, lang: Lang, full = false): Pick<MemoSkill, "id" | "name" | "tips" | "cards"> {
-  const m = memoOf(id, !full);
+  const m = memoOf(id, !full), name = SKILL_NAMES[id][lang === "en" ? 1 : 0], ask = askOf(id, lang);
+  // avant, une carte était rangée par sa place dans memos.ts : on garde ce numéro pour reprendre les révisions
+  const { cards, plus } = MEMOS[id], place = [...cards, ...(full ? plus?.cards ?? [] : [])];
   return {
-    id, name: SKILL_NAMES[id][lang === "en" ? 1 : 0],
+    id, name,
     tips: m.tips.map((t) => ({ kind: t[0], label: MEMO_KINDS[t[0]][lang === "en" ? 1 : 0], text: tipText(t, lang) })),
-    cards: m.cards.map((c) => { const [q, a] = cardText(c, lang); return { q, a }; }),
+    cards: m.cards.map((c, i) => {
+      const [q, a] = cardText(c, lang), at = place.indexOf(c);
+      return { id: cardId(id, c), skill: name, q, a, ask, tip: tipText(m.tips[i % m.tips.length]!, lang), ...(at < 0 ? {} : { old: `${id}.${at}` }) };
+    }),
   };
 }
 

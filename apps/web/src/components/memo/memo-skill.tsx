@@ -26,7 +26,7 @@ export function MemoSkillCard({ skill, t, due }: { skill: Pick<MemoSkill, "name"
       <details className="mt-auto border-t border-trait pt-2">
         <summary className="cursor-pointer py-1 font-semibold text-ndop-700">{t.seeCards(skill.cards.length)}</summary>
         <dl className="mt-2 divide-y divide-trait">
-          {skill.cards.map((c) => <div key={c.q} className="grid grid-cols-2 gap-3 py-2 leading-snug"><dt className="text-encre-2"><MathText>{c.q}</MathText></dt><dd className="font-semibold text-ndop-800"><MathText>{c.a}</MathText></dd></div>)}
+          {skill.cards.map((c) => <div key={c.id} className="grid grid-cols-2 gap-3 py-2 leading-snug"><dt className="min-w-0 break-words text-encre-2"><MathText>{c.q}</MathText></dt><dd className="min-w-0 break-words font-semibold text-ndop-800"><MathText>{c.a}</MathText></dd></div>)}
         </dl>
       </details>
     </article>

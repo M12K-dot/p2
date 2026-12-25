@@ -6,6 +6,7 @@ import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 import { MathText } from "./math-text";
 import { Plane, planeHeight } from "./figure";
+import { keepSeen, memoryStart, takeBack, touchCard, type MemoryState } from "@/lib/memory-board";
 
 /**
  * Réponses qui se jouent : relier des cartes, trier dans des paniers, ranger,
@@ -37,27 +38,19 @@ function Verdict({ ok }: { ok: boolean }) {
  * Cartes mémo : les questions sont visibles, les réponses face cachée. L'élève
  * cherche d'abord de tête, puis retourne une carte et décide si c'est la bonne.
  * Rien n'est corrigé avant l'envoi du plateau entier.
+ *
+ * Une seule face est dessinée à la fois (pas de retournement 3D) ; la décision
+ * se prend juste au-dessus des cartes, là où l'œil se trouve.
  */
 export function MemoryAnswer({ parts, values, onChange, disabled, marks }: CardsProps) {
   const t = useT().answer;
-  const [picked, setPicked] = useState<string | null>(parts[0]?.id ?? null);
-  const [seen, setSeen] = useState<string | null>(null);
+  const ids = parts.map((p) => p.id);
+  const [state, setState] = useState(() => memoryStart(ids, values));
   const rights = parts[0]?.choices ?? [];
-  const ownerOf = (r: string) => parts.findIndex((p) => values[p.id] === r);
-  const cue = parts.find((p) => p.id === picked);
-  const keep = () => {
-    if (!picked || !seen) return;
-    const next = { ...values };
-    for (const p of parts) if (next[p.id] === seen) next[p.id] = "";
-    next[picked] = seen;
-    onChange(next); setSeen(null);
-    setPicked(parts.find((p) => p.id !== picked && !next[p.id])?.id ?? null);
-  };
-  const turn = (r: string) => {
-    const o = ownerOf(r);
-    if (o >= 0) { onChange({ ...values, [parts[o]!.id]: "" }); setPicked(parts[o]!.id); setSeen(null); return; } // reprendre une carte déjà posée
-    setSeen(seen === r ? null : r);
-  };
+  const labelOf = (id: string | undefined) => rights.find((r) => r.id === id)?.label ?? "";
+  const cue = parts.find((p) => p.id === state.picked);
+  const apply = (r: { values: Record<string, string>; state: MemoryState }) => { onChange(r.values); setState(r.state); };
+  const small = "inline-flex min-h-11 items-center gap-2 rounded-2xl px-4 py-2 text-left font-semibold";
   return (
     <fieldset disabled={disabled} className="space-y-4">
       <legend className="mb-2 text-sm text-encre-2">{t.memoryHelp}</legend>
@@ -66,44 +59,48 @@ export function MemoryAnswer({ parts, values, onChange, disabled, marks }: Cards
           const linked = !!values[p.id];
           return (
             <li key={p.id}>
-              <button type="button" aria-pressed={picked === p.id} onClick={() => setPicked(p.id)} data-jeu="gauche"
-                aria-label={`${p.label}${linked ? `, ${t.linkedTo(rights.find((r) => r.id === values[p.id])?.label ?? "")}` : ""}`}
-                className={cn(card, linked ? LINK[i % LINK.length] : "border-trait bg-white enabled:hover:border-ndop-300", picked === p.id && !disabled && "outline-3 outline-offset-2 outline-soleil-400")}>
-                <Tag n={i + 1} /><span className="min-w-0"><MathText>{p.label}</MathText></span>{marks && p.id in marks ? <Verdict ok={marks[p.id]!} /> : null}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {rights.map((r, i) => {
-          const o = ownerOf(r.id), up = o >= 0 || seen === r.id || disabled;
-          return (
-            <li key={r.id} className="[perspective:700px]">
-              <button type="button" onClick={() => turn(r.id)} disabled={disabled || (!cue && o < 0)} data-jeu="droite" data-face={up ? "visible" : "cachee"}
-                aria-label={up ? `${r.label}${o >= 0 ? `, ${t.linkedTo(parts[o]!.label)}` : ""}` : t.hiddenCard(i + 1)}
-                className="relative block h-24 w-full transition-transform duration-300 [transform-style:preserve-3d]" style={{ transform: up ? "rotateY(180deg)" : undefined }}>
-                <span aria-hidden className="motif-ndop absolute inset-0 grid place-items-center rounded-2xl border-3 border-ndop-300 text-white [backface-visibility:hidden]">
-                  <span className="grid size-10 rotate-45 place-items-center rounded-lg bg-soleil-400 font-display text-lg font-extrabold text-encre"><span className="-rotate-45">{i + 1}</span></span>
-                </span>
-                <span className={cn("absolute inset-0 flex items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-3 px-2 text-center text-[0.930rem] leading-tight font-semibold [backface-visibility:hidden] [transform:rotateY(180deg)]", o >= 0 ? LINK[o % LINK.length] : "border-soleil-500 bg-white")}>
-                  {o >= 0 ? <Tag n={o + 1} /> : null}<span className="min-w-0 break-words"><MathText>{r.label}</MathText></span>
-                </span>
+              <button type="button" aria-pressed={state.picked === p.id} onClick={() => setState({ picked: p.id, seen: state.seen })} data-jeu="gauche"
+                aria-label={`${p.label}${linked ? `, ${t.linkedTo(labelOf(values[p.id]))}` : ""}`}
+                className={cn(card, linked ? LINK[i % LINK.length] : "border-trait bg-white enabled:hover:border-ndop-300", state.picked === p.id && !disabled && "outline-3 outline-offset-2 outline-soleil-400")}>
+                <Tag n={i + 1} /><span className="min-w-0 break-words"><MathText>{p.label}</MathText></span>{marks && p.id in marks ? <Verdict ok={marks[p.id]!} /> : null}
               </button>
             </li>
           );
         })}
       </ul>
       {disabled ? null : (
-        <div className="flex min-h-12 flex-wrap items-center gap-2" aria-live="polite">
-          {seen && cue ? (
+        <div className="flex min-h-14 flex-wrap items-center gap-2" aria-live="polite">
+          {state.seen && cue ? (
             <>
-              <button type="button" onClick={keep} data-jeu="garder" className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-kola-500 px-4 py-2 text-left font-semibold text-white hover:bg-kola-600"><Icon name="juste" size={17} /><span>{t.keepCard} <MathText>{cue.label}</MathText></span></button>
-              <button type="button" onClick={() => setSeen(null)} className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-trait bg-white px-4 font-semibold hover:border-ndop-400"><Icon name="retourner" size={17} />{t.turnBack}</button>
+              <button type="button" onClick={() => apply(keepSeen(ids, values, state))} data-jeu="garder" className={cn(small, "bg-kola-500 text-white hover:bg-kola-600")}><Icon name="juste" size={17} /><span className="min-w-0 break-words">{t.keepCard} <MathText>{cue.label}</MathText></span></button>
+              <button type="button" onClick={() => setState({ ...state, seen: null })} className={cn(small, "border-2 border-trait bg-white hover:border-ndop-400")}><Icon name="retourner" size={17} />{t.turnBack}</button>
+            </>
+          ) : cue && values[cue.id] ? (
+            <>
+              <p className="min-w-0 text-sm text-encre-3">{t.placedFor} <b className="text-encre"><MathText>{cue.label}</MathText></b></p>
+              <button type="button" onClick={() => apply(takeBack(values, state))} data-jeu="retirer" className={cn(small, "border-2 border-trait bg-white hover:border-ndop-400")}><Icon name="retourner" size={17} />{t.removeCard}</button>
             </>
           ) : <p className="text-sm text-encre-3">{cue ? <>{t.thinkFirst} <b className="text-encre"><MathText>{cue.label}</MathText></b></> : t.allPlaced}</p>}
         </div>
       )}
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {rights.map((r, i) => {
+          const o = parts.findIndex((p) => values[p.id] === r.id), up = o >= 0 || state.seen === r.id || disabled;
+          return (
+            <li key={r.id} className="grid">
+              <button key={up ? "face" : "dos"} type="button" onClick={() => setState(touchCard(ids, values, state, r.id))} data-jeu="droite" data-face={up ? "visible" : "cachee"}
+                aria-label={up ? `${r.label}${o >= 0 ? `, ${t.linkedTo(parts[o]!.label)}` : ""}` : t.hiddenCard(i + 1)}
+                className={cn("grid min-h-24 w-full animate-carte place-items-center rounded-2xl border-3 px-2 py-2", up ? (o >= 0 ? LINK[o % LINK.length] : "border-soleil-500 bg-white") : "motif-ndop border-ndop-300")}>
+                {up ? (
+                  <span className="flex max-w-full items-center justify-center gap-1.5 text-center text-[0.930rem] leading-tight font-semibold">
+                    {o >= 0 ? <Tag n={o + 1} /> : null}<span className="min-w-0 break-words hyphens-auto"><MathText>{r.label}</MathText></span>
+                  </span>
+                ) : <span aria-hidden className="grid size-10 rotate-45 place-items-center rounded-lg bg-soleil-400 font-display text-lg font-extrabold text-encre"><span className="-rotate-45">{i + 1}</span></span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </fieldset>
   );
 }

@@ -11,6 +11,8 @@ import { ARCADE_PREFIX } from "./prefix";
 import { type PlusSpec, plusOf } from "./plus";
 import { type QuestName, questSteps } from "./gen-quetes";
 import { MORE_GAMES, QUEST_TITLES } from "./quests-by-class";
+import { SITU_GAMES, SITU_TITLES } from "./situ-by-class";
+import type { SituName } from "./gen-situ";
 
 const refOf = (g: GenRef): { name: MathName; max: Difficulty } => { const [name, m] = g.split(":"); return { name: name as MathName, max: (m ? Number(m) : 3) as Difficulty }; };
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
@@ -63,7 +65,7 @@ const allGames = (c: ClassSpec, slug: string, games: readonly GameSpec[]): reado
   if (typeof g !== "string") return g;
   const [name, cap] = g.split(":") as [QuestName, string?];
   return ["quete", QUEST_TITLES[name][c.locale === "en" ? 1 : 0], questSteps(name).map((s) => (cap ? `${s}:${cap}` : s) as GenRef)];
-})];
+}), ...(SITU_GAMES[`${c.level}/${slug}`] ?? []).map((g): GameSpec => ["marche", SITU_TITLES[g.split(":")[0] as SituName][c.locale === "en" ? 1 : 0], [g as GenRef]])];
 
 export type ArcadeExercise = { generator: ArcadeKey; difficulty: Difficulty; skill: string };
 export type ArcadeLesson = { slug: string; title: string; order: number; skill: string; explanation: LessonExplanation; workedExample: WorkedExample; exercises: ArcadeExercise[] };
@@ -121,7 +123,8 @@ function chaptersOf(c: ClassSpec): ArcadeChapter[] {
   const pool = (gens: readonly GenRef[]): ArcadeExercise[] => gens.flatMap((g) => { const { name, max } = refOf(g); return ([1, 2, 3] as Difficulty[]).filter((d) => d <= max).map((difficulty) => ({ generator: arcadeKey(name, c.locale), difficulty, skill: arcadeSkillCode(c.level, name) })); });
 
   const gamesOf = (slug: string, games: readonly GameSpec[]) => games.map(([scene, name, gens], k): ArcadeGame => ({
-    code: `${ARCADE_PREFIX}${low(c.level)}-${slug}-${k + 1}`, name, scene,
+    // Un jeu de situations porte le nom de sa situation : son code ne dépend pas de sa place, même si d'autres jeux s'ajoutent avant lui.
+    code: `${ARCADE_PREFIX}${low(c.level)}-${slug}-${gens.length === 1 && /^situ-/.test(gens[0]!) ? gens[0]!.split(":")[0] : k + 1}`, name, scene,
     pitch: `${goalOf(scene, gens)[L]} ${L ? "You practise" : "Tu travailles"} : ${names(gens)}.`.replace(" : ", L ? ": " : " : "),
     rules: {
       version: 1, mechanic: MECHANIC[scene], lives: 3, ...(scene === "quete" ? { thread: true as const } : {}), passScore: 0.6, winAccuracy: 0.6,

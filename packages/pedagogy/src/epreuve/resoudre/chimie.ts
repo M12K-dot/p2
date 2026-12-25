@@ -154,9 +154,9 @@ function bilan(a: Couple, b: Couple): { eq: string; e: Eq; k: number[] } | null 
 const redoxS: Solveur = (s) => {
   const t = `${s.pe} ${s.pq}`, T = `${s.e}\n${s.q}`, P = potentiels(T);
   if (/(force electromotrice|f\.?e\.?m\b|e\.?m\.?f|tension (de|aux bornes de) la pile|standard cell potential)/.test(s.pq) && P.length === 2 && !/(definir|nernst)/.test(s.pq)) { const [a, b] = [...P].sort((x, y) => y.E - x.E) as [typeof P[0], typeof P[0]], v = a.E - b.E; return R("c-pile", `E = ${v.toFixed(2).replace(".", ",")} V`, [s.t(`Le couple de plus grand potentiel, ${joli(a.c.ox)}/${joli(a.c.red)}, forme le pôle positif.`, `The couple with the higher potential, ${joli(a.c.ox)}/${joli(a.c.red)}, is the positive pole.`), `E = E°(+) − E°(−) = ${a.E.toFixed(2).replace(".", ",")} − (${b.E.toFixed(2).replace(".", ",").replace("-", "−")}) = ${v.toFixed(2).replace(".", ",")} V`]); }
-  if (/(electrode|equation-bilan|equation bilan|equation de la reaction|overall equation|equation du fonctionnement)/.test(s.pq)) {
+  if (/(electrode|equation-bilan|equation bilan|equation de la reaction|overall equation|equation du fonctionnement)/.test(s.pq) && !/(combustion|hydratation|nitration|substitution|addition)/.test(s.pq)) {
     let a: Couple | null = null, b: Couple | null = null;
-    if (P.length === 2) { const [x, y] = [...P].sort((u, v) => v.E - u.E) as [typeof P[0], typeof P[0]]; a = x.c; b = y.c; }
+    if (P.length === 2 && !(/(dosage|dose|titr)/.test(s.pq) && !/(pile|cell)/.test(s.pq))) { const [x, y] = [...P].sort((u, v) => v.E - u.E) as [typeof P[0], typeof P[0]]; a = x.c; b = y.c; }
     else { const c = couples(T); if (c.length === 2) { const f = c.findIndex((x) => /MnO|Cr_?2/.test(x.ox)); if (f >= 0 && /(dosage|dose|titr|oxyd|redox|permanganate|dichromate)/.test(t)) { a = c[f]!; b = c[1 - f]!; } } }
     if (!a || !b) return null;
     const x = demi(a)!, y = demi(b)!, z = bilan(a, b); if (!z) return null;

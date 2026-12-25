@@ -16,12 +16,13 @@ import { MATHS_SUITE, serieDite } from "./maths-suite";
 import { CHIMIE_SUITE, PHYSIQUE_SUITE } from "./sciences-suite";
 import { MATHS_SUITE2 } from "./maths-suite2";
 import { CHIMIE_SUITE2, PHYSIQUE_SUITE2 } from "./sciences-suite2";
+import { CHIMIE_SUITE3, MATHS_SUITE3, PHYSIQUE_SUITE3, indices } from "./suite3";
 import { LYCEE } from "./maths-lycee";
 import { CHIMIE, NUCLEAIRE } from "./chimie";
 import { PHYSIQUE } from "./physique";
 
 export type { Corrige };
-const SOLVEURS = { MATH: [...MATHS_SUITE2, ...MATHS_SUITE, ...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...PHYSIQUE_SUITE2, ...PHYSIQUE_SUITE, ...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_SUITE2, ...CHIMIE_SUITE, ...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_SUITE2, ...PHYSIQUE_SUITE2, ...CHIMIE_SUITE, ...PHYSIQUE_SUITE, ...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
+const SOLVEURS = { MATH: [...MATHS_SUITE3, ...MATHS_SUITE2, ...MATHS_SUITE, ...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...PHYSIQUE_SUITE3, ...PHYSIQUE_SUITE2, ...PHYSIQUE_SUITE, ...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_SUITE3, ...CHIMIE_SUITE2, ...CHIMIE_SUITE, ...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_SUITE3, ...PHYSIQUE_SUITE3, ...CHIMIE_SUITE2, ...PHYSIQUE_SUITE2, ...CHIMIE_SUITE, ...PHYSIQUE_SUITE, ...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
 
 /** « Quel est, en dm³, le volume… » : la réponse est donnée dans l'unité demandée. */
 const UNITES_DEM: Record<string, Record<string, number>> = { "cm³": { "dm³": 1e-3, L: 1e-3, "m³": 1e-6, mL: 1 }, "m³": { "dm³": 1e3, L: 1e3, "cm³": 1e6 }, "dm³": { L: 1, "cm³": 1e3, "m³": 1e-3 }, "cm²": { "m²": 1e-4, "dm²": 1e-2 }, "m²": { "cm²": 1e4, ha: 1e-4, "dm²": 100 }, cm: { m: 0.01, km: 1e-5, mm: 10 }, m: { km: 1e-3, cm: 100, mm: 1e3 }, g: { kg: 1e-3 }, kg: { g: 1e3 } };
@@ -40,7 +41,7 @@ const anglais = (c: Corrige, l: Loc): Corrige => {
 };
 
 /** Corrigé calculé avec les données de l'épreuve, ou null : on n'invente jamais une réponse. */
-export function resoudre(d: { texte: string; enonce: string; /** Questions précédentes du même exercice. */ avant?: string; /** Résultats déjà trouvés dans l'exercice. */ resultats?: string; locale: Loc; matiere: Matiere; level: string }): Corrige | null {
+export function resoudre(d: { texte: string; enonce: string; /** Questions précédentes du même exercice, dans l'ordre. */ avant?: readonly string[]; /** Résultats déjà trouvés dans l'exercice. */ resultats?: string; locale: Loc; matiere: Matiere; level: string }): Corrige | null {
   const m = /^([\s\S]+?)\n(\(?[aAi][).]\s[\s\S]+)$/.exec(d.texte);
   if (m) {
     const tige = m[1]!.replace(/\s*[:=]?\s*$/, ""), ex = /^(?:le nombre|l'expression|le resultat de|la valeur de|the value of|le produit|la somme)\s+(.+?)\s+(?:est|vaut|is|s'ecrit)\b/i.exec(tige.replace(/é/g, "e")), c = resoudre({ ...d, texte: ex ? `Calculer : ${ex[1]}` : tige }), o = m[2]!.split("\n").map((l) => /^\(?(\w{1,3})[).]\s*(.*)$/.exec(l)).filter((x) => !!x);
@@ -50,7 +51,11 @@ export function resoudre(d: { texte: string; enonce: string; /** Questions préc
   }
   const direct = essayer(d, d.enonce);
   // Une donnée peut avoir été posée dans une question précédente (« Construire le triangle IJK rectangle en I… »).
-  return direct ?? (d.avant ? essayer(d, `${d.enonce}\n${d.avant}`) : null) ?? (d.resultats ? essayer(d, `${d.enonce}\n${d.avant ?? ""}\n${d.resultats}`) : null);
+  if (direct) return direct;
+  // On remonte de la question la plus proche à la plus lointaine : la donnée la plus récente est la bonne.
+  const av = (d.avant ?? []).slice(-8);
+  for (let k = 1; k <= av.length; k++) { const c = essayer(d, `${d.enonce}\n${av.slice(-k).join("\n")}`); if (c) return c; }
+  return d.resultats ? essayer(d, `${d.enonce}\n${av.join("\n")}\n${d.resultats}`) : null;
 }
 /** La réponse calculée et une réponse proposée désignent-elles la même chose ? */
 function memeValeur(a: string, b: string): boolean {
@@ -63,7 +68,7 @@ function memeValeur(a: string, b: string): boolean {
 function essayer(d: { texte: string; locale: Loc; matiere: Matiere; level: string }, enonce: string): Corrige | null {
   if (/(coupures|bissections?|bisections?|iterations)/i.test(d.texte)) return null;
   const s0 = sujet(d.texte, enonce, d.locale, d.matiere, d.level);
-  const s = d.matiere === "MATH" ? serieDite(s0) : zNomme(s0);
+  const s = d.matiere === "MATH" ? serieDite(indices(s0)) : zNomme(s0);
   for (const f of SOLVEURS[d.matiere]) {
     try { const c = f(s); if (c && !/NaN|undefined|Infinity/.test(c.reponse + c.etapes.join(""))) return anglais(nettoie(unite(c, s.pq)), d.locale); } catch { /* expression hors de portée : on passe au suivant */ }
   }

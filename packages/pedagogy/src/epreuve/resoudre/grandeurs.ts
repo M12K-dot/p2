@@ -27,7 +27,7 @@ const U: readonly (readonly [string, Dim, number, number?])[] = [
   ["%", "%", 0.01], ["F\\s?CFA", "fr", 1], ["FCFA", "fr", 1], ["francs?", "fr", 1], ["frs", "fr", 1], ["F(?![a-zA-Z])", "fr", 1],
 ];
 const UN = U.map(([m]) => m).join("|");
-const RE = new RegExp(`(?:([A-Za-zΔρλθηωτ][A-Za-z_'0-9]{0,4}|\\([A-Z]\\))\\s*=\\s*)?(-?\\d+(?:[.,]\\d+)?)(?:\\s*[×x]\\s*10\\^\\(?(-?\\d+)\\)?)?\\s*(${UN})(?![a-zA-Zéè])`, "g");
+const RE = new RegExp(`(?:([A-Za-zΔρλθηωτ][A-Za-z_'0-9]{0,4}|\\([A-Z]\\))\\s*=\\s*)?(-?\\d+(?:[.,]\\d+)?)(?:\\s*[×x·.]\\s*10\\^\\(?(-?\\d+)\\)?)?\\s*(${UN})(?![a-zA-Zéè])`, "g");
 const UX = U.map(([m, d, k]) => ({ re: new RegExp(`^(?:${m})$`), d, k }));
 
 export function grandeurs(s: Sujet): Grandeur[] {
@@ -35,7 +35,7 @@ export function grandeurs(s: Sujet): Grandeur[] {
   let phrase = 0;
   for (const [ou, txt] of [["e", s.e], ["q", s.q]] as const) for (const ph of txt.split(/(?<=[.?!;])\s+|\n/)) {
     phrase++;
-    const p = ph.replace(/(\d)\s*°\s*([Cc])\b/g, "$1 °C").replace(/(?<![\d.,A-Za-z_])(\d{1,3}(?: \d{3})*) (?=\d{3}(?!\d))/g, (x) => x.replace(/ /g, "")).replace(/(?<![×x*.,\d]\s*)(?<![\d.,])10\^\(?(-?\d+)\)?/g, "1 × 10^($1)");
+    const p = ph.replace(/(\d)\s*°\s*([Cc])\b/g, "$1 °C").replace(/(?<![\d.,A-Za-z_])(\d{1,3}(?: \d{3})*) (?=\d{3}(?!\d))/g, (x) => x.replace(/ /g, "")).replace(/(?<![×x*·.,\d]\s*)(?<![\d.,])10\^\(?(-?\d+)\)?/g, "1 × 10^($1)");
     for (const m of p.matchAll(RE)) {
       const u = UX.find((x) => x.re.test(m[4]!)); if (!u) continue;
       // « l'eau à 1 mol » : le signe moins collé à une plage « 2-5 cm » n'est pas un signe.

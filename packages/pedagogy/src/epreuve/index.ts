@@ -24,7 +24,7 @@ export function analyserQuestions(qs: readonly QuestionLue[], d: { locale: Loc; 
     const memes = qs.slice(0, i).map((x, k) => ({ x, c: faits[k] })).filter(({ x }) => x.exercice === q.exercice);
     // Les résultats déjà trouvés servent aux questions suivantes : « R = 4 700 Ω », puis la tension à ses bornes.
     // Seules les questions qui partagent le même énoncé parlent de la même situation.
-    const soeurs = memes.filter(({ x }) => x.enonce === q.enonce), avant = soeurs.map(({ x }) => x.texte).join("\n"), resultats = soeurs.filter(({ c }) => c && !c.partiel).map(({ c }) => c!.reponse.replace(/≈/g, "=")).join("\n");
+    const soeurs = memes.filter(({ x }) => x.enonce === q.enonce), avant = soeurs.map(({ x }) => x.texte), resultats = soeurs.filter(({ c }) => c && !c.partiel).map(({ c }) => c!.reponse.replace(/≈/g, "=")).join("\n");
     const corrige = resoudre({ texte: dit, enonce: q.enonce, avant, resultats, locale: d.locale, matiere: d.matiere, level: d.classe.level });
     faits.push(corrige);
     const r = reconnaitre({ texte: dit, enonce: q.enonce, locale: d.locale, classe: d.classe, matiere: d.matiere });

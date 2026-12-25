@@ -23,7 +23,7 @@ const RANG: Record<Genre, number> = { titre: 0, exercice: 1, MAJ: 2, ROMAIN: 3, 
 const ROMAINS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
 
 const TITRE = /^(partie|part|section|volet)\b\s*[:\-–]?\s*([A-Z0-9]{1,4})?/i;
-const EXO = /^(exercice|exercise|probl[èe]me|question|situation(?=\s*\d)|sujet)\b\s*(?:n\s*°\s*)?([0-9]{1,2}|[IVX]{1,4}|[A-D]|one|two|three|four|five|six|seven|eight|nine|ten)?\b/i;
+const EXO = /^(?:(?:premi[èe]re?|deuxi[èe]me|troisi[èe]me|quatri[èe]me|cinqui[èe]me|sixi[èe]me|first|second|third|fourth|fifth)\s+(?=(?:exercice|exercise|probl|question|situation)))?(exercice|exercise|probl[èe]me|question|situation(?=\s*\d)|sujet)\b\s*(?:n\s*°\s*)?([0-9]{1,2}|[IVX]{1,4}|[A-D]|one|two|three|four|five|six|seven|eight|nine|ten)?\b/i;
 /** Titres de parties courants, avec ou sans numéro : « II/ ÉVALUATION DES COMPÉTENCES 9 pts ». */
 const RUBRIQUE = /^(?:(?:[ivx]{1,4}|[a-d1-4])\s*[\/.):\-–]+\s*)?(?:evaluation (?:des (?:ressources|competences|savoirs)|de l'agir)|situation[- ]?(?:de )?(?:probleme|vie|integration)|agir competent|competences?\b|ressources\b|travaux (?:numeriques|geometriques)|activites (?:numeriques|geometriques)|(?:restitution|verification|application|utilisation) (?:des|directe|de)\b|applications? directes?|exploitation d)[^.?]{0,70}$/;
 const TACHE = /^(t[âa]che|task|consigne)\s*(\d{1,2})\s*[:.)\-–]*\s*/i;
@@ -77,7 +77,7 @@ function lireMarque(l: string): Marque[] {
     const reste = l.slice(m[0].length);
     if (m[2] || /^\s*([:/(\-–]|$)/.test(reste)) {
       const pts = bareme(l).texte;
-      return [{ genre: "exercice", rang: 0, marque: `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1).toLowerCase()}${m[2] ? ` ${m[2]}` : ""}`, reste: bareme(reste).texte.replace(/^[\s:.)(/\-–]+/, "").replace(/^\d+(?:[.,]\d+)?\s*(?:pts?|points?)\)?$/i, "") }];
+      return [{ genre: "exercice", rang: 0, marque: /^(?:premi|deuxi|troisi|quatri|cinqui|sixi|first|second|third|fourth|fifth)/i.test(l) ? `${l[0]!.toUpperCase()}${l.slice(1, m[0].length).trim().toLowerCase()}` : `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1).toLowerCase()}${m[2] ? ` ${m[2]}` : ""}`, reste: bareme(reste).texte.replace(/^[\s:.)(/\-–]+/, "").replace(/^\d+(?:[.,]\d+)?\s*(?:pts?|points?)\)?$/i, "") }];
     }
   }
   return [];
@@ -106,7 +106,11 @@ export function decouper(source: string): QuestionLue[] {
     let i = pile.length - 1;
     const chiffre = (g: Genre) => g === "num" || g === "deci";
     // « 2.2.1 » se range sous « 2.2 », pas à côté.
-    const meme = (() => { for (let k = pile.length - 1; k > 0; k--) if (chiffre(m.genre) ? chiffre(pile[k]!.genre) && pile[k]!.prof >= n.prof : pile[k]!.genre === m.genre) return k; return -1; })();
+    const meme = (() => {
+      if (!chiffre(m.genre)) { for (let k = pile.length - 1; k > 0; k--) if (pile[k]!.genre === m.genre) return k; return -1; }
+      // « 5. » après « 4.2 » remonte jusqu'au niveau de « 4. ».
+      let r = -1; for (let k = pile.length - 1; k > 0 && !["exercice", "titre", "MAJ", "ROMAIN", "tache"].includes(pile[k]!.genre); k--) if (chiffre(pile[k]!.genre) && pile[k]!.prof >= n.prof) r = k; return r;
+    })();
     const mere = m.genre === "deci" ? (() => { for (let k = pile.length - 1; k > 0; k--) if (chiffre(pile[k]!.genre) && pile[k]!.prof < n.prof) return k; return -1; })() : -1;
     if (m.genre === "titre") i = 0;
     else if (m.genre === "exercice") { while (i > 0 && pile[i]!.genre !== "titre") i--; }
@@ -162,7 +166,14 @@ export function decouper(source: string): QuestionLue[] {
     if (n.enfants.length) {
       // Une question posée avant ses sous-questions reste de l'énoncé.
       const c = t ? [...contexte, t] : contexte;
-      n.enfants.forEach((e) => aller(e, c, ici));
+      let suite = c;
+      n.enfants.forEach((e, k) => {
+        // Une nouvelle situation écrite sous une question annonce les questions suivantes.
+        const ls = e.texte.trim().split("\n").map((x) => x.trim()).filter(Boolean), j = !e.enfants.length && k < n.enfants.length - 1 && ls.length > 1 && CONSIGNE.test(plat(ls[0]!)) ? ls.findIndex((x, i) => i > 0 && x.length > 60 && /^[A-ZÀ-Ý]/.test(x) && /[.:]$/.test(x) && !CONSIGNE.test(plat(x)) && !/^(on donne|donnees?|on prend|prendre|given|take|rappel|nb|n\.b)/.test(plat(x))) : -1;
+        const neuf = j > 0 && ls.slice(j).every((x) => !CONSIGNE.test(plat(x)));
+        aller(neuf ? { ...e, texte: ls.slice(0, j).join("\n") } : e, suite, ici);
+        if (neuf) suite = [...suite, ls.slice(j).join("\n")];
+      });
       return;
     }
     if (!t || (n === racine && !CONSIGNE.test(plat(t)))) return;

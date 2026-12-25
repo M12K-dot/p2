@@ -101,7 +101,7 @@ export function points(texte: string): Map<string, Q[]> {
   return out;
 }
 export function nb(s: string): Q {
-  const m = /^(-?)\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?$/.exec(s.trim().replace(/(\d) (?=\d{3})/g, "$1"))!;
+  const m = /^\+?(-?)\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?$/.exec(s.trim().replace(/(\d) (?=\d{3})/g, "$1"))!;
   const v = Q.fromDecimal(m[2]!).div(m[3] ? Q.of(Number(m[3])) : Q.ONE);
   return m[1] ? v.neg() : v;
 }

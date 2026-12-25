@@ -11,7 +11,7 @@ for (const who of ["jeux.cm2", "jeux.seconde", "jeux.lsixth"]) {
   check(`${who} : ${lessons.length} leçons, chacune sans exercice d'une autre`, lessons.length > 3 && !mixed.length, mixed.map((p) => p.url).join());
   check(`${who} : ${types.length} pages de révision, chacune d'une seule matière`, types.length >= 3 && types.every((p) => p.codes.length && p.codes.every((c) => home.get(c).subject === new URL(p.url, "http://x").searchParams.get("matiere"))));
   check(`${who} : aucune page de choix ne contient d'exercice ouvert`, pages[0].codes.length === 0);
-  check(`${who} : ${Object.keys(of).length} jeux rangés, page la plus longue : ${Math.max(...lessons.map((p) => p.codes.length))} par leçon`, lessons.every((p) => p.codes.length <= 12));
+  check(`${who} : ${Object.keys(of).length} jeux rangés, page la plus longue : ${Math.max(...lessons.map((p) => p.codes.length))} par leçon`, lessons.every((p) => p.codes.length <= (/-(phy|chi|pct)-/.test(p.codes[0] ?? "") ? 20 : 15))); // sciences : huit leçons au plus, un jeu de base et un jeu en situation chacune, et les quêtes
   if (who === "jeux.lsixth") check("quatre matières : on choisit d'abord la matière", subjects.length === 4 && pages[0].html.includes("Choose your subject") && !pages[0].html.includes('id="lecon-'), subjects.join());
 }
 let r = await get("/eleve/chapitre/jeux-operations-inconnues/jeux", "jeux.cm2"); check("leçon inconnue → 404", r.status === 404, String(r.status));

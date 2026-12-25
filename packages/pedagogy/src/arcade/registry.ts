@@ -24,7 +24,7 @@ export type VariantName = MemoName | EtapeName | ManipName | MalinName | Plateau
 export type MathName = BaseName | VariantName;
 export type ArcadeName = MathName | ScienceName;
 /** Physique et chimie : même moteur, mais sans carte mémo ni compétence de maths associée. */
-const sciences = Object.fromEntries(SCIENCE_NAMES.map((n) => [n, SCIENCES[n].gen])) as Record<ScienceName, Gen>;
+const sciences = Object.fromEntries(SCIENCE_NAMES.map((n) => [n, SCIENCES[n]!.gen])) as Record<ScienceName, Gen>;
 const LIB: Record<ArcadeName, Gen> = { ...BASE, ...memoGens, ...etapeGens, ...manip, ...malinGens, ...plateaux, ...juge, ...quetes, ...situGens, ...sciences };
 export type ArcadeKey = `${ArcadeName}.${Loc}.v1`;
 export const BASE_NAMES = Object.keys(BASE) as BaseName[];
@@ -58,7 +58,7 @@ const english = <T>(x: T): T =>
     : x) as T;
 export function runArcade(k: ArcadeKey, r: Rng, d: Difficulty): Body {
   const m = split(k)!;
-  const body = LIB[m[1] as ArcadeName](r, d, makeCtx(m[2] as Loc));
+  const body = LIB[m[1] as ArcadeName]!(r, d, makeCtx(m[2] as Loc));
   const once = { ...body, solution: body.solution.filter((x, i) => body.solution.indexOf(x) === i) };
   return m[2] === "en" ? english(once) : once;
 }

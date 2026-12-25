@@ -32,6 +32,21 @@ Les 1 184 titres relevés sur les listes nationales sont tous couverts. S'y ajou
 programmes prepa-cm qui n'y figuraient pas (46 leçons « compléments »), les BTS et les concours.
 Aucune leçon de physique ou de chimie n'a été trouvée pour la 6e et la 5e : la PCT commence en 4e.
 
+## Situations et quêtes (25 déc. 2026)
+
+- **Situations** : 1 280 scènes (`arcade/sciences/cas/*.ts`), quatre par notion de physique et trois par notion de chimie,
+  pour les 353 notions principales des programmes. Trois profondeurs par scène : relation directe, une étape de plus,
+  raisonnement inverse ou comparaison. Chaque leçon d'une classe ouverte a son jeu « en situation » (code `…-cas`) et les
+  exercices correspondants. Une scène s'ajoute à la fin de sa liste : son rang fait partie de son nom.
+- **Quêtes** : 12 en physique, 12 en chimie (`arcade/sciences/quetes/*.ts`), cinq étapes, mêmes nombres du début à la fin.
+  Chaque matière de chaque classe ouverte en a au moins deux ; une série n'a jamais deux fois la même.
+- **Choix de l'exercice** : une leçon donne l'exercice le moins fait par l'élève à son niveau, le jeu de base d'abord.
+- **Contrôles** : `tests/sciences-cas.test.ts` (deux langues, juste accepté, faux refusé, niveaux vraiment différents),
+  `tests/sciences-coverage.test.ts` (au moins trois situations par leçon ouverte), `apps/web/tests/sciences-situations-load.test.ts`
+  (chargement : rien de ce qui est en ligne ne bouge).
+- **Relecture** : chaque scène relue deux fois par des sessions différentes, pas encore par un enseignant. À lui montrer d'abord :
+  doses de chaux (quête `sol`), modèle de désinfection (quête `eau`), limites de bruit et doses de rayonnement, règles de sécurité.
+
 ## Sources
 
 - Francophone et anglophone : progressions nationales 2024-2025 de physique et de chimie, cameroongcerevision.com.

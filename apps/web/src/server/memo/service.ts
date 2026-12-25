@@ -44,7 +44,8 @@ export async function memoBook(userId: string, now = new Date()): Promise<MemoBo
     const student = await tx.student.findUnique({ where: { userId }, select: { academicLevelId: true, trackId: true } });
     if (!student) throw new LearningError(403, "Réservé aux élèves.");
     const chapters = !student.academicLevelId ? [] : await tx.chapter.findMany({
-      where: { status: "PUBLISHED", ...forStudent(student) }, orderBy: [{ order: "asc" }, { slug: "asc" }],
+      // la physique et la chimie n'ont pas de cartes mémo : inutile de lire leurs milliers d'exercices
+      where: { status: "PUBLISHED", ...forStudent(student), subject: { code: { notIn: ["PHYSICS", "CHEMISTRY", "PCT"] } } }, orderBy: [{ order: "asc" }, { slug: "asc" }],
       select: {
         slug: true, title: true, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, slug: true, title: true } },
         exercises: { where: { status: "PUBLISHED", generator: { not: null } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { generator: true, skillId: true, lessonId: true } },

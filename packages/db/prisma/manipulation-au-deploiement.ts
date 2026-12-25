@@ -1,6 +1,6 @@
 /**
- * Chargement unique des jeux de manipulation du lycée en production, lancé une
- * seule fois par le build Vercel puis retiré du build. Ne fait rien hors
+ * Chargement unique des jeux de manipulation du lycée en production. Fait le
+ * 25 déc. 2026 par le build Vercel, puis retiré du build. Ne fait rien hors
  * production Vercel, ni si le chargement est déjà fait (marque dans le journal).
  *
  * Les jeux arrivent dans des chapitres déjà publiés : chaque chapitre concerné

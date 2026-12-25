@@ -173,7 +173,7 @@ Administrateurs et relecteurs entrent leur mot de passe, puis confirment avec Fa
 (WebAuthn, écrit maison : `server/auth/webauthn.ts` et `passkeys.ts`, aucune dépendance). C'est un second facteur à
 côté des codes TOTP, pas un remplacement du mot de passe : l'un des deux reste obligatoire pour ces rôles.
 
-- **Migration d'abord** : `20261225000020_passkeys` crée `passkeys` et `webauthn_challenges`. Le nouveau code lit ces tables à
+- **Migration d'abord** : `20261225000017_passkeys` crée `passkeys` et `webauthn_challenges`. Le nouveau code lit ces tables à
   chaque page connectée : l'appliquer **avant** de déployer, sinon toutes les sessions tombent en erreur.
 - **Adresse du site** : une clé ne marche que pour le domaine de `APP_URL`. Changer de domaine rend toutes les clés
   inutiles : chacun se connecte alors avec un code (application ou secours), puis réactive Face ID. Vérifier avant un

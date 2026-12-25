@@ -15,7 +15,7 @@
  * - « Équations du second degré », les comptes, les parties et l'XP ne sont pas touchés.
  */
 import { createPrisma, publishChapter, recordReview, startNewVersion, submitForReview, type PrismaClient, type Prisma } from "../src/index";
-import { ARCADE_PREFIX } from "@p2/pedagogy";
+import { ARCADE_PREFIX, type ArcadeChapter } from "@p2/pedagogy";
 import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { seedJeux } from "./seed-jeux";
 
@@ -24,18 +24,18 @@ export const VIA = "deploiement-suite-maths";
 const canon = (x: unknown): unknown => (Array.isArray(x) ? x.map(canon) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, canon(v)])) : x);
 export const same = (a: unknown, b: unknown) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 
-export async function loadSuiteMaths(db: PrismaClient, via = VIA, comment = "Jeux des leçons restantes et fiches de leçon enrichies", updateLessons = true): Promise<{ games: number; exercises: number; chapters: number; newChapters: number; lessonsUpdated: number; levels: string[] } | "deja-fait"> {
+export async function loadSuiteMaths(db: PrismaClient, via = VIA, comment = "Jeux des leçons restantes et fiches de leçon enrichies", updateLessons = true, only?: readonly ArcadeChapter[]): Promise<{ games: number; exercises: number; chapters: number; newChapters: number; lessonsUpdated: number; levels: string[] } | "deja-fait"> {
   const reviewers = await db.user.findMany({ where: { roles: { some: { role: { code: "REVIEWER" } } } }, select: { id: true } });
   if (reviewers.length !== 1) throw new Error(`Jeux : un seul compte relecteur attendu, ${reviewers.length} trouvés.`);
   const reviewer = reviewers[0]!.id;
   if (await db.auditLog.count({ where: { action: "games.publish", metadata: { path: ["via"], equals: via } } })) return "deja-fait";
   const open = [...new Set((await db.chapter.findMany({ where: { slug: { startsWith: ARCADE_PREFIX }, status: "PUBLISHED" }, select: { academicLevel: { select: { code: true } } } })).map((c) => c.academicLevel.code))].sort();
   const before = new Set((await db.chapter.findMany({ where: { slug: { startsWith: ARCADE_PREFIX } }, select: { id: true } })).map((c) => c.id));
-  const s = await seedJeux(db);
-  const inOpen = { slug: { startsWith: ARCADE_PREFIX }, academicLevel: { code: { in: open } } };
+  const s = await seedJeux(db, only ? { chapters: only } : {});
+  const inOpen = { slug: only ? { in: [...new Set(only.map((c) => c.slug))] } : { startsWith: ARCADE_PREFIX }, academicLevel: { code: { in: open } } };
 
   // fiches de leçon attendues, par classe, chapitre et leçon
-  const want = new Map(ARCADE_CHAPTERS.flatMap((c) => c.lessons.map((l) => [`${c.level}/${c.slug}/${l.slug}`, l] as const)));
+  const want = new Map((only ?? ARCADE_CHAPTERS).flatMap((c) => c.lessons.map((l) => [`${c.level}/${c.slug}/${l.slug}`, l] as const)));
   const published = await db.chapter.findMany({
     where: { ...inOpen, status: "PUBLISHED" },
     select: { id: true, slug: true, academicLevel: { select: { code: true } }, lessons: { select: { id: true, slug: true, explanation: true, workedExample: true } }, games: { where: { status: "IN_REVIEW" }, select: { id: true } }, exercises: { where: { status: "IN_REVIEW" }, select: { id: true } } },

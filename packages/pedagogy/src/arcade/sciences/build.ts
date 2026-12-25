@@ -10,7 +10,7 @@ import type { ArcadeChapter, ArcadeExercise, ArcadeGame, ArcadeLesson } from "..
 import type { Loc } from "../core";
 import { ARCADE_PREFIX } from "../prefix";
 import { arcadeKey } from "../registry";
-import { SCIENCES, type ScienceName } from "./index";
+import { SCIENCES, SCI_QUESTS, casOf, questStep, type ScienceName } from "./index";
 import { bossOf } from "./boss";
 import { PROGRAMMES, type SciClass, type SciLesson } from "./programmes";
 
@@ -50,6 +50,18 @@ const parts = (L: 0 | 1) => (ch: SciClass["chapters"][number]): SciClass["chapte
   return n < 2 ? [ch] : Array.from({ length: n }, (_, k) => ({ ...ch, title: `${ch.title} (${k + 1} ${L ? "of" : "sur"} ${n})`, lessons: ch.lessons.slice(at(k), at(k + 1)) }));
 };
 
+/**
+ * Les scènes « en situation » d'une leçon, notion après notion : la première de
+ * chaque notion, puis la deuxième… `from` décale le départ quand une autre
+ * leçon de la classe travaille déjà les mêmes notions.
+ */
+const scenesOf = (gens: readonly ScienceName[], from = 0): ScienceName[] => {
+  const lists = gens.map((g) => { const x = casOf(g); return x.map((_, i) => x[(i + from) % x.length]!); });
+  return Array.from({ length: Math.max(0, ...lists.map((x) => x.length)) }, (_, k) => lists.flatMap((x) => x[k] ?? [])).flat();
+};
+/** Manches d'un jeu en situation : cinq ou six, complétées par le jeu de base quand la leçon a peu de scènes. */
+const CAS_ROUNDS = 6;
+
 const cache = new Map<string, ReturnType<typeof generate>>();
 const sample = (n: ScienceName, l: Loc, seed: number, d: Difficulty) => {
   const k = `${n}/${l}/${seed}/${d}`;
@@ -57,12 +69,17 @@ const sample = (n: ScienceName, l: Loc, seed: number, d: Difficulty) => {
   return cache.get(k)!;
 };
 
+/** Séries d'une classe qui ont déjà une quête : un élève ne la trouve jamais deux fois, même si deux listes de leçons servent sa série. */
+const given = new Map<string, Set<string>>();
+
 function chaptersOf(c: SciClass): ArcadeChapter[] {
   const L: 0 | 1 = c.curriculum === "CM-EN" ? 1 : 0, locale: Loc = L ? "en" : "fr", s = SUBJ[c.subject]!, tr = c.tracks.length ? `-${low(c.tracks.join(""))}` : "";
   const max: Difficulty = MAX2.has(c.level) ? 2 : 3, levels = ([1, 2, 3] as Difficulty[]).filter((d) => d <= max);
   const base = { curriculum: c.curriculum, level: c.level, locale, subject: c.subject, tracks: c.tracks };
   const skillCode = (g: ScienceName) => `${c.level}_${s}${tr}_${g}`.toUpperCase().replace(/-/g, "_"), title = (g: ScienceName) => (L ? SCIENCES[g]!.en : SCIENCES[g]!.fr);
   const uses = (gens: readonly ScienceName[]): ArcadeExercise[] => gens.flatMap((g) => levels.map((difficulty) => ({ generator: arcadeKey(g, locale), difficulty, skill: skillCode(g) })));
+  /** Exercices rangés sous la compétence d'une notion, même si leur énoncé vient d'une scène ou d'une quête. */
+  const usesAs = (gens: readonly ScienceName[], notion: ScienceName, top: Difficulty = max): ArcadeExercise[] => gens.flatMap((g) => levels.filter((d) => d <= top).map((difficulty) => ({ generator: arcadeKey(g, locale), difficulty, skill: skillCode(notion) })));
   const round = (g: ScienceName, label: string) => ({ generator: arcadeKey(g, locale), ...(max < 3 ? { max } : {}), label });
 
   const lessonOf = (l: SciLesson, order: number): ArcadeLesson => {
@@ -76,7 +93,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
       slug: `lecon-${ref(l.id)}`, title: l.title, order, skill: skillCode(g0),
       explanation: LessonExplanation.parse({ intro: L ? "What to remember, one worked example, then your turn at the bench." : "Ce qu'il faut retenir, un exemple résolu, puis à toi de manipuler.", blocks, completion: { correctNeeded: 3 } }),
       workedExample: WorkedExample.parse({ statement: ex.statement ? `${ex.statement} ${ex.question}` : ex.question, steps: ex.solution.slice(0, 15), answer: ex.solution.at(-1)! }),
-      exercises: uses(l.gens),
+      exercises: [...uses(l.gens), ...l.gens.flatMap((g) => usesAs(casOf(g), g))],
     };
   };
   const gameOf = (l: SciLesson): ArcadeGame => {
@@ -91,17 +108,51 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     };
   };
 
+  const turn = new Map<ScienceName, number>();
+  /** De vraies situations, toutes différentes, sur les notions de la leçon. Vient après les jeux déjà en ligne. */
+  const casOfLesson = (l: SciLesson): ArcadeGame[] => {
+    const from = turn.get(l.gens[0]!) ?? 0, scenes = scenesOf(l.gens, from).slice(0, CAS_ROUNDS);
+    turn.set(l.gens[0]!, from + 1);
+    if (!scenes.length) return [];
+    const rounds = [...scenes, ...Array.from({ length: Math.max(0, 5 - scenes.length) }, (_, k) => l.gens[k % l.gens.length]!)];
+    return [{
+      code: `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-${ref(l.id)}-cas`, name: `${l.title} (${L ? "real situations" : "en situation"})`, scene: s === "chi" ? "forge" : "marche",
+      pitch: L ? `${scenes.length} different situations from daily life and the laboratory, to work out with your hands.` : `${scenes.length} situations différentes, de la vie de tous les jours et du laboratoire, à résoudre en manipulant.`,
+      rules: { version: 1, mechanic: "COMPLETE_FORMULA", lives: 3, passScore: 0.6, winAccuracy: 0.6, rounds: rounds.map((g, n) => round(g, `Situation ${n + 1}`)) },
+    }];
+  };
+  /** Quêtes de la classe, rangées dans le premier chapitre qui enseigne une de leurs notions (dans l'ordre de la quête). */
+  const quests = Object.entries(SCI_QUESTS).flatMap(([name, q]) => {
+    const top = q.classes[`${c.level}:${c.subject}`], taught = new Set(c.chapters.flatMap((h) => h.lessons.flatMap((l) => l.gens))), home = q.notions.find((n) => taught.has(n as ScienceName)) as ScienceName | undefined;
+    if (!top || !home) return [];
+    const key = `${c.level}/${c.subject}/${name}`, had = given.get(key) ?? new Set<string>();
+    if (c.tracks.length && c.tracks.every((t) => had.has(t))) return [];
+    given.set(key, new Set([...had, ...c.tracks]));
+    const cap = Math.min(top, max) as Difficulty, steps = q.notions.map((n, i) => ({ step: questStep(name, i + 1), notion: taught.has(n as ScienceName) ? (n as ScienceName) : home }));
+    return [{
+      home, pool: steps.flatMap(({ step, notion }) => usesAs([step], notion, cap)),
+      game: {
+        code: `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-quete-${name}`, name: q.title[L], pitch: q.pitch[L], scene: "quete",
+        rules: { version: 1, mechanic: "MULTI_STEP_QUEST", lives: 3, thread: true, passScore: 0.6, winAccuracy: 0.6, rounds: steps.map(({ step }, i) => ({ generator: arcadeKey(step, locale), ...(cap < 3 ? { max: cap } : {}), label: `${L ? "Step" : "Étape"} ${i + 1}` })) },
+      } satisfies ArcadeGame,
+    }];
+  }), placed = new Set<string>();
+
   const owned = new Set<ScienceName>(), slugs = new Set<string>(), start = s === "chi" ? 500 : 300;
   const chapters = c.chapters.flatMap(parts(L)).map((ch, i): ArcadeChapter => {
     const fresh = [...new Set(ch.lessons.flatMap((l) => l.gens))].filter((g) => !owned.has(g));
     fresh.forEach((g) => owned.add(g));
+    const here = new Set(ch.lessons.flatMap((l) => l.gens)), mine = quests.filter((q) => here.has(q.home) && !placed.has(q.game.code));
+    mine.forEach((q) => placed.add(q.game.code));
     let slug = `${ARCADE_PREFIX}${s}${tr}-${slugify(ch.title.replace(/ \(\d+ (?:of|sur) \d+\)$/, ""))}`;
     if (slugs.has(slug)) slug += `-${i + 1}`;
     slugs.add(slug);
     return {
       ...base, kind: "chapter", slug, title: ch.title, order: start + i,
       summary: L ? `${ch.lessons.length} lesson${ch.lessons.length > 1 ? "s" : ""} to work through with your hands.` : `${ch.lessons.length} leçon${ch.lessons.length > 1 ? "s" : ""} à travailler en manipulant.`,
-      skills: fresh.map((g, k) => ({ code: skillCode(g), name: title(g), order: k + 1 })), lessons: ch.lessons.map((l, k) => lessonOf(l, k + 1)), pool: [], games: ch.lessons.map(gameOf),
+      skills: fresh.map((g, k) => ({ code: skillCode(g), name: title(g), order: k + 1 })), lessons: ch.lessons.map((l, k) => lessonOf(l, k + 1)), pool: mine.flatMap((q) => q.pool),
+      // Les jeux déjà en ligne d'abord, puis les situations, puis les quêtes : on ajoute toujours à la fin.
+      games: [...ch.lessons.map(gameOf), ...ch.lessons.flatMap(casOfLesson), ...mine.map((q) => q.game)],
     };
   });
 

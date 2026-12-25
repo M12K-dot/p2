@@ -115,7 +115,7 @@ export const gaugePic = (pic: Shape[], w: number, h: number, ...gauges: Dial[]) 
 export function span(value: number, step: number, r: Rng): number { const k = Math.ceil(value / step), top = Math.ceil((k * (1.3 + r.next() * 0.9)) / 10) * 10; return Math.min(300, Math.max(20, top)) * step; }
 /** Réglage de 0 à une plage ronde. La graduation s'affine si la valeur tombe entre deux traits, et s'élargit si l'échelle devient trop longue. */
 export const set0 = (r: Rng, label: string, unit: string, value: number, wish: number, o: { skin?: Skin; tol?: number; pit?: readonly (readonly [number, string])[] } = {}) => {
-  const nice = [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].flatMap((e) => [1, 2, 2.5, 3, 4, 5, 6, 8].map((m) => round(m * 10 ** e, 6))), fits = (s: number) => Math.abs(value / s - Math.round(value / s)) < 1e-6;
+  const nice = [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].flatMap((e) => [1, 2, 2.5, 3, 4, 5, 6, 8].map((m) => round(m * 10 ** e, 6))), fits = (s: number) => value / s > 0.5 && Math.abs(value / s - Math.round(value / s)) < 1e-6;
   let step = wish, { tol } = o;
   if (!tol) {
     if (!fits(step)) step = [...nice].reverse().find((s) => s < step && fits(s)) ?? step;

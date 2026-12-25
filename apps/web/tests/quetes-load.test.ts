@@ -12,8 +12,8 @@ import { loadSciences } from "../../../packages/db/prisma/sciences-au-deploiemen
 import { loadQuetes } from "../../../packages/db/prisma/quetes-au-deploiement";
 
 const CLOSED = ["CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT", "CONCOURS_BEPC", "CONCOURS_BAC"], NEW = /^(figure|repere|tableau|region|aire|copie|proces|quete)-|^arbre-(conditionnel|tirage)/;
-/** Les jeux ajoutés sont les derniers de leur chapitre. */
-const added = new Map(ARCADE_CHAPTERS.flatMap((c) => { const k = MORE_GAMES[`${c.level}/${c.slug.replace(/^jeux-/, "")}`]?.length ?? 0; return k ? c.games.slice(-k).map((g) => [g.code, c.level] as const) : []; }));
+/** Les jeux ajoutés sont les derniers de leur chapitre, avant les jeux de situations, chargés plus tard. */
+const added = new Map(ARCADE_CHAPTERS.flatMap((c) => { const k = MORE_GAMES[`${c.level}/${c.slug.replace(/^jeux-/, "")}`]?.length ?? 0; return k ? c.games.filter((g) => !g.code.includes("-situ-")).slice(-k).map((g) => [g.code, c.level] as const) : []; }));
 let db: PrismaClient;
 beforeAll(async () => {
   db = await freshDb();

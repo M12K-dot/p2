@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARCADE_CHAPTERS, PREPA_HORS_SCIENCES, PREPA_SCIENCES, SCIENCE_CHAPTERS, SCIENCE_PROGRAMMES } from "../src/arcade-content";
 import { GameRules, applyRound, currentRound, generate, grade, initialState, isLab, isBoard } from "../src";
-import { SCIENCE_NAMES } from "../src/arcade/sciences";
+import { NOTION_NAMES, SCIENCE_NAMES, SCI_QUESTS, casOf } from "../src/arcade/sciences";
 import { BOSS_KEYS } from "../src/arcade/sciences/boss";
 import { sampleAnswer } from "./sample-answer";
 
@@ -50,10 +50,13 @@ describe("chaque leçon de physique et de chimie a son jeu", () => {
   });
   it("chaque type de jeu sert au moins une leçon", () => {
     const used = new Set(SCIENCE_PROGRAMMES.flatMap((c) => c.chapters.flatMap((h) => h.lessons.flatMap((l) => l.gens as string[]))));
-    expect(SCIENCE_NAMES.filter((n) => !used.has(n))).toEqual([]);
+    expect(NOTION_NAMES.filter((n) => !used.has(n))).toEqual([]);
+    const played = new Set(SCIENCE_CHAPTERS.flatMap((c) => c.lessons.flatMap((l) => l.exercises).concat(c.pool).map((e) => e.generator.split(".")[0]!)));
+    expect(SCIENCE_NAMES.filter((n) => !played.has(n))).toEqual([]);
   });
 });
 
+const CLOSED = new Set(["CAP", "BT", "BTS_1", "BTS_2", "CONCOURS_BAC"]);
 describe("chapitres de physique et de chimie", () => {
   const all = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS], games = SCIENCE_CHAPTERS.flatMap((c) => c.games);
   const twice = (xs: string[]) => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
@@ -76,6 +79,23 @@ describe("chapitres de physique et de chimie", () => {
       for (const g of c.games) for (const r of [...g.rules.rounds, ...(g.rules.boss?.extraRounds ?? [])]) for (let d = 1; d <= (r.max ?? 3); d++) if (!have.has(`${r.generator}/${d}`)) lost.push(`${g.code} ${r.generator} ${d}`);
     }
     expect(lost).toEqual([]);
+  });
+  it("chaque leçon d'une classe ouverte a son jeu en situation, avec au moins trois vraies situations", () => {
+    const poor = SCIENCE_PROGRAMMES.filter((c) => !CLOSED.has(c.level)).flatMap((c) => c.chapters.flatMap((h) => h.lessons.filter((l) => new Set(l.gens.flatMap(casOf)).size < 3).map((l) => `${c.level} ${c.subject} ${l.title}`)));
+    expect(poor).toEqual([]);
+    for (const c of SCIENCE_CHAPTERS) if (!CLOSED.has(c.level)) expect(c.games.filter((g) => g.code.endsWith("-cas")).length, c.slug).toBe(c.lessons.length);
+  });
+  it("les jeux déjà en ligne gardent leur code et leur place : les nouveaux viennent toujours après", () => {
+    for (const c of SCIENCE_CHAPTERS) { const kind = c.games.map((g) => (g.code.includes("-quete-") ? 2 : g.code.endsWith("-cas") ? 1 : 0)); expect(kind, c.slug).toEqual([...kind].sort()); }
+  });
+  it("quêtes : au moins deux par classe et par matière ouvertes, jamais deux fois la même pour une série, même tirage du début à la fin", () => {
+    const rows = SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.includes("-quete-")).map((g) => ({ c, g, name: g.code.split("-quete-")[1]! })));
+    expect(Object.keys(SCI_QUESTS).filter((q) => !rows.some((r) => r.name === q))).toEqual([]);
+    for (const { g } of rows) { expect(g.rules.thread, g.code).toBe(true); expect(g.rules.rounds.length).toBe(5); }
+    for (const p of SCIENCE_PROGRAMMES) if (!CLOSED.has(p.level)) for (const t of p.tracks.length ? p.tracks : [undefined]) {
+      const names = rows.filter((r) => r.c.level === p.level && r.c.subject === p.subject && (!t || r.c.tracks.includes(t))).map((r) => r.name);
+      expect(names.length, `${p.level} ${p.subject} ${t ?? ""}`).toBeGreaterThanOrEqual(2); expect(twice(names)).toEqual([]);
+    }
   });
   it("chaque combat annoncé existe", () => { expect(SCIENCE_CHAPTERS.filter((c) => c.kind === "boss").length).toBe(BOSS_KEYS.length); });
   it("chaque leçon se joue en manipulant : jamais de case à cocher ni de réponse à écrire", () => {

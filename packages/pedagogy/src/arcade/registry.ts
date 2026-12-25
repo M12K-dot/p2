@@ -13,29 +13,31 @@ import { JUGE_BASE, type JugeName, juge } from "./gen-juge";
 import { QUETE_BASE, type QueteName, quetes } from "./gen-quetes";
 import { SCIENCES, SCIENCE_NAMES, type ScienceName } from "./sciences";
 import { MALIN_BASE, type MalinName, malinGens } from "./gen-malin";
+import { SITU_BASE, type SituName, situGens } from "./gen-situ";
 
 /** Les types de question « de base » : un par compétence. */
 const BASE = { ...nombres, ...college, ...lycee, ...mental, ...programmes };
 export type BaseName = keyof typeof BASE & string;
 /** Variantes d'une compétence : cartes mémo, étapes à remettre dans l'ordre, manipulations. */
-export type VariantName = MemoName | EtapeName | ManipName | MalinName | PlateauName | JugeName | QueteName;
+export type VariantName = MemoName | EtapeName | ManipName | MalinName | PlateauName | JugeName | QueteName | SituName;
 /** Jeux de maths seulement : ceux qui ont une fiche mémo et une compétence dans skills.ts. */
 export type MathName = BaseName | VariantName;
 export type ArcadeName = MathName | ScienceName;
 /** Physique et chimie : même moteur, mais sans carte mémo ni compétence de maths associée. */
 const sciences = Object.fromEntries(SCIENCE_NAMES.map((n) => [n, SCIENCES[n]!.gen])) as Record<ScienceName, Gen>;
-const LIB: Record<ArcadeName, Gen> = { ...BASE, ...memoGens, ...etapeGens, ...manip, ...malinGens, ...plateaux, ...juge, ...quetes, ...sciences };
+const LIB: Record<ArcadeName, Gen> = { ...BASE, ...memoGens, ...etapeGens, ...manip, ...malinGens, ...plateaux, ...juge, ...quetes, ...situGens, ...sciences };
 export type ArcadeKey = `${ArcadeName}.${Loc}.v1`;
 export const BASE_NAMES = Object.keys(BASE) as BaseName[];
-export const VARIANT_NAMES = [...Object.keys(memoGens), ...Object.keys(etapeGens), ...Object.keys(manip), ...Object.keys(malinGens), ...Object.keys(plateaux), ...Object.keys(juge), ...Object.keys(quetes)] as VariantName[];
+export const VARIANT_NAMES = [...Object.keys(memoGens), ...Object.keys(etapeGens), ...Object.keys(manip), ...Object.keys(malinGens), ...Object.keys(plateaux), ...Object.keys(juge), ...Object.keys(quetes), ...Object.keys(situGens)] as VariantName[];
 export const MALIN_NAMES = Object.keys(malinGens) as MalinName[];
 export const PLATEAU_NAMES = Object.keys(plateaux) as PlateauName[];
 export const JUGE_NAMES = Object.keys(juge) as JugeName[];
 export const QUETE_NAMES = Object.keys(quetes) as QueteName[];
 export const MANIP_NAMES = Object.keys(manip) as ManipName[];
+export const SITU_NAMES = Object.keys(situGens) as SituName[];
 export const ARCADE_NAMES = Object.keys(LIB) as ArcadeName[];
 /** Compétence travaillée par un type de question : « memo-volume-base » et « volume » travaillent la même. */
-const VARIANT_BASE: Readonly<Record<string, BaseName>> = { ...MANIP_BASE, ...MALIN_BASE, ...PLATEAU_BASE, ...JUGE_BASE, ...QUETE_BASE };
+const VARIANT_BASE: Readonly<Record<string, BaseName>> = { ...MANIP_BASE, ...MALIN_BASE, ...PLATEAU_BASE, ...JUGE_BASE, ...QUETE_BASE, ...SITU_BASE };
 export const baseOf = (n: MathName): BaseName =>
   (Object.hasOwn(BASE, n) ? n : Object.hasOwn(VARIANT_BASE, n) ? VARIANT_BASE[n] : n.replace(/^(memo|etapes)-/, "").replace(/-base$/, "")) as BaseName;
 

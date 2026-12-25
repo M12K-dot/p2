@@ -161,7 +161,7 @@ export default async function Commercial() {
             </Field>
             <Field label="Instructions de paiement hors ligne" htmlFor="mi" hint="Affichées au payeur avec sa référence. Vide : le paiement hors ligne n'est pas proposé.">
               <textarea id="mi" name="manualInstructions" defaultValue={d.manualInstructions ?? ""} rows={4} maxLength={1000}
-                className="w-full rounded-xl border border-trait bg-white px-3 py-2 focus:border-ndop-500" />
+                className="w-full rounded-xl border-2 border-encre-3/80 bg-white px-3 py-2 focus:border-ndop-500" />
             </Field>
           </ActionForm>
         </Card>

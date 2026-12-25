@@ -1,15 +1,21 @@
 import Link from "next/link";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
-import { asUser } from "@/server/db";
-import { Badge } from "@/components/ui/card";
+import { asUser, system } from "@/server/db";
+import { helpContact } from "@/server/auth/reset";
+import { mailer } from "@/server/mail";
+import { helpContactAction } from "@/app/actions/accounts";
+import { ActionForm } from "@/components/forms/action-form";
+import { Alert, Badge, Card } from "@/components/ui/card";
+import { buttonClass } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
 
 export const metadata = { title: "Utilisateurs" };
 const PAGE = 50;
 const ROLE: Record<string, string> = { STUDENT: "Élève", PARENT: "Parent", TEACHER: "Enseignant", SCHOOL_ADMIN: "Établissement", ADMIN: "Admin", REVIEWER: "Relecteur" };
 const fmt = new Intl.DateTimeFormat("fr-CM", { dateStyle: "medium", timeZone: "Africa/Douala" });
 
-export default async function Utilisateurs({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+export default async function Utilisateurs({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; supprime?: string }> }) {
   const s = await requireUser({ roles: ["ADMIN"] });
   const sp = await searchParams;
   const q = z.string().trim().max(80).catch("").parse(sp.q ?? "");
@@ -26,6 +32,7 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
       }),
     ]),
   );
+  const contact = await helpContact(system("contact d'aide : rôle ADMIN vérifié"));
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const href = (p: number) => `/admin/utilisateurs?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
 
@@ -33,12 +40,16 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="souligne text-3xl font-extrabold">Utilisateurs <span className="text-encre-3">({total})</span></h1>
+        <div className="flex flex-wrap items-center gap-2">
         <form className="flex gap-2" role="search">
           <label htmlFor="q" className="sr-only">Rechercher</label>
-          <input id="q" name="q" defaultValue={q} placeholder="Nom, identifiant, e-mail" className="rounded-xl border border-trait bg-white px-3 py-2" />
+          <input id="q" name="q" defaultValue={q} placeholder="Nom, identifiant, e-mail" className="rounded-xl border-2 border-encre-3/80 bg-white px-3 py-2" />
           <button className="rounded-xl bg-encre px-4 py-2 font-semibold text-white">Chercher</button>
         </form>
+        <Link href="/admin/utilisateurs/nouveau" className={buttonClass("primaire", "md")}>Créer un compte</Link>
+        </div>
       </div>
+      {sp.supprime === "1" ? <Alert tone="succes">Compte supprimé.</Alert> : null}
       <div className="overflow-x-auto rounded-[var(--radius-card)] border border-trait bg-white">
         <table className="w-full text-left text-sm">
           <thead className="bg-craie-2 text-encre-3"><tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Identifiant</th><th className="px-4 py-3">Rôles</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3">2FA</th><th className="px-4 py-3">Créé le</th></tr></thead>
@@ -63,6 +74,17 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
           {page < pages ? <Link href={href(page + 1)} className="font-semibold underline">Suivant</Link> : null}
         </nav>
       ) : null}
+      <Card className="max-w-2xl">
+        <h2 className="text-lg font-bold">Mot de passe oublié : qui contacter</h2>
+        <p className="mb-3 mt-1 text-sm text-encre-2">
+          {mailer() ? "Les comptes avec une adresse e-mail reçoivent un lien tout seuls. Les autres voient" : "Aucun service d'e-mail n'est branché : tout le monde voit"} ce contact sur la <Link href="/mot-de-passe-oublie" className="font-semibold text-ndop-700 underline">page publique</Link>, puis vous créez le lien depuis la fiche du compte.
+        </p>
+        <ActionForm action={helpContactAction} submit="Enregistrer">
+          <Field label="Contact affiché à tous (WhatsApp, téléphone ou e-mail)" htmlFor="contact" hint={contact ? undefined : "Vide pour l'instant : la page dit seulement de contacter l'administration."}>
+            <Input id="contact" name="contact" defaultValue={contact ?? ""} maxLength={200} autoComplete="off" />
+          </Field>
+        </ActionForm>
+      </Card>
     </div>
   );
 }

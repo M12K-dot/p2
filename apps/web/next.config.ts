@@ -20,6 +20,8 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Page ouverte par un lien secret : rien en cache, aucun Referer, aucune indexation.
+      { source: "/nouveau-mot-de-passe", headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // Le service worker doit être relu à chaque visite pour que les mises à jour arrivent.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
       // Réponses d'API : jamais en cache, jamais interprétées comme autre chose que du JSON.

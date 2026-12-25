@@ -16,7 +16,7 @@ for (const [who, prefix, lang, least] of [["labo.4e", "jeux-quatrieme-pct-", "fr
       const m = PLATEAU.exec(p.html), order = /\\?"input\\?":\\?"order\\?"/.test(p.html);
       if (m) { boards++; seen.add(m[1]); } else if (order) boards++; else console.log("    sans plateau :", c);
       if (/\\?"(expected|why|pit|tol|checks|also|answerSpec|seed)\\?":/.test(p.html)) { leaks++; console.log("    fuite :", c); }
-      if (lang === "en" && /\b(Glisse|Règle|Touche|Choisis|Place)\b/.test(text(p.html))) { mixed++; console.log("    français :", c); }
+      if (lang === "en" && /\b(Glisse|Règle|Touche|Choisis|Trace|Pose|Associe|Remets)\b/.test(text(p.html))) { mixed++; console.log("    français :", c); }
     }
   }));
   check(`${who} : ses ${codes.length} jeux de sciences s'ouvrent`, opened === codes.length && codes.length >= least, `${opened}/${codes.length}`);

@@ -136,7 +136,7 @@ REC.CX.CHI.BT_CHIMIE c-engrais,c-voie-seche,c-familles-orga,c-masse-molaire,c-mo
 009 e-solenoide,e-main-droite,e-biot-spire = Production des champs magnétiques
 010 e-lenz,e-induction,e-flux = Phénomène d'induction
 011 e-alternatif,e-efficace,e-rlc = Courant alternatif
-012 w-spectre-em,w-em-usages,w-celerite = Ondes électromagnétiques
+012 w-spectre-em,w-em-usages,w-em-sources,w-celerite = Ondes électromagnétiques
 @ CM-CONCOURS CONCOURS_BAC PHYSICS -
 # Mécanique
 CONC-SCI.PHY.DIMENSIONS p-homogeneite,p-dimensions,z-base-derivees = Analyse dimensionnelle et homogénéité des résultats

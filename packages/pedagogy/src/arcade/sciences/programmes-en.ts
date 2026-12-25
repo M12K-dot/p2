@@ -361,7 +361,7 @@ export const PROGRAMMES_EN = `
 031 p-resonance = Define and explain resonance
 032 w-tube,p-resonance = Applications of resonance, including speed of sound
 # EM spectrum
-033+034 w-spectre-em = Relative positions of radiation on EM spectrum; EM spectrum: methods of production and detection
+033+034 w-spectre-em,w-em-sources = Relative positions of radiation on EM spectrum; EM spectrum: methods of production and detection
 035 w-em-usages,w-spectre-em = EM spectrum: properties and uses
 036 w-em-usages,b-imagerie,m-radioprotection = Health hazards caused by EM waves
 # Electrostatics
@@ -814,8 +814,8 @@ L6.PHY.MEA.1 p-homogeneite,z-base-derivees,p-dimensions = Base and derived SI qu
 068 w-doppler = Doppler effect for sound in air
 069 w-stationnaire = Stationary waves and characteristics
 070 w-echo,w-tube = Measurement of the speed of sound in air
-071 w-spectre-em,k-antenne = Electromagnetic waves and their characteristics
-072 w-em-usages,w-spectre-em = EM spectrum: production, detection and uses
+071 w-spectre-em,w-em-sources,k-antenne = Electromagnetic waves and their characteristics
+072 w-em-usages,w-em-sources = EM spectrum: production, detection and uses
 073 m-rayons-x = X-rays, production and uses
 074 w-polarisation,w-polarisation-tri = Meaning and application of plane polarised em waves
 075 o-spectres,o-sources = Light sources

@@ -88,11 +88,12 @@ export function relier(r: Rng, d: Difficulty, c: Ctx, statement: Two, question: 
   }), asked.map((p): Two => [`${p[0][0]} : ${p[1][0]}.`, `${p[0][1]}: ${p[1][1]}.`]), hints);
 }
 
-/** Remettre une suite d'étapes dans l'ordre. */
-export function suite(r: Rng, d: Difficulty, c: Ctx, statement: Two, question: Two, steps: readonly Two[], hints: Two[]): Body {
-  const n = Math.min(steps.length, 7, d === 1 ? 4 : d === 2 ? 5 : 7), keep = r.shuffle(steps.map((_, i) => i)).slice(0, n).sort((a, b) => a - b);
+/** Remettre une suite d'étapes dans l'ordre. `must` : étapes toujours montrées, même au niveau 1. */
+export function suite(r: Rng, d: Difficulty, c: Ctx, statement: Two, question: Two, steps: readonly Two[], hints: Two[], must: readonly number[] = []): Body {
+  const n = Math.max(must.length, Math.min(steps.length, 7, d === 1 ? 4 : d === 2 ? 5 : 7)), keep = [...must, ...r.shuffle(steps.map((_, i) => i).filter((i) => !must.includes(i)))].slice(0, n).sort((a, b) => a - b);
   const o = order(r, keep.map((i) => [tr(c, steps[i]!), i] as const), "asc");
-  return { statement: T(c, statement), question: T(c, question), input: o.input, spec: o.spec, solution: keep.map((i, k) => `${k + 1}. ${tr(c, steps[i]!)}`), hints: hints.map((h) => T(c, h)) };
+  const cut: Two = n < steps.length && /étape|geste|étage|trajet|chaîne/.test(question[0]) ? [" Certaines étapes ne sont pas montrées.", " Some steps are not shown."] : ["", ""];
+  return { statement: T(c, statement) + T(c, cut), question: T(c, question), input: o.input, spec: o.spec, solution: keep.map((i, k) => `${k + 1}. ${tr(c, steps[i]!)}`), hints: hints.map((h) => T(c, h)) };
 }
 
 // ───────── régler un appareil ─────────

@@ -123,9 +123,9 @@ const FIGURES = {
 
   // ── lettres, histoire, géographie… du primaire ──
   /** Une phrase et ses deux groupes : le sujet, puis le groupe du verbe. */
-  phrase: <><T x={46} y={52} s={15}>Awa</T><T x={104} y={52} s={15}>lit un conte.</T><L c={B} d="M28 62v6h36v-6" /><L c={Y} d="M72 62v6h66v-6" /><T x={46} y={88} s={11} c={B}>sujet</T><T x={105} y={88} s={11} c={Y}>groupe du verbe</T></>,
+  phrase: <><T x={34} y={50} s={14}>Awa</T><T x={100} y={50} s={14}>lit un conte.</T><L c={B} d="M16 60v6h34v-6" /><L c={Y} d="M58 60v6h86v-6" /><T x={33} y={84} s={11} c={B}>sujet</T><T x={101} y={84} s={11} c={Y}>groupe verbal</T></>,
   /** Un verbe et ses terminaisons. */
-  conjugaison: <><T x={62} y={32} s={14} a="end">je chant</T><T x={64} y={32} s={14} a="start" c={Y}>e</T><T x={62} y={62} s={14} a="end">tu chant</T><T x={64} y={62} s={14} a="start" c={Y}>es</T><T x={62} y={92} s={14} a="end">nous chant</T><T x={64} y={92} s={14} a="start" c={Y}>ons</T><L w={1.6} o={0.6} d="M94 18v82" /><T x={124} y={64} s={12} c={B}>présent</T></>,
+  conjugaison: <><T x={78} y={32} s={13} a="end">je chant</T><T x={79} y={32} s={13} a="start" c={Y}>e</T><T x={78} y={62} s={13} a="end">tu chant</T><T x={79} y={62} s={13} a="start" c={Y}>es</T><T x={78} y={92} s={13} a="end">nous chant</T><T x={79} y={92} s={13} a="start" c={Y}>ons</T><L w={1.6} o={0.6} d="M108 18v82" /><T x={133} y={64} s={11} c={B}>présent</T></>,
   /** Un livre ouvert et la phrase que l'on suit. */
   lecture: <><L d="M80 30C66 20 46 18 22 20v72c24-2 44 0 58 10 14-10 34-12 58-10V20c-24-2-44 0-58 10ZM80 30v72" /><L w={1.8} o={0.7} d="M34 36q18-1 34 5M34 50q18-1 34 5M34 78q18-1 34 5M92 41q16-6 34-5M92 55q16-6 34-5M92 69q16-6 34-5" /><L w={3.2} c={Y} d="M34 64q18-1 34 5" /></>,
   /** Une frise : les siècles se suivent, un événement s'y place. */
@@ -135,7 +135,7 @@ const FIGURES = {
   /** L'urne : un bulletin, une voix. */
   vote: <><L d="M38 54h84v50H38ZM62 54h36" /><path d="M66 18h28v36H66Z" fill="var(--color-tableau)" stroke={Y} strokeWidth={2.4} strokeLinejoin="round" /><L c={Y} d="m73 34 5 6 9-12" /><L w={4} d="M62 54h36" /></>,
   /** Une question et sa réponse, en anglais. */
-  dialogue: <><L d="M14 14h84v32H44L32 58V46H14Z" /><T x={56} y={35} s={13}>How are you?</T><L c={Y} d="M66 66h80v30h-12v12l-12-12H66Z" /><T x={106} y={86} s={13} c={Y}>I am fine.</T></>,
+  dialogue: <><L d="M14 14h84v32H44L32 58V46H14Z" /><T x={56} y={34} s={11}>How are you?</T><L c={Y} d="M66 66h80v30h-12v12l-12-12H66Z" /><T x={106} y={86} s={13} c={Y}>I am fine.</T></>,
   /** L'écran, le clavier et la souris. */
   ordinateur: <><L d="M34 14h78v52H34ZM73 66v10M54 76h38M26 88h84v16H26Z" /><L w={1.6} o={0.7} d="M34 94h60M34 99h60" /><L c={Y} d="M124 90a8 8 0 0 1 16 0v8a8 8 0 0 1-16 0ZM132 82v8" /><path d="m62 28 20 12-9 2-4 9Z" fill={Y} /></>,
   /** Les trois couleurs primaires et ce qu'elles donnent en se mélangeant. */

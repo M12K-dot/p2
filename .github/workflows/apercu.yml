@@ -1,0 +1,24 @@
+# Aperçu visuel : pages figées de comptes de démonstration fictifs, sans base ni variable d'environnement.
+# Ne touche jamais la production (pas de --prod). Branche temporaire, à supprimer après la mise en ligne.
+name: Aperçu des écrans
+on:
+  push:
+    branches: [claude/project-thread-y84kec]
+permissions:
+  contents: read
+env:
+  VERCEL_ORG_ID: team_SoEIEy2i0TYMrFOWPXJkskC6
+  VERCEL_PROJECT_ID: prj_A7Q04bhrDsSkxAc7DzojYph3aJjZ
+jobs:
+  apercu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global vercel@latest
+      - run: vercel deploy --prebuilt --yes --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

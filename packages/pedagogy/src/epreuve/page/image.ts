@@ -112,6 +112,8 @@ export function recoller(ts: readonly Tache[], X: number): Tache[] {
     if (!out.has(t) || haut(t) > 1.6 * X || larg(t) > 1.6 * X || larg(t) > 3 * haut(t) || t.n < 0.01 * X * X) continue;
     const v = pres(t, d).filter((o) => o !== t && out.has(o) && o.n >= t.n && haut(o) < 2 * X && larg(o) < 1.8 * X && !(larg(o) > 3 * haut(o)) && !(larg(t) < 0.3 * X && haut(t) < 0.3 * X && (t.y1 <= o.y0 + 1 || t.y0 >= o.y1 - 1))).map((o) => ({ o, n: bord(t, o) })).filter((k) => k.n > 0.25 * Math.min(haut(t), larg(t))).sort((a, b) => b.n - a.n)[0];
     if (!v) continue;
+    // la flèche d'un vecteur reste au-dessus de sa lettre
+    if (larg(t) > 1.3 * haut(t) && larg(t) > 0.4 * X && t.y1 < v.o.y0 + 0.3 * haut(v.o) && larg(t) > 0.7 * larg(v.o)) continue;
     // deux lettres voisines se frôlent aussi : on ne recolle que des morceaux trop petits pour être une lettre à eux seuls
     if (haut(t) > 0.8 * X && haut(v.o) > 0.8 * X && commun(t.x0, t.x1, v.o.x0, v.o.x1) < 0.5 && v.n < 0.4 * (2 * d + 1) * haut(t)) continue;
     // une apostrophe en haut à droite reste un signe : f' n'est pas f
@@ -122,8 +124,9 @@ export function recoller(ts: readonly Tache[], X: number): Tache[] {
 }
 
 /** Garde l'écriture ; retire poussières, filets, codes QR et dessins. */
-export function nettoyer(ts: readonly Tache[], w: number, h: number): Encre {
-  const lettres = ts.filter((t) => haut(t) >= 7 && haut(t) < h / 25 && larg(t) < w / 15 && t.n > 14 && larg(t) > 1);
+export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre {
+  const ts = toutes.filter((t) => t.y0 > 0 && t.y1 < h); // une ligne coupée par le bord ne se lit pas
+  const lettres = ts.filter((t) => haut(t) >= 7 && haut(t) < Math.max(h / 25, w / 30) && larg(t) < w / 15 && t.n > 14 && larg(t) > 1);
   // hauteur la plus fréquente parmi celles qui portent le plus d'encre : celle des petites lettres
   const H = new Float64Array(400); for (const t of lettres) H[Math.min(399, haut(t))]! += Math.min(haut(t), 40);
   let X = 12, best = 0; for (let i = 8; i < 398; i++) { const s = H[i - 1]! + H[i]! * 1.2 + H[i + 1]!; if (s > best) { best = s; X = i; } }
@@ -158,6 +161,18 @@ export function preparer(g: Gris): Encre & { gris: Gris } {
   const a = pente(e.taches, e.X);
   if (Math.abs(a) > 0.0035) { gris = tourner(g, a); ts = taches(binariser(gris), g.w, g.h); e = nettoyer(ts, g.w, g.h); }
   return { ...e, gris };
+}
+
+/** La même page `k` fois plus grande. */
+export function agrandir(g: Gris, k: number): Gris {
+  if (k === 1) return g;
+  const w = Math.round(g.w * k), h = Math.round(g.h * k), d = new Uint8Array(w * h);
+  const xs = Float64Array.from({ length: w }, (_, x) => Math.min(g.w - 1.001, Math.max(0, (x + 0.5) / k - 0.5)));
+  for (let y = 0; y < h; y++) {
+    const fy = Math.min(g.h - 1.001, Math.max(0, (y + 0.5) / k - 0.5)), y0 = Math.floor(fy), b = fy - y0;
+    for (let x = 0; x < w; x++) { const fx = xs[x]!, x0 = Math.floor(fx), a = fx - x0, i = y0 * g.w + x0, j = i + g.w; d[y * w + x] = (1 - b) * ((1 - a) * g.d[i]! + a * g.d[i + 1]!) + b * ((1 - a) * g.d[j]! + a * g.d[j + 1]!); }
+  }
+  return { w, h, d };
 }
 
 /** Image nette de l'écriture gardée, pour la lecture des mots. */

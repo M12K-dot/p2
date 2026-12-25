@@ -1,0 +1,78 @@
+/** Une écriture qui ne peut pas être une formule : elle a été mal lue, même si toutes les lectures s'accordent. */
+const IMPOSSIBLE = [
+  /10\^\(?-?[A-Z]/, // 10^(-M)
+  /[=≤≥<>≠] ?[=≤≥<>≠]/, // deux relations de suite
+  /\(\)|\?\)|[+×=≠≤≥] ?[)\]}]|[([{] ?[+×=≠≤≥]/, // opération sans terme
+  /(?<![\p{L}])\p{L} ?-[A-Z] ?\p{L}(?![\p{L}])/u, // x -F y
+  /(?<![\p{L}])\p{L}[ˆ`~]|~|[«»]\)|[\p{L}\d]ˆ/u,
+  /[-=+] U(?![\p{L}\d_^])/u,
+  /[a-z]_[zε7J](?: |[\p{L}=])/u,
+  /\p{L}_\((?:[\p{Ll}][A-Z1l|]|II)\)|_\([,.' ]+\)|\^\(-+\)/u, // indice fait de deux casses
+  /(?<=[\s(])[1l]J\b|\([1l|]\/|\([A-Z]\/\)/, // (1J), (1/)
+  /\d[a-zà-ÿ]\d[a-zà-ÿ]|\p{Ll}\d\p{Ll}{2}|\p{L}[_\]]\p{Ll}{3}/u, // int4r4t, f]aiusse
+];
+const PAIRE: Record<string, string> = { "(": ")", "{": "}" };
+
+/** Parenthèses et accolades qui ne vont pas ensemble. Les crochets d'un intervalle, ]1 ; +∞[, se ferment dans les deux sens. */
+function bancale(s: string): boolean {
+  const pile: string[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]!;
+    // une parenthèse de phrase peut se fermer à la ligne suivante
+    if (c === "(" && /^\(\p{L}{3,}/u.test(s.slice(i)) && !s.includes(")", i) && !s.includes("}", i)) return false;
+    if (c === "(" || c === "{") pile.push(c);
+    else if (c === ")" || c === "}") {
+      // « a) », « 2) », « ii) » : un numéro, pas une formule
+      if (!pile.length) { if (c === ")" && /(?:^|\s|[-.'’])(?:\d{1,2}|[a-kA-H]|[ivxIVX]{1,4}|\p{L}{3,})\s?$/u.test(s.slice(0, i))) continue; return true; }
+      if (PAIRE[pile.pop()!] !== c) return true;
+    }
+  }
+  return pile.length > 0;
+}
+
+/** Vecteurs d'une base : avec i⃗ ou j⃗ sur la ligne, un t⃗ ou un g⃗ est un i⃗ ou un j⃗ mal lu. */
+const baseDouteuse = (s: string) => /[ij]\u20d7/.test(s) && /(?<![\p{L}])\p{L}?[trlgyfş]\u20d7/u.test(s);
+
+export function malFormee(s: string): boolean {
+  return IMPOSSIBLE.some((r) => r.test(s)) || bancale(s) || baseDouteuse(s);
+}
+
+const V = "\u20d7";
+/** Le vecteur qui suit i⃗ dans une base est j⃗, et un repère a pour origine O. */
+function vecteurs(s: string): string {
+  if (!s.includes(V)) return s;
+  return s
+    .replace(/\((i\u20d7 ?[;,] ?)[7Jjy1]\)/g, `($1j${V})`)
+    .replace(/\([0Oo]( ?[,;] ?)[irt]\u20d7( ?[,;] ?)[jJgyȷ]\u20d7/g, `(O$1i${V}$2j${V}`)
+    .replace(/(?<![\p{L}\u20d7])[ıI]\u20d7/gu, `i${V}`)
+    .replace(/(?<![A-Z])J\u20d7/g, `j${V}`)
+    .replace(/(?<=i\u20d7.*)(?<!\p{L}{2})[gȷ]\u20d7/gu, `j${V}`)
+    .replace(/(?<=\p{L})[tı]\u20d7(?=.*j\u20d7)/gu, `i${V}`);
+}
+
+/** Remet une ligne lue dans l'écriture d'usage : ce qui n'est possible que d'une seule façon est écrit ainsi. */
+export function redresser(ligne: string): string {
+  let s = ligne
+    // fonctions et signes composés
+    .replace(/(?<![\p{L}])s[1l|]n(?![\p{L}])/gu, "sin").replace(/(?<![\p{L}\d,])1n(?= ?[\dx(])/gu, "ln").replace(/(?<![\p{L}])In(?= ?[({]| [xt\d]\b)/gu, "ln")
+    .replace(/(?<![\p{L}])ln(?=[xt](?![\p{L}]))/gu, "ln ")
+    .replace(/(?<=[\p{L}\d)]) ?ˆ ?(\d)/gu, "^$1").replace(/(?<=[\p{L}\d]) ?-[FfEt] (?=[\p{L}\d])(?=\S+[)\s])/gu, " + ").replace(/[-~][~≈]/g, "≈").replace(/ ?(?:-·|·-) ?/g, " ÷ ").replace(/(?<=[\p{L}\d)]) ?~ ?(?=[\p{L}\d(])/gu, " - ").replace(/,(?=\))/g, "")
+    .replace(/(?<![\p{L}\d|])l(\d*[a-z] ?[-+] ?\d*[a-z]?)l(?![\p{L}])/gu, "|$1|")
+    // un indice ou un exposant suit une lettre, un chiffre ou une parenthèse, jamais une opération
+    .replace(/(?<=[-+=×([{,;] ?)[_^](?=[\p{L}\d])/gu, "")
+    .replace(/(\d,\d{1,3})10(?=\^\(?-?\d)/g, "$1·10")
+    .replace(/(?<=[A-Z])\/(?= ?[=,)])/g, "I").replace(/(?<![\p{L}])([UVW])[Oo](?= ?[=;])/gu, "$10").replace(/(?<![\p{L}\d])JO(?= ?[;,])/gu, "]0")
+    // ions et particules
+    .replace(/([A-Z][a-z]?\d)0(?=\d\^)/g, "$1O").replace(/(?<=[A-Z][a-z]?\d*)\^(\d) ?([-+])(?=\s*(?:$|[/.,;:)(])|\s{2})/g, "^($1$2)").replace(/(?<=[A-Z][a-z]?[A-Z]\d) ([-+]) ?(?=\/)/g, "^$1").replace(/(?<![\p{L}])([αβ]) ?([-+])(?=[ .,;)])/gu, "$1^$2")
+    // un mot coupé par un faux indice, un barème mal terminé
+    .replace(/(?<=\p{Ll}{1,2})_[l1I](?=\p{Ll}{3})/gu, "i").replace(/(?<=\p{Ll}{2})_(?=\p{Ll}{2})/gu, "").replace(/(?<=\d ?)p\^?[flt]$/, "pt").replace(/(?<![\p{L}])([a-z])_[zε] ([a-z]) et ([a-z])(?![\p{L}])/gu, "$1, $2 et $3").replace(/(?<= )0,2[^\d\s]\S*(?= ?pts?$)/, "0,25")
+    // numéros en tête de ligne et ponctuation
+    .replace(/ ([.,])(?=\s|$)/g, "$1").replace(/^[.,·'`\-\s]+(?=\p{Lu}|\d|[a-h]\))/u, "").replace(/^([1l|])(?= et [A-Z]\b)/, "I").replace(/(?<=\d ?pts?)['`.,]+$/, "").replace(/^\[1(?=\.\d)/, "I.1").replace(/^(I{1,3}(?:\.\d)*)\.[Ll](?= )/, "$1.1")
+    .replace(/(?<!\.)\.{2}(?= [+])/g, "...").replace(/(?<!\.)\.{2}(?=\s)/g, ".").replace(/^(\d{1,2}), (?=\p{Lu})/u, "$1. ")
+    .replace(/(?<=[(,;] ?)[l|](?=[,;)] ?[A-Z)])/g, "I").replace(/(?<=[A-Z], [A-Z] et )([cosvwxz])(?![\p{L}'])/gu, (c) => c.toUpperCase());
+  if (/x/.test(s) && !/z(?!$)/.test(s.replace(/\)\^z/g, ""))) s = s.replace(/\)\^z/g, ")^2");
+  if (/\p{L}_\d/u.test(s)) s = s.replace(/(?<=\p{L})_I(?![\p{L}\d])/gu, "_1").replace(/(?<=\p{L})_\(I(\d)\)/gu, "_(1$1)");
+  if (/(?<![\p{L}])x(?![\p{L}])/u.test(s) && !/[PEVF]\(X|al[ée]atoire|random/u.test(s)) s = s.replace(/(?<![\p{L}])X(?![\p{L}'])/gu, "x");
+  if (/(?<![\p{L}])z(?![\p{L}])|complexe|affixe/u.test(s)) s = s.replace(/(?<![\p{L}])[Zz]_?([A-DGHM])(?![\p{L}])/gu, "z_$1");
+  return vecteurs(s);
+}

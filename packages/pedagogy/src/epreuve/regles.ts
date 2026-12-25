@@ -124,7 +124,7 @@ const MATHS: Regle[] = [
   ["loi-normale", /(loi normale|normal distribution|normally distributed|gauss(?!.*bezout))/, 9],
   ["poisson", /poisson/, 8],
   // Suites, finances
-  ["suite-terme", /(\bu_?\(?[n\d]|terme general|en fonction de n|n-?(th|ieme) term|premier terme|raison|common (difference|ratio)|calcul\w* (les )?(\w+ )?premiers termes)/, 6],
+  ["suite-terme", /(\bu(?:_\(?|\()[n\d]|\bu\d|\(un\)|\bun ?(?:=|\+ ?\d)|terme general|en fonction de n|n-?(th|ieme) term|premier terme|raison|common (difference|ratio)|calcul\w* (les )?(\w+ )?premiers termes)/, 6],
   ["suite-nature", /(nature de la suite|suite (est|\([a-z_]+\) est) (arithmetique|geometrique)|montrer que .* (arithmetique|geometrique)|est une suite (arithmetique|geometrique))/, 9],
   ["suite-somme", /(\bs_?n?\b ?= ?[uv]_|somme .* (termes|en tout)|en tout .*(mois|an|jour|semaine)|sum of the first|au total .*(mois|ans|semaines)|sum to infinity)/, 7],
   ["suite-limite", /(limite de (la suite|\([uvw]|u_?n)|suite .*(converge|bornee|majoree|minoree|decroissante|croissante)|converge|recurrence)/, 7],
@@ -170,7 +170,7 @@ const MATHS: Regle[] = [
   ["bezout", /(bezout|\bau ?\+ ?bv|\d+x ?[+-] ?\d+y ?= ?\d+.*(entiers|ℤ|z)|(entiers|ℤ).*\d+x ?[+-] ?\d+y ?= ?\d+|diophant)/, 9],
   ["matrice-produit", /matri(x|ce|ces)|determinant|inverse of/, 9],
   ["matrice-produit", /matri(x|ce|ces)/, 4, "e"],
-  ["noyau-image", /(noyau|application lineaire|endomorphisme|kernel|ker ?f|im ?f)/, 9],
+  ["noyau-image", /(noyau|application lineaire|(?:endo|auto)morphisme|matrice\b.{0,30}\bbase\b|sous-espace vectoriel|kernel|ker ?f|\bim ?f\b)/, 9],
   ["graphes", /(graphe|sommets?.*aretes?|chaine eulerienne|dijkstra|plus court chemin|degre .*sommet)/, 9],
   ["binome-newton", /(binome de newton|binomial (expansion|theorem)|coefficient of x)/, 9],
   // Départager deux leçons voisines

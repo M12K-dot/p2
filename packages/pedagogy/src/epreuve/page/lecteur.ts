@@ -5,6 +5,7 @@
  * signalé avec l'endroit de l'image, jamais donné comme sûr.
  */
 import { type Boite, type Encre, type Tache, commun, englobe, haut, larg, mediane, mx, my, partie, voisinage } from "./image";
+import { malFormee, redresser } from "./forme";
 import type { Signes } from "./signes";
 
 export type Mot = Boite & { t: string; c: number; s: (Boite & { t: string; c: number })[] };
@@ -120,7 +121,8 @@ export function lecteur(sg: Signes) {
         const lu = c === "ı" ? "i" : c === "ȷ" ? "j" : c === "ϵ" ? "∈" : c;
         if (v && (v.t === lu || (v.t === "—" && c === "-") || (!sous && v.t.normalize("NFD")[0] === lu && v.t !== lu))) q += 0.45 * Math.max(0, (v.c - 40) / 60);
         if (c === "√") continue;
-        if (/[→⇔⇒]/.test(c) && larg(e) < 0.8 * em) q *= 0.02; // un moins un peu épais n'est pas une flèche
+        if (sous && !long && !/\p{L}/u.test(c)) continue; // sous une flèche, il n'y a que des lettres
+        if (/[→⇔⇒~]/.test(c) && larg(e) < 0.8 * em) q *= 0.02; // un moins un peu épais n'est pas une flèche
         if (/\d/.test(c)) q *= 1.5; else if (RARES.has(c)) q *= 0.25; else if (/[XZKW]/.test(c)) q *= 0.6;
         if (sous && !long) q *= /[ıȷuvwnkab]/.test(c) ? 4 : /[JIy]/.test(c) ? 0.2 : 1; else if (long && /[ıȷl]/.test(c)) q *= 0.02;
         if (q < 0.004) continue;
@@ -231,19 +233,6 @@ export function lecteur(sg: Signes) {
   const dedans = (c: Boite, r: Boite, X: number) => mx(c) > r.x0 + 0.25 * X && c.x0 > r.x0 && mx(c) < r.x1 + 0.1 * X && c.x1 < r.x1 + 0.35 * X && c.y0 > r.y0 - 0.1 * X && my(c) < r.y1 && c.y1 < r.y1 + 0.3 * X;
   /** Petites lettres d'une fraction ou d'une racine : leur taille se lit sur elles. */
   const sousX = (g: readonly El[], X: number) => { const l = g.filter((e) => e.ta && !plat(e, X) && haut(e) > 0.4 * X).map((e) => { const [c, p] = tete(e), m = sg.mesures[c]; return p > 0.5 && m?.length && !"()[]{}√".includes(c) && !(CASSE.has(c) && /[a-z]/.test(c) === false) ? (0.5 * haut(e)) / corpsDe(c, 0.6) : 0; }).filter(Boolean); return l.length ? mediane(l, 0.6) : 0.8 * X; };
-  /** Écritures d'usage : un repère s'écrit (O, i⃗, j⃗) ; à côté de i⃗, le vecteur suivant est j⃗. */
-  const usage = (t: string) => {
-    let s = t.replace(/(?<![\p{L}])s[1l|]n(?![\p{L}])/gu, "sin").replace(/ ?[ˆ^] ?(\d)(?!\d)/g, "^$1").replace(/[-~][~≈]/g, "≈").replace(/(?<=[A-Z])\/(?= ?[=,)])/g, "I").replace(/ ?(?:-·|·-) ?/g, " ÷ ")
-      .replace(/(?<=[A-Z][a-z]?\d?)\^(\d) ?([-+])(?=\s*(?:$|[/.,;:)]))/g, "^($1$2)").replace(/(?<=[A-Z][a-z]?[A-Z]\d) ([-+]) ?(?=\/)/g, "^$1");
-    if (/(?<![\p{L}])x(?![\p{L}])/u.test(s)) s = s.replace(/(?<![\p{L}])X(?=\^\d)/gu, "x");
-    return s.includes(FLECHE) ? vecteur(s) : s;
-  };
-  const vecteur = (s: string) => s
-    .replace(/\((i\u20d7[;,] ?)[7Jjy1]\)/g, "($1j\u20d7)")
-    .replace(/\([0Oo]([,;] ?)[ir]\u20d7([,;] ?)[jJgyȷ]\u20d7/g, "(O$1i\u20d7$2j\u20d7")
-    .replace(/(?<![\p{L}\u20d7])[ıI]\u20d7/gu, "i\u20d7")
-    .replace(/(?<![A-Z])J\u20d7/g, "j\u20d7")
-    .replace(/(?<=i\u20d7.*)(?<![\p{L}]{2})g\u20d7/gu, "j\u20d7");
   const serrer = (s: string) => s.replace(/ ([-+=×]) /g, "$1");
 
   function lignes(e: Encre, mots: readonly Mot[]): Ligne[] {
@@ -303,8 +292,6 @@ export function lecteur(sg: Signes) {
 
   const NOMBRE = /^[([]?\d+(?:[.,]\d+)?(?:%|pts?|h|cm|m|kg|g)?[)\]]?[.,;:]?$/, REPERE = /^(?:[IVX]{1,4}|\d{1,2}|[a-h])(?:[.\-]\d{1,2})*[.)\-:]*$/;
   const PHRASE = /^[«"“(]?(?:[ldnscjmtLDNSCJMT]|qu|Qu|lorsqu|jusqu|puisqu|aujourd)?['’]?\p{L}{2,}(?:[-'’]\p{L}+)*[»"”)]?[.,;:?!…]*$/u;
-  /** Écritures impossibles : 10^(-M), deux relations de suite, parenthèse vide. */
-  const SUSPECT = /10\^\(?-?[A-Z]|[a-z]_[zε7J] ?[\p{L}=]|[=≤≥<>] ?[=≤≥<>]|\(\)|\?\)|[+×=] ?[)\]}]|(?<![\p{L}])\p{L}[ˆ`~]|[-=+] U(?![\p{L}\d_^])/u;
   const SIGLE = /^(?:[A-Z]{2,4}|im\p{L}|[a-z]{2})$/u;
   function ligne(l: El[], ecrit: (x: number) => number, X: number, mots: readonly Mot[], votes: Mot["s"], figures: readonly Boite[]): Ligne | null {
     const z = englobe(l), ici = mots.filter((m) => m.y0 < z.y1 && m.y1 > z.y0 && m.x1 > z.x0 - X && m.x0 < z.x1 + X), libre = new Set(l);
@@ -314,7 +301,9 @@ export function lecteur(sg: Signes) {
       const lettres = m.t.replace(/[^\p{L}]/gu, ""), signesVus = s.filter((k) => haut(k) > 0.6 * X).length, chiffres = m.t.replace(/[^\d]/g, "").length;
       // une flèche ou un trait au-dessus : c'est une formule
       if (s.some((k) => larg(k) > 0.55 * X && haut(k) < 0.6 * X && my(k) < m.y0 + 0.25 * X && k.y1 < ecrit(mx(k)) - 0.9 * X && proba(k, "ˆ") < 0.4)) continue;
-      const mot = PHRASE.test(m.t) && m.t !== "In" && !(lettres.length < 4 && lettres === lettres.toUpperCase() && (/["”?’']/.test(m.t) || m.c < 82)) && signesVus >= 0.45 * lettres.length && signesVus <= 1.7 * lettres.length + 1 && (lettres.length === 2 ? (COURTS.has(lettres.toLowerCase()) || lettres === lettres.toUpperCase()) && m.c > 55 : lettres.length === 3 ? m.c > 62 : m.c > (lettres.length < 5 ? 55 : 30));
+      // un petit bout collé à une seule parenthèse est plus souvent une formule qu'un mot
+      const bout = lettres.length < 4 && !/^\(?(?:pts?|cm|mm|km|kg|ans|min|mol|mks?)\)?[.,;:]?$/.test(m.t) && /[([{]/.test(m.t) !== /[)\]}]/.test(m.t);
+      const mot = !bout && PHRASE.test(m.t) && m.t !== "In" && !(lettres.length < 4 && lettres === lettres.toUpperCase() && (/["”?’']/.test(m.t) || m.c < 82)) && signesVus >= 0.45 * lettres.length && signesVus <= 1.7 * lettres.length + 1 && (lettres.length === 2 ? (COURTS.has(lettres.toLowerCase()) || lettres === lettres.toUpperCase()) && m.c > 55 : lettres.length === 3 ? m.c > 62 : m.c > (lettres.length < 5 ? 55 : 30));
       const nombre = NOMBRE.test(m.t) && m.c > 80 && Math.abs(signesVus - chiffres - lettres.length - (m.t.match(/[()[\]]/g)?.length ?? 0) - (m.t.includes("%") ? 1 : 0)) <= (m.t.includes("%") ? 2 : 0);
       // une virgule ou un point d'encre que la lecture des mots n'a pas vus : 91,26 n'est pas 9126
       const points = nombre ? s.filter((k) => haut(k) < 0.6 * X && larg(k) < 0.5 * X && haut(k) > 0.12 * X && my(k) > ecrit(mx(k)) - 0.3 * X).length : 0;
@@ -333,10 +322,10 @@ export function lecteur(sg: Signes) {
     const bornes = pieces.map((p) => mx({ ...p, y0: 0, y1: 0 })).sort((a, b) => a - b), rang = (k: El) => bornes.filter((b) => b < mx(k)).length, groupes = new Map<string, El[]>();
     let suite = 0, fin = -Infinity, cle = -1;
     for (const k of l.filter((k) => libre.has(k))) { const r = rang(k); if (r !== cle || k.x0 - fin > 2.6 * X) suite++; cle = r; fin = Math.max(k.x0 - fin > 2.6 * X || r !== cle ? k.x1 : fin, k.x1); const c = `${suite}`; groupes.set(c, [...(groupes.get(c) ?? []), k]); }
-    for (const g of groupes.values()) { const r = rangee(g, X, votes, ecrit(mx(englobe(g)))), b = englobe(g); if (r.s) pieces.push({ x0: b.x0, x1: b.x1, s: usage(r.s), p: r.p, phrase: false }); }
+    for (const g of groupes.values()) { const r = rangee(g, X, votes, ecrit(mx(englobe(g)))), b = englobe(g); if (r.s) pieces.push({ x0: b.x0, x1: b.x1, s: r.s, p: r.p, phrase: false }); }
     pieces.sort((a, b) => a.x0 - b.x0);
     // miettes à droite de la ligne, ou petit bout sans mot ni nombre : reste d'un dessin
-    while (pieces.length > 1) { const d = pieces[pieces.length - 1]!, a = pieces[pieces.length - 2]!; if (!d.phrase && d.x0 - a.x1 > 4 * X && d.s.length < 8 && !/[\p{L}]|^\d/u.test(d.s)) pieces.pop(); else break; }
+    while (pieces.length > 1) { const d = pieces[pieces.length - 1]!, a = pieces[pieces.length - 2]!; if (!d.phrase && d.x0 - a.x1 > 4 * X && ((d.s.length < 8 && !/[\p{L}]|^\d/u.test(d.s)) || (d.s.length < 12 && malFormee(d.s)))) pieces.pop(); else break; }
     if (!pieces.some((p) => p.phrase) && pieces.map((p) => p.s).join("").length < 10 && !pieces.some((p) => /[=≤≥<>\d]/.test(p.s))) return null;
     // majuscule vue au milieu d'une phrase : la lecture des mots confond parfois « Une » et « une »
     pieces.forEach((p, i) => { if (i > 1 && p.phrase && /^(?:Le|La|Les|Un|Une|Des|De|Du|Et|Est|En|Au|Ou|Où|On|Se)$/.test(p.s) && /[\p{L}\d\u20d7],?$/u.test(pieces[i - 1]!.s)) p.s = p.s.toLowerCase(); });
@@ -344,8 +333,8 @@ export function lecteur(sg: Signes) {
     if (!pieces.some((p) => p.phrase && /\p{L}{3}/u.test(p.s)) && figures.some((f) => z.x0 < f.x1 + 1.5 * X && z.x1 > f.x0 - 1.5 * X && z.y0 < f.y1 + 1.8 * X && z.y1 > f.y0 - 1.5 * X) && (pieces.every((p) => p.s.length < 4) || pieces.some((p) => p.p < 0.5))) return null;
     if (l.length < 4 && pieces.every((p) => p.p < 0.6)) return null;
     let texte = ""; pieces.forEach((p, i) => { const a = pieces[i - 1], t = a ? p.x0 - a.x1 : 0; texte += `${!a ? "" : t > 4 * X ? "    " : (t > 0.2 * X || (a.phrase && p.phrase)) && !/^[.,)\]]/.test(p.s) && !/[([]$/.test(a.s) ? " " : ""}${p.s}`; });
-    texte = texte.replace(/(?<![\p{L}])([UVW])[Oo](?= ?[=;])/gu, "$10").replace(/ ([.,])(?=\s|$)/g, "$1").replace(/^[.,·'`\-\s]+(?=\p{Lu}|\d|[a-h]\))/u, "").replace(/^([1l|])(?= et [A-Z]\b)/, "I").replace(/(?<=\d ?pts?)['`.,]+$/, "").replace(/^\[1(?=\.\d)/, "I.1").replace(/^(I{1,3}(?:\.\d)*)\.[Ll](?= )/, "$1.1").replace(/\.{2}(?= [+])/g, "...").replace(/\.{2}(?=\s)/g, ".").replace(/(?<![\p{L}])In(?= ?[({]| [xt]\b)/gu, "ln").replace(/(?<![\p{L}\d])JO(?= ?[;,])/gu, "]0").replace(/^(\d{1,2}), (?=\p{Lu})/u, "$1. ");
-    return { texte, doute: pieces.some((p) => p.p < 0.62) || SUSPECT.test(texte), zone: z, sur: Math.min(...pieces.map((p) => p.p)) };
+    texte = redresser(texte);
+    return { texte, doute: pieces.some((p) => p.p < 0.62) || malFormee(texte), zone: z, sur: Math.min(...pieces.map((p) => p.p)) };
   }
   return { lignes };
 }

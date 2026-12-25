@@ -78,21 +78,21 @@ function lireMarque(l: string): Marque[] {
   if ((m = EXO.exec(l)) && ((l.length < 160 && !/[?]/.test(l)) || (m[2] && /^\s*[:.)\-–/]/.test(l.slice(m[0].length))))) {
     const reste = l.slice(m[0].length);
     if (m[2] || /^\s*([:/(\-–]|$)/.test(reste)) {
-      const pts = bareme(l).texte;
-      return [{ genre: "exercice", rang: 0, marque: /^(?:premi|deuxi|troisi|quatri|cinqui|sixi|first|second|third|fourth|fifth)/i.test(l) ? `${l[0]!.toUpperCase()}${l.slice(1, m[0].length).trim().toLowerCase()}` : `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1).toLowerCase()}${m[2] ? ` ${m[2]}` : ""}`, reste: bareme(reste).texte.replace(/^[\s:.)(/\-–]+/, "").replace(/^\d+(?:[.,]\d+)?\s*(?:pts?|points?)\)?$/i, "") }];
+      const pts = bareme(l).texte, fait = reste.replace(/(points?\)?)\s{3,}\S.{0,10}$/i, "$1");
+      return [{ genre: "exercice", rang: 0, marque: /^(?:premi|deuxi|troisi|quatri|cinqui|sixi|first|second|third|fourth|fifth)/i.test(l) ? `${l[0]!.toUpperCase()}${l.slice(1, m[0].length).trim().toLowerCase()}` : `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1).toLowerCase()}${m[2] ? ` ${m[2]}` : ""}`, reste: bareme(fait).texte.replace(/^[\s:.)(/\-–]+/, "").replace(/^\d+(?:[.,]\d+)?\s*(?:pts?|points?)\)?$/i, "") }];
     }
   }
   return [];
 }
 
-const ENTETE = /\b(dur[ée]e|coef|coefficient|time allowed|ann[ée]e scolaire|[ée]preuve de|session|classe|minist[èe]re|r[ée]publique|d[ée]l[ée]gation|lyc[ée]e|coll[èe]ge|high school|d[ée]partement|paix|baccalaur[ée]at|probatoire|bepc|mock|dur[ée]e|duration|time|subject|mati[èe]re|niveau|professeur|teacher|examinat(?:ion|eur)|s[ée]quence|trimestre|trimestrielle|sommative|devoir|composition|contr[ôo]le|groupe scolaire|institut|complexe scolaire|school|college)\b/i;
+const ENTETE = /^[ée]preuve\s*:|^s[ée]rie\s*:|\b(dur[ée]e|coef|coefficient|time allowed|ann[ée]e scolaire|[ée]preuve de|session|classe|minist[èe]re|r[ée]publique|d[ée]l[ée]gation|lyc[ée]e|coll[èe]ge|high school|d[ée]partement|paix|baccalaur[ée]at|probatoire|bepc|mock|dur[ée]e|duration|time|subject|mati[èe]re|niveau|professeur|teacher|examinat(?:ion|eur)|s[ée]quence|trimestre|trimestrielle|sommative|devoir|composition|contr[ôo]le|groupe scolaire|institut|complexe scolaire|school|college)\b/i;
 const PIED = /^(pr[ée]sentation( g[ée]n[ée]rale)?|bonne chance|good luck|end( of paper)?|fin|examinateur|page \d+)\b.{0,40}$/i;
 /** Verbes et tournures d'une vraie question. */
 export const CONSIGNE = /\b(calcule[rz]?|d[ée]termine[rz]?|r[ée]sou(dre|s|dez)|montre[rz]?|d[ée]montre[rz]?|justifie[rz]?|donne[rz]?|[ée]cri(re|s|vez)|[ée]nonce[rz]?|d[ée]fini(r|s|ssez)|trouve[rz]?|cite[rz]?|nomme[rz]?|[ée]tudie[rz]?|trace[rz]?|constru(ire|is|isez)|repr[ée]sente[rz]?|d[ée]velopp|factoris|simplifi|v[ée]rifie[rz]?|d[ée]dui|compl[èe]te|[ée]quilibre[rz]?|quel(le)?s?|combien|pourquoi|comment|convertir|convertis|range[rz]?|compare[rz]?|place[rz]?|explique[rz]?|[ée]value[rz]?|exprime[rz]?|pr[ée]cise[rz]?|indique[rz]?|identifie[rz]?|find|calculate|solve|show|state|define|prove|draw|sketch|write|determine|evaluate|simplify|factori[sz]e|expand|express|how (many|much|long|far)|what|which|why|explain|describe|give|name|copy|complete|balance|list|deduce|mention|suggest|effectue[rz]?|pose[rz]?|aide[rz]?|propose[rz]?|recopie[rz]?|r[ée]duire)\b/i;
 
 export function decouper(source: string): QuestionLue[] {
   // « a) 32   b) −32   c) 64 » sur une ligne : une réponse par ligne.
-  const lignes = propre(source).split("\n").map((l) => l.replace(/^\s*[▪•■□◦●►▶➢➤✓❖◆*]+\s*(?=(?:exercice|exercise|partie|part|probl|question|\d|[A-Z]\s?[).]))/i, "").replace(/\s*[.…_]{4,}\s*(?=(?:[\/(\[]?\s*\d|$))/, " ")).flatMap((l) => {
+  const lignes = propre(source).split("\n").map((l) => l.replace(/^\s*[.·'`]\s*(?=(?:exercice|exercise|partie|part)\b|\d{1,2}\s?[).])/i, "").replace(/^\s*(\d{1,2})\s?[:,]\s+(?=[A-ZÀ-Ý])/, "$1. ").replace(/^\s*[▪•■□◦●►▶➢➤✓❖◆*]+\s*(?=(?:exercice|exercise|partie|part|probl|question|\d|[A-Z]\s?[).]))/i, "").replace(/\s*[.…_]{4,}\s*(?=(?:[\/(\[]?\s*\d|$))/, " ")).flatMap((l) => {
     const m = /^\s*(\(?)(a|i|A)([).])\s/.exec(l); if (!m) return [l.trim()];
     const suite = m[2] === "a" ? ["b", "c", "d", "e"] : m[2] === "A" ? ["B", "C", "D", "E"] : ["ii", "iii", "iv", "v"], o: string[] = [];
     let r = l; for (const x of suite) { const k = r.search(new RegExp(`(?<=[\\s;,.])\\${m[1] || "b"}`.replace("\\b", "") + `${x}\\${m[3]}\\s`)); if (k < 1) break; o.push(r.slice(0, k).trim()); r = r.slice(k); }

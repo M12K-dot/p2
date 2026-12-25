@@ -43,6 +43,7 @@ const MEUBLE = /^(?:page\s*\d{1,2}(?:\s*(?:\/|sur|of|-)\s*\d{0,2})?|\d{1,2}\s*\/
 /** Lignes lues sur les images → texte de l'épreuve, sans pied de page ni adresse de site, avec les passages à vérifier. */
 export function texteImage(pages: readonly (readonly Ligne[])[]): { texte: string; doutes: Doute[] } {
   const doutes: Doute[] = [], net = (s: string) => s.replace(/[^\p{L}\d]/gu, "").toLowerCase();
-  const texte = pages.map((p, page) => p.filter((l) => !MEUBLE.test(l.texte.trim()) && !(ADRESSE.test(l.texte) && l.texte.split(/\s+/).length < 5) && !(page > 0 && net(l.texte).length > 12 && pages[0]!.slice(0, 3).some((k) => net(k.texte) === net(l.texte)))).map((l) => { if (l.doute) doutes.push({ texte: l.texte, page, zone: l.zone }); return l.texte; }).join("\n")).join("\n");
-  return { texte, doutes };
+  const lues = pages.map((p, page) => p.filter((l) => !MEUBLE.test(l.texte.trim()) && !(ADRESSE.test(l.texte) && l.texte.split(/\s+/).length < 5) && !(page > 0 && net(l.texte).length > 12 && pages[0]!.slice(0, 3).some((k) => net(k.texte) === net(l.texte)))).map((l) => { if (l.doute) doutes.push({ texte: l.texte, page, zone: l.zone }); return l.texte; })).flat(); // « 1) » suivi plus bas de « ii) » est un « i) »
+  lues.forEach((l, i) => { const m = /^((?:\d{1,2}\s?[.)]\s?)?)[1Il|]\)\s/.exec(l); if (m && lues.slice(i + 1, i + 7).some((x) => /^ii\)/.test(x))) { const n = `${m[1]}i) ${l.slice(m[0].length)}`; for (const d of doutes) if (d.texte === l) d.texte = n; lues[i] = n; } });
+  return { texte: lues.join("\n"), doutes };
 }

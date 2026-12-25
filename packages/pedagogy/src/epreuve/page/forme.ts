@@ -81,6 +81,8 @@ export function redresser(ligne: string): string {
     // dérivées et vecteurs : l'apostrophe et la flèche lues comme un exposant
     .replace(/(?<=[\p{L}\d)])\^\(?(\/{1,2})\)?(?=[\s(=)]|$)/gu, (_, t: string) => "'".repeat(t.length)).replace(/(?<![\p{L}])([iIıjJuvw]) ?\^\(→\)/gu, (_, c: string) => `${({ I: "i", ı: "i", J: "j" } as Record<string, string>)[c] ?? c}${V}`)
     .replace(/\(([O0AΩ]) ?[^\p{L}\d\s(]? ?([iu]\u20d7) ?[;,.]? ?([jv]\u20d7)(?=[)\s;,])/gu, (t, o: string, a: string, b: string) => (/^\([^0] ?[;,] ?\S+ ?[;,]/u.test(t) ? t : `(${o === "0" ? "O" : o}; ${a}, ${b}`))
+    // entre deux crochets, deux nombres sont séparés par un point-virgule
+    .replace(/(?<=[[\]] ?-?[\d,∞]+ ?):(?= ?[-+]?[\d∞][\d,]* ?[[\]])/g, ";")
     // zéro et un lus comme des lettres
     .replace(/(?<== ?)[oO](?=s\b|[,;.]|$| (?:et|ou|dans|where|and|is|est)(?![\p{L}]))/gu, "0").replace(/([[(])0_(\d)[O0]_(\d)/g, "$1O_$2O_$3").replace(/(?<=(?<![\p{L}])[mSVRCLxytF])_I(?![\p{L}\d])/gu, "_1")
     .replace(/(?<![\p{L}'\d])ll(?= )/gu, "Il").replace(/^l[-–] ?(?=\p{Lu}\p{Ll})/u, "1-").replace(/^Il-(?= )/, "II-")

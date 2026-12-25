@@ -103,6 +103,11 @@ Les tests vident la base `p2_test` : ne jamais faire pointer `TEST_DATABASE_URL`
 - Enseignant : classes par code, devoirs, fiche de chaque élève ; responsable d'établissement : enseignants, classes, abonnement.
 - Offre gratuite : un nombre d'activités par jour (réglable). Accès complet : abonnement parent (places par enfant)
   ou établissement (élèves de ses classes).
+- Avantages : liste unique dans `apps/web/src/server/billing/benefits.ts`, chacun contrôlé côté serveur. L'administration
+  règle ceux de l'offre gratuite et de chaque formule (Admin > Commercial). La formule Premium a toujours tout, y compris
+  les avantages ajoutés plus tard. Un client garde ce qu'il a payé jusqu'à la fin de sa période.
+- Abonnements offerts : table `access_grants`, à part des paiements et des recettes. Se donnent, se prolongent et se
+  retirent depuis la fiche d'un compte (Admin > Utilisateurs).
 - Paiement : Mobile Money par SasPay (le payeur valide sur son téléphone, jamais de prélèvement automatique) ou
   hors ligne validé par l'administration. Webhook `/api/webhooks/saspay`, rapprochement `/api/cron/reconcile`.
 

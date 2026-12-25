@@ -14,7 +14,7 @@ export function homeOf(skills: ReadonlySet<string>, lessons: readonly { slug: st
   return best?.slug ?? null;
 }
 
-export type LessonGames = Pick<ArenaChapter, "id" | "slug" | "title" | "summary" | "lessons" | "lessonsDone"> & { games: GameCard[]; stars: number; maxStars: number; inProgress: boolean };
+export type LessonGames = Pick<ArenaChapter, "id" | "slug" | "title" | "summary" | "lessons" | "lessonsDone" | "parts"> & { games: GameCard[]; stars: number; maxStars: number; inProgress: boolean };
 export type SubjectGames = {
   code: string; name: string; nameEn: string | null;
   lessons: LessonGames[];
@@ -38,7 +38,7 @@ export function subjectsOf(a: Pick<Arena, "chapters" | "bosses">): SubjectGames[
     const extras = chapters.filter((c) => c.kind !== "lesson").flatMap((c) => c.games);
     const lessons = chapters.filter((c) => c.kind === "lesson").map((c): LessonGames => {
       const games = [...c.games, ...extras.filter((g) => g.home === c.slug)];
-      return { id: c.id, slug: c.slug, title: c.title, summary: c.summary, lessons: c.lessons, lessonsDone: c.lessonsDone, games, ...tally(games), inProgress: games.some((g) => g.inProgress) };
+      return { id: c.id, slug: c.slug, title: c.title, summary: c.summary, lessons: c.lessons, lessonsDone: c.lessonsDone, parts: c.parts, games, ...tally(games), inProgress: games.some((g) => g.inProgress) };
     });
     const titles = new Map(lessons.map((l) => [l.slug, l.title]));
     const revision = REVISION_TYPES.flatMap((type) => {
@@ -55,6 +55,36 @@ export function byType(games: readonly GameCard[]): { type: GameType | "boss"; g
   const rest = games.filter((g) => !g.boss), boss = games.filter((g) => g.boss);
   const out: { type: GameType | "boss"; games: GameCard[] }[] = GAME_TYPES.map((type) => ({ type, games: rest.filter((g) => typeOfScene(g.scene) === type) }));
   return [...out, { type: "boss" as const, games: boss }].filter((s) => s.games.length);
+}
+
+export type PartGames = { slug: string; title: string; games: { game: GameCard; /** Nom court : le titre de la fiche est déjà au-dessus. */ name: string }[]; stars: number; maxStars: number; open: boolean };
+/** « …-001 », « …-001-cas », « …-001-cas-2 », « …-001-controle » : le code d'un jeu de sciences finit par le numéro de sa fiche. */
+const SUFFIX = /-(?:cas(?:-\d)?|controle)$/;
+/** « Titre (en situation 2) » → « En situation 2 ». */
+const shortName = (name: string) => { const x = / \(([^()]+)\)$/.exec(name)?.[1]; return x ? x[0]!.toUpperCase() + x.slice(1) : name; };
+
+/**
+ * Un chapitre de sciences a jusqu'à huit fiches de quatre ou cinq jeux : on les range fiche par fiche, dans l'ordre du
+ * programme. Une seule est ouverte : celle d'une partie en cours, sinon la première où un jeu n'est pas encore gagné.
+ * `null` : le chapitre n'a pas de jeux par fiche (maths), sa page reste rangée par type. `rest` : quêtes, cartes, boss.
+ */
+export function byPart(l: Pick<LessonGames, "games" | "parts">): { parts: PartGames[]; rest: GameCard[] } | null {
+  if (!l.games.some((g) => SUFFIX.test(g.code))) return null;
+  const refs = l.parts.map((p) => p.slug.replace(/^lecon-/, "")), of = new Map<string, GameCard[]>(), rest: GameCard[] = [];
+  for (const g of l.games) {
+    const root = g.code.replace(SUFFIX, "");
+    // le numéro le plus long gagne : « 012-b » avant « b »
+    const ref = g.boss || typeOfScene(g.scene) === "quetes" || g.home ? undefined : refs.filter((r) => root.endsWith(`-${r}`)).sort((a, b) => b.length - a.length)[0];
+    if (ref) of.set(ref, [...(of.get(ref) ?? []), g]); else rest.push(g);
+  }
+  const parts = l.parts.flatMap((p, i): PartGames[] => {
+    const games = of.get(refs[i]!);
+    return games ? [{ ...p, games: games.map((game) => ({ game, name: SUFFIX.test(game.code) ? shortName(game.name) : game.name })), ...tally(games), open: false }] : [];
+  });
+  if (!parts.length) return null;
+  const first = parts.find((p) => p.games.some((x) => x.game.inProgress)) ?? parts.find((p) => p.games.some((x) => !x.game.stars)) ?? parts.find((p) => p.stars < p.maxStars) ?? parts[0]!;
+  first.open = true;
+  return { parts, rest };
 }
 
 /** Une leçon, celle d'avant et celle d'après dans la même matière. */

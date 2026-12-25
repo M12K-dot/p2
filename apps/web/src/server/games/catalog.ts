@@ -50,6 +50,8 @@ export type ArenaChapter = {
   classBoss: boolean;
   /** « memo » : cartes mémo ; « extra » : méthode et calcul malin ; « lesson » : chapitre du programme. */
   kind: "lesson" | "memo" | "extra"; lessons: number; lessonsDone: number; games: GameCard[];
+  /** Les fiches du chapitre, dans l'ordre du programme. */
+  parts: { slug: string; title: string }[];
 };
 export type Arena = { levelName: string | null; trackCode: string | null; lang: Lang; chapters: ArenaChapter[]; bosses: ArenaChapter[]; stars: number; maxStars: number; won: number; total: number };
 
@@ -92,7 +94,7 @@ export async function arena(userId: string): Promise<Arena> {
       orderBy: [{ order: "asc" }, { slug: "asc" }],
       select: {
         id: true, slug: true, title: true, summary: true, subject: { select: { code: true, name: true, nameEn: true } },
-        lessons: { where: { status: "PUBLISHED" }, select: { id: true, slug: true, title: true } },
+        lessons: { where: { status: "PUBLISHED" }, orderBy: [{ order: "asc" }, { slug: "asc" }], select: { id: true, slug: true, title: true } },
         games: { where: { status: "PUBLISHED" }, orderBy: [{ createdAt: "asc" }, { code: "asc" }], select: { id: true, code: true, name: true, mechanic: true, rules: true, config: true, createdAt: true, bossBattle: { select: { id: true } } } },
       },
     });
@@ -143,7 +145,7 @@ export async function arena(userId: string): Promise<Arena> {
       }];
     });
     games.sort((a, b) => Number(a.boss) - Number(b.boss)); // le boss en dernier
-    return { id: c.id, slug: c.slug, title: c.title, summary: c.summary, subject: c.subject, classBoss, kind: isMemoChapter(c.slug) ? "memo" as const : isExtraChapter(c.slug) ? "extra" as const : "lesson" as const, lessons: c.lessons.length, lessonsDone: c.lessons.filter((l) => data.done.has(l.id)).length, games };
+    return { id: c.id, slug: c.slug, title: c.title, summary: c.summary, subject: c.subject, classBoss, kind: isMemoChapter(c.slug) ? "memo" as const : isExtraChapter(c.slug) ? "extra" as const : "lesson" as const, lessons: c.lessons.length, lessonsDone: c.lessons.filter((l) => data.done.has(l.id)).length, games, parts: c.lessons.map(({ slug, title }) => ({ slug, title })) };
   });
 
   // Boss de classe : il s'ouvre quand l'élève a gagné assez de jeux différents de sa classe.

@@ -26,9 +26,25 @@ import { CAS_CH2 } from "./cas/ch2";
 import { CAS_CH3 } from "./cas/ch3";
 import { CAS_CH4 } from "./cas/ch4";
 import { CAS_CH5 } from "./cas/ch5";
+import { SUITE_PH1 } from "./cas/suite-ph1";
+import { SUITE_PH2 } from "./cas/suite-ph2";
+import { SUITE_PH3 } from "./cas/suite-ph3";
+import { SUITE_PH4 } from "./cas/suite-ph4";
+import { SUITE_PH5 } from "./cas/suite-ph5";
+import { SUITE_PH6 } from "./cas/suite-ph6";
+import { SUITE_PH7 } from "./cas/suite-ph7";
+import { SUITE_PH8 } from "./cas/suite-ph8";
+import { SUITE_PH9 } from "./cas/suite-ph9";
+import { SUITE_CH1 } from "./cas/suite-ch1";
+import { SUITE_CH2 } from "./cas/suite-ch2";
+import { SUITE_CH3 } from "./cas/suite-ch3";
+import { SUITE_CH4 } from "./cas/suite-ch4";
+import { SUITE_CH5 } from "./cas/suite-ch5";
 import { type SciQuest } from "./quetes/kit";
 import { QUETES_PHYSIQUE } from "./quetes/physique";
 import { QUETES_CHIMIE } from "./quetes/chimie";
+import { QUETES_PHYSIQUE_SUITE } from "./quetes/physique-suite";
+import { QUETES_CHIMIE_SUITE } from "./quetes/chimie-suite";
 
 const ALL = { ...mesureMeca, ...elec, ...ondesOptique, ...thermoModerne, ...techno, ...chimieMatiere, ...chimieReactions, ...chimiePhysique, ...chimieOrganique, ...complements } satisfies Record<string, SciDef>;
 type BaseScience = keyof typeof ALL & string;
@@ -37,7 +53,12 @@ export type ScienceName = BaseScience | `cas-${string}` | `quete-sc-${string}`;
 export const isNotion = (n: string): n is BaseScience => Object.hasOwn(ALL, n);
 export const NOTION_NAMES = Object.keys(ALL) as BaseScience[];
 
-const CAS: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5 };
+const PREMIERES: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5 };
+/** La suite vient toujours après : le rang d'une scène fait partie de son nom, et les premières sont déjà en ligne. */
+const SUITE: Scenes = { ...SUITE_PH1, ...SUITE_PH2, ...SUITE_PH3, ...SUITE_PH4, ...SUITE_PH5, ...SUITE_PH6, ...SUITE_PH7, ...SUITE_PH8, ...SUITE_PH9, ...SUITE_CH1, ...SUITE_CH2, ...SUITE_CH3, ...SUITE_CH4, ...SUITE_CH5 };
+const CAS: Scenes = Object.fromEntries([...new Set([...Object.keys(PREMIERES), ...Object.keys(SUITE)])].map((n) => [n, [...(PREMIERES[n] ?? []), ...(SUITE[n] ?? [])]]));
+/** Combien de scènes d'une notion étaient dans le premier envoi : le premier jeu « en situation » n'en prend pas d'autres. */
+export const premieresOf = (n: ScienceName): number => (PREMIERES[n] ?? []).length;
 /** Scènes d'une notion, dans l'ordre où elles ont été écrites. */
 export const casOf = (n: ScienceName): ScienceName[] => (CAS[n] ?? []).map((_, i) => `cas-${n}-${i + 1}` as const);
 const cas = Object.fromEntries(Object.entries(CAS).flatMap(([n, list]) => {
@@ -45,7 +66,9 @@ const cas = Object.fromEntries(Object.entries(CAS).flatMap(([n, list]) => {
   return list.map((gen, i): [string, SciDef] => [`cas-${n}-${i + 1}`, { fr: ALL[n].fr, en: ALL[n].en, gen }]);
 }));
 
-export const SCI_QUESTS: Readonly<Record<string, SciQuest>> = { ...QUETES_PHYSIQUE, ...QUETES_CHIMIE };
+export const SCI_QUESTS: Readonly<Record<string, SciQuest>> = { ...QUETES_PHYSIQUE, ...QUETES_CHIMIE, ...QUETES_PHYSIQUE_SUITE, ...QUETES_CHIMIE_SUITE };
+/** Une quête du deuxième envoi : elle se range après tout ce qui est déjà en ligne. */
+export const isNewQuest = (q: string): boolean => Object.hasOwn(QUETES_PHYSIQUE_SUITE, q) || Object.hasOwn(QUETES_CHIMIE_SUITE, q);
 /** Les cinq étapes d'une quête : « quete-sc-puits-1 » à « quete-sc-puits-5 ». */
 export const questStep = (q: string, i: number): ScienceName => `quete-sc-${q}-${i}`;
 const quetes = Object.fromEntries(Object.entries(SCI_QUESTS).flatMap(([q, x]) => ([0, 1, 2, 3, 4] as const).map((i): [string, SciDef] => {
@@ -56,3 +79,6 @@ const quetes = Object.fromEntries(Object.entries(SCI_QUESTS).flatMap(([q, x]) =>
 
 export const SCIENCES: Record<ScienceName, SciDef> = { ...ALL, ...cas, ...quetes };
 export const SCIENCE_NAMES = Object.keys(SCIENCES) as ScienceName[];
+const SUITE_NAMES = new Set<string>([...NOTION_NAMES.flatMap((n) => casOf(n).slice(premieresOf(n))), ...Object.keys(SCI_QUESTS).filter(isNewQuest).flatMap((q) => [1, 2, 3, 4, 5].map((i) => questStep(q, i)))]);
+/** Scène ou étape de quête du deuxième envoi. */
+export const isSuite = (n: string): boolean => SUITE_NAMES.has(n);

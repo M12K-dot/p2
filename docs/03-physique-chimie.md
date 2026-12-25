@@ -6,26 +6,28 @@ Contrôlé par `packages/pedagogy/tests/sciences-coverage.test.ts`.
 
 ## Couverture
 
-| Classe | Matière | Leçons jouables | Jeux (combat final compris) | Ouverte aux élèves |
+| Classe | Matière | Leçons | Jeux du premier envoi | Jeux avec la suite |
 |---|---|---|---|---|
-| 4e | PCT | 28 | 29 | oui |
-| 3e | PCT | 42 | 43 | oui |
-| Seconde | Physique / Chimie | 34 / 22 | 35 / 23 | oui |
-| Première | Physique / Chimie | 65 / 27 | 67 / 29 | oui |
-| Terminale | Physique / Chimie | 90 / 44 | 93 / 46 | oui |
-| Form 1 | Physics / Chemistry | 48 / 34 | 49 / 35 | oui |
-| Form 2 | Physics / Chemistry | 35 / 24 | 36 / 25 | oui |
-| Form 3 | Physics / Chemistry | 75 / 44 | 76 / 45 | oui |
-| Form 4 | Physics / Chemistry | 64 / 39 | 65 / 40 | oui |
-| Form 5 | Physics / Chemistry | 60 / 50 | 61 / 51 | oui |
-| Lower Sixth | Physics / Chemistry | 58 / 67 | 59 / 68 | oui |
-| Upper Sixth | Physics / Chemistry | 113 / 55 | 114 / 56 | oui |
-| 3e et 4e année technique (CAP) | Physique / Chimie | 13 / 14 | 14 / 15 | non |
-| Brevet de technicien | Chimie | 1 | 1 | non |
-| BTS 1re année | Physique / Chimie | 23 / 43 | 24 / 44 | non |
-| BTS 2e année | Physique | 12 | 13 | non |
-| Concours scientifiques | Physique / Chimie | 12 / 9 | 13 / 10 | non |
-| **Total** | | **1 245** | **1 279** | **1 145 jeux ouverts** |
+| 4e | PCT | 28 | 62 | 131 |
+| 3e | PCT | 42 | 91 | 191 |
+| Seconde | Physique / Chimie | 34 / 22 | 72 / 48 | 158 / 96 |
+| Première | Physique / Chimie | 65 / 27 | 138 / 62 | 296 / 128 |
+| Terminale | Physique / Chimie | 90 / 44 | 192 / 99 | 429 / 198 |
+| Form 1 | Physics / Chemistry | 48 / 34 | 99 / 73 | 212 / 146 |
+| Form 2 | Physics / Chemistry | 35 / 24 | 74 / 51 | 159 / 104 |
+| Form 3 | Physics / Chemistry | 75 / 44 | 155 / 92 | 329 / 187 |
+| Form 4 | Physics / Chemistry | 64 / 39 | 133 / 82 | 282 / 167 |
+| Form 5 | Physics / Chemistry | 60 / 50 | 127 / 109 | 278 / 223 |
+| Lower Sixth | Physics / Chemistry | 58 / 67 | 120 / 138 | 258 / 285 |
+| Upper Sixth | Physics / Chemistry | 113 / 55 | 231 / 114 | 490 / 230 |
+| 3e et 4e année technique (CAP) | Physique / Chimie | 13 / 14 | 27 / 27 | 65 / 61 |
+| Brevet de technicien | Chimie | 1 | 2 | 7 |
+| BTS 1re année | Physique / Chimie | 23 / 43 | 47 / 82 | 113 / 181 |
+| BTS 2e année | Physique | 12 | 24 | 57 |
+| Concours scientifiques | Physique / Chimie | 12 / 9 | 25 / 19 | 63 / 43 |
+| **Total** | | **1 245** | **2 615** | **5 567** |
+
+Toutes ces classes sont ouvertes aux élèves depuis le 25 déc. 2026.
 
 Première et Terminale : le compte additionne les séries (C, D, E, TI). Un élève ne voit que la sienne.
 Les 1 184 titres relevés sur les listes nationales sont tous couverts. S'y ajoutent les notions des
@@ -41,11 +43,33 @@ Aucune leçon de physique ou de chimie n'a été trouvée pour la 6e et la 5e : 
 - **Quêtes** : 12 en physique, 12 en chimie (`arcade/sciences/quetes/*.ts`), cinq étapes, mêmes nombres du début à la fin.
   Chaque matière de chaque classe ouverte en a au moins deux ; une série n'a jamais deux fois la même.
 - **Choix de l'exercice** : une leçon donne l'exercice le moins fait par l'élève à son niveau, le jeu de base d'abord.
-- **Contrôles** : `tests/sciences-cas.test.ts` (deux langues, juste accepté, faux refusé, niveaux vraiment différents),
+- **Essais** : `tests/sciences-cas.test.ts` (deux langues, juste accepté, faux refusé, niveaux vraiment différents),
   `tests/sciences-coverage.test.ts` (au moins trois situations par leçon ouverte), `apps/web/tests/sciences-situations-load.test.ts`
   (chargement : rien de ce qui est en ligne ne bouge).
 - **Relecture** : chaque scène relue deux fois par des sessions différentes, pas encore par un enseignant. À lui montrer d'abord :
   doses de chaux (quête `sol`), modèle de désinfection (quête `eau`), limites de bruit et doses de rayonnement, règles de sécurité.
+
+## La suite : le double de situations, de quêtes et de jeux
+
+- **Scènes** : `cas/suite-*.ts`, à la suite des premières dans la liste de chaque notion : huit par notion de physique, six
+  par notion de chimie, et huit notions qui n'en avaient aucune. En tout 2 587 scènes, dont 1 280 du premier envoi.
+- **Quêtes** : `quetes/*-suite.ts`, 28 de plus, soit 52. Chaque matière de chaque classe en reçoit au moins deux nouvelles.
+- **Jeux d'une leçon**, quatre ou cinq : le jeu de base ; « en situation » (`-cas`) ; « en situation 2 » (`-cas-2`), avec les
+  scènes nouvelles ; « en situation 3 » (`-cas-3`), seulement s'il reste au moins deux scènes que la leçon ne joue pas
+  encore ; « contrôle » (`-controle`), qui mêle la leçon et jusqu'à trois leçons d'avant dans le même chapitre.
+- **Ce qui est en ligne ne bouge pas** : le premier jeu « en situation » ne prend que les scènes du premier envoi
+  (`premieresOf`). Dans un chapitre, les jeux ajoutés viennent toujours après les anciens. Pour ajouter une classe à une
+  quête déjà en ligne, écrire plutôt une quête nouvelle : l'autre voie la rangerait parmi les anciennes.
+- **Page d'un chapitre** (`lib/arena-view.ts`, `byPart`) : une fiche par volet, une seule ouverte (la partie en cours, sinon la
+  première où un jeu n'a pas d'étoile), les étoiles visibles volet fermé, les quêtes à part. Un lien vers un jeu ouvre son volet.
+- **Combat final** : il compte les jeux arrivés avec lui, donc la suite ne l'éloigne pas.
+- **Chargement** (fait le 25 déc. 2026, retiré du build) : `packages/db/prisma/sciences-suite-au-deploiement.ts`, lancé une fois par le script `build` racine,
+  après une copie de la base. Tout s'ajoute « en relecture », puis chaque classe est publiée d'un bloc :
+  nouvelle version du chapitre, avis du relecteur, publication des seules nouveautés. Même état final que le chemin
+  ordinaire, sans réécrire ce qui est déjà publié. Coupé en route, il se relance.
+- **Essais** : `tests/sciences-coverage.test.ts` (au moins le double dans chaque classe et matière, place des jeux),
+  `apps/web/tests/sciences-suite-load.test.ts` (rien d'ancien ne change, même état que le chemin ordinaire, coupures),
+  `apps/web/tests/fold.test.ts` (volet ouvert par un lien), `apps/web/e2e/09-rangement.mjs` et `10-sciences.mjs`.
 
 ## Sources
 

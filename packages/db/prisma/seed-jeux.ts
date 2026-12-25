@@ -27,7 +27,7 @@ export type JeuxReport = { chapters: number; skills: number; lessons: number; ex
 /** Physique et chimie : mêmes règles que les jeux de maths, chargées à part pour ne jamais mêler les deux lots. */
 export const seedSciences = (db: Db, opts: { levels?: string[] } = {}) => seedJeux(db, { ...opts, chapters: SCIENCE_CHAPTERS });
 
-export async function seedJeux(db: Db, opts: { levels?: string[]; chapters?: readonly ArcadeChapter[] } = {}): Promise<JeuxReport> {
+export async function seedJeux(db: Db, opts: { levels?: string[]; chapters?: readonly ArcadeChapter[]; /** Durée laissée à chaque classe ; à allonger pour un très gros ajout. */ timeoutMs?: number } = {}): Promise<JeuxReport> {
   const report: JeuxReport = { chapters: 0, skills: 0, lessons: 0, exercises: 0, games: 0, skipped: [] };
   const wanted = (opts.chapters ?? ARCADE_CHAPTERS).filter((c) => !opts.levels || opts.levels.includes(c.level));
   const levels = await db.academicLevel.findMany({ select: { id: true, code: true, curriculum: { select: { code: true } }, tracks: { select: { track: { select: { id: true, code: true } } } } } });
@@ -114,7 +114,7 @@ export async function seedJeux(db: Db, opts: { levels?: string[]; chapters?: rea
         data: games.flatMap(({ id, g }) => (g.boss && g.rules.boss ? [{ gameId: id, name: g.boss.name, maxHp: g.rules.boss.maxHp, playerHp: g.rules.lives, phases: json(g.boss.phases), rewardXp: g.boss.rewardXp }] : [])),
       });
       report.games += games.length;
-    }, { timeout: 60_000, maxWait: 10_000 });
+    }, { timeout: opts.timeoutMs ?? 60_000, maxWait: 10_000 });
   }
 
   for (const b of ARCADE_BADGES) {

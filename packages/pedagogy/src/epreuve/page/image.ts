@@ -52,9 +52,11 @@ function voile({ w, h, d }: Gris): (y: number) => readonly [Float64Array, Float6
   const ecart = fond.map((f, k) => f - noir[k]!), page = [...ecart].sort((a, b) => a - b)[Math.floor(0.85 * W * H)]!, T = new Float64Array(W * H), D = new Float64Array(W * H), clair = mediane([...fond]);
   // un aplat de gris, ni encre ni papier, est un filigrane : son ton dit où mettre le seuil
   const teinte = new Uint32Array(256); let encre = 0;
-  for (let y = 1; y < h - 1; y += 2) for (let x = 1, k = y * w + 1; x < w - 1; x++, k++) {
+  // une photo sombre ou délavée : son encre pâle n'est pas un filigrane, qu'on cherche donc plus large qu'un trait
+  const photo = page < 0.88 * clair, e = photo ? Math.max(1, Math.round(Math.max(w, h) / 650)) : 1;
+  for (let y = e; y < h - e; y += 2) for (let x = e, k = y * w + e; x < w - e; x++, k++) {
     const v = d[k]!; if (v < clair - 0.55 * page) { encre++; continue; }
-    if (v < clair - 0.08 * page && Math.abs(d[k - 1]! - v) < 8 && Math.abs(d[k + 1]! - v) < 8 && Math.abs(d[k - w]! - v) < 8 && Math.abs(d[k + w]! - v) < 8) teinte[v]!++;
+    if (v < clair - 0.08 * page && Math.abs(d[k - e]! - v) < 8 && Math.abs(d[k + e]! - v) < 8 && Math.abs(d[k - e * w]! - v) < 8 && Math.abs(d[k + e * w]! - v) < 8) teinte[v]!++;
   }
   const somme = (a: number, b: number) => { let n = 0; for (let u = Math.max(0, a); u < Math.min(256, b); u++) n += teinte[u]!; return n; };
   let ton = 0; for (let v = 0; v < 244; v++) { const n = somme(v, v + 12); if (n > 0.03 * encre && n > 2 * somme(v - 14, v - 2) && n > 1.5 * somme(v + 14, v + 26)) { ton = (clair - v) / page; break; } }
@@ -62,7 +64,7 @@ function voile({ w, h, d }: Gris): (y: number) => readonly [Float64Array, Float6
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     let m = 0; for (let v = Math.max(0, j - 2); v <= Math.min(H - 1, j + 2); v++) for (let u = Math.max(0, i - 2); u <= Math.min(W - 1, i + 2); u++) m = Math.max(m, ecart[v * W + u]!);
     let p = 0; for (let v = Math.max(0, j - 1); v <= Math.min(H - 1, j + 1); v++) for (let u = Math.max(0, i - 1); u <= Math.min(W - 1, i + 1); u++) p = Math.max(p, ecart[v * W + u]!);
-    D[j * W + i] = fond[j * W + i]! - 0.45 * p; // écriture pâle ou floue : le seuil suit l'encre d'à côté
+    D[j * W + i] = fond[j * W + i]! - (photo && !ton ? 0.3 : 0.45) * p; // écriture pâle ou floue : le seuil suit l'encre d'à côté
     T[j * W + i] = fond[j * W + i]! - Math.max(part * m, sol * page);
   }
   const A = new Float64Array(w), B = new Float64Array(w);

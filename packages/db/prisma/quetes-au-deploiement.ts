@@ -1,21 +1,22 @@
 /**
  * Chargement unique, en production, des quêtes, graphiques à construire, copies
- * à corriger et affirmations à juger. PAS branché sur le build : il ne tournera
- * que sur l'accord du propriétaire du projet, après un point de restauration.
- * Même méthode que la suite des maths : on ajoute, on ne retire rien.
+ * à corriger et affirmations à juger. Branché sur le build pour un seul
+ * déploiement, sur l'accord du propriétaire du projet et après un point de restauration, puis retiré.
+ * Même méthode que la suite des maths : on ajoute, on ne retire rien, et les
+ * fiches de leçon déjà en ligne ne sont pas réécrites.
  */
 import { createPrisma } from "../src/index";
 import { loadSuiteMaths } from "./suite-maths-au-deploiement";
 
 export const VIA_QUETES = "deploiement-quetes";
-export const loadQuetes = (db: Parameters<typeof loadSuiteMaths>[0]) => loadSuiteMaths(db, VIA_QUETES, "Quêtes, graphiques à construire, copies à corriger et affirmations à juger");
+export const loadQuetes = (db: Parameters<typeof loadSuiteMaths>[0]) => loadSuiteMaths(db, VIA_QUETES, "Quêtes, graphiques à construire, copies à corriger et affirmations à juger", false);
 
 async function main() {
   if (process.env.VERCEL_ENV !== "production") return console.log("Quêtes : hors production Vercel, rien à charger.");
   const db = createPrisma(process.env.DIRECT_URL ?? process.env.DATABASE_URL);
   try {
     const r = await loadQuetes(db);
-    console.log(r === "deja-fait" ? "Quêtes : déjà chargées, rien à faire." : `Quêtes : ${r.games} jeux et ${r.exercises} exercices chargés, ${r.chapters} chapitres republiés, ${r.newChapters} chapitres neufs, ${r.lessonsUpdated} fiches mises à jour.`);
+    console.log(r === "deja-fait" ? "Quêtes : déjà chargées, rien à faire." : `Quêtes : ${r.games} jeux et ${r.exercises} exercices chargés, ${r.chapters} chapitres republiés, ${r.newChapters} chapitres neufs.`);
   } finally {
     await db.$disconnect();
   }

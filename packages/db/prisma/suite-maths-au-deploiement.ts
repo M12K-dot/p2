@@ -24,7 +24,7 @@ export const VIA = "deploiement-suite-maths";
 const canon = (x: unknown): unknown => (Array.isArray(x) ? x.map(canon) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, canon(v)])) : x);
 export const same = (a: unknown, b: unknown) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 
-export async function loadSuiteMaths(db: PrismaClient, via = VIA, comment = "Jeux des leçons restantes et fiches de leçon enrichies"): Promise<{ games: number; exercises: number; chapters: number; newChapters: number; lessonsUpdated: number; levels: string[] } | "deja-fait"> {
+export async function loadSuiteMaths(db: PrismaClient, via = VIA, comment = "Jeux des leçons restantes et fiches de leçon enrichies", updateLessons = true): Promise<{ games: number; exercises: number; chapters: number; newChapters: number; lessonsUpdated: number; levels: string[] } | "deja-fait"> {
   const reviewers = await db.user.findMany({ where: { roles: { some: { role: { code: "REVIEWER" } } } }, select: { id: true } });
   if (reviewers.length !== 1) throw new Error(`Jeux : un seul compte relecteur attendu, ${reviewers.length} trouvés.`);
   const reviewer = reviewers[0]!.id;
@@ -42,7 +42,7 @@ export async function loadSuiteMaths(db: PrismaClient, via = VIA, comment = "Jeu
   });
   let lessonsUpdated = 0, chapters = 0;
   for (const c of published) {
-    const stale = c.lessons.map((l) => ({ l, w: want.get(`${c.academicLevel.code}/${c.slug}/${l.slug}`) })).filter(({ l, w }) => w && (!same(l.explanation, w.explanation) || !same(l.workedExample, w.workedExample)));
+    const stale = !updateLessons ? [] : c.lessons.map((l) => ({ l, w: want.get(`${c.academicLevel.code}/${c.slug}/${l.slug}`) })).filter(({ l, w }) => w && (!same(l.explanation, w.explanation) || !same(l.workedExample, w.workedExample)));
     const pendingNew = await db.lesson.count({ where: { chapterId: c.id, status: "IN_REVIEW" } });
     if (!stale.length && !c.games.length && !c.exercises.length && !pendingNew) continue;
     await db.$transaction(async (tx) => {

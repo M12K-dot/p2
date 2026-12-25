@@ -41,7 +41,7 @@ it("ajoute les jeux, met à jour les fiches publiées, ne retire ni ne change au
   expect(await db.game.count({ where: { chapter: { slug: { startsWith: "jeux-" } } } })).toBe(685);
   const games0 = await db.game.findMany({ select: { id: true, code: true, rules: true, status: true, chapterId: true, createdAt: true } });
   const ch0 = await db.chapter.findMany({ select: { id: true, slug: true, status: true, version: true } });
-  const eq2 = await db.chapter.findFirstOrThrow({ where: { slug: "equations-second-degre" }, select: { status: true, version: true, lessons: { select: { explanation: true } } } });
+  const eq2 = await db.chapter.findFirstOrThrow({ where: { slug: "equations-second-degre" }, select: { status: true, version: true, lessons: { select: { explanation: true }, orderBy: { slug: "asc" } } } });
   const ids0 = new Map((await db.lesson.findMany({ select: { id: true, chapterId: true, slug: true } })).map((l) => [`${l.chapterId}/${l.slug}`, l.id]));
 
   const r = await loadSuiteMaths(db);
@@ -73,6 +73,6 @@ it("ajoute les jeux, met à jour les fiches publiées, ne retire ni ne change au
   expect(bumped.length).toBe(r.chapters);
   expect(bumped.every((c) => c.slug.startsWith("jeux-") && after.get(c.id)!.status === "PUBLISHED" && after.get(c.id)!.version === c.version + 1)).toBe(true);
   expect(ch0.filter((c) => after.get(c.id)!.status !== c.status)).toEqual([]);
-  expect(await db.chapter.findFirstOrThrow({ where: { slug: "equations-second-degre" }, select: { status: true, version: true, lessons: { select: { explanation: true } } } })).toEqual(eq2);
+  expect(await db.chapter.findFirstOrThrow({ where: { slug: "equations-second-degre" }, select: { status: true, version: true, lessons: { select: { explanation: true }, orderBy: { slug: "asc" } } } })).toEqual(eq2);
   expect(await loadSuiteMaths(db)).toBe("deja-fait");
 }, 300_000);

@@ -29,6 +29,7 @@ afterAll(() => db?.$disconnect());
 it("ajoute les nouveaux jeux à la suite, ne change aucun jeu en ligne, garde fermées les classes fermées, une seule fois", async () => {
   const read = () => db.game.findMany({ select: { id: true, code: true, name: true, rules: true, status: true, chapterId: true, createdAt: true } }), before = await read();
   expect(added.size).toBeGreaterThan(200); expect(before.some((g) => added.has(g.code))).toBe(false);
+  const old = await db.lesson.findFirstOrThrow({ where: { status: "PUBLISHED", chapter: { slug: { startsWith: "jeux-" } } }, select: { id: true } }); await db.lesson.update({ where: { id: old.id }, data: { explanation: { blocks: [], ancienne: true } } }); // une fiche en ligne plus ancienne que le code reste telle quelle
   const lessons = () => db.lesson.findMany({ select: { id: true, explanation: true, status: true }, orderBy: { id: "asc" } }), l0 = await lessons();
   const r = await loadQuetes(db); if (r === "deja-fait") throw new Error("chargement sauté");
   const now = new Map((await read()).map((g) => [g.code, g]));

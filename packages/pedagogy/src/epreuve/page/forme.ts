@@ -9,6 +9,9 @@ const IMPOSSIBLE = [
   /[a-z]_[zε7J](?: |[\p{L}=])/u,
   /\p{L}_\((?:[\p{Ll}][A-Z1l|]|II)\)|_\([,.' ]+\)|\^\(-+\)/u, // indice fait de deux casses
   /(?<=[\s(])[1l]J\b|\([1l|]\/|\([A-Z]\/\)/, // (1J), (1/)
+  /(?:^|[\p{L}\d)] )-(?: ?$| (?:de|des|du|et|puis|ou|en|of|and|the|for)(?![\p{L}]))/u, // trait de fraction resté seul
+  /(?<![\p{L}])(?:mol|kg|cm|dm|mm|m|s|g|L|K|C|N|J)[-_](?=[.\s,;]|$)/u, // exposant d'unité perdu
+  /10-(?!\d)|[A-Za-z]\d?[+-]{2}|\d[-+]\+/, // 10-, Na++
   /\d[a-zà-ÿ]\d[a-zà-ÿ]|\p{Ll}\d\p{Ll}{2}|\p{L}[_\]]\p{Ll}{3}/u, // int4r4t, f]aiusse
 ];
 const PAIRE: Record<string, string> = { "(": ")", "{": "}" };
@@ -67,6 +70,10 @@ export function redresser(ligne: string): string {
     .replace(/(?<=[-+=×([{,;] ?)[_^](?=[\p{L}\d])/gu, "")
     .replace(/(\d,\d{1,3})10(?=\^\(?-?\d)/g, "$1·10")
     .replace(/(?<=[A-Z])\/(?= ?[=,)])/g, "I").replace(/(?<![\p{L}])([UVW])[Oo](?= ?[=;])/gu, "$10").replace(/(?<![\p{L}\d])JO(?= ?[;,])/gu, "]0")
+    // unités : un exposant 1 ne s'écrit jamais, c'est un -1 dont le trait est perdu
+    .replace(/(?<=(?<![\p{L}])(?:mol|kg|cm|dm|m|s|g|[LKCNJV]))\^\(?-?[1lIı]\)?(?![\d\p{L}+)])/gu, "^(-1)").replace(/(?<=\d ?)gmo[l1](?=\s*(?:[,;.:]|$))/g, "g/mol").replace(/(?<=\d ?)gmol(?=\^)/g, "g.mol")
+    // formules chimiques : la lettre O et le chiffre zéro
+    .replace(/(?<![\p{L}])H_?[3z]_?[O0]\^?\+?(?=[\s.,;:)+]|$)/gu, (m) => (/\+$/.test(m) ? "H_3O^+" : "H_3O")).replace(/(?<![\p{L}])H_20(?!\d)/gu, "H_2O").replace(/COO-(?=[\s.,;:)\/]|$)/g, "COO^-").replace(/(?<![\p{L}])C[s6]H[s5](?=[-\s.,;)])/gu, "C_6H_5").replace(/(?<=(?:NO_3|HSO_4|MnO_4|HCO_3|OH|Cl|Br)) -(?= (?:→|\+|$))/g, "^-")
     // ions et particules
     .replace(/([A-Z][a-z]?\d)0(?=\d\^)/g, "$1O").replace(/(?<=[A-Z][a-z]?\d*)\^(\d) ?([-+])(?=\s*(?:$|[/.,;:)(])|\s{2})/g, "^($1$2)").replace(/(?<=[A-Z][a-z]?[A-Z]\d) ([-+]) ?(?=\/)/g, "^$1").replace(/(?<![\p{L}])([αβ]) ?([-+])(?=[ .,;)])/gu, "$1^$2")
     // un mot coupé par un faux indice, un barème mal terminé
@@ -76,7 +83,7 @@ export function redresser(ligne: string): string {
     .replace(/(?<!\.)\.{2}(?= [+])/g, "...").replace(/(?<!\.)\.{2}(?=\s)/g, ".").replace(/^(\d{1,2}), (?=\p{Lu})/u, "$1. ")
     .replace(/(?<=[(,;] ?)[l|](?=[,;)] ?[A-Z)])/g, "I").replace(/(?<=[A-Z], [A-Z] et )([cosvwxz])(?![\p{L}'])/gu, (c) => c.toUpperCase());
   if (/x/.test(s) && !/z(?!$)/.test(s.replace(/\)\^z/g, ""))) s = s.replace(/\)\^z/g, ")^2");
-  if (/\p{L}_\d/u.test(s)) s = s.replace(/(?<=\p{L})_I(?![\p{L}\d])/gu, "_1").replace(/(?<=\p{L})_\(I(\d)\)/gu, "_(1$1)");
+  if (/\p{L}_\d/u.test(s)) s = s.replace(/(?<=\p{L})_I(?![\p{L}\d])/gu, "_1").replace(/(?<=\p{L})_[oO](?= ?[=;,)])/gu, "_0").replace(/(?<=\p{L})_\(I(\d)\)/gu, "_(1$1)");
   if (/(?<![\p{L}])x(?![\p{L}])/u.test(s) && !/[PEVF]\(X|al[ée]atoire|random/u.test(s)) s = s.replace(/(?<![\p{L}])X(?![\p{L}'])/gu, "x");
   if (/(?<![\p{L}])z(?![\p{L}])|complexe|affixe/u.test(s)) s = s.replace(/(?<![\p{L}])[Zz]_?([A-DGHM])(?![\p{L}])/gu, "z_$1");
   if (/√/.test(s)) s = s.replace(/(?<=[-+=(] ?)V(?=\d)/g, "√");

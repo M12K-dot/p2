@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 import { MathText } from "./math-text";
-import { GridStage, Notch, type Grid, type Lang } from "./board-kit";
+import { Burst, CLAY, FONT, GridStage, LEAF, Legend, Notch, pair, type Grid, type Lang } from "./board-kit";
 import { memoryStart, touchCard, type Move } from "@/lib/memory-board";
 
 /**
@@ -247,7 +247,8 @@ export function OrderAnswer({ choices, value, onChange, disabled }: { choices: C
 
 const minus = (n: number) => String(n).replace("-", "−");
 
-export function PointAnswer({ grid, value, onChange, disabled, lang }: { grid: Grid; value: string; onChange: (v: string) => void; disabled: boolean; lang: Lang }) {
+export function PointAnswer({ grid, value, onChange, disabled, lang, review }: { grid: Grid; value: string; onChange: (v: string) => void; disabled: boolean; lang: Lang; /** Le bon point, connu seulement après la réponse. */ review?: { correct: boolean; x: number; y: number } | undefined }) {
+  const good = review && !review.correct ? review : null, ox = Math.min(Math.max(0, grid.xmin), grid.xmax), oy = Math.min(Math.max(0, grid.ymin), grid.ymax);
   const t = useT().answer, id = useId();
   const m = /^(-?\d+);(-?\d+)$/.exec(value), p = m ? { x: Number(m[1]), y: Number(m[2]) } : null;
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -255,9 +256,18 @@ export function PointAnswer({ grid, value, onChange, disabled, lang }: { grid: G
   const step = (axis: "x" | "y", d: number) => { const q = p ?? { x: 0, y: 0 }; set(q.x + (axis === "x" ? d : 0), q.y + (axis === "y" ? d : 0)); };
   return (
     <fieldset disabled={disabled} className="space-y-3">
-      <legend className="mb-2 text-sm text-encre-2">{t.pointHelp}</legend>
-      <GridStage grid={grid} handles={p ? [{ ...p, name: t.board.point, fill: "var(--color-soleil-400)" }] : []} active={0} onActive={() => undefined} onMove={(_, q) => set(q.x, q.y)} onPlace={(q) => set(q.x, q.y)} disabled={disabled} lang={lang} name="grille">{() => null}</GridStage>
-      <div className="flex flex-wrap items-center justify-center gap-4">
+      <legend className={review ? "sr-only" : "mb-2 text-sm text-encre-2"}>{t.pointHelp}</legend>
+      <GridStage grid={grid} handles={p ? [{ ...p, name: t.board.point, fill: !review ? "var(--color-soleil-400)" : review.correct ? LEAF : CLAY }] : []} active={0} onActive={() => undefined} onMove={(_, q) => set(q.x, q.y)} onPlace={(q) => set(q.x, q.y)} disabled={disabled} lang={lang} name="grille" {...(review ? { correct: review.correct } : {})}
+        over={review ? (sx, sy) => (good ? (
+          <g data-bonne>
+            {/* le chemin de lecture : depuis chaque axe jusqu'au point */}
+            <path d={`M${sx(good.x)} ${sy(oy)}V${sy(good.y)}H${sx(ox)}`} fill="none" stroke={LEAF} strokeWidth={2.5} strokeDasharray="5 5" />
+            <circle cx={sx(good.x)} cy={sy(good.y)} r={10} fill={LEAF} stroke="#fff" strokeWidth={3} />
+            <text x={sx(good.x) > 250 ? sx(good.x) - 14 : sx(good.x) + 14} y={sy(good.y) < 30 ? sy(good.y) + 24 : sy(good.y) - 12} textAnchor={sx(good.x) > 250 ? "end" : "start"} fontSize={15} fontWeight={700} fill={LEAF} stroke="#fff" strokeWidth={4} paintOrder="stroke" style={FONT}>{pair(good, lang)}</text>
+          </g>
+        ) : p ? <Burst x={sx(p.x)} y={sy(p.y)} r={26} /> : null) : undefined}>{() => null}</GridStage>
+      {good ? <Legend items={[{ color: CLAY, label: `${t.board.yours}${p ? ` : ${pair(p, lang)}` : ""}` }, { color: LEAF, label: `${t.board.right} : ${pair(good, lang)}` }]} /> : null}
+      {review ? null : <div className="flex flex-wrap items-center justify-center gap-4">
         {(["x", "y"] as const).map((axis) => (
           <div key={axis} className="flex items-center gap-2" role="group" aria-labelledby={`${id}-${axis}`}>
             <span id={`${id}-${axis}`} className="font-display text-lg font-bold text-ndop-700">{axis} =</span>
@@ -266,7 +276,7 @@ export function PointAnswer({ grid, value, onChange, disabled, lang }: { grid: G
             <Notch onStep={() => step(axis, 1)} label={t.more(axis)}>+</Notch>
           </div>
         ))}
-      </div>
+      </div>}
     </fieldset>
   );
 }

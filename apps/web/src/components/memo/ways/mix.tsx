@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { startMixAction } from "@/app/actions/memo";
 import { submitExerciseAction } from "@/app/actions/learning";
 import { RewardsSummary } from "@/components/game/rewards-summary";
@@ -12,6 +12,7 @@ import { Alert, Badge, Card } from "@/components/ui/card";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { markDone, mixPick } from "@/lib/memo-ways";
+import { drawn, showCorrection } from "@/lib/show-correction";
 import type { MixItem } from "@/server/memo/ways";
 import type { Correction } from "@/server/learning/service";
 import { WayEnd, type WayProps } from "./parts";
@@ -84,7 +85,8 @@ function Exercise({ item, names, index, total, lang, onNext, onSkip }: { item: M
   const [guess, setGuess] = useState<string | null>(null), [values, setValues] = useState<Values>(() => initialValues(ex)), [hints, setHints] = useState(0);
   const [result, setResult] = useState<Correction | null>(null), [note, setNote] = useState<{ tone: "attention" | "erreur"; text: string } | null>(null), [dead, setDead] = useState<"quota" | "stale" | null>(null);
   const [pending, start] = useTransition(), startedAt = useRef(Date.now());
-  const last = index === total - 1, spotted = guess === item.lesson;
+  const last = index === total - 1, spotted = guess === item.lesson, panel = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (result && drawn(result.review)) showCorrection(panel.current, null, result.review); }, [result]);
   const submit = () => {
     if (!allFilled(ex, values)) { setNote({ tone: "attention", text: t.fill }); return; }
     setNote(null);
@@ -103,7 +105,7 @@ function Exercise({ item, names, index, total, lang, onNext, onSkip }: { item: M
   };
   const partLabels = ex.parts ? Object.fromEntries(ex.parts.map((p) => [p.id, p.label])) : undefined;
   return (
-    <div className="space-y-4">
+    <div ref={panel} className="space-y-4">
       <div className="flex items-center justify-between gap-3"><Badge tone="soleil">{t.count(index + 1, total)}</Badge>
         <span aria-hidden className="flex gap-1.5">{Array.from({ length: total }, (_, i) => <span key={i} className={cn("size-2.5 rotate-45 rounded-[2px]", i < index ? "bg-kola-500" : i === index ? "bg-soleil-500" : "bg-trait")} />)}</span></div>
       <Card className="sm:p-6">

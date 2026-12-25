@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { newExerciseAction, submitExerciseAction } from "@/app/actions/learning";
 import type { Correction, ExerciseView } from "@/server/learning/service";
 import { Alert, Badge } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import { HintButton, HintList } from "./hints";
 import { RewardsSummary } from "@/components/game/rewards-summary";
 import { useT } from "@/i18n/client";
 import { enqueue, isNetworkError } from "@/lib/offline-queue";
+import { drawn, showCorrection } from "@/lib/show-correction";
 
 
 export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson }: {
@@ -35,6 +36,8 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
   const [pending, start] = useTransition();
   const startedAt = useRef(Date.now());
   const top = useRef<HTMLDivElement>(null);
+  // le bon schéma se dessine sur le plateau : on y ramène l'élève, sinon la barre du bas ou le défilement le lui cache
+  useEffect(() => { if (result && drawn(result.review)) showCorrection(top.current, null, result.review); }, [result]);
 
   const load = (next: ExerciseView) => {
     setEx(next); setValues(initialValues(next)); setHints(0); setResult(null); setUnreadable(null); setError(null); setMissing(false); setSavedOffline(false);

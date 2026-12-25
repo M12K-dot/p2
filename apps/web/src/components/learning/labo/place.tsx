@@ -4,13 +4,20 @@ import { useRef, useState, type PointerEvent } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
 import { MathText } from "../math-text";
-import { Board, Pic, chip as chipCls, type LabProps } from "./parts";
+import { Icon } from "@/components/icons";
+import { Board, Pic, Twins, chip as chipCls, wantOf, type LabProps } from "./parts";
 
 const read = (v: string) => new Map(v.split(";").filter(Boolean).map((p) => { const [k = "", c = ""] = p.split("="); return [k, c.split(",").filter(Boolean)] as const; }));
 const write = (m: Map<string, string[]>) => [...m].filter(([, c]) => c.length).map(([k, c]) => `${k}=${c.join(",")}`).join(";");
 
 /** Étiquettes à glisser dans des zones ou sur un dessin. Toucher l'étiquette, puis la zone, marche aussi. */
-export function PlaceBoard({ board: b, value, onChange, disabled }: LabProps<"place">) {
+export function PlaceBoard({ review, ...p }: LabProps<"place">) {
+  // sur un dessin, une zone n'a la place que d'un mot : le bon schéma se montre à côté ; dans des paniers, tout se corrige sur place
+  const want = wantOf(review), inZones = p.board.spots.every((s) => s.w <= 1 && s.h <= 1);
+  return want === null || inZones ? <Placing {...p} {...(review ? { review } : {})} /> : <Twins name="etiquettes" mine={<Placing {...p} bare />} right={<Placing {...p} value={want} bare />} />;
+}
+function Placing({ board: b, value, onChange, disabled, review, bare }: LabProps<"place">) {
+  const wanted = wantOf(review), want = wanted === null ? null : read(wanted), tb = useT().answer.board;
   const t = useT().answer.labo, placed = read(value), used = new Set([...placed.values()].flat());
   const [held, setHeld] = useState<string | null>(null), [ghost, setGhost] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null);
   const drag = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(null);
@@ -40,11 +47,11 @@ export function PlaceBoard({ board: b, value, onChange, disabled }: LabProps<"pl
   const tray = b.chips.filter((c) => b.reuse || !used.has(c.id));
 
   return (
-    <Board help={t.placeHelp} disabled={disabled} name="etiquettes">
+    <Board help={t.placeHelp} disabled={disabled} name="etiquettes" review={review} bare={bare}>
       {zones ? (
         <div className={cn("grid gap-2", b.spots.length > 1 && (b.spots[0]!.many ? "sm:grid-cols-2" : ""))}>
           {b.spots.map((s) => {
-            const inside = placed.get(s.id) ?? [];
+            const inside = placed.get(s.id) ?? [], should = want?.get(s.id) ?? [], missing = want ? should.filter((id) => !inside.includes(id)) : [], ok = (id: string) => (review ? review.correct || should.includes(id) : null);
             return (
               <div key={s.id} data-zone={s.id} className={cn("rounded-2xl border-2 border-dashed p-2 transition-colors", lit(s.id) ? "border-soleil-500 bg-soleil-100" : "border-ndop-300 bg-ndop-50", !s.many && "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2")}>
                 <button type="button" disabled={disabled || held === null} onClick={() => held && put(held, s.id)} className="block w-full rounded-lg px-1 py-1 text-left font-bold text-ndop-800 disabled:cursor-default" aria-label={held ? t.putIn(chipOf(held).label, s.label) : s.label}>
@@ -52,9 +59,10 @@ export function PlaceBoard({ board: b, value, onChange, disabled }: LabProps<"pl
                 </button>
                 <ul className={cn("flex min-h-11 flex-wrap items-center gap-1.5", !s.many && "justify-end")} onClick={() => { if (held && !disabled) put(held, s.id); }}>
                   {inside.map((id) => (
-                    <li key={id}><button type="button" {...grip(id)} onClick={(e) => { e.stopPropagation(); tap(() => (held && held !== id ? put(held, s.id) : clear(s.id, id)))(); }} aria-label={t.takeBack(chipOf(id).label)} className={cn(chipCls, "touch-none border-ndop-500 bg-white shadow-sm")}>{face(id)}</button></li>
+                    <li key={id}><button type="button" {...grip(id)} onClick={(e) => { e.stopPropagation(); tap(() => (held && held !== id ? put(held, s.id) : clear(s.id, id)))(); }} aria-label={t.takeBack(chipOf(id).label)} className={cn(chipCls, "touch-none bg-white", ok(id) === null ? "border-ndop-500 shadow-sm" : ok(id) ? "border-kola-500" : "border-laterite-500 text-laterite-700 line-through decoration-2")}>{face(id)}{ok(id) ? <Icon name="juste" size={14} /> : null}</button></li>
                   ))}
-                  {!inside.length ? <li aria-hidden className="px-1 text-sm text-encre-3">{t.empty}</li> : null}
+                  {missing.map((id) => <li key={`b${id}`} data-bonne className={cn(chipCls, "border-kola-500 bg-kola-500 text-white")}><span className="sr-only">{tb.right} </span>{face(id)}</li>)}
+                  {!inside.length && !missing.length ? <li aria-hidden className="px-1 text-sm text-encre-3">{t.empty}</li> : null}
                 </ul>
               </div>
             );
@@ -69,14 +77,14 @@ export function PlaceBoard({ board: b, value, onChange, disabled }: LabProps<"pl
               <button key={s.id} type="button" data-zone={s.id} disabled={disabled} onClick={() => (held ? put(held, s.id) : id ? clear(s.id, id) : undefined)}
                 aria-label={held ? t.putIn(chipOf(held).label, s.label || t.spot(i + 1)) : `${s.label || t.spot(i + 1)}${c ? `, ${c.label}` : ""}`}
                 style={{ left: `${(s.x / b.w) * 100}%`, top: `${(s.y / b.h) * 100}%`, width: `${(s.w / b.w) * 100}%`, height: `${(s.h / b.h) * 100}%`, ...(c?.color ? { background: c.color } : {}) }}
-                className={cn("absolute grid place-items-center overflow-hidden rounded-lg border-2 text-center text-[0.72rem] font-bold leading-tight sm:text-xs", lit(s.id) ? "border-soleil-500 bg-soleil-100" : c ? "border-ndop-500 bg-white" : "border-dashed border-ndop-400 bg-white/85 text-ndop-700")}>
+                className={cn("absolute grid place-items-center overflow-hidden rounded-lg border-2 text-center text-[0.72rem] font-bold leading-tight sm:text-xs", lit(s.id) ? "border-soleil-500 bg-soleil-100" : c && review ? "border-kola-500 bg-white" : c ? "border-ndop-500 bg-white" : "border-dashed border-ndop-400 bg-white/85 text-ndop-700")}>
                 {c ? (c.color ? <span className="sr-only">{c.label}</span> : <MathText>{c.label}</MathText>) : s.label || i + 1}
               </button>
             );
           })}
         </div>
       )}
-      <div data-zone="0" className={cn("min-h-14 rounded-2xl p-1.5", ghost?.over === "0" && "bg-craie-2")}>
+      {review || bare ? null : <div data-zone="0" className={cn("min-h-14 rounded-2xl p-1.5", ghost?.over === "0" && "bg-craie-2")}>
         {tray.length ? (
           <ul className="flex flex-wrap gap-2">
             {tray.map((c) => (
@@ -85,7 +93,7 @@ export function PlaceBoard({ board: b, value, onChange, disabled }: LabProps<"pl
             ))}
           </ul>
         ) : disabled ? null : <p className="px-1 py-2 text-sm text-encre-3">{t.allPlaced}</p>}
-      </div>
+      </div>}
       {ghost ? <div aria-hidden className={cn(chipCls, "pointer-events-none fixed z-50 max-w-60 -translate-x-1/2 -translate-y-full border-soleil-500 bg-white shadow-lg")} style={{ left: ghost.x, top: ghost.y - 6 }}>{face(ghost.id)}</div> : null}
     </Board>
   );

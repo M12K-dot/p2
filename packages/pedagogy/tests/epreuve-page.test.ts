@@ -4,7 +4,7 @@ import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { analyser, decouper } from "../src/epreuve";
-import { type Mot, type Modele, accorder, agrandir, aRelire, couche, lecteur, motsA, preparer, signes, texteImage } from "../src/epreuve/page";
+import { type Mot, type Modele, accorder, agrandir, aRelire, couche, forces, lecteur, motsA, preparer, signes, texteImage } from "../src/epreuve/page";
 import { malFormee, redresser } from "../src/epreuve/page/forme";
 
 const lire = (f: string) => readFileSync(path.resolve(__dirname, f), "utf8");
@@ -25,6 +25,26 @@ describe("page scannée", () => {
     expect(decouper(texte).map((q) => [q.repere, q.points])).toEqual([["Exercice 1, 1.", 1], ["Exercice 1, 2.", 0.5], ["Exercice 1, 3. i)", 0.5], ["Exercice 1, 3. ii)", 0.25], ["Exercice 1, 4.", 0.75]]);
   });
   it("donne la place de chaque ligne, pour la montrer à côté du texte", () => { for (const x of lignes) { expect(x.zone.y1).toBeGreaterThan(x.zone.y0); expect(x.zone.x1).toBeLessThanOrEqual(f.w); } });
+});
+
+describe("tableaux, matrices et scans flous", () => {
+  const f = JSON.parse(lire("fixtures/page-tableau.json")) as { w: number; h: number; bits: string }, b = gunzipSync(Buffer.from(f.bits, "base64")), W = Math.ceil(f.w / 8);
+  const g = { w: f.w, h: f.h, d: Uint8Array.from({ length: f.w * f.h }, (_, i) => ((b[Math.floor(i / f.w) * W + ((i % f.w) >> 3)]! >> (7 - ((i % f.w) & 7))) & 1 ? 0 : 255)) };
+  const l = lecteur(signes(JSON.parse(lire("../src/epreuve/page/signes.json")) as Modele));
+  it("lit un tableau case par case, signes moins compris", () => {
+    const e = preparer(g), rangs = l.lignes(e, []).filter((x) => x.rangee).map((x) => x.texte.split(" | ").slice(1));
+    expect(e.tableaux.map((t) => t.map((r) => r.length))).toEqual([[4, 4]]); expect(rangs).toEqual([["[40;45[", "50", "-15,2"], ["16", "20", "24"]]);
+  });
+  it("lit une matrice rangée par rangée", () => { expect(l.lignes(preparer(g), []).map((x) => x.texte).join("\n")).toContain("(2 1 ; 5 4)"); });
+  it("accentue un scan flou, laisse une page nette", () => {
+    const bave = { ...g, d: new Uint8Array(g.d) }; for (let t = 0; t < 3; t++) { const s = Uint8Array.from(bave.d); for (let y = 2; y < g.h - 2; y++) for (let x = 2; x < g.w - 2; x++) { let n = 0; for (let v = -2; v < 3; v++) for (let u = -2; u < 3; u++) n += s[(y + v) * g.w + x + u]!; bave.d[y * g.w + x] = n / 25; } }
+    expect(forces(g)).toEqual([]); expect(forces(bave)).toHaveLength(5);
+  });
+  it("corrige le signe d'une constante connue, signale un autre écart", () => {
+    expect(redresser("h = 6,62. 10^34 J.s")).toBe("h = 6,62. 10^(-34) J.s"); expect(redresser("a = 6,5 × 10^34")).toBe("a = 6,5 × 10^34");
+    expect(malFormee("il y a 6,02 × 10^13 molécules")).toBe(true); expect(malFormee("il y a 6,02 × 10^(23) molécules")).toBe(false);
+  });
+  it("remet le point-virgule d'un intervalle et la parenthèse d'une base", () => { expect(redresser("[2:3[")).toBe("[2;3["); expect(redresser(`la base √u, v${V})`)).toBe(`la base (u${V}, v${V})`); });
 });
 
 describe("texte caché sous un scan", () => {

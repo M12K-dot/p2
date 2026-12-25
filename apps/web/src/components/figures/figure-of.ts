@@ -35,7 +35,7 @@ const CEP: [RegExp, FigureName][] = [
 /** Autres matières du CM2 : la figure de la matière, sauf pour les chapitres qui en ont une plus juste. */
 const LETTRES: Record<string, [RegExp, FigureName][]> = {
   fra: [[/conjugaison/, "conjugaison"], [/lecture|vocabulaire|orthographe|expression/, "lecture"], [/./, "phrase"]],
-  his: [[/./, "frise"]], geo: [[/./, "carte"]], ecm: [[/./, "vote"]], ang: [[/./, "dialogue"]], tic: [[/./, "ordinateur"]], art: [[/./, "couleurs"]], eps: [[/./, "piste"]],
+  his: [[/./, "frise"]], geo: [[/./, "carte"]], ecm: [[/./, "vote"]], ang: [[/./, "dialogue"]], tic: [[/./, "ordinateur"]], art: [[/./, "couleurs"]], eps: [[/./, "piste"]], cul: [[/./, "lecture"]],
 };
 const BY_SCENE: Record<string, FigureName> = { cartes: "cartes", danse: "etapes", griot: "malin", boss: "epreuve" };
 

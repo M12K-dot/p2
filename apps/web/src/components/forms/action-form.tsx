@@ -1,10 +1,11 @@
 "use client";
 import { useActionState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/card";
+import { LinkReveal } from "./link-reveal";
 import { Submit } from "./submit";
 import type { ComponentProps } from "react";
 
-export type ActionState = { error?: string; ok?: string; code?: { value: string; expiresAt: string; note?: string } } | undefined;
+export type ActionState = { error?: string; ok?: string; code?: { value: string; expiresAt: string; note?: string }; link?: { path: string; expiresAt: string } } | undefined;
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
 
 /** Code à usage limité affiché une seule fois : grand, lisible, à dicter ou recopier. */
@@ -36,6 +37,7 @@ export function ActionForm({
       {state?.error ? <Alert tone="erreur">{state.error}</Alert> : null}
       {state?.ok ? <Alert tone="succes">{state.ok}</Alert> : null}
       {state?.code ? <CodeReveal code={state.code} /> : null}
+      {state?.link ? <LinkReveal link={state.link} /> : null}
       {children}
       <Submit variant={variant} pendingLabel={pendingLabel} size={inline ? "sm" : undefined}>{submit}</Submit>
     </form>

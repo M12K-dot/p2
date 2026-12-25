@@ -7,6 +7,7 @@ import type { RoleCode } from "@p2/db";
 import { requireUser } from "@/server/auth/session";
 import { ForbiddenError, type Actor } from "@/server/authz";
 import { system } from "@/server/db";
+import { AuthError } from "@/server/auth/service";
 import { AccountError } from "@/server/accounts/codes";
 import * as family from "@/server/accounts/family";
 import * as classes from "@/server/accounts/classes";
@@ -19,7 +20,7 @@ const actorOf = (s: Awaited<ReturnType<typeof requireUser>>): Actor => ({ id: s.
 const str = (f: FormData, k: string) => String(f.get(k) ?? "");
 
 function fail(e: unknown): ActionState {
-  if (e instanceof AccountError) return { error: e.message };
+  if (e instanceof AccountError || e instanceof AuthError) return { error: e.message };
   if (e instanceof ForbiddenError) return { error: "Action non autorisée." };
   if (e instanceof z.ZodError) return { error: e.issues[0]?.message ?? "Données invalides." };
   console.error(e);
@@ -147,5 +148,34 @@ export async function userRoleAction(_: ActionState, f: FormData): Promise<Actio
     await adminUsers.setUserRole(db(), actorOf(s), str(f, "userId"), str(f, "role"), grant);
     revalidatePath("/admin/utilisateurs");
     return { ok: grant ? "Rôle ajouté." : "Rôle retiré." };
+  } catch (e) { return fail(e); }
+}
+export async function createAccountAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const s = await requireUser({ roles: ["ADMIN"], requireTotp: true });
+  try {
+    const r = await adminUsers.createAccount(db(), actorOf(s), Object.fromEntries(["role", "displayName", "username", "email", "levelId", "trackId", "schoolId"].map((k) => [k, f.get(k) ?? undefined])));
+    revalidatePath("/admin/utilisateurs");
+    return { ok: "Compte créé. Remettez ce lien à son titulaire : il y choisira son mot de passe.", link: { path: r.path, expiresAt: r.expiresAt.toISOString() } };
+  } catch (e) { return fail(e); }
+}
+export async function passwordLinkAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const s = await requireUser({ roles: ["ADMIN"], requireTotp: true });
+  try {
+    const r = await adminUsers.createPasswordLink(db(), actorOf(s), str(f, "userId"));
+    return { ok: "Lien créé. Les liens précédents de ce compte ne marchent plus.", link: { path: r.path, expiresAt: r.expiresAt.toISOString() } };
+  } catch (e) { return fail(e); }
+}
+export async function deleteAccountAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const s = await requireUser({ roles: ["ADMIN"], requireTotp: true });
+  try { await adminUsers.deleteAccount(db(), actorOf(s), str(f, "userId"), str(f, "confirmation")); } catch (e) { return fail(e); }
+  revalidatePath("/admin/utilisateurs");
+  redirect("/admin/utilisateurs?supprime=1");
+}
+export async function helpContactAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const s = await requireUser({ roles: ["ADMIN"], requireTotp: true });
+  try {
+    await adminUsers.setHelpContact(db(), actorOf(s), str(f, "contact"));
+    revalidatePath("/admin/utilisateurs");
+    return { ok: "Contact enregistré." };
   } catch (e) { return fail(e); }
 }

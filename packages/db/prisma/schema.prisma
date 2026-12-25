@@ -30,6 +30,13 @@ enum UserStatus {
   DELETED
 }
 
+/// Origine d'un lien « nouveau mot de passe ».
+enum PasswordResetPurpose {
+  EMAIL // demandé par le titulaire, envoyé à son adresse
+  ADMIN // créé par un administrateur depuis la fiche du compte
+  INVITATION // premier mot de passe d'un compte créé par un administrateur
+}
+
 enum ContentStatus {
   DRAFT
   IN_REVIEW
@@ -233,22 +240,24 @@ model User {
   sessions         Session[]
   totp             TotpFactor?
   recoveryCodes    TotpRecoveryCode[]
+  passwordResets   PasswordResetToken[] @relation("PasswordResetOwner")
+  resetsCreated    PasswordResetToken[] @relation("PasswordResetCreator")
   student          Student?
   parent           Parent?
   teacher          Teacher?
   schoolMembership SchoolMembership[]
   badges           UserBadge[]
   notifications    Notification[]
-  auditLogs        AuditLog[]         @relation("AuditActor")
-  subscriptions    Subscription[]     @relation("SubscriptionOwner")
+  auditLogs        AuditLog[]           @relation("AuditActor")
+  subscriptions    Subscription[]       @relation("SubscriptionOwner")
   payments         Payment[]
-  invitationsSent  Invitation[]       @relation("InvitationCreator")
+  invitationsSent  Invitation[]         @relation("InvitationCreator")
   dataRequests     DataRequest[]
-  createdStudents  Student[]          @relation("StudentCreatedBy")
-  authoredChapters Chapter[]          @relation("ChapterAuthor")
-  contentReviews   ContentReview[]    @relation("ContentReviewer")
-  reviewedSyllabi  Syllabus[]         @relation("SyllabusReviewer")
-  syllabusReviews  SyllabusReview[]   @relation("SyllabusReviewAuthor")
+  createdStudents  Student[]            @relation("StudentCreatedBy")
+  authoredChapters Chapter[]            @relation("ChapterAuthor")
+  contentReviews   ContentReview[]      @relation("ContentReviewer")
+  reviewedSyllabi  Syllabus[]           @relation("SyllabusReviewer")
+  syllabusReviews  SyllabusReview[]     @relation("SyllabusReviewAuthor")
 
   @@map("users")
 }
@@ -314,6 +323,28 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+/// Lien à usage unique pour choisir un mot de passe. Seul le SHA-256 du jeton est stocké.
+model PasswordResetToken {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String               @map("user_id") @db.Uuid
+  tokenHash       String               @unique @map("token_hash")
+  purpose         PasswordResetPurpose
+  createdByUserId String?              @map("created_by_user_id") @db.Uuid
+  expiresAt       DateTime             @map("expires_at") @db.Timestamptz(6)
+  usedAt          DateTime?            @map("used_at") @db.Timestamptz(6)
+  revokedAt       DateTime?            @map("revoked_at") @db.Timestamptz(6)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user      User  @relation("PasswordResetOwner", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("PasswordResetCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdByUserId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
 }
 
 model TotpFactor {

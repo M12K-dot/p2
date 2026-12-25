@@ -3,7 +3,7 @@
  * Toutes les écritures passent par le client système : l'utilisateur n'est pas
  * encore authentifié ou l'opération porte sur ses secrets.
  */
-import type { PrismaClient, RoleCode } from "@p2/db";
+import type { PrismaClient, RoleCode, Tx } from "@p2/db";
 import { z } from "zod";
 import { decrypt, encrypt, hmacSha256, randomToken, sha256 } from "./crypto";
 import { burnPasswordTime, hashPassword, passwordSchema, verifyPassword } from "./password";
@@ -22,7 +22,7 @@ export class AuthError extends Error {
   constructor(
     public code:
       | "INVALID_CREDENTIALS" | "LOCKED" | "RATE_LIMITED" | "IDENTIFIER_TAKEN" | "INVALID_INPUT"
-      | "TOTP_INVALID" | "TOTP_LOCKED" | "TOTP_NOT_PENDING" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENABLED" | "FORBIDDEN",
+      | "TOTP_INVALID" | "TOTP_LOCKED" | "TOTP_NOT_PENDING" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENABLED" | "FORBIDDEN" | "RESET_INVALID",
     message: string,
   ) {
     super(message);
@@ -66,7 +66,7 @@ export async function audit(
 
 // ───────── Inscription ─────────
 
-const usernameSchema = z
+export const usernameSchema = z
   .string()
   .trim()
   .min(3, "3 caractères minimum")
@@ -98,6 +98,29 @@ function pseudonymFrom(displayName: string): string {
   return `${first}#${randomToken(3).replace(/[^a-zA-Z0-9]/g, "").slice(0, 4).toUpperCase()}`;
 }
 
+/** Profil d'élève rattaché à sa classe et à sa série (inscription, ou création par l'administration). */
+export async function createStudentRow(tx: Tx, userId: string, input: { levelId: string; trackId?: string; displayName: string }) {
+  // Recherche par identifiant, jamais par code : plusieurs programmes
+  // (francophone, anglophone) peuvent partager un code de classe.
+  const level = await tx.academicLevel.findFirst({
+    where: { id: input.levelId, curriculum: { status: "PUBLISHED" } },
+    select: { id: true, tracks: { select: { trackId: true } } },
+  });
+  if (!level) throw new AuthError("INVALID_INPUT", "Classe inconnue");
+  // La série doit être ouverte dans cette classe (level_tracks) ; une classe
+  // sans série n'en accepte aucune. La base le vérifie aussi (trigger).
+  const open = new Set(level.tracks.map((t) => t.trackId));
+  if (open.size > 0 && !input.trackId) throw new AuthError("INVALID_INPUT", "Choisis ta série");
+  if (input.trackId && !open.has(input.trackId)) throw new AuthError("INVALID_INPUT", "Série inconnue pour cette classe");
+  // Mineur par défaut : consentement parental en attente, aucun classement public.
+  await tx.student.create({
+    data: {
+      userId, academicLevelId: level.id, trackId: input.trackId ?? null,
+      pseudonym: pseudonymFrom(input.displayName), consentStatus: "PENDING",
+    },
+  });
+}
+
 export async function registerUser(d: AuthDeps, raw: unknown) {
   const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) throw new AuthError("INVALID_INPUT", parsed.error.issues[0]?.message ?? "Données invalides");
@@ -123,25 +146,7 @@ export async function registerUser(d: AuthDeps, raw: unknown) {
     });
 
     if (input.kind === "STUDENT") {
-      // Recherche par identifiant, jamais par code : plusieurs programmes
-      // (francophone, anglophone) peuvent partager un code de classe.
-      const level = await tx.academicLevel.findFirst({
-        where: { id: input.levelId, curriculum: { status: "PUBLISHED" } },
-        select: { id: true, tracks: { select: { trackId: true } } },
-      });
-      if (!level) throw new AuthError("INVALID_INPUT", "Classe inconnue");
-      // La série doit être ouverte dans cette classe (level_tracks) ; une classe
-      // sans série n'en accepte aucune. La base le vérifie aussi (trigger).
-      const open = new Set(level.tracks.map((t) => t.trackId));
-      if (open.size > 0 && !input.trackId) throw new AuthError("INVALID_INPUT", "Choisis ta série");
-      if (input.trackId && !open.has(input.trackId)) throw new AuthError("INVALID_INPUT", "Série inconnue pour cette classe");
-      // Mineur par défaut : consentement parental en attente, aucun classement public.
-      await tx.student.create({
-        data: {
-          userId: user.id, academicLevelId: level.id, trackId: input.trackId ?? null,
-          pseudonym: pseudonymFrom(input.displayName), consentStatus: "PENDING",
-        },
-      });
+      await createStudentRow(tx, user.id, input);
     } else if (input.kind === "PARENT") {
       await tx.parent.create({ data: { userId: user.id } });
     } else {
@@ -186,10 +191,11 @@ export async function authenticate(d: AuthDeps, raw: unknown, ip: string | null)
   }
   const ok = await verifyPassword(user.passwordHash, password);
   if (!ok) {
-    const fails = user.failedLogins + 1;
+    // Un verrou expiré efface les échecs d'avant : sans cela, un seul nouvel échec reverrouillait le compte.
+    const fails = (user.lockedUntil ? 0 : user.failedLogins) + 1;
     await d.db.user.update({
       where: { id: user.id },
-      data: { failedLogins: fails, lockedUntil: fails >= LOGIN_MAX_FAILS ? addMin(now(d), LOGIN_LOCK_MIN) : user.lockedUntil },
+      data: { failedLogins: fails, lockedUntil: fails >= LOGIN_MAX_FAILS ? addMin(now(d), LOGIN_LOCK_MIN) : null },
     });
     await audit(d, { actorUserId: user.id, action: "auth.login_failed", entityType: "user", entityId: user.id, ip });
     throw new AuthError("INVALID_CREDENTIALS", "Identifiant ou mot de passe incorrect");

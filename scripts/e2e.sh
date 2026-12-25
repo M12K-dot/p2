@@ -3,6 +3,7 @@
 # Rien ne sort de la machine : aucun appel à SasPay, aucun débit, aucune base distante.
 #   bash scripts/e2e.sh                # build puis scénarios
 #   E2E_SKIP_BUILD=1 bash scripts/e2e.sh
+#   E2E_ONLY=11 bash scripts/e2e.sh    # un seul scénario
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PG=${E2E_PG:-postgresql://postgres@127.0.0.1:54329}
@@ -43,7 +44,7 @@ curl -sf "$E2E_BASE_URL/api/health" > /dev/null || { echo "Le serveur ne répond
 
 FAILED=()
 N=0
-run() { N=$((N + 1)); echo; echo "▸ $1"; (cd "$ROOT/apps/web" && E2E_CLIENT_IP="10.99.0.$N" node "e2e/$1") || FAILED+=("$1"); }
+run() { N=$((N + 1)); case "$1" in "${E2E_ONLY:-}"*) ;; *) return 0 ;; esac; echo; echo "▸ $1"; (cd "$ROOT/apps/web" && E2E_CLIENT_IP="10.99.0.$N" node "e2e/$1") || FAILED+=("$1"); }
 run 01-contenu.mjs
 (cd "$ROOT/apps/web" && npx tsx e2e/setup-publish.mts)
 for s in 02-langues.mjs 03-programmes.mjs 04-comptes.mjs 05-paiements.mjs 06-securite-pwa.mjs; do run "$s"; done
@@ -52,6 +53,7 @@ run 07-jeux.mjs
 run 08-manipulation.mjs
 run 09-rangement.mjs
 run 10-sciences.mjs
+run 11-mot-de-passe.mjs
 
 echo
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Tous les scénarios sont passés. Journaux : $WORK"; else echo "Scénarios en échec : ${FAILED[*]} (journaux : $WORK)"; exit 1; fi

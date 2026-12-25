@@ -29,6 +29,7 @@ Modèle complet : [`.env.example`](../.env.example). Ne jamais les committer ; l
 | `TRUSTED_PROXY_HOPS` | non | Nombre de proxys de confiance devant l'application (défaut 1). Sert à lire l'adresse du client sans que celui-ci puisse la falsifier (limites anti-abus). Vercel : 1. Cloudflare devant nginx : 2. |
 | `SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET` | non | Ouvrent le paiement Mobile Money. Les deux sont nécessaires. |
 | `SASPAY_API_URL` | non | Défaut `https://api.saspay.me/api/v1` (repris de Prépa CM). |
+| `BREVO_API_KEY`, `EMAIL_FROM` | non | Ouvrent le « mot de passe oublié » par e-mail (section 9). Les deux sont nécessaires. |
 | `CRON_SECRET` | oui si paiements | 24 caractères au moins, protège `/api/cron/reconcile`. |
 
 Générer les secrets :
@@ -43,7 +44,7 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"  
 ```bash
 npm ci
 npm run db:generate
-DIRECT_URL=… npm run db:migrate        # 13 migrations : schéma, RLS, gardes de publication, paiements
+DIRECT_URL=… npm run db:migrate        # 15 migrations : schéma, RLS, gardes de publication, paiements, liens de mot de passe
 DATABASE_URL=… DIRECT_URL=… npm run db:seed   # rôles, référentiel Cameroun, 156 programmes en relecture, formules, chapitre de démonstration
 ADMIN_PASSWORD='…' DATABASE_URL=… npm -w @p2/web run admin:create -- --email vous@exemple.com --name "Votre nom"
 DATABASE_URL=… npm -w @p2/db run programmes:publish -- --email relecteur@exemple.com   # publie les 156 programmes validés (compte REVIEWER requis)
@@ -135,3 +136,33 @@ bash scripts/e2e.sh                   # build de production + base jetable + fau
 - Dépendances : `npm audit --omit=dev` signale (décembre 2026) PostCSS embarqué par Next 15 et `effect` dans la CLI
   Prisma ; ce sont des outils de build, non exposés aux requêtes. npm ne propose de correctif qu'avec un changement de version majeure
   (Next 16 ; pour Prisma, un retour à la 6.12) : à planifier, pas à forcer.
+
+## 9. Mots de passe et comptes
+
+**Lien à usage unique.** Un nouveau mot de passe se choisit toujours sur `/nouveau-mot-de-passe#<jeton>`. Le jeton
+(32 octets aléatoires, base64url, 43 caractères) est après le « # » : il n'atteint ni les journaux du serveur ni
+l'en-tête Referer. La table `password_reset_tokens` ne garde que `sha256(jeton)` en hexadécimal minuscule ; RLS
+active, aucune policy, aucun droit pour `anon` et `authenticated`. Durée : 1 h par e-mail, 24 h depuis la fiche d'un
+compte, 7 jours pour le premier mot de passe d'un compte créé par l'administration (maximum imposé par la base).
+L'utiliser ferme toutes les sessions du compte, lève le verrou de connexion et écrit au journal. La double
+authentification reste active et demandée à la connexion.
+
+**Sans service d'e-mail** (état actuel) : la page « Mot de passe oublié » affiche le contact réglé dans
+**Admin → Utilisateurs**. L'administrateur crée ensuite le lien depuis la fiche du compte.
+
+**Ouvrir l'envoi par e-mail** : créer un compte Brevo, y vérifier l'adresse d'expédition, puis renseigner
+`BREVO_API_KEY` et `EMAIL_FROM` en Production et redéployer. Le formulaire apparaît alors tout seul. Authentifier un
+nom de domaine à soi (SPF, DKIM, DMARC) : sans cela, Brevo remplace l'adresse d'expédition par une des siennes et
+les messages risquent davantage d'arriver en indésirables. Vérifier aussi que `APP_URL` est l'adresse publique : elle
+sert à écrire le lien. À essayer en vrai avec un compte de test avant de l'annoncer. Les élèves sans adresse e-mail
+passent toujours par l'administration.
+
+**Créer un compte** (Admin → Utilisateurs) : tous les rôles, administrateur compris. L'administrateur ne saisit et
+ne voit jamais de mot de passe ; il remet le lien au titulaire.
+
+**Supprimer un compte** : effacement réel des données personnelles et d'apprentissage (nom, adresse, identifiant, mot
+de passe, sessions, réponses, parties, XP, liens famille et classes). Il reste une ligne vide et anonyme
+(`supprime-<uuid>`, statut `DELETED`) : la supprimer aussi est impossible sans casser les paiements, les avis de
+relecture et le journal d'audit, qui est en ajout seul. Les classes d'un enseignant sont archivées, pas supprimées.
+Un abonnement payé reste valable jusqu'à son terme. On ne peut supprimer ni son propre compte ni le dernier
+administrateur. Les sauvegardes antérieures contiennent encore ces données jusqu'à leur rotation.

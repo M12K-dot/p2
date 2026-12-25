@@ -18,6 +18,8 @@ const MARKS: Record<string, ReactNode> = {
   // un pendule et sa course
   PHYSICS: <><path {...chalk} d="M12 8h24M24 8l11 22" /><path {...chalk} strokeDasharray=".1 5" d="M10 31c8 9 20 9 26 0" /><circle {...dot} cx="35.500" cy="31" r="5.500" /></>,
   CHEMISTRY: <><path fill="var(--color-soleil-400)" fillOpacity=".3" d="M15.500 28h17l5 10c.6 1.300-.3 2-1.500 2H12c-1.200 0-2.100-.7-1.500-2Z" /><path {...chalk} d="M18 7h12M20 7v13L10.500 37.500c-.8 1.500.2 3 1.700 3h23.600c1.500 0 2.500-1.500 1.700-3L28 20V7" /><path {...sun} d="M15.500 28h17" /><circle {...dot} cx="21" cy="34" r="2" /><circle {...dot} cx="28" cy="32.500" r="1.500" /></>,
+  // une jeune plante et le soleil : les sciences du primaire
+  SCIENCES: <><path {...chalk} d="M24 40V20M24 27c-9 0-13-5-13-12 8 0 13 4 13 12ZM24 23c0-7 4-11 11-11 0 7-4 11-11 11ZM10 40h28" /><circle {...dot} cx="39" cy="8.500" r="3.500" /></>,
   // l'ampoule d'un montage : physique, chimie et technologie
   PCT: <><circle {...sun} cx="24" cy="18" r="10" /><path {...chalk} d="m20 18 2.500 3 3-5 2.500 4M20 28v5h8v-5M22 38h4M7 33h9M32 33h9" /></>,
 };

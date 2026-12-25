@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARCADE_CHAPTERS, PREPA_HORS_SCIENCES, PREPA_SCIENCES, SCIENCE_CHAPTERS, SCIENCE_PROGRAMMES } from "../src/arcade-content";
 import { GameRules, applyRound, currentRound, generate, grade, initialState, isLab, isBoard } from "../src";
-import { NOTION_NAMES, SCIENCE_NAMES, SCI_QUESTS, casOf, isNewQuest, premieresOf, type ScienceName } from "../src/arcade/sciences";
+import { NOTION_NAMES, SCIENCE_NAMES, SCI_QUESTS, casOf, isCep, isNewQuest, premieresOf, type ScienceName } from "../src/arcade/sciences";
 import { BOSS_KEYS } from "../src/arcade/sciences/boss";
 import { sampleAnswer } from "./sample-answer";
 import { breathe } from "./sciences-suite";
@@ -65,7 +65,7 @@ const SUITE_ECRITE = true;
 /** Classes sans quête, et avec des leçons sans situation, tant que la suite n'est pas là. */
 const A_COMPLETER = new Set(SUITE_ECRITE ? [] : ["CAP", "BT", "BTS_1", "BTS_2", "CONCOURS_BAC"]);
 /** Genre d'un jeu, dans l'ordre où il est venu sur le site : base, situations, quêtes, puis la suite, puis les nouvelles quêtes. */
-const kindOf = (code: string) => { const q = code.split("-quete-")[1]; return q ? (isNewQuest(q) ? 4 : 2) : /-(cas-[23]|controle)$/.test(code) || LATE_CAS.has(code) ? 3 : code.endsWith("-cas") ? 1 : 0; };
+const kindOf = (code: string) => { if (/-blanche-\d+$/.test(code)) return 5; const q = code.split("-quete-")[1]; return q ? (isNewQuest(q) ? 4 : 2) : /-(cas-[23]|controle)$/.test(code) || LATE_CAS.has(code) ? 3 : code.endsWith("-cas") ? 1 : 0; };
 /** Quelques leçons n'avaient aucune scène au premier envoi : leur jeu « en situation » arrive avec la suite. */
 const LATE_CAS = new Set(SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.endsWith("-cas") && !g.rules.rounds.some((r) => { const m = /^cas-(.+)-(\d+)\./.exec(r.generator); return m && Number(m[2]) <= premieresOf(m[1] as ScienceName); })).map((g) => g.code)));
 /** Jeux en ligne avant la suite, par classe et par matière (version 337c949 du 25 décembre 2026). */
@@ -104,14 +104,16 @@ describe("chapitres de physique et de chimie", () => {
     for (const c of SCIENCE_CHAPTERS) if (!A_COMPLETER.has(c.level)) expect(c.games.filter((g) => g.code.endsWith("-cas")).length, c.slug).toBe(c.lessons.length);
   });
   it("le deuxième envoi double le premier : scènes, quêtes et jeux", () => {
-    const first = NOTION_NAMES.reduce((t, n) => t + premieresOf(n), 0), scenes = NOTION_NAMES.reduce((t, n) => t + casOf(n).length, 0), quests = Object.keys(SCI_QUESTS);
+    // le CM2 (préparation au CEP) est venu après : il a son propre essai, cep.test.ts
+    const notions = NOTION_NAMES.filter((n) => !isCep(n)), games = SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2").flatMap((c) => c.games);
+    const first = notions.reduce((t, n) => t + premieresOf(n), 0), scenes = notions.reduce((t, n) => t + casOf(n).length, 0), quests = Object.keys(SCI_QUESTS).filter((q) => !q.startsWith("cep"));
     expect(first).toBe(1280); expect(scenes).toBeGreaterThanOrEqual(SUITE_ECRITE ? 2 * first : first);
     expect(quests.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 48 : 24);
     // 2 615 jeux étaient en ligne avant la suite : ils y sont toujours, et leur nombre double.
     expect(games.filter((g) => kindOf(g.code) < 3).length).toBeGreaterThanOrEqual(2615); expect(games.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 5230 : 3900);
   });
   it("chaque classe et chaque matière ont au moins deux fois les jeux qu'elles avaient en ligne", () => {
-    const now = new Map<string, number>(); for (const c of SCIENCE_CHAPTERS) now.set(`${c.level} ${c.subject}`, (now.get(`${c.level} ${c.subject}`) ?? 0) + c.games.length);
+    const now = new Map<string, number>(); for (const c of SCIENCE_CHAPTERS) if (c.level !== "CM2") now.set(`${c.level} ${c.subject}`, (now.get(`${c.level} ${c.subject}`) ?? 0) + c.games.length);
     expect(Object.values(EN_LIGNE_AVANT).reduce((a, b) => a + b, 0)).toBe(2615);
     expect([...now].filter(([k, n]) => n < 2 * (EN_LIGNE_AVANT[k] ?? Infinity)).map(([k, n]) => `${k} : ${n} jeux pour ${EN_LIGNE_AVANT[k]}`)).toEqual([]);
   });
@@ -132,7 +134,7 @@ describe("chapitres de physique et de chimie", () => {
     for (const c of SCIENCE_CHAPTERS) { const kind = c.games.map((g) => kindOf(g.code)); expect(kind, c.slug).toEqual([...kind].sort()); }
   });
   it("une page de chapitre reste rangée : huit leçons au plus, cinq jeux par leçon, huit quêtes au plus", () => {
-    expect(SCIENCE_CHAPTERS.filter((c) => c.lessons.length > 8 || c.games.filter((g) => !g.code.includes("-quete-")).length > 5 * Math.max(1, c.lessons.length) || c.games.filter((g) => g.code.includes("-quete-")).length > 8).map((c) => `${c.level}/${c.slug} ${c.lessons.length} ${c.games.length}`)).toEqual([]);
+    expect(SCIENCE_CHAPTERS.filter((c) => c.lessons.length > 8 || c.games.filter((g) => !/-quete-|-blanche-/.test(g.code)).length > 5 * Math.max(1, c.lessons.length) || c.games.filter((g) => g.code.includes("-quete-")).length > 8).map((c) => `${c.level}/${c.slug} ${c.lessons.length} ${c.games.length}`)).toEqual([]);
   });
   it("quêtes : au moins deux par classe et par matière, jamais deux fois la même pour une série, même tirage du début à la fin", () => {
     const rows = SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.includes("-quete-")).map((g) => ({ c, g, name: g.code.split("-quete-")[1]! })));

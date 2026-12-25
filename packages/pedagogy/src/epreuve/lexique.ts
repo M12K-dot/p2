@@ -4,7 +4,7 @@
  * du contenu, sans service extérieur.
  */
 import { ARCADE_NAMES, MEMOS, SKILL_NAMES, arcadeKey, baseOfKey, tipText, type BaseName, type Loc } from "../arcade";
-import { SCIENCES, isSuite, type ScienceName } from "../arcade/sciences";
+import { SCIENCES, isCep, isSuite, type ScienceName } from "../arcade/sciences";
 import { generate } from "../generators";
 import { plat } from "./texte";
 
@@ -45,6 +45,7 @@ export function lexique(l: Loc): Lexique {
     docs.set(c, d);
   };
   for (const n of ARCADE_NAMES) {
+    if (isCep(n)) continue; // jeux du CM2 : le lecteur d'épreuves travaille du collège au supérieur
     if (isSuite(n)) continue; // chaque scène pèse autant qu'une compétence : deux fois plus de scènes brouillent le choix de la leçon (mesuré sur les épreuves d'essai)
     const k = arcadeKey(n, l), c = (baseOfKey(k) ?? n) as Competence;
     for (const [d, seed] of [[1, 11], [2, 23], [3, 37]] as const) {

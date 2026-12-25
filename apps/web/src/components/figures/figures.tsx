@@ -109,6 +109,18 @@ const FIGURES = {
   cristal: <><L w={1.6} d="M44 34h72v60H44ZM80 34v60M44 64h72M44 34l18-16h72l-18 16M134 18v60l-18 16" />{[[44, 34], [80, 34], [116, 34], [44, 64], [80, 64], [116, 64], [44, 94], [80, 94], [116, 94]].map(([x, y], i) => <Dot key={i} x={x!} y={y!} r={i % 2 ? 4.5 : 6.5} c={i % 2 ? Y : B} />)}</>,
   filtration: <><L d="M50 16h60L84 52v18h-8V52Z" /><L c={Y} w={2} d="M58 22h44L80 50Z" /><L d="M58 78v22a6 6 0 0 0 6 6h32a6 6 0 0 0 6-6V78" /><path d="M58 90h44v10a6 6 0 0 1-6 6H64a6 6 0 0 1-6-6Z" fill={B} fillOpacity={0.45} /><Dot x={80} y={80} r={2.6} c={B} /></>,
 
+  // ── sciences du primaire ──
+  /** Le cœur vu en coupe : le sang bleu entre à droite du corps (à gauche du dessin), le sang rouge part à gauche. */
+  coeur: <><path d="M80 34c-9-14-40-12-40 14 0 24 26 40 40 56 14-16 40-32 40-56 0-26-31-28-40-14Z" fill="none" stroke={W} strokeWidth={2.6} strokeLinejoin="round" /><path d="M76 42c-10-10-28-6-28 8 0 16 16 28 28 40Z" fill={B} fillOpacity={0.4} /><path d="M84 42c10-10 28-6 28 8 0 16-16 28-28 40Z" fill={R} fillOpacity={0.45} /><L w={1.8} d="M80 34v66M50 58h24M86 58h24" /><Arrow x1={62} y1={12} x2={62} y2={30} c={B} /><Arrow x1={98} y1={30} x2={98} y2={10} c={R} /></>,
+  /** Se laver les mains avec du savon et de l'eau : le premier geste contre les maladies. */
+  sante: <><L d="M80 14c14 20 26 33 26 50a26 26 0 0 1-52 0c0-17 12-30 26-50Z" /><path d="M56 62h48a24 24 0 0 1-48 0Z" fill={B} fillOpacity={0.35} /><L c={Y} w={7} d="M80 52v26M67 65h26" /><circle cx={34} cy={88} r={8} fill="none" stroke={W} strokeWidth={1.8} /><circle cx={48} cy={102} r={5} fill="none" stroke={W} strokeWidth={1.8} /><circle cx={126} cy={92} r={9} fill="none" stroke={W} strokeWidth={1.8} /></>,
+  /** Une plante entière : racines sous le sol, tige, feuilles et fleur. */
+  plante: <><L w={1.6} dash="3 4" d="M22 80h116" /><L d="M80 80V34M80 66c-6-12-18-15-30-13 3 11 15 17 30 13ZM80 54c6-12 18-15 30-13-3 11-15 17-30 13Z" /><L w={1.8} c={B} d="M80 80v26M80 86c-6 4-12 8-15 16M80 88c6 4 13 7 16 15M80 95c-4 3-6 6-7 11" />{ring(80, 24, 9, 5).map(([x, y]) => <circle key={x} cx={x} cy={y} r={5.5} fill="none" stroke={R} strokeWidth={2} />)}<Dot x={80} y={24} r={4.5} /></>,
+  /** Un volcan coupé en deux : chambre magmatique, cheminée, cratère. */
+  volcan: <><L d="M14 84h20L68 34h24l34 50h20" /><path d="M58 96a22 11 0 0 0 44 0 22 11 0 0 0-44 0Z" fill={R} fillOpacity={0.55} stroke={R} strokeWidth={2} /><L c={R} w={6} d="M80 86V40" /><L c={Y} d="M80 26V10M70 28 60 14M90 28l10-14" /><L c={R} w={2.6} d="M91 36l14 20 4 14" /></>,
+  /** Des sillons et de jeunes plants de maïs, à écart régulier. */
+  semis: <><L w={1.8} d="M12 92q12-12 24 0t24 0 24 0 24 0 24 0 16-8" /><L w={1.4} o={0.7} d="M12 106h136" />{[36, 84, 132].map((x) => <L key={x} d={`M${x} 92V62M${x} 78q-4-14-16-16M${x} 72q4-14 16-16`} />)}<circle cx={132} cy={22} r={9} fill={Y} /><L c={Y} w={1.8} d="M36 28v14m-3-4 3 4 3-4M60 18v14m-3-4 3 4 3-4" /></>,
+
   // ── révisions et épreuve ──
   cartes: <><path d="M58 22 118 14l10 74-60 8Z" fill="none" stroke={W} strokeWidth={2} opacity={0.6} /><path d="M34 30h64v72H34Z" fill="var(--color-tableau)" stroke={W} strokeWidth={2.4} /><T x={66} y={60} s={14}>a² − b²</T><L w={1.5} d="M44 70h44" /><T x={66} y={90} s={17} c={Y}>?</T></>,
   etapes: <><T x={20} y={34} s={13} a="start">3x + 6 = 18</T><T x={20} y={64} s={13} a="start">3x = 12</T><T x={20} y={94} s={13} a="start" c={Y}>x = 4</T><L c={R} w={1.8} d="M112 30q14 12 0 26m1-7-1 7 7-1M112 60q14 12 0 26m1-7-1 7 7-1" /><T x={140} y={48} s={11} c={R}>− 6</T><T x={140} y={78} s={11} c={R}>÷ 3</T></>,

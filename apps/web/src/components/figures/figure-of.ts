@@ -27,6 +27,11 @@ const CHEMISTRY: [RegExp, FigureName][] = [
   [/bonding|metals|cristal/, "cristal"], [/gas|air|thermo|energetic|heat|oxygen|hydrogen|nitrogen/, "gaz"], [/mixture|substances|matiere$|agric/, "filtration"],
   [/mole|equation|reaction|formula|bilans/, "reaction"], [/solution|water|aqueu|laborato/, "becher"],
 ];
+/** Leçons « CEP » du CM2 : maths, puis sciences et technologies. */
+const CEP: [RegExp, FigureName][] = [
+  [/boss|blanches/, "epreuve"], [/ensembles/, "ensembles"], [/fractions/, "fraction"], [/mesures/, "mesures"], [/geometrie/, "angle"], [/donnees/, "statistiques"],
+  [/corps/, "coeur"], [/sante/, "sante"], [/plantes/, "plante"], [/energie/, "circuit"], [/terre/, "volcan"], [/agriculture/, "semis"],
+];
 const BY_SCENE: Record<string, FigureName> = { cartes: "cartes", danse: "etapes", griot: "malin", boss: "epreuve" };
 
 /** La figure d'un chapitre (`slug`) ou d'un jeu de révision (`scene`) : ce que l'élève va vraiment travailler. */
@@ -36,6 +41,7 @@ export function figureOf(slug: string, scene?: string): FigureName {
   const pick = (rules: [RegExp, FigureName][], other: FigureName) => rules.find(([r]) => r.test(s))?.[1] ?? other;
   if (s.startsWith("phy-") || s.startsWith("pct-")) return pick(PHYSICS, "mesures");
   if (s.startsWith("chi-")) return pick(CHEMISTRY, "molecule");
+  if (s.startsWith("cep-") || s.startsWith("sci-")) return pick(CEP, "epreuve");
   if (s.startsWith("memo")) return "cartes";
   return pick(MATH, "addition");
 }

@@ -3,6 +3,9 @@ import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "../arcade-content";
 import { baseOfKey } from "../arcade";
 import type { Competence } from "./lexique";
 
+/** Sans les jeux de préparation au CEP, que le lecteur d'épreuves ne connaît pas. */
+const CHAPITRES = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2")];
+
 export type Classe = { curriculum: string; level: string; track: string | null };
 export type Matiere = "MATH" | "PHYSICS" | "CHEMISTRY" | "PCT";
 
@@ -17,14 +20,14 @@ const memeMatiere = (m: Matiere, sujet: string) =>
 
 /** Matières enseignées dans la classe, telles que les chapitres publiés de P2 les nomment : PCT au collège, physique et chimie ensuite. */
 export function matieresDe(cl: Classe): Matiere[] {
-  const vues = new Set([...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS].filter((c) => c.curriculum === cl.curriculum && c.level === cl.level && (!cl.track || !c.tracks.length || (c.tracks as readonly string[]).includes(cl.track))).map((c) => (MATHS.has(c.subject) ? "MATH" : c.subject)));
+  const vues = new Set(CHAPITRES.filter((c) => c.curriculum === cl.curriculum && c.level === cl.level && (!cl.track || !c.tracks.length || (c.tracks as readonly string[]).includes(cl.track))).map((c) => (MATHS.has(c.subject) ? "MATH" : c.subject)));
   return (["MATH", "PHYSICS", "CHEMISTRY", "PCT"] as const).filter((m) => vues.has(m));
 }
 
 /** Compétence → nombre de classes d'écart (0 : au programme de l'élève). */
 export function competencesOuvertes(cl: Classe, m: Matiere): Map<Competence, number> {
   const p = PARCOURS[cl.curriculum] ?? [cl.level], ici = Math.max(0, p.indexOf(cl.level)), out = new Map<Competence, number>();
-  for (const c of [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS]) {
+  for (const c of CHAPITRES) {
     if (c.curriculum !== cl.curriculum || !memeMatiere(m, c.subject)) continue;
     const rang = p.indexOf(c.level), ecart = ici - (rang < 0 ? 0 : rang);
     if (c.level !== cl.level && (rang < 0 || ecart < 0)) continue;

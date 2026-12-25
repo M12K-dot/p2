@@ -1,5 +1,6 @@
 /** Combats de fin de classe : un personnage par classe, matière et groupe de séries. */
 const NAMES: Record<string, string> = {
+  "CM2 MATH": "Le Jury du CEP", "CM2 SCIENCES": "La Gardienne de la forêt",
   "QUATRIEME PCT": "Le Passeur du Nkam", "TROISIEME PCT": "Le Veilleur d'Édéa",
   "SECONDE PHYSICS": "Le Géant de Song Loulou", "SECONDE CHEMISTRY": "Le Teinturier de Ndop",
   "PREMIERE PHYSICS C,E": "Le Maître de Lagdo", "PREMIERE PHYSICS D,TI": "Le Gardien de Memve'ele", "PREMIERE CHEMISTRY C,D,E": "La Reine des alambics", "PREMIERE CHEMISTRY TI": "Le Soudeur de Bonabéri",

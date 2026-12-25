@@ -14,7 +14,7 @@ import { SCIENCES, SCI_QUESTS, casOf, isNewQuest, premieresOf, questStep, type S
 import { bossOf } from "./boss";
 import { PROGRAMMES, type SciClass, type SciLesson } from "./programmes";
 
-const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct" };
+const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct", /* CM2, préparation au CEP */ MATH: "cep", SCIENCES: "sci" };
 /** Les classes qui débutent la matière n'ont pas de troisième niveau. */
 const MAX2 = new Set(["FORM_1", "FORM_2", "QUATRIEME"]);
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
@@ -63,6 +63,13 @@ const scenesOf = (gens: readonly ScienceName[], from = 0, part: "premieres" | "s
 const CAS_ROUNDS = 6;
 /** Un troisième jeu ne vaut la peine que s'il apporte au moins deux scènes que la leçon ne joue pas encore. */
 const FRESH_MIN = 2;
+
+/**
+ * Épreuves blanches du CEP : douze questions prises dans douze leçons, dans l'ordre du programme, comme la première partie de l'épreuve.
+ * D'une épreuve à l'autre, une leçon ne ressort jamais avec la même question.
+ */
+const BLANCHES: Readonly<Record<string, string>> = { MATH: "de maths", SCIENCES: "de sciences" };
+const BLANCHES_N = 10, BLANCHE_ROUNDS = 12;
 
 const cache = new Map<string, ReturnType<typeof generate>>();
 const sample = (n: ScienceName, l: Loc, seed: number, d: Difficulty) => {
@@ -116,7 +123,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     const extra = [...new Set(fill)].filter((g) => !scenes.includes(g)), rounds = [...scenes, ...Array.from({ length: Math.max(0, 5 - scenes.length) }, (_, k) => extra[k % extra.length]!)], many = n > 1 ? new Set(rounds.filter((g) => g.startsWith("cas-"))).size : scenes.length, tag = `${L ? "real situations" : "en situation"}${n > 1 ? ` ${n}` : ""}`;
     return {
       code: `${codeOf(l)}-cas${n > 1 ? `-${n}` : ""}`, name: `${l.title} (${tag})`, scene: s === "chi" ? "forge" : "marche",
-      pitch: L ? `${many} different situations from daily life and the laboratory, to work out with your hands.` : `${many} situations différentes, de la vie de tous les jours et du laboratoire, à résoudre en manipulant.`,
+      pitch: L ? `${many} different situations from daily life and the laboratory, to work out with your hands.` : `${many} situations différentes, de la vie de tous les jours${c.level === "CM2" ? "" : " et du laboratoire"}, à résoudre en manipulant.`,
       rules: { version: 1, mechanic: "COMPLETE_FORMULA", lives: 3, passScore: 0.6, winAccuracy: 0.6, rounds: rounds.map((g, k) => round(g, `Situation ${k + 1}`)) },
     };
   };
@@ -175,7 +182,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     const here = new Set(ch.lessons.flatMap((l) => l.gens)), mine = quests.filter((q) => here.has(q.home) && !placed.has(q.game.code));
     mine.forEach((q) => placed.add(q.game.code));
     const cas = ch.lessons.map(casOfLesson);
-    let slug = `${ARCADE_PREFIX}${s}${tr}-${slugify(ch.title.replace(/ \(\d+ (?:of|sur) \d+\)$/, ""))}`;
+    let slug = `${ARCADE_PREFIX}${s}${tr}-${slugify(ch.title.replace(/^CEP : /, "").replace(/ \(\d+ (?:of|sur) \d+\)$/, ""))}`;
     if (slugs.has(slug)) slug += `-${i + 1}`;
     slugs.add(slug);
     return {
@@ -186,6 +193,27 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
       games: [...ch.lessons.map(gameOf), ...cas.flatMap((x) => x.live), ...mine.filter((q) => !q.late).map((q) => q.game), ...ch.lessons.flatMap((l, k) => [...cas[k]!.more, controleOf(l, ch.lessons.slice(0, k), k)]), ...mine.filter((q) => q.late).map((q) => q.game)],
     };
   });
+
+  if (c.level === "CM2") {
+    const subject = BLANCHES[c.subject]!, last = chapters.at(-1)!, all = c.chapters.flatMap((ch) => ch.lessons), pool = new Map<string, ArcadeExercise>(), used = new Map<string, number>();
+    // la dernière leçon, « Réussir l'épreuve », est dans le même chapitre : l'épreuve porte sur toutes les autres
+    const asked = all.slice(0, -1);
+    for (let n = 1; n <= BLANCHES_N; n++) {
+      const at = [...new Set(Array.from({ length: BLANCHE_ROUNDS }, (_, j) => (Math.floor((j * asked.length) / BLANCHE_ROUNDS) + n - 1) % asked.length))].sort((a, b) => a - b);
+      const picks = at.map((i) => {
+        const l = asked[i]!, k = used.get(l.id) ?? 0, base = l.gens.map((g) => [g, g] as const), scenes = l.gens.flatMap((g) => casOf(g).map((x) => [x, g] as const)), list = [...base, ...scenes];
+        used.set(l.id, k + 1);
+        return list[(i + 5 * k) % list.length]!; // cinq et quatorze n'ont pas de diviseur commun : tout passe avant de revenir
+      });
+      for (const [g, notion] of picks) for (const e of usesAs([g], notion)) pool.set(`${e.generator}/${e.difficulty}`, e);
+      last.games.push({
+        code: `${ARCADE_PREFIX}${low(c.level)}-${s}-blanche-${n}`, name: `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
+        pitch: "Douze questions sur tout le programme, comme le jour du CEP. Tu as cinq cœurs : lis bien chaque consigne.",
+        rules: { version: 1, mechanic: "DOOR_SEQUENCE", lives: 5, passScore: 0.6, winAccuracy: 0.5, rounds: picks.map(([g], k) => round(g, `Question ${k + 1}`)) },
+      });
+    }
+    last.pool.push(...pool.values());
+  }
 
   const boss = bossOf(c), lessons = c.chapters.flatMap((ch) => ch.lessons), main = [...new Set(lessons.map((l) => l.gens[0]!))], firsts = main.length < 8 ? [...new Set(lessons.flatMap((l) => l.gens))] : main;
   if (!boss || firsts.length < 6) return chapters;

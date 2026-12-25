@@ -231,7 +231,7 @@ const fr = {
       tableHelp: "Touche la bonne case.", tableHelpMany: "Touche toutes les bonnes cases.", box: (r: number, c: number) => `Période ${r}, colonne ${c}`,
       circuitHelp: "Choisis un composant, puis touche un emplacement. Touche-le encore pour le retirer.", slot: (n: number) => `Emplacement ${n}`, components: "Composants", short: "Court-circuit ! Le courant ne passe par aucun récepteur.", allLit: "Tout fonctionne.", someLit: "Une partie seulement fonctionne.", noneLit: "Rien ne s'allume.",
       logicHelp: "Choisis une porte pour chaque case. Touche les entrées pour essayer ton circuit.", input: (n: string) => `Entrée ${n}`, wanted: "Table à obtenir",
-      decayHelp: "Enchaîne les désintégrations jusqu'au noyau voulu.", scaleHelp: "Enchaîne les multiplications et les divisions jusqu'à la bonne unité.", routeHelp: "Enchaîne les réactions jusqu'au produit voulu.", goal: "But :", youAreAt: "Tu es à", undo: "Annuler le dernier coup", movesLeft: (n: number) => (n > 0 ? `Encore ${n} coup${s(n, "", "s")} possible${s(n, "", "s")}` : "Plus de coup possible"),
+      decayHelp: "Enchaîne les désintégrations jusqu'au noyau voulu.", scaleHelp: "Enchaîne les multiplications et les divisions jusqu'au bon résultat.", routeHelp: "Enchaîne les étapes jusqu'au but.", goal: "But :", youAreAt: "Tu es à", undo: "Annuler le dernier coup", movesLeft: (n: number) => (n > 0 ? `Encore ${n} coup${s(n, "", "s")} possible${s(n, "", "s")}` : "Plus de coup possible"),
     },
     board: {
       curveHelp: "Tire une poignée, même en posant le doigt à côté : elle suit ton geste sans sauter. Les flèches la déplacent d'un seul cran.",
@@ -581,7 +581,7 @@ const en: Messages = {
       tableHelp: "Tap the right box.", tableHelpMany: "Tap every right box.", box: (r: number, c: number) => `Period ${r}, column ${c}`,
       circuitHelp: "Choose a component, then tap a slot. Tap it again to remove it.", slot: (n: number) => `Slot ${n}`, components: "Components", short: "Short circuit! The current goes through no component.", allLit: "Everything works.", someLit: "Only part of it works.", noneLit: "Nothing lights up.",
       logicHelp: "Choose a gate for each slot. Tap the inputs to try your circuit.", input: (n: string) => `Input ${n}`, wanted: "Table to obtain",
-      decayHelp: "Chain the decays until you reach the target nucleus.", scaleHelp: "Chain the multiplications and divisions to reach the right unit.", routeHelp: "Chain the reactions until you reach the target product.", goal: "Goal:", youAreAt: "You are at", undo: "Undo last move", movesLeft: (n: number) => (n > 0 ? `${n} move${n === 1 ? "" : "s"} left` : "No moves left"),
+      decayHelp: "Chain the decays until you reach the target nucleus.", scaleHelp: "Chain the multiplications and divisions to reach the right result.", routeHelp: "Chain the steps until you reach the goal.", goal: "Goal:", youAreAt: "You are at", undo: "Undo last move", movesLeft: (n: number) => (n > 0 ? `${n} move${n === 1 ? "" : "s"} left` : "No moves left"),
     },
     board: {
       curveHelp: "Pull a handle, even with your finger beside it: it follows your move without jumping. The arrows move it one step at a time.",

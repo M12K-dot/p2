@@ -19,7 +19,7 @@ import { LearningError, forStudent, loadRules, toState } from "../learning/servi
 
 export type Lang = "fr" | "en";
 /** Matières dont le boss ne dépend que de leurs propres jeux. */
-const SCIENCES = new Set(["PHYSICS", "CHEMISTRY", "PCT"]);
+const SCIENCES = new Set(["PHYSICS", "CHEMISTRY", "PCT", "SCIENCES"]);
 type GameConfig = { pitch: string; unlockAfter: string[]; scene: string; /** Part des jeux de la classe à gagner avant ce boss. */ unlockShare: number | null };
 export const configOf = (c: unknown): GameConfig => {
   const o = (c ?? {}) as Partial<GameConfig>;
@@ -150,7 +150,7 @@ export async function arena(userId: string): Promise<Arena> {
 
   // Boss de classe : il s'ouvre quand l'élève a gagné assez de jeux différents de sa classe.
   const regular = all.filter((c) => !c.classBoss), bosses = all.filter((c) => c.classBoss);
-  // Physique, chimie et PCT : chaque matière a son boss, qui ne compte que ses propres jeux. Les boss de maths ne comptent pas ceux des sciences.
+  // Physique, chimie, PCT et sciences du CM2 : chaque matière a son boss, qui ne compte que ses propres jeux. Les boss de maths ne comptent pas ceux des sciences.
   const side = (subject: string) => (SCIENCES.has(subject) ? subject : "AUTRES");
   // Les cartes mémo et les défis comptent comme des victoires, mais ne relèvent pas la barre : le boss ne s'éloigne jamais quand on ajoute des jeux.
   // Seuls comptent les jeux de leçon arrivés avec le boss : un jeu ajouté plus tard à la classe ne recule pas la barre.

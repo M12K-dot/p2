@@ -12,12 +12,14 @@ import { CHIMIE_PLUS, zNomme } from "./chimie-plus";
 import { MATHS_PLUS } from "./maths-plus";
 import { COLLEGE } from "./maths-college";
 import { PCT_MATHS } from "./maths-college";
+import { MATHS_SUITE, serieDite } from "./maths-suite";
+import { CHIMIE_SUITE, PHYSIQUE_SUITE } from "./sciences-suite";
 import { LYCEE } from "./maths-lycee";
 import { CHIMIE, NUCLEAIRE } from "./chimie";
 import { PHYSIQUE } from "./physique";
 
 export type { Corrige };
-const SOLVEURS = { MATH: [...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
+const SOLVEURS = { MATH: [...MATHS_SUITE, ...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...PHYSIQUE_SUITE, ...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_SUITE, ...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_SUITE, ...PHYSIQUE_SUITE, ...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
 
 /** En anglais : point décimal, virgule entre deux valeurs. */
 const anglais = (c: Corrige, l: Loc): Corrige => {
@@ -49,7 +51,7 @@ function memeValeur(a: string, b: string): boolean {
 function essayer(d: { texte: string; locale: Loc; matiere: Matiere; level: string }, enonce: string): Corrige | null {
   if (/(coupures|bissections?|bisections?|iterations)/i.test(d.texte)) return null;
   const s0 = sujet(d.texte, enonce, d.locale, d.matiere, d.level);
-  const s = d.matiere === "MATH" ? s0 : zNomme(s0);
+  const s = d.matiere === "MATH" ? serieDite(s0) : zNomme(s0);
   for (const f of SOLVEURS[d.matiere]) {
     try { const c = f(s); if (c && !/NaN|undefined|Infinity/.test(c.reponse + c.etapes.join(""))) return anglais(nettoie(c), d.locale); } catch { /* expression hors de portée : on passe au suivant */ }
   }

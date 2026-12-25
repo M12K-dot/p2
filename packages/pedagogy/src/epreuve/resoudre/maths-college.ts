@@ -26,6 +26,8 @@ export function lons(s: Sujet): Lon[] {
 /** Une longueur désignée par un mot placé juste avant ou juste après ; une seule valeur possible. */
 export function lon(l: readonly Lon[], mots: string, apres = mots): Lon | null {
   const A = new RegExp(`(?:${mots})[^\\d;.,]{0,26}$`), B = new RegExp(`^ ?(?:de |d'|in |of )?(?:sa |son |the )?(?:${apres})`);
+  // « 3 m de long, 2 m de large et 1,5 m de haut » : le mot collé après la mesure est le plus sûr.
+  for (const c of [l.filter((x) => x.q), l]) { const r = c.filter((x) => B.test(x.apres)); if (r.length && new Set(r.map((x) => `${x.v}${x.u}`)).size === 1) return r[0]!; }
   for (const c of [l.filter((x) => x.q), l]) { const r = c.filter((x) => A.test(x.avant) || B.test(x.apres)); if (r.length && new Set(r.map((x) => `${x.v}${x.u}`)).size === 1) return r[0]!; }
   return null;
 }
@@ -69,7 +71,7 @@ const echelle: Solveur = (s) => {
 const CAP = /(litres?|liters?|\ben l\b|combien de l\b|contenance|capacity)/;
 /** Aires et volumes des solides et des figures usuels, quand toutes les dimensions sont données. */
 const mesures: Solveur = (s) => {
-  const t = tout(s), l = lons(s), vol = /(volume|litres?|liters?|contenance|capacity|contenir|cylindree)/.test(s.pq), aire = /(\baire\b|superficie|\barea\b|surface)/.test(s.pq), per = /(perimetre|perimeter|circonference|circumference|longueur du cercle|cloture|grillage|fence|tour du)/.test(s.pq);
+  const t = tout(s), l = lons(s), vol = /(volume|litres?|liters?|contenance|capacity|contenir|cylindree)/.test(s.pq), aire = /(\baire\b|superficie|\barea\b|surface)/.test(s.pq), per = /(longueur (?:d'un|du|de ce) cercle|perimetre|perimeter|circonference|circumference|longueur du cercle|cloture|grillage|fence|tour du)/.test(s.pq);
   if (/k ?π/.test(s.pq) || [vol, aire, per].filter(Boolean).length !== 1 || !l.length || /(rapport|ratio|petite?|reduction|restant|reste|remaining|total cost|cout|prix|montant|hachur|shaded|en fonction de|in terms of|sur le plan|variable|∫|courbe|domaine|deduire l'aire du triangle)/.test(s.pq) || /(coupe|section|parallele a la base|hachure|shaded)/.test(s.pq)) return null;
   const L = lon(l, "longueur|long|length|longue"), W = lon(l, "largeur|large|width|wide|breadth"), H = lon(l, "hauteur|haute?|height|high|profondeur|profonde?|deep|depth|tall"), r0 = lon(l, "rayon|radius"), d0 = lon(l, "diametre|diameter|alesage"), c0 = lon(l, "cotes?|arete|sides?|edge"), rr = r0 ?? (d0 && { ...d0, v: d0.v.div(Q.of(2)) });
   const H2 = H ?? lon(l, "course");
@@ -202,7 +204,7 @@ export function tableau(s: Sujet): Tab | null {
   return null;
 }
 const donnees: Solveur = (s) => {
-  if (!/(modale|modal|moyenne|moyen|mean|average|frequence|pourcentage|percentage|effectif total|mediane|median|mode|combien d'eleves|population|angle)/.test(s.pq) || /(evolution|probab|quartile|taux|vitesse)/.test(s.pq)) return null;
+  if (!/(modale|modal|moyenne|moyen|mean|average|frequence|pourcentage|percentage|effectif total|mediane|median|mode|combien d'eleves|population|angle)/.test(s.pq) || /(ecart[- ]type|variance|standard deviation)/.test(s.pq) || /(evolution|probab|quartile|taux|vitesse)/.test(s.pq)) return null;
   const T = tableau(s); if (!T) return null;
   const N = T.n.reduce((a, b) => a.add(b), Q.ZERO), rep: string[] = [], et: string[] = [s.t(`Effectif total : ${f(N)}.`, `Total frequency: ${f(N)}.`)]; let c: Competence = "frequences";
   if (N.isZero()) return null;

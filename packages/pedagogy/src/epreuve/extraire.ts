@@ -65,7 +65,7 @@ export function expressions(texte: string, vars = "xtyabn"): Map<string, { e: E;
   for (const m of texte.matchAll(/(?<![A-Za-zÀ-ÿ'_(])([A-Z])\s*(?:\(\s*[a-z]\s*\)\s*)?=\s*/g)) {
     const r = texte.slice(m.index + m[0].length), x = expressionEnTete(r, vars);
     // « AB = 6 cm » n'est pas une expression : on écarte ce qui est suivi d'une unité ou d'une lettre.
-    if (x && x.src.length > 1 && !/^\s*[a-zA-Z°%²]/.test(r.slice(x.src.length, x.src.length + 2)) && !out.has(m[1]!)) out.set(m[1]!, x);
+    if (x && x.src.length > 1 && !/^\s*(?:[a-zA-Z]{1,2}(?![a-zà-ÿ])|(?:mol|min|FCFA|francs?|litres?|heures?|jours?|ans)\b|[°%²])/.test(r.slice(x.src.length, x.src.length + 8)) && !out.has(m[1]!)) out.set(m[1]!, x);
   }
   return out;
 }

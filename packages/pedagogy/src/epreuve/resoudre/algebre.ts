@@ -373,7 +373,7 @@ export function resoudreInequation(s: Sujet, r: Relation): Corrige | null {
 }
 
 const equations: Solveur = (s) => {
-  if (!/(resou|solve|solution|trouv\w*[^.]* tel|racines? de l'equation|roots? of|zeros? d|determin\w* .* tel|\|)/.test(s.pq) || /(ℂ|dans c\b|complex|syst|≡|\bmod|newton|dichotomie|encadr|combien de solutions|nombre de solutions|how many solutions|number of solutions|unique solution|solution unique|graphi)/.test(s.pq.replace(/from your graph|graphiquement ou par le calcul/, ""))) return null;
+  if (!/(resou|solve|solution|trouv\w*[^.]* (?:tel|verifi\w+)|racines? de l'equation|roots? of|zeros? d|determin\w* .* tel|\|)/.test(s.pq) || /(ℂ|dans c\b|complex|syst|≡|\bmod|newton|dichotomie|encadr|combien de solutions|nombre de solutions|how many solutions|number of solutions|unique solution|solution unique|graphi)/.test(s.pq.replace(/from your graph|graphiquement ou par le calcul/, ""))) return null;
   // P(x) = 0 ou P(x) < 0 avec P donné dans l'énoncé.
   const m = /(?<![A-Za-z'])([A-Za-z])\s*\(\s*([a-z])\s*\)\s*([=<>≤≥])\s*(-?\d+)/.exec(s.q);
   if (m) {
@@ -449,7 +449,9 @@ export function deuxInconnues(s: Sujet, [x, y]: [string, string], [a, b, c]: Lg,
 const systemeMarche: Solveur = (s) => {
   if (!/(prix|cout|cost|price|masse|weigh)/.test(s.pq)) return null;
   const t = `${s.pe}\n${s.pq}`.replace(/\n/g, " "), re = /(\d+) (?:\w+ de )?([a-z]+?)s?\b(?: [a-z]+){0,2}? (?:et|and) (\d+) ([a-z]+?)s?\b([^.;]*?)(\d{3,}) ?(?:f\b|fcfa|francs|frs|cfa)/g;
-  const l = [...t.matchAll(re)].filter((m) => !/\d/.test(m[5]!));
+  // « 3 billets pour adulte et 2 billets pour enfant » : le même objet, c'est le mot suivant qui distingue.
+  const t2 = t.replace(/(\d+) (billets?|tickets?|places?|entrees?|tickets?|kg|kilogrammes?|litres?|sacs?|cahiers?|livres?) (?:pour |d'|de |for |of )?(?:un |une |les? )?([a-z]+)/g, "$1 $3");
+  const l = [...(/(\d+) (billets?|tickets?|places?|entrees?|kg|sacs?|litres?) [^.;\d]{2,24}(?:et|and) \d+ \2/.test(t) ? t2 : t).matchAll(re)].filter((m) => !/\d/.test(m[5]!));
   if (l.length !== 2) return null;
   const [m, n] = l as [RegExpMatchArray, RegExpMatchArray];
   const droit = m[2] === n[2] && m[4] === n[4], inverse = m[2] === n[4] && m[4] === n[2];

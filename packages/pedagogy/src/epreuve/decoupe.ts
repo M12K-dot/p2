@@ -24,6 +24,8 @@ const ROMAINS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "x
 
 const TITRE = /^(partie|part|section|volet)\b\s*[:\-–]?\s*([A-Z0-9]{1,4})?/i;
 const EXO = /^(exercice|exercise|probl[èe]me|question|situation(?=\s*\d)|sujet)\b\s*(?:n\s*°\s*)?([0-9]{1,2}|[IVX]{1,4}|[A-D])?\b/i;
+/** Titres de parties courants, avec ou sans numéro : « II/ ÉVALUATION DES COMPÉTENCES 9 pts ». */
+const RUBRIQUE = /^(?:(?:[ivx]{1,4}|[a-d1-4])\s*[\/.):\-–]+\s*)?(?:evaluation (?:des (?:ressources|competences|savoirs)|de l'agir)|situation[- ]?(?:de )?(?:probleme|vie|integration)|agir competent|competences?\b|ressources\b|travaux (?:numeriques|geometriques)|activites (?:numeriques|geometriques)|(?:restitution|verification|application|utilisation) (?:des|directe|de)\b|applications? directes?|exploitation d)[^.?]{0,70}$/;
 const TACHE = /^(t[âa]che|task|consigne)\s*(\d{1,2})\s*[:.)\-–]*\s*/i;
 
 const POINTS = /[\s/,;.:]*[([]?\s*(?:\/\s*)?(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:pts?|points?|marks?|mks?)\b\.?\s*[)\]]?\s*\.?$/i;
@@ -45,6 +47,8 @@ function lireMarque(l: string): Marque[] {
   }
   if ((m = /^(?:q\s?)?(\d{1,2})\s*(?:[°º]\s*)?(?:[.)]\s*[\-–]?|[\-–](?=\s)|\/(?=\s)|\)-)\s*(?=\D)/i.exec(l)) && Number(m[1]) < 60)
     return [{ genre: "num", rang: Number(m[1]), marque: m[1]!, reste: l.slice(m[0].length) }];
+  // « A1) », « B3. » : la lettre dit la partie, le chiffre la question.
+  if ((m = /^([A-H])\s?(\d{1,2})\s*(?:[.)]|[\-–:](?=\s))\s*(?=\S)/.exec(l))) return [{ genre: "num", rang: Number(m[2]), marque: m[1]! + m[2]!, reste: l.slice(m[0].length) }];
   if ((m = /^\(([ivx]{1,4})\)\s*/.exec(l)) && ROMAINS.includes(m[1]!)) return [
     { genre: "roman", rang: ROMAINS.indexOf(m[1]!) + 1, marque: m[1]!, reste: l.slice(m[0].length) },
     ...(m[1]!.length === 1 ? [{ genre: "alphaP" as const, rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }] : []),
@@ -54,10 +58,11 @@ function lireMarque(l: string): Marque[] {
     ...(m[1]!.length === 1 ? [{ genre: "alpha" as const, rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }] : []),
   ];
   if ((m = /^\(([a-k])\)\s*/.exec(l))) return [{ genre: "alphaP", rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }];
-  if ((m = /^([a-k])\s?(?:[)]|[.](?=\s)|[\-–](?=\s)|°\)?)\s*/.exec(l))) return [{ genre: "alpha", rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }];
+  if ((m = /^([a-k])\s?(?:[)]|[.](?=\s)|\/(?=\s)|[\-–](?=\s)|°\)?)\s*/.exec(l))) return [{ genre: "alpha", rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }];
   if ((m = /^([IVX]{1,4})\s?(?:[.)]|[\-–])\s*(?=\S)/.exec(l)) && ROMAINS.includes(m[1]!.toLowerCase()))
     return [{ genre: "ROMAIN", rang: ROMAINS.indexOf(m[1]!.toLowerCase()) + 1, marque: m[1]!, reste: l.slice(m[0].length) }];
   if ((m = /^([A-H])\s?(?:[.)\/]|[\-–])\s+(?=\S)/.exec(l))) return [{ genre: "MAJ", rang: m[1]!.charCodeAt(0) - 64, marque: m[1]!, reste: l.slice(m[0].length) }];
+  if (l.length < 110 && RUBRIQUE.test(plat(l))) return [{ genre: "titre", rang: 0, marque: l.slice(0, 60), reste: "" }];
   if ((m = TITRE.exec(l)) && l.length < 160) return [{ genre: "titre", rang: 0, marque: l.slice(0, 60), reste: "" }];
   if ((m = EXO.exec(l)) && ((l.length < 160 && !/[?]/.test(l)) || (m[2] && /^\s*[:.)\-–/]/.test(l.slice(m[0].length))))) {
     const reste = l.slice(m[0].length);
@@ -69,10 +74,10 @@ function lireMarque(l: string): Marque[] {
   return [];
 }
 
-const ENTETE = /\b(dur[ée]e|coef|coefficient|time allowed|ann[ée]e scolaire|[ée]preuve de|session|classe|minist[èe]re|r[ée]publique|d[ée]l[ée]gation|lyc[ée]e|coll[èe]ge|high school|paix|baccalaur[ée]at|probatoire|bepc|mock|dur[ée]e|duration|time|subject|mati[èe]re|niveau|professeur|teacher|examinat(?:ion|eur)|s[ée]quence|trimestre|trimestrielle|sommative|devoir|composition|contr[ôo]le|groupe scolaire|institut|complexe scolaire|school|college)\b/i;
+const ENTETE = /\b(dur[ée]e|coef|coefficient|time allowed|ann[ée]e scolaire|[ée]preuve de|session|classe|minist[èe]re|r[ée]publique|d[ée]l[ée]gation|lyc[ée]e|coll[èe]ge|high school|d[ée]partement|paix|baccalaur[ée]at|probatoire|bepc|mock|dur[ée]e|duration|time|subject|mati[èe]re|niveau|professeur|teacher|examinat(?:ion|eur)|s[ée]quence|trimestre|trimestrielle|sommative|devoir|composition|contr[ôo]le|groupe scolaire|institut|complexe scolaire|school|college)\b/i;
 const PIED = /^(pr[ée]sentation( g[ée]n[ée]rale)?|bonne chance|good luck|end( of paper)?|fin|examinateur|page \d+)\b.{0,40}$/i;
 /** Verbes et tournures d'une vraie question. */
-export const CONSIGNE = /\b(calcule[rz]?|d[ée]termine[rz]?|r[ée]sou(dre|s|dez)|montre[rz]?|d[ée]montre[rz]?|justifie[rz]?|donne[rz]?|[ée]cri(re|s|vez)|[ée]nonce[rz]?|d[ée]fini(r|s|ssez)|trouve[rz]?|cite[rz]?|nomme[rz]?|[ée]tudie[rz]?|trace[rz]?|constru(ire|is|isez)|repr[ée]sente[rz]?|d[ée]velopp|factoris|simplifi|v[ée]rifie[rz]?|d[ée]dui|compl[èe]te|[ée]quilibre[rz]?|quel(le)?s?|combien|pourquoi|comment|convertir|convertis|range[rz]?|compare[rz]?|place[rz]?|explique[rz]?|[ée]value[rz]?|exprime[rz]?|pr[ée]cise[rz]?|indique[rz]?|identifie[rz]?|find|calculate|solve|show|state|define|prove|draw|sketch|write|determine|evaluate|simplify|factori[sz]e|expand|express|how (many|much|long|far)|what|which|why|explain|describe|give|name|copy|complete|balance|list|deduce|mention|suggest)\b/i;
+export const CONSIGNE = /\b(calcule[rz]?|d[ée]termine[rz]?|r[ée]sou(dre|s|dez)|montre[rz]?|d[ée]montre[rz]?|justifie[rz]?|donne[rz]?|[ée]cri(re|s|vez)|[ée]nonce[rz]?|d[ée]fini(r|s|ssez)|trouve[rz]?|cite[rz]?|nomme[rz]?|[ée]tudie[rz]?|trace[rz]?|constru(ire|is|isez)|repr[ée]sente[rz]?|d[ée]velopp|factoris|simplifi|v[ée]rifie[rz]?|d[ée]dui|compl[èe]te|[ée]quilibre[rz]?|quel(le)?s?|combien|pourquoi|comment|convertir|convertis|range[rz]?|compare[rz]?|place[rz]?|explique[rz]?|[ée]value[rz]?|exprime[rz]?|pr[ée]cise[rz]?|indique[rz]?|identifie[rz]?|find|calculate|solve|show|state|define|prove|draw|sketch|write|determine|evaluate|simplify|factori[sz]e|expand|express|how (many|much|long|far)|what|which|why|explain|describe|give|name|copy|complete|balance|list|deduce|mention|suggest|effectue[rz]?|pose[rz]?|aide[rz]?|propose[rz]?|recopie[rz]?|r[ée]duire)\b/i;
 
 export function decouper(source: string): QuestionLue[] {
   // « a) 32   b) −32   c) 64 » sur une ligne : une réponse par ligne.
@@ -135,7 +140,7 @@ export function decouper(source: string): QuestionLue[] {
     const t = n.texte.trim();
     const ici = n === racine ? chemin : [...chemin, n];
     // QCM : la phrase commune est la question, a) b) c) sont les réponses proposées.
-    const qcm = n.enfants.length >= 2 && n.enfants.length <= 5 && t && n.enfants.every((e) => !e.enfants.length && /^(alpha|alphaP|MAJ|roman)$/.test(e.genre) && e.texte.trim().length < 90 && !CONSIGNE.test(plat(e.texte))) && (!/\b(calcul|resou|ecri[rst]|determin|donne[rz]?\b|factoris|develop|trouv|simplif|solve|find|evaluate|work out|convert|compar|range|express|write|complet|construi|trace)/.test(plat(t)) || /(choisi|bonne reponse|reponse juste|correct answer|choose)/.test(plat(t))) && (/(:|\?|…|=|est|is|\.)$/.test(bareme(t).texte) || /(choisi|bonne reponse|correct)/.test(plat(t)));
+    const qcm = n.enfants.length >= 2 && n.enfants.length <= 5 && t && n.enfants.every((e) => !e.enfants.length && /^(alpha|alphaP|MAJ|roman)$/.test(e.genre) && e.texte.trim().length < 90 && !CONSIGNE.test(plat(e.texte))) && (!/\b(effectu|calcul|resou|ecri[rst]|determin|donne[rz]?\b|factoris|develop|trouv|simplif|solve|find|evaluate|work out|convert|compar|range|express|write|complet|construi|trace)/.test(plat(t)) || /(choisi|bonne reponse|reponse juste|correct answer|choose)/.test(plat(t))) && (/(:|\?|…|=|est|is|\.)$/.test(bareme(t).texte) || /(choisi|bonne reponse|correct)/.test(plat(t)));
     if (qcm) {
       const { texte, points } = bareme(t);
       out.push({ repere: repere(ici), enonce: contexte.map((x) => bareme(x).texte).join("\n").trim(), texte: `${texte}\n${n.enfants.map((e) => `${e.marque}) ${bareme(e.texte.trim()).texte.replace(/[;,.]\s*$/, "")}`).join("\n")}`, points, exercice: Math.max(0, exercice) });

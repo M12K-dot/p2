@@ -35,7 +35,7 @@ export function grandeurs(s: Sujet): Grandeur[] {
   let phrase = 0;
   for (const [ou, txt] of [["e", s.e], ["q", s.q]] as const) for (const ph of txt.split(/(?<=[.?!;])\s+|\n/)) {
     phrase++;
-    const p = ph.replace(/(\d)\s*°\s*([Cc])\b/g, "$1 °C");
+    const p = ph.replace(/(\d)\s*°\s*([Cc])\b/g, "$1 °C").replace(/(?<![×x*.,\d]\s*)(?<![\d.,])10\^\(?(-?\d+)\)?/g, "1 × 10^($1)");
     for (const m of p.matchAll(RE)) {
       const u = UX.find((x) => x.re.test(m[4]!)); if (!u) continue;
       // « l'eau à 1 mol » : le signe moins collé à une plage « 2-5 cm » n'est pas un signe.

@@ -11,7 +11,8 @@ import { z } from "zod";
 import { MathError, Q } from "./numbers";
 import { formatQ } from "./format";
 import { GridSchema, inGrid, ratOf, type Grid } from "./boards";
-import { Claim, arity, tryClaim } from "./claims";
+import { arity, tryClaim, type Claim } from "./claims";
+import { ClaimSchema } from "./claim-schema";
 import type { Result, Verdict } from "./validate";
 
 const rat = z.string().regex(/^-?\d+(\/\d+)?$/, "rationnel attendu, ex. -3/2");
@@ -176,7 +177,7 @@ export type TreeSpec = z.infer<typeof TreeSpec>;
 // ───────── affirmation à juger ─────────
 
 export const WitnessSpec = z.object({
-  type: z.literal("WITNESS"), claim: Claim, truth: z.boolean(),
+  type: z.literal("WITNESS"), claim: ClaimSchema, truth: z.boolean(),
   /** Entiers proposés à l'essai. */
   min: z.int(), max: z.int(), start: z.array(z.int()).min(1).max(2),
   /** Un contre-exemple, si l'affirmation est fausse. */

@@ -4,22 +4,14 @@
  * pour montrer les deux membres pendant que l'élève cherche, le serveur pour
  * juger son contre-exemple. Rien ici ne dit si l'affirmation est vraie.
  */
-import { z } from "zod";
-
-const poly = z.array(z.int()).min(1).max(5);
-export const Claim = z.discriminatedUnion("kind", [
-  /** Pour tout entier x : l(x) rel r(x). Coefficients c0, c1, c2… */
-  z.object({ kind: z.literal("poly"), l: poly, r: poly, rel: z.enum(["=", "<", "≤", ">", "≥"]) }),
-  /** Si n est divisible par chacun de ces nombres, alors il l'est par `then`. */
-  z.object({ kind: z.literal("div"), by: z.array(z.int().min(2)).min(1).max(3), then: z.int().min(2) }),
-  /** Pour tout entier naturel n, ce polynôme est un multiple de `by`. */
-  z.object({ kind: z.literal("multiple"), p: poly, by: z.int().min(2) }),
-  /** Pour tout entier naturel n, ce polynôme est un nombre premier. */
-  z.object({ kind: z.literal("prime"), p: poly }),
-  /** Deux nombres a et b, une « règle » célèbre. */
-  z.object({ kind: z.literal("pair"), rule: z.enum(["sqrt-sum", "square-sum", "abs-sum", "square-order", "inverse-order", "square-product", "abs-product"]) }),
-]);
-export type Claim = z.infer<typeof Claim>;
+type Poly = number[];
+/** Forme d'une affirmation ; claim-schema.ts la contrôle côté serveur, ce fichier reste sans dépendance pour le navigateur. */
+export type Claim =
+  | { kind: "poly"; l: Poly; r: Poly; rel: "=" | "<" | "≤" | ">" | "≥" }
+  | { kind: "div"; by: number[]; then: number }
+  | { kind: "multiple"; p: Poly; by: number }
+  | { kind: "prime"; p: Poly }
+  | { kind: "pair"; rule: "sqrt-sum" | "square-sum" | "abs-sum" | "square-order" | "inverse-order" | "square-product" | "abs-product" };
 /** Ce que donne un essai : les deux membres écrits, et si l'affirmation tient ; `out` : l'essai ne respecte pas l'hypothèse. */
 export type Trial = { left: string; right: string; ok: boolean; out: boolean };
 

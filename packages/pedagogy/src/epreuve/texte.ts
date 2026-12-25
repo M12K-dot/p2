@@ -22,6 +22,8 @@ export function propre(s: string): string {
 
 export function canon(s: string): string {
   return propre(s)
+    // la flèche d'un vecteur se dessine, elle ne change pas le calcul
+    .replace(/\u20d7/g, "")
     .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ]+)/g, (m) => {
       const e = map(m, SUP, SUP_ASCII);
       return /^\d$|^n$/.test(e) ? `^${e}` : `^(${e})`;

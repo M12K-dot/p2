@@ -1,5 +1,5 @@
 /**
- * Jeux « cartes mémo » et « méthode et calcul malin » tels que publiés en production (état du 25 déc. 2026, main 3771805).
+ * Jeux « cartes mémo » et « méthode et calcul malin » tels que publiés en production (état du 25 déc. 2026, main de7adfd).
  * Ne jamais modifier : un jeu publié garde son code, son nom et ses manches ; les ajouts viennent après (plus.ts).
  * Après chaque mise en ligne qui en ajoute, régénérer ce fichier depuis le nouvel état de production.
  */
@@ -208,6 +208,7 @@ export const FROZEN_PLUS: Readonly<Record<string, { order: number; games: readon
     ["cartes", "Memo: Algebra (continued)", ["memo-factoriser", "memo-systeme-marche", "memo-inequation", "memo-suite-terme", "memo-equation-produit"]],
     ["cartes", "Memo: Geometry and trigonometry (continued)", ["memo-relevements", "memo-arc-secteur", "memo-perimetre-aire", "memo-pythagore", "memo-trigo-rapport"]],
     ["cartes", "Memo: Statistics, probability and sets (continued)", ["memo-frequences", "memo-stats", "memo-proba", "memo-ensembles"]],
+    ["cartes", "Memo: Geometry and trigonometry (continued) 2", ["memo-transformations", "memo-pythagore", "memo-trigo-rapport", "memo-angle-cercle", "memo-volume"]],
   ] },
   "FORM_5/memo-additional": { order: 801, games: [
     ["cartes", "Memo: Additional mathematics", ["memo-reste-polynome", "memo-somme-produit", "memo-denombrement", "memo-derivee-poly", "memo-integrale", "memo-cinematique"]],
@@ -302,6 +303,7 @@ export const FROZEN_PLUS: Readonly<Record<string, { order: number; games: readon
     ["cartes", "Le grand mélange", ["memo-evolutions", "memo-extremum", "memo-stats", "memo-proba"]],
     ["cartes", "Mémo : Étude de fonctions (suite)", ["memo-rentabilite", "memo-derivee-poly", "memo-tangente", "memo-extremum"]],
     ["cartes", "Mémo : Statistiques à deux variables (suite)", ["memo-frequences", "memo-ecart-type", "memo-point-moyen", "memo-stats"]],
+    ["cartes", "Mémo : Suites et placements (suite)", ["memo-suite-nature", "memo-suite-terme", "memo-suite-somme", "memo-interets", "memo-evolutions"]],
   ] },
   "TERMINALE/memo-limites-derivees": { order: 801, games: [
     ["cartes", "Mémo : Limites et dérivées", ["memo-limites", "memo-derivee-composee"]],
@@ -354,9 +356,11 @@ export const FROZEN_PLUS: Readonly<Record<string, { order: number; games: readon
     ["cartes", "Memo: Exponentials and logarithms", ["memo-logarithmes", "memo-ln-simplifier", "memo-ln-exp-equation"]],
     ["cartes", "Memo: Sequences and counting", ["memo-suite-terme", "memo-suite-nature", "memo-denombrement"]],
     ["cartes", "The big shuffle", ["memo-reste-polynome", "memo-extremum", "memo-equation-trigo", "memo-ln-exp-equation", "memo-denombrement"]],
+    ["cartes", "Memo: Numerical methods and logic", ["memo-methodes-numeriques", "memo-logique"]],
   ] },
   "LOWER_SIXTH/memo-further": { order: 801, games: [
     ["cartes", "Memo: Further mathematics: matrices and vectors", ["memo-matrice-produit", "memo-vecteurs-3d"]],
+    ["cartes", "Memo: Further mathematics: matrices and vectors (continued)", ["memo-plans-3d", "memo-transformations", "memo-matrice-produit", "memo-vecteurs-3d"]],
   ] },
   "LOWER_SIXTH/defis": { order: 850, games: [
     ["danse", "The recipe in order", ["etapes-signe-trinome", "etapes-ln-simplifier"]],
@@ -378,13 +382,16 @@ export const FROZEN_PLUS: Readonly<Record<string, { order: number; games: readon
   "UPPER_SIXTH/memo-mechanics": { order: 801, games: [
     ["cartes", "Memo: Mechanics", ["memo-cinematique", "memo-quantite-mouvement"]],
     ["danse", "Steps: Mechanics", ["etapes-cinematique"]],
+    ["cartes", "Memo: Mechanics (continued)", ["memo-plan-incline", "memo-projectile", "memo-travail-energie", "memo-moments", "memo-cinematique"]],
   ] },
   "UPPER_SIXTH/memo-statistics": { order: 802, games: [
     ["cartes", "Memo: Statistics", ["memo-arbre-proba", "memo-binomiale", "memo-esperance"]],
     ["danse", "Steps: Statistics", ["etapes-binomiale"]],
+    ["cartes", "Memo: Statistics (continued)", ["memo-loi-normale", "memo-poisson", "memo-intervalle-confiance", "memo-point-moyen", "memo-arbre-proba"]],
   ] },
   "UPPER_SIXTH/memo-further": { order: 803, games: [
     ["cartes", "Memo: Further mathematics", ["memo-serie-somme", "memo-equa-diff", "memo-matrice-produit"]],
+    ["cartes", "Memo: Further mathematics (continued)", ["memo-coordonnees-polaires", "memo-mhs", "memo-plans-3d", "memo-transformations", "memo-coniques"]],
   ] },
   "UPPER_SIXTH/defis": { order: 850, games: [
     ["danse", "The recipe in order", ["etapes-suite-somme", "etapes-complexe-calcul"]],
@@ -423,6 +430,7 @@ export const FROZEN_PLUS: Readonly<Record<string, { order: number; games: readon
     ["cartes", "Mémo : Dérivée et optimum", ["memo-derivee-poly", "memo-extremum"]],
     ["cartes", "Mémo : Statistiques", ["memo-stats", "memo-point-moyen"]],
     ["cartes", "Le grand mélange", ["memo-evolutions", "memo-droite-lecture", "memo-radians-base", "memo-suite-terme", "memo-extremum"]],
+    ["cartes", "Mémo : Statistiques (suite)", ["memo-ecart-type", "memo-stats", "memo-point-moyen"]],
   ] },
   "PREMIERE_TECH/defis": { order: 850, games: [
     ["danse", "La recette dans l'ordre", ["etapes-fraction-calcul", "etapes-extremum"]],
@@ -442,6 +450,7 @@ export const FROZEN_PLUS: Readonly<Record<string, { order: number; games: readon
     ["cartes", "Mémo : Emprunts et placements", ["memo-interets", "memo-suite-somme", "memo-amortissement"]],
     ["cartes", "Mémo : Coniques", ["memo-coniques"]],
     ["cartes", "Le grand mélange", ["memo-module-argument", "memo-extremum", "memo-stats", "memo-amortissement", "memo-coniques"]],
+    ["cartes", "Mémo : Emprunts et placements (suite)", ["memo-emprunt", "memo-interets", "memo-suite-somme", "memo-amortissement"]],
   ] },
   "TERMINALE_TECH/defis": { order: 850, games: [
     ["danse", "La recette dans l'ordre", ["etapes-complexe-calcul", "etapes-suite-somme"]],
@@ -467,5 +476,58 @@ export const FROZEN_PLUS: Readonly<Record<string, { order: number; games: readon
     ["griot", "L'échauffement du griot", ["calcul-mental", "estimation"]],
     ["danse", "Le chemin du marché", ["etapes-derivee-poly"]],
     ["griot", "Dérivées éclair, les tours de i", ["malin-derivees", "malin-complexes"]],
+  ] },
+  "CONCOURS_BEPC/memo": { order: 800, games: [
+    ["cartes", "Mémo : Calcul numérique", ["memo-fraction-calcul", "memo-puissances", "memo-radicaux"]],
+    ["cartes", "Mémo : Équations et systèmes", ["memo-equation-1", "memo-systeme", "memo-systeme-marche"]],
+    ["cartes", "Mémo : Géométrie", ["memo-pythagore", "memo-thales", "memo-distance-milieu"]],
+    ["cartes", "Mémo : Aires, volumes et conversions", ["memo-perimetre-aire", "memo-volume", "memo-conversion"]],
+    ["cartes", "Mémo : Statistiques", ["memo-stats"]],
+    ["cartes", "Le grand mélange", ["memo-radicaux", "memo-systeme-marche", "memo-distance-milieu", "memo-conversion", "memo-stats"]],
+  ] },
+  "CONCOURS_BEPC/defis": { order: 850, games: [
+    ["danse", "La recette dans l'ordre", ["etapes-fraction-calcul", "etapes-puissances"]],
+    ["danse", "Le fil du tisserand", ["etapes-equation-1", "etapes-systeme"]],
+    ["danse", "Les pas de la danse", ["etapes-pythagore", "etapes-thales"]],
+    ["griot", "Le calcul du griot", ["calcul-mental"]],
+    ["griot", "À vue d'œil", ["estimation"]],
+    ["danse", "Le chemin du marché", ["etapes-stats"]],
+    ["danse", "Les marches du palais", ["etapes-distance-milieu"]],
+    ["griot", "Fractions malines, puissances express", ["malin-fractions", "malin-puissances"]],
+    ["griot", "Racines de tête", ["malin-racines"]],
+    ["griot", "Équations éclair", ["malin-equations"]],
+    ["griot", "Les trios de Pythagore", ["malin-pythagore"]],
+    ["griot", "Conversions express", ["malin-conversions"]],
+    ["griot", "Moyennes malines", ["malin-stats"]],
+  ] },
+  "CONCOURS_BAC/memo": { order: 800, games: [
+    ["cartes", "Mémo : Analyse", ["memo-limites", "memo-derivee-poly", "memo-derivee-composee", "memo-extremum", "memo-primitive", "memo-integrale"]],
+    ["cartes", "Mémo : Suites", ["memo-suite-terme", "memo-suite-somme", "memo-suite-limite"]],
+    ["cartes", "Mémo : Complexes et équations différentielles", ["memo-module-argument", "memo-racines-complexes", "memo-equa-diff"]],
+    ["cartes", "Mémo : Géométrie", ["memo-coniques", "memo-similitude", "memo-plans-3d"]],
+    ["cartes", "Mémo : Arithmétique", ["memo-congruences", "memo-bezout"]],
+    ["cartes", "Mémo : Probabilités et statistiques", ["memo-proba", "memo-arbre-proba", "memo-binomiale", "memo-ecart-type", "memo-point-moyen"]],
+    ["cartes", "Mémo : Calcul et algèbre", ["memo-calcul-mental", "memo-estimation", "memo-puissances", "memo-evolutions", "memo-valeur-absolue", "memo-ln-exp-equation", "memo-matrice-produit"]],
+    ["cartes", "Mémo : Mathématiques professionnelles", ["memo-escompte", "memo-emprunt", "memo-interets", "memo-douane", "memo-doses-soins"]],
+    ["cartes", "Le grand mélange", ["memo-integrale", "memo-suite-limite", "memo-equa-diff", "memo-plans-3d", "memo-bezout"]],
+  ] },
+  "CONCOURS_BAC/defis": { order: 850, games: [
+    ["danse", "La recette dans l'ordre", ["etapes-extremum", "etapes-integrale"]],
+    ["danse", "Le fil du tisserand", ["etapes-suite-somme"]],
+    ["danse", "Les pas de la danse", ["etapes-binomiale"]],
+    ["danse", "La recette dans l'ordre 2", ["etapes-puissances"]],
+    ["griot", "Le calcul du griot", ["calcul-mental"]],
+    ["griot", "À vue d'œil", ["estimation"]],
+    ["danse", "Le chemin du marché", ["etapes-derivee-poly"]],
+    ["danse", "Les marches du palais", ["etapes-suite-terme"]],
+    ["danse", "La corde du puits", ["etapes-interets"]],
+    ["danse", "Le tressage", ["etapes-equa-diff"]],
+    ["danse", "La chaîne des pirogues", ["etapes-ln-exp-equation"]],
+    ["griot", "Hausses et baisses de tête, puissances express", ["malin-evolutions", "malin-puissances"]],
+    ["griot", "Dérivées éclair, aires de tête", ["malin-derivees", "malin-primitives"]],
+    ["griot", "Les sommes de Gauss", ["malin-suites"]],
+    ["griot", "Probabilités de tête", ["malin-probas"]],
+    ["griot", "Le dernier chiffre", ["malin-congruences"]],
+    ["griot", "Intérêts de tête", ["malin-interets"]],
   ] },
 };

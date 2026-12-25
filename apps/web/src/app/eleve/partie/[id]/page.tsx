@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import { ARCADE_PREFIX } from "@p2/pedagogy";
+import { placePath, readPlace } from "@/lib/game-places";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { gameSession } from "@/server/games/service";
@@ -12,8 +12,8 @@ export async function generateMetadata() {
   return { title: t.games.pageTitle };
 }
 
-export default async function PartiePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function PartiePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ de?: string | string[] }> }) {
+  const [{ id }, { de }] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
   const s = await requireUser({ roles: ["STUDENT"] });
   const view = await gameSession(s.user.id, id).catch((e) => {
@@ -21,6 +21,7 @@ export default async function PartiePage({ params }: { params: Promise<{ id: str
     if (e instanceof LearningError && (e.status === 404 || e.status === 403)) notFound();
     throw e;
   });
-  if (view.status === "ABANDONED") redirect(view.game.chapterSlug.startsWith(ARCADE_PREFIX) ? "/eleve/jeux" : `/eleve/chapitre/${view.game.chapterSlug}/jeux`);
-  return <GamePlayer key={view.sessionId} initial={view} />;
+  const place = readPlace(de) ?? view.game.chapterSlug;
+  if (view.status === "ABANDONED") redirect(placePath(place, { game: view.game.code }));
+  return <GamePlayer key={view.sessionId} initial={view} place={place} />;
 }

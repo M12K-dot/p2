@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { SceneArt } from "@/components/game/scene-art";
 import { startGameFormAction } from "@/app/actions/games";
 import { buttonClass } from "@/components/ui/button";
+import { Fold } from "@/components/ui/fold";
 import { nextStep } from "@/server/learning/next-step";
 import { arena } from "@/server/games/catalog";
 import { dueCount } from "@/server/memo/service";
@@ -39,6 +40,9 @@ export default async function EleveAccueil() {
     studentChapters(s.user.id), studentSyllabi(s.user.id), accessFor(system("droits d'accès de l'élève connecté"), s.user.id),
     arena(s.user.id), rewardsProfile(s.user.id, new Date(), locale), dueCount(s.user.id),
   ]);
+  // même ordre de matières que dans l'arène : celle du programme de la classe d'abord
+  const rank = new Map([...jeux.chapters].reverse().map((c, i) => [c.subject.code, i]));
+  subjects.sort((x, y) => (rank.get(y.code) ?? -1) - (rank.get(x.code) ?? -1));
   const daily = rewards?.missions.filter((m) => m.kind === "DAILY") ?? [];
   const until = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-CM", { dateStyle: "long", timeZone: "Africa/Douala" });
   const step = nextStep(jeux, due);
@@ -76,7 +80,7 @@ export default async function EleveAccueil() {
                 <p className="leading-snug text-white/85">{step.kind === "review" ? d.reviewText : step.game.pitch}</p>
                 {step.kind === "review" ? <Link href="/eleve/memo" className={buttonClass("soleil", "lg", "mt-auto")}>{d.reviewGo}</Link> : (
                   <form action={startGameFormAction} className="mt-auto pt-2">
-                    <input type="hidden" name="code" value={step.game.code} /><input type="hidden" name="chapter" value={step.chapter} />
+                    <input type="hidden" name="code" value={step.game.code} /><input type="hidden" name="chapter" value={step.game.place} />
                     {step.kind === "resume" ? null : <input type="hidden" name="level" value={step.level} />}
                     <button className={buttonClass("soleil", "lg")}>{step.kind === "resume" ? t.games.resume : `${t.games.play}, ${t.games.level(step.level).toLowerCase()}`}</button>
                   </form>
@@ -122,9 +126,9 @@ export default async function EleveAccueil() {
 
       <section aria-labelledby="matieres" className="space-y-5">
         <h2 id="matieres" className="text-2xl font-bold">{d.subjects}</h2>
-        {subjects.length === 0 ? <Card><p className="text-encre-2">{d.empty}</p></Card> : subjects.map((sub) => (
-          <div key={sub.code}>
-            <h3 className="mb-3 text-lg font-bold text-encre-2">{locale === "en" ? sub.nameEn ?? sub.name : sub.name}</h3>
+        {subjects.length === 0 ? <Card><p className="text-encre-2">{d.empty}</p></Card> : subjects.map((sub, i) => {
+          const name = locale === "en" ? sub.nameEn ?? sub.name : sub.name;
+          const chapters = (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {sub.chapters.map((c) => {
                 const pct = c.lessons ? Math.round((c.completed / c.lessons) * 100) : 0;
@@ -144,8 +148,12 @@ export default async function EleveAccueil() {
                 );
               })}
             </ul>
-          </div>
-        ))}
+          );
+          // plusieurs matières : une par volet, la première ouverte, pour ne pas passer de l'une à l'autre en faisant défiler
+          return subjects.length > 1
+            ? <Fold key={sub.code} title={<h3>{name}</h3>} aside={sub.chapters.length} open={i === 0}>{chapters}</Fold>
+            : <div key={sub.code}><h3 className="mb-3 text-lg font-bold text-encre-2">{name}</h3>{chapters}</div>;
+        })}
       </section>
       {programmes.length ? (
         <section aria-labelledby="programme" className="space-y-3">

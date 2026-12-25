@@ -85,3 +85,19 @@ export async function signup(key, profil, values) {
   C[key] = r.cookies.find((c) => c.startsWith("p2_session="));
   return r;
 }
+
+const links = (html, re) => [...new Set([...html.matchAll(re)].map((m) => unesc(m[1])))];
+/**
+ * Fait le chemin d'un élève : matières, leçons, types de révision. Rend la page
+ * de chaque jeu ({ code: page }) et la liste des pages vues, chacune avec ses jeux.
+ */
+export async function gamePages(who) {
+  const home = await get("/eleve/jeux", who), bySubject = links(home.html, /href="(\/eleve\/jeux\?matiere=[A-Z_]+)"/g);
+  const lists = [home, ...(await Promise.all(bySubject.map((u) => get(u, who))))];
+  const urls = [...new Set(lists.flatMap((l) => links(l.html, /href="(\/eleve\/chapitre\/[a-z0-9-]+\/jeux|\/eleve\/jeux\/(?:cartes|etapes|calcul)\?matiere=[A-Z_]+)"/g)))];
+  const pages = [{ url: "/eleve/jeux", ...home }];
+  for (const url of urls) pages.push({ url, ...(await get(url, who)) });
+  const out = {};
+  for (const p of pages) { p.codes = links(p.html, /name="code" value="([a-z0-9-]+)"/g); for (const c of p.codes) out[c] ??= p.url; }
+  return { of: out, pages, lists, subjects: bySubject };
+}

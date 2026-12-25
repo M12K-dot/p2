@@ -18,6 +18,7 @@ const { registerUser } = await import("@/server/auth/service");
 const { arena } = await import("@/server/games/catalog");
 const games = await import("@/server/games/service");
 const learning = await import("@/server/learning/service");
+const { subjectsOf, byType } = await import("@/lib/arena-view");
 const gam = await import("@/server/gamification/service");
 const lb = await import("@/server/gamification/leaderboard");
 
@@ -157,6 +158,55 @@ describe.runIf(process.env.ARCADE_FULL)("tous les jeux, tous les niveaux, joués
     }));
     console.log(`${done.reduce((x, y) => x + y, 0)} jeux gagnés à tous leurs niveaux, ${done.length} classes`);
   }, 600_000);
+});
+
+describe("rangement : matière, leçon, type", () => {
+  const CASES = [...CLASSES.map((c) => [c.name, c, undefined] as const), ...CLASSES.filter((c) => c.level === "TERMINALE" || c.level === "PREMIERE").flatMap((c) => ["C", "D", "A4"].map((s) => [`${c.name} ${s}`, c, s] as const))];
+  it.each(CASES)("%s : chaque jeu a sa place, et une leçon ne montre que ses exercices", async (_, c, track) => {
+    const id = await student(c.level, c.curriculum, track), a = await arena(id), subjects = subjectsOf(a);
+    const seen = new Set<string>();
+    for (const s of subjects) {
+      for (const [i, l] of s.lessons.entries()) {
+        const page = await games.gamesForChapter(id, l.slug);
+        if (page.kind !== "lesson") throw new Error(`${l.slug} : ${page.kind}`);
+        expect([page.subject.code, page.index, page.lesson.games.map((g) => g.code)]).toEqual([s.code, i, l.games.map((g) => g.code)]);
+        expect([page.before?.slug, page.after?.slug]).toEqual([s.lessons[i - 1]?.slug, s.lessons[i + 1]?.slug]);
+        // rien d'une autre leçon : un jeu d'ici est de ce chapitre, ou ne travaille que ses compétences
+        const own = ARCADE_CHAPTERS.find((x) => x.level === c.level && x.slug === l.slug), skills = new Set((own?.pool ?? []).map((e) => e.skill));
+        if (own) for (const g of l.games) {
+          const src = ARCADE_CHAPTERS.flatMap((x) => (x.level === c.level ? x.games.map((y) => ({ x, y })) : [])).find((z) => z.y.code === g.code)!;
+          const mine = new Set(src.y.rules.rounds.map((r) => src.x.pool.find((e) => e.generator === r.generator)!.skill));
+          expect([...mine].filter((k) => !skills.has(k)), `${l.slug} / ${g.name}`).toEqual([]);
+        }
+        const typed = byType(l.games).flatMap((t) => t.games.map((g) => g.code));
+        expect([...typed].sort()).toEqual(l.games.map((g) => g.code).sort());
+        typed.forEach((x) => seen.add(x));
+      }
+      for (const r of s.revision) for (const { game, lesson } of r.games) {
+        seen.add(game.code);
+        // un mémo de leçon est rangé dans la leçon dont il porte le titre, sauf s'il emprunte des compétences à une autre
+        const title = game.name.match(/^(?:Mémo : |Memo: )(.+)$/)?.[1], named = ARCADE_CHAPTERS.find((x) => x.level === c.level && x.kind === "chapter" && x.title === title && s.lessons.some((l) => l.slug === x.slug));
+        const src = named && ARCADE_CHAPTERS.find((x) => x.level === c.level && x.games.some((g) => g.code === game.code))!;
+        const uses = src?.games.find((g) => g.code === game.code)!.rules.rounds.map((r) => src.pool.find((e) => e.generator === r.generator)!.skill) ?? [];
+        if (named && uses.every((k) => named.pool.some((e) => e.skill === k))) expect(lesson, game.name).toBe(title);
+      }
+      s.bosses.forEach((b) => seen.add(b.game.code));
+    }
+    expect([...seen].sort()).toEqual(codesOf(a).sort()); // aucun jeu perdu dans le rangement
+    expect(subjects.reduce((n, s) => n + s.total, 0)).toBe(a.total);
+    expect(subjects.reduce((n, s) => n + s.maxStars, 0)).toBe(a.maxStars);
+  });
+  it("Upper Sixth : quatre matières, chacune avec ses seules leçons", async () => {
+    const s = subjectsOf(await arena(await student("UPPER_SIXTH", "CM-EN")));
+    expect(s.map((x) => x.code)).toEqual(["PURE_MATH", "PURE_MATH_MECH", "PURE_MATH_STAT", "FURTHER_MATH"]);
+    expect(s[1]!.lessons.map((l) => l.slug)).toEqual(["jeux-mechanics"]);
+  });
+  it("anciennes pages : cartes, défis et boss sont reconnus, pas pris pour des leçons", async () => {
+    const id = await student("CM2", "CM-FR");
+    expect(await games.gamesForChapter(id, "jeux-memo")).toEqual({ kind: "extra", memo: true, subject: "MATH" });
+    expect(await games.gamesForChapter(id, "jeux-defis")).toEqual({ kind: "extra", memo: false, subject: "MATH" });
+    expect(await games.gamesForChapter(id, "jeux-boss")).toEqual({ kind: "boss" });
+  });
 });
 
 describe("jeux de manipulation du lycée", () => {

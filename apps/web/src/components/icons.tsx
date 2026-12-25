@@ -20,6 +20,7 @@ const PATHS = {
   faux: <path d="m6 6 12 12M18 6 6 18" strokeWidth={3} />,
   ampoule: <><path d="M8.500 16.500C6.500 15 5.500 12.800 5.500 10.500a6.500 6.500 0 0 1 13 0c0 2.300-1 4.500-3 6Z" /><path d="M9 20h6M10.500 13v-2.500h3V13" /></>,
   fleche: <path d="M4 12h15M13 6l6 6-6 6" />,
+  retour: <path d="M20 12H5M11 6l-6 6 6 6" />,
   retourner: <><path d="M4 9.500C5.500 6 8.500 4 12 4c4.500 0 8 3.500 8 8s-3.500 8-8 8c-3 0-5.700-1.700-7-4.200" /><path d="M4 4v5.500h5.500" /></>,
   // techniques de mémorisation
   phrase: <><path d="M3.500 5h17v11H12l-5 4.500V16H3.500Z" /><path d="M8 9.500h8M8 12.500h5" /></>,

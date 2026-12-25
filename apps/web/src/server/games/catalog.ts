@@ -1,10 +1,12 @@
 import "server-only";
 import {
-  ARCADE_PREFIX, GameRules, difficultyFor, emptyState, isExtraChapter, isMemoChapter, localeOfGenerator, maxLevel, openLevel, starsOf,
+  ARCADE_PREFIX, GameRules, baseOfKey, difficultyFor, emptyState, isExtraChapter, isMemoChapter, localeOfGenerator, maxLevel, openLevel, starsOf,
   type AdaptiveRules, type Difficulty, type SkillState,
 } from "@p2/pedagogy";
 import type { Tx } from "@p2/db";
 import { asUser } from "../db";
+import { homeOf, revisionTypeOf } from "@/lib/arena-view";
+import { BOSS_PLACE, revisionPlace } from "@/lib/game-places";
 import { LearningError, forStudent, loadRules, toState } from "../learning/service";
 
 /**
@@ -35,6 +37,10 @@ export type GameCard = {
   stars: 0 | Difficulty; maxStars: Difficulty; openLevel: Difficulty; suggested: Difficulty; suggestedReason: string;
   /** Avancement vers l'ouverture d'un boss de classe. */
   gate: { won: number; needed: number } | null;
+  /** Jeu de révision (cartes, étapes, calcul malin) : la leçon qu'il travaille à elle seule, sinon null. */
+  home: string | null;
+  /** Où ce jeu est rangé, et donc où ramener l'élève après la partie. Voir lib/game-places. */
+  place: string;
 };
 export type ArenaChapter = {
   id: string; slug: string; title: string; summary: string | null; subject: { code: string; name: string; nameEn: string | null };
@@ -99,6 +105,10 @@ export async function arena(userId: string): Promise<Arena> {
 
   const stateOf = new Map(data.progress.map((p) => [p.skillId, toState(p)]));
   const skillOf = new Map(data.exercises.map((e) => [`${e.chapterId}/${e.generator}`, e.skill]));
+  // Compétences travaillées, pour rattacher un jeu de révision à sa leçon.
+  const basesOf = (keys: (string | null)[]) => new Set(keys.flatMap((k) => (k && baseOfKey(k)) || []));
+  const lessonSkills = data.chapters.filter((c) => !isExtraChapter(c.slug) && !c.games.some((g) => isClassBoss(c.slug, configOf(g.config))))
+    .map((c) => ({ slug: c.slug, subject: c.subject.code, skills: basesOf(data.exercises.filter((e) => e.chapterId === c.id).map((e) => e.generator)) }));
   const all: ArenaChapter[] = data.chapters.map((c) => {
     const titles = new Map(c.lessons.map((l) => [l.slug, l]));
     let classBoss = false;
@@ -114,12 +124,14 @@ export async function arena(userId: string): Promise<Arena> {
       const missing = cfg.unlockAfter.filter((slug) => { const l = titles.get(slug); return !l || !data.done.has(l.id); });
       const plays = mine.reduce((n, h) => n + h.done, 0);
       const open = openLevel(rules, stars, s.d);
+      const extra = isExtraChapter(c.slug), home = extra ? homeOf(basesOf(rules.rounds.map((r) => r.generator)), lessonSkills.filter((l) => l.subject === c.subject.code)) : null;
       return [{
         code: g.code, name: g.name, pitch: cfg.pitch, mechanic: g.mechanic, scene: cfg.scene, boss: !!g.bossBattle, lang,
         unlocked: missing.length === 0,
         lockReason: missing.length ? (en ? `Complete first: ${missing.map((x) => `"${titles.get(x)?.title ?? x}"`).join(", ")}.` : `Termine d'abord : ${missing.map((x) => `« ${titles.get(x)?.title ?? x} »`).join(", ")}.`) : null,
         wins: mine.reduce((n, h) => n + h.won, 0), plays, bestAccuracy: plays ? Math.max(...mine.map((h) => h.best ?? 0)) : null, inProgress: mine.some((h) => h.live),
         stars, maxStars: maxLevel(rules), openLevel: open, suggested: Math.min(s.d, open) as Difficulty, suggestedReason: s.reason, gate: null,
+        home, place: isClassBoss(c.slug, cfg) ? BOSS_PLACE : !extra ? c.slug : home ?? revisionPlace(revisionTypeOf(cfg.scene), c.subject.code),
       }];
     });
     games.sort((a, b) => Number(a.boss) - Number(b.boss)); // le boss en dernier

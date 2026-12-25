@@ -63,8 +63,8 @@ Aucune leçon de physique ou de chimie n'a été trouvée pour la 6e et la 5e : 
 - **Page d'un chapitre** (`lib/arena-view.ts`, `byPart`) : une fiche par volet, une seule ouverte (la partie en cours, sinon la
   première où un jeu n'a pas d'étoile), les étoiles visibles volet fermé, les quêtes à part. Un lien vers un jeu ouvre son volet.
 - **Combat final** : il compte les jeux arrivés avec lui, donc la suite ne l'éloigne pas.
-- **Chargement** : `packages/db/prisma/sciences-suite-au-deploiement.ts`, à brancher une fois à la fin du script `build` racine,
-  après une copie de la base, puis à retirer. Tout s'ajoute « en relecture », puis chaque classe est publiée d'un bloc :
+- **Chargement** (fait le 25 déc. 2026, retiré du build) : `packages/db/prisma/sciences-suite-au-deploiement.ts`, lancé une fois par le script `build` racine,
+  après une copie de la base. Tout s'ajoute « en relecture », puis chaque classe est publiée d'un bloc :
   nouvelle version du chapitre, avis du relecteur, publication des seules nouveautés. Même état final que le chemin
   ordinaire, sans réécrire ce qui est déjà publié. Coupé en route, il se relance.
 - **Essais** : `tests/sciences-coverage.test.ts` (au moins le double dans chaque classe et matière, place des jeux),

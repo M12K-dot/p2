@@ -40,7 +40,7 @@ export default async function Paiement({ params }: { params: Promise<{ id: strin
 
       {p.status === "SUCCEEDED" ? (
         <Alert tone="succes" title="Paiement reçu">
-          {p.subscription.status === "ACTIVE" && p.subscription.until ? `L'accès complet est actif jusqu'au ${day.format(p.subscription.until)}.` : "L'équipe vérifie le montant reçu ; vous serez prévenu."}
+          {p.subscription.status === "ACTIVE" && p.subscription.until ? `L'abonnement est actif jusqu'au ${day.format(p.subscription.until)}.` : "L'équipe vérifie le montant reçu ; vous serez prévenu."}
         </Alert>
       ) : null}
       {p.status === "FAILED" ? <Alert tone="erreur" title="Paiement non abouti">Aucun accès n'a été activé. Vous pouvez refaire une demande.</Alert> : null}

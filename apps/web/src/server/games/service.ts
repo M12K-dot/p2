@@ -6,8 +6,9 @@ import {
 } from "@p2/pedagogy";
 import { Prisma } from "@p2/db";
 import { asUser, system } from "../db";
-import { consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
-import { LearningError, chapterState, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
+import { benefitsOf, consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
+import { SCIENCE_SUBJECTS } from "@/server/billing/benefits";
+import { BenefitLockedError, LearningError, chapterState, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
 import { arena, cardFor, configOf, langOf, type Lang } from "./catalog";
 import { lessonIn, subjectsOf, type LessonGames, type SubjectGames } from "@/lib/arena-view";
 import { hintsOf, reviewOf, type Review } from "../learning/review";
@@ -67,7 +68,7 @@ export type GameView = {
 };
 
 async function loadGame(userId: string, code: string) {
-  const g = await asUser(userId, (tx) => tx.game.findFirst({ where: { code, status: "PUBLISHED" }, include: { chapter: { select: { slug: true } }, bossBattle: true } }));
+  const g = await asUser(userId, (tx) => tx.game.findFirst({ where: { code, status: "PUBLISHED" }, include: { chapter: { select: { slug: true, subject: { select: { code: true } } } }, bossBattle: true } }));
   if (!g) throw new LearningError(404, "Jeu introuvable.");
   const rules = GameRules.safeParse(g.rules);
   if (!rules.success) throw new LearningError(404, "Ce jeu est en cours de correction par l'équipe.");
@@ -132,8 +133,16 @@ export async function startGame(userId: string, code: string, level?: Difficulty
   if (existing) return view(g, existing, en ? "Game resumed where you left it." : "Partie reprise là où tu l'avais laissée.");
   if (level !== undefined && level > card.openLevel) throw new LearningError(403, en ? `Win level ${card.openLevel} first to open level ${level}.` : `Gagne d'abord le niveau ${card.openLevel} pour ouvrir le niveau ${level}.`);
 
-  const d = level ?? card.suggested;
-  const reason = level === undefined ? card.suggestedReason : en ? `Level ${d}, your choice.` : `Niveau ${d}, ton choix.`;
+  // Avantages de l'abonnement. Une partie déjà commencée se termine toujours (reprise plus haut).
+  const open = await benefitsOf(system("droits d'accès de l'élève connecté"), userId);
+  if (SCIENCE_SUBJECTS.has(g.g.chapter.subject.code) && !open.has("sciences")) throw new BenefitLockedError("sciences", lang);
+  if (g.rules.boss && !open.has("boss")) throw new BenefitLockedError("boss", lang);
+  if (level === 3 && !open.has("jeux_niveau3")) throw new BenefitLockedError("jeux_niveau3", lang);
+
+  // sans le niveau 3, on part du niveau 2 plutôt que de refuser la partie
+  const lowered = level === undefined && card.suggested === 3 && !open.has("jeux_niveau3");
+  const d = level ?? (lowered ? 2 : card.suggested);
+  const reason = lowered ? (en ? "Level 2: level 3 is part of a subscription." : "Niveau 2 : le niveau 3 fait partie d'un abonnement.") : level === undefined ? card.suggestedReason : en ? `Level ${d}, your choice.` : `Niveau ${d}, ton choix.`;
   const seed = (randomBytes(4).readUInt32BE(0) % (2 ** 31 - 1)) + 1;
   const state: Stored = { game: initialState(g.rules, seed, d) };
   const row = await system("ouverture d'une partie pour l'élève connecté (jeu déverrouillé vérifié)").$transaction(async (tx) => {

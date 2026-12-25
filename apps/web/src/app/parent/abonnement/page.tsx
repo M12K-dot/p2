@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/server/auth/session";
 import { system } from "@/server/db";
 import { parentBilling } from "@/server/billing/service";
+import { grantsFor } from "@/server/billing/grants";
+import { GiftNotice } from "@/components/billing/account-access";
 import { CheckoutForm } from "@/components/billing/checkout-form";
 import { day, dayTime, methodLabel, PaymentBadge, xaf } from "@/components/billing/labels";
 import { Alert, Badge, Card } from "@/components/ui/card";
@@ -10,7 +12,8 @@ export const metadata = { title: "Abonnement" };
 
 export default async function ParentAbonnement() {
   const s = await requireUser({ roles: ["PARENT"] });
-  const d = await parentBilling(system("abonnement parent : propriétaire vérifié par le service"), { id: s.user.id, roles: s.user.roles });
+  const db = system("abonnement parent : propriétaire vérifié par le service");
+  const [d, gifts] = await Promise.all([parentBilling(db, { id: s.user.id, roles: s.user.roles }), grantsFor(db, { userId: s.user.id })]);
   const nameOf = new Map(d.children.map((c) => [c.id, c.name]));
   const current = d.subscriptions.find((x) => x.active);
   return (
@@ -18,11 +21,12 @@ export default async function ParentAbonnement() {
       <header>
         <h1 className="text-3xl font-extrabold">Abonnement</h1>
         <p className="mt-1 max-w-2xl text-encre-2">
-          L'accès complet lève la limite d'activités gratuites par jour pour les enfants que vous choisissez. Aucun prélèvement automatique :
+          Un abonnement ouvre aux enfants que vous choisissez ce qui est écrit sous chaque formule. Aucun prélèvement automatique :
           pour renouveler, vous refaites une demande et la validez sur votre téléphone.
         </p>
       </header>
 
+      <GiftNotice grants={gifts} />
       {current ? (
         <Card className="border-kola-500">
           <div className="flex flex-wrap items-center gap-2">

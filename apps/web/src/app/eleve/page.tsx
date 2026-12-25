@@ -109,14 +109,14 @@ export default async function EleveAccueil() {
       ) : null}
 
       {access.premium ? (
-        <p className="rounded-2xl border border-kola-500 bg-kola-50 px-4 py-3 text-sm font-semibold text-kola-700">{d.accessFull(until.format(access.until), access.source === "school")}</p>
+        <p className="rounded-2xl border border-kola-500 bg-kola-50 px-4 py-3 text-sm font-semibold text-kola-700">{d.accessFull(until.format(access.until), access.source)}</p>
       ) : (
         <div className="rounded-2xl border border-trait bg-white px-4 py-3">
-          <p className="font-semibold">{d.accessFree(access.remaining, access.limit)}</p>
+          <p className="font-semibold">{d.accessFree(access.remaining, access.limit, access.subscribed)}</p>
           <div className="mt-2 h-2 max-w-md rounded-full bg-craie-2" aria-hidden>
             <div className="h-full rounded-full bg-soleil-400" style={{ width: `${access.limit ? Math.round((access.remaining / access.limit) * 100) : 0}%` }} />
           </div>
-          <p className="mt-2 text-sm text-encre-3">{d.accessFreeHint}</p>
+          <p className="mt-2 text-sm text-encre-3">{d.accessCount}{access.subscribed ? null : ` ${d.accessFreeHint}`}</p>
         </div>
       )}
 

@@ -138,7 +138,7 @@ export async function deletionPreview(db: PrismaClient, actor: Actor, userId: st
   assertRole(actor, "ADMIN");
   const u = await target(db, userId);
   const now = new Date();
-  const [attempts, games, badges, children, classes, pupils, schools, payments, subscription, otherAdmins] = await Promise.all([
+  const [attempts, games, badges, children, classes, pupils, schools, payments, subscription, gifts, otherAdmins] = await Promise.all([
     db.exerciseAttempt.count({ where: { studentId: u.id } }),
     db.gameSession.count({ where: { studentId: u.id } }),
     db.userBadge.count({ where: { userId: u.id } }),
@@ -155,11 +155,12 @@ export async function deletionPreview(db: PrismaClient, actor: Actor, userId: st
     }),
     db.payment.count({ where: { payerUserId: u.id } }),
     db.subscription.findFirst({ where: { ownerUserId: u.id, status: "ACTIVE", currentPeriodEnd: { gt: now } }, orderBy: { currentPeriodEnd: "desc" }, select: { currentPeriodEnd: true } }),
+    db.accessGrant.count({ where: { userId: u.id, revokedAt: null, endsAt: { gt: now } } }),
     otherActiveAdmins(db, u.id),
   ]);
   return {
     student: u.codes.includes("STUDENT"), attempts, games, badges, children, classes, pupils,
-    orphanSchools: schools.map((s) => s.name), payments, subscriptionUntil: subscription?.currentPeriodEnd ?? null,
+    orphanSchools: schools.map((s) => s.name), payments, gifts, subscriptionUntil: subscription?.currentPeriodEnd ?? null,
     lastAdmin: u.codes.includes("ADMIN") && otherAdmins === 0,
   };
 }
@@ -211,6 +212,7 @@ export async function deleteAccount(db: PrismaClient, actor: Actor, userId: stri
     await tx.userBadge.deleteMany(own);
     await tx.dataRequest.deleteMany(own);
     await tx.usageQuota.deleteMany(own);
+    await tx.accessGrant.deleteMany(own);
 
     // Élève : réponses, parties, XP, progression, famille et classes partent avec sa fiche (cascade).
     await tx.student.deleteMany(own);

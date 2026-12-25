@@ -2,11 +2,13 @@ import Link from "next/link";
 import { requireUser } from "@/server/auth/session";
 import { system } from "@/server/db";
 import { commercialStats } from "@/server/billing/service";
+import { runningGrants } from "@/server/billing/grants";
 import {
   adminBillingSettingsAction, adminCancelPaymentAction, adminConfirmManualAction, adminCreatePromotionAction, adminTogglePromotionAction, adminUpdatePlanAction,
 } from "@/app/actions/billing";
 import { ActionForm } from "@/components/forms/action-form";
-import { dayTime, methodLabel, xaf } from "@/components/billing/labels";
+import { BenefitBoxes, PlanOfferFields, PremiumOffer } from "@/components/billing/benefit-fields";
+import { day, dayTime, methodLabel, xaf } from "@/components/billing/labels";
 import { Alert, Badge, Card, Stat } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 
@@ -41,7 +43,8 @@ function RevenueChart({ months }: { months: { month: string; amount: number; cou
 
 export default async function Commercial() {
   const s = await requireUser({ roles: ["ADMIN"] });
-  const d = await commercialStats(system("tableau commercial : administrateur vérifié par le service"), { id: s.user.id, roles: s.user.roles });
+  const db = system("tableau commercial : administrateur vérifié par le service"), actor = { id: s.user.id, roles: s.user.roles };
+  const [d, gifts] = await Promise.all([commercialStats(db, actor), runningGrants(db, actor)]);
   const succeeded = d.totals.SUCCEEDED ?? { count: 0, amount: 0 };
   const year = d.months.reduce((n, m) => n + m.amount, 0);
   return (
@@ -60,7 +63,7 @@ export default async function Commercial() {
         <Stat label="Encaissé sur 12 mois" value={xaf(year)} tone="kola" />
         <Stat label="Paiements réussis" value={succeeded.count} tone="ndop" />
         <Stat label="En attente" value={d.pending.length} tone="soleil" />
-        <Stat label="Abonnements actifs" value={d.active.reduce((n, a) => n + a.count, 0)} tone="laterite" />
+        <Stat label="Abonnements payés" value={d.active.reduce((n, a) => n + a.count, 0)} hint={gifts.count ? `et ${gifts.count} offert${gifts.count > 1 ? "s" : ""}, hors recettes` : undefined} tone="laterite" />
       </section>
 
       <Card>
@@ -101,14 +104,15 @@ export default async function Commercial() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">Formules</h2>
+        <h2 className="text-xl font-bold">Formules</h2>
+        <p className="mb-3 mt-1 max-w-2xl text-sm text-encre-2">Un avantage ajouté profite tout de suite aux abonnés. Un avantage retiré reste à ceux qui ont déjà payé, jusqu'à la fin de leur période ; les abonnements offerts suivent le nouveau réglage.</p>
         <div className="grid gap-4 md:grid-cols-2">
-          {d.active.map(({ plan, count }) => (
+          {d.active.map(({ plan, count, benefits, daily }) => (
             <Card key={plan.id}>
               <div className="mb-3 flex items-center gap-2">
                 <h3 className="font-bold">{plan.code}</h3>
-                <Badge tone="gris">{plan.audience === "SCHOOL" ? "Établissement" : "Parent"}</Badge>
-                <span className="ml-auto text-sm text-encre-3">{count} actif{count > 1 ? "s" : ""}</span>
+                <Badge tone={plan.isPremium ? "kola" : "gris"}>{plan.isPremium ? "Tout compris" : plan.audience === "SCHOOL" ? "Établissement" : "Parent"}</Badge>
+                <span className="ml-auto text-sm text-encre-3">{count} payé{count > 1 ? "s" : ""}</span>
               </div>
               <ActionForm action={adminUpdatePlanAction} hidden={{ planId: plan.id }} submit="Enregistrer">
                 <Field label="Nom" htmlFor={`pn-${plan.id}`}><Input id={`pn-${plan.id}`} name="name" defaultValue={plan.name} required /></Field>
@@ -116,11 +120,31 @@ export default async function Commercial() {
                   <Field label={`Prix (FCFA / ${plan.interval === "YEAR" ? "an" : "mois"})`} htmlFor={`pp-${plan.id}`}><Input id={`pp-${plan.id}`} name="priceAmount" inputMode="numeric" defaultValue={plan.priceAmount} required /></Field>
                   <Field label="Enfants max." htmlFor={`pm-${plan.id}`}><Input id={`pm-${plan.id}`} name="maxStudents" inputMode="numeric" defaultValue={plan.maxStudents ?? ""} /></Field>
                 </div>
+                {plan.isPremium ? <PremiumOffer /> : <PlanOfferFields id={`po-${plan.id}`} benefits={benefits} daily={daily} free={d.free} />}
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={plan.isActive} /> Proposée à la vente</label>
               </ActionForm>
             </Card>
           ))}
         </div>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold">Abonnements offerts</h2>
+        <p className="mb-3 mt-1 text-sm text-encre-2">Pour en offrir un, ouvrez la fiche du compte dans <Link href="/admin/utilisateurs" className="font-semibold text-ndop-700 hover:underline">Utilisateurs</Link>.</p>
+        {gifts.count === 0 ? <p className="text-encre-3">Aucun pour l'instant.</p> : (
+          <Card>
+            <ul className="divide-y divide-trait">
+              {gifts.list.map((g) => (
+                <li key={g.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                  {g.accountId ? <Link href={`/admin/utilisateurs/${g.accountId}`} className="font-semibold hover:underline">{g.name}</Link> : <span className="font-semibold">{g.name}</span>}
+                  <span className="text-sm">{g.plan}</span>
+                  <span className="ml-auto text-sm text-encre-3">jusqu'au {day.format(g.endsAt)}</span>
+                </li>
+              ))}
+            </ul>
+            {gifts.count > gifts.list.length ? <p className="mt-3 text-sm text-encre-3">Les {gifts.list.length} qui finissent le plus tôt, sur {gifts.count}.</p> : null}
+          </Card>
+        )}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
@@ -159,6 +183,7 @@ export default async function Commercial() {
             <Field label="Activités gratuites par jour et par élève" htmlFor="fd" hint="Une réponse d'exercice corrigée ou une partie lancée. 0 ferme l'offre gratuite.">
               <Input id="fd" name="freeDaily" inputMode="numeric" defaultValue={d.freeDaily} required className="w-24" />
             </Field>
+            <BenefitBoxes id="free" on={d.free.benefits} legend="Ouvert à tous gratuitement (décochez pour réserver aux formules qui l'ont)" />
             <Field label="Instructions de paiement hors ligne" htmlFor="mi" hint="Affichées au payeur avec sa référence. Vide : le paiement hors ligne n'est pas proposé.">
               <textarea id="mi" name="manualInstructions" defaultValue={d.manualInstructions ?? ""} rows={4} maxLength={1000}
                 className="w-full rounded-xl border border-trait bg-white px-3 py-2 focus:border-ndop-500" />

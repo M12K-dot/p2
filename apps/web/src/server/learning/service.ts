@@ -10,10 +10,23 @@ import { asUser, system } from "../db";
 import { attemptIdFor, signTicket, verifyTicket, type ExerciseTicket } from "./token";
 import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
 import { hintsOf, reviewOf, type Review } from "./review";
-import { accessFor, consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
+import { accessFor, consumeActivity, hasBenefit, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
+import { BENEFITS, SCIENCE_SUBJECTS, type BenefitKey } from "@/server/billing/benefits";
 
 export class LearningError extends Error {
   constructor(public status: 402 | 403 | 404 | 409 | 422, message: string) { super(message); }
+}
+
+/** Avantage réservé à un abonnement que l'élève n'a pas : 402, comme une offre gratuite épuisée. */
+export class BenefitLockedError extends LearningError {
+  constructor(public benefit: BenefitKey, lang: "fr" | "en" = "fr") {
+    const b = BENEFITS[benefit];
+    super(402, lang === "en" ? `"${b.labelEn}" is part of a subscription. Ask your parent or your school.` : `« ${b.label} » fait partie d'un abonnement. Demande à ton parent ou à ton établissement.`);
+  }
+}
+/** À appeler côté serveur avant d'ouvrir une fonction réservée. */
+export async function requireBenefit(userId: string, key: BenefitKey, lang: "fr" | "en" = "fr"): Promise<void> {
+  if (!(await hasBenefit(system("droits d'accès de l'élève connecté"), userId, key))) throw new BenefitLockedError(key, lang);
 }
 
 // ───────── règles ─────────
@@ -141,7 +154,7 @@ async function loadChapter(userId: string, chapterSlug: string) {
     const chapter = await tx.chapter.findFirst({
       where: { slug: chapterSlug, status: "PUBLISHED", ...forStudent(student) },
       include: {
-        academicLevel: { select: { curriculum: { select: { subsystem: true } } } },
+        academicLevel: { select: { curriculum: { select: { subsystem: true } } } }, subject: { select: { code: true } },
         lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" } },
         skills: { orderBy: { order: "asc" }, include: { prerequisites: { include: { requires: { select: { code: true } } } } } },
         diagnostics: { where: { status: "PUBLISHED" }, take: 1, orderBy: { createdAt: "asc" }, include: { _count: { select: { items: true } } } },
@@ -196,7 +209,7 @@ export async function chapterState(userId: string, chapterSlug: string, now = ne
   const rec: Recommendation = recommend(nodes, states, rules, now, lang);
   const recLesson = rec.skill ? lessons.find((l) => l.skillCode === rec.skill && l.status !== "LOCKED") ?? null : null;
   return {
-    chapter: { id: chapter.id, slug: chapter.slug, title: chapter.title, summary: chapter.summary, lang },
+    chapter: { id: chapter.id, slug: chapter.slug, title: chapter.title, summary: chapter.summary, lang, subject: chapter.subject.code },
     diagnostic: chapter.diagnostics[0] ? { testId: chapter.diagnostics[0].id, items: chapter.diagnostics[0]._count.items, last: data.lastDiagnostic } : null,
     lessons, skills, recommendation: { ...rec, lessonSlug: recLesson?.slug ?? null }, rules,
   };
@@ -219,8 +232,9 @@ export async function lessonPage(userId: string, chapterSlug: string, lessonSlug
 
 export async function startLessonExercise(userId: string, chapterSlug: string, lessonSlug: string): Promise<ExerciseView> {
   const { state, lesson } = await lessonPage(userId, chapterSlug, lessonSlug); // contrôle : leçon publiée et ouverte pour cet élève
+  if (SCIENCE_SUBJECTS.has(state.chapter.subject)) await requireBenefit(userId, "sciences", state.chapter.lang);
   const access = await accessFor(system("droits d'accès de l'élève connecté"), userId);
-  if (!access.premium && access.remaining === 0) throw new LearningError(402, quotaMessage(new QuotaExceeded(access.limit, access.resetAt), state.chapter.lang));
+  if (!access.premium && access.remaining === 0) throw new LearningError(402, quotaMessage(new QuotaExceeded(access.limit, access.resetAt, access.subscribed), state.chapter.lang));
   const skill = state.skills.find((s) => s.code === lesson.skillCode);
   const wanted = difficultyFor(skill?.state ?? emptyState(), state.rules).difficulty;
   const rows = await asUser(userId, (tx) => tx.exercise.findMany({ where: { lessonId: lesson.id, status: "PUBLISHED" }, orderBy: { difficulty: "asc" } }));

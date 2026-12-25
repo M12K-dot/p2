@@ -250,6 +250,8 @@ model User {
   notifications    Notification[]
   auditLogs        AuditLog[]           @relation("AuditActor")
   subscriptions    Subscription[]       @relation("SubscriptionOwner")
+  accessGrants     AccessGrant[]        @relation("AccessGrantBeneficiary")
+  grantsGiven      AccessGrant[]        @relation("AccessGrantAuthor")
   payments         Payment[]
   invitationsSent  Invitation[]         @relation("InvitationCreator")
   dataRequests     DataRequest[]
@@ -510,6 +512,7 @@ model School {
   members       SchoolMembership[]
   classes       Class[]
   subscriptions Subscription[]
+  accessGrants  AccessGrant[]
   invitations   Invitation[]
 
   @@index([countryCode, city])
@@ -1473,11 +1476,14 @@ model SubscriptionPlan {
   allowedLevelIds String[]        @default([]) @map("allowed_level_ids") @db.Uuid
   quotas          Json            @default("{}")
   isActive        Boolean         @default(false) @map("is_active")
+  /// Formule Premium : une seule (index partiel), toujours tous les avantages.
+  isPremium       Boolean         @default(false) @map("is_premium")
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   subscriptions Subscription[]
   promotions    Promotion[]
+  grants        AccessGrant[]
 
   @@index([audience, isActive])
   @@map("subscription_plans")
@@ -1527,6 +1533,33 @@ model Subscription {
   @@index([schoolId, status])
   @@index([currentPeriodEnd])
   @@map("subscriptions")
+}
+
+/// Abonnement offert par l'administration à un compte ou à un établissement.
+/// Ni paiement ni recette : rien ici n'entre dans les chiffres commerciaux.
+model AccessGrant {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  planId          String    @map("plan_id") @db.Uuid
+  userId          String?   @map("user_id") @db.Uuid
+  schoolId        String?   @map("school_id") @db.Uuid
+  startsAt        DateTime  @default(now()) @map("starts_at") @db.Timestamptz(6)
+  endsAt          DateTime  @map("ends_at") @db.Timestamptz(6)
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(6)
+  grantedByUserId String?   @map("granted_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  plan      SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  user      User?            @relation("AccessGrantBeneficiary", fields: [userId], references: [id], onDelete: Cascade)
+  school    School?          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  grantedBy User?            @relation("AccessGrantAuthor", fields: [grantedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, endsAt])
+  @@index([schoolId, endsAt])
+  @@index([planId])
+  @@index([grantedByUserId])
+  @@index([endsAt])
+  @@map("access_grants")
 }
 
 model SubscriptionSeat {

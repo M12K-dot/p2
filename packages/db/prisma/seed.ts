@@ -36,7 +36,7 @@ async function main() {
       where: { code: "ECOLE_ANNUEL" },
       create: {
         code: "ECOLE_ANNUEL", name: "Établissement — annuel", audience: "SCHOOL", priceAmount: 50_000, currency: "XAF",
-        interval: "YEAR", features: { classes: true, teacherDashboards: true, privateLeaderboards: true }, isActive: true,
+        interval: "YEAR", features: {}, isActive: true,
       },
       update: {},
     });
@@ -44,8 +44,14 @@ async function main() {
       where: { code: "PARENT_MENSUEL" },
       create: {
         code: "PARENT_MENSUEL", name: "Parent — mensuel", audience: "PARENT", priceAmount: 3_000, currency: "XAF",
-        interval: "MONTH", features: { parentDashboard: true, fullChapterAccess: true }, maxStudents: 3, isActive: true,
+        interval: "MONTH", features: {}, maxStudents: 3, isActive: true,
       },
+      update: {},
+    });
+    // Premium : tous les avantages, hors vente tant que l'administration n'a pas fixé son prix.
+    await db.subscriptionPlan.upsert({
+      where: { code: "PREMIUM" },
+      create: { code: "PREMIUM", name: "Premium", audience: "PARENT", priceAmount: 0, currency: "XAF", interval: "MONTH", features: {}, isActive: false, isPremium: true },
       update: {},
     });
     const content = await seedEq2(db);
@@ -55,7 +61,7 @@ async function main() {
     const skipped = [...new Set([...jeux.skipped, ...sciences.skipped])];
     if (skipped.length) console.warn(`Classes absentes de la base, jeux non chargés : ${skipped.join(", ")}`);
     console.log(
-      `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 2 formules ; ${content} ; jeux ajoutés : ${jeux.games} (${jeux.chapters} chapitres, ${jeux.lessons} fiches, ${jeux.exercises} exercices) ; physique et chimie : ${sciences.games} (${sciences.chapters} chapitres, ${sciences.lessons} fiches, ${sciences.exercises} exercices).`,
+      `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 3 formules ; ${content} ; jeux ajoutés : ${jeux.games} (${jeux.chapters} chapitres, ${jeux.lessons} fiches, ${jeux.exercises} exercices) ; physique et chimie : ${sciences.games} (${sciences.chapters} chapitres, ${sciences.lessons} fiches, ${sciences.exercises} exercices).`,
     );
   } finally {
     await db.$disconnect();

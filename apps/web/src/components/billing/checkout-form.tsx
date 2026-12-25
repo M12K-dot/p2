@@ -6,7 +6,7 @@ import { newIdempotencyKey } from "@/server/billing/service";
 
 const xaf = new Intl.NumberFormat("fr-CM");
 
-type Plan = { id: string; name: string; priceAmount: number; interval: string; maxStudents: number | null };
+type Plan = { id: string; name: string; priceAmount: number; interval: string; maxStudents: number | null; gains: string[] };
 
 /**
  * Commande d'une formule. Mobile Money : le payeur valide lui-même la demande
@@ -26,10 +26,11 @@ export function CheckoutForm({ plans, methods, hidden = {}, children }: {
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-semibold">Formule</legend>
         {plans.map((p, i) => (
-          <label key={p.id} className="flex items-center gap-3 rounded-xl border border-trait p-3 has-[:checked]:border-ndop-500 has-[:checked]:bg-ndop-50">
+          <label key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-trait p-3 has-[:checked]:border-ndop-500 has-[:checked]:bg-ndop-50">
             <input type="radio" name="planId" value={p.id} defaultChecked={i === 0} required />
             <span className="font-semibold">{p.name}</span>
             <span className="ml-auto shrink-0 whitespace-nowrap font-semibold tabular-nums">{xaf.format(p.priceAmount)} FCFA / {per(p.interval)}</span>
+            {p.gains.length ? <span className="basis-full pl-7 text-sm text-encre-2">{p.gains.join(" · ")}</span> : null}
           </label>
         ))}
       </fieldset>

@@ -40,6 +40,9 @@ export default async function EleveAccueil() {
     studentChapters(s.user.id), studentSyllabi(s.user.id), accessFor(system("droits d'accès de l'élève connecté"), s.user.id),
     arena(s.user.id), rewardsProfile(s.user.id, new Date(), locale), dueCount(s.user.id),
   ]);
+  // même ordre de matières que dans l'arène : celle du programme de la classe d'abord
+  const rank = new Map([...jeux.chapters].reverse().map((c, i) => [c.subject.code, i]));
+  subjects.sort((x, y) => (rank.get(y.code) ?? -1) - (rank.get(x.code) ?? -1));
   const daily = rewards?.missions.filter((m) => m.kind === "DAILY") ?? [];
   const until = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-CM", { dateStyle: "long", timeZone: "Africa/Douala" });
   const step = nextStep(jeux, due);

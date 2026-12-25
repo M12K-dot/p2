@@ -41,7 +41,7 @@ export default async function ArenePage({ searchParams }: { searchParams: Promis
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div className="flex max-w-2xl items-center gap-4">
             {many && subject ? <SubjectMark code={subject.code} className="size-16" /> : null}
-            <div>
+            <div className="min-w-0">
               {many && subject
                 ? <h1 className="text-3xl font-extrabold sm:text-4xl">{subjectName(subject, locale)}</h1>
                 : <h1 className="text-3xl font-extrabold sm:text-4xl">{t.arena}{a.levelName ? <span className="text-ndop-500">, {a.levelName}{a.trackCode ? ` ${a.trackCode}` : ""}</span> : null}</h1>}

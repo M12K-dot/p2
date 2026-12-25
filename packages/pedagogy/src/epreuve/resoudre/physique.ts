@@ -139,6 +139,8 @@ const plusieurs = (s: Sujet) => (s.pq.match(/\b(calcul|determin|trouv|find|calcu
 const lois: Solveur = (s) => {
   if (!/(calcul|determin|trouv|quel|que vaut|combien|find|what|how|evalu|montrer que|deduire|donner la valeur|show that)/.test(s.pq) || /(enonc|definir|definition|expression (de|du|litt)|etablir|schema|represent|tracer|state|define|comment|pourquoi|why|draw|sketch|nommer|graphe)/.test(s.pq)) return null;
   const G = grandeurs(s), tout = `${s.pe} ${s.pq}`, trouve: Corrige[] = [];
+  // Situations où la formule générale du programme ne s'applique pas telle quelle.
+  if (/(satellite|orbite|corde vibrante|vibre|alternatif|efficace|r\.m\.s|alternating|plan incline|inclined|pente)/.test(`${s.pq} ${/(satellite|orbite|incline|alternatif)/.test(s.pe) && s.pe.length < 700 ? s.pe : ""}`)) return null;
   for (const L of LOIS) {
     if (!L.q.test(s.pq) || (L.si && !L.si.test(tout)) || (L.sauf && L.sauf.test(s.pq))) continue;
     const x: Record<string, number> = {}, pris: [string, Grandeur][] = [];

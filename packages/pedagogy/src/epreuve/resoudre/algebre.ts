@@ -375,6 +375,7 @@ export function resoudreInequation(s: Sujet, r: Relation): Corrige | null {
 }
 
 const equations: Solveur = (s) => {
+  if (/[A-Z]\(x\)\s*\//.test(s.q)) return null;
   if (!/(resou|solve|solution|trouv\w*[^.]* (?:tel|verifi\w+)|racines? de l'equation|roots? of|zeros? d|determin\w* .* tel|\|)/.test(s.pq) || /(ℂ|dans c\b|complex|syst|≡|\bmod|newton|dichotomie|encadr|combien de solutions|nombre de solutions|how many solutions|number of solutions|unique solution|solution unique|graphi)/.test(s.pq.replace(/from your graph|graphiquement ou par le calcul/, ""))) return null;
   // P(x) = 0 ou P(x) < 0 avec P donné dans l'énoncé.
   const m = /(?<![A-Za-z'])([A-Za-z])\s*\(\s*([a-z])\s*\)\s*([=<>≤≥])\s*(-?\d+)/.exec(s.q);

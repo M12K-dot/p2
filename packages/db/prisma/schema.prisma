@@ -482,6 +482,8 @@ model Student {
   leaderboard    LeaderboardEntry[]
   consents       ParentalConsent[]
   seats          SubscriptionSeat[]
+  examPapers     ExamPaper[]
+  examReports    ExamQuestionReport[]
 
   @@index([academicLevelId])
   @@index([trackId])
@@ -1760,4 +1762,126 @@ model AppSetting {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("app_settings")
+}
+
+// ───────── Épreuves ajoutées par les élèves ─────────
+
+/// D'où vient le texte. Le fichier lui-même n'est jamais envoyé : il est lu dans le navigateur.
+enum ExamSource {
+  TEXT
+  PDF
+  PHOTO
+}
+
+/// Ce que P2 sait de la leçon d'une question.
+enum ExamConfidence {
+  SURE
+  UNSURE
+  UNKNOWN
+  CHOSEN
+}
+
+/// Épreuve d'un élève. Privée : ni parent, ni enseignant, ni administrateur ne la lit.
+model ExamPaper {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId      String     @map("student_id") @db.Uuid
+  title          String
+  subjectCode    String     @map("subject_code")
+  lang           String
+  curriculumCode String     @map("curriculum_code")
+  levelCode      String     @map("level_code")
+  trackCode      String?    @map("track_code")
+  source         ExamSource @default(TEXT)
+  rawText        String     @map("raw_text")
+  /// Version du moteur de résolution : une épreuve ancienne se recalcule quand il progresse.
+  engineVersion  Int        @map("engine_version")
+  /// À partir de quand les réponses calculées s'affichent.
+  answersAt      DateTime   @map("answers_at") @db.Timestamptz(6)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student   Student        @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  questions ExamQuestion[]
+  mocks     ExamMock[]
+
+  @@unique([id, studentId])
+  @@index([studentId, createdAt])
+  @@map("exam_papers")
+}
+
+model ExamQuestion {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paperId       String         @map("paper_id") @db.Uuid
+  studentId     String         @map("student_id") @db.Uuid
+  position      Int
+  exerciseIndex Int            @default(0) @map("exercise_index")
+  label         String
+  statement     String
+  body          String
+  points        Decimal?       @db.Decimal(5, 2)
+  /// Leçon de P2 (nom du générateur de base), ou rien si aucune ne correspond.
+  skill         String?
+  confidence    ExamConfidence @default(UNKNOWN)
+  candidates    Json           @default("[]")
+  /// Réponse calculée et étapes ; rien quand P2 ne sait pas calculer.
+  solution      Json?
+  understoodAt  DateTime?      @map("understood_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  paper   ExamPaper            @relation(fields: [paperId, studentId], references: [id, studentId], onDelete: Cascade)
+  reports ExamQuestionReport[]
+
+  @@unique([paperId, position])
+  @@index([paperId, studentId])
+  @@index([studentId, skill])
+  @@map("exam_questions")
+}
+
+/// Épreuve blanche faite d'exercices de P2 qui suivent l'épreuve de l'élève.
+model ExamMock {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paperId         String    @map("paper_id") @db.Uuid
+  studentId       String    @map("student_id") @db.Uuid
+  /// Exercices tirés : identifiant, version, graine, niveau, points. Les réponses sont dans exercise_attempts.
+  items           Json
+  durationMinutes Int       @map("duration_minutes")
+  startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
+  /// Note sur 20.
+  score           Decimal?  @db.Decimal(4, 2)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  paper ExamPaper @relation(fields: [paperId, studentId], references: [id, studentId], onDelete: Cascade)
+
+  @@index([paperId, studentId])
+  @@index([studentId, createdAt])
+  @@map("exam_mocks")
+}
+
+/// « Cette réponse me semble fausse » : l'élève envoie la question, et elle seule, à l'équipe de P2.
+model ExamQuestionReport {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId   String?   @map("student_id") @db.Uuid
+  questionId  String?   @map("question_id") @db.Uuid
+  subjectCode String    @map("subject_code")
+  levelCode   String    @map("level_code")
+  lang        String
+  statement   String
+  body        String
+  skill       String?
+  givenAnswer String?   @map("given_answer")
+  comment     String?
+  resolvedAt  DateTime? @map("resolved_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  Student?      @relation(fields: [studentId], references: [userId], onDelete: SetNull)
+  question ExamQuestion? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([questionId])
+  @@index([resolvedAt, createdAt])
+  @@map("exam_question_reports")
 }

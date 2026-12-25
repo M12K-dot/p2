@@ -178,6 +178,7 @@ const divisionFonction: Solveur = (s) => {
 };
 /** a·sin(kx) + b = 0 et ses cousines, sur un intervalle ou dans ℝ. */
 const equationTrigo: Solveur = (s) => {
+  if (/cos/.test(s.q) && /sin/.test(s.q)) return null;
   if (!/(resou|solve|solution)/.test(s.pq) || /(degre|degree|≤ ?x|360)/.test(s.pq)) return null; const q = s.q.replace(/\s+/g, " "), m = /(-?\s*(?:\d+|√\d+)?)\s*(cos|sin|tan)\s*\(?\s*(\d*)\s*x\s*(?:([-+])\s*(\d*)π(?:\/(\d+))?)?\s*\)?\s*((?:[-+]\s*(?:\d*√\d+|\d+)(?:\/\d+)?)?)\s*=\s*(-?\s*(?:\d*√\(?\d+\)?|\d+)(?:\s*\/\s*\d+)?)(?!\s*(cos|sin))/.exec(q); if (!m) return null;
   const val = (z: string): number | null => { const y = z.replace(/\s/g, ""); if (!y || y === "+") return 0; if (y === "-") return -1; try { return valeur(lire(y.replace(/^\+/, ""))); } catch { return null; } }, a0 = m[1]!.replace(/\s/g, ""), a = a0 === "" ? 1 : val(a0), b = val(m[7]!), c = val(m[8]!), k = Number(m[3] || 1), ph = m[4] ? (m[4] === "-" ? -1 : 1) * (Number(m[5] || 1) * 180) / Number(m[6] || 1) : 0; if (a === null || !a || b === null || c === null) return null;
   const v = (c - b) / a, fn = m[2]!, th = fn === "sin" ? Math.asin(v) : fn === "cos" ? Math.acos(v) : Math.atan(v); if (Number.isNaN(th)) return R("equation-trigo", "S = ∅", [`${fn} X = ${ar(v)}`, s.t("Un sinus ou un cosinus est toujours compris entre −1 et 1.", "A sine or cosine always lies between −1 and 1.")]);

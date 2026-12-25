@@ -7,6 +7,7 @@ import { DIVERS, UNITES_S as UNITES } from "./divers";
 import { GEOMETRIE } from "./geometrie";
 import { canon, plat } from "../texte";
 import { lire, valeur } from "../formel";
+import { contredit, donneesUtilisees, duBonGenre } from "./controle";
 import { PHYSIQUE_PLUS } from "./physique-plus";
 import { CHIMIE_PLUS, zNomme } from "./chimie-plus";
 import { MATHS_PLUS } from "./maths-plus";
@@ -65,23 +66,22 @@ function memeValeur(a: string, b: string): boolean {
   const val = (x: string) => { const u = /^(-?[\d.,/^()×√*+-]+)([a-zω°%²³μ/]*)$/i.exec(x); if (!u) return null; try { return { v: valeur(lire(u[1]!)), u: u[2]! }; } catch { return null; } }, x = val(A), y = val(B);
   return !!x && !!y && Number.isFinite(x.v) && (x.u === y.u || !x.u || !y.u) && Math.abs(x.v - y.v) <= Math.abs(y.v) * 0.006;
 }
-/** « Quel volume… » n'appelle pas une réponse en mol/L : l'unité trouvée doit être celle de la grandeur demandée. */
-const DEMANDES: readonly (readonly [RegExp, RegExp])[] = [
-  [/volume(?! molaire| massique)/, /^(m?L|cL|dL|m³|dm³|cm³|mm³|litres?)$/], [/masse(?! molaire| volumique| atomique)|mass\b(?! number)/, /^(g|kg|mg|t|tonnes?|u|µg)$/], [/concentration massique/, /^(g\/L|kg\/m³|mg\/L|g\/dm³)$/], [/aire|area|surface|superficie/, /^(m²|cm²|dm²|mm²|km²|ha|a)$/],
-  [/temperature/, /^(°C|K)$/], [/resistance/, /^(k?Ω|MΩ|ohms?)$/], [/frequence|frequency/, /^(k|M|G)?Hz$/], [/longueur d'onde|wavelength/, /^(m|cm|nm|µm|mm|km)$/], [/duree|temps(?! de demi)/, /^(s|min|h|ms|j|jours?|days?|ans|years?|heures?|minutes?|hours?|mois|semaines?)$/],
-];
-const UNITE_FIN = /(?<=[\d⁰¹²³⁴⁵⁶⁷⁸⁹]\s)([a-zA-Zµ°Ω][a-zA-Zµ°Ω²³⁻¹\/().·]*)$/;
-const accorde = (c: Corrige, q: string): boolean => {
-  const u = UNITE_FIN.exec(c.reponse.split(" ; ")[0]!.trim())?.[1]; if (!u || /^(F|FCFA|cm|m|km)$/.test(u) && /co[uû]t|prix|depens|montant/.test(q)) return true;
-  const m = /^(?:en deduire |deduire |hence |then )?(?:calcule[rz]?|determine[rz]?|trouve[rz]?|quel(?:le)?s?(?: est| sera)?|find|calculate|what(?: is)?|donne[rz]?)(?:,? en [a-z^0-9]+,?)? (?:la |le |l'|the |a )?([a-z' ]{4,34})/.exec(q); if (!m) return true;
-  const d = DEMANDES.find(([re]) => new RegExp(`^(?:${re.source})`).test(m[1]!)); return !d || d[1].test(u);
-};
+/** Calculs généraux : bons pour répondre quand rien de plus précis ne convient, trop larges pour en contredire un autre. */
+const TEMOINS_FAIBLES: ReadonlySet<string> = new Set(["lois", "mesures", "repere", "variationsS", "billets"]);
 function essayer(d: { texte: string; locale: Loc; matiere: Matiere; level: string }, enonce: string): Corrige | null {
   if (/(coupures|bissections?|bisections?|iterations)/i.test(d.texte)) return null;
   const s0 = sujet(d.texte, enonce, d.locale, d.matiere, d.level);
   const s = d.matiere === "MATH" ? serieDite(indices(s0)) : zNomme(s0);
+  // Tous les types de calcul sont essayés : un second résultat différent annule le premier.
+  let retenu: Corrige | null = null;
   for (const f of SOLVEURS[d.matiere]) {
-    try { const c = f(s); if (c && !/NaN|undefined|Infinity/.test(c.reponse + c.etapes.join("")) && accorde(c, s.pq)) return anglais(nettoie(unite(c, s.pq)), d.locale); } catch { /* expression hors de portée : on passe au suivant */ }
+    let c: Corrige | null = null;
+    try { c = f(s); } catch { /* expression hors de portée : on passe au suivant */ }
+    if (!c || /NaN|undefined|Infinity/.test(c.reponse + c.etapes.join("")) || !donneesUtilisees(c, d.texte)) continue;
+    c = nettoie(unite(c, s.pq));
+    if (!duBonGenre(c, s.pq)) continue;
+    if (!retenu) retenu = c; else if (!TEMOINS_FAIBLES.has(f.name) && contredit(retenu, c)) return null;
   }
+  if (retenu) return anglais(retenu, d.locale);
   return null;
 }

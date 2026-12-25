@@ -6,7 +6,9 @@ const has = (h, s) => h.includes(s);
 let r = await get("/relecture"); check("relecture sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"));
 r = await get("/admin/contenu", "e2e.relecteur"); check("relecteur sur /admin/contenu → renvoyé", r.status === 307 && r.loc.endsWith("/relecture"), `${r.status} ${r.loc}`);
 r = await get("/relecture", "e2e.admin"); check("admin sur /relecture → renvoyé", r.status === 307 && r.loc.endsWith("/admin"), `${r.status} ${r.loc}`);
-r = await get("/admin/contenu", "e2e.admin"); check("admin liste 200", r.status === 200 && has(r.html, "Équations du second degré") && has(r.html, "En attente de l&#x27;avis"), String(r.status));
+// la liste est paginée : on tourne les pages jusqu'au chapitre cherché
+r = await get("/admin/contenu", "e2e.admin"); for (let p = 2; p < 20 && r.status === 200 && !has(r.html, "Équations du second degré") && has(r.html, "Suivant"); p++) r = await get(`/admin/contenu?page=${p}`, "e2e.admin");
+check("admin liste 200", r.status === 200 && has(r.html, "Équations du second degré") && has(r.html, "En attente de l&#x27;avis"), String(r.status));
 const [{ id }] = await q("select id from chapters where slug = 'equations-second-degre'"); check("chapitre dans la liste", r.html.includes(`/admin/contenu/${id}`));
 r = await get(`/admin/contenu/${id}`, "e2e.admin"); check("aperçu admin avec historique", r.status === 200 && has(r.html, "Historique des relectures"), String(r.status));
 r = await get("/admin/contenu/00000000-0000-4000-8000-000000000000", "e2e.admin"); check("chapitre inconnu → 404", r.status === 404, String(r.status));

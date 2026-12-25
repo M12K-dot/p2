@@ -48,7 +48,13 @@ const BUILD_GOAL: readonly (readonly [prefix: string, goal: readonly [fr: string
   ["aire-", ["Déplace la borne et regarde l'aire changer.", "Move the end point and watch the area change."]],
   ["arbre-", ["Pose chaque probabilité sur sa branche.", "Put each probability on its branch."]],
 ];
-const goalOf = (scene: Scene, gens: readonly GenRef[]) => BUILD_GOAL.find(([p]) => gens[0]!.startsWith(p))?.[1] ?? GOAL[scene];
+const MIXED_GOAL = ["À chaque manche son graphique : place, glisse, touche ou remplis.", "A new graph each round: place, slide, tap or fill in."] as const;
+const goalOf = (scene: Scene, gens: readonly GenRef[]): readonly [fr: string, en: string] => {
+  if (scene !== "atelier" && scene !== "loupe") return GOAL[scene];
+  const kinds = new Set(gens.map((g) => BUILD_GOAL.find(([p]) => g.startsWith(p))?.[0])), only = [...kinds][0];
+  if (scene === "loupe") return kinds.has("copie-") ? COPY_GOAL : kinds.has("proces-") ? CLAIM_GOAL : GOAL.loupe;
+  return !only || kinds.has(undefined) ? GOAL.atelier : kinds.size > 1 ? MIXED_GOAL : BUILD_GOAL.find(([p]) => p === only)![1];
+};
 const MECHANIC: Record<Scene, GameRules["mechanic"]> = {
   portes: "DOOR_SEQUENCE", loupe: "FIX_THE_ERROR", paires: "MATCH_PAIRS", forge: "COMPLETE_FORMULA", marche: "MULTI_STEP_QUEST", pirogue: "MULTI_STEP_QUEST", mont: "DOOR_SEQUENCE", tambours: "MULTI_STEP_QUEST", cartes: "MATCH_PAIRS", danse: "MULTI_STEP_QUEST", griot: "DOOR_SEQUENCE", atelier: "COMPLETE_FORMULA", quete: "MULTI_STEP_QUEST",
 };

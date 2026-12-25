@@ -4,6 +4,7 @@
  *
  * Ils se rangent TOUJOURS après les jeux de classes.ts : le code d'un jeu vient de sa place, et un
  * jeu publié ne change jamais de code. Pour en ajouter, on complète la fin d'une liste.
+ * Une page de leçon reste courte : douze jeux au plus (sauf « Additional mathematics », déjà plus longue).
  * Même règle de niveau que classes.ts : « :2 » plafonne quand le niveau 3 sort du programme.
  */
 import type { GameSpec } from "./classes";
@@ -60,7 +61,7 @@ export const MORE_GAMES: Readonly<Record<string, readonly (Quest | GameSpec)[]>>
   "TROISIEME/calcul-litteral": ["magie", ["loupe", "Le procès des identités", ["proces-identites", "copie-developper"]]],
   "TROISIEME/equations": ["marche", ["atelier", "Le croisement des droites", ["repere-systeme"]], ["loupe", "Le sens de l'inégalité", ["copie-inequation"]]],
   "TROISIEME/affines": ["course"],
-  "TROISIEME/geometrie": ["antenne", "tresor:1", ["atelier", "Les points du géomètre", ["figure-milieu", "figure-vecteur:1", "figure-rectangle"]], ["atelier", "L'agrandisseur", ["figure-homothetie"]], ["loupe", "L'hypoténuse mal placée", ["copie-pythagore"]]],
+  "TROISIEME/geometrie": ["antenne", "tresor:1", ["atelier", "Les points du géomètre", ["figure-milieu", "figure-vecteur:1", "figure-rectangle", "figure-homothetie"]], ["loupe", "L'hypoténuse mal placée", ["copie-pythagore"]]],
   "TROISIEME/donnees-espace": ["notes"],
 
   // ───────────── Premier cycle anglophone ─────────────
@@ -80,18 +81,18 @@ export const MORE_GAMES: Readonly<Record<string, readonly (Quest | GameSpec)[]>>
   "FORM_4/geometry": ["antenne", ["atelier", "The carpenter's right angle", ["figure-rectangle"]], ["loupe", "The misplaced hypotenuse", ["copie-pythagore"]]],
   "FORM_4/statistics": ["notes", ["atelier", "Branches and marbles", ["arbre-tirage"]]],
   "FORM_4/additional": [["atelier", "The sign table", ["tableau-produit:2"]], ["loupe", "The quadratic script", ["copie-trinome:2"]]],
-  "FORM_5/arithmetic": ["boutique", "fete", ["loupe", "Money scripts to mark", ["copie-evolutions", "copie-proportion"]]],
-  "FORM_5/algebra": ["marche", "magie", ["atelier", "The right side of the line", ["region-demi-plan"]], ["atelier", "The point they share", ["repere-systeme"]], ["loupe", "Algebra on trial", ["copie-developper", "copie-inequation", "proces-identites"]]],
+  "FORM_5/arithmetic": ["boutique", ["loupe", "Money scripts to mark", ["copie-evolutions", "copie-proportion"]]],
+  "FORM_5/algebra": [["atelier", "The right side of the line", ["region-demi-plan", "repere-systeme"]], ["loupe", "Algebra on trial", ["copie-developper", "copie-inequation", "proces-identites"]]],
   "FORM_5/geometry": ["antenne", ["atelier", "Mirror, turn, slide", ["figure-image"]], ["loupe", "One wrong square", ["copie-pythagore"]]],
   "FORM_5/matrices-vectors": ["tresor", ["atelier", "The vector builder", ["figure-vecteur"]]],
   "FORM_5/statistics": ["notes", ["atelier", "The tree of draws", ["arbre-tirage"]]],
-  "FORM_5/additional": ["enclos", "cadenas", "trajet:2", ["atelier", "Signs and arrows", ["tableau-variations", "tableau-produit"]], ["atelier", "The area slider", ["aire-integrale:2", "aire-distance"]], ["atelier", "Spot the turning point", ["repere-extremum"]], ["loupe", "The discriminant script", ["copie-trinome"]]],
+  "FORM_5/additional": ["enclos", "cadenas", "trajet:2", ["atelier", "Signs, areas and turning points", ["tableau-variations", "aire-integrale:2", "repere-extremum", "aire-distance", "tableau-produit"]], ["loupe", "The discriminant script", ["copie-trinome"]]],
 
   // ───────────── Second cycle francophone ─────────────
   "SECONDE/reels-intervalles": [["loupe", "Le procès des réels", ["proces-ordre", "proces-absolue", "proces-racines"]]],
-  "SECONDE/trinome": ["couture", "marche", ["atelier", "La région permise", ["region-systeme"]], ["atelier", "Le tableau de signes", ["tableau-produit"]], ["atelier", "Le point commun", ["repere-systeme"]], ["loupe", "Le discriminant de travers", ["copie-trinome"]]],
+  "SECONDE/trinome": ["couture", ["atelier", "Droites, régions et signes", ["region-systeme", "repere-systeme", "tableau-produit"]], ["loupe", "Le discriminant de travers", ["copie-trinome"]]],
   "SECONDE/fonctions": ["course", ["atelier", "La chasse aux antécédents", ["repere-antecedent"]]],
-  "SECONDE/vecteurs-droites": ["tresor", ["atelier", "Le bâtisseur de vecteurs", ["figure-vecteur", "figure-colineaire", "figure-milieu"]], ["atelier", "Miroirs et rotations", ["figure-image", "figure-homothetie"]], ["atelier", "Le centre de gravité", ["figure-barycentre"]]],
+  "SECONDE/vecteurs-droites": ["tresor", ["atelier", "Le bâtisseur de vecteurs", ["figure-vecteur", "figure-colineaire", "figure-milieu"]], ["atelier", "Le géomètre en mouvement", ["figure-image", "figure-homothetie", "figure-barycentre"]]],
   "SECONDE/trigonometrie": ["manege:2"],
   "SECONDE/statistiques-espace": ["notes"],
   "PREMIERE/pourcentages": ["boutique", ["loupe", "La fausse promotion", ["copie-evolutions"]]],
@@ -152,5 +153,5 @@ export const MORE_GAMES: Readonly<Record<string, readonly (Quest | GameSpec)[]>>
   "CONCOURS_BAC/analyse": ["enclos", "trajet", ["atelier", "Signes et flèches", ["tableau-variations", "repere-extremum"]], ["atelier", "L'aire à la bonne taille", ["aire-integrale"]], ["loupe", "La dérivée oubliée", ["copie-derivee"]]],
   "CONCOURS_BAC/suites": ["epargne", ["loupe", "Le compte des termes", ["copie-suite"]]],
   "CONCOURS_BAC/probabilites-statistiques": ["depistage", "nuage", ["atelier", "Les arbres du concours", ["arbre-conditionnel", "arbre-tirage"]]],
-  "CONCOURS_BAC/calcul": ["colonie", "boutique", ["loupe", "Vrai ou piège ?", ["proces-carres", "proces-absolue"]], ["loupe", "Les copies du concours", ["copie-ln", "copie-evolutions", "copie-puissances"]]],
+  "CONCOURS_BAC/calcul": ["colonie", ["loupe", "Vrai ou piège ?", ["proces-carres", "proces-absolue"]], ["loupe", "Les copies du concours", ["copie-ln", "copie-evolutions", "copie-puissances"]]],
 };

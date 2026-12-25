@@ -26,6 +26,7 @@ const CASSE = new Map([..."cosuvwxz"].flatMap((c) => [[c, c.toUpperCase()], [c.t
 const RARES = new Set([..."∃∀ℕℤ∅ψητ∂∫∪∩⇒⇔ϵ⊥⊂∉ℂ`ˆ´*~ç"]);
 /** Mots de deux lettres du français et de l'anglais. */
 const COURTS = new Set("le la de du un en et ou où au il on ne se sa si ce ci ma ta tu me te je qu est es as ai ni nu pt cm mm km kg cl dl is of to in at if it or an be by as do no so we he my up us".split(" "));
+const TITRE = /^\W*(?:ex[eo]r|partie|part[ _]|probl|situat|quest|activit|[ée]valua|section)/i;
 const plat = (b: Boite, X: number) => haut(b) <= Math.max(3, 0.38 * X) && larg(b) >= 2.7 * haut(b);
 const quotient = (s: string) => (/^(?:\p{L}'?\([^()]*\)|\p{L}\^\d|√?[\p{L}\d,]+|√\([^()]*\)|\([^()]*\)\^[\p{L}\d])$/u.test(s) ? s : `(${s})`);
 
@@ -270,6 +271,7 @@ export function lecteur(sg: Signes) {
       // S O' : l'apostrophe dépasse du trait
       for (const [g, z] of [[a, za], [b, zb]] as const) g.push(...els.filter((k) => !g.includes(k) && k.ta && haut(k) < 0.8 * X && haut(k) > 1.2 * larg(k) && k.x0 >= z.x1 - 0.1 * X && k.x0 - z.x1 < 0.45 * X && my(k) < z.y0 + 0.4 * haut(z) && my(k) > z.y0 - 0.4 * X));
       const x = sousX([...a, ...b], X), n = rangee(a, x, votes), d = rangee(b, x, votes);
+      if (TITRE.test(serrer(n.s))) continue; // « Exercice 1 » souligné, avec du texte dessous
       els = els.filter((k) => k !== s && !a.includes(k) && !b.includes(k));
       els.push({ ...englobe([s, ...a, ...b]), bloc: `${quotient(serrer(n.s))}/${quotient(serrer(d.s))}`, genre: "frac", p: Math.min(n.p, d.p), axe: my(s), suite: [...n.suite, ...d.suite] });
     }
@@ -337,7 +339,7 @@ export function lecteur(sg: Signes) {
     const pere = new Map(gros.map((g) => [g, g])), rac = (g: (typeof gros)[number]): (typeof gros)[number] => { let r = g; while (pere.get(r) !== r) r = pere.get(r)!; pere.set(g, r); return r; }, pres = voisinage(gros, 3 * X);
     for (const g of gros) for (const v of pres(g, 1.7 * X, 0)) if (v !== g && !decale(g, v, X) && !decale(v, g, X) && commun(g.y0, g.y1, v.y0, v.y1) > 0.55 && rac(g) !== rac(v)) pere.set(rac(g), rac(v));
     const groupes = new Map<object, typeof gros>(); for (const g of gros) { const r = rac(g); groupes.set(r, [...(groupes.get(r) ?? []), g]); }
-    const morceaux = [...groupes.values()].map((l) => ({ l, z: englobe(l), ...ecriture(l, X) }));
+    const morceaux = [...groupes.values()].map((l) => ({ l, z: englobe(l), ...ecriture(l.length < 4 && l.some(({ k }) => k.axe && k.genre !== "racine") ? l.filter(({ k }) => k.axe && k.genre !== "racine") : l, X) })); // (3/2)² : l'exposant ne dit pas où est la ligne
     type Rang = { y: (x: number) => number; ms: typeof morceaux };
     const rangs: Rang[] = [];
     // Un exposant ou un indice collé à une lettre la suit, même si d'autres signes sont à sa hauteur plus loin.

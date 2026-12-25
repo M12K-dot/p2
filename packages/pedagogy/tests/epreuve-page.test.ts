@@ -44,6 +44,16 @@ describe("tableaux, matrices et scans flous", () => {
     expect(redresser("h = 6,62. 10^34 J.s")).toBe("h = 6,62. 10^(-34) J.s"); expect(redresser("a = 6,5 × 10^34")).toBe("a = 6,5 × 10^34");
     expect(malFormee("il y a 6,02 × 10^13 molécules")).toBe(true); expect(malFormee("il y a 6,02 × 10^(23) molécules")).toBe(false);
   });
+  it("suit les déliés d'une encre pâle sans épaissir une encre grasse", () => {
+    const w = 900, h = 1200, trait = (v: number, fond = 255) => { const d = new Uint8Array(w * h).fill(fond); for (let k = 0; k < 40; k++) for (let y = 0; y < 60; y++) for (let x = 0; x < 12; x++) { const X = 40 + (k % 10) * 80 + x, Y = 100 + Math.floor(k / 10) * 200 + y, bord = Math.min(x, 11 - x); d[Y * w + X] = y > 25 && y < 35 ? (bord < 5 ? 240 : v) : bord < 3 ? 150 : 40; } return { w, h, d }; };
+    const morceaux = (f: number) => preparer(trait(195), f).taches.length; expect(morceaux(-1)).toBeLessThan(morceaux(0));
+  });
+  it("corrige les restes d'un trait cassé, sans toucher une écriture juste", () => {
+    expect(redresser("On a g(.x) = .x^3 - .x sur ]l,+∞[")).toBe("On a g(x) = x^3 - x sur ]1;+∞["); expect(redresser("la fonction /1 définie par /1(x) = 2x")).toBe("la fonction h définie par h(x) = 2x");
+    expect(redresser("la suite (U ; n) définie pour tout n de N")).toBe("la suite (U_n) définie pour tout n de ℕ"); expect(redresser("le repère (0;1,J).")).toBe("le repère (O;I,J)."); expect(redresser("est I = 0,25 A. (2P^t}")).toBe("est I = 0,25 A. (2pt)"); expect(redresser("la nature ? [0,5pt]")).toBe("la nature ? [0,5pt]");
+    expect(redresser("m, = 250 g et m_2 = 300 g")).toBe("m_1 = 250 g et m_2 = 300 g"); expect(malFormee("la chaleur θ, = 18 °C")).toBe(true); expect(redresser("Le point A(2, 1) et la note 3 /1 pt")).toBe("Le point A(2, 1) et la note 3 /1 pt");
+  });
+  it("numérote un exercice dont le numéro est mal imprimé", () => { expect(decouper("Exercice 1 : savoirs\n1. Définir un photon. (1pt)\nExercice : application\n1. Calculer la puissance. (2pt)").map((q) => [q.repere, q.points])).toEqual([["Exercice 1, 1.", 1], ["Exercice 2, 1.", 2]]); });
   it("remet le point-virgule d'un intervalle et la parenthèse d'une base", () => { expect(redresser("[2:3[")).toBe("[2;3["); expect(redresser(`la base √u, v${V})`)).toBe(`la base (u${V}, v${V})`); });
 });
 

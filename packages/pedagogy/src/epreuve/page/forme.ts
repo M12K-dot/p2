@@ -21,6 +21,10 @@ const IMPOSSIBLE = [
   /[(,;] ?'\d|\d'\d ?[;,)]|\([,.;]/, // (3,'2), (,S)
   /\(\d+\/\d+\) ?\d(?![\d.,]*[\p{L}(])/u, // (3/2) 2 : exposant tombé
   /pK(?![_aeb])/,
+  /(?<![\p{L}'’])\p{L}, ?=/u, // θ, = 18 : indice pris pour une virgule
+  /\p{Lu} [⇒⇔] \p{Lu} (?:est|et|sont)(?![\p{L}])/u, // chapeau d'un angle collé à sa lettre
+  /(?:[Cc]alculer|[Dd]éterminer|[Rr]ésoudre) -(?= ?\p{Ll})/u, // trait de fraction resté seul
+  /(?<![\p{L}])(?:fonctions?|courbes?|suites?|droites?|vecteurs?) \//u,
 ];
 /** Constantes de physique : mantisse, puissance de dix, et l'unité qui la suit quand elle ne laisse aucun doute. */
 const CONSTANTES: readonly (readonly [RegExp, number])[] = [[/6,0[23]/, 23], [/6,6(?:2|3|26)/, -34], [/1,60?2?/, -19], [/6,67/, -11], [/8,85/, -12], [/9,1(?:1|09)?/, -31], [/1,67\d?/, -27], [/1,66\d?/, -27]];
@@ -111,6 +115,21 @@ export function redresser(ligne: string): string {
     .replace(/ ([.,])(?=\s|$)/g, "$1").replace(/^[.,·'`\-\s]+(?=\p{Lu}|\d|[a-h]\))/u, "").replace(/^([1l|])(?= et [A-Z]\b)/, "I").replace(/(?<=\d ?pts?)['`.,]+$/, "").replace(/^\[1(?=\.\d)/, "I.1").replace(/^(I{1,3}(?:\.\d)*)\.[Ll](?= )/, "$1.1")
     .replace(/(?<!\.)\.{2}(?= [+])/g, "...").replace(/(?<!\.)\.{2}(?=\s)/g, ".").replace(/^(\d{1,2}), (?=\p{Lu})/u, "$1. ")
     .replace(/(?<=[(,;] ?)[l|](?=[,;)] ?[A-Z)])/g, "I").replace(/(?<=[A-Z], [A-Z] et )([cosvwxz])(?![\p{L}'])/gu, (c) => c.toUpperCase());
+  s = s
+    // déliés cassés : le crochet gauche d'un x devient un point
+    .replace(/(?<=[(=+\-×:;] ?)[.·](?=\p{L}(?![\p{L}]))/gu, "").replace(/C'(?=_[a-z])/g, "C")
+    .replace(/(?<=(?<!\d) )\/_?1(?=\(\p{L}\)| (?:est|sont|dans|sur|définie|et|aux|dans)(?![\p{L}]))|(?<= de )\/_?1(?=[.,]? *$|\.)/gu, "h").replace(/(?<=(?<![\p{L}])(?:centre|point) )\/(?= )/gu, "I")
+    // intervalles et quantificateur
+    .replace(/(?<=[\][] ?)l(?= ?[;,])/g, "1").replace(/(?<=[\][] ?-?[\d,]+),(?= ?\+ ?∞)/g, ";").replace(/(?<=∈ ?\[-?\d),(?=\d\])/g, ";").replace(/(?<=[\s(])V(?=[a-z] ?∈)/g, "∀")
+    .replace(/(?<=[=+-] ?)l(?=\)|[.;,]? *$|[.;,]? {2,}|[.;,]? \p{Ll}{2})/gu, "1").replace(/(?<=x)1n(?= ?[x(])/g, "ln")
+    .replace(/(?<=(?<![\p{L}])[nkp] (?:de|dans|∈) )N(?![\p{L}])/gu, "ℕ").replace(/(?<=(?<![\p{L}])x (?:de|dans|∈) )R(?![\p{L}])/gu, "ℝ").replace(/(?<=ensemble )C(?= des nombres)/g, "ℂ").replace(/(?<=ensemble )R(?= des nombres)/g, "ℝ")
+    // indice lu à part, (U ; n) ; intensité lue comme un l ; repère (O ; I, J)
+    .replace(/\(([UVW]) ?; ?n\)/g, "($1_n)").replace(/(?<![\p{L}\d])l(?= ?= ?\d[\d.,]* ?m?A(?![\p{L}]))/gu, "I").replace(/\([0oO] ?([;,]) ?[1lI|/] ?([;,]) ?J\)/g, "(O$1I$2J)")
+    .replace(/\(O ?([;,]) ?-[IiıTl] ?([;,]) ?-[JjȷT]\)/g, `(O$1 i${V}$2 j${V})`).replace(/(?<![\p{L}])θ([a-z])(?![\p{L}])/gu, "θ_$1")
+    // barème : (2P^t}, (2tt), 1,5p^t)
+    .replace(/(?<=(?:^|[\s(\[])\d{1,2}(?:[.,]\d{1,2})? ?)(?:[pP]\^?\(?[tl]|tt|t\^t)\)?[)}\]]?[·.]?$/, (m, i: number, t: string) => (m.endsWith("]") ? m : `pt${{ "(": ")", "[": "]" }[/([(\[])\d[\d.,]* ?$/.exec(t.slice(0, i))?.[1] ?? ""] ?? ""}`))
+    // un indice 1 lu comme une virgule, quand le 2 est sur la même ligne
+    .replace(/(?<![\p{L}'’])(\p{L}),(?= ?=)/gu, (t, c: string, _i: number, l: string) => (l.includes(`${c}_2`) ? `${c}_1` : t));
   if (/x/.test(s) && !/z(?!$)/.test(s.replace(/\)\^z/g, ""))) s = s.replace(/\)\^z/g, ")^2");
   if (/\p{L}_\d/u.test(s)) s = s.replace(/(?<=\p{L})_I(?![\p{L}\d])/gu, "_1").replace(/(?<=\p{L})_[oO](?= ?[=;,)])/gu, "_0").replace(/(?<=\p{L})_\(I(\d)\)/gu, "_(1$1)");
   if (/(?<![\p{L}])x(?![\p{L}])/u.test(s) && !/[PEVF]\(X|al[ée]atoire|random/u.test(s)) s = s.replace(/(?<![\p{L}])X(?![\p{L}'])/gu, "x");

@@ -37,6 +37,23 @@ export function binariser(g: Gris): Uint8Array {
 }
 
 /**
+ * Déliés d'une écriture penchée : sur une page blanche et floue, le trait fin d'un x ou
+ * d'un f pâlit et la lettre se casse. On suit donc l'encre sûre le long des creux de
+ * lumière qui la prolongent, sans épaissir les traits. Rien ne change ailleurs.
+ */
+function delies({ w, h, d }: Gris, o: Uint8Array): Uint8Array {
+  const n = w * h, e = Math.max(2, Math.round(Math.max(w, h) / 560)), pas = [1, w, w + 1, w - 1], file: number[] = [];
+  const creux = (k: number) => { const v = d[k]!; if (v > 255 - DELIE) return false; for (const p of pas) if (d[k - e * p]! - v > CREUX && d[k + e * p]! - v > CREUX) return true; return false; };
+  const bord = (k: number) => { const x = k % w, y = (k - x) / w; return x <= e || y <= e || x >= w - e - 1 || y >= h - e - 1; };
+  for (let k = 0; k < n; k++) if (o[k]) file.push(k);
+  while (file.length) { const k = file.pop()!; if (bord(k)) continue; for (const p of pas) for (const q of [k - p, k + p]) if (!o[q] && !bord(q) && creux(q)) { o[q] = 1; file.push(q); } }
+  return o;
+}
+const DELIE = 34, CREUX = 16;
+/** Papier blanc et encre pâle : rien n'y transparaît, un gris y est un trait fin. Une encre grasse, elle, ne ferait que baver davantage. */
+const pale = ({ w, h, d }: Gris) => { let b = 0, noir = 0, gris = 0; for (let i = 0; i < w * h; i += 7) { const v = d[i]!; if (v > 244) b++; else if (v < 110) noir++; else if (v < 200) gris++; } return b > (0.8 * w * h) / 7 && gris > 2.4 * noir; };
+
+/**
  * Seuil du filigrane : un tampon gris ou le verso vu par transparence est bien plus
  * pâle que l'écriture d'à côté. Donne, pour une ligne, la valeur au-dessus de laquelle
  * un point n'est pas de l'encre, lissée d'une case à l'autre de la page.
@@ -270,15 +287,15 @@ function flou({ w, h, d }: Gris): number {
   return ((s / Math.max(1, n)) * 2600) / Math.max(w, h);
 }
 
-/** Accentuation à donner à chacune des lectures d'une page ; rien pour une page nette. Un scan flou se lit aussi plus grand. */
-export const forces = (g: Gris): number[] => (flou(g) > 1.5 ? [1.5, 2.5, 1, 2, 1.5] : []);
+/** Accentuation à donner à chacune des lectures d'une page ; rien pour une page nette. Un scan flou se lit aussi plus grand ; avec une encre pâle, −1 demande de suivre les déliés. */
+export const forces = (g: Gris): number[] => (flou(g) <= 1.5 ? [] : pale(g) ? [-1, -1, -1, -1, -1] : [1.5, 2.5, 1, 2, 1.5]);
 
 /** `force` : voir `forces`. */
 export function preparer(g0: Gris, force = 0): Encre & { gris: Gris } {
-  const g = force ? accentuer(g0, Math.max(2, Math.round(Math.max(g0.w, g0.h) / 520)), force) : g0;
-  let gris = g, ts = taches(binariser(g), g.w, g.h), e = nettoyer(ts, g.w, g.h);
+  const encre = (x: Gris) => { const b = binariser(x); return force < 0 ? delies(x, b) : b; }, g = force > 0 ? accentuer(g0, Math.max(2, Math.round(Math.max(g0.w, g0.h) / 520)), force) : g0;
+  let gris = g, ts = taches(encre(g), g.w, g.h), e = nettoyer(ts, g.w, g.h);
   const a = pente(e.taches, e.X);
-  if (Math.abs(a) > 0.0035) { gris = tourner(g, a); ts = taches(binariser(gris), g.w, g.h); e = nettoyer(ts, g.w, g.h); }
+  if (Math.abs(a) > 0.0035) { gris = tourner(g, a); ts = taches(encre(gris), g.w, g.h); e = nettoyer(ts, g.w, g.h); }
   return { ...e, gris };
 }
 

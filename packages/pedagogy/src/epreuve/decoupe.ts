@@ -118,6 +118,9 @@ export function decouper(source: string): QuestionLue[] {
     const c = (l: string) => l.split(/ \| | {4,}/).length, n = (l: string) => Number(/^(\d{1,2}) ?[°º).]/.exec(l)?.[1] ?? NaN), a = lignes[i - 1]!, b = lignes[i - 2]!, l = lignes[i]!;
     if (c(l) >= 3 && c(l) === c(a) && c(a) === c(b) && n(a) === n(b) + 1 && !/^\W*\d/.test(l) && l.split(/ \| | {4,}/)[0]!.length > 20) lignes[i] = `${n(a) + 1}° ${l}`;
   }
+  // « Exercice : », son numéro mal imprimé : il suit celui d'avant
+  const nu = /^(exercice|exercise)(?=\s*[:/(\-–])/i, no = /^(?:exercice|exercise)\s*(\d{1,2})\b/i;
+  if (lignes.filter((l) => nu.test(l) || no.test(l)).length > 1) { let k = 0; lignes.forEach((l, i) => { const m = no.exec(l); if (m) k = Number(m[1]); else if (nu.test(l)) lignes[i] = l.replace(nu, `$1 ${++k}`); }); }
   const racine: Noeud = { genre: "titre", rang: -1, marque: "", texte: "", enfants: [], prof: 0 };
   let pile: Noeud[] = [racine];
   let vuExo = false;

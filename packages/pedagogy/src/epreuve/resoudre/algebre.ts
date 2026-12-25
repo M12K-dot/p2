@@ -120,7 +120,8 @@ function irreductible(s: Sujet, a: Q, b: Q, pre = ""): Corrige | null {
 const pgcdPpcm: Solveur = (s) => {
   const mg = /\b(pgcd|hcf|gcd|plus grand (diviseur )?commun|highest common)/.test(s.pq), ml = /\b(ppcm|lcm|plus petit (multiple )?commun|(lowest|least) common mult)/.test(s.pq);
   if (!mg && !ml) return null;
-  let ns = (s.pq.replace(/\d+[.)] /g, "").match(/\b\d+\b/g) ?? []).map(BigInt).filter((x) => x > 1n);
+  let ns = (s.pq.replace(/^\s*\d+[.)] /, "").match(/\b\d+\b/g) ?? []).map(BigInt).filter((x) => x > 1n);
+  const pr = /(?:de|of|entre|between|\()\s*(\d+(?:\s*[,;]\s*\d+)*\s*(?:et|and|,|;)\s*(?:de\s+)?\d+)/.exec(s.pq); if (pr) ns = pr[1]!.match(/\d+/g)!.map(BigInt);
   if (ns.length < 2) ns = (/(?:nombres?|numbers?|entiers?|pgcd|hcf)[^.]*/.exec(s.pe)?.[0].match(/\b\d+\b/g) ?? []).map(BigInt).filter((x) => x > 1n);
   if (ns.length < 2 || ns.length > 3 || ns.some((x) => x > 10n ** 9n)) return null;
   const g = ns.reduce(pgcd), m = ns.reduce((a, b) => (a / pgcd(a, b)) * b), nom = ns.join(s.t(" et ", " and "));
@@ -180,7 +181,7 @@ export function litterale(s: Sujet): { nom: string; e: E; v: string } | null {
 }
 
 const developperS: Solveur = (s) => {
-  if (!/(developp|expand|\breduire|\breduis|\bordonn|remove (the )?brackets)/.test(s.pq) || /(ordre (croissant|decroissant)|somme pondere)/.test(s.pq)) return null;
+  if (!/(developp|expand|plus simplement|\bsimplif\w* l'expression|\breduire|\breduis|\bordonn|remove (the )?brackets)/.test(s.pq) || /(ordre (croissant|decroissant)|somme pondere)/.test(s.pq)) return null;
   const x = litterale(s);
   const p = x && polyDe(x.e, x.v);
   if (!x || !p || deg(p) < 1) return null;
@@ -372,7 +373,7 @@ export function resoudreInequation(s: Sujet, r: Relation): Corrige | null {
 }
 
 const equations: Solveur = (s) => {
-  if (!/(resou|solve|solution|racines? de l'equation|roots? of|zeros? d|determin\w* .* tel|\|)/.test(s.pq) || /(ℂ|dans c\b|complex|syst|≡|\bmod|newton|dichotomie|encadr|combien de solutions|nombre de solutions|how many solutions|number of solutions|unique solution|solution unique|graphi)/.test(s.pq.replace(/from your graph|graphiquement ou par le calcul/, ""))) return null;
+  if (!/(resou|solve|solution|trouv\w*[^.]* tel|racines? de l'equation|roots? of|zeros? d|determin\w* .* tel|\|)/.test(s.pq) || /(ℂ|dans c\b|complex|syst|≡|\bmod|newton|dichotomie|encadr|combien de solutions|nombre de solutions|how many solutions|number of solutions|unique solution|solution unique|graphi)/.test(s.pq.replace(/from your graph|graphiquement ou par le calcul/, ""))) return null;
   // P(x) = 0 ou P(x) < 0 avec P donné dans l'énoncé.
   const m = /(?<![A-Za-z'])([A-Za-z])\s*\(\s*([a-z])\s*\)\s*([=<>≤≥])\s*(-?\d+)/.exec(s.q);
   if (m) {

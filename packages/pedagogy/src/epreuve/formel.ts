@@ -42,6 +42,8 @@ function jetons(s: string): Tok[] {
 
 /** Lit une expression déjà passée par canon(). */
 export function lire(s: string): E {
+  // « √2/2 » se lit (√2)/2, jamais √(2/2).
+  s = s.replace(/√\s*(\d+)\s*\/\s*(\d+)/g, "(√$1)/$2");
   const T = jetons(s);
   let i = 0;
   const op = (v: string) => T[i]?.t === "o" && (T[i] as { v: string }).v === v;

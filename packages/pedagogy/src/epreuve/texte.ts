@@ -28,6 +28,8 @@ export function canon(s: string): string {
     })
     .replace(/([₀₁₂₃₄₅₆₇₈₉₊₋ₙ]+)/g, (m) => `_${map(m, SUB, SUB_ASCII)}`)
     .replace(/[−–—‒]/g, "-")
+    // « m.s-1 », « J.kg-1.K-1 » : exposant tapé sans signe.
+    .replace(/(?<=[A-Za-z]\s?[.·]\s?)(kg|mol|min|s|K|L|h|m)-([1-3])(?!\d)/g, "$1^-$2").replace(/(?<=\d\s?)(g|J|N|C|mol)\.(kg|mol|L|K|s|m)\^?-([1-3])(?!\d)/g, "$1.$2^-$3")
     .replace(/[×∗✕]/g, "×")
     .replace(/[·∙•⋅](?=\s*[\w(])/g, "·")
     .replace(/[’‘ʼ′`]/g, "'")

@@ -28,6 +28,8 @@ export type Solveur = (s: Sujet) => Corrige | null;
 export function sujet(texte: string, enonce: string, l: Loc, matiere: Sujet["matiere"], level: string): Sujet {
   // « 340,000 » : en anglais, la virgule sépare les milliers.
   if (l === "en") [texte, enonce] = [texte, enonce].map((x) => x.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => m.replace(/,/g, ""))) as [string, string];
+  // « (−17) + (+9) = » : signe plus d'un relatif, égal laissé en attente.
+  [texte, enonce] = [texte, enonce].map((x) => x.replace(/\(\s*\+\s*(?=\d)/g, "(").replace(/=\s*(?:[….?_]*)\s*$/, "")) as [string, string];
   return { q: canon(texte).replace(/\n/g, " ; "), e: canon(enonce), pq: plat(texte).replace(/\n/g, " ; "), pe: plat(enonce), l, matiere, level, t: (fr, en) => (l === "en" ? en : fr) };
 }
 
@@ -115,4 +117,4 @@ export const cote = (a: string, b: string) => [a, b].sort().join("");
 export function polyDe(e: E, v: string): P | null { try { return polynome(e, v); } catch { return null; } }
 export const nettoie = (x: Corrige): Corrige => ({ ...x, etapes: x.etapes.filter(Boolean).map((s) => s.replace(/\s+/g, " ").trim()) });
 /** Tous les nombres d'une ligne de tableau. */
-export const lireNombres = (l: string): Q[] => (l.replace(/^[^\d-]*[:|]/, "").match(/(?<![\w])-?\d+(?:[.,]\d+)?/g) ?? []).map(nb);
+export const lireNombres = (l: string): Q[] => (l.replace(/^[^:|]*[A-Za-zÀ-ÿ)][^:|]*[:|]/, "").match(/(?<![\w])-?\d+(?:[.,]\d+)?/g) ?? []).map(nb);

@@ -35,7 +35,7 @@ export function formule(brut: string): Formule | null {
   return s && bloc(1) && i === s.length ? { at, ch } : null;
 }
 const IND = "₀₁₂₃₄₅₆₇₈₉", EXP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-const joli = (brut: string): string => {
+export const joli = (brut: string): string => {
   const f = formule(brut); if (!f) return brut;
   if (!f.at.size) return "e⁻";
   const nu = brut.replace(/[\s_]/g, "").replace(/\((?:aq|s|g|l)\)$/, "").replace(/\^.*$/, "").replace(/[+-]$/, ""), a = Math.abs(f.ch);
@@ -92,7 +92,7 @@ const formulesDans = (t: string): string[] => [...new Set([...t.matchAll(/(?<![A
 const meme = (a: string, b: string) => { const x = formule(a), y = formule(b); return !!x && !!y && x.at.size === y.at.size && [...x.at].every(([k, v]) => y.at.get(k) === v); };
 
 /** Masses atomiques données par l'énoncé, sinon les valeurs usuelles des lycées. */
-function atomiques(t: string): { m: Record<string, number>; donnees: Set<string> } {
+export function atomiques(t: string): { m: Record<string, number>; donnees: Set<string> } {
   const m: Record<string, number> = { ...MASSES }, donnees = new Set<string>();
   for (const x of t.matchAll(/(?<![A-Za-z])(?:M\s*\(\s*)?([A-Z][a-z]?)\s*\)?\s*[:=]\s*(\d+(?:[.,]\d+)?)(?!\s*(?:°|cm|m\b|V|A\b|mol|N\b|J|W|L|%|\d|Ω|kg|s\b))/g)) if (EL.includes(x[1]!) && MASSES[x[1]!] !== undefined) { const v = Number(x[2]!.replace(",", ".")); if (Math.abs(v - MASSES[x[1]!]!) < 1.6) { m[x[1]!] = v; donnees.add(x[1]!); } }
   return { m, donnees };
@@ -179,7 +179,7 @@ const precipites: Solveur = (s) => {
 // ───────── quantités de matière et solutions ─────────
 
 const G = (s: Sujet) => grandeurs(s);
-const VM = (s: Sujet): number | null => { const v = prendre(G(s), { dim: "L/mol" }); return v ? v.v : /(cntp|c\.n\.t\.p|conditions normales|s\.?t\.?p)/.test(`${s.pe} ${s.pq}`) ? 22.4 : null; };
+const VM = (s: Sujet): number | null => { const v = prendre(G(s), { dim: "L/mol" }), oc = /(?:mole of (?:any |a )?gas(?: occupies)?|mole d'un gaz(?: occupe)?|occupies|occupe)[^\d.;]{0,24}(\d+(?:[.,]\d+)?) ?(?:dm\^3|l\b)/.exec(`${s.pe} ${s.pq}`); return v ? v.v : oc ? Number(oc[1]!.replace(",", ".")) : /(cntp|c\.n\.t\.p|conditions normales|s\.?t\.?p)/.test(`${s.pe} ${s.pq}`) ? 22.4 : null; };
 /** Corps dont parle la question, sinon l'unique corps de l'énoncé. */
 function corps(s: Sujet, dim?: string): string | null {
   const net = (l: string[]) => l.filter((x, i) => l.findIndex((y) => meme(x, y)) === i), q = net([...formulesDans(s.q), ...corpsDans(s.pq)]); if (q.length === 1) return q[0]!; if (q.length) return null;
@@ -189,6 +189,9 @@ function corps(s: Sujet, dim?: string): string | null {
 }
 const Mde = (s: Sujet, f: string | null): { M: number; txt: string } | null => {
   const l = [...new Set(G(s).filter((x) => x.dim === "g/mol" && !/^[A-Z][a-z]?$/.test(x.sym)).map((x) => x.v))];
+  // « Sa masse molaire est 180 g/mol » : la valeur donnée passe avant un corps seulement cité.
+  const don = /(?:masse molaire|molar mass|masse moleculaire)[^.;\d]{0,40}?(\d+(?:[.,]\d+)?) ?g/.exec(`${s.pe} ${s.pq}`), dq = f && (formulesDans(s.q).length || corpsDans(s.pq).length);
+  if (don && !dq) return { M: Number(don[1]!.replace(",", ".")), txt: "" };
   if (f) return molaire(f, `${s.e}\n${s.q}`);
   return l.length === 1 ? { M: l[0]!, txt: "" } : null;
 };
@@ -200,7 +203,7 @@ const masseMolaire: Solveur = (s) => {
 const moles: Solveur = (s) => {
   if (!/(quantite de matiere|nombre de moles?|number of moles?|how many moles|amount of substance|combien de moles)/.test(s.pq)) return null;
   const g = G(s), m = prendre(g, { dim: "kg" }), f = corps(s, "kg"), V = prendre(g, { dim: "m3" }), C = prendre(g, { dim: "mol/L" });
-  if (m && !V) { const M = Mde(s, f); if (!M) return null; const n = (m.v * 1000) / M.M; return R("c-mole", `n = ${chiffres(n)} mol`, ["n = m ÷ M", `n = ${chiffres(m.v * 1000, 5)} ÷ ${chiffres(M.M, 5)} = ${chiffres(n)} mol`]); }
+  if (m && !(V && /(gaz|gas|solution (de|d'|acide))/.test(s.pq))) { const M = Mde(s, f); if (!M) return null; const n = (m.v * 1000) / M.M; return R("c-mole", `n = ${chiffres(n)} mol`, ["n = m ÷ M", `n = ${chiffres(m.v * 1000, 5)} ÷ ${chiffres(M.M, 5)} = ${chiffres(n)} mol`]); }
   if (V && C && !m) { const n = C.v * V.v * 1000; return R("c-concentration", `n = ${chiffres(n)} mol`, ["n = C × V", `n = ${chiffres(C.v)} × ${chiffres(V.v * 1000)} = ${chiffres(n)} mol`]); }
   const vm = VM(s); if (V && !C && !m && vm && /(gaz|gas|cntp|s\.?t\.?p|dihydrogene|dioxygene|dioxyde|hydrogen|oxygen)/.test(`${s.pe} ${s.pq}`)) { const n = (V.v * 1000) / vm; return R("c-volume-molaire", `n = ${chiffres(n)} mol`, ["n = V ÷ Vm", `n = ${chiffres(V.v * 1000)} ÷ ${chiffres(vm)} = ${chiffres(n)} mol`]); }
   return null;

@@ -253,7 +253,7 @@ const interets: Solveur = (s) => {
   if (new Set(cs).size !== 1 || new Set(taux).size !== 1 || (!an && !(simple && mois)) || /(quel taux|a quel|ago|now holds|il y a|initialement|placer aujourd|combien (?:faut-il |doit-\w+ )?(?:placer|deposer)|was (put|invested)|combien (de temps|d'annees)|rate|how long|minimum|depasse|double)/.test(s.pq)) return null;
   const C = nb(cs[0]!), r = nb(taux[0]!).div(Q.of(100)), N = an ? Number(an[1]) : 0;
   if (compose) {
-    const k = Q.ONE.add(r), v = C.mul(k.pow(N)), I = v.sub(C), int = /(interets? (produits?|gagnes?|obtenus?|acquis)|quel (est|sera) l'interet|calculate the (compound )?interest|find the (compound )?interest)/.test(s.pq);
+    const k = Q.ONE.add(r), v = C.mul(k.pow(N)), I = v.sub(C), int = /(interets? (produits?|gagnes?|obtenus?|acquis)|quel (est|sera) l'interet|calculate the (compound )?interest|find the (compound )?interest|how much interest|total interest|interest (earned|received|gained|will))/.test(s.pq);
     return { competence: "interets", reponse: `${mt(int ? I : v)} F`, etapes: [s.t(`Chaque année, le capital est multiplié par 1 + ${decQ(r)} = ${decQ(k)}.`, `Each year the capital is multiplied by 1 + ${decQ(r)} = ${decQ(k)}.`), beau(`C_n = C_0 × ${decQ(k)}^n`), beau(`${decQ(C)} × ${decQ(k)}^${N} = ${mt(v)} F`), int ? s.t(`Intérêts : ${mt(v)} − ${decQ(C)} = ${mt(I)} F`, `Interest: ${mt(v)} − ${decQ(C)} = ${mt(I)} F`) : ""] };
   }
   const T = an ? Q.of(N) : Q.of(Number(mois![1])).div(Q.of(12)), I = C.mul(r).mul(T), tot = /(somme (totale|dont)|disposera|valeur acquise|capital (final|obtenu)|total amount|final value|valeur finale|montant total)/.test(s.pq);

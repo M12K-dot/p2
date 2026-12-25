@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASE_NAMES, MEMOS, MEMO_KINDS, SKILL_NAMES, arcadeKey, cardText, generate, memoOf, type BaseName } from "../src";
+import { BASE_NAMES, MEMOS, MEMO_KINDS, SKILL_NAMES, arcadeKey, cardId, cardText, generate, memoOf, type BaseName } from "../src";
 import { ARCADE_CHAPTERS } from "../src/arcade-content";
 import { isExtraChapter, isMemoChapter } from "../src";
 import { eq, ev, same } from "./arcade-oracle";
@@ -22,6 +22,31 @@ describe("contenu des mémos", () => {
       }
       for (const t of [...m.tips.map((t) => t[2]), ...m.cards.flatMap((c) => cardText(c, "en"))]) if (FRENCH.test(t) || /[éèàùçœ]/.test(t)) expect.fail(`${n} : du français en anglais « ${t} »`);
     }
+  });
+
+  it("aucune carte n'a deux bonnes réponses dans son paquet, même écrites autrement", () => {
+    const value = (s: string) => { try { return ev(s.replace(/(?<![√\d])\d+\/\d+/g, "($&)")); } catch { return null; } };
+    for (const n of BASE_NAMES) {
+      const got = memoOf(n).cards.map((c) => cardText(c, "en")[1]).flatMap((a) => { const v = value(a); return v === null ? [] : [[a, v] as const]; });
+      got.forEach(([a, v], i) => { const twin = got.slice(0, i).find(([, w]) => eq(v, w)); expect(twin, `${n} : « ${a} » vaut « ${twin?.[0]} »`).toBeUndefined(); });
+    }
+  });
+
+  it("l'identifiant d'une carte suit sa question, pas sa place, et reste unique", () => {
+    const ids = BASE_NAMES.flatMap((n) => memoOf(n).cards.map((c) => cardId(n, c)));
+    expect(new Set(ids).size).toBe(ids.length);
+    // valeur figée : si elle change, les révisions gardées sur les téléphones sont perdues
+    expect(cardId("priorites", ["2 + 3 × 4", "14"])).toBe(cardId("priorites", ["2 + 3 × 4", "autre réponse"]));
+    expect(cardId("priorites", ["2 + 3 × 4", "14"])).toBe("priorites.c4zz51g");
+  });
+
+  it("un jeu de mémo ne repose presque jamais la même manche dans une partie", () => {
+    let same = 0, all = 0;
+    for (const c of ARCADE_CHAPTERS) for (const g of c.games) if (g.scene === "cartes") for (let s = 1; s <= 6; s++) {
+      const past = new Set<string>();
+      g.rules.rounds.forEach((r, i) => { const k = generate(r.generator, s * 7919 + i, r.max ?? 3).solution.filter((x) => x.includes("→")).sort().join("|"); all++; if (past.has(k)) same++; past.add(k); });
+    }
+    expect(same / all).toBeLessThan(0.05); // 0,34 avec quatre ou cinq cartes par paquet
   });
 
   it("les cartes calculables sont justes (évaluées par l'oracle, sans le moteur)", () => {
@@ -63,8 +88,8 @@ describe("étapes dans l'ordre", () => {
     for (const d of [1, 2, 3] as const) for (let s = 1; s < 80; s++) {
       const p = lines("etapes-pgcd-ppcm", s, d), [a, b] = nums(p.goal); expect(nums(p.seq.at(-1)!)[0]).toBe(g(a!, b!));
       const k = lines("etapes-pourcentage", s, d), [P, t] = nums(k.goal); expect(nums(k.seq.at(-1)!)[0], k.goal).toBeCloseTo(P! * (1 + (/up/.test(k.goal) ? 1 : -1) * Math.abs(t!) / 100));
-      const y = lines("etapes-pythagore", s, d), v = nums(y.goal); if (d < 3) expect(nums(y.seq.at(-1)!)[0], y.goal).toBeCloseTo(d === 1 ? Math.hypot(v[0]!, v[1]!) : Math.sqrt(v[1]! ** 2 - v[0]! ** 2)); else expect(/not/.test(y.seq.at(-1)!), y.goal).toBe(Math.hypot(v[0]!, v[1]!) !== v[2]);
-      const q = lines("etapes-signe-trinome", s, d), f = /of (.+)\.$/.exec(q.goal)![1]!, r = nums(q.seq[3]!.split("roots, ")[1]!); for (const x of r) expect(eq(ev(f, { x }), 0), q.goal).toBe(true); if (d > 1) expect(ev(f, { x: (r[0]! + r[1]!) / 2 }) < 0, q.goal).toBe(/negative/.test(q.seq[4]!));
+      const y = lines("etapes-pythagore", s, d), v = nums(y.goal); if (!/right-angled\?/.test(y.goal)) expect(nums(y.seq.at(-1)!)[0], y.goal).toBeCloseTo(/look for BC/.test(y.goal) ? Math.hypot(v[0]!, v[1]!) : Math.sqrt(v[1]! ** 2 - v[0]! ** 2)); else expect(/not/.test(y.seq.at(-1)!), y.goal).toBe(Math.hypot(v[0]!, v[1]!) !== v[2]);
+      const q = lines("etapes-signe-trinome", s, d), f = /of (.+)\.$/.exec(q.goal)![1]!, r = nums(q.seq[3]!.split("roots, ")[1]!); for (const x of r) expect(eq(ev(f, { x }), 0), q.goal).toBe(true); if (/sign of/.test(q.goal)) expect(ev(f, { x: (r[0]! + r[1]!) / 2 }) < 0, q.goal).toBe(/negative/.test(q.seq[4]!));
       const I = lines("etapes-integrale", s, d), m = /f\(x\) = (.+) from (\S+) to (\S+)\.$/.exec(I.goal)!, lo = ev(m[2]!), hi = ev(m[3]!); let S = 0; for (let j = 0; j < 400; j++) S += ev(m[1]!, { x: lo + ((j + 0.5) * (hi - lo)) / 400 }) * (hi - lo) / 400; expect(ev(I.seq.at(-1)!.split(" = ")[1]!), I.goal).toBeCloseTo(S, 1);
     }
   });

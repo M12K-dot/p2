@@ -70,7 +70,7 @@ export default async function LeconPage({ params }: { params: Promise<{ slug: st
           </div>
           <div className="space-y-3">
             <h3 className="text-lg font-bold">{tt.memo.lessonCards}</h3>
-            <FlashDeck compact userId={s.user.id} cards={memo.skills.flatMap((k) => k.cards.map((c, i) => ({ id: `${k.id}.${i}`, skill: k.name, ...c })))} />
+            <FlashDeck compact userId={s.user.id} cards={memo.skills.flatMap((k) => k.cards)} />
           </div>
         </section>
       ) : null}

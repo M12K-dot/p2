@@ -232,14 +232,14 @@ describe("boss de classe", () => {
   it("fermé (403) tant que la moitié des jeux n'est pas gagnée ; un même jeu regagné ne compte qu'une fois", async () => {
     const id = await student("CM2", "CM-FR"), boss = "jeux-cm2-boss";
     const pool = (await arena(id)).chapters.filter((c) => c.kind === "lesson").flatMap((c) => c.games);
-    expect(pool).toHaveLength(10); // les cartes mémo et les défis ne relèvent pas la barre du boss
+    expect(pool).toHaveLength(13); // les cartes mémo et les défis ne relèvent pas la barre du boss
     await expect(games.startGame(id, boss)).rejects.toMatchObject({ status: 403 });
     await play(id, pool[0]!.code, 1);
     await play(id, pool[0]!.code, 1);
-    for (const g of pool.slice(1, 4)) await play(id, g.code, 1);
-    expect((await arena(id)).bosses[0]!.games[0]!).toMatchObject({ unlocked: false, gate: { won: 4, needed: 5 }, lockReason: "Gagne encore 1 jeu de ta classe pour affronter ce boss." });
+    for (const g of pool.slice(1, 6)) await play(id, g.code, 1);
+    expect((await arena(id)).bosses[0]!.games[0]!).toMatchObject({ unlocked: false, gate: { won: 6, needed: 7 }, lockReason: "Gagne encore 1 jeu de ta classe pour affronter ce boss." });
     await expect(games.startGame(id, boss)).rejects.toMatchObject({ status: 403 });
-    await play(id, pool[4]!.code, 1);
+    await play(id, pool[6]!.code, 1);
     const win = await play(id, boss, 1);
     expect(win.v).toMatchObject({ status: "WON", boss: { name: "Le Sage du baobab", hp: 0 } });
     expect(win.rewards.gained).toContainEqual({ label: "Victoire contre Le Sage du baobab", xp: 150 });
@@ -248,6 +248,15 @@ describe("boss de classe", () => {
     const second = await play(id, boss, 1);
     expect(second.rewards.gained).toContainEqual({ label: "Victoire : Le Sage du baobab", xp: 30 });
   }, 30_000);
+  it("un jeu de leçon ajouté après le boss ne recule pas la barre", async () => {
+    const id = await student("CM2", "CM-FR"), late = (await arena(id)).chapters.filter((c) => c.kind === "lesson").flatMap((c) => c.games).slice(-3).map((g) => g.code);
+    await db.game.updateMany({ where: { code: { in: late } }, data: { createdAt: new Date(Date.now() + 86_400_000) } });
+    try {
+      expect((await arena(id)).bosses[0]!.games[0]!.gate).toEqual({ won: 0, needed: 5 });
+    } finally {
+      await db.game.updateMany({ where: { code: { in: late } }, data: { createdAt: new Date() } });
+    }
+  });
   it("un boss n'encombre pas la liste des chapitres à réviser", async () => {
     const subjects = await learning.studentChapters(await student("CM2", "CM-FR"));
     expect(subjects.flatMap((s) => s.chapters).map((c) => c.slug)).not.toContain("jeux-boss");

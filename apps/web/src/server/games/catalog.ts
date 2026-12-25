@@ -84,7 +84,7 @@ export async function arena(userId: string): Promise<Arena> {
       select: {
         id: true, slug: true, title: true, summary: true, subject: { select: { code: true, name: true, nameEn: true } },
         lessons: { where: { status: "PUBLISHED" }, select: { id: true, slug: true, title: true } },
-        games: { where: { status: "PUBLISHED" }, orderBy: [{ createdAt: "asc" }, { code: "asc" }], select: { id: true, code: true, name: true, mechanic: true, rules: true, config: true, bossBattle: { select: { id: true } } } },
+        games: { where: { status: "PUBLISHED" }, orderBy: [{ createdAt: "asc" }, { code: "asc" }], select: { id: true, code: true, name: true, mechanic: true, rules: true, config: true, createdAt: true, bossBattle: { select: { id: true } } } },
       },
     });
     const chapterIds = chapters.map((c) => c.id);
@@ -131,9 +131,12 @@ export async function arena(userId: string): Promise<Arena> {
   const pool = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX)).flatMap((c) => c.games);
   const won = pool.filter((g) => g.wins > 0).length;
   // Les cartes mémo et les défis comptent comme des victoires, mais ne relèvent pas la barre : le boss ne s'éloigne jamais quand on ajoute des jeux.
-  const programme = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && c.kind === "lesson").reduce((n, c) => n + c.games.length, 0);
+  // Seuls comptent les jeux de leçon arrivés avec le boss : un jeu ajouté plus tard à la classe ne recule pas la barre.
+  const bornOf = new Map(data.chapters.flatMap((c) => c.games.map((g) => [g.code, g.createdAt.getTime()] as const)));
+  const lessonGames = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && c.kind === "lesson").flatMap((c) => c.games);
   const shareOf = new Map(data.chapters.flatMap((c) => c.games.map((g) => [g.code, configOf(g.config).unlockShare] as const)));
   for (const g of bosses.flatMap((b) => b.games)) {
+    const born = (bornOf.get(g.code) ?? Infinity) + 10 * 60_000, programme = lessonGames.filter((x) => (bornOf.get(x.code) ?? 0) <= born).length;
     const needed = Math.ceil(programme * (shareOf.get(g.code) ?? 0));
     g.gate = { won: Math.min(won, needed), needed };
     if (won < needed) {

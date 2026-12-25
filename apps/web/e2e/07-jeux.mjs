@@ -36,6 +36,15 @@ check(`les ${codes.length} jeux de Form 3 s'ouvrent`, ok === codes.length && cod
 r = await get("/eleve/memo"); check("carnet mémo sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/memo", "jeux.cm2"); check("carnet mémo de CM2 : cartes et techniques de sa classe", r.status === 200 && r.html.includes("Carnet mémo") && r.html.includes('id="memo-operations"') && !r.html.includes('id="memo-integrale"'), String(r.status));
 r = await get("/eleve/memo", "jeux.form3"); check("carnet mémo en anglais", r.status === 200 && r.html.includes("Memo book") && r.html.includes("Five ways to remember better") && !r.html.includes("Carnet mémo"));
+const FACONS = ["tester", "espacer", "melanger", "expliquer", "chemin"];
+r = await get("/eleve/memo", "jeux.cm2"); check("chaque façon de retenir a son bouton", FACONS.every((f) => r.html.includes(`href="/eleve/memo/${f}"`)));
+for (const [who, lang, mots] of [["jeux.cm2", "fr", ["Ouvrir la leçon", "Ajouter une leçon|Ouverture de tes cartes", "Les trois leçons à mélanger", "À qui expliques-tu", "Mets tes vrais endroits"]], ["jeux.lsixth", "en", ["Open the lesson", "Add a lesson|Opening your cards", "The three lessons to mix", "Who are you explaining to", "Use your real places"]]]) {
+  for (const [i, f] of FACONS.entries()) { r = await get(`/eleve/memo/${f}`, who); check(`${f} (${lang})`, r.status === 200 && r.html.includes(`<html lang="${lang}"`) && new RegExp(mots[i]).test(text(r.html)), String(r.status)); }
+}
+r = await get("/eleve/memo/tester?lecon=operations", "jeux.cm2"); check("la leçon demandée est choisie", /<option[^>]*value="operations"[^>]*selected/.test(r.html) || /<option[^>]*selected[^>]*value="operations"/.test(r.html));
+r = await get("/eleve/memo/tester?lecon=integrale", "jeux.cm2"); check("une leçon d'une autre classe est ignorée", r.status === 200 && r.html.includes('value="operations"') && !/value="integrale"|\\?"(id|wanted)\\?":\\?"integrale/.test(r.html));
+r = await get("/eleve/memo/inconnue", "jeux.cm2"); check("façon inconnue → 404", r.status === 404, String(r.status));
+r = await get("/eleve/memo/tester"); check("activité sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/recompenses", "jeux.form3"); check("récompenses en anglais", r.html.includes("My rewards") && r.html.includes("Class champion") && !r.html.includes("Mes récompenses"));
 r = await get("/eleve/classement", "jeux.form3"); check("classement du niveau, en anglais", r.html.includes("All Form 3 students"));
 r = await get("/eleve/chapitre/jeux-boss", "jeux.cm2"); check("boss de classe : pas de page de chapitre, retour à l'arène", r.status === 307 && r.loc.endsWith("/eleve/jeux"), `${r.status} ${r.loc}`);

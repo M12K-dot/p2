@@ -7,7 +7,9 @@
  * pareil dans les deux langues ; à quatre textes : [fr, fr, en, en].
  * `plus` contient ce qui sort du programme quand la classe s'arrête au niveau 2.
  */
+import { ASK, MORE } from "./memos-more";
 import type { BaseName } from "./registry";
+import { PROG_MEMOS } from "./memos-programmes";
 
 export const MEMO_KINDS = {
   phrase: ["Phrase à retenir", "Catchphrase"], image: ["Image mentale", "Mental picture"], histoire: ["Petite histoire", "Little story"],
@@ -449,13 +451,25 @@ export const MEMOS: Record<BaseName, Memo> = {
     tips: [["contraste", "Au-delà de 1, les puissances grandissent. Entre 0 et 1, elles rapetissent : 0,5² = 0,25.", "Beyond 1, powers grow. Between 0 and 1, they shrink: 0.5² = 0.25."], ["image", "Le nombre 1 est un carrefour : √x, x, x² et x³ s'y croisent tous.", "The number 1 is a crossroads: √x, x, x² and x³ all meet there."]],
     cards: [["Entre 0 et 1", "x³ < x² < x < √x", "Between 0 and 1", "x³ < x² < x < √x"], ["Au-delà de 1", "√x < x < x² < x³", "Beyond 1", "√x < x < x² < x³"], ["Quand x = 1", "tous égaux", "When x = 1", "all equal"], ["0,5²", "0,25", "0.5²", "0.25"], ["√0,25", "0,5", "√0.25", "0.5"]],
   },
+  ...PROG_MEMOS,
 };
 
 /** Compétences dont une partie des cartes dépasse le niveau 2 : la version « base » sert aux classes plafonnées. */
 export const memoOf = (name: BaseName, base = false): { tips: readonly MemoTip[]; cards: readonly MemoCard[] } => {
-  const m = MEMOS[name];
-  return base || !m.plus ? m : { tips: [...m.tips, ...(m.plus.tips ?? [])], cards: [...m.cards, ...m.plus.cards] };
+  const m = MEMOS[name], more = MORE[name] ?? [], plus = base ? undefined : m.plus;
+  return { tips: [...m.tips, ...(plus?.tips ?? [])], cards: [...m.cards, ...(plus?.cards ?? []), ...more] };
 };
+/** Consigne d'un paquet, quand la question seule ne dit pas quoi faire. */
+export const askOf = (name: BaseName, l: "fr" | "en"): string | null => ASK[name]?.[l === "fr" ? 0 : 1] ?? null;
+/**
+ * Identifiant stable d'une carte : il dépend de sa question, pas de sa place.
+ * Ajouter ou déplacer une carte ne mélange donc plus les révisions d'un élève.
+ */
+export function cardId(name: BaseName, c: MemoCard): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < c[0].length; i++) h = Math.imul(h ^ c[0].charCodeAt(i), 0x01000193) >>> 0;
+  return `${name}.c${h.toString(36)}`;
+}
 /** En anglais, « (3 ; 0) » s'écrit « (3, 0) ». */
 const comma = (s: string) => s.replace(/ ; /g, ", ").replace(/ %/g, "%");
 /** Une carte dans la langue demandée. */

@@ -1,5 +1,6 @@
 /** Nom de la compétence travaillée par chaque type de question, dans les deux langues. */
 import type { BaseName } from "./registry";
+import { PROG_SKILLS } from "./skills-programmes";
 
 export const SKILL_NAMES: Record<BaseName, readonly [fr: string, en: string]> = {
   numeration: ["Lire les grands nombres", "Read large numbers"], operations: ["Les quatre opérations", "The four operations"], priorites: ["Les priorités de calcul", "Order of operations"],
@@ -31,4 +32,5 @@ export const SKILL_NAMES: Record<BaseName, readonly [fr: string, en: string]> = 
   "reste-polynome": ["Reste et racine d'un polynôme", "Remainder and factor theorems"], logarithmes: ["Logarithmes", "Logarithms"], "equation-trigo": ["Équations trigonométriques", "Trig equations"], "vecteurs-3d": ["Vecteurs de l'espace", "Vectors in 3D"],
   "matrice-produit": ["Matrices", "Matrices"], "serie-somme": ["Séries", "Series"], cinematique: ["Mouvement rectiligne", "Motion in a straight line"], "quantite-mouvement": ["Quantité de mouvement", "Momentum and collisions"],
   coniques: ["Coniques", "Conics"], amortissement: ["Amortissement", "Depreciation"], "croissance-ranger": ["Comparer puissances et racines", "Compare powers and roots"], "calcul-mental": ["Calcul mental", "Mental maths"], estimation: ["Ordres de grandeur", "Estimating"],
+  ...PROG_SKILLS,
 };

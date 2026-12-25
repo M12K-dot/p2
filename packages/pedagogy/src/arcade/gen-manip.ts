@@ -440,6 +440,38 @@ export const manip = {
       } satisfies Body;
     }
   },
+  /** BEPC : poser la solution d'une inéquation du premier degré sur la droite graduée. */
+  "manip-inequation": (r, d, c) => {
+    const sol = r.int(-5, 5), k = d === 3 ? -r.int(1, 3) : r.nz(-3, 3), cc = d === 1 ? 0 : r.int(-3, 3), a = k + cc, b = r.int(-8, 8), e = b + k * sol;
+    if (a === 0) return manipInequation(r, d, c, sol);
+    const R = r.pick(["<", "≤", ">", "≥"] as const), flip = k < 0, R2 = (flip ? { "<": ">", "≤": "≥", ">": "<", "≥": "≤" }[R] : R) as "<" | "≤" | ">" | "≥";
+    const big = R2 === ">" || R2 === "≥", closed = R2 === "≤" || R2 === "≥";
+    const lhs = poly([b, a]), rhs = cc === 0 ? z(e) : poly([e, cc]);
+    return iv(c, `${lhs} ${R} ${rhs}`, [big ? part(q(sol), closed, null, false) : part(null, false, q(sol), closed)], [sol],
+      [`${poly([0, k])} ${R} ${z(e - b)}`, flip ? c.t(`On divise par ${z(k)}, un nombre négatif : le sens change. x ${R2} ${z(sol)}.`, `Divide by ${z(k)}, a negative number: the sign turns round. x ${R2} ${z(sol)}.`) : `x ${R2} ${z(sol)}`],
+      [c.t("Regroupe les x d'un côté, les nombres de l'autre.", "Put the x terms on one side and the numbers on the other."), c.t("Diviser par un négatif retourne le signe de l'inégalité.", "Dividing by a negative number reverses the inequality.")]);
+  },
+
+  /** Construire un diagramme en bâtons à partir des données. */
+  "manip-diagramme": (r, d, c) => {
+    const cats = r.pick([
+      [[c.t("moto", "motorbike"), c.t("vélo", "bicycle"), c.t("bus", "bus"), c.t("à pied", "on foot")], c.t("Moyen de transport des élèves pour venir à l'école.", "How the students travel to school.")],
+      [[c.t("mangue", "mango"), c.t("papaye", "pawpaw"), c.t("ananas", "pineapple"), c.t("banane", "banana")], c.t("Fruit préféré des élèves d'une classe.", "Favourite fruit of the students in a class.")],
+      [[c.t("football", "football"), c.t("handball", "handball"), c.t("basket", "basketball"), c.t("athlétisme", "athletics")], c.t("Sport pratiqué par les membres d'un club.", "Sport played by the members of a club.")],
+    ] as const), labels = [...cats[0]], n = labels.length;
+    const v = distinct(r, n, () => r.int(1, 9));
+    if (d === 2) {
+      const list = r.shuffle(labels.flatMap((l, i) => Array<string>(v[i]!).fill(l)));
+      return { statement: c.t(`${cats[1]} Réponses : ${list.join(", ")}.`, `${cats[1]} Answers: ${list.join(", ")}.`), question: c.t("Compte chaque réponse, puis monte chaque barre à son effectif.", "Count each answer, then raise each bar to its frequency."), ...barsSpec(labels, v, v.map(() => false)), solution: [labels.map((l, i) => `${l} : ${v[i]}`).join(" ; ")], hints: [c.t("Barre chaque réponse au fur et à mesure que tu la comptes.", "Tick off each answer as you count it."), c.t(`Il y a ${list.length} réponses en tout : la somme des barres doit faire ${list.length}.`, `There are ${list.length} answers in all: the bars must add up to ${list.length}.`)] };
+    }
+    const cum = v.map((_, i) => v.slice(0, i + 1).reduce((s, x) => s + x, 0)), want = d === 3 ? cum : v;
+    return {
+      statement: c.t(`${cats[1]} Effectifs : ${labels.map((l, i) => `${l} ${v[i]}`).join(", ")}.`, `${cats[1]} Frequencies: ${labels.map((l, i) => `${l} ${v[i]}`).join(", ")}.`),
+      question: d === 3 ? c.t("Monte chaque barre à l'effectif cumulé croissant, dans l'ordre donné.", "Raise each bar to the cumulative frequency, in the order given.") : c.t("Monte chaque barre à son effectif.", "Raise each bar to its frequency."),
+      ...barsSpec(labels, want, want.map(() => false)), solution: [labels.map((l, i) => `${l} : ${want[i]}`).join(" ; ")],
+      hints: d === 3 ? [c.t("Chaque barre ajoute l'effectif suivant à la précédente.", "Each bar adds the next frequency to the one before."), c.t("La dernière barre donne l'effectif total.", "The last bar shows the total.")] : [c.t("La hauteur de chaque barre est l'effectif.", "The height of each bar is the frequency."), c.t("Lis la graduation avant de lâcher la barre.", "Read the scale before letting go of the bar.")],
+    } satisfies Body;
+  },
 } satisfies Record<string, Gen>;
 
 /** Compétence de base travaillée par chaque manipulation. */
@@ -448,8 +480,16 @@ export const MANIP_BASE = {
   "manip-tangente": "tangente", "manip-intervalle": "intervalles", "manip-signe": "signe-trinome", "manip-ln": "ln-exp-equation",
   "manip-cercle": "cercle-trigo", "manip-radian": "radians", "manip-equation-trigo": "equation-trigo", "manip-argument": "module-argument",
   "manip-suite": "suite-terme", "manip-pascal": "denombrement", "manip-chemins": "binomiale", "manip-primitive": "primitive",
+  "manip-inequation": "inequation", "manip-diagramme": "diagramme",
 } as const satisfies Record<keyof typeof manip, BaseName>;
 export type ManipName = keyof typeof manip;
+
+/** Inéquation dont le coefficient de x s'annulait : on la retire avec la même solution, sans membre en x à droite. */
+function manipInequation(r: Rng, d: number, c: Ctx, sol: number): Body {
+  const k = d === 3 ? -r.int(1, 3) : r.nz(-3, 3), b = r.int(-8, 8), R = r.pick(["<", "≤", ">", "≥"] as const), flip = k < 0, R2 = (flip ? { "<": ">", "≤": "≥", ">": "<", "≥": "≤" }[R] : R) as "<" | "≤" | ">" | "≥";
+  const big = R2 === ">" || R2 === "≥", closed = R2 === "≤" || R2 === "≥";
+  return iv(c, `${poly([b, k])} ${R} ${z(b + k * sol)}`, [big ? part(q(sol), closed, null, false) : part(null, false, q(sol), closed)], [sol], [`${poly([0, k])} ${R} ${z(k * sol)}`, `x ${R2} ${z(sol)}`]);
+}
 
 const par0 = (x: number) => (x < 0 ? `(${z(x)})` : String(x));
 

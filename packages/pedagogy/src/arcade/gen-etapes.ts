@@ -8,6 +8,7 @@
  */
 import { type Body, type Ctx, type Gen, type Rng, formatQ, gcd, lcm, order, par, plus, poly, q, z } from "./core";
 import type { BaseName } from "./registry";
+import { ETAPE_SKILLS_PLUS, type EtapeSkillPlus, G_PLUS } from "./gen-etapes-plus";
 
 const C = (n: number, k: number) => { let v = 1; for (let i = 0; i < k; i++) v = (v * (n - i)) / (i + 1); return v; };
 /** « x − 3 », « 2x − 3 ». */
@@ -168,5 +169,9 @@ const G: Record<EtapeSkill, Gen> = {
   },
 };
 
-export type EtapeName = `etapes-${EtapeSkill}`;
-export const etapeGens = Object.fromEntries(ETAPE_SKILLS.map((k) => [`etapes-${k}`, G[k]])) as Record<EtapeName, Gen>;
+/** Toutes les méthodes en étapes ; ETAPE_SKILLS seul reste celui des chapitres mémo déjà publiés. */
+export const ETAPE_ALL = [...ETAPE_SKILLS, ...ETAPE_SKILLS_PLUS] as const satisfies readonly BaseName[];
+export type EtapeName = `etapes-${EtapeSkill | EtapeSkillPlus}`;
+/** Au-dessus du niveau 1, une manche sur trois reprend la méthode du niveau d'en dessous : la partie varie davantage. */
+const mixed = (g: Gen): Gen => (r, d, c) => g(r, d > 1 && r.int(0, 2) === 0 ? ((d - 1) as 1 | 2) : d, c);
+export const etapeGens = Object.fromEntries([...ETAPE_SKILLS.map((k) => [`etapes-${k}`, mixed(G[k])] as const), ...ETAPE_SKILLS_PLUS.map((k) => [`etapes-${k}`, mixed(G_PLUS[k])] as const)]) as Record<EtapeName, Gen>;

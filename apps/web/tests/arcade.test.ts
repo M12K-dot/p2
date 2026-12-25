@@ -183,9 +183,11 @@ describe("rangement : matière, leçon, type", () => {
       }
       for (const r of s.revision) for (const { game, lesson } of r.games) {
         seen.add(game.code);
-        // un mémo de leçon est rangé dans la leçon dont il porte le titre
-        const title = game.name.match(/^(?:Mémo : |Memo: )(.+)$/)?.[1];
-        if (title && s.lessons.some((l) => l.title === title)) expect(lesson, game.name).toBe(title);
+        // un mémo de leçon est rangé dans la leçon dont il porte le titre, sauf s'il emprunte des compétences à une autre
+        const title = game.name.match(/^(?:Mémo : |Memo: )(.+)$/)?.[1], named = ARCADE_CHAPTERS.find((x) => x.level === c.level && x.kind === "chapter" && x.title === title && s.lessons.some((l) => l.slug === x.slug));
+        const src = named && ARCADE_CHAPTERS.find((x) => x.level === c.level && x.games.some((g) => g.code === game.code))!;
+        const uses = src?.games.find((g) => g.code === game.code)!.rules.rounds.map((r) => src.pool.find((e) => e.generator === r.generator)!.skill) ?? [];
+        if (named && uses.every((k) => named.pool.some((e) => e.skill === k))) expect(lesson, game.name).toBe(title);
       }
       s.bosses.forEach((b) => seen.add(b.game.code));
     }

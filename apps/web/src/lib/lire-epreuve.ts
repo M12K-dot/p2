@@ -58,13 +58,15 @@ async function readImages(pages: Page[], lang: "fr" | "en", tell: (p: Progress) 
     for (const [i, page] of pages.entries()) {
       tell({ kind: "page", page: i + 1, pages: pages.length });
       if ("text" in page) { lues.push(page.text.split("\n").map((texte) => ({ texte, doute: false, sur: 1, zone: { x0: 0, y0: 0, x1: 0, y1: 0 } }))); grises.push(null); continue; }
-      const side = page.native >= 2400 && page.native <= MAX_SIDE ? page.native : SIDE; let g = gray(await page.draw(side)), e = P.preparer(g);
+      const side = page.native >= 2400 && page.native <= MAX_SIDE ? page.native : SIDE; let g = gray(await page.draw(side)); const force = P.forces(g);
+      if (force.length) g = gray(await page.draw(Math.min(MAX_SIDE, Math.round(1.5 * side))));
+      let e = P.preparer(g, force[0]);
       // petites lettres : la page est redessinée plus grand, jusqu'à la taille où les signes se distinguent
-      if (e.X < 16 && e.taches.length > 50) { g = gray(await page.draw(Math.min(MAX_SIDE, Math.round((side * 22) / e.X)))); e = P.preparer(g); }
+      if (e.X < 16 && e.taches.length > 50) { g = gray(await page.draw(Math.min(MAX_SIDE, Math.round((side * 22) / e.X)))); e = P.preparer(g, force[0]); }
       const { data } = await w.recognize(canvas(P.dessiner(e)), {}, { text: true, blocks: true });
       const boite = (b: { bbox: Boite }) => ({ x0: b.bbox.x0, y0: b.bbox.y0, x1: b.bbox.x1, y1: b.bbox.y1 });
       const mots: Mot[] = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.map((m) => ({ ...boite(m), t: m.text, c: m.confidence, s: m.symbols.map((s) => ({ ...boite(s), t: s.text, c: s.confidence })) })))));
-      const lectures = [{ k: 1, lignes: lecteur.lignes(e, mots) }, ...SIZES.map((k) => ({ k, lignes: lecteur.lignes(P.preparer(P.agrandir(g, k)), P.motsA(mots, k)) }))];
+      const lectures = [{ k: 1, lignes: lecteur.lignes(e, mots) }, ...SIZES.map((k, j) => ({ k, lignes: lecteur.lignes(P.preparer(P.agrandir(g, k), force[j + 1]), P.motsA(mots, k)) }))];
       lues.push(P.accorder(lectures)); grises.push(e.gris);
     }
     const { texte, doutes } = P.texteImage(lues), doubts: Doubt[] = [];

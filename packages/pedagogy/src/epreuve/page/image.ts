@@ -7,7 +7,7 @@ export type Gris = { w: number; h: number; d: Uint8Array | Uint8ClampedArray };
 export type Boite = { x0: number; y0: number; x1: number; y1: number };
 /** Tache d'un seul tenant ; `t` liste ses traits horizontaux : ligne, début, fin (exclue). */
 export type Tache = Boite & { n: number; t: number[] };
-export type Encre = { w: number; h: number; /** Hauteur d'une petite lettre, en pixels. */ X: number; taches: Tache[]; figures: Boite[] };
+export type Encre = { w: number; h: number; /** Hauteur d'une petite lettre, en pixels. */ X: number; taches: Tache[]; figures: Boite[]; /** Tableaux tracés : une liste de cases par rangée. */ tableaux: Boite[][][] };
 
 export const larg = (b: Boite) => b.x1 - b.x0;
 export const haut = (b: Boite) => b.y1 - b.y0;
@@ -37,6 +37,23 @@ export function binariser(g: Gris): Uint8Array {
 }
 
 /**
+ * Déliés d'une écriture penchée : sur une page blanche et floue, le trait fin d'un x ou
+ * d'un f pâlit et la lettre se casse. On suit donc l'encre sûre le long des creux de
+ * lumière qui la prolongent, sans épaissir les traits. Rien ne change ailleurs.
+ */
+function delies({ w, h, d }: Gris, o: Uint8Array): Uint8Array {
+  const n = w * h, e = Math.max(2, Math.round(Math.max(w, h) / 560)), pas = [1, w, w + 1, w - 1], file: number[] = [];
+  const creux = (k: number) => { const v = d[k]!; if (v > 255 - DELIE) return false; for (const p of pas) if (d[k - e * p]! - v > CREUX && d[k + e * p]! - v > CREUX) return true; return false; };
+  const bord = (k: number) => { const x = k % w, y = (k - x) / w; return x <= e || y <= e || x >= w - e - 1 || y >= h - e - 1; };
+  for (let k = 0; k < n; k++) if (o[k]) file.push(k);
+  while (file.length) { const k = file.pop()!; if (bord(k)) continue; for (const p of pas) for (const q of [k - p, k + p]) if (!o[q] && !bord(q) && creux(q)) { o[q] = 1; file.push(q); } }
+  return o;
+}
+const DELIE = 34, CREUX = 16;
+/** Papier blanc et encre pâle : rien n'y transparaît, un gris y est un trait fin. Une encre grasse, elle, ne ferait que baver davantage. */
+const pale = ({ w, h, d }: Gris) => { let b = 0, noir = 0, gris = 0; for (let i = 0; i < w * h; i += 7) { const v = d[i]!; if (v > 244) b++; else if (v < 110) noir++; else if (v < 200) gris++; } return b > (0.8 * w * h) / 7 && gris > 2.4 * noir; };
+
+/**
  * Seuil du filigrane : un tampon gris ou le verso vu par transparence est bien plus
  * pâle que l'écriture d'à côté. Donne, pour une ligne, la valeur au-dessus de laquelle
  * un point n'est pas de l'encre, lissée d'une case à l'autre de la page.
@@ -52,9 +69,11 @@ function voile({ w, h, d }: Gris): (y: number) => readonly [Float64Array, Float6
   const ecart = fond.map((f, k) => f - noir[k]!), page = [...ecart].sort((a, b) => a - b)[Math.floor(0.85 * W * H)]!, T = new Float64Array(W * H), D = new Float64Array(W * H), clair = mediane([...fond]);
   // un aplat de gris, ni encre ni papier, est un filigrane : son ton dit où mettre le seuil
   const teinte = new Uint32Array(256); let encre = 0;
-  for (let y = 1; y < h - 1; y += 2) for (let x = 1, k = y * w + 1; x < w - 1; x++, k++) {
+  // une photo sombre ou délavée : son encre pâle n'est pas un filigrane, qu'on cherche donc plus large qu'un trait
+  const photo = page < 0.88 * clair, e = photo ? Math.max(1, Math.round(Math.max(w, h) / 650)) : 1;
+  for (let y = e; y < h - e; y += 2) for (let x = e, k = y * w + e; x < w - e; x++, k++) {
     const v = d[k]!; if (v < clair - 0.55 * page) { encre++; continue; }
-    if (v < clair - 0.08 * page && Math.abs(d[k - 1]! - v) < 8 && Math.abs(d[k + 1]! - v) < 8 && Math.abs(d[k - w]! - v) < 8 && Math.abs(d[k + w]! - v) < 8) teinte[v]!++;
+    if (v < clair - 0.08 * page && Math.abs(d[k - e]! - v) < 8 && Math.abs(d[k + e]! - v) < 8 && Math.abs(d[k - e * w]! - v) < 8 && Math.abs(d[k + e * w]! - v) < 8) teinte[v]!++;
   }
   const somme = (a: number, b: number) => { let n = 0; for (let u = Math.max(0, a); u < Math.min(256, b); u++) n += teinte[u]!; return n; };
   let ton = 0; for (let v = 0; v < 244; v++) { const n = somme(v, v + 12); if (n > 0.03 * encre && n > 2 * somme(v - 14, v - 2) && n > 1.5 * somme(v + 14, v + 26)) { ton = (clair - v) / page; break; } }
@@ -62,7 +81,7 @@ function voile({ w, h, d }: Gris): (y: number) => readonly [Float64Array, Float6
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     let m = 0; for (let v = Math.max(0, j - 2); v <= Math.min(H - 1, j + 2); v++) for (let u = Math.max(0, i - 2); u <= Math.min(W - 1, i + 2); u++) m = Math.max(m, ecart[v * W + u]!);
     let p = 0; for (let v = Math.max(0, j - 1); v <= Math.min(H - 1, j + 1); v++) for (let u = Math.max(0, i - 1); u <= Math.min(W - 1, i + 1); u++) p = Math.max(p, ecart[v * W + u]!);
-    D[j * W + i] = fond[j * W + i]! - 0.45 * p; // écriture pâle ou floue : le seuil suit l'encre d'à côté
+    D[j * W + i] = fond[j * W + i]! - (photo && !ton ? 0.3 : 0.45) * p; // écriture pâle ou floue : le seuil suit l'encre d'à côté
     T[j * W + i] = fond[j * W + i]! - Math.max(part * m, sol * page);
   }
   const A = new Float64Array(w), B = new Float64Array(w);
@@ -175,15 +194,57 @@ export function pointilles(ts: readonly Tache[], h: number): Set<Tache> {
   return out;
 }
 
+/** Valeurs où `v` dépasse `seuil`, regroupées : le milieu de chaque trait. */
+function traitsDe(v: Float64Array, seuil: number, e: number): number[] {
+  const o: number[] = []; let a = -1, z = -1;
+  for (let i = 0; i <= v.length; i++) { if (i < v.length && v[i]! >= seuil) { if (a < 0) a = i; z = i; } else if (a >= 0 && (i - z > e || i === v.length)) { o.push((a + z) / 2); a = -1; } }
+  return o;
+}
+
+/** Une grille tracée, lue comme un tableau : ses cases, et les lettres qui touchaient ses filets. */
+function grille(t: Tache, X: number): { cases: Boite[][]; lettres: Tache[] } | null {
+  const w = larg(t), h = haut(t); if (w < 6 * X || h < 1.7 * X || t.n > 0.3 * w * h) return null;
+  const e = Math.max(1, Math.round(0.12 * X)), L = new Float64Array(h), glisse = (v: Float64Array) => { const o = new Float64Array(v.length); for (let i = 0; i < v.length; i++) for (let j = Math.max(0, i - e); j <= Math.min(v.length - 1, i + e); j++) o[i]! += v[j]!; return o; };
+  for (let i = 0; i < t.t.length; i += 3) { const n = t.t[i + 2]! - t.t[i + 1]!; if (n > 0.6 * X) L[t.t[i]! - t.y0]! += n; }
+  const ys = traitsDe(glisse(L), 0.7 * w, e); if (ys.length < 2) return null;
+  const pres = (xs: readonly number[], x: number, d: number) => xs.some((u) => Math.abs(u - x) <= d);
+  const bandes = ys.slice(1).map((z, r) => ({ a: ys[r]!, z })).map(({ a, z }) => {
+    if (z - a < 1.2 * X) return { a, z, C: null, droit: () => false, xs: [] as number[] };
+    const c = new Float64Array(w), bout = new Uint8Array(w), q = 0.12 * (z - a); for (let i = 0; i < t.t.length; i += 3) { const y = t.t[i]! - t.y0; if (y > a + e && y < z - e && t.t[i + 2]! - t.t[i + 1]! < 0.6 * X) for (let x = t.t[i + 1]!; x < t.t[i + 2]!; x++) { c[x - t.x0]!++; bout[x - t.x0]! |= y < a + e + q ? 1 : y > z - e - q ? 2 : 0; } }
+    // un filet va d'un bord à l'autre de la rangée ; un crochet ou un 1, non
+    const touche = (x: number) => { let m = 0; for (let k = Math.max(0, Math.floor(x - 2 * e)); k <= Math.min(w - 1, x + 2 * e); k++) m |= bout[k]!; return m === 3; }, C = glisse(c);
+    return { a, z, C, droit: (x: number) => { let m = 0; for (let k = Math.max(0, Math.floor(x - 1.5 * e)); k <= Math.min(w - 1, x + 1.5 * e); k++) m = Math.max(m, c[k]!); return m > 0.8 * (z - a - 2 * e); }, xs: traitsDe(C, 0.93 * (z - a - 2 * e), e).filter(touche) };
+  });
+  // les rangées se confirment : un filet effacé par endroits est retrouvé, un crochet collé aux filets est écarté
+  const cases: Boite[][] = [];
+  const partages = bandes.flatMap((b, i) => b.xs.filter((x) => bandes.some((o, j) => j !== i && pres(o.xs, x, 0.35 * X))));
+  const xsDe = bandes.map((b, i) => {
+    if (!b.C) return []; const xs = b.xs.filter((x) => pres(partages, x, 0.35 * X) || (b.droit(x) && !pres(partages, x, 1.7 * X) && x > 1.7 * X && x < w - 1.7 * X));
+    for (const x of bandes.flatMap((o, j) => (j === i ? [] : o.xs))) if (!pres(b.xs, x, 0.5 * X) && !pres(xs, x, 0.5 * X) && Math.max(...b.C.subarray(Math.max(0, Math.floor(x - 0.2 * X)), Math.ceil(x + 0.2 * X) + 1)) > 0.55 * (b.z - b.a - 2 * e)) xs.push(x);
+    return xs.sort((p, q) => p - q);
+  });
+  bandes.forEach(({ a, z, C }, r) => {
+    if (!C) return; const xs = xsDe[r]!, bords = [...(xs.length && xs[0]! < X ? [] : [0]), ...xs, ...(xs.length && xs[xs.length - 1]! > w - X ? [] : [w])];
+    if (bords.length > 1) cases.push(bords.slice(1).map((x, i) => ({ x0: t.x0 + bords[i]!, x1: t.x0 + x, y0: t.y0 + a, y1: t.y0 + z })));
+  });
+  if (cases.flat().length < 4 || !cases.some((r) => r.length > 2) || Math.max(...cases.map((r) => r.length)) > 24) return null;
+  const b = new Uint8Array(w * h); for (let i = 0; i < t.t.length; i += 3) b.fill(1, (t.t[i]! - t.y0) * w + t.t[i + 1]! - t.x0, (t.t[i]! - t.y0) * w + t.t[i + 2]! - t.x0);
+  for (const y of ys) for (let k = Math.max(0, Math.floor(y - 1.6 * e)); k <= Math.min(h - 1, Math.ceil(y + 1.6 * e)); k++) b.fill(0, k * w, (k + 1) * w);
+  xsDe.forEach((xs, r) => { for (const x of xs) for (let y = Math.max(0, Math.floor(ys[r]!)); y < Math.min(h, ys[r + 1]!); y++) b.fill(0, y * w + Math.max(0, Math.floor(x - 1.6 * e)), y * w + Math.min(w, Math.ceil(x + 1.6 * e) + 1)); });
+  const lettres = taches(b, w, h).filter((c) => haut(c) > 0.4 * X && c.n > 0.05 * X * X).map((c) => { const u = c.t.map((v, i) => v + (i % 3 ? t.x0 : t.y0)); return { x0: c.x0 + t.x0, x1: c.x1 + t.x0, y0: c.y0 + t.y0, y1: c.y1 + t.y0, n: c.n, t: u }; });
+  return { cases, lettres };
+}
+
 /** Garde l'écriture ; retire poussières, filets, codes QR et dessins. */
 export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre {
-  const file = pointilles(toutes, Math.max(w, h)), ts = toutes.filter((t) => t.y0 > 0 && t.y1 < h && !file.has(t)); // une ligne coupée par le bord ne se lit pas
+  const file = pointilles(toutes, Math.max(w, h)); let ts = toutes.filter((t) => t.y0 > 0 && t.y1 < h && !file.has(t)); // une ligne coupée par le bord ne se lit pas
   const lettres = ts.filter((t) => haut(t) >= 7 && haut(t) < Math.max(h / 25, w / 30) && larg(t) < w / 15 && t.n > 14 && larg(t) > 1);
   // hauteur la plus fréquente parmi celles qui portent le plus d'encre : celle des petites lettres
   const H = new Float64Array(400); for (const t of lettres) H[Math.min(399, haut(t))]! += Math.min(haut(t), 40);
   let X = 12, best = 0; for (let i = 8; i < 398; i++) { const s = H[i - 1]! + H[i]! * 1.2 + H[i + 1]!; if (s > best) { best = s; X = i; } }
-  const figures: Boite[] = [];
-  let gardees = ts.filter((t) => !(haut(t) > 9 * X && larg(t) < 1.2 * X) && !(larg(t) > 14 * X && haut(t) < 0.6 * X) && !((t.x0 < X || t.x1 > w - X) && haut(t) > 3 * X) && t.n > Math.max(3, 0.008 * X * X));
+  const figures: Boite[] = [], tableaux: Boite[][][] = [];
+  for (const t of ts.filter((t) => larg(t) >= 6 * X && haut(t) >= 1.7 * X)) { const g = grille(t, X); if (!g) continue; const z = englobe(g.cases.flat()), dans = ts.filter((c) => c !== t && haut(c) > 0.5 * X && haut(c) < 2.5 * X && larg(c) < 3 * X && mx(c) > z.x0 && mx(c) < z.x1 && my(c) > z.y0 && my(c) < z.y1); if (dans.length < 4) continue; tableaux.push(g.cases); ts = ts.filter((c) => c !== t).concat(g.lettres); }
+  let gardees = ts.filter((t) => !(haut(t) > (larg(t) > 0.45 * X ? 14 : 9) * X && larg(t) < 1.4 * X) && !(larg(t) > 14 * X && haut(t) < 0.6 * X) && !((t.x0 < X || t.x1 > w - X) && haut(t) > 3 * X) && t.n > Math.max(3, 0.008 * X * X));
   // code QR : un amas carré, dense, fait de blocs
   const gros = gardees.filter((t) => haut(t) > 1.1 * X && larg(t) > 1.1 * X && Math.abs(haut(t) - larg(t)) < 0.25 * haut(t) && haut(t) < 6 * X), pres = voisinage(gardees, 4 * X);
   for (const t of gros) {
@@ -204,14 +265,37 @@ export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre 
     if (!grande) return t.n > 0.012 * X * X && (corps(t, 0.8 * X, 0.7 * X).length > 0 || (t.n > 0.02 * X * X && corps(t, 1.7 * X, 0.05 * X).length > 0));
     return corps(t, 5.5 * X, 0.2 * X).length > 1 || (haut(t) < 2 * X && corps(t, 1.2 * X, 1.4 * X).length > 1);
   });
-  return { w, h, X, taches: recoller(gardees, X), figures };
+  return { w, h, X, taches: recoller(gardees, X), figures, tableaux };
 }
 const contient = (ts: readonly Tache[], r: Tache) => ts.some((t) => t !== r && haut(t) > 6 && t.x0 > r.x0 && t.x1 <= r.x1 + 4 && t.y0 >= r.y0 && t.y1 <= r.y1 + 4);
 
-export function preparer(g: Gris): Encre & { gris: Gris } {
-  let gris = g, ts = taches(binariser(g), g.w, g.h), e = nettoyer(ts, g.w, g.h);
+/** Un scan flou bouche les creux des lettres : on accentue ce qui dépasse de la moyenne d'à côté. */
+export function accentuer(g: Gris, r: number, force: number): Gris {
+  const { w, h, d } = g, m = new Float32Array(w * h), o = new Uint8Array(w * h), l = 2 * r + 1;
+  for (let y = 0; y < h; y++) { const k = y * w; let s = 0; for (let x = -r; x <= r; x++) s += d[k + Math.min(w - 1, Math.max(0, x))]!; for (let x = 0; x < w; x++) { m[k + x] = s / l; s += d[k + Math.min(w - 1, x + r + 1)]! - d[k + Math.max(0, x - r)]!; } }
+  const S = new Float32Array(w); for (let y = -r; y <= r; y++) { const k = Math.min(h - 1, Math.max(0, y)) * w; for (let x = 0; x < w; x++) S[x]! += m[k + x]!; }
+  for (let y = 0; y < h; y++) { const k = y * w, a = Math.max(0, y - r) * w, b = Math.min(h - 1, y + r + 1) * w; for (let x = 0; x < w; x++) { const v = d[k + x]!; o[k + x] = Math.min(255, Math.max(0, v + force * (v - S[x]! / l))); S[x]! += m[b + x]! - m[a + x]!; } }
+  return { w, h, d: o };
+}
+
+/** Largeur moyenne des bords de lettres, en points pour une page de 2 600 points de haut : une page nette est sous 1,2. */
+function flou({ w, h, d }: Gris): number {
+  let n = 0, s = 0;
+  const suivre = (k: number, pas: number, fin: number) => { let v = d[k]!, avant = v < 90 ? 0 : v > 200 ? 2 : 1, long = 0; for (let i = 1; i < fin; i++) { v = d[(k += pas)]!; const c = v < 90 ? 0 : v > 200 ? 2 : 1; if (c === 1) { long++; continue; } if (c !== avant && avant !== 1) { n++; s += long; } avant = c; long = 0; } };
+  for (let y = 0; y < h; y += 3) suivre(y * w, 1, w);
+  for (let x = 0; x < w; x += 3) suivre(x, w, h);
+  return ((s / Math.max(1, n)) * 2600) / Math.max(w, h);
+}
+
+/** Accentuation à donner à chacune des lectures d'une page ; rien pour une page nette. Un scan flou se lit aussi plus grand ; avec une encre pâle, −1 demande de suivre les déliés. */
+export const forces = (g: Gris): number[] => (flou(g) <= 1.5 ? [] : pale(g) ? [-1, -1, -1, -1, -1] : [1.5, 2.5, 1, 2, 1.5]);
+
+/** `force` : voir `forces`. */
+export function preparer(g0: Gris, force = 0): Encre & { gris: Gris } {
+  const encre = (x: Gris) => { const b = binariser(x); return force < 0 ? delies(x, b) : b; }, g = force > 0 ? accentuer(g0, Math.max(2, Math.round(Math.max(g0.w, g0.h) / 520)), force) : g0;
+  let gris = g, ts = taches(encre(g), g.w, g.h), e = nettoyer(ts, g.w, g.h);
   const a = pente(e.taches, e.X);
-  if (Math.abs(a) > 0.0035) { gris = tourner(g, a); ts = taches(binariser(gris), g.w, g.h); e = nettoyer(ts, g.w, g.h); }
+  if (Math.abs(a) > 0.0035) { gris = tourner(g, a); ts = taches(encre(gris), g.w, g.h); e = nettoyer(ts, g.w, g.h); }
   return { ...e, gris };
 }
 

@@ -108,4 +108,48 @@ export const PROG_MEMOS: Record<keyof typeof programmes, Memo> = {
     tips: [["astuce", "Chaque arête a deux bouts : la somme des degrés vaut deux fois le nombre d'arêtes.", "Each edge has two ends: the degrees add up to twice the number of edges."], ["rythme", "Zéro sommet impair : un cycle. Deux sommets impairs : une chaîne. Plus : rien.", "No odd vertex: a circuit. Two odd vertices: a trail. More: neither."]],
     cards: [["Somme des degrés", "2 × nombre d'arêtes", "Sum of the degrees", "2 × number of edges"], ["Tous les degrés pairs (connexe)", "cycle eulérien", "Every degree even (connected)", "Euler circuit"], ["Exactement 2 sommets impairs", "chaîne eulérienne", "Exactly 2 odd vertices", "Euler trail"], ["Coefficient (i, j) de M²", "chaînes de longueur 2", "Entry (i, j) of M²", "walks of length 2"]],
   },
+  "methodes-numeriques": {
+    tips: [["image", "Dichotomie : on coupe en deux et on garde la moitié où la courbe traverse l'axe.", "Bisection: cut in half and keep the half where the curve crosses the axis."], ["phrase", "Newton : on glisse le long de la tangente jusqu'à l'axe, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ).", "Newton: slide down the tangent to the axis, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)."]],
+    cards: [["Dichotomie : on garde", "la moitié où f change de signe", "Bisection keeps", "the half where f changes sign"], ["Newton-Raphson", "xₙ − f(xₙ)/f′(xₙ)", "Newton-Raphson", "xₙ − f(xₙ)/f′(xₙ)"], ["Itération x = g(x)", "xₙ₊₁ = g(xₙ)", "Iteration x = g(x)", "xₙ₊₁ = g(xₙ)"], ["Changement de signe sur [a ; b]", "une racine dedans (f continue)", "Sign change on [a, b]", "a root inside (f continuous)"]],
+  },
+  "plan-incline": {
+    tips: [["image", "Penche la tête avec la pente : g sin α tire le long du plan, g cos α plaque contre lui.", "Tilt your head with the slope: g sin α pulls along it, g cos α presses into it."], ["astuce", "Le frottement vaut μR et s'oppose toujours au mouvement.", "Friction is μR and always acts against the motion."]],
+    cards: [["Le long du plan (lisse)", "a = g sin α", "Along a smooth plane", "a = g sin α"], ["Réaction normale", "R = mg cos α", "Normal reaction", "R = mg cos α"], ["Frottement maximal", "F = μR", "Greatest friction", "F = μR"], ["Avec frottement, en descente", "a = g(sin α − μ cos α)", "Sliding down with friction", "a = g(sin α − μ cos α)"]],
+  },
+  projectile: {
+    tips: [["image", "Deux films en même temps : à l'horizontale la vitesse ne change pas, à la verticale g freine.", "Two films at once: across, the speed never changes; up and down, g slows it."], ["rythme", "Monte, s'arrête, redescend : le vol dure deux fois la montée.", "Up, stop, down: the flight lasts twice the climb."]],
+    cards: [["Durée du vol", "T = 2u sin α / g", "Time of flight", "T = 2u sin α / g"], ["Hauteur maximale", "H = (u sin α)² / 2g", "Greatest height", "H = (u sin α)² / 2g"], ["Portée", "R = u cos α × T", "Range", "R = u cos α × T"], ["Vitesse horizontale", "u cos α, constante", "Horizontal speed", "u cos α, constant"]],
+  },
+  "travail-energie": {
+    tips: [["phrase", "Une force ne travaille que dans le sens où l'objet avance : W = Fd cos θ.", "A force only works in the direction the object moves: W = Fd cos θ."], ["astuce", "À vitesse constante, la force motrice égale la résistance, donc P = R × v.", "At constant speed the driving force equals the resistance, so P = R × v."]],
+    cards: [["Énergie cinétique", "½mv²", "Kinetic energy", "½mv²"], ["Travail d'une force", "Fd cos θ", "Work done by a force", "Fd cos θ"], ["Puissance", "P = Fv", "Power", "P = Fv"], ["Énergie potentielle", "mgh", "Potential energy", "mgh"]],
+  },
+  "loi-normale": {
+    tips: [["image", "La cloche est symétrique : ce qui dépasse à droite de z vaut ce qui dépasse à gauche de −z.", "The bell is symmetric: what lies right of z equals what lies left of −z."], ["phrase", "Centrer, réduire : z = (x − μ)/σ, et on lit la table.", "Centre, scale: z = (x − μ)/σ, then read the table."]],
+    cards: [["Centrer-réduire", "z = (x − μ)/σ", "Standardise", "z = (x − μ)/σ"], ["P(Z > z)", "1 − P(Z < z)", "P(Z > z)", "1 − P(Z < z)"], ["P(−z < Z < z)", "2P(Z < z) − 1", "P(−z < Z < z)", "2P(Z < z) − 1"], ["P(Z < 0)", "0,5", "P(Z < 0)", "0.5"]],
+  },
+  logique: {
+    tips: [["astuce", "Pour nier : « pour tout » devient « il existe », « et » devient « ou », et la fin se nie.", "To negate: \"for every\" becomes \"there is\", \"and\" becomes \"or\", and the end is negated."], ["contraste", "P ⇒ Q n'est fausse que dans un seul cas : P vraie et Q fausse.", "P ⇒ Q is false in one case only: P true and Q false."]],
+    cards: [["Négation de « P et Q »", "non P ou non Q", "Negation of \"P and Q\"", "not P or not Q"], ["Négation de « pour tout x, P »", "il existe x, non P", "Negation of \"for every x, P\"", "there is x, not P"], ["P ⇒ Q fausse quand", "P vraie et Q fausse", "P ⇒ Q is false when", "P true and Q false"], ["Relation réflexive", "x R x pour tout x", "Reflexive relation", "x R x for every x"]],
+  },
+  poisson: {
+    tips: [["phrase", "Poisson compte les événements rares : moyenne et variance valent toutes deux λ.", "Poisson counts rare events: the mean and the variance are both λ."], ["astuce", "Deux Poisson indépendantes s'ajoutent : leurs λ s'ajoutent aussi.", "Two independent Poisson variables add: so do their λs."]],
+    cards: [["P(X = k), loi de Poisson", "e^(−λ) λᵏ / k!", "P(X = k), Poisson", "e^(−λ) λᵏ / k!"], ["Espérance de Po(λ)", "λ", "Mean of Po(λ)", "λ"], ["Variance de Po(λ)", "λ, aussi", "Variance of Po(λ)", "λ as well"], ["B(n ; p), n grand, p petit", "Po(np)", "B(n, p), large n, small p", "Po(np)"]],
+  },
+  "intervalle-confiance": {
+    tips: [["phrase", "Plus l'échantillon est grand, plus l'erreur type σ/√n est petite.", "The larger the sample, the smaller the standard error σ/√n."], ["astuce", "À 95 %, on va à 1,96 erreur type de chaque côté de la moyenne.", "At 95%, go 1.96 standard errors either side of the mean."]],
+    cards: [["Erreur type de la moyenne", "σ/√n", "Standard error of the mean", "σ/√n"], ["Intervalle à 95 %", "x̄ ± 1,96 σ/√n", "95% interval", "x̄ ± 1.96 σ/√n"], ["Statistique de test", "z = (x̄ − μ₀)/(σ/√n)", "Test statistic", "z = (x̄ − μ₀)/(σ/√n)"], ["|z| > 1,96 au seuil de 5 %", "on rejette H₀", "|z| > 1.96 at the 5% level", "reject H₀"]],
+  },
+  moments: {
+    tips: [["image", "Une clé plus longue serre mieux : le moment grandit avec la distance.", "A longer spanner turns more easily: the moment grows with the distance."], ["astuce", "Prends les moments autour d'un appui : sa réaction disparaît du calcul.", "Take moments about a support: its reaction drops out of the sum."]],
+    cards: [["Moment d'une force", "force × distance perpendiculaire", "Moment of a force", "force × perpendicular distance"], ["Poutre en équilibre", "moments horaires = antihoraires", "Beam in equilibrium", "clockwise = anticlockwise moments"], ["Centre de masse sur une tige", "Σmx / Σm", "Centre of mass on a rod", "Σmx / Σm"], ["Poids d'une poutre uniforme", "agit en son milieu", "Weight of a uniform beam", "acts at its midpoint"]],
+  },
+  "coordonnees-polaires": {
+    tips: [["image", "r, c'est la longueur du bras ; θ, l'angle dont il a tourné depuis l'axe.", "r is the length of the arm; θ is the angle it has turned from the axis."], ["rythme", "e plus petit que 1 : ellipse ; égal : parabole ; plus grand : hyperbole.", "e less than 1: ellipse; equal: parabola; greater: hyperbola."]],
+    cards: [["Polaire vers cartésien", "x = r cos θ ; y = r sin θ", "Polar to Cartesian", "x = r cos θ, y = r sin θ"], ["Cartésien vers polaire", "r = √(x² + y²)", "Cartesian to polar", "r = √(x² + y²)"], ["r = l/(1 + e cos θ), e < 1", "ellipse", "r = l/(1 + e cos θ), e < 1", "ellipse"], ["r = l/(1 + e cos θ), e = 1", "parabole", "r = l/(1 + e cos θ), e = 1", "parabola"]],
+  },
+  mhs: {
+    tips: [["image", "Au centre la particule file le plus vite ; aux bouts elle s'arrête et repart.", "At the centre the particle moves fastest; at the ends it stops and turns."], ["phrase", "Vitesse aω, accélération aω² : un ω de plus pour l'accélération.", "Speed aω, acceleration aω²: one more ω for the acceleration."]],
+    cards: [["Vitesse maximale", "aω", "Greatest speed", "aω"], ["Accélération maximale", "aω²", "Greatest acceleration", "aω²"], ["Vitesse à la distance x", "ω√(a² − x²)", "Speed at distance x", "ω√(a² − x²)"], ["Période", "2π/ω", "Period", "2π/ω"]],
+  },
 };

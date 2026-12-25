@@ -2,7 +2,7 @@
  * Oracles des compétences de gen-programmes.ts : la réponse est recalculée à
  * partir de l'énoncé anglais, sans importer le moteur.
  */
-import { type Oracle, N, clean, each, ev, only, same } from "./arcade-oracle";
+import { type Oracle, N, clean, each, eq, ev, only, same } from "./arcade-oracle";
 
 const num = (s: string, re: RegExp) => ev(re.exec(clean(s))![1]!);
 const shape = (p: string) =>
@@ -164,5 +164,75 @@ export const ORACLES_PROGRAMMES: Record<string, Oracle> = {
     if (d === 2) { const odd = V.filter((v) => deg(v) % 2).length; return only(i, (l) => l === (odd === 0 ? "an Euler circuit" : odd === 2 ? "an Euler trail, but no circuit" : "neither an Euler trail nor an Euler circuit")); }
     const [x, y] = /from (\w) to (\w)/.exec(i.question)!.slice(1) as [string, string], M = V.map((p) => V.map((q) => (E.some((e) => e.includes(p) && e.includes(q) && p !== q) ? 1 : 0)));
     const ix = V.indexOf(x), iy = V.indexOf(y); return M[ix]!.reduce((a: number, _, k) => a + M[ix]![k]! * M[k]![iy]!, 0);
+  },
+  "methodes-numeriques": (i, d) => {
+    if (d === 1) { const [K, a, b] = /x² - (\d+) has a root in \[(\d+), (\d+)\]/.exec(clean(i.statement))!.slice(1).map(Number) as [number, number, number]; const m = (a + b) / 2, f = (x: number) => x * x - K; return only(i, (l) => { const [u, v] = N(l) as [number, number]; return eq(u, f(a) * f(m) < 0 ? a : m) && eq(v, f(a) * f(m) < 0 ? m : b); }); }
+    if (d === 2) { const [K, x0] = /x² - (\d+) = 0.*x₀ = (\d+)/.exec(clean(i.statement))!.slice(1).map(Number) as [number, number]; return x0 - (x0 * x0 - K) / (2 * x0); }
+    const [a, b, x0] = /= (\d+) \+ (\d+)\/xₙ, with x₀ = (\d+)/.exec(clean(i.statement))!.slice(1).map(Number) as [number, number, number]; let x = x0!; for (let k = 0; k < 2; k++) x = a! + b! / x; return x;
+  },
+  "plan-incline": (i, d) => {
+    const st = clean(i.statement), m = num(st, /A (\d+) kg/), s = ev(/sin α = ([\d/]+)/.exec(st)![1]!), co = ev(/cos α = ([\d/]+)/.exec(st)![1]!), g = 10;
+    if (d === 1) return g * s;
+    if (d === 2) return m * g * co;
+    const mu = ev(/μ = ([\d/]+)/.exec(st)![1]!); return g * (s - mu * co);
+  },
+  projectile: (i, d) => {
+    const st = clean(i.statement), u = num(st, /at (\d+) m\/s/), s = ev(/sin α = ([\d/]+)/.exec(st)![1]!), co = ev(/cos α = ([\d/]+)/.exec(st)![1]!), uy = u * s, ux = u * co, T = (2 * uy) / 10;
+    return d === 1 ? T : d === 2 ? (uy * uy) / 20 : ux * T;
+  },
+  "travail-energie": (i, d) => {
+    const st = clean(i.statement);
+    if (d === 1) { const [m, v] = N(st) as [number, number]; return (m * v * v) / 2; }
+    if (d === 2) { const F = num(st, /force of (\d+) N/), D = num(st, /crate (\d+) m/), c = ev(/cos θ = ([\d/]+)/.exec(st)![1]!); return F * D * c; }
+    return num(st, /resistance of (\d+) N/) * num(st, /constant (\d+) m\/s/);
+  },
+  "loi-normale": (i, d) => {
+    const st = clean(i.statement);
+    if (d === 1) { const [mu, s] = N(st) as [number, number]; const x = N(i.question).at(-1)!; return (x - mu) / s; }
+    const p = num(st, /= (0\.\d+)/);
+    return d === 2 ? 1 - p : 2 * p - 1;
+  },
+  logique: (i, d) => {
+    if (d === 1) { const P = /P is true/.test(i.statement), Q = /Q is true/.test(i.statement); const f: Record<string, boolean> = { "P ∧ Q": P && Q, "P ∨ Q": P || Q, "P ⇒ Q": !P || Q, "¬P": !P, "¬Q ∨ P": !Q || P, "P ⇔ Q": P === Q }; return each(i, (l, b) => (b === "true") === f[l]); }
+    if (d === 2) {
+      const S = /"(.+)"/.exec(i.statement)![1]!, flip: Record<string, string> = { ">": "≤", "≤": ">", "<": "≥", "≥": "<", "=": "≠", "≠": "=" };
+      let n = S.replace(/[<>≤≥=≠]/g, (o) => flip[o]!).replace(/ and | or /g, (w) => (w === " and " ? " or " : " and "));
+      n = n.replace(/^For every real x, /, "There is a real x with ").replace(/^There is a whole number n with /, "For every whole number n, ");
+      if (n === S) n = "?"; return only(i, (l) => l === n);
+    }
+    const pairs = [...i.statement.matchAll(/\((\d), (\d)\)/g)].map((m) => [+m[1]!, +m[2]!] as const), has = (x: number, y: number) => pairs.some((p) => p[0] === x && p[1] === y), E = [1, 2, 3];
+    const P: Record<string, boolean> = { reflexive: E.every((x) => has(x, x)), symmetric: pairs.every(([x, y]) => has(y, x)), transitive: pairs.every(([x, y]) => pairs.every(([u, v]) => u !== y || has(x, v))) };
+    return each(i, (l, b) => (b === "holds") === P[l]);
+  },
+  poisson: (i, d) => {
+    const st = clean(i.statement), fact = (k: number): number => (k <= 1 ? 1 : k * fact(k - 1));
+    if (d === 1) { const L = num(st, /λ = (\d+)/), k = N(i.question)[0]!; return only(i, (l) => clean(l) === `e^(-${L}) × ${L ** k}/${fact(k)}`); }
+    if (d === 2) { const L = num(st, /λ = (\d+(?:\.\d+)?)/); return [L, L]; }
+    if (/Po\(/.test(st)) { const [a, b] = [...st.matchAll(/Po\((\d+)\)/g)].map((m) => +m[1]!) as [number, number]; return a + b; }
+    const [n, p] = /B\((\d+), (\d+(?:\.\d+)?)\)/.exec(st)!.slice(1).map(Number) as [number, number]; return n * p;
+  },
+  "intervalle-confiance": (i, d) => {
+    const st = clean(i.statement), sig = num(st, /σ = (\d+)/), n = num(st, /size (\d+)/), se = sig / Math.sqrt(n);
+    if (d === 1) return se;
+    if (d === 2) { const m = num(st, /mean (\d+)/); return [m - 1.96 * se, m + 1.96 * se]; }
+    const mu = num(st, /μ = (\d+)/), xbar = num(st, /has mean (-?\d+(?:\.\d+)?)/), z = (xbar - mu) / se; return only(i, (l) => (Math.abs(z) > 1.96 + 1e-9 ? /^Reject/ : /^Do not reject/).test(l));
+  },
+  moments: (i, d) => {
+    const st = clean(i.statement);
+    if (d === 1) return num(st, /force of (\d+) N/) * num(st, /spanner, (\d+(?:\.\d+)?) m/);
+    if (d === 2) { const L = num(st, /AB, (\d+) m/), W = num(st, /weight (\d+) N/), P = num(st, /load of (\d+) N/), x = num(st, /N sits (\d+) m/), RB = (W * L / 2 + P * x) / L; return [W + P - RB, RB]; }
+    const ms = [...st.matchAll(/(\d+) kg/g)].map((m) => +m[1]!), xs = [...st.matchAll(/(\d+) cm/g)].map((m) => +m[1]!); return ms.reduce((a, m, k) => a + m * xs[k]!, 0) / ms.reduce((a, b) => a + b, 0);
+  },
+  "coordonnees-polaires": (i, d) => {
+    const st = clean(i.statement);
+    if (d === 1) { const [x, y] = N(st) as [number, number]; return Math.hypot(x, y); }
+    if (d === 2) { const R = num(st, /r = (\d+)/), t = (num(st, /θ = (\d+)/) * Math.PI) / 180; return [R * Math.cos(t), R * Math.sin(t)]; }
+    const e = ev(/\(1 \+ \(?([\d/]*)\)?cos/.exec(st)![1]! || "1"); return only(i, (l) => l === (e < 1 ? "an ellipse" : e === 1 ? "a parabola" : "a hyperbola"));
+  },
+  mhs: (i, d) => {
+    const st = clean(i.statement), a = num(st, /amplitude (\d+) cm/), w = num(st, /ω = (\d+)/);
+    if (d === 1) return a * w;
+    if (d === 2) return a * w * w;
+    const x = N(i.question)[0]!; return w * Math.sqrt(a * a - x * x);
   },
 };

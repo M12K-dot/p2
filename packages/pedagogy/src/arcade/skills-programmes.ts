@@ -12,4 +12,8 @@ export const PROG_SKILLS: Record<keyof typeof programmes, readonly [fr: string, 
   tvi: ["Théorème des valeurs intermédiaires", "Intermediate value theorem"], "suite-limite": ["Limite et sens de variation d'une suite", "Limits and monotonic sequences"], "racines-complexes": ["Équations dans ℂ", "Equations in ℂ"],
   similitude: ["Similitudes directes", "Direct similarities"], "plans-3d": ["Plans de l'espace", "Planes in space"], bezout: ["Bézout et Gauss", "Bezout and Gauss"],
   "noyau-image": ["Noyau et image", "Kernel and image"], graphes: ["Graphes", "Graphs"],
+  "methodes-numeriques": ["Méthodes numériques", "Numerical methods"], "plan-incline": ["Plan incliné et frottement", "Inclined planes and friction"], projectile: ["Projectiles", "Projectiles"],
+  "travail-energie": ["Travail, énergie et puissance", "Work, energy and power"], "loi-normale": ["Loi normale", "The normal distribution"], logique: ["Logique et relations", "Logic and relations"],
+  poisson: ["Loi de Poisson", "The Poisson distribution"], "intervalle-confiance": ["Intervalle de confiance et test", "Confidence intervals and tests"], moments: ["Moments et centre de masse", "Moments and centre of mass"],
+  "coordonnees-polaires": ["Coordonnées polaires", "Polar coordinates"], mhs: ["Mouvement harmonique simple", "Simple harmonic motion"],
 };

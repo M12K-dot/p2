@@ -118,8 +118,11 @@ function keepPublished(level: string, p: PlusSpec, suite: string): PlusSpec {
     if (!was && !fresh.length) continue;
     fresh.forEach((x) => seen.add(x));
     // une suite reprend aussi des compétences du jeu d'origine : une partie ne repose pas cinq fois la même manche
-    const mix = [...fresh, ...g[2].filter((x) => !fresh.includes(x))].slice(0, Math.max(fresh.length, 5));
-    added.push([g[0], was ? `${g[1]}${suite}` : g[1], mix]);
+    const mix = [...new Set([...fresh, ...g[2], ...p.games.filter((x) => x[0] === g[0]).flatMap((x) => x[2])])].slice(0, Math.max(fresh.length, 5));
+    const taken = new Set([...old.games, ...added].map((x) => x[1]));
+    let name = was ? `${g[1]}${suite}` : g[1];
+    for (let k = 2; taken.has(name); k++) name = `${g[1]}${suite} ${k}`;
+    added.push([g[0], name, mix]);
   }
   return { ...p, order: old.order, games: [...old.games, ...added] };
 }

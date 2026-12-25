@@ -1,45 +1,70 @@
 import type { ReactNode } from "react";
 
 /**
- * Médailles dessinées à la main (SVG, aucune image à télécharger).
- * Badge : médaillon rond. Trophée : écu à pans. Non obtenu : gravé en creux, gris.
- * Les glyphes sont centrés sur une grille de 48.
+ * Cachets : chaque badge est un coup de tampon, avec le jour où l'élève l'a gagné.
+ * Badge : cachet rond à l'encre bleue. Trophée : cachet à pans, à l'encre rouge.
+ * Pas encore gagné : la place du cachet, tracée au crayon. Dessins sur une grille de 48 :
+ * ce que l'élève a fait (livre lu, faute puis juste, jours cochés), pas un symbole de victoire.
  */
-const STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const L = { fill: "none", stroke: "currentColor", strokeWidth: 3.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const F = { fill: "currentColor", stroke: "none" } as const;
 
 const GLYPHS: Record<string, ReactNode> = {
-  boussole: (<g {...STROKE}><circle cx="24" cy="24" r="10" /><path d="M24 15.5 27.2 24 24 32.5 20.8 24Z" fill="currentColor" fillOpacity={0.35} /><circle cx="24" cy="24" r="1.4" fill="currentColor" /></g>),
-  pas: (<g fill="currentColor"><ellipse cx="19" cy="28" rx="4" ry="6" /><circle cx="17" cy="19.5" r="1.6" /><circle cx="20.6" cy="19" r="1.5" /><ellipse cx="29" cy="22" rx="4" ry="6" /><circle cx="27" cy="13.5" r="1.6" /><circle cx="30.6" cy="13" r="1.5" /></g>),
-  funambule: (<g {...STROKE}><path d="M11 30h26" /><circle cx="24" cy="15" r="2.6" fill="currentColor" /><path d="M24 18v7m0 0-3 5m3-5 3 5M15 21l9 2 9-2" /></g>),
-  baobab: (<g {...STROKE}><path d="M20 35c1-5 1-10 0-14h8c-1 4-1 9 0 14" /><path d="M20 21c-4 0-7-2-7-5s3-5 6-4c1-3 9-3 10 0 3-1 6 1 6 4s-3 5-7 5" /><path d="M16 35h16" /></g>),
-  flamme: (<g {...STROKE}><path d="M24 35c-5 0-8-3.5-8-8 0-5 4-7 5-12 3 2 4 5 4 7 1-1 2-3 2-5 3 3 5 6 5 10 0 4.5-3 8-8 8Z" fill="currentColor" fillOpacity={0.25} /><path d="M24 35c-2 0-3.5-1.5-3.5-3.5 0-2.5 2-3.5 3.5-6 1.5 2.5 3.5 3.5 3.5 6S26 35 24 35Z" /></g>),
-  etoile: (<g {...STROKE}><path d="m24 12 3.6 7.6 8.4 1-6.2 5.8 1.6 8.3L24 30.6l-7.4 4.1 1.6-8.3-6.2-5.8 8.4-1Z" fill="currentColor" fillOpacity={0.25} /></g>),
-  damier: (<g fill="currentColor"><rect x="14" y="14" width="6.6" height="6.6" rx="1" /><rect x="27.4" y="14" width="6.6" height="6.6" rx="1" /><rect x="20.7" y="20.7" width="6.6" height="6.6" rx="1" /><rect x="14" y="27.4" width="6.6" height="6.6" rx="1" /><rect x="27.4" y="27.4" width="6.6" height="6.6" rx="1" /><rect x="13" y="13" width="22" height="22" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /></g>),
-  echelle: (<g {...STROKE}><path d="M18 35V13M30 35V13M18 30h12M18 24h12M18 18h12" /></g>),
-  coupe: (<g {...STROKE}><path d="M17 13h14v6a7 7 0 0 1-14 0Z" fill="currentColor" fillOpacity={0.25} /><path d="M17 15h-4c0 4 2 6 5 6.5M31 15h4c0 4-2 6-5 6.5M24 26v5M19 35h10M21 31h6" /></g>),
-  couronne: (<g {...STROKE}><path d="M13 31 15 17l6 6 3-9 3 9 6-6 2 14Z" fill="currentColor" fillOpacity={0.25} /><path d="M14 35h20" /></g>),
-  bouclier: (<g {...STROKE}><path d="M24 12 34 16v7c0 6-4 10-10 13-6-3-10-7-10-13v-7Z" fill="currentColor" fillOpacity={0.2} /><path d="M19.5 27.5h9L24 19Z" /></g>),
-  constellation: (<g {...STROKE}><path d="M13 32 20 20 29 25 35 13" strokeOpacity={0.55} /><path d="m13 28.6 1 2.3 2.4 1-2.4 1.1-1 2.4-1-2.4-2.4-1.1 2.4-1ZM20 15.500l1.3 3.1 3.2 1.4-3.2 1.300L20 24.500l-1.3-3.2-3.2-1.3 3.2-1.400ZM29 21.300l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1ZM35 9.500l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z" fill="currentColor" strokeWidth="1" /></g>),
-  coeur: (<g {...STROKE}><path d="M24 34.500C15 28.5 12.5 24 12.5 20a5.8 5.8 0 0 1 11.5-1.600A5.8 5.8 0 0 1 35.5 20c0 4-2.5 8.5-11.5 14.500Z" fill="currentColor" fillOpacity={0.25} /><path d="m18.5 23.5 4 4 7-7.5" /></g>),
-  masque: (<g {...STROKE}><path d="M14 15c3.5-3.5 16.5-3.5 20 0 1 8-3 17-10 20.500C17 32 13 23 14 15Z" fill="currentColor" fillOpacity={0.22} /><path d="M18.5 21.500h3.500M26 21.500h3.500M24 21v6M20.5 30h7M19 12l-2-3M24 11V7.500M29 12l2-3" /></g>),
+  /** point de départ : l'origine du repère */
+  boussole: <><path {...L} d="M12 6v32h32M7 11l5-5 5 5M39 33l5 5-5 5" /><circle {...F} cx="12" cy="38" r="6" /></>,
+  /** première leçon : le livre ouvert */
+  pas: <path {...L} d="M24 13C19 9 13 8 5 9v28c8-1 14 0 19 4 5-4 11-5 19-4V9c-8-1-14 0-19 4ZM24 13v28" />,
+  /** sans indice : le crayon seul */
+  funambule: <><path {...L} d="m8 40 3-12L32 7l9 9-21 21ZM26 13l9 9" /><path {...F} d="m8 40 2-8 6 6Z" /></>,
+  /** persévérance : faux, puis juste */
+  baobab: <><path {...L} d="M5 8l13 13M18 8 5 21" /><path {...L} strokeWidth={5} d="m20 31 8 9L44 17" /></>,
+  /** série : les jours cochés */
+  flamme: <><path {...L} d="M6 9h36v32H6ZM6 18h36M16 4v9M32 4v9" /><path {...L} d="m15 29 6 6 12-12" /></>,
+  etoile: <path {...F} d="m24 4 6 13 14 1.7-10.5 9.600L36.3 42 24 35l-12.3 7 2.8-13.700L4 18.7 18 17Z" />,
+  /** trois compétences : trois lignes cochées */
+  competences: <path {...L} d="m5 10 4 4 7-8M5 24l4 4 7-8M5 38l4 4 7-8M24 11h19M24 25h19M24 39h19" />,
+  /** parties gagnées : le dé */
+  damier: <><path {...L} d="M7 7h34v34H7Z" /><g {...F}><circle cx="16" cy="16" r="3.6" /><circle cx="32" cy="16" r="3.6" /><circle cx="24" cy="24" r="3.6" /><circle cx="16" cy="32" r="3.6" /><circle cx="32" cy="32" r="3.6" /></g></>,
+  /** niveau : les marches */
+  echelle: <path {...L} d="M4 42h11V31h11V20h11V9M31 14l6-6 6 6" />,
+  /** chapitre bouclé : le cahier rempli */
+  coupe: <><path {...L} d="M9 4h30v40H9ZM17 4v40" /><path {...L} d="m22 25 5 6 8-11" /></>,
+  /** maître : le compas */
+  couronne: <><circle {...L} cx="24" cy="9" r="4" /><path {...L} d="M22.5 13 11 43M25.5 13 37 43M15 32q9 6 18 0" /></>,
+  /** le Gardien du discriminant : Δ */
+  bouclier: <path {...L} strokeWidth={5.5} d="M24 7 43 40H5Z" />,
+  constellation: <><path {...F} d="m15 3 3.7 8 8.8 1-6.5 6 1.7 8.600L15 22.3 7.3 26.6 9 18 2.5 12l8.8-1Z" /><path {...F} d="m35 20 2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.7 6.8-.8Z" /><circle {...F} cx="16" cy="38" r="3.5" /></>,
+  coeur: <path {...L} d="M24 42C11 33 5 26 5 17.500A9.7 9.7 0 0 1 24 14a9.7 9.7 0 0 1 19 3.500C43 26 37 33 24 42Z" />,
+  /** le boss de la classe : le drapeau au sommet */
+  masque: <><path {...L} d="M3 43 20 17l9 12 5-6 11 20Z" /><path {...F} d="M19 3 34 8.5 19 14Z" /><path {...L} d="M20 17V3" /></>,
 };
+/** Deux badges partagent l'étoile en base : le code tranche. */
+const BY_CODE: Record<string, string> = { MAITRISE_3: "competences" };
 
-export function BadgeIcon({ iconKey, trophy, earned, size = 56, title }: { iconKey: string; trophy: boolean; earned: boolean; size?: number; title?: string }) {
-  const glyph = GLYPHS[iconKey] ?? GLYPHS.etoile;
-  const body = earned ? (trophy ? "var(--color-soleil-400)" : "var(--color-ndop-700)") : "var(--color-craie-2)";
-  const rim = earned ? (trophy ? "var(--color-laterite-600)" : "var(--color-soleil-400)") : "var(--color-trait)";
-  const ink = earned ? (trophy ? "var(--color-encre)" : "#fbf7ef") : "var(--color-encre-3)";
+/** Petite rotation stable, comme un tampon posé à la main. */
+const tilt = (code: string) => ([...code].reduce((s, c) => s + c.charCodeAt(0), 0) % 9) - 4;
+
+export function BadgeIcon({ code = "", iconKey, trophy, earned, date, size = 88, title }: { code?: string; iconKey: string; trophy: boolean; earned: boolean; /** Jour écrit dans le cachet, déjà mis en forme : « 19 déc. ». */ date?: string; size?: number; title?: string }) {
+  const glyph = GLYPHS[BY_CODE[code] ?? iconKey] ?? GLYPHS.etoile;
+  const count = /_(\d+)$/.exec(code)?.[1], number = count && count !== "1" ? count : null;
+  const ink = earned ? (trophy ? "var(--color-laterite-600)" : "var(--color-ndop-600)") : "var(--color-encre-3)";
+  const outline = trophy ? "M22 4h52l18 18v52L74 92H22L4 74V22Z" : "M48 4a44 44 0 1 1 0 88 44 44 0 0 1 0-88Z";
+  const inner = trophy ? "M24.5 10h47L86 24.500v47L71.5 86h-47L10 71.500v-47Z" : "M48 10.500a37.5 37.5 0 1 1 0 75 37.5 37.5 0 0 1 0-75Z";
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
-      {trophy ? (
-        <path d="M24 2.5 42.5 13v22L24 45.5 5.5 35V13Z" fill={body} stroke={rim} strokeWidth="3" strokeLinejoin="round" />
-      ) : (
-        <>
-          <circle cx="24" cy="24" r="21.5" fill={body} stroke={rim} strokeWidth="3" />
-          <circle cx="24" cy="24" r="17" fill="none" stroke={ink} strokeOpacity={0.18} strokeWidth="1.2" strokeDasharray="2 3" />
-        </>
-      )}
-      <g style={{ color: ink }}>{glyph}</g>
+    <svg width={size} height={size} viewBox="0 0 96 96" role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title} className="shrink-0" style={{ color: ink }}>
+      <g transform={earned ? `rotate(${tilt(code || iconKey)} 48 48)` : undefined}>
+        <path d={outline} fill="none" stroke="currentColor" strokeWidth={earned ? 4 : 2} strokeDasharray={earned ? undefined : "5 5"} />
+        {earned ? <path d={inner} fill="none" stroke="currentColor" strokeWidth="1.5" /> : null}
+        <g transform={`translate(${number ? 16 : 28} ${date ? 19 : 27}) scale(${number ? 0.72 : 0.84})`} opacity={earned ? 1 : 0.75}>{glyph}</g>
+        {number ? <text x="67.5" y={date ? 47 : 56} textAnchor="middle" fontSize={number.length > 1 ? 24 : 30} fontWeight="800" fill="currentColor" fillOpacity={earned ? 1 : 0.75} style={{ fontFamily: "var(--font-display)", fontStretch: "75%" }}>{number}</text> : null}
+        {date ? (
+          <>
+            <path d="M0 63h96v19H0Z" fill="#fff" />
+            <path d="M3 63h90M3 82h90" stroke="currentColor" strokeWidth="2.5" />
+            <text x="48" y="77.5" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor" style={{ fontFamily: "var(--font-display)", fontStretch: "86%" }}>{date}</text>
+          </>
+        ) : null}
+      </g>
     </svg>
   );
 }

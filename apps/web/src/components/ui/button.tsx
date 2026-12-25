@@ -5,24 +5,24 @@ type Variant = "primaire" | "soleil" | "contour" | "discret" | "contour-nuit" | 
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primaire: "bg-ndop-700 text-white hover:bg-ndop-600 shadow-[0_4px_0_0_var(--color-ndop-900)] active:translate-y-[2px] active:shadow-[0_2px_0_0_var(--color-ndop-900)]",
-  soleil: "bg-soleil-400 text-encre hover:bg-soleil-300 shadow-[0_4px_0_0_var(--color-soleil-700)] active:translate-y-[2px] active:shadow-[0_2px_0_0_var(--color-soleil-700)]",
-  contour: "border-2 border-encre/15 bg-white text-encre hover:border-ndop-400",
-  discret: "text-ndop-700 hover:bg-ndop-50",
-  // sur fond indigo : une classe ajoutée ne remplace pas le fond d'une variante, il faut la sienne
-  "contour-nuit": "border-2 border-white/30 text-white hover:border-white",
+  primaire: "bg-ndop-700 text-white hover:bg-ndop-600 active:bg-encre",
+  soleil: "bg-craie-jaune text-encre hover:bg-soleil-300 active:bg-white",
+  contour: "border-2 border-ndop-700 bg-white text-ndop-700 hover:bg-ndop-50",
+  discret: "text-ndop-700 underline decoration-2 underline-offset-4 hover:bg-ndop-50",
+  // sur le tableau : une classe ajoutée ne remplace pas le fond d'une variante, il faut la sienne
+  "contour-nuit": "border-2 border-craie-blanche/60 text-craie-blanche hover:border-craie-blanche hover:bg-white/10",
   "discret-nuit": "text-white hover:bg-white/10",
   danger: "bg-piment-500 text-white hover:bg-piment-700",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm rounded-xl",
-  md: "h-11 px-5 text-[0.95rem] rounded-2xl",
-  lg: "h-14 px-7 text-lg rounded-2xl",
+  sm: "min-h-9 px-3 py-1 text-sm rounded-xl",
+  md: "min-h-11 px-5 py-1.5 rounded-xl",
+  lg: "min-h-13 px-6 py-2 text-lg rounded-xl",
 };
 
 export const buttonClass = (variant: Variant = "primaire", size: Size = "md", extra?: string) =>
   cn(
-    "inline-flex items-center justify-center gap-2 font-semibold transition-[transform,background-color,box-shadow] duration-150 disabled:opacity-60 disabled:pointer-events-none select-none",
+    "inline-flex items-center justify-center gap-2 font-bold leading-tight transition-colors duration-150 disabled:opacity-60 disabled:pointer-events-none select-none",
     variants[variant], sizes[size], extra,
   );
 

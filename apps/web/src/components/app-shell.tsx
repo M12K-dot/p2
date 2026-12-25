@@ -10,7 +10,7 @@ import { setLocaleAction } from "@/app/actions/locale";
 import { getT } from "@/i18n/server";
 import { cn } from "@/lib/cn";
 
-const row = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.950rem] font-semibold hover:bg-craie-2";
+const row = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left font-semibold hover:bg-craie-2";
 
 export async function AppShell({
   tone, nav, user, children,
@@ -21,13 +21,13 @@ export async function AppShell({
   children: ReactNode;
 }) {
   const header = {
-    eleve: "bg-ndop-800 text-white",
+    eleve: "bg-white border-b border-trait",
     parent: "bg-white border-b border-trait",
     enseignant: "bg-white border-b border-trait",
-    admin: "bg-encre text-white",
+    admin: "tableau",
   }[tone];
   const { locale, t } = await getT();
-  const dark = tone === "eleve" || tone === "admin";
+  const dark = tone === "admin";
   const spaces = user.roles.filter((r, i, a) => a.findIndex((x) => HOME_BY_ROLE[x] === HOME_BY_ROLE[r]) === i);
   const main = nav.filter((n) => !n.menu), more = nav.filter((n) => n.menu);
   // les onglets du bas : quatre destinations au plus ; le reste passe dans le menu
@@ -57,22 +57,22 @@ export async function AppShell({
     <div className={cn("min-h-dvh", tabs.length > 0 && "max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]")}>
       <header className={cn("sticky top-0 z-20", header)}>
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:h-16">
-          <Link href="/tableau-de-bord" className={cn("shrink-0 rounded-2xl px-2 py-0.5 md:py-1", dark && "bg-white text-encre")}><Logo /></Link>
+          <Link href="/tableau-de-bord" className="shrink-0 px-1"><Logo craie={dark} className="h-8 md:h-9" /></Link>
           <NavLinks items={main} dark={dark} className="hidden md:flex" />
           <div className={cn("ml-auto", tabs.length > 0 && "max-md:hidden")}>
             <Menu label={t.shell.menu} triggerClass={cn("flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold", dark ? "bg-white/10 hover:bg-white/20" : "bg-craie-2 hover:bg-trait")}
               trigger={<><Icon name="compte" size={20} /><span className="max-w-32 truncate max-lg:hidden">{user.displayName}</span></>}>{menu([])}</Menu>
           </div>
         </div>
-        {tabs.length ? <div aria-hidden className="lisiere h-1.5" /> : (
-          <div className={cn("border-t md:hidden", dark ? "border-white/10" : "border-trait")}><NavLinks items={main} dark={dark} className="px-3 py-1.5" /></div>
+        {tabs.length ? null : (
+          <div className={cn("border-t md:hidden", dark ? "border-white/15" : "border-trait")}><NavLinks items={main} dark={dark} className="px-3" /></div>
         )}
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 md:py-8">{children}</main>
       {tabs.length ? (
         <TabBar items={tabs}>
-          <Menu up label={t.shell.menu} triggerClass="flex h-16 flex-col items-center justify-center gap-0.5 text-[0.650rem] font-semibold tracking-tight text-encre-3 group-open:text-ndop-700"
-            trigger={<><span className="grid h-7 w-12 place-items-center"><Icon name="plus" /></span>{t.shell.more}</>}>{menu(beyond)}</Menu>
+          <Menu up label={t.shell.menu} triggerClass="flex h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-[0.7rem] font-bold text-encre-2 group-open:text-ndop-700"
+            trigger={<><Icon name="plus" size={25} />{t.shell.more}</>}>{menu(beyond)}</Menu>
         </TabBar>
       ) : null}
     </div>

@@ -16,7 +16,7 @@ export async function generateMetadata() {
   return { title: t.games.pageTitle };
 }
 
-const TYPE_ICON = { cartes: "memo", etapes: "aventure", calcul: "astuce" } as const;
+const TYPE_ICON = { cartes: "cartes", etapes: "etapes", calcul: "calcul" } as const;
 
 /**
  * L'arène se choisit par étapes : la matière (s'il y en a plusieurs), puis la

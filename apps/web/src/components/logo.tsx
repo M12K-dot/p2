@@ -1,20 +1,18 @@
-/** Marque P2 : un Δ (discriminant) posé sur une parabole. */
-export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <rect width="40" height="40" rx="11" fill="var(--color-ndop-700)" />
-      <path d="M7 12c4 18 22 18 26 0" fill="none" stroke="var(--color-soleil-400)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M20 9.5 27.5 23h-15Z" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
-      <circle cx="20" cy="30.5" r="2.2" fill="var(--color-laterite-500)" />
-    </svg>
-  );
-}
+import { cn } from "@/lib/cn";
 
-export function Logo() {
+/**
+ * Le signe : P2 écrit comme on l'écrit en maths, P au carré. Lettres tracées à la main
+ * sur une grille de 68 × 64 ; aucune police à charger, lisible dès 16 px.
+ */
+export const LOGO_P = "M9 13h19.5a14.5 14.5 0 0 1 0 29H20v12H9ZM20 23v9h8a4.5 4.5 0 0 0 0-9Z";
+export const LOGO_2 = "M46.5 16.5c0-3.5 2.3-5.5 5.2-5.5s5.3 1.9 5.3 5c0 4.5-6 6.5-10.3 12.5v.5H59";
+
+/** `craie` : sur le tableau, P à la craie blanche et 2 à la craie jaune. Sinon encre bleue et stylo rouge. */
+export function Logo({ craie = false, className }: { craie?: boolean; className?: string }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <LogoMark />
-      <span className="font-display text-xl font-extrabold tracking-tight">P2<span className="text-laterite-500">.</span>maths</span>
-    </span>
+    <svg viewBox="8 7 53 48" role="img" aria-label="P2" className={cn("block w-auto", className ?? "h-8")}>
+      <path d={LOGO_P} fill={craie ? "var(--color-craie-blanche)" : "var(--color-ndop-700)"} fillRule="evenodd" />
+      <path d={LOGO_2} fill="none" stroke={craie ? "var(--color-craie-jaune)" : "var(--color-marge)"} strokeWidth="6" />
+    </svg>
   );
 }

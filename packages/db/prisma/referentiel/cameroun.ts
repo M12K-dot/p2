@@ -220,8 +220,10 @@ export const CURRICULA: CurriculumDef[] = [CM_FR, CM_EN];
 // ─────────────── Programmes hors enseignement général (Prépa CM) ───────────────
 // Créés pour rattacher les programmes techniques, BTS et concours repris de
 // Prépa CM. Classes nommées d'après les examens cités par ces programmes, sans
-// série ni filière (aucune source) ; au statut IN_REVIEW : pas proposés à
-// l'inscription tant que P2 n'a pas de parcours pour eux.
+// série ni filière (aucune source). Créés au statut IN_REVIEW, donc absents de
+// l'inscription ; en production, `ouverture-au-deploiement.ts` les publie avec
+// leurs chapitres (accord de maek du 25 déc. 2026). Une classe sans chapitre
+// publié (CONCOURS_LICENCE) reste cachée : apps/web/src/server/classes-ouvertes.ts.
 
 export const CM_TECH: CurriculumDef = {
   code: "CM-TECH",

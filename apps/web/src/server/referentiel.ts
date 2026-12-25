@@ -1,4 +1,5 @@
 import "server-only";
+import { OPEN_LEVEL, byProgramme, programmeLabel } from "@/server/classes-ouvertes";
 import { system } from "@/server/db";
 
 export type LevelOption = { id: string; name: string; trackLabel: string; tracks: { id: string; name: string }[] };
@@ -8,11 +9,10 @@ export type ProgrammeOption = { id: string; label: string; levels: LevelOption[]
 export async function programmeTree(): Promise<ProgrammeOption[]> {
   const curricula = await system("référentiel des classes (public)").curriculum.findMany({
     where: { status: "PUBLISHED" },
-    orderBy: { code: "desc" },
     select: {
-      id: true, subsystem: true,
+      id: true, code: true, name: true,
       levels: {
-        orderBy: { order: "asc" },
+        where: OPEN_LEVEL, orderBy: { order: "asc" },
         select: {
           id: true, name: true,
           tracks: { orderBy: { track: { order: "asc" } }, select: { track: { select: { id: true, name: true, description: true, kind: true } } } },
@@ -20,9 +20,9 @@ export async function programmeTree(): Promise<ProgrammeOption[]> {
       },
     },
   });
-  return curricula.filter((c) => c.levels.length > 0).map((c) => ({
+  return curricula.filter((c) => c.levels.length > 0).sort(byProgramme).map((c) => ({
     id: c.id,
-    label: c.subsystem === "ANGLOPHONE" ? "Sous-système anglophone" : "Sous-système francophone",
+    label: programmeLabel(c),
     levels: c.levels.map((l) => ({
       id: l.id, name: l.name,
       trackLabel: l.tracks[0]?.track.kind === "STREAM" ? "Filière (stream)" : "Série",
@@ -39,9 +39,10 @@ export async function classesWithGames(): Promise<{ classes: { name: string; en:
   const db = system("classes et nombre de jeux publiés (public)");
   const levels = await db.academicLevel.findMany({
     where: { curriculum: { status: "PUBLISHED" }, chapters: { some: { status: "PUBLISHED", games: { some: { status: "PUBLISHED" } } } } },
-    orderBy: [{ curriculum: { code: "desc" } }, { order: "asc" }],
-    select: { id: true, name: true, curriculum: { select: { subsystem: true } } },
+    orderBy: { order: "asc" },
+    select: { id: true, name: true, curriculum: { select: { code: true, subsystem: true } } },
   });
+  levels.sort((a, b) => byProgramme(a.curriculum, b.curriculum));
   const games = levels.length ? await db.game.count({ where: { status: "PUBLISHED", chapter: { status: "PUBLISHED", academicLevelId: { in: levels.map((l) => l.id) } } } }) : 0;
   return { classes: levels.map((l) => ({ name: l.name, en: l.curriculum.subsystem === "ANGLOPHONE" })), games };
 }

@@ -5,6 +5,7 @@
  */
 import type { PrismaClient, RoleCode, Tx } from "@p2/db";
 import { z } from "zod";
+import { OPEN_LEVEL } from "../classes-ouvertes";
 import { decrypt, encrypt, hmacSha256, randomToken, sha256 } from "./crypto";
 import { burnPasswordTime, hashPassword, passwordSchema, verifyPassword } from "./password";
 import { generateRecoveryCodes, generateTotpSecret, otpauthUri, qrSvg, verifyTotp } from "./totp";
@@ -103,7 +104,7 @@ export async function createStudentRow(tx: Tx, userId: string, input: { levelId:
   // Recherche par identifiant, jamais par code : plusieurs programmes
   // (francophone, anglophone) peuvent partager un code de classe.
   const level = await tx.academicLevel.findFirst({
-    where: { id: input.levelId, curriculum: { status: "PUBLISHED" } },
+    where: { id: input.levelId, ...OPEN_LEVEL },
     select: { id: true, tracks: { select: { trackId: true } } },
   });
   if (!level) throw new AuthError("INVALID_INPUT", "Classe inconnue");

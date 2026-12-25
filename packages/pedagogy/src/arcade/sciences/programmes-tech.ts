@@ -1,4 +1,4 @@
-/** Physique et chimie : enseignement technique, BTS et concours (classes fermées à l'inscription) : chaque leçon et les types de jeux qui la font pratiquer. Format lu par programmes.ts ; sources dans docs/03-physique-chimie.md. */
+/** Physique et chimie : enseignement technique, BTS et concours : chaque leçon et les types de jeux qui la font pratiquer. Format lu par programmes.ts ; sources dans docs/03-physique-chimie.md. */
 export const PROGRAMMES_TECH = `
 @ CM-TECH CAP PHYSICS -
 # 3e année technique : l'énergie

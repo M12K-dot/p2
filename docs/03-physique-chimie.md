@@ -97,3 +97,27 @@ Point de restauration : branche Neon `avant-physique-chimie-2026-12-25`.
 Le chargement (`packages/db/prisma/sciences-au-deploiement.ts`) a été retiré du build ensuite. Il
 n'écrit rien s'il manque une matière ou une série, ne touche à aucun jeu existant et ne s'exécute
 qu'une fois (`apps/web/tests/sciences-load.test.ts`). Aucune migration.
+
+## Ouverture des classes techniques, BTS et concours (préparée le 25 déc. 2026)
+
+`packages/db/prisma/ouverture-au-deploiement.ts` publie les 95 chapitres et 478 jeux (maths, physique,
+chimie) de ces classes, met à jour leurs fiches de maths, puis publie les programmes CM-TECH, CM-BTS et
+CM-CONCOURS. Chaque avis cite l'accord de maek. Essais : `apps/web/tests/ouverture.test.ts` et
+`apps/web/e2e/13-ouverture.mjs`.
+
+| Classe | Maths | Physique | Chimie | Jeux |
+|---|---|---|---|---|
+| CAP | 13 leçons | 13 | 14 | 85 |
+| Première technique | 15 | aucune | aucune | 36 |
+| Terminale technique | 13 | aucune | aucune | 35 |
+| Brevet de technicien | 11 | aucune | 1 | 30 |
+| BTS 1re année | aucune | 23 | 43 | 129 |
+| BTS 2e année | aucune | 12 | aucune | 24 |
+| Concours niveau BEPC | 13 | aucune | aucune | 40 |
+| Concours niveau Bac | 34 | 12 | 9 | 99 |
+| Concours niveau licence | aucune | aucune | aucune | 0, classe cachée |
+
+Mise en ligne en trois envois sur main, après une branche Neon de restauration : 1) le code (sans effet tant
+que les programmes ne sont pas publiés, et la classe vide est déjà filtrée) ; 2) le chargement ajouté à la fin
+du script `build` racine ; 3) son retrait.
+Retour arrière : repasser les trois programmes à IN_REVIEW ferme ces classes sans rien perdre.

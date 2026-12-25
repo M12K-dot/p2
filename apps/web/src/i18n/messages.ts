@@ -295,7 +295,7 @@ const fr = {
   memo: {
     title: "Carnet mémo",
     intro: (c: number, k: number) => `${c} cartes et des techniques pour retenir les ${k} compétences de ta classe.`,
-    empty: "Ton carnet se remplira dès que les chapitres de ta classe seront publiés.",
+    empty: "Les cartes mémo portent sur les maths, et ta classe n'a pas encore de chapitre de maths.",
     session: "Ma séance de cartes", start: (n: number) => `Commencer : ${n} carte${s(n, "", "s")}`, startAnyway: "Revoir quand même", allDone: "Tout est su pour aujourd'hui.",
     progress: (a: number, b: number) => `${a} carte${s(a, "", "s")} sur ${b}`, opening: "Ouverture de tes cartes…", again: "Encore une fois", blocked: "Cet appareil refuse de garder tes révisions : elles seront oubliées en quittant la page. La navigation privée en est souvent la cause.", stop: "Arrêter", flip: "Retourner", thinkFirst: "Dis la réponse à voix haute avant de retourner la carte.",
     knew: "Je savais", missed: "À revoir", finished: (first: number, later: number, left: number) => `Séance terminée : ${first} carte${s(first, "", "s")} sue${s(first, "", "s")} du premier coup${later ? `, ${later} retrouvée${s(later, "", "s")} ensuite` : ""}${left ? `, ${left} encore à apprendre` : ""}.`,
@@ -640,7 +640,7 @@ const en: Messages = {
   memo: {
     title: "Memo book",
     intro: (c, k) => `${c} cards, and techniques to remember the ${k} skills of your class.`,
-    empty: "Your memo book will fill up as soon as the chapters for your class are published.",
+    empty: "Memo cards cover maths, and your class has no maths chapter yet.",
     session: "My card session", start: (n) => `Start: ${n} card${pl(n, "", "s")}`, startAnyway: "Review anyway", allDone: "You know everything for today.",
     progress: (a, b) => `${a} of ${b} cards`, opening: "Opening your cards…", again: "One more time", blocked: "This device refuses to keep your revision: it will be forgotten when you leave the page. Private browsing is often the reason.", stop: "Stop", flip: "Turn over", thinkFirst: "Say the answer out loud before you turn the card over.",
     knew: "I knew it", missed: "Not yet", finished: (first, later, left) => `Session finished: ${first} card${pl(first, "", "s")} known first time${later ? `, ${later} recalled after a miss` : ""}${left ? `, ${left} still to learn` : ""}.`,

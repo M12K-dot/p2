@@ -9,6 +9,7 @@
 import type { PrismaClient, Tx } from "@p2/db";
 import { z } from "zod";
 import { assertRole, assertTeachesClass, type Actor } from "@/server/authz";
+import { OPEN_LEVEL } from "@/server/classes-ouvertes";
 import { AccountError, consumeCode, issueCode, limitAttempts } from "./codes";
 
 type Db = PrismaClient | Tx;
@@ -42,7 +43,7 @@ async function assertTeacher(db: Db, actor: Actor) {
 export async function createClass(db: PrismaClient, actor: Actor, raw: unknown) {
   await assertTeacher(db, actor);
   const input = ClassInput.parse(raw);
-  const level = await db.academicLevel.findUnique({ where: { id: input.levelId }, select: { id: true, tracks: { select: { trackId: true } } } });
+  const level = await db.academicLevel.findFirst({ where: { id: input.levelId, ...OPEN_LEVEL }, select: { id: true, tracks: { select: { trackId: true } } } });
   if (!level) throw new AccountError(400, "Classe inconnue.");
   if (input.trackId && !level.tracks.some((t) => t.trackId === input.trackId)) throw new AccountError(400, "Cette série n'existe pas dans cette classe.");
   if (input.schoolId) {

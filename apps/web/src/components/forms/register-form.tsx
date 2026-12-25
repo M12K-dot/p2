@@ -29,7 +29,7 @@ export function RegisterForm({ kind, programmes }: { kind: Kind; programmes: Pro
           <Field label="Identifiant de connexion" htmlFor="username" hint="Pas besoin d'e-mail. Lettres, chiffres, point ou tiret.">
             <Input id="username" name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9._-]+" autoCapitalize="none" spellCheck={false} />
           </Field>
-          <Field label="Ta classe" htmlFor="levelId" hint="Francophone ou anglophone : choisis la classe de ton programme.">
+          <Field label="Ta classe" htmlFor="levelId" hint="Général, technique, BTS ou concours : choisis la classe de ton programme.">
             <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => setLevelId(e.target.value)}>
               <option value="" disabled>Choisir…</option>
               {programmes.map((p) => (

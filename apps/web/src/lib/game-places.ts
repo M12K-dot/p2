@@ -7,14 +7,14 @@
  */
 
 /** Types d'exercice, dans l'ordre où une leçon les montre. */
-export const GAME_TYPES = ["exercices", "manipuler", "etapes", "calcul", "cartes"] as const;
+export const GAME_TYPES = ["exercices", "quetes", "manipuler", "etapes", "calcul", "cartes"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 /** Types qui portent aussi sur plusieurs leçons : ils ont leur propre page par matière. */
 export const REVISION_TYPES = ["cartes", "etapes", "calcul"] as const satisfies readonly GameType[];
 export type RevisionType = (typeof REVISION_TYPES)[number];
 export const isRevisionType = (x: string): x is RevisionType => (REVISION_TYPES as readonly string[]).includes(x);
 
-const BY_SCENE: Record<string, GameType> = { atelier: "manipuler", cartes: "cartes", danse: "etapes", griot: "calcul" };
+const BY_SCENE: Record<string, GameType> = { quete: "quetes", atelier: "manipuler", cartes: "cartes", danse: "etapes", griot: "calcul" };
 /** Le décor d'un jeu dit ce qu'on y fait ; tout décor inconnu est un exercice ordinaire. */
 export const typeOfScene = (scene: string): GameType => BY_SCENE[scene] ?? "exercices";
 

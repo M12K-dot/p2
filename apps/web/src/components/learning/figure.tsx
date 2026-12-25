@@ -56,7 +56,8 @@ export function Plane({ xmin, xmax, ymin, ymax, children, w = 340, bare = false 
       </g>
       <g fontSize={11} fill={MUTE} stroke="#fff" strokeWidth={3} paintOrder="stroke" style={{ fontFamily: "var(--font-sans)" }}>
         {range(xmin, xmax).filter((x) => x !== 0).map((x) => <text key={x} x={sx(x)} y={oy + 11} textAnchor="middle">{String(x).replace("-", "−")}</text>)}
-        {range(ymin, ymax).filter((y) => y !== 0).map((y) => <text key={y} x={ox - 5} y={sy(y) + 3.5} textAnchor="end">{String(y).replace("-", "−")}</text>)}
+        {/* axe collé au bord gauche : un nombre à deux chiffres passe à droite, sinon il serait coupé */}
+        {range(ymin, ymax).filter((y) => y !== 0).map((y) => <text key={y} x={ox < 18 && Math.max(Math.abs(ymin), ymax) > 9 ? ox + 5 : ox - 5} y={sy(y) + 3.5} textAnchor={ox < 18 && Math.max(Math.abs(ymin), ymax) > 9 ? "start" : "end"}>{String(y).replace("-", "−")}</text>)}
       </g>
       {children?.(sx, sy)}
     </>

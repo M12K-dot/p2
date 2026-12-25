@@ -210,7 +210,7 @@ export function GridStage({ grid: g, handles: hs, active, onActive, onMove, disa
                 <circle cx={sx(h.x)} cy={sy(h.y)} r={r + 7} fill={on ? "rgb(249 201 55 / 0.28)" : "transparent"} stroke={on ? SUN : "transparent"} strokeWidth={3} />
                 <circle cx={sx(h.x)} cy={sy(h.y)} r={r} fill={h.locked ? INK : h.fill ?? "#fff"} stroke={INK} strokeWidth={3} />
                 {h.locked ? <path d={`M${sx(h.x) - 3} ${sy(h.y)}h6M${sx(h.x)} ${sy(h.y) - 3}v6`} stroke="#fff" strokeWidth={2} /> : <circle cx={sx(h.x)} cy={sy(h.y)} r={1.6} fill={INK} />}
-                {h.tag ? <text x={sx(h.x) + r + 5} y={sy(h.y) - r - 4} fontSize={14} fontWeight={700} fill={INK} stroke="#fff" strokeWidth={4} paintOrder="stroke" style={FONT}>{h.tag}</text> : null}
+                {h.tag ? <text x={sx(h.x) > W - 34 ? sx(h.x) - r - 5 : sx(h.x) + r + 5} y={sy(h.y) < 28 ? sy(h.y) + r + 14 : sy(h.y) - r - 4} textAnchor={sx(h.x) > W - 34 ? "end" : "start"} fontSize={14} fontWeight={700} fill={INK} stroke="#fff" strokeWidth={4} paintOrder="stroke" style={FONT}>{h.tag}</text> : null}
               </>
             );
             return (

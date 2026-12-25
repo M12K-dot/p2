@@ -1,25 +1,33 @@
 "use client";
 
+import type { AnySolution } from "@p2/pedagogy";
 import type { ExerciseView } from "@/server/learning/service";
 import { useT } from "@/i18n/client";
 import { AnswerInput, emptyValue, isFilled, type InputKind, type OptionReview, type PartValue } from "./answer-input";
 import { MemoryAnswer, OrderAnswer, PairsAnswer, PointAnswer, SortAnswer } from "./card-answers";
 import { BoardAnswer, boardStart, type BoardReview } from "./boards";
+import { PlusAnswer, plusFilled, plusStart, type PlusReview } from "./boards-plus";
+import { CopyAnswer } from "./copy-answer";
 import { FigureView } from "./figure";
 import { MathText } from "./math-text";
 
 /** Énoncé et champs de réponse, communs aux leçons et aux jeux. */
 export type Values = Record<string, PartValue>;
 /** Ce que la correction ajoute sur place : une raison par proposition, un signe par carte. */
-export type Reviewed = { options?: OptionReview[] | null; marks?: Record<string, boolean>; /** Plateau : la bonne construction, dessinée sur celle de l'élève. */ board?: BoardReview };
+export type Reviewed = { options?: OptionReview[] | null; marks?: Record<string, boolean>; /** Plateau : la bonne construction, dessinée sur celle de l'élève. */ board?: { correct: boolean; solution: AnySolution } };
+const CLASSIC = ["curve", "interval", "angles", "bars"] as const;
+type AnyBoard = NonNullable<ExerciseView["board"]>;
+type ClassicBoard = Extract<AnyBoard, { kind: (typeof CLASSIC)[number] }>;
+const isClassic = (b: AnyBoard): b is ClassicBoard => (CLASSIC as readonly string[]).includes(b.kind);
 type Q = Pick<ExerciseView, "statement" | "question" | "input" | "choices" | "parts" | "figure" | "layout" | "grid" | "lang" | "board">;
 
 export const initialValues = (q: Q | null): Values =>
-  !q ? {} : q.parts ? Object.fromEntries(q.parts.map((p) => [p.id, emptyValue(p.input)])) : q.board ? { _: boardStart(q.board) } : { _: emptyValue(q.input) };
+  !q ? {} : q.parts ? Object.fromEntries(q.parts.map((p) => [p.id, emptyValue(p.input)])) : q.board ? { _: isClassic(q.board) ? boardStart(q.board) : plusStart(q.board) } : { _: emptyValue(q.input) };
 export const answerOf = (q: Q, v: Values): unknown => (q.parts ? v : v._);
 export function allFilled(q: Q, v: Values): boolean {
   if (q.parts) return q.parts.every((p) => isFilled(p.input, v[p.id]!));
   if (q.input === "order") return typeof v._ === "string" && v._.split(",").filter(Boolean).length === (q.choices?.length ?? 0);
+  if (q.board && !isClassic(q.board)) return plusFilled(q.board.kind, String(v._ ?? ""));
   return isFilled(q.input, v._!);
 }
 
@@ -47,7 +55,11 @@ export function QuestionFields({ q, values, onChange, disabled, reviewed }: { q:
     </div>
   ));
   const one = (v: PartValue) => onChange({ _: v });
-  if (q.board) return <BoardAnswer board={q.board} value={String(values._ ?? "")} onChange={one} disabled={disabled} lang={q.lang} review={reviewed?.board} />;
+  if (q.board) {
+    const common = { value: String(values._ ?? ""), onChange: one, disabled, lang: q.lang };
+    return isClassic(q.board) ? <BoardAnswer board={q.board} {...common} {...(reviewed?.board ? { review: reviewed.board as BoardReview } : {})} /> : <PlusAnswer board={q.board} {...common} {...(reviewed?.board ? { review: reviewed.board as PlusReview } : {})} />;
+  }
+  if (q.layout === "copy" && q.choices) return <CopyAnswer choices={q.choices} value={String(values._ ?? "")} onChange={one} disabled={disabled} review={reviewed?.options} />;
   if (q.input === "order") return <OrderAnswer choices={q.choices ?? []} value={String(values._ ?? "")} onChange={one} disabled={disabled} />;
   if (q.input === "point" && q.grid) return <PointAnswer grid={q.grid} value={String(values._ ?? "")} onChange={one} disabled={disabled} lang={q.lang} />;
   return <AnswerInput kind={q.input as InputKind} label={t.yourAnswer} value={values._!} disabled={disabled} choices={q.choices} lang={q.lang} onChange={one} review={reviewed?.options} />;

@@ -108,6 +108,17 @@ const ART: Record<string, Art> = {
       <path d="M244 150a46 46 0 0 1 92 0Z" fill={L5} opacity=".9" /><path d="M262 150a28 28 0 0 1 56 0" fill="none" stroke={C1} strokeWidth="2.500" />
       {[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M${290 + 40 * Math.cos(Math.PI - (i * Math.PI) / 6)} ${150 - 40 * Math.sin((i * Math.PI) / 6)}l${-6 * Math.cos(Math.PI - (i * Math.PI) / 6)} ${6 * Math.sin((i * Math.PI) / 6)}`} stroke={C1} strokeWidth="2" />)}
     </>) },
+  quete: { sky: "var(--color-kola-700)", art: (
+    <>
+      <Diamonds y={14} fill={S3} o={0.18} /><Diamonds y={148} fill={S3} o={0.18} />
+      <g transform="rotate(-3 160 82)">
+        <path d="M66 34q16-10 32 0t32 0 32 0 32 0 32 0 28-2v96q-14 10-28 2t-32 0-32 0-32 0-32 0-32 0Z" fill={C2} /><path d="M66 34q16-10 32 0t32 0v96q-16-8-32 0t-32 0Z" fill={C1} />
+        <path d="M86 116c22-2 18-30 42-28s16 26 40 22 14-40 42-40 14-14 24-20" fill="none" stroke={L5} strokeWidth="5" strokeDasharray="2 10" strokeLinecap="round" />
+        {[[86, 116], [128, 88], [168, 110], [206, 71]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="9" fill={i < 3 ? K5 : S4} stroke={C1} strokeWidth="3" />{i < 3 && <path d={`m${x! - 4} ${y}l3 3 5-6`} fill="none" stroke={C1} strokeWidth="2.500" strokeLinecap="round" />}</g>)}
+        <path d="M100 58l10-16 10 16ZM114 60l8-13 8 13Z" fill={N5} /><path d="M176 52c4-6 10-6 14 0M190 48c4-6 10-6 14 0" fill="none" stroke={N3} strokeWidth="3" strokeLinecap="round" />
+        <path d="M234 52V22" stroke={L7} strokeWidth="4" strokeLinecap="round" /><path d="M234 22l20 6-6 6 6 7-20 2Z" fill={L5} />
+      </g>
+    </>) },
   boss: { sky: N9, art: (
     <>
       <circle cx="160" cy="80" r="74" fill={N7} opacity=".6" /><Diamonds y={14} /><Diamonds y={148} />

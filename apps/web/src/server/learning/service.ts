@@ -2,8 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import {
   AdaptiveRules, DEFAULT_RULES, ExerciseStatement, StaticExercise, applyAttempt, diagnose, difficultyFor, emptyState,
-  boardOf, generate, grade, inputFor, isBoard, isGeneratorKey, LessonExplanation, localeOfGenerator, recommend, unlockState, WorkedExample,
-  type AnswerSpec, type Board, type Difficulty, type Figure, type Layout, type Recommendation, type Result, type SkillNode, type SkillState, type Verdict,
+  anyBoardOf, generate, grade, inputFor, isBoard, isGeneratorKey, LessonExplanation, localeOfGenerator, recommend, unlockState, WorkedExample,
+  type AnswerSpec, type AnyBoard, type Difficulty, type Figure, type Layout, type Recommendation, type Result, type SkillNode, type SkillState, type Verdict,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
@@ -50,7 +50,7 @@ export type ExerciseView = {
   choices?: { id: string; label: string }[]; parts?: PartView[]; hints: string[];
   lang: "fr" | "en"; figure?: Figure; layout?: Layout; grid?: { xmin: number; xmax: number; ymin: number; ymax: number };
   /** Plateau de manipulation : de quoi dessiner les pièces, jamais la réponse attendue. */
-  board?: Board;
+  board?: AnyBoard;
 };
 
 /** Ce que voit le navigateur : l'énoncé, jamais la réponse attendue. */
@@ -61,7 +61,7 @@ export function viewOf(token: string, i: Instance): ExerciseView {
   // les étiquettes arrivent déjà mélangées par le générateur
   if (i.spec.type === "ORDER") v.choices = i.spec.items;
   if (i.spec.type === "POINT") v.grid = i.spec.grid;
-  if (isBoard(i.spec)) v.board = boardOf(i.spec);
+  if (isBoard(i.spec)) v.board = anyBoardOf(i.spec);
   if (i.spec.type === "MULTIPLE_CHOICE") v.choices = i.spec.options;
   if (i.spec.type === "MULTI_STEP") v.parts = i.spec.parts.map((p) => ({ id: p.id, label: p.label, input: inputFor(p.spec), ...(p.spec.type === "MULTIPLE_CHOICE" ? { choices: p.spec.options } : {}) }));
   return v;

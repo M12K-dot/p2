@@ -71,7 +71,7 @@ export class ArenaScene extends Phaser.Scene {
       }
     }
     // un astre derrière la scène : il donne de la profondeur et change de couleur selon le décor
-    const glow = { forge: C.laterite500, marche: C.soleil400, danse: C.kola500, griot: C.laterite300, atelier: C.soleil300, boss: C.piment700 }[this.s.scene as "forge"] ?? C.ndop500;
+    const glow = { forge: C.laterite500, marche: C.soleil400, danse: C.kola500, griot: C.laterite300, atelier: C.soleil300, quete: C.kola500, boss: C.piment700 }[this.s.scene as "forge"] ?? C.ndop500;
     if (this.s.scene === "atelier") {
       // papier quadrillé du géomètre, une parabole tracée à la craie
       g.lineStyle(1, C.ndop300, 0.16);
@@ -97,6 +97,17 @@ export class ArenaScene extends Phaser.Scene {
       g.fillStyle(C.ndop700, 1).fillPoints([p(330 * k, G + 30), p(520 * k, G * 0.3), p(596 * k, G * 0.52), p(640 * k, G * 0.42), p(W, G * 0.6), p(W, G + 30)], true);
       g.fillStyle(C.laterite700, 1).fillPoints([p(0, G + 24), p(56 * k, G + 20), p(W - 56 * k, G + 20 - top), p(W, G + 14 - top), p(W, H), p(0, H)], true);
       g.lineStyle(6, C.laterite500, 1).lineBetween(0, G + 26, 56 * k, G + 20).lineBetween(56 * k, G + 20, W - 56 * k, G + 20 - top).lineBetween(W - 56 * k, G + 20 - top, W, G + 14 - top);
+      return;
+    }
+    if (this.s.scene === "quete") {
+      // la piste : un ruban de terre qui ondule entre deux collines, et les pas déjà marqués
+      g.fillStyle(C.ndop700, 1).fillEllipse(W * 0.2, G + 30, W * 0.62, G * 0.7).fillEllipse(W * 0.84, G + 30, W * 0.7, G * 0.92);
+      g.fillStyle(0x17603a, 1).fillRect(0, G + 4, W, H - G);
+      g.lineStyle(20, C.laterite700, 1).beginPath();
+      for (let t = 0; t <= 48; t++) g.lineTo((t / 48) * W, G + 19 + 5 * Math.sin((t / 48) * Math.PI * 4));
+      g.strokePath();
+      g.fillStyle(C.laterite300, 0.55);
+      for (let t = 1; t < 30; t++) g.fillEllipse((t / 30) * W, G + 19 + 5 * Math.sin((t / 30) * Math.PI * 4) + (t % 2 ? -4 : 4), 7, 4);
       return;
     }
     // sol en latérite
@@ -311,6 +322,17 @@ export class ArenaScene extends Phaser.Scene {
         for (let t = 0; t < 4; t++) g.lineBetween(-22 + 9 * (t + 1), -2, -22 + 9 * (t + 1), -6);
         g.fillStyle(mark ? col : current ? C.soleil400 : C.ndop500, 1).fillCircle(14, -40, 7);
         g.lineStyle(2, C.craie, 0.9).strokeCircle(14, -40, 7);
+        break;
+      }
+      case "quete": {
+        // un piquet et son fanion : il se lève et prend la couleur du résultat
+        const up = Boolean(mark) || current;
+        g.fillStyle(C.ndop950, 0.35).fillEllipse(0, 0, 34, 9);
+        g.lineStyle(5, C.craie2, 1).lineBetween(0, 0, 0, -58);
+        g.fillStyle(C.soleil400, 1).fillCircle(0, -60, 4);
+        const top = up ? -56 : -32;
+        g.fillStyle(mark ? col : current ? C.soleil400 : C.ndop500, 1).fillPoints([p(2, top), p(28, top + 5), p(20, top + 12), p(28, top + 20), p(2, top + 22)], true);
+        g.lineStyle(current ? 3 : 1.5, edge, 1).strokePoints([p(2, top), p(28, top + 5), p(20, top + 12), p(28, top + 20), p(2, top + 22)], true);
         break;
       }
       case "boss": {

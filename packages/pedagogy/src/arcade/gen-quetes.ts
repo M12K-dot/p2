@@ -339,7 +339,7 @@ const QUESTS = {
 
 function cap(s: string) { return s[0]!.toUpperCase() + s.slice(1); }
 
-type QuestName = keyof typeof QUESTS;
+export type QuestName = keyof typeof QUESTS;
 type N = 1 | 2 | 3 | 4 | 5;
 export type QueteName = `quete-${QuestName}-${N}`;
 const BASES = {

@@ -4,8 +4,8 @@
  * Les exercices générés sont montrés par des exemples tirés du moteur.
  */
 import {
-  AnswerSpec, GameRules, LessonExplanation, StaticExercise, WorkedExample, curveText, generate, intervalText, isBoard, isGeneratorKey, radText, ratOf, segOf,
-  type BoardSpec, type Coeffs, type Difficulty, type SimpleSpec,
+  AnswerSpec, GameRules, LessonExplanation, StaticExercise, WorkedExample, anySolutionOf, curveText, generate, grade, intervalText, isBoard, isGeneratorKey, isPlus, radText, ratOf, segOf,
+  type BoardSpec, type Coeffs, type Difficulty, type PlusSpec, type SimpleSpec,
 } from "@p2/pedagogy";
 import { LessonContent } from "@/components/learning/lesson-content";
 import { FigureView } from "@/components/learning/figure";
@@ -37,9 +37,18 @@ function board(spec: BoardSpec): string {
   }
 }
 
+/** Plateaux de recherche : on fait corriger la bonne réponse, et on montre comment le correcteur l'écrit. */
+function plus(spec: PlusSpec): string {
+  const s = anySolutionOf(spec);
+  const raw = s.kind === "shape" ? s.at.map((p) => `${p.x};${p.y}`).join("|") : s.kind === "spots" || s.kind === "area" ? s.at.map((x) => (Number.isInteger(x) ? String(x) : `${x * 2}/2`)).join(s.kind === "area" ? ";" : ",")
+    : s.kind === "signs" ? s.rows.map((r) => r.join("")).join("/") : s.kind === "region" ? s.signs : s.kind === "tree" ? s.probs.join(",") : s.kind === "witness" ? (s.truth ? "vrai" : s.sample.join(";")) : "";
+  const r = grade(spec, raw);
+  return r.status === "graded" && r.correct ? r.given : "réponse de référence refusée par le correcteur : à corriger avant toute publication";
+}
+
 export function expectedAnswer(specInput: unknown): string {
   const spec = AnswerSpec.parse(specInput);
-  if (isBoard(spec)) return board(spec);
+  if (isBoard(spec)) return isPlus(spec) ? plus(spec) : board(spec);
   if (spec.type === "MULTI_STEP") return spec.parts.map((p) => `${p.label} → ${simple(p.spec)}`).join(" · ");
   return simple(spec);
 }

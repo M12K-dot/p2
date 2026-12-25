@@ -111,6 +111,36 @@ describe("offre gratuite", () => {
     expect(a).toMatchObject({ premium: false, limit: 3, used: 3, remaining: 0 });
   });
 
+  it("deux premières activités du jour lancées au même instant : aucune erreur, et elles comptent pour deux", async () => {
+    // Un jour neuf à chaque tour : c'est la création de la ligne du jour qui est mise en concurrence,
+    // dans une transaction par activité, comme pour une partie ou une réponse.
+    for (let j = 1; j <= 150; j++) {
+      const day = new Date(Date.now() + (100 + j) * 86_400_000);
+      const r = await Promise.allSettled([1, 2].map(() => db.$transaction((tx) => ent.consumeActivity(tx, ids.carine!, day))));
+      expect(r.flatMap((x) => (x.status === "rejected" ? [`jour ${j} : ${String(x.reason)}`] : []))).toEqual([]);
+      expect(await ent.accessFor(db, ids.carine!, day)).toMatchObject({ limit: 3, used: 2, remaining: 1 });
+    }
+  });
+
+  it("au même instant, jamais plus que la limite, et seul le dépassement est refusé", async () => {
+    for (let j = 1; j <= 60; j++) {
+      const day = new Date(Date.now() + (400 + j) * 86_400_000);
+      const r = await Promise.allSettled(Array.from({ length: 5 }, () => db.$transaction((tx) => ent.consumeActivity(tx, ids.carine!, day))));
+      expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(3);
+      for (const x of r) if (x.status === "rejected") expect(x.reason).toBeInstanceOf(ent.QuotaExceeded);
+      expect(await db.usageQuota.findMany({ where: { userId: ids.carine, periodKey: ent.doualaDay(day).key }, select: { used: true } })).toEqual([{ used: 3 }]);
+    }
+  });
+
+  it("une activité annulée en cours de route ne compte pas", async () => {
+    const day = new Date(Date.now() + 500 * 86_400_000);
+    const failed = db.$transaction(async (tx) => { await ent.consumeActivity(tx, ids.carine!, day); throw new Error("annulée"); });
+    const kept = db.$transaction((tx) => ent.consumeActivity(tx, ids.carine!, day));
+    await expect(failed).rejects.toThrow("annulée");
+    await kept;
+    expect(await ent.accessFor(db, ids.carine!, day)).toMatchObject({ used: 1, remaining: 2 });
+  });
+
   it("un nouveau jour remet le compteur à zéro", async () => {
     const tomorrow = new Date(Date.now() + 86_400_000);
     await ent.consumeActivity(db, ids.bello!, tomorrow);

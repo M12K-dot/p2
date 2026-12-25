@@ -32,7 +32,7 @@ function Hidden({ g, chapter }: { g: GameCard; chapter: string }) {
  * Un jeu à choisir : son nom, ce qu'on y fait, ses niveaux. Pas d'image : la figure
  * de la leçon est en haut de la page, une fois. Le boss, lui, est au tableau.
  */
-export function GameTile({ g, chapter, t, classBoss = false, note }: { g: GameCard; chapter: string; t: Messages["games"]; classBoss?: boolean; note?: string }) {
+export function GameTile({ g, chapter, t, classBoss = false, note, name }: { g: GameCard; chapter: string; t: Messages["games"]; classBoss?: boolean; note?: string; /** Nom court, quand la leçon est déjà écrite au-dessus. */ name?: string }) {
   const dark = g.boss;
   const muted = dark ? "text-white/70" : "text-encre-3";
   return (
@@ -40,7 +40,7 @@ export function GameTile({ g, chapter, t, classBoss = false, note }: { g: GameCa
       {dark ? <Board name="epreuve" className="my-6 ml-3 w-48 shrink-0 self-start max-sm:hidden" /> : null}
       <div className={cn("flex min-w-0 flex-1 flex-col gap-3", dark ? "p-5 sm:p-6" : "p-4")}>
         <div lang={g.lang}>
-          <h3 className={cn("leading-tight font-bold", dark ? "text-2xl" : "text-lg")}>{g.name}</h3>
+          <h3 className={cn("leading-tight font-bold", dark ? "text-2xl" : "text-lg")}>{name ?? g.name}</h3>
           {note ? <p className="text-sm font-semibold text-ndop-600">{note}</p> : null}
           {dark || g.inProgress ? (
             <p className="mt-1 flex flex-wrap gap-2">

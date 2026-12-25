@@ -227,7 +227,7 @@ export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre 
   let X = 12, best = 0; for (let i = 8; i < 398; i++) { const s = H[i - 1]! + H[i]! * 1.2 + H[i + 1]!; if (s > best) { best = s; X = i; } }
   const figures: Boite[] = [], tableaux: Boite[][][] = [];
   for (const t of ts.filter((t) => larg(t) >= 6 * X && haut(t) >= 1.7 * X)) { const g = grille(t, X); if (!g) continue; const z = englobe(g.cases.flat()), dans = ts.filter((c) => c !== t && haut(c) > 0.5 * X && haut(c) < 2.5 * X && larg(c) < 3 * X && mx(c) > z.x0 && mx(c) < z.x1 && my(c) > z.y0 && my(c) < z.y1); if (dans.length < 4) continue; tableaux.push(g.cases); ts = ts.filter((c) => c !== t).concat(g.lettres); }
-  let gardees = ts.filter((t) => !(haut(t) > 9 * X && larg(t) < 1.2 * X) && !(larg(t) > 14 * X && haut(t) < 0.6 * X) && !((t.x0 < X || t.x1 > w - X) && haut(t) > 3 * X) && t.n > Math.max(3, 0.008 * X * X));
+  let gardees = ts.filter((t) => !(haut(t) > (larg(t) > 0.45 * X ? 14 : 9) * X && larg(t) < 1.4 * X) && !(larg(t) > 14 * X && haut(t) < 0.6 * X) && !((t.x0 < X || t.x1 > w - X) && haut(t) > 3 * X) && t.n > Math.max(3, 0.008 * X * X));
   // code QR : un amas carré, dense, fait de blocs
   const gros = gardees.filter((t) => haut(t) > 1.1 * X && larg(t) > 1.1 * X && Math.abs(haut(t) - larg(t)) < 0.25 * haut(t) && haut(t) < 6 * X), pres = voisinage(gardees, 4 * X);
   for (const t of gros) {

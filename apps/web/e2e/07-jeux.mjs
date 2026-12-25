@@ -27,7 +27,7 @@ r = await get(partie, "jeux.cm2bis"); check("partie d'un autre élève → 404",
 r = await get(partie, "jeux.form3"); check("partie d'un élève d'une autre classe → 404", r.status === 404, String(r.status));
 // une page par type de figure et de saisie : chaque jeu de Form 3 s'ouvre sans erreur, en anglais
 r = await get("/eleve/jeux", "jeux.form3");
-check("arène en anglais", r.html.includes('<html lang="en"') && r.html.includes("Games for my class") && r.html.includes("Choose your lesson") && !r.html.includes("Choisis ta leçon"));
+check("arène en anglais", r.html.includes('<html lang="en"') && r.html.includes("Games for my class") && r.html.includes("Choose your subject") && !r.html.includes("Choisis ta matière"));
 const form3 = await gamePages("jeux.form3"), codes = Object.keys(form3.of).filter((c) => !/-(phy|chi)-/.test(c)); // physique et chimie : 10-sciences
 check("pages de leçon en anglais", form3.pages.slice(1).every((p) => p.status === 200 && !/Touche une étoile|Leçon suivante|S'exercer/.test(text(p.html))) && form3.pages.some((p) => p.html.includes("Tap a star to play")));
 let ok = 0;

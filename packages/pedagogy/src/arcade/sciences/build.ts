@@ -43,6 +43,13 @@ function tableOf(steps: readonly string[], L: 0 | 1) {
   return steps.length >= 2 && steps.length <= 8 && rows.every((r) => r) ? [{ kind: "table", head: L ? ["Clue", "What goes with it"] : ["Repère", "Ce qui va avec"], rows }] : [];
 }
 
+/** Un chapitre très fourni est coupé en parties égales : jamais plus de huit leçons sur une page. */
+const PAGE = 8;
+const parts = (L: 0 | 1) => (ch: SciClass["chapters"][number]): SciClass["chapters"][number][] => {
+  const n = Math.ceil(ch.lessons.length / PAGE), at = (k: number) => Math.round((k * ch.lessons.length) / n);
+  return n < 2 ? [ch] : Array.from({ length: n }, (_, k) => ({ ...ch, title: `${ch.title} (${k + 1} ${L ? "of" : "sur"} ${n})`, lessons: ch.lessons.slice(at(k), at(k + 1)) }));
+};
+
 const cache = new Map<string, ReturnType<typeof generate>>();
 const sample = (n: ScienceName, l: Loc, seed: number, d: Difficulty) => {
   const k = `${n}/${l}/${seed}/${d}`;
@@ -85,10 +92,10 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   };
 
   const owned = new Set<ScienceName>(), slugs = new Set<string>(), start = s === "chi" ? 500 : 300;
-  const chapters = c.chapters.map((ch, i): ArcadeChapter => {
+  const chapters = c.chapters.flatMap(parts(L)).map((ch, i): ArcadeChapter => {
     const fresh = [...new Set(ch.lessons.flatMap((l) => l.gens))].filter((g) => !owned.has(g));
     fresh.forEach((g) => owned.add(g));
-    let slug = `${ARCADE_PREFIX}${s}${tr}-${slugify(ch.title)}`;
+    let slug = `${ARCADE_PREFIX}${s}${tr}-${slugify(ch.title.replace(/ \(\d+ (?:of|sur) \d+\)$/, ""))}`;
     if (slugs.has(slug)) slug += `-${i + 1}`;
     slugs.add(slug);
     return {

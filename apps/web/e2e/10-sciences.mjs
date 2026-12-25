@@ -6,6 +6,8 @@ const SCIENCE = /-(phy|chi|pct)-/;
 const form = (code) => (f) => f.includes(`value="${code}"`);
 const seen = new Set();
 for (const [who, prefix, lang, least] of [["labo.4e", "jeux-quatrieme-", "fr", 25], ["labo.form2", "jeux-form-2-", "en", 55], ["labo.tlec", "jeux-terminale-", "fr", 50], ["labo.usixth", "jeux-upper-sixth-", "en", 150]]) {
+  const t0 = Date.now(); await get("/eleve/jeux", who); const ms = Date.now() - t0;
+  check(`${who} : page des jeux en ${ms} ms`, ms < 2000, String(ms));
   const { of, pages } = await gamePages(who), all = Object.keys(of).filter((c) => SCIENCE.test(c)), codes = all.filter((c) => c.startsWith(prefix));
   check(`${who} : aucun jeu d'une autre classe`, all.length === codes.length, String(all.length - codes.length));
   const long = Math.max(...pages.filter((p) => p.url.startsWith("/eleve/chapitre/")).map((p) => p.codes.length));

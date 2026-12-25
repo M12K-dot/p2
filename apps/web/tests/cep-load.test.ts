@@ -21,6 +21,8 @@ const games = await import("@/server/games/service");
 const learning = await import("@/server/learning/service");
 const { memoBook } = await import("@/server/memo/service");
 
+/** Les matières ouvertes au CM2 par le chargement portent cette référence. */
+const CEP_REF = "cep-minedub-curriculum-primaire-2018";
 const codes = CEP_CHAPTERS.flatMap((c) => c.games.map((g) => g.code)), slugs = CEP_CHAPTERS.map((c) => c.slug);
 let db: PrismaClient, reviewer: string, n = 0;
 async function student(level: string): Promise<string> {
@@ -47,7 +49,7 @@ const old = async () => ({
   exercises: await db.exercise.findMany({ where: { chapter: { slug: { notIn: slugs } } }, orderBy: { id: "asc" } }),
   games: await db.game.findMany({ where: { code: { notIn: codes } }, orderBy: { id: "asc" } }),
   skills: await db.skill.findMany({ where: { chapter: { slug: { notIn: slugs } } }, orderBy: { id: "asc" } }),
-  offerings: await db.subjectOffering.count(),
+  offerings: await db.subjectOffering.count({ where: { sourceRef: { not: CEP_REF } } }),
 });
 const count = () => Promise.all([db.game.count({ where: { code: { in: codes } } }), db.game.count({ where: { code: { in: codes }, status: "PUBLISHED" } }), db.chapter.count({ where: { slug: { in: slugs }, status: "PUBLISHED" } }), db.auditLog.count({ where: { metadata: { path: ["via"], equals: VIA_CEP } } })]);
 
@@ -68,14 +70,14 @@ it("coupé en route, rien ne paraît ; relancé, tout paraît d'un coup ; rien d
 
 it("un élève de CM2 voit ses anciens jeux, les leçons du CEP et les sciences ; un élève de 3e n'en voit rien", async () => {
   const id = await student("CM2"), a = await arena(id), subjects = subjectsOf(a);
-  expect(subjects.map((s) => s.code)).toEqual(["MATH", "SCIENCES", "LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS"]);
+  expect(subjects.map((s) => s.code)).toEqual(["MATH", "LANGUE_FRANCAISE", "SCIENCES", "ANGLAIS", "HISTORY", "GEOGRAPHY", "ECM", "ICT", "EDUCATION_ARTISTIQUE", "EPS"]);
   expect(subjects[0]!.lessons.map((l) => l.slug).slice(0, 5)).toEqual(["jeux-nombres-operations", "jeux-fractions-decimaux", "jeux-mesures", "jeux-problemes", "jeux-cep-nombres-et-ensembles"]);
-  expect(subjects[0]!.lessons.length).toBe(10); expect(subjects[1]!.lessons.length).toBe(7);
-  expect(subjects.slice(0, 2).map((s) => s.bosses.map((b) => b.game.name))).toEqual([["Le Sage du baobab", "Le Jury du CEP"], ["La Gardienne de la forêt"]]);
+  expect(subjects[0]!.lessons.length).toBe(10); const [maths, , sciences] = subjects; expect(sciences!.lessons.length).toBe(7);
+  expect([maths!, sciences!].map((s) => s.bosses.map((b) => b.game.name))).toEqual([["Le Sage du baobab", "Le Jury du CEP"], ["La Gardienne de la forêt"]]);
   // les sciences ont leur propre barre ; l'ancien boss garde la sienne
   const gates = Object.fromEntries(a.bosses.flatMap((c) => c.games).map((g) => [g.name, g.gate!.needed]));
   expect(gates["Le Sage du baobab"]).toBeLessThan(20); expect(gates["La Gardienne de la forêt"]).toBeGreaterThan(20);
-  expect(subjects.slice(2).every((s) => s.bosses.length === 1)).toBe(true);
+  expect(subjects.slice(1).every((s) => s.bosses.length === 1)).toBe(true);
   for (const l of subjects.flatMap((s) => s.lessons).filter((l) => /^jeux-(cep|sci|fra|his|geo|ecm|ang|tic|art|eps)-/.test(l.slug))) {
     const p = byPart(l)!, k = /^jeux-(cep|sci)-/.test(l.slug) ? 4 : 3; expect(p.parts.length, l.slug).toBe(l.lessons); expect(p.parts.every((x) => x.games.length === k), l.slug).toBe(true);
     expect(p.rest.every((g) => /-quete-|-blanche-/.test(g.code)), l.slug).toBe(true);

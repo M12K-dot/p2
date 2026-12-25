@@ -29,12 +29,16 @@ export const tally = (games: readonly GameCard[]) => ({ stars: games.reduce((n, 
 /** Un jeu de révision a toujours une page, même si son décor est nouveau. */
 export const revisionTypeOf = (scene: string): RevisionType => { const t = typeOfScene(scene); return isRevisionType(t) ? t : "calcul"; };
 
+/** Au primaire, les matières vont dans l'ordre de l'école ; celles des autres classes gardent leur ordre. */
+const ECOLE = ["MATH", "LANGUE_FRANCAISE", "SCIENCES", "ANGLAIS", "HISTORY", "GEOGRAPHY", "ECM", "ICT", "EDUCATION_ARTISTIQUE", "EPS"];
+const rang = (code: string) => Math.max(0, ECOLE.indexOf(code));
+
 export function subjectsOf(a: Pick<Arena, "chapters" | "bosses">): SubjectGames[] {
   const groups = new Map<string, { subject: ArenaChapter["subject"]; chapters: ArenaChapter[]; bosses: ArenaChapter[] }>();
   const of = (c: ArenaChapter) => { const g = groups.get(c.subject.code) ?? { subject: c.subject, chapters: [], bosses: [] }; groups.set(c.subject.code, g); return g; };
   for (const c of a.chapters) of(c).chapters.push(c);
   for (const c of a.bosses) of(c).bosses.push(c);
-  return [...groups.values()].map(({ subject, chapters, bosses }) => {
+  return [...groups.values()].sort((x, y) => rang(x.subject.code) - rang(y.subject.code)).map(({ subject, chapters, bosses }) => {
     const extras = chapters.filter((c) => c.kind !== "lesson").flatMap((c) => c.games);
     const lessons = chapters.filter((c) => c.kind === "lesson").map((c): LessonGames => {
       const games = [...c.games, ...extras.filter((g) => g.home === c.slug)];

@@ -17,7 +17,7 @@ import { createPrisma, type PrismaClient } from "../src/index";
 import { seedJeux } from "./seed-jeux";
 
 export const VIA_CEP = "deploiement-cep";
-export const COMMENT_CEP = "CM2 : préparation au CEP, maths et sciences, avec les épreuves blanches";
+export const COMMENT_CEP = "CM2 : préparation au CEP, toutes les matières, avec les épreuves blanches";
 const TIMEOUT = { timeout: 180_000, maxWait: 10_000 };
 type Report = { games: number; exercises: number; lessons: number; chapters: number; levels: string[] };
 

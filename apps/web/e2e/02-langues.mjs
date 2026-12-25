@@ -13,7 +13,7 @@ r = await reg("e2e.form4", L.FORM_4.id); const f4 = sess(r);
 check("inscriptions Seconde et Form 4", Boolean(sec && f4));
 
 r = await get("/eleve", f4);
-check("élève anglophone : interface en anglais", r.status === 200 && r.html.includes('<html lang="en"') && r.html.includes("My journey") && r.html.includes("Your subjects"), String(r.status));
+check("élève anglophone : interface en anglais", r.status === 200 && r.html.includes('<html lang="en"') && r.html.includes(">Home<") && r.html.includes("Your subjects"), String(r.status));
 check("élève anglophone : aucun chapitre de Seconde", !r.html.includes("equations-second-degre"));
 r = await get("/eleve", sec);
 check("élève de Seconde : français, maths listées", r.html.includes('<html lang="fr"') && r.html.includes("Tes matières") && r.html.includes("/eleve/chapitre/equations-second-degre"));

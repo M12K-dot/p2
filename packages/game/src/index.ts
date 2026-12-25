@@ -17,7 +17,7 @@ export async function mountGame(parent: HTMLElement, initial: VisualState, opts:
     parent,
     width: stage.w,
     height: stage.h,
-    backgroundColor: "#10153a",
+    backgroundColor: "#1f2b28",
     banner: false,
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_HORIZONTALLY },

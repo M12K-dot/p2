@@ -32,6 +32,21 @@ Les 1 184 titres relevés sur les listes nationales sont tous couverts. S'y ajou
 programmes prepa-cm qui n'y figuraient pas (46 leçons « compléments »), les BTS et les concours.
 Aucune leçon de physique ou de chimie n'a été trouvée pour la 6e et la 5e : la PCT commence en 4e.
 
+## Situations et quêtes (25 déc. 2026)
+
+- **Situations** : 1 280 scènes (`arcade/sciences/cas/*.ts`), quatre par notion de physique et trois par notion de chimie,
+  pour les 353 notions principales des programmes. Trois profondeurs par scène : relation directe, une étape de plus,
+  raisonnement inverse ou comparaison. Chaque leçon d'une classe ouverte a son jeu « en situation » (code `…-cas`) et les
+  exercices correspondants. Une scène s'ajoute à la fin de sa liste : son rang fait partie de son nom.
+- **Quêtes** : 12 en physique, 12 en chimie (`arcade/sciences/quetes/*.ts`), cinq étapes, mêmes nombres du début à la fin.
+  Chaque matière de chaque classe ouverte en a au moins deux ; une série n'a jamais deux fois la même.
+- **Choix de l'exercice** : une leçon donne l'exercice le moins fait par l'élève à son niveau, le jeu de base d'abord.
+- **Contrôles** : `tests/sciences-cas.test.ts` (deux langues, juste accepté, faux refusé, niveaux vraiment différents),
+  `tests/sciences-coverage.test.ts` (au moins trois situations par leçon ouverte), `apps/web/tests/sciences-situations-load.test.ts`
+  (chargement : rien de ce qui est en ligne ne bouge).
+- **Relecture** : chaque scène relue deux fois par des sessions différentes, pas encore par un enseignant. À lui montrer d'abord :
+  doses de chaux (quête `sol`), modèle de désinfection (quête `eau`), limites de bruit et doses de rayonnement, règles de sécurité.
+
 ## Sources
 
 - Francophone et anglophone : progressions nationales 2024-2025 de physique et de chimie, cameroongcerevision.com.
@@ -82,3 +97,27 @@ Point de restauration : branche Neon `avant-physique-chimie-2026-12-25`.
 Le chargement (`packages/db/prisma/sciences-au-deploiement.ts`) a été retiré du build ensuite. Il
 n'écrit rien s'il manque une matière ou une série, ne touche à aucun jeu existant et ne s'exécute
 qu'une fois (`apps/web/tests/sciences-load.test.ts`). Aucune migration.
+
+## Ouverture des classes techniques, BTS et concours (préparée le 25 déc. 2026)
+
+`packages/db/prisma/ouverture-au-deploiement.ts` publie les 95 chapitres et 478 jeux (maths, physique,
+chimie) de ces classes, met à jour leurs fiches de maths, puis publie les programmes CM-TECH, CM-BTS et
+CM-CONCOURS. Chaque avis cite l'accord de maek. Essais : `apps/web/tests/ouverture.test.ts` et
+`apps/web/e2e/14-ouverture.mjs`.
+
+| Classe | Maths | Physique | Chimie | Jeux |
+|---|---|---|---|---|
+| CAP | 13 leçons | 13 | 14 | 85 |
+| Première technique | 15 | aucune | aucune | 36 |
+| Terminale technique | 13 | aucune | aucune | 35 |
+| Brevet de technicien | 11 | aucune | 1 | 30 |
+| BTS 1re année | aucune | 23 | 43 | 129 |
+| BTS 2e année | aucune | 12 | aucune | 24 |
+| Concours niveau BEPC | 13 | aucune | aucune | 40 |
+| Concours niveau Bac | 34 | 12 | 9 | 99 |
+| Concours niveau licence | aucune | aucune | aucune | 0, classe cachée |
+
+Mise en ligne en trois envois sur main, après une branche Neon de restauration : 1) le code (sans effet tant
+que les programmes ne sont pas publiés, et la classe vide est déjà filtrée) ; 2) le chargement ajouté à la fin
+du script `build` racine ; 3) son retrait.
+Retour arrière : repasser les trois programmes à IN_REVIEW ferme ces classes sans rien perdre.

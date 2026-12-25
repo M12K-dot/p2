@@ -8,6 +8,7 @@ import type { Correction, ExerciseView } from "@/server/learning/service";
 import { Alert, Badge } from "@/components/ui/card";
 import { Button, buttonClass } from "@/components/ui/button";
 import { QuestionFields, QuestionText, allFilled, answerOf, initialValues } from "./question-fields";
+import { Gauge } from "@/components/ui/gauge";
 import { ActionBar } from "./action-bar";
 import { CorrectionView, Mark, reviewedOf } from "./correction";
 import { HintButton, HintList } from "./hints";
@@ -87,13 +88,11 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
         </div>
         <div className="min-w-48 flex-1 sm:max-w-64" aria-label={t.progressAria(prog.correct, prog.needed)}>
           <div className="flex justify-between text-xs font-semibold text-encre-3"><span>{t.correctAnswers}</span><span className="tabular-nums">{Math.min(prog.correct, prog.needed)} / {prog.needed}</span></div>
-          <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-craie-2">
-            <div className="h-full rounded-full bg-kola-500 transition-[width] duration-500" style={{ width: `${Math.min(100, (prog.correct / prog.needed) * 100)}%` }} />
-          </div>
+          <Gauge value={prog.correct} max={prog.needed} tone="juste" className="mt-1" />
         </div>
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-trait bg-white p-5 shadow-[var(--shadow-relief)]">
+      <div className="rounded-[var(--radius-card)] border border-trait bg-white p-5">
         <QuestionText q={ex} />
 
         <form id="exercice" className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>

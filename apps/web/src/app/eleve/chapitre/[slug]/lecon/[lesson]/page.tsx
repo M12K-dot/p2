@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/server/auth/session";
-import { LearningError, lessonPage, startLessonExercise } from "@/server/learning/service";
+import { BenefitLockedError, LearningError, lessonPage, startLessonExercise } from "@/server/learning/service";
 import { Alert } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
 import { LessonContent } from "@/components/learning/lesson-content";
@@ -33,20 +33,21 @@ export default async function LeconPage({ params }: { params: Promise<{ slug: st
     }
     throw e;
   }
-  let exercise: Awaited<ReturnType<typeof startLessonExercise>>;
+  let exercise: Awaited<ReturnType<typeof startLessonExercise>> | null = null, locked = "";
   try {
     exercise = await startLessonExercise(s.user.id, slug, lessonSlug);
   } catch (e) {
+    // Exercices réservés aux abonnés : la leçon reste lisible, sans exercice.
+    if (e instanceof BenefitLockedError) locked = e.message;
     // Offre gratuite épuisée pour aujourd'hui : la leçon reste lisible ailleurs, pas de nouvel exercice.
-    if (e instanceof LearningError && e.status === 402) {
+    else if (e instanceof LearningError && e.status === 402) {
       return (
         <div className="space-y-4">
           <Alert tone="attention" title={t.quotaTitle}>{e.message}</Alert>
           <Link href={`/eleve/chapitre/${slug}`} className={buttonClass("primaire")}>{t.backToChapter}</Link>
         </div>
       );
-    }
-    throw e;
+    } else throw e;
   }
   const { lesson, state } = page;
   const memo = await lessonMemo(s.user.id, lesson.id); // leçon déjà contrôlée : ouverte pour cet élève
@@ -56,8 +57,8 @@ export default async function LeconPage({ params }: { params: Promise<{ slug: st
     <div className="space-y-8">
       <header className="space-y-2">
         <Link href={`/eleve/chapitre/${slug}`} className="text-sm font-semibold text-ndop-600 hover:underline">← {state.chapter.title}</Link>
-        <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-laterite-600">{t.step(index + 1, state.lessons.length)}</p>
-        <h1 className="text-4xl font-extrabold">{lesson.title}</h1>
+        <p className="font-display text-sm font-bold text-laterite-600">{t.step(index + 1, state.lessons.length)}</p>
+        <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{lesson.title}</h1>
       </header>
 
       <LessonContent explanation={page.explanation} example={page.workedExample} t={t} />
@@ -77,13 +78,13 @@ export default async function LeconPage({ params }: { params: Promise<{ slug: st
 
       <section aria-labelledby="entrainement" className="space-y-3">
         <h2 id="entrainement" className="text-2xl font-bold">{t.yourTurn}</h2>
-        <p className="text-encre-2">{t.yourTurnText(lesson.needed)}</p>
+        {exercise ? <><p className="text-encre-2">{t.yourTurnText(lesson.needed)}</p>
         <ExercisePlayer
           chapter={slug} lesson={lessonSlug} initial={exercise}
           progress={{ correct: lesson.correct, needed: lesson.needed, completed: lesson.status === "COMPLETED" }}
           nextLesson={page.next ? { slug: page.next.slug, title: page.next.title } : null}
         />
-        <noscript><Alert tone="attention">{t.noJs}</Alert></noscript>
+        <noscript><Alert tone="attention">{t.noJs}</Alert></noscript></> : <Alert tone="attention" title={t.planTitle}>{locked}</Alert>}
       </section>
     </div>
   );

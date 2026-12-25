@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bossLook, bossTint, C, describe as say, endText, markOf, SCENES, stepPositions, stageFor, stepY, visibleSteps, NARROW, WIDE, type VisualState } from "../src/model";
+import { describe as say, endText, markOf, stepPositions, stageFor, sticks, visibleSteps, NARROW, WIDE, type VisualState } from "../src/model";
 
 const base: VisualState = { scene: "portes", title: "Les cinq portes", roundIndex: 2, totalRounds: 5, lives: 2, maxLives: 3, marks: ["ok", "ko"], boss: null, status: "IN_PROGRESS" };
 
 describe("modèle visuel", () => {
   it("répartit les étapes sur la largeur, bornes comprises", () => {
-    expect(stepPositions(5, 720)).toEqual([56, 208, 360, 512, 664]);
+    expect(stepPositions(5, 480)).toEqual([28, 134, 240, 346, 452]);
     expect(stepPositions(1, 720)).toEqual([360]);
     expect(stepPositions(0, 720)).toEqual([]);
   });
@@ -19,10 +19,9 @@ describe("modèle visuel", () => {
     expect(visibleSteps({ ...b, marks: [...b.marks] })).toBe(7);
     expect(visibleSteps(base)).toBe(5);
   });
-  it("le boss change de couleur quand il faiblit", () => {
-    expect(bossTint(100, 100)).toBe(C.ndop500);
-    expect(bossTint(50, 100)).toBe(C.laterite500);
-    expect(bossTint(10, 100)).toBe(C.piment500);
+  it("la vie du boss se compte en bâtons, et le dernier ne tombe qu'à zéro", () => {
+    expect(sticks(100, 100)).toBe(20); expect(sticks(50, 100)).toBe(10); expect(sticks(85, 100)).toBe(17);
+    expect(sticks(1, 200)).toBe(1); expect(sticks(0, 100)).toBe(0); expect(sticks(120, 100)).toBe(20); expect(sticks(10, 0)).toBe(0);
   });
   it("résumé accessible : vies, manches, état", () => {
     expect(say(base)).toBe("Les cinq portes. Vies : 2 sur 3. Manches réussies : 1 sur 2 jouées (5 au total).");
@@ -34,21 +33,11 @@ describe("modèle visuel", () => {
     expect(endText({ ...base, lang: "en", boss, status: "WON" }, true)).toEqual({ title: "Boss defeated!", note: "The Lion of Buea" });
     expect(endText(base, false).title).toBe("Partie perdue");
   });
-  it("le mont grimpe, les autres décors restent à plat", () => {
-    for (const st of [WIDE, NARROW]) {
-      const [a, b, c] = [0, 2, 4].map((i) => stepY("mont", i, 5, st.ground));
-      expect(a).toBe(st.ground); expect(b!).toBeLessThan(a!); expect(c!).toBeLessThan(b!); expect(c!).toBeGreaterThan(48); // le drapeau reste dans l'image
-      for (const k of SCENES) if (k !== "mont") expect(stepY(k, 3, 5, st.ground)).toBe(st.ground);
+  it("un tableau resserré sur téléphone, large ailleurs ; les graduations ne se touchent pas", () => {
+    expect(stageFor(215)).toBe(NARROW); expect(stageFor(460)).toBe(WIDE); expect(stageFor(0)).toBe(WIDE);
+    for (const st of [NARROW, WIDE]) {
+      const xs = stepPositions(8, st.w, 18);
+      expect(xs[1]! - xs[0]!).toBeGreaterThanOrEqual(24);
     }
-  });
-  it("un plateau resserré sur téléphone, large ailleurs ; les étapes ne se touchent pas", () => {
-    expect(stageFor(358)).toBe(NARROW); expect(stageFor(760)).toBe(WIDE); expect(stageFor(0)).toBe(WIDE);
-    const xs = stepPositions(5, NARROW.w, 40);
-    expect(xs[1]! - xs[0]!).toBeGreaterThanOrEqual(76);
-  });
-  it("chaque boss garde toujours le même masque ; le Δ reste au Gardien du discriminant", () => {
-    expect(bossLook("Le Lion de Waza")).toEqual(bossLook("Le Lion de Waza"));
-    expect(bossLook("Le Gardien du discriminant").mouth).toBe(0);
-    expect(bossLook("Le Lion de Waza").mouth).toBeGreaterThan(0);
   });
 });

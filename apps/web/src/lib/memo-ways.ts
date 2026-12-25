@@ -8,7 +8,7 @@ import { calendarDays, daysUntil, type Boxes, type FlashCard } from "./leitner";
 export const WAYS = ["tester", "espacer", "melanger", "expliquer", "chemin"] as const;
 export type Way = (typeof WAYS)[number];
 export const isWay = (v: string): v is Way => (WAYS as readonly string[]).includes(v);
-export const WAY_ICON = { tester: "test", espacer: "rythme", melanger: "contraste", expliquer: "phrase", chemin: "image" } as const satisfies Record<Way, string>;
+export const WAY_ICON = { tester: "test", espacer: "serie", melanger: "contraste", expliquer: "phrase", chemin: "quetes" } as const satisfies Record<Way, string>;
 
 export type WayTip = { kind: string; label: string; text: string };
 /** Une leçon du carnet : une compétence, ses cartes, et ce que l'élève en sait déjà. */

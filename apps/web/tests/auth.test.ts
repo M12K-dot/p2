@@ -93,7 +93,7 @@ describe("inscription", () => {
 describe("connexion et sessions", () => {
   it("connexion par identifiant, session résolue avec les rôles", async () => {
     const r = await authenticate(d, { identifier: "AWA.N", password: "maths2026ok" }, "10.0.0.1");
-    expect(r.needsTotp).toBe(false);
+    expect(r.needsMfa).toBe(false);
     const s = await resolveSession(d, r.token);
     expect(s?.user.roles).toEqual(["STUDENT"]);
     expect(s?.mfaPassed).toBe(true);
@@ -152,7 +152,7 @@ describe("TOTP maison de bout en bout", () => {
   it("connexion : session en attente du 2e facteur, puis validée", async () => {
     tick(60_000);
     const r = await authenticate(d, { identifier: "parent@example.cm", password: "secret2026x" }, "10.0.1.1");
-    expect(r.needsTotp).toBe(true);
+    expect(r.needsMfa).toBe(true);
     const s = await resolveSession(d, r.token);
     expect(s?.mfaPassed).toBe(false);
     const code = codeAt(secret);

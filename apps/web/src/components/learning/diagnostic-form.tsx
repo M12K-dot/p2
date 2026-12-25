@@ -10,6 +10,7 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { AnswerInput, emptyValue, isFilled, type InputKind, type PartValue } from "./answer-input";
 import { CorrectionView } from "./correction";
 import { RewardsSummary } from "@/components/game/rewards-summary";
+import { Gauge } from "@/components/ui/gauge";
 import { useT } from "@/i18n/client";
 
 type Done = Exclude<DiagnosticOutcome, { unreadable: Record<string, string> }>;
@@ -60,9 +61,9 @@ export function DiagnosticForm({ chapter, items, startedAt }: { chapter: string;
     return (
       <div className="space-y-6">
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat label={t.score} value={`${Math.round(done.score * 100)} %`} tone="soleil" />
-          <Stat label={t.start} value={t.startValue(done.startLevel)} tone="ndop" hint={t.levelText[done.startLevel as 1 | 2 | 3]} />
-          <Stat label={t.right} value={`${done.items.filter((x) => x.verdict.correct).length} / ${done.items.length}`} tone="kola" />
+          <Stat label={t.score} value={`${Math.round(done.score * 100)} %`} />
+          <Stat label={t.start} value={t.startValue(done.startLevel)} hint={t.levelText[done.startLevel as 1 | 2 | 3]} />
+          <Stat label={t.right} value={`${done.items.filter((x) => x.verdict.correct).length} / ${done.items.length}`} />
         </div>
         <RewardsSummary rewards={done.rewards} />
         <Card>
@@ -70,9 +71,9 @@ export function DiagnosticForm({ chapter, items, startedAt }: { chapter: string;
           <ul className="mt-2 list-disc space-y-1 pl-5 text-encre-2">{done.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {done.skillScores.map((s) => (
-              <li key={s.name} className="rounded-2xl bg-craie px-4 py-2">
+              <li key={s.name} className="border-t border-carreau py-2">
                 <div className="flex justify-between text-sm"><span className="font-semibold">{s.name}</span><span className="tabular-nums">{Math.round(s.score * 100)} %</span></div>
-                <div className="mt-1 h-2 rounded-full bg-craie-2"><div className="h-full rounded-full bg-ndop-500" style={{ width: `${Math.round(s.score * 100)}%` }} /></div>
+                <Gauge value={s.score} max={1} className="mt-1" />
               </li>
             ))}
           </ul>
@@ -99,9 +100,9 @@ export function DiagnosticForm({ chapter, items, startedAt }: { chapter: string;
         const miss = missing.includes(i) && !filledAt(i);
         const unr = unreadable[String(i)];
         return (
-          <fieldset key={ex.token} id={`q-${i}`} className="scroll-mt-28 rounded-[var(--radius-card)] border border-trait bg-white p-5 shadow-[var(--shadow-relief)]">
+          <fieldset key={ex.token} id={`q-${i}`} className="scroll-mt-28 rounded-[var(--radius-card)] border border-trait bg-white p-5">
             <legend className="sr-only">{t.question(i + 1)}</legend>
-            <p className="font-display text-sm font-bold uppercase tracking-[0.14em] text-laterite-600">{t.questionOf(i + 1, items.length)}</p>
+            <p className="font-display text-sm font-bold text-laterite-600">{t.questionOf(i + 1, items.length)}</p>
             <p className="mt-2 leading-relaxed">{ex.statement}</p>
             <p className="mt-1 font-semibold">{ex.question}</p>
             <div className="mt-4 space-y-4">
@@ -119,7 +120,7 @@ export function DiagnosticForm({ chapter, items, startedAt }: { chapter: string;
         );
       })}
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-trait bg-white/95 p-4 shadow-[var(--shadow-relief)] backdrop-blur">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-trait bg-white/95 p-4 backdrop-blur">
         <p className="text-sm text-encre-2"><span className="font-semibold tabular-nums">{t.filled(answered, items.length)}</span> {t.filledText}</p>
         <Button type="submit" disabled={pending} aria-busy={pending}>{pending ? tt.player.checking : t.finish}</Button>
       </div>

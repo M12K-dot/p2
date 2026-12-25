@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUser } from "@/server/auth/session";
 import { system } from "@/server/db";
 import { listSchools } from "@/server/accounts/schools";
@@ -13,7 +14,7 @@ export default async function AdminEtablissements() {
   const schools = await listSchools(system("liste des établissements : rôle ADMIN vérifié"), { id: s.user.id, roles: s.user.roles });
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-extrabold">Établissements <span className="text-encre-3">({schools.length})</span></h1>
+      <h1 className="souligne text-3xl font-extrabold">Établissements <span className="text-encre-3">({schools.length})</span></h1>
       {schools.length ? (
         <div className="overflow-x-auto rounded-[var(--radius-card)] border border-trait bg-white">
           <table className="w-full text-left text-sm">
@@ -25,7 +26,7 @@ export default async function AdminEtablissements() {
                   <tr key={x.id} className="border-t border-trait">
                     <td className="px-4 py-3 font-semibold">{x.name}</td>
                     <td className="px-4 py-3">{x.city ?? "—"}</td>
-                    <td className="px-4 py-3">{admins.map((a) => a.user.profile?.displayName ?? a.user.email).join(", ") || "—"}</td>
+                    <td className="px-4 py-3">{admins.length ? admins.map((a, i) => <span key={a.userId}>{i ? ", " : ""}<Link href={`/admin/utilisateurs/${a.userId}`} className="font-semibold text-ndop-700 hover:underline">{a.user.profile?.displayName ?? a.user.email}</Link></span>) : "—"}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{x.members.filter((m) => m.role === "TEACHER").length}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{x._count.classes}</td>
                   </tr>

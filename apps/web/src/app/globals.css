@@ -1,71 +1,97 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/atkinson-hyperlegible-next";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/andika/400.css";
+@import "@fontsource/andika/700.css";
 
 /*
- * Design system P2 — « Ndop »
- * Inspiré du tissu ndop des Grassfields (indigo profond, motifs géométriques
- * blancs) et de la craie du tableau noir. Tokens faits main, pas de palette
- * générique : indigo ndop, ocre latérite, soleil, vert kola, craie.
+ * Design system P2 : « craie et cahier ».
+ * Deux surfaces, celles de la classe. Le TABLEAU, sombre, où se tracent les figures
+ * à la craie ; le CAHIER, blanc, où l'élève écrit à l'encre bleue, avec sa marge et
+ * ses soulignements rouges. Pas de fond crème, pas d'ombre, pas de carte arrondie :
+ * des lignes, des marges et des titres soulignés.
+ *
+ * Les rampes gardent leurs noms d'origine (ndop, laterite, soleil, kola, piment) :
+ * tout le code les emploie. Leur rôle : ndop 50 à 700 = encre bleue, ndop 800 à 950 =
+ * tableau, laterite = stylo rouge, soleil = craie jaune, kola = juste, piment = faux.
  */
 @theme {
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Andika", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Andika", ui-monospace, monospace;
 
-  --color-ndop-50: #eef0fb;
-  --color-ndop-100: #d9ddf5;
-  --color-ndop-200: #b3bbea;
-  --color-ndop-300: #8592d9;
-  --color-ndop-400: #5867c3;
-  --color-ndop-500: #3a48a8;
-  --color-ndop-600: #2b3788;
-  --color-ndop-700: #212a6b;
-  --color-ndop-800: #18204f;
-  --color-ndop-900: #10153a;
-  --color-ndop-950: #0a0d26;
+  /* encre bleue */
+  --color-ndop-50: #eff3fc;
+  --color-ndop-100: #dbe4f8;
+  --color-ndop-200: #b8c8ef;
+  --color-ndop-300: #8ba4e2;
+  --color-ndop-400: #587bd0;
+  --color-ndop-500: #2f58bb;
+  --color-ndop-600: #1f47a8;
+  --color-ndop-700: #1a3fa0;
+  /* tableau */
+  --color-ndop-800: #1f2b28;
+  --color-ndop-900: #18221f;
+  --color-ndop-950: #111917;
+  --color-tableau: #1f2b28;
+  --color-tableau-2: #2c3a36;
+  --color-craie-blanche: #f3f5f0;
+  --color-craie-jaune: #f6d55c;
+  --color-craie-bleue: #8fc7ee;
+  --color-craie-rose: #f2a3ac;
 
-  --color-laterite-50: #fdf2ec;
-  --color-laterite-100: #fadfcf;
-  --color-laterite-300: #f0a27a;
-  --color-laterite-500: #d4622d;
-  --color-laterite-600: #b84c1c;
-  --color-laterite-700: #923b17;
+  /* stylo rouge : la marge, les soulignements */
+  --color-laterite-50: #fdf1f1;
+  --color-laterite-100: #f9dcdd;
+  --color-laterite-300: #ea9599;
+  --color-laterite-500: #d3333d;
+  --color-laterite-600: #b72731;
+  --color-laterite-700: #911d26;
 
-  --color-soleil-100: #fff4cc;
-  --color-soleil-300: #ffdc66;
-  --color-soleil-400: #f9c937;
-  --color-soleil-500: #e8b10c;
-  --color-soleil-700: #8f6a00;
+  /* craie jaune */
+  --color-soleil-100: #fdf4d0;
+  --color-soleil-300: #f9e08a;
+  --color-soleil-400: #f6d055;
+  --color-soleil-500: #dcab1e;
+  --color-soleil-700: #7d5c00;
 
-  --color-kola-50: #ebf7ef;
-  --color-kola-100: #cdebd7;
-  --color-kola-500: #22874d;
-  --color-kola-600: #1b6f3f;
-  --color-kola-700: #145430;
+  /* juste */
+  --color-kola-50: #ecf6ef;
+  --color-kola-100: #d0e9d7;
+  --color-kola-500: #1f8248;
+  --color-kola-600: #196c3b;
+  --color-kola-700: #13532d;
 
-  --color-piment-50: #fdecec;
-  --color-piment-500: #cc2f2f;
+  /* faux */
+  --color-piment-50: #fdeeee;
+  --color-piment-500: #c62b2b;
   --color-piment-700: #8f1d1d;
 
-  --color-craie: #fbf7ef;
-  --color-craie-2: #f3ecdf;
-  --color-encre: #141625;
-  --color-encre-2: #3d4058;
-  --color-encre-3: #6b6f88;
-  --color-trait: #e2dacb;
+  --color-craie: #ffffff;
+  --color-craie-2: #eef1f5;
+  --color-encre: #15181d;
+  --color-encre-2: #3f4651;
+  --color-encre-3: #5f6874;
+  --color-trait: #d3dae3;
+  --color-carreau: #d5e0f3;
+  --color-marge: #d3333d;
 
-  --radius-card: 1.25rem;
-  --radius-pill: 999px;
-  --shadow-relief: 0 1px 0 rgb(20 22 37 / 0.06), 0 6px 0 -2px rgb(20 22 37 / 0.08);
-  --shadow-flottant: 0 18px 40px -18px rgb(16 21 58 / 0.35);
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --radius-card: 6px;
+  --radius-pill: 4px;
+  --shadow-relief: 0 0 #0000;
+  --shadow-flottant: 0 10px 28px -12px rgb(21 24 29 / 0.4);
   --animate-carte: carte 0.22s ease-out;
   @keyframes carte { from { transform: scaleX(0.04); } to { transform: scaleX(1); } }
   --animate-eclat: eclat 0.7s ease-out both;
   @keyframes eclat { from { transform: scale(0.3); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
   --animate-pose: pose 0.5s 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   @keyframes pose { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  --animate-tampon: tampon 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  @keyframes tampon { 0% { transform: scale(1.9); opacity: 0; } 60% { transform: scale(0.94); opacity: 1; } 100% { transform: scale(1); } }
   --ease-rebond: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -75,33 +101,41 @@
     background: var(--color-craie);
     color: var(--color-encre);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "tnum";
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
-  :focus-visible { outline: 3px solid var(--color-soleil-400); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-stretch: 86%; letter-spacing: -0.008em; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-ndop-500); outline-offset: 2px; border-radius: 4px; }
+  /* sur le tableau, le bleu ne se verrait pas : le contour passe à la craie jaune */
+  .tableau :focus-visible, .bg-ndop-800 :focus-visible, .bg-encre :focus-visible { outline-color: var(--color-craie-jaune); }
+  /* sur le cahier, le jaune ne se verrait pas (cartes et cadrans des plateaux) */
+  [class*="outline-soleil-400"]:has(:focus-visible) { outline-color: var(--color-ndop-500) !important; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
   }
 }
 
-@utility motif-ndop {
-  background-color: var(--color-ndop-800);
-  background-image: url("/motifs/ndop.svg");
-  background-size: 96px 96px;
+/* Le tableau : fond uni, pas de fausse texture de craie. */
+@utility tableau {
+  background-color: var(--color-tableau);
+  color: var(--color-craie-blanche);
 }
-/* Lisière tissée : la bande de losanges qui borde un pagne ndop. */
-@utility lisiere {
-  background-color: var(--color-ndop-900);
-  background-image: linear-gradient(45deg, var(--color-soleil-400) 25%, transparent 25% 75%, var(--color-soleil-400) 75%), linear-gradient(-45deg, var(--color-soleil-400) 25%, transparent 25% 75%, var(--color-soleil-400) 75%);
-  background-size: 12px 12px;
-  background-position: 0 -3px;
-  opacity: 0.9;
+/* La marge du cahier : un trait rouge à 3,5 rem ; numéros, points et coches vont à sa gauche. */
+@utility marge {
+  background-image: linear-gradient(to right, transparent 3.5rem, var(--color-marge) 3.5rem, var(--color-marge) calc(3.5rem + 1.5px), transparent calc(3.5rem + 1.5px));
+}
+/* Titre souligné à la règle, au stylo rouge. */
+@utility souligne {
+  width: fit-content;
+  border-bottom: 3px solid var(--color-marge);
+  padding-bottom: 0.15rem;
+}
+/* Ancien nom du fond sombre, encore employé par les plateaux. */
+@utility motif-ndop {
+  background-color: var(--color-tableau);
+  color: var(--color-craie-blanche);
 }
 @utility sans-barre {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
-}
-@utility texture-craie {
-  background-image: radial-gradient(rgb(20 22 37 / 0.045) 1px, transparent 1px);
-  background-size: 14px 14px;
 }

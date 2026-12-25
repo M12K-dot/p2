@@ -34,7 +34,7 @@ export default async function FaconPage({ params, searchParams }: Props) {
       <header className="space-y-3">
         <Link href="/eleve/memo#methodes" className="inline-block py-1 text-sm font-semibold text-ndop-600 hover:underline">{t.back}</Link>
         <div className="flex items-start gap-3 sm:gap-4">
-          <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-ndop-700 text-soleil-300"><Icon name={WAY_ICON[facon]} size={28} /></span>
+          <span className="grid size-13 shrink-0 place-items-center rounded-md border-2 border-ndop-700 text-ndop-700"><Icon name={WAY_ICON[facon]} size={28} /></span>
           <h1 className="self-center text-2xl leading-tight font-extrabold sm:text-4xl">{all.memo.methods[WAYS.indexOf(facon)]!.name}</h1>
         </div>
         <p className="text-encre-2 sm:text-lg">{t[facon].intro}</p>

@@ -59,8 +59,8 @@ w = await hook({ "x-webhook-signature": sig, "x-webhook-timestamp": ts }); const
 w = await hook({ "x-webhook-signature": sig, "x-webhook-timestamp": ts }); check("même webhook rejoué → doublon", (await w.json()).result === "duplicate");
 const subs = await q(`select status, current_period_end from subscriptions where owner_user_id=(select id from users where email='e2e6.p1@exemple.cm')`);
 check("une seule période activée", subs.length === 1 && subs[0].status === "ACTIVE", JSON.stringify(subs));
-r = await get(`/paiement/${pid}`, "p1"); check("page de suivi : paiement reçu", text(r.html).includes("L'accès complet est actif jusqu'au"));
-r = await get("/eleve", "e1"); check("élève couvert : accès complet", text(r.html).includes("Accès complet offert par ta famille"));
+r = await get(`/paiement/${pid}`, "p1"); check("page de suivi : paiement reçu", text(r.html).includes("L'abonnement est actif jusqu'au"));
+r = await get("/eleve", "e1"); check("élève couvert : accès complet", text(r.html).includes("Abonnement offert par ta famille"));
 r = await get(`/eleve/chapitre/equations-second-degre/lecon/${lesson1}`, "e1"); check("leçon rouverte malgré la limite 0", r.status === 200 && !text(r.html).includes("Activités gratuites terminées"), String(r.status));
 r = await get("/eleve", "e2"); check("enfant non couvert : toujours limité", text(r.html).includes("0 activité sur 0"));
 const [{ count: notif }] = await q(`select count(*)::int from notifications where type='payment_succeeded'`); check("notification de paiement", notif === 1);
@@ -72,7 +72,7 @@ r = await get(`/paiement/${mid}`, "p2"); check("instructions et référence affi
 r = await get("/admin/commercial", "e2e.admin"); check("paiement en attente listé chez l'admin", text(r.html).includes(`P2-${mid}`) && text(r.html).includes("Hors ligne"));
 r = await post("/admin/commercial", "e2e.admin", (f) => f.includes(mid) && f.includes('name="note"'), { amount: "3000", note: "Dépôt OM réf. 55102" });
 check("encaissement validé", text(r.html).includes("Encaissement validé"), text(r.html).match(/role="alert"[\s\S]{0,200}/)?.[0]);
-r = await get("/eleve", "e2"); check("second enfant : accès complet", text(r.html).includes("Accès complet offert par ta famille"));
+r = await get("/eleve", "e2"); check("second enfant : accès complet", text(r.html).includes("Abonnement offert par ta famille"));
 r = await get("/admin/commercial", "e2e.admin"); check("recettes : 6 000 FCFA", /6[\s\u202f\u00a0]000 FCFA/u.test(text(r.html)), text(r.html).match(/Encaissé[\s\S]{0,160}/)?.[0]);
 check("graphique SVG des recettes", r.html.includes('aria-label="Recettes mensuelles"'));
 

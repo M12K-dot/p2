@@ -67,7 +67,7 @@ export function MixWay({ userId, lessons, wanted, lang }: WayProps) {
             <div className="flex flex-wrap gap-2">
               {lessons.filter((l) => l.slug === c).map((l) => { const on = picked.includes(l.id); return (
                 <button key={l.id} type="button" data-melange aria-pressed={on} disabled={!on && picked.length >= 3} onClick={() => setPicked(on ? picked.filter((x) => x !== l.id) : [...picked, l.id])}
-                  className={cn("min-h-11 rounded-2xl border-2 px-3.5 py-1.5 text-left leading-tight font-semibold disabled:opacity-45", on ? "border-ndop-700 bg-ndop-700 text-white" : "border-trait bg-white enabled:hover:border-ndop-400")}>{l.name}</button>
+                  className={cn("min-h-11 rounded-2xl border-2 px-3.5 py-1.5 text-left leading-tight font-semibold disabled:opacity-45", on ? "border-ndop-700 bg-ndop-700 text-white" : "border-encre-3/80 bg-white enabled:hover:border-ndop-700")}>{l.name}</button>
               ); })}
             </div>
           </fieldset>

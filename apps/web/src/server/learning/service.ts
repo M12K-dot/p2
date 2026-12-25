@@ -10,10 +10,23 @@ import { asUser, system } from "../db";
 import { attemptIdFor, signTicket, verifyTicket, type ExerciseTicket } from "./token";
 import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
 import { hintsOf, reviewOf, type Review } from "./review";
-import { accessFor, consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
+import { accessFor, consumeActivity, hasBenefit, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
+import { BENEFITS, SCIENCE_SUBJECTS, type BenefitKey } from "@/server/billing/benefits";
 
 export class LearningError extends Error {
   constructor(public status: 402 | 403 | 404 | 409 | 422, message: string) { super(message); }
+}
+
+/** Avantage réservé à un abonnement que l'élève n'a pas : 402, comme une offre gratuite épuisée. */
+export class BenefitLockedError extends LearningError {
+  constructor(public benefit: BenefitKey, lang: "fr" | "en" = "fr") {
+    const b = BENEFITS[benefit];
+    super(402, lang === "en" ? `"${b.labelEn}" is part of a subscription. Ask your parent or your school.` : `« ${b.label} » fait partie d'un abonnement. Demande à ton parent ou à ton établissement.`);
+  }
+}
+/** À appeler côté serveur avant d'ouvrir une fonction réservée. */
+export async function requireBenefit(userId: string, key: BenefitKey, lang: "fr" | "en" = "fr"): Promise<void> {
+  if (!(await hasBenefit(system("droits d'accès de l'élève connecté"), userId, key))) throw new BenefitLockedError(key, lang);
 }
 
 // ───────── règles ─────────
@@ -71,6 +84,8 @@ export function viewOf(token: string, i: Instance): ExerciseView {
 }
 
 const nonce = () => randomBytes(12).toString("base64url");
+/** Un élément au hasard. */
+const pickOne = <T>(xs: readonly T[]): T => xs[randomBytes(4).readUInt32BE(0) % xs.length]!;
 const newSeed = () => (randomBytes(4).readUInt32BE(0) % 2 ** 31) + 1;
 
 // ───────── état du chapitre ─────────
@@ -141,7 +156,7 @@ async function loadChapter(userId: string, chapterSlug: string) {
     const chapter = await tx.chapter.findFirst({
       where: { slug: chapterSlug, status: "PUBLISHED", ...forStudent(student) },
       include: {
-        academicLevel: { select: { curriculum: { select: { subsystem: true } } } },
+        academicLevel: { select: { curriculum: { select: { subsystem: true } } } }, subject: { select: { code: true } },
         lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" } },
         skills: { orderBy: { order: "asc" }, include: { prerequisites: { include: { requires: { select: { code: true } } } } } },
         diagnostics: { where: { status: "PUBLISHED" }, take: 1, orderBy: { createdAt: "asc" }, include: { _count: { select: { items: true } } } },
@@ -196,7 +211,7 @@ export async function chapterState(userId: string, chapterSlug: string, now = ne
   const rec: Recommendation = recommend(nodes, states, rules, now, lang);
   const recLesson = rec.skill ? lessons.find((l) => l.skillCode === rec.skill && l.status !== "LOCKED") ?? null : null;
   return {
-    chapter: { id: chapter.id, slug: chapter.slug, title: chapter.title, summary: chapter.summary, lang },
+    chapter: { id: chapter.id, slug: chapter.slug, title: chapter.title, summary: chapter.summary, lang, subject: chapter.subject.code },
     diagnostic: chapter.diagnostics[0] ? { testId: chapter.diagnostics[0].id, items: chapter.diagnostics[0]._count.items, last: data.lastDiagnostic } : null,
     lessons, skills, recommendation: { ...rec, lessonSlug: recLesson?.slug ?? null }, rules,
   };
@@ -219,13 +234,18 @@ export async function lessonPage(userId: string, chapterSlug: string, lessonSlug
 
 export async function startLessonExercise(userId: string, chapterSlug: string, lessonSlug: string): Promise<ExerciseView> {
   const { state, lesson } = await lessonPage(userId, chapterSlug, lessonSlug); // contrôle : leçon publiée et ouverte pour cet élève
+  if (SCIENCE_SUBJECTS.has(state.chapter.subject)) await requireBenefit(userId, "sciences", state.chapter.lang);
   const access = await accessFor(system("droits d'accès de l'élève connecté"), userId);
-  if (!access.premium && access.remaining === 0) throw new LearningError(402, quotaMessage(new QuotaExceeded(access.limit, access.resetAt), state.chapter.lang));
+  if (!access.premium && access.remaining === 0) throw new LearningError(402, quotaMessage(new QuotaExceeded(access.limit, access.resetAt, access.subscribed), state.chapter.lang));
   const skill = state.skills.find((s) => s.code === lesson.skillCode);
   const wanted = difficultyFor(skill?.state ?? emptyState(), state.rules).difficulty;
   const rows = await asUser(userId, (tx) => tx.exercise.findMany({ where: { lessonId: lesson.id, status: "PUBLISHED" }, orderBy: { difficulty: "asc" } }));
   if (rows.length === 0) throw new LearningError(404, "Aucun exercice publié pour cette leçon.");
-  const row = rows.reduce((best, r) => (Math.abs(r.difficulty - wanted) < Math.abs(best.difficulty - wanted) ? r : best), rows[0]!);
+  // Une leçon a plusieurs exercices par niveau : on donne celui que l'élève a le moins fait. À égalité, d'abord le jeu de base de la leçon, puis une situation au hasard.
+  const gap = Math.min(...rows.map((r) => Math.abs(r.difficulty - wanted))), near = rows.filter((r) => Math.abs(r.difficulty - wanted) === gap);
+  const tried = near.length < 2 ? new Map<string, number>() : new Map((await asUser(userId, (tx) => tx.exerciseAttempt.groupBy({ by: ["exerciseId"], where: { studentId: userId, context: "LESSON", contextId: lesson.id, exerciseId: { in: near.map((r) => r.id) } }, _count: { _all: true } }))).map((a) => [a.exerciseId, a._count._all]));
+  const least = Math.min(...near.map((r) => tried.get(r.id) ?? 0)), fresh = near.filter((r) => (tried.get(r.id) ?? 0) === least), base = fresh.filter((r) => !r.generator?.startsWith("cas-"));
+  const row = pickOne(base.length ? base : fresh);
   const d = (row.generator ? wanted : row.difficulty) as Difficulty;
   const seed = row.generator ? newSeed() : 0;
   const token = signTicket({ u: userId, e: row.id, ev: row.version, s: seed, d, c: "LESSON", x: lesson.id, n: nonce() });

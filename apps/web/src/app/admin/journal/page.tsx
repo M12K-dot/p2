@@ -15,7 +15,7 @@ export default async function Journal() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-extrabold">Journal d'audit</h1>
+        <h1 className="souligne text-3xl font-extrabold">Journal d'audit</h1>
         <p className="mt-1 text-encre-2">Les 200 derniers événements. Le journal est en ajout seul : aucune ligne ne peut être modifiée.</p>
       </div>
       <div className="overflow-x-auto rounded-[var(--radius-card)] border border-trait bg-white">

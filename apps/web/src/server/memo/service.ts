@@ -14,7 +14,7 @@ export type MemoTipText = { kind: MemoKind; label: string; text: string };
 /** La leçon qui enseigne la compétence. Fermée : le lien mène au chapitre, où l'élève voit ce qu'il doit valider avant. */
 export type MemoLesson = { href: string; title: string; open: boolean };
 export type MemoSkill = { id: BaseName; name: string; tips: MemoTipText[]; cards: FlashCard[]; due: boolean; mastery: number | null; lesson: MemoLesson | null };
-export type MemoChapter = { slug: string; title: string; lessons: number; skills: MemoSkill[] };
+export type MemoChapter = { slug: string; title: string; subject: string; lessons: number; skills: MemoSkill[] };
 export type MemoBook = { lang: Lang; chapters: MemoChapter[]; due: MemoSkill[]; cards: number; hasGames: boolean };
 
 export function memoSkill(id: BaseName, lang: Lang, full = false): Pick<MemoSkill, "id" | "name" | "tips" | "cards"> {
@@ -44,9 +44,10 @@ export async function memoBook(userId: string, now = new Date()): Promise<MemoBo
     const student = await tx.student.findUnique({ where: { userId }, select: { academicLevelId: true, trackId: true } });
     if (!student) throw new LearningError(403, "Réservé aux élèves.");
     const chapters = !student.academicLevelId ? [] : await tx.chapter.findMany({
-      where: { status: "PUBLISHED", ...forStudent(student) }, orderBy: [{ order: "asc" }, { slug: "asc" }],
+      // la physique et la chimie n'ont pas de cartes mémo : inutile de lire leurs milliers d'exercices
+      where: { status: "PUBLISHED", ...forStudent(student), subject: { code: { notIn: ["PHYSICS", "CHEMISTRY", "PCT"] } } }, orderBy: [{ order: "asc" }, { slug: "asc" }],
       select: {
-        slug: true, title: true, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, slug: true, title: true } },
+        slug: true, title: true, subject: { select: { code: true } }, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, slug: true, title: true } },
         exercises: { where: { status: "PUBLISHED", generator: { not: null } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { generator: true, skillId: true, lessonId: true } },
       },
     });
@@ -82,7 +83,7 @@ export async function memoBook(userId: string, now = new Date()): Promise<MemoBo
         const open = !!l && (at === 0 || done.has(l.id) || done.has(c.lessons[at - 1]!.id));
         skills.push({ ...memoSkill(base, lang, whole.has(base)), ...seen.get(base)!, lesson: l ? { href: `/eleve/chapitre/${c.slug}${open ? `/lecon/${l.slug}` : ""}`, title: l.title, open } : null });
       }
-      if (skills.length) out.push({ slug: c.slug, title: c.title, lessons: c.lessons.length, skills });
+      if (skills.length) out.push({ slug: c.slug, title: c.title, subject: c.subject.code, lessons: c.lessons.length, skills });
     }
     const all = out.flatMap((c) => c.skills);
     return { lang, chapters: out, due: all.filter((s) => s.due), cards: all.reduce((n, s) => n + s.cards.length, 0), hasGames: chapters.some((c) => isMemoChapter(c.slug)) };

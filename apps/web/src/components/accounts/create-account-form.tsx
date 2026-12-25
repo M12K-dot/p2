@@ -6,6 +6,7 @@ import type { Programme } from "@/components/forms/register-form";
 import { Submit } from "@/components/forms/submit";
 import { Alert } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
+import { matieresLabel } from "@/lib/matieres";
 
 export type AccountRole = "STUDENT" | "PARENT" | "TEACHER" | "SCHOOL_ADMIN" | "REVIEWER" | "ADMIN";
 
@@ -13,7 +14,9 @@ export type AccountRole = "STUDENT" | "PARENT" | "TEACHER" | "SCHOOL_ADMIN" | "R
 export function CreateAccountForm({ role, programmes, schools }: { role: AccountRole; programmes: Programme[]; schools: { id: string; name: string }[] }) {
   const [state, action] = useActionState(createAccountAction, undefined);
   const [levelId, setLevelId] = useState("");
+  const [trackId, setTrackId] = useState("");
   const level = useMemo(() => programmes.flatMap((p) => p.levels).find((l) => l.id === levelId), [programmes, levelId]);
+  const subjects = level ? <span aria-live="polite">{matieresLabel(level.subjects, trackId)}</span> : undefined;
   if (state?.link) {
     return (
       <div className="space-y-4">
@@ -34,8 +37,8 @@ export function CreateAccountForm({ role, programmes, schools }: { role: Account
           <Field label="Identifiant de connexion" htmlFor="username" hint="Lettres, chiffres, point ou tiret. L'élève s'en sert pour se connecter.">
             <Input id="username" name="username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9._\-]+" autoComplete="off" autoCapitalize="none" spellCheck={false} />
           </Field>
-          <Field label="Classe" htmlFor="levelId">
-            <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+          <Field label="Classe" htmlFor="levelId" hint={subjects}>
+            <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => { setLevelId(e.target.value); setTrackId(""); }}>
               <option value="" disabled>Choisir…</option>
               {programmes.map((p) => (
                 <optgroup key={p.id} label={p.label}>{p.levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</optgroup>
@@ -44,7 +47,7 @@ export function CreateAccountForm({ role, programmes, schools }: { role: Account
           </Field>
           {level && level.tracks.length > 0 ? (
             <Field label="Série ou filière" htmlFor="trackId">
-              <Select key={level.id} id="trackId" name="trackId" required defaultValue="">
+              <Select key={level.id} id="trackId" name="trackId" required value={trackId} onChange={(e) => setTrackId(e.target.value)}>
                 <option value="" disabled>Choisir…</option>
                 {level.tracks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </Select>

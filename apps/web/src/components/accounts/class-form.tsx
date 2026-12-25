@@ -4,12 +4,15 @@ import { createClassAction } from "@/app/actions/accounts";
 import type { ProgrammeOption } from "@/server/referentiel";
 import { Alert } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
+import { matieresLabel } from "@/lib/matieres";
 import { Submit } from "@/components/forms/submit";
 
 export function ClassForm({ programmes, schools, schoolYear }: { programmes: ProgrammeOption[]; schools: { id: string; name: string }[]; schoolYear: string }) {
   const [state, action] = useActionState(createClassAction, undefined);
   const [levelId, setLevelId] = useState("");
+  const [trackId, setTrackId] = useState("");
   const level = useMemo(() => programmes.flatMap((p) => p.levels).find((l) => l.id === levelId), [programmes, levelId]);
+  const subjects = level ? <span aria-live="polite">{matieresLabel(level.subjects, trackId)}</span> : undefined;
   return (
     <form action={action} className="space-y-4">
       {state?.error ? <Alert tone="erreur">{state.error}</Alert> : null}
@@ -17,8 +20,8 @@ export function ClassForm({ programmes, schools, schoolYear }: { programmes: Pro
         <Input id="name" name="name" required minLength={2} maxLength={60} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Classe" htmlFor="levelId">
-          <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+        <Field label="Classe" htmlFor="levelId" hint={subjects}>
+          <Select id="levelId" name="levelId" required value={levelId} onChange={(e) => { setLevelId(e.target.value); setTrackId(""); }}>
             <option value="" disabled>Choisir…</option>
             {programmes.map((p) => (
               <optgroup key={p.id} label={p.label}>{p.levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</optgroup>
@@ -27,7 +30,7 @@ export function ClassForm({ programmes, schools, schoolYear }: { programmes: Pro
         </Field>
         {level && level.tracks.length > 0 ? (
           <Field label={level.trackLabel} htmlFor="trackId" hint="Laissez « Toutes » si vos élèves sont de séries différentes.">
-            <Select key={level.id} id="trackId" name="trackId" defaultValue="">
+            <Select key={level.id} id="trackId" name="trackId" value={trackId} onChange={(e) => setTrackId(e.target.value)}>
               <option value="">Toutes</option>
               {level.tracks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </Select>

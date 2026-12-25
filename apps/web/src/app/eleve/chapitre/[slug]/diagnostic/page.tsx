@@ -23,7 +23,7 @@ export default async function DiagnosticPage({ params }: { params: Promise<{ slu
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-2">
         <Link href={`/eleve/chapitre/${slug}`} className="text-sm font-semibold text-ndop-600 hover:underline">← {d.state.chapter.title}</Link>
-        <h1 className="text-4xl font-extrabold">{t.title}</h1>
+        <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{t.title}</h1>
         <p className="text-lg text-encre-2">{t.intro(d.items.length)}</p>
       </header>
       {d.state.diagnostic?.last ? <Alert tone="info">{t.already}</Alert> : null}

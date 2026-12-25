@@ -645,9 +645,11 @@ export const programmes = {
 
   /** Douane : valeur CAF, droits, TVA à l'importation, devises. */
   douane: (r, d, c) => {
-    const fob = 100000 * r.int(5, 60), fret = 10000 * r.int(2, 40), ass = 1000 * r.int(2, 50), caf = fob + fret + ass;
+    const fob = 100000 * r.int(5, 60), fret = 10000 * r.int(2, 40), ass = 1000 * r.int(2, 50), cif = fob + fret + ass;
+    // le franc CFA n'a pas de centimes en usage : au niveau 3, la valeur CAF est un multiple de 40 000, pour une TVA en francs entiers
+    const caf = d === 3 ? 40000 * Math.round(cif / 40000) : cif;
     if (d === 1) {
-      if (r.pick([true, false])) { const e = 100 * r.int(1, 40); return { statement: c.t(`Un fournisseur facture ${c.n(e)} € (1 € = 655,957 FCFA).`, `A supplier invoices €${c.n(e)} (€1 = 655.957 FCFA).`), question: c.t("Combien cela fait-il en FCFA ?", "How much is that in FCFA?"), input: "number", spec: num(q(655957 * e, 1000), { decimal: true }), solution: [`${c.n(e)} × ${c.dec(q(655957, 1000))} = ${c.dec(q(655957 * e, 1000))}`], hints: [c.t("Euros vers FCFA : on multiplie par la parité fixe.", "Euros to FCFA: multiply by the fixed rate.")] }; }
+      if (r.pick([true, false])) { const e = 1000 * r.int(1, 40); /* milliers d'euros : montant en francs entiers */ return { statement: c.t(`Un fournisseur facture ${c.n(e)} € (1 € = 655,957 FCFA).`, `A supplier invoices €${c.n(e)} (€1 = 655.957 FCFA).`), question: c.t("Combien cela fait-il en FCFA ?", "How much is that in FCFA?"), input: "number", spec: num(q(655957 * e, 1000), { decimal: true }), solution: [`${c.n(e)} × ${c.dec(q(655957, 1000))} = ${c.dec(q(655957 * e, 1000))}`], hints: [c.t("Euros vers FCFA : on multiplie par la parité fixe.", "Euros to FCFA: multiply by the fixed rate.")] }; }
       return { statement: c.t(`Marchandise : valeur FOB ${c.fcfa(fob)}, fret ${c.fcfa(fret)}, assurance ${c.fcfa(ass)}.`, `Goods: FOB value ${c.fcfa(fob)}, freight ${c.fcfa(fret)}, insurance ${c.fcfa(ass)}.`), question: c.t("Quelle est la valeur CAF, en FCFA ?", "What is the CIF value, in FCFA?"), input: "number", spec: num(caf, { pit: [[fob + fret, c.t("La valeur CAF compte aussi l'assurance.", "The CIF value includes the insurance too.")]] }), solution: [`CAF = ${c.n(fob)} + ${c.n(fret)} + ${c.n(ass)} = ${c.n(caf)}`], hints: [c.t("CAF = coût (FOB) + assurance + fret.", "CIF = cost (FOB) + insurance + freight.")] };
     }
     const t = r.pick([5, 10, 20, 30]), D = (caf * t) / 100;

@@ -117,7 +117,7 @@ export function ChapterReview({ ch }: { ch: ReviewChapter }) {
         <p className="text-sm text-encre-2">{ch.academicLevel.curriculum.name} · {ch.academicLevel.name} · {ch.subject.name}
           {ch.tracks.length ? ` · séries ${ch.tracks.map((t) => t.track.code).join(", ")}` : " · toutes séries"} · version {ch.version}</p>
         {ch.summary ? <p className="mt-2">{ch.summary}</p> : null}
-        <h2 className="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-encre-3">Compétences</h2>
+        <h2 className="mt-4 text-sm font-semibold text-encre-3">Compétences</h2>
         <ul className="mt-1 space-y-0.5">{ch.skills.map((s) => <li key={s.code}><span className="font-mono text-xs text-encre-3">{s.code}</span> {s.name}</li>)}</ul>
       </Card>
       {ch.lessons.map((l, i) => {

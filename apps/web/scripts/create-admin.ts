@@ -1,6 +1,6 @@
 /**
- * Création du premier administrateur, en ligne de commande uniquement
- * (aucune route web ne permet de devenir administrateur).
+ * Création du premier administrateur, en ligne de commande
+ * (ensuite, un administrateur peut en créer un autre depuis Admin → Utilisateurs).
  *
  *   ADMIN_PASSWORD='…' npm -w @p2/web run admin:create -- --email moi@exemple.com --name "Maek"
  *

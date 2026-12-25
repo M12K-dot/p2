@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction } from "@/app/actions/auth";
 import { Field, Input } from "@/components/ui/field";
@@ -16,6 +17,7 @@ export function LoginForm() {
       <Field label="Mot de passe" htmlFor="password">
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </Field>
+      <p className="text-right text-sm"><Link href="/mot-de-passe-oublie" className="font-semibold text-ndop-700 underline underline-offset-4">Mot de passe oublié ?</Link></p>
       <Submit className="w-full" size="lg" pendingLabel="Connexion…">Se connecter</Submit>
     </form>
   );

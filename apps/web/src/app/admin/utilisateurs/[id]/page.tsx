@@ -3,12 +3,16 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
 import { system } from "@/server/db";
-import { userRoleAction, userStatusAction } from "@/app/actions/accounts";
+import { deleteAccountAction, passwordLinkAction, userRoleAction, userStatusAction } from "@/app/actions/accounts";
+import { confirmationOf, deletionPreview } from "@/server/accounts/admin-users";
 import { ActionForm } from "@/components/forms/action-form";
 import { Badge, Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
 
 export const metadata = { title: "Compte" };
 const fmt = new Intl.DateTimeFormat("fr-CM", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Douala" });
+const day = new Intl.DateTimeFormat("fr-CM", { dateStyle: "long", timeZone: "Africa/Douala" });
+const n = (x: number, one: string, many: string) => `${x} ${x > 1 ? many : one}`;
 const ROLE: Record<string, string> = { STUDENT: "Élève", PARENT: "Parent", TEACHER: "Enseignant", SCHOOL_ADMIN: "Responsable d'établissement", ADMIN: "Administrateur", REVIEWER: "Relecteur" };
 
 export default async function CompteAdmin({ params }: { params: Promise<{ id: string }> }) {
@@ -29,6 +33,7 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
   const codes = u.roles.map((r) => r.role.code);
   const self = u.id === s.user.id;
   const student = codes.includes("STUDENT");
+  const del = self ? null : await deletionPreview(db, { id: s.user.id, roles: s.user.roles }, u.id);
   return (
     <div className="space-y-8">
       <Link href="/admin/utilisateurs" className="text-sm font-semibold text-ndop-700 hover:underline">← Utilisateurs</Link>
@@ -38,7 +43,7 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
         <p className="text-sm text-encre-3">Créé le {fmt.format(u.createdAt)} · dernière connexion {u.lastLoginAt ? fmt.format(u.lastLoginAt) : "jamais"} · {u._count.sessions} session(s) · 2FA {u.totp?.enabledAt ? "activée" : "non activée"}</p>
         <Badge tone={u.status === "ACTIVE" ? "kola" : "laterite"}>{u.status}</Badge>
       </header>
-      {self ? <Card><p className="text-encre-2">C'est votre propre compte : il ne se modifie pas ici.</p></Card> : (
+      {self ? <Card><p className="text-encre-2">C'est votre propre compte : son statut et ses rôles ne se modifient pas ici, et vous ne pouvez pas le supprimer.</p></Card> : (
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
             <h2 className="mb-3 text-lg font-bold">Statut</h2>
@@ -63,6 +68,38 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
           </Card>
         </div>
       )}
+      <Card>
+        <h2 className="text-lg font-bold">Mot de passe</h2>
+        <p className="mb-3 mt-1 text-sm text-encre-2">
+          {self ? "Créez un lien pour changer votre mot de passe." : "Créez un lien à remettre au titulaire, qui choisira lui-même son nouveau mot de passe. Vérifiez d'abord que la demande vient bien de lui."} L'ancien mot de passe marche tant que le lien n'est pas utilisé ; ensuite, tous les appareils du compte sont déconnectés.
+        </p>
+        {u.status === "SUSPENDED" ? <p className="text-sm text-encre-3">Ce compte est suspendu : réactivez-le d'abord.</p>
+          : <ActionForm action={passwordLinkAction} hidden={{ userId: u.id }} submit="Créer un lien" variant="contour" />}
+      </Card>
+      {del ? (
+        <Card className="border-piment-500/40">
+          <h2 className="text-lg font-bold">Supprimer ce compte</h2>
+          {del.lastAdmin ? <p className="mt-1 text-encre-2">C'est le dernier compte administrateur : il ne peut pas être supprimé.</p> : (
+            <>
+              <p className="mt-1 text-encre-2">La suppression est définitive. Voici ce qu'elle change :</p>
+              <ul className="my-3 list-disc space-y-1 pl-5 text-encre-2">
+                <li>Le nom, l'adresse, l'identifiant et le mot de passe sont effacés ; la personne est déconnectée partout.</li>
+                {del.student ? <li>Tout son travail est effacé : {n(del.attempts, "réponse", "réponses")}, {n(del.games, "partie", "parties")}, {n(del.badges, "badge", "badges")}, ses XP, sa progression et ses liens avec ses classes et ses parents.</li> : null}
+                {del.children > 0 ? <li>{n(del.children, "enfant n'est plus lié", "enfants ne sont plus liés")} à ce parent. Sans autre parent lié, l'accord parental repasse en attente.</li> : null}
+                {codes.includes("TEACHER") ? <li>{del.classes > 0 ? `${n(del.classes, "classe est archivée", "classes sont archivées")} (${n(del.pupils, "élève inscrit", "élèves inscrits")}). Les élèves gardent leur compte et leur travail.` : "Aucune classe active n'est touchée."}</li> : null}
+                {del.orphanSchools.length > 0 ? <li><strong>{del.orphanSchools.join(", ")}</strong> n'aura plus de responsable. Vous pourrez en créer un nouveau depuis « Créer un compte ».</li> : null}
+                {del.subscriptionUntil ? <li>L'abonnement déjà payé reste valable jusqu'au {day.format(del.subscriptionUntil)} pour les élèves qu'il couvre.</li> : null}
+                <li>{del.payments > 0 ? `${n(del.payments, "paiement reste", "paiements restent")} dans la comptabilité, sans nom. ` : ""}Le journal garde la trace de la suppression, sans nom.</li>
+              </ul>
+              <ActionForm action={deleteAccountAction} hidden={{ userId: u.id }} submit="Supprimer définitivement" pendingLabel="Suppression…" variant="danger">
+                <Field label={`Pour confirmer, recopiez : ${confirmationOf(u)}`} htmlFor="confirmation">
+                  <Input id="confirmation" name="confirmation" required autoComplete="off" autoCapitalize="none" spellCheck={false} />
+                </Field>
+              </ActionForm>
+            </>
+          )}
+        </Card>
+      ) : null}
       <Card>
         <h2 className="mb-3 text-lg font-bold">Journal</h2>
         {log.length === 0 ? <p className="text-encre-2">Aucune entrée.</p> : (

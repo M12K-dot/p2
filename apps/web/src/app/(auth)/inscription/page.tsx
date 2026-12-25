@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RegisterForm } from "@/components/forms/register-form";
 import { getSession, homeFor } from "@/server/auth/session";
-import { system } from "@/server/db";
+import { openProgrammes } from "@/server/accounts/programmes-inscription";
 import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Créer un compte" };
@@ -19,32 +19,7 @@ export default async function Inscription({ searchParams }: { searchParams: Prom
   const { profil } = await searchParams;
   const key = (profil && profil in PROFILS ? profil : "eleve") as keyof typeof PROFILS;
   const p = PROFILS[key];
-  // Référentiel public (programmes, classes, séries) : lecture système, aucune donnée personnelle.
-  const curricula = await system("référentiel des classes pour l'inscription").curriculum.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: { code: "desc" }, // CM-FR puis CM-EN
-    select: {
-      id: true, subsystem: true,
-      levels: {
-        orderBy: { order: "asc" },
-        select: {
-          id: true, name: true,
-          tracks: { orderBy: { track: { order: "asc" } }, select: { track: { select: { id: true, name: true, description: true, kind: true } } } },
-        },
-      },
-    },
-  });
-  const programmes = curricula
-    .filter((c) => c.levels.length > 0)
-    .map((c) => ({
-      id: c.id,
-      label: c.subsystem === "ANGLOPHONE" ? "Sous-système anglophone" : "Sous-système francophone",
-      levels: c.levels.map((l) => ({
-        id: l.id, name: l.name,
-        trackLabel: l.tracks[0]?.track.kind === "STREAM" ? "Ta filière (stream)" : "Ta série",
-        tracks: l.tracks.map(({ track: t }) => ({ id: t.id, name: t.description ? `${t.name} · ${t.description}` : t.name })),
-      })),
-    }));
+  const programmes = await openProgrammes();
 
   return (
     <>

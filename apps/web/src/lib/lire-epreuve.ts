@@ -67,7 +67,7 @@ async function readImages(pages: Page[], lang: "fr" | "en", tell: (p: Progress) 
       const boite = (b: { bbox: Boite }) => ({ x0: b.bbox.x0, y0: b.bbox.y0, x1: b.bbox.x1, y1: b.bbox.y1 });
       const mots: Mot[] = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.map((m) => ({ ...boite(m), t: m.text, c: m.confidence, s: m.symbols.map((s) => ({ ...boite(s), t: s.text, c: s.confidence })) })))));
       const lectures = [{ k: 1, lignes: lecteur.lignes(e, mots) }, ...SIZES.map((k, j) => ({ k, lignes: lecteur.lignes(P.preparer(P.agrandir(g, k), force[j + 1]), P.motsA(mots, k)) }))];
-      lues.push(P.accorder(lectures, force.length > 0)); grises.push(e.gris);
+      lues.push(P.accorder(lectures)); grises.push(e.gris);
     }
     const { texte, doutes } = P.texteImage(lues), doubts: Doubt[] = [];
     for (const d of doutes.slice(0, MAX_DOUBTS)) {

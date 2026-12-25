@@ -97,7 +97,8 @@ describe("accord entre plusieurs lectures", () => {
   const zone = { x0: 0, y0: 0, x1: 100, y1: 20 }, dit = (t: string[], doute = false) => accorder(t.map((texte) => ({ k: 1, lignes: [{ texte, doute, zone, sur: 1 }] })))[0]!;
   it("vote signe par signe et signale un désaccord", () => {
     expect(dit(["f(x) = 2x + 3", "f(x) = 2x + 3", "f(x) = 2x + 3"])).toMatchObject({ texte: "f(x) = 2x + 3", doute: false });
-    expect(dit(["f(x) = 2z + 3", "f(x) = 2x + 3", "f(x) = 2x + 8", "f(x) = 2x + 3", "f(z) = 2x + 3"])).toMatchObject({ texte: "f(x) = 2x + 3", doute: false });
+    expect(dit(["f(x) = 2z + 3", "f(x) = 2x + 3", "f(x) = 2x + 8", "f(x) = 2x + 3", "f(z) = 2x + 3"])).toMatchObject({ texte: "f(x) = 2x + 3", doute: true });
+    expect(dit(["Calculer la norme", "Calculer la norme", "Calculer 1a norme", "Calculer la norme", "Calculer la norme"])).toMatchObject({ texte: "Calculer la norme", doute: false }); // une phrase tolère une voix de travers, une formule non
     expect(dit(["f(x) = 2z + 3", "f(x) = 2x + 3", "f(x) = 2z + 3", "f(x) = 2x + 3", "f(x) = 2x + 3"])).toMatchObject({ texte: "f(x) = 2x + 3", doute: true });
     expect(dit(["(Te E, 3u}", "(Te E, 3u}", "(Te E, 3u}"]).doute).toBe(true);
   });

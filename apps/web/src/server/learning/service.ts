@@ -8,7 +8,7 @@ import {
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
 import { attemptIdFor, signTicket, verifyTicket, type ExerciseTicket } from "./token";
-import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
+import { award, lockStudent, loadRewardRules, type RewardSummary } from "../gamification/service";
 import { hintsOf, reviewOf, type Review } from "./review";
 import { accessFor, consumeActivity, hasBenefit, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
 import { BENEFITS, SCIENCE_SUBJECTS, type BenefitKey } from "@/server/billing/benefits";
@@ -293,6 +293,7 @@ export async function submitExercise(userId: string, token: unknown, answer: unk
       if (e instanceof QuotaExceeded) throw new LearningError(402, quotaMessage(e, inst.lang));
       throw e;
     }
+    await lockStudent(tx, userId);
     let attemptId: string;
     try {
       attemptId = (await tx.exerciseAttempt.create({
@@ -397,6 +398,7 @@ export async function submitDiagnostic(userId: string, chapterSlug: string, answ
   const now = new Date();
   const rewardRules = await loadRewardRules();
   const rewards = await system("enregistrement du diagnostic corrigé par le serveur").$transaction(async (tx) => {
+    await lockStudent(tx, userId);
     const last = await tx.diagnosticResult.findFirst({ where: { studentId: userId, testId }, orderBy: { attemptNumber: "desc" }, select: { attemptNumber: true } });
     try {
       for (const g of verdicts) {

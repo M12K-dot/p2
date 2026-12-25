@@ -56,12 +56,23 @@ export type RewardSummary = {
 
 type Xp = { key: string; amount: number; reason: "EXERCISE" | "LESSON_COMPLETED" | "DIAGNOSTIC" | "GAME" | "BOSS_VICTORY" | "MISSION" | "STREAK"; sourceType: string; sourceId: string | null; label: string };
 
+/**
+ * Fait passer une par une les écritures d'un même élève (deux onglets, double envoi).
+ * À appeler AVANT d'enregistrer une réponse, un diagnostic ou une manche : la réponse
+ * pointe vers l'élève, et deux envois simultanés qui ne verrouillent l'élève qu'après
+ * leur réponse s'attendent l'un l'autre ; la base en annule alors un.
+ * NO KEY : n'arrête pas les simples ajouts qui pointent vers l'élève (ouvrir une partie).
+ */
+export async function lockStudent(tx: Tx, studentId: string): Promise<void> {
+  await tx.$queryRaw`SELECT user_id FROM students WHERE user_id = ${studentId}::uuid FOR NO KEY UPDATE`;
+}
+
 /** Enregistre les gains liés à des événements déjà validés par le serveur. À appeler dans une transaction système. */
 export async function award(tx: Tx, studentId: string, events: AwardEvent[], rules: RewardRules, now = new Date(), lang: Lang = "fr"): Promise<RewardSummary> {
   const t = (fr: string, en: string) => (lang === "en" ? en : fr);
   // verrou sur l'élève : sérialise les gains concurrents (deux onglets, deux réponses)
   const [student] = await tx.$queryRaw<{ xp_total: number; level: number; current_streak: number; longest_streak: number; last_activity_date: Date | null }[]>`
-    SELECT xp_total, level, current_streak, longest_streak, last_activity_date FROM students WHERE user_id = ${studentId}::uuid FOR UPDATE`;
+    SELECT xp_total, level, current_streak, longest_streak, last_activity_date FROM students WHERE user_id = ${studentId}::uuid FOR NO KEY UPDATE`;
   if (!student) throw new Error("élève introuvable");
 
   const today = dayBounds(rules, now);

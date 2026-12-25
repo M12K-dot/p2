@@ -40,8 +40,9 @@ r = await get("/parent/abonnement", "sParent"); check("le parent le voit, sans r
 const planForm = (code) => (f) => f.includes(plans[code]) && f.includes('name="priceAmount"');
 r = await get("/admin/commercial", A);
 check("Premium : tout compris, aucune case d'avantage", forms(r.html).find(planForm("PREMIUM"))?.includes("Tout est compris") && !forms(r.html).find(planForm("PREMIUM")).includes('name="benefits"'));
-check("par défaut, tout est coché", forms(r.html).find(planForm("PARENT_MENSUEL")).match(/name="benefits"/g).length === fields(forms(r.html).find(planForm("PARENT_MENSUEL"))).filter(([k]) => k === "benefits").length);
-check("l'entraînement sur épreuve n'est pas montré tant qu'il n'existe pas", !text(r.html).includes("propre épreuve"));
+const parentForm = forms(r.html).find(planForm("PARENT_MENSUEL")), checked = fields(parentForm).filter(([k]) => k === "benefits").map(([, v]) => v);
+check("par défaut, tout est coché sauf l'entraînement sur épreuve, compris d'office dans Premium seul", parentForm.match(/name="benefits"/g).length === checked.length + 1 && !checked.includes("epreuve"), checked.join());
+check("l'entraînement sur épreuve est proposé dans les réglages", text(parentForm).includes("propre épreuve"));
 r = await post("/admin/commercial", A, planForm("PREMIUM"), { isActive: "on" }); check("Premium sans prix : pas de vente", text(r.html).includes("Fixez un prix"));
 r = await post("/admin/commercial", A, planForm("PARENT_MENSUEL"), { daily: "40" }, { multi: { benefits: ["boss", "sciences"] } });
 const [{ features, quotas }] = await q(`select features, quotas from subscription_plans where code='PARENT_MENSUEL'`);

@@ -48,6 +48,10 @@ function baremeDe(s: string): { texte: string; points: number | null } {
   return { texte: [...ls.slice(0, i), ...(seul ? [] : [l.texte]), ...ls.slice(i + 1)].join("\n").trim(), points: l.points };
 }
 
+/** « 0,5pt    → | », « 3pS », « 1,^(5pt) » : le barème reste, les restes de dessin d'à côté s'en vont. */
+const finDeLigne = (l: string) => l
+  .replace(/(\d)[,.'] ?\^\(?(\d{1,2}) ?(pts?)\)?/g, "$1,$2$3").replace(/(\d ?)p[S5$](?=\s*\)?\s*$)/, "$1pts").replace(/(\d ?)poin[tl]?[S5](?=\s*\)?\s*$)/i, "$1points")
+  .replace(/((?:^|[\s(\[.])\d{1,2}(?:[.,]\d{1,2})? ?(?:pts?|points?|marks?)\b\)?)[\s_](?!.*(?:\p{L}{3}|\d ?pt))(?=\s*\S).{1,24}$/iu, "$1");
 type Marque = { genre: Genre; rang: number; marque: string; reste: string; prof?: number };
 
 function lireMarque(l: string): Marque[] {
@@ -102,7 +106,7 @@ export const CONSIGNE = /\b(est demand[ée]|d[ée]cri(?:re|s|vez)|r[ée]dige[rz]
 
 export function decouper(source: string): QuestionLue[] {
   // « a) 32   b) −32   c) 64 » sur une ligne : une réponse par ligne.
-  const lignes = propre(source).split("\n").map((l) => l.replace(/^\s*[.·'`]\s*(?=(?:exercice|exercise|partie|part)\b|\d{1,2}\s?[).])/i, "").replace(/^\s*(\d{1,2})\s?[:,]\s+(?=[A-ZÀ-Ý])/, "$1. ").replace(/^\s*[▪•■□◦●►▶➢➤✓❖◆*]+\s*(?=(?:exercice|exercise|partie|part|probl|question|\d|[A-Z]\s?[).]))/i, "").replace(/\s*[.…_]{4,}\s*(?=(?:[\/(\[]?\s*\d|$))/, " ")).flatMap((l) => {
+  const lignes = propre(source).split("\n").map((l) => finDeLigne(l).replace(/^\s*[.·'`]\s*(?=(?:exercice|exercise|partie|part)\b|\d{1,2}\s?[).])/i, "").replace(/^\s*(\d{1,2})\s?[:,]\s+(?=[A-ZÀ-Ý])/, "$1. ").replace(/^\s*[▪•■□◦●►▶➢➤✓❖◆*]+\s*(?=(?:exercice|exercise|partie|part|probl|question|\d|[A-Z]\s?[).]))/i, "").replace(/\s*[.…_]{4,}\s*(?=(?:[\/(\[]?\s*\d|$))/, " ")).flatMap((l) => {
     const t = /^\s*a ?[-–] ?(\S.*?)\s+b ?[-–] ?(\S.*?)(?:\s+c ?[-–] ?(\S.*?))?(?:\s+d ?[-–] ?(\S.*?))?$/.exec(l); if (t) return t.slice(1).filter(Boolean).map((x, i) => `${"abcd"[i]}) ${x}`);
     const m = /^\s*(\(?)(a|i|A)([).])[-–]?\s/.exec(l); if (!m) return [l.trim()];
     const suite = m[2] === "a" ? ["b", "c", "d", "e"] : m[2] === "A" ? ["B", "C", "D", "E"] : ["ii", "iii", "iv", "v"], o: string[] = [];

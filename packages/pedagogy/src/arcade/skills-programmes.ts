@@ -16,4 +16,5 @@ export const PROG_SKILLS: Record<keyof typeof programmes, readonly [fr: string, 
   "travail-energie": ["Travail, énergie et puissance", "Work, energy and power"], "loi-normale": ["Loi normale", "The normal distribution"], logique: ["Logique et relations", "Logic and relations"],
   poisson: ["Loi de Poisson", "The Poisson distribution"], "intervalle-confiance": ["Intervalle de confiance et test", "Confidence intervals and tests"], moments: ["Moments et centre de masse", "Moments and centre of mass"],
   "coordonnees-polaires": ["Coordonnées polaires", "Polar coordinates"], mhs: ["Mouvement harmonique simple", "Simple harmonic motion"],
+  escompte: ["Intérêt simple et escompte", "Simple interest and discounting"], emprunt: ["Emprunts à annuités constantes", "Loans with equal payments"], douane: ["Calculs de douane", "Customs calculations"], "doses-soins": ["Calculs de doses et de débits", "Doses and drip rates"],
 };

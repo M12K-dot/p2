@@ -8,13 +8,13 @@ import { ARCADE_CHAPTERS } from "../src/arcade-content";
 const of = (level: string) => ARCADE_CHAPTERS.filter((c) => c.level === level);
 
 describe("jeux de chaque classe", () => {
-  it("les 20 classes du projet ont des jeux, sans BTS ni concours", () => {
+  it("les 22 classes du projet ont des jeux, concours compris, sans BTS (pas de programme de maths)", () => {
     expect(CLASSES.map((c) => c.level).sort()).toEqual([
       "CM2", "SIXIEME", "CINQUIEME", "QUATRIEME", "TROISIEME", "SECONDE", "PREMIERE", "TERMINALE",
       "CLASS_6", "FORM_1", "FORM_2", "FORM_3", "FORM_4", "FORM_5", "LOWER_SIXTH", "UPPER_SIXTH",
-      "CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT",
+      "CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT", "CONCOURS_BEPC", "CONCOURS_BAC",
     ].sort());
-    expect(ARCADE_CHAPTERS.some((c) => /BTS|CONCOURS/.test(c.level + c.curriculum))).toBe(false);
+    expect(ARCADE_CHAPTERS.some((c) => /BTS/.test(c.level + c.curriculum))).toBe(false);
   });
 
   it.each(CLASSES.map((c) => [c.name, c] as const))("%s : au moins 7 jeux et un boss, codes et noms uniques", (_, c) => {

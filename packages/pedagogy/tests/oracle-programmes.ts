@@ -235,4 +235,25 @@ export const ORACLES_PROGRAMMES: Record<string, Oracle> = {
     if (d === 2) return a * w * w;
     const x = N(i.question)[0]!; return w * Math.sqrt(a * a - x * x);
   },
+  escompte: (i, d) => {
+    const st = clean(i.statement);
+    if (d < 3) { const V = num(st, /for (\d+) FCFA/), n = num(st, /discounted (\d+) days/), t = num(st, /at (\d+)% a year/), E = (V * t * n) / 36000; return d === 1 ? E : V - E; }
+    const C = num(st, /^(\d+) FCFA/), t = num(st, /at (\d+)% a year/), m = num(st, /for (\d+) months/); return C * (1 + (t * m) / 1200);
+  },
+  emprunt: (i, d) => {
+    const st = clean(i.statement), C = num(st, /loan of (\d+) FCFA/), r = num(st, /at (\d+)%/) / 100, a = num(st, /payments of (\d+) FCFA/), I = C * r;
+    return d === 1 ? I : d === 2 ? a - I : C - (a - I);
+  },
+  douane: (i, d) => {
+    const st = clean(i.statement);
+    if (d === 1) { if (/€/.test(st)) return num(st, /€(\d+)/) * 655.957; return num(st, /FOB value (\d+)/) + num(st, /freight (\d+)/) + num(st, /insurance (\d+)/); }
+    const caf = num(st, /CIF value (\d+)/), t = num(st, /duty (\d+)%/) / 100;
+    return d === 2 ? caf * t : caf * (1 + t) * 0.1925;
+  },
+  "doses-soins": (i, d) => {
+    const st = clean(i.statement);
+    if (d === 1) return num(st, /is (\d+) mg per kg/) * num(st, /weighing (\d+) kg/);
+    if (d === 2) return num(st, /\. (\d+(?:\.\d+)?) mg must/) / num(st, /holds (\d+) mg/);
+    return (num(st, /^(\d+) mL/) * 20) / (num(st, /over (\d+) h/) * 60);
+  },
 };

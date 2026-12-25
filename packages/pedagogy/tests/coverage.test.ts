@@ -40,10 +40,9 @@ describe("chaque leçon de maths de chaque programme a ses jeux", () => {
   it("aucune leçon sans jeu", () => {
     const g = gaps(), total = maths.reduce((s, [, d]) => s + d.chapters.reduce((t, c) => t + c.items.length, 0), 0);
     if (process.env.COVERAGE_REPORT) console.log(`${total - g.length}/${total} leçons couvertes\n${g.map((x) => `${x.code} (${x.programme}) : ${x.why}`).join("\n")}`);
-    // Leçons encore sans jeu, listées une par une : le test échoue si une leçon s'ajoute à la liste
-    // (un trou nouveau) ou si une leçon de la liste est couverte (il faut alors la retirer d'ici).
+    // Chaque leçon de maths de chaque programme a ses jeux ; si un trou réapparaît, il est listé ici.
     expect(g.map((x) => `${x.code} : ${x.why}`)).toEqual(PENDING);
-    expect(g.length).toBeLessThanOrEqual(27);
+    expect(g.length).toBe(0);
   });
   it("aucune leçon fantôme : chaque code de la carte existe dans un programme", () => {
     const codes = new Set(maths.flatMap(([, d]) => d.chapters.flatMap((c) => c.items.map((i) => i.code))));
@@ -51,33 +50,5 @@ describe("chaque leçon de maths de chaque programme a ses jeux", () => {
   });
 });
 
-/** Leçons de maths encore sans jeu (lots 3 et 4 de la couverture, en cours). À vider, jamais à allonger. */
-const PENDING: string[] = [
-  "CONCOURS-ADMIN.CALCUL.NUMERIQUE : pas encore joué en CONCOURS_BEPC : fraction-calcul, puissances, radicaux",
-  "CONCOURS-ADMIN.CALCUL.EQUATIONS : pas encore joué en CONCOURS_BEPC : equation-1, systeme, systeme-marche",
-  "CONCOURS-ADMIN.CALCUL.GEOMETRIE : pas encore joué en CONCOURS_BEPC : pythagore, thales, distance-milieu",
-  "CONCOURS-ADMIN.CALCUL.AIRES_VOLUMES : pas encore joué en CONCOURS_BEPC : perimetre-aire, volume, conversion",
-  "CONCOURS-ADMIN.CALCUL.STATS : pas encore joué en CONCOURS_BEPC : stats",
-  "CONC-SCI.MATH.LIMITES : pas encore joué en CONCOURS_BAC : limites",
-  "CONC-SCI.MATH.DERIVEES : pas encore joué en CONCOURS_BAC : derivee-composee, extremum",
-  "CONC-SCI.MATH.INTEGRALES : pas encore joué en CONCOURS_BAC : primitive, integrale",
-  "CONC-SCI.MATH.SUITES : pas encore joué en CONCOURS_BAC : suite-somme, suite-limite",
-  "CONC-SCI.MATH.EQDIFF : pas encore joué en CONCOURS_BAC : equa-diff",
-  "CONC-SCI.MATH.COMPLEXES : pas encore joué en CONCOURS_BAC : module-argument, racines-complexes",
-  "CONC-SCI.MATH.GEOMETRIE : pas encore joué en CONCOURS_BAC : coniques, similitude, plans-3d",
-  "CONC-SCI.MATH.ARITH : pas encore joué en CONCOURS_BAC : congruences, bezout",
-  "CONC-SCI.MATH.PROBA : pas encore joué en CONCOURS_BAC : arbre-proba, binomiale",
-  "CONC-SCI.MATH.CALCUL : pas encore joué en CONCOURS_BAC : calcul-mental, estimation, puissances",
-  "REC.CG.MATH.POURCENTAGES : pas encore joué en CONCOURS_BAC : evolutions",
-  "REC.CG.MATH.FIN_SIMPLE : à écrire : escompte",
-  "REC.CG.MATH.FIN_COMPOSE : à écrire : emprunt",
-  "REC.CG.MATH.ANALYSE : pas encore joué en CONCOURS_BAC : limites, derivee-poly, primitive",
-  "REC.CG.MATH.MATRICES : pas encore joué en CONCOURS_BAC : matrice-produit",
-  "REC.CG.MATH.PROBA : pas encore joué en CONCOURS_BAC : proba, arbre-proba",
-  "REC.CG.MATH.STATS : pas encore joué en CONCOURS_BAC : ecart-type, point-moyen",
-  "REC.CG.MATH.SUITES : pas encore joué en CONCOURS_BAC : suite-terme, suite-somme",
-  "REC.CX.MATH.DOUANE_CALCUL : à écrire : douane",
-  "REC.CX.MATH.BAC_ENIEG : pas encore joué en CONCOURS_BAC : valeur-absolue, ln-exp-equation",
-  "REC.CX.MATH.CALCUL_SANTE : à écrire : doses-soins",
-  "REC.TE.MATH.EMPRUNT : à écrire : emprunt",
-];
+/** Leçons de maths encore sans jeu : aucune depuis le 25 déc. 2026. */
+const PENDING: string[] = [];

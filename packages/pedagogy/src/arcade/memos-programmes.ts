@@ -152,4 +152,20 @@ export const PROG_MEMOS: Record<keyof typeof programmes, Memo> = {
     tips: [["image", "Au centre la particule file le plus vite ; aux bouts elle s'arrête et repart.", "At the centre the particle moves fastest; at the ends it stops and turns."], ["phrase", "Vitesse aω, accélération aω² : un ω de plus pour l'accélération.", "Speed aω, acceleration aω²: one more ω for the acceleration."]],
     cards: [["Vitesse maximale", "aω", "Greatest speed", "aω"], ["Accélération maximale", "aω²", "Greatest acceleration", "aω²"], ["Vitesse à la distance x", "ω√(a² − x²)", "Speed at distance x", "ω√(a² − x²)"], ["Période", "2π/ω", "Period", "2π/ω"]],
   },
+  escompte: {
+    tips: [["phrase", "Escompte = V × t × n / 36 000 : la banque garde sa part pour les jours qui restent.", "Discount = V × t × n / 36,000: the bank keeps its share for the days left."], ["contraste", "Valeur actuelle = valeur nominale moins l'escompte ; valeur acquise = capital plus les intérêts.", "Present value = face value minus the discount; final value = capital plus the interest."]],
+    cards: [["Escompte commercial", "V × t × n / 36 000", "Commercial discount", "V × t × n / 36,000"], ["Valeur actuelle", "V − escompte", "Present value", "V − discount"], ["Intérêt simple sur m mois", "C × t × m / 1 200", "Simple interest over m months", "C × t × m / 1,200"], ["Valeur acquise", "C + intérêts", "Final value", "C + interest"]],
+  },
+  emprunt: {
+    tips: [["image", "Chaque annuité se coupe en deux : l'intérêt d'abord, le reste rembourse la dette.", "Each payment splits in two: interest first, the rest pays down the debt."], ["astuce", "Seul l'amortissement fait baisser le capital restant dû.", "Only the capital repaid lowers the outstanding debt."]],
+    cards: [["Intérêt de l'année", "capital restant × taux", "Interest for the year", "outstanding × rate"], ["Amortissement", "annuité − intérêt", "Capital repaid", "payment − interest"], ["Capital restant dû", "capital − amortissement", "Still owed", "capital − capital repaid"], ["Annuité constante", "C × i / (1 − (1 + i)⁻ⁿ)", "Equal payment", "C × i / (1 − (1 + i)⁻ⁿ)"]],
+  },
+  douane: {
+    tips: [["rythme", "CAF : coût, assurance, fret, dans cet ordre, additionnés.", "CIF: cost, insurance, freight, added together."], ["astuce", "La TVA à l'importation se calcule sur la valeur CAF augmentée des droits.", "Import VAT is charged on the CIF value plus the duty."]],
+    cards: [["Valeur CAF", "FOB + assurance + fret", "CIF value", "FOB + insurance + freight"], ["Droit ad valorem", "CAF × taux", "Ad valorem duty", "CIF × rate"], ["Base de la TVA à l'import", "CAF + droits", "Import VAT base", "CIF + duty"], ["1 € en FCFA", "655,957 FCFA", "€1 in FCFA", "655.957 FCFA"]],
+  },
+  "doses-soins": {
+    tips: [["phrase", "Dose = poids × dose par kg ; volume = dose ÷ concentration.", "Dose = weight × dose per kg; volume = dose ÷ concentration."], ["astuce", "Pour un débit en gouttes par minute, convertis toujours les heures en minutes.", "For a rate in drops per minute, always turn hours into minutes."]],
+    cards: [["Dose à donner", "poids × dose par kg", "Dose to give", "weight × dose per kg"], ["Volume à prélever", "dose ÷ concentration", "Volume to draw up", "dose ÷ concentration"], ["Débit en gouttes/min", "volume × 20 ÷ minutes", "Rate in drops/min", "volume × 20 ÷ minutes"], ["1 h", "60 min", "1 hour", "60 minutes"]],
+  },
 };

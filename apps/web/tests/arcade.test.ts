@@ -108,8 +108,9 @@ describe("chargement et publication", () => {
     expect((await publishJeux(db, reviewer)).published).toBe(0);
     expect(await db.mission.count({ where: { status: "IN_REVIEW" } })).toBe(0);
   }, 60_000);
-  it("BTS et concours n'ont aucun jeu", async () => {
-    expect(await db.game.count({ where: { chapter: { academicLevel: { curriculum: { code: { in: ["CM-BTS", "CM-CONCOURS"] } } } } } })).toBe(0);
+  it("le BTS n'a aucun jeu (pas de programme de maths) ; les classes de concours en ont", async () => {
+    expect(await db.game.count({ where: { chapter: { academicLevel: { curriculum: { code: "CM-BTS" } } } } })).toBe(0);
+    expect(await db.game.count({ where: { chapter: { academicLevel: { curriculum: { code: "CM-CONCOURS" } } } } })).toBeGreaterThan(0);
   });
 });
 

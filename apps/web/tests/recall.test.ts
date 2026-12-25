@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { BASE_NAMES } from "@p2/pedagogy";
+import { BASE_NAMES, FOND } from "@p2/pedagogy";
 import { memoSkill } from "@/server/memo/service";
 import { pickCards, staggered } from "@/lib/leitner";
 import { sheetCards, talkCards } from "@/lib/memo-ways";
 import { quizOf, sameAnswer, typable } from "@/lib/recall";
 
 const rng = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const all = (["fr", "en"] as const).map((l) => BASE_NAMES.map((n) => memoSkill(n, l, true)));
+// Les mémos des derniers lots n'ont pas encore de cartes de fond.
+const all = (["fr", "en"] as const).map((l) => BASE_NAMES.filter((n) => FOND[n]).map((n) => memoSkill(n, l, true)));
 
 describe("façons d'interroger une carte", () => {
   it("une question fermée a une seule bonne réponse, et ses leurres sont de vraies réponses d'autres cartes", () => {

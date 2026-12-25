@@ -10,7 +10,9 @@
     "./client": "./src/client.ts",
     "./arcade-content": "./src/arcade-content.ts",
     "./epreuve": "./src/epreuve/index.ts",
-    "./pdf-texte": "./src/epreuve/pdf-texte.ts"
+    "./pdf-texte": "./src/epreuve/pdf-texte.ts",
+    "./page": "./src/epreuve/page/index.ts",
+    "./signes.json": "./src/epreuve/page/signes.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

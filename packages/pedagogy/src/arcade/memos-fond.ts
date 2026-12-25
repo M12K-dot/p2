@@ -13,6 +13,7 @@ import type { BaseName } from "./registry";
 import type { MemoCard } from "./memos";
 import { FOND_1 } from "./memos-fond-1";
 import { FOND_2 } from "./memos-fond-2";
+import { FOND_3 } from "./memos-fond-3";
 
 /** s : sens · q : quand, comment · p : piège · e : exemple · f : formule ou fait. */
 export const FOND_KINDS = {
@@ -22,7 +23,7 @@ export const FOND_KINDS = {
 export type FondKind = keyof typeof FOND_KINDS;
 export type FondCard = readonly [kind: FondKind, cueFr: string, answerFr: string, whyFr: string, cueEn: string, answerEn: string, whyEn: string];
 
-export const FOND: Partial<Record<BaseName, readonly FondCard[]>> = { ...FOND_1, ...FOND_2 };
+export const FOND: Partial<Record<BaseName, readonly FondCard[]>> = { ...FOND_1, ...FOND_2, ...FOND_3 };
 
 const asCard = (c: FondCard): MemoCard => [c[1], c[2], c[4], c[5]];
 const NOTES = new Map<MemoCard, FondCard>();

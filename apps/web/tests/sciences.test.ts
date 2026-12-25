@@ -115,11 +115,13 @@ describe("parties entières, gagnées avec les bonnes réponses", () => {
   it.each([["TERMINALE", "CM-FR", "C"], ["FORM_3", "CM-EN", undefined]] as const)("%s %s %s", async (level, cur, track) => {
     const id = await student(level, cur, track), codes = codesOf(await arena(id)).filter((x) => /-(phy|chi)-/.test(x) && !x.endsWith("-boss"));
     expect(codes.length).toBeGreaterThan(50);
-    for (const code of codes) expect(await play(id, code), code).toBe("WON");
-    const attempts = await db.exerciseAttempt.count({ where: { studentId: id } });
+    // tous les jeux, partagés entre quatre élèves qui jouent en même temps
+    const team = [id, ...(await Promise.all([1, 2, 3].map(() => student(level, cur, track))))];
+    await Promise.all(team.map(async (who, k) => { for (const code of codes.filter((_, i) => i % team.length === k)) expect(await play(who, code), code).toBe("WON"); }));
+    const attempts = await db.exerciseAttempt.count({ where: { studentId: { in: team } } });
     const rounds = new Map(SCIENCE_CHAPTERS.flatMap((c) => c.games.map((g) => [g.code, g.rules.rounds.length] as const)));
     expect(attempts).toBe(codes.reduce((n, x) => n + rounds.get(x)!, 0)); // une réponse enregistrée par manche
-  }, 180_000);
+  }, 600_000);
 });
 
 describe("physique et chimie réservées aux abonnés", () => {

@@ -52,16 +52,32 @@ export function contredit(a: Corrige, b: Corrige): boolean {
   return !petit.every((p) => grand.some((g) => Math.abs(p - g) <= 0.02 * Math.max(Math.abs(p), Math.abs(g))));
 }
 
-/** « Quel volume… » n'appelle pas une réponse en mol/L : l'unité trouvée doit être celle de la grandeur demandée. */
+/** L'unité trouvée doit être celle de la grandeur demandée. */
+const ENERGIE = /^(k|M|m)?J$|^(k|M)?Wh$|^(k|M|G)?eV$/;
 const DEMANDES: readonly (readonly [RegExp, RegExp])[] = [
-  [/volume(?! molaire| massique)/, /^(m?L|cL|dL|m³|dm³|cm³|mm³|litres?)$/], [/masse(?! molaire| volumique| atomique)|mass\b(?! number)/, /^(g|kg|mg|t|tonnes?|u|µg)$/], [/concentration massique/, /^(g\/L|kg\/m³|mg\/L|g\/dm³)$/], [/aire|area|surface|superficie/, /^(m²|cm²|dm²|mm²|km²|ha|a)$/],
-  [/temperature/, /^(°C|K)$/], [/resistance/, /^(k?Ω|MΩ|ohms?)$/], [/frequence|frequency/, /^(k|M|G)?Hz$/], [/longueur d'onde|wavelength/, /^(m|cm|nm|µm|mm|km)$/], [/duree|temps(?! de demi)|combien de temps|how long/, /^(s|min|h|ms|j|jours?|days?|ans|years?|heures?|minutes?|hours?|mois|semaines?)$/],
-  [/acceleration/, /^(m\/s²|rad\/s²|m·s⁻²)$/], [/vitesse(?! angulaire| de rotation| (?:moyenne )?de (?:disparition|formation|reaction))|speed|velocity/, /^(m\/s|km\/h|cm\/s|km\/s)$/], [/puissance(?! de)|power/, /^(k|M|m)?W$/], [/(?:montant|prix|cout|somme (?:totale )?(?:a|que)|cost|price)/, /^(F|FCFA|francs?)$/],
+  [/volume(?! molaire| massique)/, /^(m?L|cL|dL|m³|dm³|cm³|mm³|litres?)$/], [/masse(?! molaire| volumique| atomique)|mass\b(?! number)/, /^(g|kg|mg|t|tonnes?|u|µg)$/], [/masse molaire|molar mass/, /^g\/mol$/], [/concentration massique/, /^(g\/L|kg\/m³|mg\/L|g\/dm³)$/], [/concentration/, /^(m?mol\/(?:L|dm³)|g\/L|g\/dm³)$/], [/quantite de matiere|nombre de moles|number of moles/, /^m?mol$/],
+  [/aire|area|surface|superficie/, /^(m²|cm²|dm²|mm²|km²|ha|a)$/], [/temperature/, /^(°C|K)$/], [/resistance|impedance/, /^(k?Ω|MΩ|ohms?)$/], [/frequence|frequency/, /^(k|M|G|T)?Hz$/], [/longueur d'onde|wavelength|interfrange/, /^(m|cm|nm|µm|mm|km)$/],
+  [/duree|temps(?! de demi)|combien de temps|how long|periode|period/, /^(s|min|h|ms|µs|j|jours?|days?|ans|years?|heures?|minutes?|hours?|mois|semaines?)$/], [/acceleration|deceleration/, /^(m\/s²|rad\/s²|m·s⁻²|g)$/], [/vitesse(?! angulaire| de rotation| (?:moyenne )?de (?:disparition|formation|reaction))|speed|velocity|celerite/, /^(m\/s|km\/h|cm\/s|km\/s)$/],
+  [/puissance(?! de)|power/, /^(k|M|m)?W$/], [/(?:montant|prix|cout|depense|recette|benefice|somme (?:totale )?(?:a|que)|cost|price)/, /^(F|FCFA|francs?)$/], [/energie(?! cinetique moyenne)|travail|chaleur(?! massique| latente)|quantite de chaleur|energy|work|heat/, ENERGIE], [/intensite (?:du |efficace )?(?:courant)?|courant|current/, /^(m|µ|k)?A$|^m?N$|^N\/kg$|^m?T$|^V\/m$/], [/tension(?! de la corde| du fil)|force electromotrice|voltage|potential difference/, /^(m|k)?V$/], [/force(?! electromotrice)|poids|weight/, /^(m|k)?N$/], [/pression|pressure/, /^(k|h|M)?Pa$|^bars?$|^atm$|^cmHg$|^mmHg$/], [/vergence/, /^(δ|dioptries?)$/],
 ];
+/** Ce que la réponse doit contenir pour certaines demandes, où que la demande soit dans la question. */
+const FORMES: readonly (readonly [RegExp, RegExp])[] = [
+  [/(?:a|vers) quelle heure|at what time|a quel moment de la journee/, /\d ?h(?:\b| )|\d:\d\d/], [/(?:ecriture|notation) scientifique|standard form|scientific notation/, /10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/], [/(?:forme|sous forme) d'une (?:seule )?puissance/, /[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/],
+  [/^(?:quelle est |calculer |determiner |trouver )?(?:la |the )?(?:distance focale|focal length)/, /f/], [/\bpka\b/, /pKa/], [/mesure (?:en degres )?(?:principale )?de l'angle(?! au centre en rad)|angle[^.;]{0,30}en degres/, /°|π|rad/], [/equation (?:cartesienne|reduite)|equation of the (?:line|circle)/, /=/], [/^(?:determiner |donner |calculer |trouver |find )?(?:les |the )?coordo?n/, /[;,]/],
+];
+/** Au-delà, l'unité serait mal choisie ou la donnée mal lue : « 80 000 mm » pour un interfrange. */
+const PLAFOND: Record<string, number> = { mm: 1e4, cm: 1e5, nm: 1e5, g: 1e6, mL: 1e5, "cm³": 1e8, "°C": 6e3, "m/s": 3.01e8, "km/h": 2e5, "%": 1e4, mA: 1e5, "mg": 1e7 };
 const UNITE_FIN = /(?<=[\d⁰¹²³⁴⁵⁶⁷⁸⁹]\s)([a-zA-Zµ°Ω%][a-zA-Zµ°Ω²³⁻¹\/().·]*)$/;
 const TETE = /^(?:en deduire |deduire |hence |then )?(?:pendant |for )?(?:calcule[rz]?|determine[rz]?|trouve[rz]?|quel(?:le)?s?(?: est| sera| sont)?|find|calculate|work out|what(?: is| was)?|donne[rz]?|how long|combien de temps)?(?:,? (?:en|in) [a-z^0-9/]+,?)? ?(?:la |le |l'|les |son |sa |the |a |its |his |her |their )?([a-z' ]{4,40})/;
 /** La réponse est-elle du genre demandé : bonne unité, bonne lettre, probabilité entre 0 et 1 ? */
-export function duBonGenre(c: Corrige, q: string): boolean {
+export function duBonGenre(c: Corrige, q: string, enonce = ""): boolean {
+  if (FORMES.some(([re, att]) => re.test(q) && !att.test(c.reponse))) return false;
+  // « Au moins un » demande de compter le contraire ou d'additionner des cas.
+  if (/(au moins|au plus|at least|at most)/.test(q) && /combien|nombre|how many|probab/.test(q) && c.etapes.length && !/−|\+|contraire|complement|none/.test(c.etapes.join(" "))) return false;
+  // « Remplie aux trois quarts » : la fraction doit servir quand on demande ce que contient le récipient.
+  if (/(rempli|plein|filled|full)\w*[^.;]{0,20}(trois quarts|tiers|moitie|quart|three quarters|half|third)/.test(`${enonce} ${q}`) && /(quantite|volume|litres?|capacity|combien de)/.test(q) && !/[34]\s*[/÷]\s*4|[12]\s*[/÷]\s*3|[/÷]\s*[234]\b|0,(?:75|5|25)/.test(c.etapes.join(" "))) return false;
+  // Changement d'état : la chaleur sensible seule n'est pas toute la chaleur.
+  if (c.competence === "t-calorimetrie" && /(latent|fusion|vaporis)/.test(enonce) && /(total|gel|glace|freez|frozen|ice|fond|solid)/.test(q) && !/[lL][fv]?\b.*[×=]|latent/.test(c.etapes.join(" "))) return false;
   const r = c.reponse.split(" ; ")[0]!.trim(), u = UNITE_FIN.exec(r)?.[1], m = TETE.exec(q)?.[1] ?? "";
   // « y = 2 » ne répond qu'à une question qui parle de y.
   const lettre = /^([a-zA-Z]) = [−-]?\d[\d ,.]*$/.exec(r)?.[1]; if (lettre && !new RegExp(`(?<![a-z])${lettre.toLowerCase()}(?![a-z])`).test(q)) return false;
@@ -69,5 +85,7 @@ export function duBonGenre(c: Corrige, q: string): boolean {
   if (/^probab/.test(m)) { const v = nombres(canon(c.reponse.split(/=|≈/).pop()!)); if (!/%/.test(c.reponse) && v.some((x) => x > 1) && !/\//.test(c.reponse)) return false; }
   if (/^equations?[- ]bilan|^balanced (?:chemical )?equation/.test(m) && !/→|⇌/.test(c.reponse)) return false;
   if (!u) return true;
+  const val = nombres(canon(r.split(/[=≈]/).pop()!)), max = val.length ? Math.max(...val) : 0;
+  if (max > (PLAFOND[u] ?? Infinity) || (u === "m/s" && max > 5e4 && !/(lumiere|light|electron|proton|particule|ion|satellite|planete|celerite|photo)/.test(`${q} ${enonce}`))) return false;
   const d = DEMANDES.find(([re]) => new RegExp(`^(?:${re.source})`).test(m)); return !d || d[1].test(u);
 }

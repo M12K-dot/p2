@@ -18,12 +18,13 @@ import { CHIMIE_SUITE, PHYSIQUE_SUITE } from "./sciences-suite";
 import { MATHS_SUITE2 } from "./maths-suite2";
 import { CHIMIE_SUITE2, PHYSIQUE_SUITE2 } from "./sciences-suite2";
 import { CHIMIE_SUITE3, MATHS_SUITE3, PHYSIQUE_SUITE3, indices } from "./suite3";
+import { CHIMIE_SUITE4, MATHS_SUITE4, PHYSIQUE_SUITE4 } from "./suite4";
 import { LYCEE } from "./maths-lycee";
 import { CHIMIE, NUCLEAIRE } from "./chimie";
 import { PHYSIQUE } from "./physique";
 
 export type { Corrige };
-const SOLVEURS = { MATH: [...MATHS_SUITE3, ...MATHS_SUITE2, ...MATHS_SUITE, ...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...PHYSIQUE_SUITE3, ...PHYSIQUE_SUITE2, ...PHYSIQUE_SUITE, ...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_SUITE3, ...CHIMIE_SUITE2, ...CHIMIE_SUITE, ...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_SUITE3, ...PHYSIQUE_SUITE3, ...CHIMIE_SUITE2, ...PHYSIQUE_SUITE2, ...CHIMIE_SUITE, ...PHYSIQUE_SUITE, ...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
+const SOLVEURS = { MATH: [...MATHS_SUITE4, ...MATHS_SUITE3, ...MATHS_SUITE2, ...MATHS_SUITE, ...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...PHYSIQUE_SUITE4, ...PHYSIQUE_SUITE3, ...PHYSIQUE_SUITE2, ...PHYSIQUE_SUITE, ...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_SUITE4, ...CHIMIE_SUITE3, ...CHIMIE_SUITE2, ...CHIMIE_SUITE, ...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_SUITE4, ...PHYSIQUE_SUITE4, ...CHIMIE_SUITE3, ...PHYSIQUE_SUITE3, ...CHIMIE_SUITE2, ...PHYSIQUE_SUITE2, ...CHIMIE_SUITE, ...PHYSIQUE_SUITE, ...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
 
 /** « Quel est, en dm³, le volume… » : la réponse est donnée dans l'unité demandée. */
 const UNITES_DEM: Record<string, Record<string, number>> = { "cm³": { "dm³": 1e-3, L: 1e-3, "m³": 1e-6, mL: 1 }, "m³": { "dm³": 1e3, L: 1e3, "cm³": 1e6 }, "dm³": { L: 1, "cm³": 1e3, "m³": 1e-3 }, "cm²": { "m²": 1e-4, "dm²": 1e-2 }, "m²": { "cm²": 1e4, ha: 1e-4, "dm²": 100 }, cm: { m: 0.01, km: 1e-5, mm: 10 }, m: { km: 1e-3, cm: 100, mm: 1e3 }, g: { kg: 1e-3 }, kg: { g: 1e3 } };
@@ -79,7 +80,7 @@ function essayer(d: { texte: string; locale: Loc; matiere: Matiere; level: strin
     try { c = f(s); } catch { /* expression hors de portée : on passe au suivant */ }
     if (!c || /NaN|undefined|Infinity/.test(c.reponse + c.etapes.join("")) || !donneesUtilisees(c, d.texte)) continue;
     c = nettoie(unite(c, s.pq));
-    if (!duBonGenre(c, s.pq)) continue;
+    if (!duBonGenre(c, s.pq, s.pe)) continue;
     if (!retenu) retenu = c; else if (!TEMOINS_FAIBLES.has(f.name) && contredit(retenu, c)) return null;
   }
   if (retenu) return anglais(retenu, d.locale);

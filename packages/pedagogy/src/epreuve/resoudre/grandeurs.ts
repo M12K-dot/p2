@@ -52,6 +52,8 @@ export function prendre(g: readonly Grandeur[], c: Cherche): Grandeur | null {
   const ds = typeof c.dim === "string" ? [c.dim] : c.dim;
   const tous = g.filter((x) => ds.includes(x.dim) && !(c.sauf && (c.sauf.test(x.avant.slice(-32)) || c.sauf.test(x.apres.slice(0, 18)))));
   const seul = (l: Grandeur[]) => (l.length && new Set(l.map((x) => x.v)).size === 1 ? l[0]! : null);
+  // La célérité de la lumière, donnée en tête d'épreuve, n'est pas la vitesse d'un mobile.
+  if (ds.includes("vit") && !(c.sym?.test("c") ?? false)) for (let i = tous.length - 1; i >= 0; i--) if (tous[i]!.v > 2.9e8) tous.splice(i, 1);
   const q = tous.filter((x) => x.ou === "q");
   // Un symbole ou un mot voisin désigne la grandeur bien mieux que sa seule unité, où qu'elle soit.
   if (c.sym) for (const l of [q, tous]) { const r = seul(l.filter((x) => c.sym!.test(x.sym))); if (r) return r; }

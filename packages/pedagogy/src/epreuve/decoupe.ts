@@ -22,17 +22,17 @@ type Noeud = { genre: Genre; rang: number; marque: string; texte: string; enfant
 const RANG: Record<Genre, number> = { titre: 0, exercice: 1, MAJ: 2, ROMAIN: 3, tache: 4, deci: 5, num: 5, alpha: 6, alphaP: 6, roman: 7 };
 const ROMAINS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
 
-const TITRE = /^(partie|part|section|volet)\b\s*[:\-–]?\s*([A-Z0-9]{1,4})?/i;
+const TITRE = /^(?:(?:premi[èe]re|deuxi[èe]me|seconde|troisi[èe]me|quatri[èe]me|first|second|third)\s+)?(partie|part|section|volet)\b\s*[:\-–]?\s*([A-Z0-9]{1,4})?/i;
 const EXO = /^(?:(?:premi[èe]re?|deuxi[èe]me|troisi[èe]me|quatri[èe]me|cinqui[èe]me|sixi[èe]me|first|second|third|fourth|fifth)\s+(?=(?:exercice|exercise|probl|question|situation)))?(exercice|exercise|probl[èe]me|question|situation(?=\s*\d)|sujet)\b\s*(?:n\s*°\s*)?([0-9]{1,2}|[IVX]{1,4}|[A-D]|one|two|three|four|five|six|seven|eight|nine|ten)?\b/i;
 /** Titres de parties courants, avec ou sans numéro : « II/ ÉVALUATION DES COMPÉTENCES 9 pts ». */
 const RUBRIQUE = /^(?:(?:[ivx]{1,4}|[a-d1-4])\s*[\/.):\-–]+\s*)?(?:evaluation (?:des (?:ressources|competences|savoirs)|de l'agir)|situation[- ]?(?:de )?(?:probleme|vie|integration)|agir competent|competences?\b|ressources\b|travaux (?:numeriques|geometriques)|activites (?:numeriques|geometriques)|(?:restitution|verification|application|utilisation) (?:des|directe|de)\b|applications? directes?|exploitation d)[^.?]{0,70}$/;
-const TACHE = /^(t[âa]che|task|consigne)\s*(\d{1,2})\s*[:.)\-–]*\s*/i;
+const TACHE = /^(t[âa]che|task|consigne)\s*(?:n\s*°\s*)?(\d{1,2}|[A-F](?=\s*[:.)\-–]))\s*[:.)\-–]*\s*/i;
 
 const POINTS = /[\s/,;.:]*[([]?\s*(?:\/\s*)?(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:pts?|points?|marks?|mks?)\b\.?\s*[)\]]?\s*\.?$/i;
 /** Barème en fin de question : « (1,5 pt) », « [2pts] », « 0,75pt », « (3 marks) ». */
 export function bareme(s: string): { texte: string; points: number | null } {
   // « [3] » : le barème des épreuves anglophones.
-  const c = /\s*\[\s*(\d{1,2})\s*\]\s*\.?$/.exec(s); if (c) return { texte: s.slice(0, c.index).trim() || s.trim(), points: Number(c[1]) };
+  const c = /\s*\[\s*(?:\/\s*)?(\d{1,2}(?:[.,]\d{1,2})?)\s*\]\s*\.?$/.exec(s); if (c) return { texte: s.slice(0, c.index).trim() || s.trim(), points: Number(c[1]!.replace(",", ".")) };
   const m = POINTS.exec(s);
   if (!m) return { texte: s.trim(), points: null };
   return { texte: s.slice(0, m.index).trim() || s.trim(), points: Number(m[1]!.replace(",", ".")) };
@@ -42,12 +42,14 @@ type Marque = { genre: Genre; rang: number; marque: string; reste: string; prof?
 
 function lireMarque(l: string): Marque[] {
   let m: RegExpExecArray | null;
-  if ((m = TACHE.exec(l))) return [{ genre: "tache", rang: Number(m[2]), marque: m[0].replace(/[\s:.)\-–]+$/, ""), reste: l.slice(m[0].length) }];
+  if ((m = TACHE.exec(l))) return [{ genre: "tache", rang: /\d/.test(m[2]!) ? Number(m[2]) : m[2]!.toUpperCase().charCodeAt(0) - 64, marque: m[0].replace(/[\s:.)\-–]+$/, ""), reste: l.slice(m[0].length) }];
+  // « 1-a) », « 3.b. » : le numéro puis sa lettre.
+  if ((m = /^(\d{1,2})\s?[.\-–]?\s?(?=[a-k]\s?[).]\s)/.exec(l))) return [{ genre: "num", rang: Number(m[1]), marque: m[1]!, reste: l.slice(m[0].length) }];
   if ((m = /^(\d{1,2}(?:\s?\.\s?\d{1,2}){1,3})\s*[.)\-–:]*\s+(?=\S)/.exec(l) ?? /^(\d{1,2}(?:[\-–]\d{1,2}){1,2})\s*[.)\-–:]*\s+(?=[A-ZÀ-Ý«(])/.exec(l))) {
     const p = m[1]!.split(/[.\-–]/).map((x) => Number(x));
     return [{ prof: p.length, genre: "deci", rang: p[p.length - 1]!, marque: m[1]!.replace(/\s/g, ""), reste: l.slice(m[0].length) }];
   }
-  if ((m = /^(?:q\s?)?(\d{1,2})\s*(?:[°º]\s*)?(?:[.)]\s*[\-–]?|[\-–](?=\s)|\/(?=\s)|\)-)\s*(?=\D)/i.exec(l)) && Number(m[1]) < 60)
+  if ((m = /^(?:q\s?)?(\d{1,2})\s*(?:[°º]\s*(?=[.)\-–/]))?(?:[.)]\s*[\-–]?|[°º](?=\s)|[\-–](?=\s)|\/(?=\s)|\)-)\s*(?=\D)/i.exec(l)) && Number(m[1]) < 60)
     return [{ genre: "num", rang: Number(m[1]), marque: m[1]!, reste: l.slice(m[0].length) }];
   // « I.1 », « A-1-1 », « B-2 » : la fin du repère donne le numéro de la question dans sa partie.
   if ((m = /^([IVX]{1,4}|[A-H])\s?[.\-–]\s?(\d{1,2})((?:\s?[.\-–]\s?\d{1,2})*)\s*[.):\-–]*\s+(?=\S)/.exec(l))) return [{ prof: (m[3]!.match(/\d+/g)?.length ?? 0) + 1, genre: m[3] ? "deci" : "num", rang: Number(/(\d+)$/.exec(m[2]! + m[3]!)![1]), marque: `${m[1]}${m[2] ? `-${m[2]}` : ""}${m[3]}`.replace(/\s/g, ""), reste: l.slice(m[0].length) }];
@@ -90,7 +92,7 @@ export const CONSIGNE = /\b(calcule[rz]?|d[ée]termine[rz]?|r[ée]sou(dre|s|dez)
 
 export function decouper(source: string): QuestionLue[] {
   // « a) 32   b) −32   c) 64 » sur une ligne : une réponse par ligne.
-  const lignes = propre(source).split("\n").flatMap((l) => {
+  const lignes = propre(source).split("\n").map((l) => l.replace(/^\s*[▪•■□◦●►▶➢➤✓❖◆*]+\s*(?=(?:exercice|exercise|partie|part|probl|question|\d|[A-Z]\s?[).]))/i, "").replace(/\s*[.…_]{4,}\s*(?=(?:[\/(\[]?\s*\d|$))/, " ")).flatMap((l) => {
     const m = /^\s*(\(?)(a|i|A)([).])\s/.exec(l); if (!m) return [l.trim()];
     const suite = m[2] === "a" ? ["b", "c", "d", "e"] : m[2] === "A" ? ["B", "C", "D", "E"] : ["ii", "iii", "iv", "v"], o: string[] = [];
     let r = l; for (const x of suite) { const k = r.search(new RegExp(`(?<=[\\s;,.])\\${m[1] || "b"}`.replace("\\b", "") + `${x}\\${m[3]}\\s`)); if (k < 1) break; o.push(r.slice(0, k).trim()); r = r.slice(k); }
@@ -100,7 +102,10 @@ export function decouper(source: string): QuestionLue[] {
   let pile: Noeud[] = [racine];
   let vuExo = false;
 
-  const poser = (m: Marque) => {
+  const poser = (m0: Marque) => {
+    // « A) 5√4   B) 4√5 » sous une question : des réponses proposées, pas une partie de l'épreuve.
+    const haut = pile[pile.length - 1]!, choix = m0.genre === "MAJ" && m0.reste.length < 70 && !CONSIGNE.test(plat(m0.reste)) && ((m0.rang === 1 && /^(num|deci|alpha|alphaP|roman)$/.test(haut.genre) && haut.texte.trim()) || (haut.genre === "alpha" && /^[A-G]$/.test(haut.marque) && haut.rang === m0.rang - 1));
+    const m: Marque = choix ? { ...m0, genre: "alpha" } : m0;
     const n: Noeud = { genre: m.genre, rang: m.rang, marque: m.marque, texte: "", enfants: [], prof: m.prof ?? 1 };
     // Même genre déjà ouvert : on revient à son parent si la numérotation avance ou recommence.
     let i = pile.length - 1;
@@ -109,7 +114,7 @@ export function decouper(source: string): QuestionLue[] {
     const meme = (() => {
       if (!chiffre(m.genre)) { for (let k = pile.length - 1; k > 0; k--) if (pile[k]!.genre === m.genre) return k; return -1; }
       // « 5. » après « 4.2 » remonte jusqu'au niveau de « 4. ».
-      let r = -1; for (let k = pile.length - 1; k > 0 && !["exercice", "titre", "MAJ", "ROMAIN", "tache"].includes(pile[k]!.genre); k--) if (chiffre(pile[k]!.genre) && pile[k]!.prof >= n.prof) r = k; return r;
+      let r = -1; for (let k = pile.length - 1; k > 0 && !["exercice", "titre", "ROMAIN", "tache"].includes(pile[k]!.genre) && !(pile[k]!.genre === "MAJ" && !chiffre(pile[k - 1]!.genre)); k--) if (chiffre(pile[k]!.genre) && pile[k]!.prof >= n.prof) r = k; return r;
     })();
     const mere = m.genre === "deci" ? (() => { for (let k = pile.length - 1; k > 0; k--) if (chiffre(pile[k]!.genre) && pile[k]!.prof < n.prof) return k; return -1; })() : -1;
     if (m.genre === "titre") i = 0;
@@ -157,7 +162,7 @@ export function decouper(source: string): QuestionLue[] {
     const t = n.texte.trim();
     const ici = n === racine ? chemin : [...chemin, n];
     // QCM : la phrase commune est la question, a) b) c) sont les réponses proposées.
-    const qcm = n.enfants.length >= 2 && n.enfants.length <= 5 && t && n.enfants.every((e) => !e.enfants.length && /^(alpha|alphaP|MAJ|roman)$/.test(e.genre) && e.texte.trim().length < 90 && !CONSIGNE.test(plat(e.texte))) && (!/\b(effectu|calcul|resou|ecri[rst]|determin|donne[rz]?\b|factoris|develop|trouv|simplif|solve|find|evaluate|work out|convert|compar|range|express|write|complet|construi|trace)/.test(plat(t)) || /(choisi|bonne reponse|reponse juste|correct answer|choose)/.test(plat(t))) && (/(:|\?|…|=|est|is|\.)$/.test(bareme(t).texte) || /(choisi|bonne reponse|correct)/.test(plat(t)));
+    const vraiFaux = /\b(vrai|faux|true|false)\b/.test(plat(t)), qcm = !vraiFaux && n.enfants.length >= 2 && n.enfants.length <= 5 && t && n.enfants.every((e) => !e.enfants.length && /^(alpha|alphaP|MAJ|roman)$/.test(e.genre) && e.texte.trim().length < 90 && !CONSIGNE.test(plat(e.texte))) && (!/\b(effectu|calcul|resou|ecri[rst]|determin|donne[rz]?\b|factoris|develop|trouv|simplif|solve|find|evaluate|work out|convert|compar|range|express|write|complet|construi|trace)/.test(plat(t)) || /(choisi|bonne reponse|reponse juste|correct answer|choose)/.test(plat(t))) && (/(:|\?|…|=|est|is|\.)$/.test(bareme(t).texte) || /(choisi|bonne reponse|correct)/.test(plat(t)));
     if (qcm) {
       const { texte, points } = bareme(t);
       out.push({ repere: repere(ici), enonce: contexte.map((x) => bareme(x).texte).join("\n").trim(), texte: `${texte}\n${n.enfants.map((e) => `${e.marque}) ${bareme(e.texte.trim()).texte.replace(/[;,.]\s*$/, "")}`).join("\n")}`, points, exercice: Math.max(0, exercice) });
@@ -177,7 +182,7 @@ export function decouper(source: string): QuestionLue[] {
       return;
     }
     if (!t || (n === racine && !CONSIGNE.test(plat(t)))) return;
-    const utile = n.genre !== "exercice" && (n.genre !== "titre" || n.rang === 1) && n.genre !== "MAJ" && n.genre !== "ROMAIN";
+    const utile = n.genre !== "exercice" && (n.genre !== "titre" || n.rang === 1) && (n.genre !== "MAJ" || (chemin[chemin.length - 1]?.genre === "exercice" && (chemin[chemin.length - 1]!.enfants.length > 1 || /\?/.test(t)))) && n.genre !== "ROMAIN";
     if (!utile && !CONSIGNE.test(plat(t))) return;
     const rep = repere(ici);
     const parts = morceaux(t);
@@ -195,6 +200,9 @@ export function decouper(source: string): QuestionLue[] {
 function morceaux(t: string): string[] {
   const ls = t.split("\n").map((x) => x.trim()).filter(Boolean);
   const nommees = ls.filter((l) => /^[A-Z]\s*=\s*\S/.test(l));
+  // « Résoudre les équations : » puis une équation par tiret.
+  const tirets = ls.slice(1).filter((l) => /^[\-–•*]\s+\S/.test(l));
+  if (tirets.length >= 2 && tirets.length === ls.length - 1 && /:$/.test(ls[0]!)) return tirets.map((x) => `${ls[0]} ${x.replace(/^[\-–•*]\s+/, "")}`);
   if (nommees.length >= 2 && nommees.length === ls.length - 1 && /:$/.test(ls[0]!)) return nommees.map((x) => `${ls[0]} ${x}`);
   // Deux ordres à la suite, chacun sur sa ligne : deux questions.
   if (ls.length >= 2 && ls.length <= 6 && ls.every((l) => /^(calcul|determin|resou|montr|demontr|trouv|trac|constru|etudi|factoris|develop|simplifi|verifi|dedui|en deduire|ecri|donn|find|calculate|solve|show|hence|state|write|draw|describe|explain)/.test(plat(l)))) return ls;

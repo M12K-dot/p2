@@ -1,0 +1,149 @@
+{
+ "id": "m-sixieme-b1",
+ "subject": "MATH",
+ "curriculum": "CM-FR",
+ "level": "SIXIEME",
+ "track": null,
+ "lang": "fr",
+ "text": "RÉPUBLIQUE DU CAMEROUN                         Paix – Travail – Patrie\nCOLLÈGE PRIVÉ LAÏC LES BÂTISSEURS DE MBOUDA\nAnnée scolaire 2025/2026        Évaluation de la 3e séquence\nClasse : 6e        Durée : 1 h 30        Coef : 4\nÉpreuve de mathématiques\n\nLa propreté de la copie et le soin des tracés seront notés (2 points).\n\nI. RESSOURCES  /10\n\nExercice 1 (6 pts)\n1) Écris en chiffres le nombre : deux millions quarante mille sept cent cinq.  0,5pt\n2) Quel est le chiffre des centièmes dans le nombre 48 365,279 ?  0,5pt\n3) Range du plus petit au plus grand : 7,08 ; 7,8 ; 7,18 ; 7,081 ; 6,99.  1pt\n4) Pose et effectue les opérations suivantes :\n   a) 3 507 + 986,45   0,5pt\n   b) 82,4 − 37,56   0,5pt\n   c) 46,5 × 2,8   0,75pt\n   d) 91,8 : 12   0,75pt\n5) Calcule E = 45 − (12 + 3 × 5) : 9 en respectant l'ordre des opérations.  1pt\n6) Parmi les nombres 135 ; 248 ; 570 et 1 026, lesquels sont divisibles à la fois par 2 et par 3 ?  0,5pt\n\nExercice 2 (4 pts)\n1) Trace un segment [AB] de longueur 7 cm, puis construis sa médiatrice à la règle et au compas.  1pt\n2) Le jardin de l'école est un rectangle de 45 m de long et 28 m de large.\n   a) Quel est le périmètre de ce jardin ?  1pt\n   b) Calcule son aire en m².  1pt\n3) Le couvercle rond d'une marmite a 14 cm de diamètre. Calcule la longueur de son contour. (Prends π = 22/7)  1pt\n\nII. COMPÉTENCES  /8\n\nMaman Odette vend des vivres. Ce samedi, elle quitte sa maison à 6 h 45 min et met 1 h 35 min pour arriver au marché de Bafoussam. Là-bas, elle achète 3 régimes de plantain à 4 500 F le régime et 12 kg de macabo à 350 F le kilogramme. Elle paie avec deux billets de 10 000 F. Le transport de sa marchandise lui coûte 1 800 F. De retour au quartier, elle revend le tout à 23 500 F.\n\nTâche 1 : À quelle heure Maman Odette arrive-t-elle au marché ?  2pts\nTâche 2 : Combien le vendeur doit-il lui rendre ?  2pts\nTâche 3 : Sa journée de commerce lui a-t-elle rapporté ou fait perdre de l'argent ? Combien ?  2pts\nTâche 4 : Elle partage le cinquième de la recette de 23 500 F entre ses 4 enfants, à parts égales. Quelle somme reçoit chaque enfant ?  2pts",
+ "questions": [
+  {
+   "start": "Écris en chiffres le nombre : deux millions",
+   "skills": [
+    "numeration"
+   ],
+   "answer": "2 040 705"
+  },
+  {
+   "start": "Quel est le chiffre des centièmes dans le nombre",
+   "skills": [
+    "numeration"
+   ],
+   "answer": "7"
+  },
+  {
+   "start": "Range du plus petit au plus grand : 7,08 ; 7,8 ;",
+   "skills": [
+    "decimaux-ranger"
+   ],
+   "answer": "6,99 < 7,08 < 7,081 < 7,18 < 7,8"
+  },
+  {
+   "start": "3 507 + 986,45",
+   "skills": [
+    "decimaux-calcul"
+   ],
+   "answer": "4 493,45"
+  },
+  {
+   "start": "82,4 − 37,56",
+   "skills": [
+    "decimaux-calcul"
+   ],
+   "answer": "44,84"
+  },
+  {
+   "start": "46,5 × 2,8",
+   "skills": [
+    "decimaux-calcul"
+   ],
+   "answer": "130,2"
+  },
+  {
+   "start": "91,8 : 12",
+   "skills": [
+    "decimaux-calcul"
+   ],
+   "answer": "7,65"
+  },
+  {
+   "start": "Calcule E = 45 − (12 + 3 × 5) : 9 en respectant",
+   "skills": [
+    "priorites"
+   ],
+   "answer": "42"
+  },
+  {
+   "start": "Parmi les nombres 135 ; 248 ; 570 et 1 026,",
+   "skills": [
+    "divisibilite"
+   ],
+   "answer": "570 et 1 026"
+  },
+  {
+   "start": "Trace un segment [AB] de longueur 7 cm, puis",
+   "skills": [],
+   "answer": null
+  },
+  {
+   "start": "Quel est le périmètre de ce jardin ?",
+   "skills": [
+    "perimetre-aire"
+   ],
+   "answer": "146 m"
+  },
+  {
+   "start": "Calcule son aire en m².",
+   "skills": [
+    "perimetre-aire"
+   ],
+   "answer": "1 260 m²"
+  },
+  {
+   "start": "Le couvercle rond d'une marmite a 14 cm de",
+   "skills": [
+    "perimetre-aire"
+   ],
+   "answer": "44 cm"
+  },
+  {
+   "start": "À quelle heure Maman Odette arrive-t-elle au",
+   "skills": [
+    "duree"
+   ],
+   "answer": "8 h 20 min"
+  },
+  {
+   "start": "Combien le vendeur doit-il lui rendre ?",
+   "skills": [
+    "operations",
+    "quelle-operation"
+   ],
+   "answer": "2 300 F"
+  },
+  {
+   "start": "Sa journée de commerce lui a-t-elle rapporté ou",
+   "skills": [
+    "commerce"
+   ],
+   "answer": "bénéfice de 4 000 F"
+  },
+  {
+   "start": "Elle partage le cinquième de la recette de 23 500",
+   "skills": [
+    "fraction-quantite",
+    "partage"
+   ],
+   "answer": "1 175 F"
+  }
+ ],
+ "p2": [
+  "2 040 705",
+  "7",
+  "6,99 < 7,08 < 7,081 < 7,18 < 7,8",
+  "4 493,45",
+  "44,84",
+  "130,2",
+  "7,65",
+  "42",
+  "570 ; 1026",
+  null,
+  "146 m",
+  "1 260 m²",
+  "44 cm",
+  "8 h 20 min",
+  null,
+  null,
+  null
+ ]
+}

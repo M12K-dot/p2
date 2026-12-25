@@ -225,3 +225,11 @@ describe("signaler une réponse et limites", () => {
     await expect(E.deletePaper(id, paper)).rejects.toThrow("This paper is not yours");
   });
 });
+
+it("les textes existent dans les deux langues, sans français dans l'anglais", async () => {
+  const { MESSAGES } = await import("@/i18n/messages");
+  const flat = (x: unknown): string[] => (typeof x === "string" ? [x] : typeof x === "function" ? [String((x as (...a: unknown[]) => unknown)("2", "3"))] : Array.isArray(x) ? x.flatMap(flat) : Object.values(x as object).flatMap(flat));
+  for (const t of flat({ ...MESSAGES.en.epreuve, mock: { ...MESSAGES.en.epreuve.mock } })) expect(t, t).not.toMatch(/[éèàçœ«»]|\b(le|la|les|une|des|dans|leçon)\b/i);
+  expect(flat(MESSAGES.fr.epreuve).length).toBe(flat(MESSAGES.en.epreuve).length);
+  expect(JSON.stringify(flat([MESSAGES.fr.epreuve, MESSAGES.en.epreuve]))).not.toContain("—");
+});

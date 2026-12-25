@@ -1,0 +1,156 @@
+{
+ "id": "m-premiere-b2",
+ "subject": "MATH",
+ "curriculum": "CM-FR",
+ "level": "PREMIERE",
+ "track": "D",
+ "lang": "fr",
+ "text": "COLLÈGE CATHOLIQUE SAINT-ANSELME DE BAFIA             Année 2025/2026\nMATHÉMATIQUES                         Première D\nComposition du deuxième trimestre     Durée : 3 heures      Coefficient : 4\n\nEXERCICE I (3 points)\n1°) Résoudre dans ℝ l'équation 2x² − 9x + 4 = 0.  (1 pt)\n2°) En déduire les solutions dans ]−π ; π] de l'équation 2cos²x − 9cos x + 4 = 0.  (1,25 pt)\n3°) Représenter les images de ces solutions sur le cercle trigonométrique.  (0,75 pt)\n\nEXERCICE II (4,5 points)\nSoit (u_n) la suite numérique définie par u_0 = 4 et, pour tout entier naturel n, u_{n+1} = (1/2)u_n + 3. On pose v_n = u_n − 6.\n1°) Calculer u_1 et u_2.  (1 pt)\n2°) Démontrer que (v_n) est une suite géométrique dont on précisera la raison et le premier terme.  (1,25 pt)\n3°) Exprimer v_n puis u_n en fonction de n.  (1 pt)\n4°) Calculer la somme S = v_0 + v_1 + v_2 + v_3 + v_4 + v_5.  (1,25 pt)\n\nEXERCICE III (7,5 points)\nOn considère la fonction f définie sur ℝ \\ {2} par f(x) = (x² − 3x + 6)/(x − 2). (C) est sa courbe représentative dans un repère orthonormé.\n1°) Calculer les limites de f à gauche et à droite en 2, et interpréter graphiquement.  (1 pt)\n2°) a) Montrer que pour tout x ≠ 2, f(x) = x − 1 + 4/(x − 2).  (0,75 pt)\n    b) En déduire une équation de l'asymptote oblique à (C).  (0,75 pt)\n3°) a) Calculer f'(x) pour tout x différent de 2.  (1 pt)\n    b) Donner les extremums relatifs de f en précisant les valeurs où ils sont atteints.  (1,5 pt)\n4°) Écrire une équation de la tangente (T) à (C) au point d'abscisse 3.  (1 pt)\n5°) Tracer (T), les asymptotes et la courbe (C).  (1,5 pt)\n\nEXERCICE IV : ÉVALUATION DES COMPÉTENCES (5 points)\nUne association de développement du Mbam compte 12 membres actifs : 5 femmes et 7 hommes. Pour représenter l'association aux comices agropastoraux, on tire au hasard et simultanément 3 noms dans une urne contenant les 12 noms.\nTâche 1 : Combien de délégations différentes peut-on former ?  (1,5 pt)\nTâche 2 : Combien de ces délégations comptent exactement deux femmes ?  (1,5 pt)\nTâche 3 : La trésorière affirme qu'il y a plus de 8 chances sur 10 que la délégation comprenne au moins une femme. A-t-elle raison ?  (1,5 pt)\nPrésentation : 0,5 pt",
+ "questions": [
+  {
+   "start": "Résoudre dans ℝ l'équation 2x² − 9x + 4 = 0.",
+   "skills": [
+    "somme-produit",
+    "signe-trinome"
+   ],
+   "answer": "S = {1/2 ; 4}"
+  },
+  {
+   "start": "En déduire les solutions dans ]−π ; π] de l'équation",
+   "skills": [
+    "equation-trigo"
+   ],
+   "answer": "S = {−π/3 ; π/3}"
+  },
+  {
+   "start": "Représenter les images de ces solutions sur le cercle",
+   "skills": [
+    "cercle-trigo",
+    "equation-trigo"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer u_1 et u_2.",
+   "skills": [
+    "suite-terme"
+   ],
+   "answer": "u_1 = 5 ; u_2 = 11/2"
+  },
+  {
+   "start": "Démontrer que (v_n) est une suite géométrique dont",
+   "skills": [
+    "suite-nature"
+   ],
+   "answer": "raison 1/2 ; v_0 = −2"
+  },
+  {
+   "start": "Exprimer v_n puis u_n en fonction de n.",
+   "skills": [
+    "suite-terme",
+    "suite-nature"
+   ],
+   "answer": "v_n = −2(1/2)^n ; u_n = 6 − 2(1/2)^n"
+  },
+  {
+   "start": "Calculer la somme S = v_0 + v_1 + v_2 + v_3 + v_4 +",
+   "skills": [
+    "suite-somme"
+   ],
+   "answer": "−63/16"
+  },
+  {
+   "start": "Calculer les limites de f à gauche et à droite en 2,",
+   "skills": [
+    "limites",
+    "fonction-rationnelle"
+   ],
+   "answer": "−∞ à gauche ; +∞ à droite ; asymptote verticale x = 2"
+  },
+  {
+   "start": "Montrer que pour tout x ≠ 2, f(x) = x − 1 + 4/(x −",
+   "skills": [
+    "fonction-rationnelle"
+   ],
+   "answer": null
+  },
+  {
+   "start": "En déduire une équation de l'asymptote oblique à (C).",
+   "skills": [
+    "fonction-rationnelle"
+   ],
+   "answer": "y = x − 1"
+  },
+  {
+   "start": "Calculer f'(x) pour tout x différent de 2.",
+   "skills": [
+    "derivee-composee",
+    "fonction-rationnelle"
+   ],
+   "answer": "f'(x) = x(x − 4)/(x − 2)²"
+  },
+  {
+   "start": "Donner les extremums relatifs de f en précisant les",
+   "skills": [
+    "extremum"
+   ],
+   "answer": "maximum relatif −3 en 0 ; minimum relatif 5 en 4"
+  },
+  {
+   "start": "Écrire une équation de la tangente (T) à (C) au point",
+   "skills": [
+    "tangente"
+   ],
+   "answer": "y = −3x + 15"
+  },
+  {
+   "start": "Tracer (T), les asymptotes et la courbe (C).",
+   "skills": [
+    "fonction-rationnelle"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Combien de délégations différentes peut-on former ?",
+   "skills": [
+    "denombrement",
+    "denombrement-outil"
+   ],
+   "answer": "220"
+  },
+  {
+   "start": "Combien de ces délégations comptent exactement deux",
+   "skills": [
+    "denombrement"
+   ],
+   "answer": "70"
+  },
+  {
+   "start": "La trésorière affirme qu'il y a plus de 8 chances sur",
+   "skills": [
+    "proba",
+    "denombrement"
+   ],
+   "answer": "oui : p = 37/44 ≈ 0,84"
+  }
+ ],
+ "p2": [
+  "S = {1/2 ; 4}",
+  null,
+  null,
+  "u₁ = 5 ; u₂ = 11/2",
+  "raison 1/2 ; premier terme v₀ = −2",
+  "vₙ = −2 × (1/2)ⁿ ; uₙ = −2 × (1/2)ⁿ + 6",
+  null,
+  "−∞ à gauche de 2, +∞ à droite",
+  null,
+  "y = x − 1",
+  "f'(x) = (x² − 4x)/(x − 2)²",
+  "f est croissante sur ]−∞ ; 0[ et sur ]4 ; +∞[ ; décroissante sur ]0 ; 2[ et sur ]2 ; 4[",
+  "y = −3x + 15",
+  null,
+  null,
+  null,
+  null
+ ]
+}

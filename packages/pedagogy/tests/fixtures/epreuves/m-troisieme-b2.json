@@ -1,0 +1,152 @@
+{
+ "id": "m-troisieme-b2",
+ "subject": "MATH",
+ "curriculum": "CM-FR",
+ "level": "TROISIEME",
+ "track": null,
+ "lang": "fr",
+ "text": "COLLÈGE PRIVÉ LAÏC LA SEMENCE DE BAFANG\nAnnée scolaire 2025-2026                                    Examen blanc n° 1\nClasse : Troisième          Épreuve : MATHÉMATIQUES          Durée : 2 h          Coefficient : 4\n\nPARTIE A : ÉVALUATION DES RESSOURCES (10 points)\n\nA.1  ACTIVITÉS NUMÉRIQUES (5 points)\n\nExercice 1 : (1,75 pt)\n1. Calculer A = 5/6 − 7/6 × 3/14 et donner le résultat sous la forme d'une fraction irréductible. (0,5 pt)\n2. Écrire B = √75 − 2√27 + 4√3 sous la forme a√3, où a est un entier. (0,5 pt)\n3. Déterminer, par l'algorithme d'Euclide, le PGCD de 252 et 180. (0,75 pt)\n\nExercice 2 : (1,75 pt)\nOn donne l'expression littérale E = (3x − 2)² − 16.\n1. Développer, réduire et ordonner E. (0,5 pt)\n2. Mettre E sous la forme d'un produit de facteurs du premier degré. (0,75 pt)\n3. En déduire les solutions de l'équation E = 0. (0,5 pt)\n\nExercice 3 : (1,5 pt)\nAu centre de santé de Banka, l'infirmier-chef a relevé le temps d'attente de 25 patients.\nTemps (en min)     [0 ; 10[    [10 ; 20[    [20 ; 30[    [30 ; 40[\nEffectif               4            9            7            5\n1. Quel est le pourcentage des patients qui ont attendu au moins 20 minutes ? (0,5 pt)\n2. Calculer le temps moyen d'attente d'un patient. (0,5 pt)\n3. Construire l'histogramme des effectifs de cette série. (0,5 pt)\n\nA.2  ACTIVITÉS GÉOMÉTRIQUES (5 points)\n\nExercice 1 : (1 pt)\nÉnoncer la propriété directe de Thalès dans un triangle. Faire une figure.\n\nExercice 2 : (4 pts)\nLe plan est muni d'un repère orthonormé (O, I, J). L'unité est le centimètre. On donne les points A(−1 ; 2), B(3 ; 4) et C(5 ; 0).\n1. Placer les points A, B et C dans le repère. (0,75 pt)\n2. Calculer les distances AB, BC et AC. (1,5 pt)\n3. Démontrer que le triangle ABC est rectangle et isocèle en B. (0,75 pt)\n4. Calculer les coordonnées du point D tel que ABCD soit un parallélogramme. (1 pt)\n\nPARTIE B : ÉVALUATION DES COMPÉTENCES (9 points)\n\nPour financer sa bibliothèque, une école de la Menoua organise une kermesse. Un mât vertical est dressé au milieu de la cour ; pour le maintenir, on tend une corde de 8,5 m entre son sommet et un piquet planté au sol à 4 m de son pied. Le ticket d'entrée coûte 1 500 F pour un adulte et 500 F pour un enfant ; à la fermeture, le caissier compte 120 tickets vendus pour une recette de 140 000 F. Le jus de foléré est servi dans des gobelets en forme de cône de révolution, de 3 cm de rayon et 10 cm de hauteur, remplis à ras bord ; la cuisinière en a préparé 20 litres. On prendra π = 3,14.\n\nTâche 1 : Déterminer la hauteur du mât. (3 pts)\nTâche 2 : Combien d'adultes et combien d'enfants sont venus à cette kermesse ? (3 pts)\nTâche 3 : Combien de gobelets pleins la cuisinière peut-elle servir au maximum ? (3 pts)\n\nPrésentation : 1 pt",
+ "questions": [
+  {
+   "start": "Calculer A = 5/6 − 7/6 × 3/14 et donner le résultat",
+   "skills": [
+    "fraction-calcul"
+   ],
+   "answer": "7/12"
+  },
+  {
+   "start": "Écrire B = √75 − 2√27 + 4√3 sous la forme a√3, où a",
+   "skills": [
+    "radicaux"
+   ],
+   "answer": "3√3"
+  },
+  {
+   "start": "Déterminer, par l'algorithme d'Euclide, le PGCD de",
+   "skills": [
+    "pgcd-ppcm"
+   ],
+   "answer": "36"
+  },
+  {
+   "start": "Développer, réduire et ordonner E.",
+   "skills": [
+    "developper"
+   ],
+   "answer": "9x² − 12x − 12"
+  },
+  {
+   "start": "Mettre E sous la forme d'un produit de facteurs du",
+   "skills": [
+    "factoriser"
+   ],
+   "answer": "(3x − 6)(3x + 2) = 3(x − 2)(3x + 2)"
+  },
+  {
+   "start": "En déduire les solutions de l'équation E = 0.",
+   "skills": [
+    "equation-produit"
+   ],
+   "answer": "x = 2 ou x = −2/3"
+  },
+  {
+   "start": "Quel est le pourcentage des patients qui ont attendu",
+   "skills": [
+    "frequences"
+   ],
+   "answer": "48 %"
+  },
+  {
+   "start": "Calculer le temps moyen d'attente d'un patient.",
+   "skills": [
+    "stats"
+   ],
+   "answer": "20,2 min"
+  },
+  {
+   "start": "Construire l'histogramme des effectifs de cette série.",
+   "skills": [
+    "stats",
+    "frequences"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Énoncer la propriété directe de Thalès dans un triangle.",
+   "skills": [
+    "thales"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Placer les points A, B et C dans le repère.",
+   "skills": [
+    "distance-milieu"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer les distances AB, BC et AC.",
+   "skills": [
+    "distance-milieu"
+   ],
+   "answer": "AB = 2√5 cm ; BC = 2√5 cm ; AC = 2√10 cm"
+  },
+  {
+   "start": "Démontrer que le triangle ABC est rectangle et isocèle",
+   "skills": [
+    "pythagore",
+    "distance-milieu"
+   ],
+   "answer": "AB = BC et AB² + BC² = 40 = AC²"
+  },
+  {
+   "start": "Calculer les coordonnées du point D tel que ABCD soit",
+   "skills": [
+    "vecteur-point"
+   ],
+   "answer": "D(1 ; −2)"
+  },
+  {
+   "start": "Déterminer la hauteur du mât.",
+   "skills": [
+    "pythagore"
+   ],
+   "answer": "7,5 m"
+  },
+  {
+   "start": "Combien d'adultes et combien d'enfants sont venus à",
+   "skills": [
+    "systeme-marche",
+    "systeme"
+   ],
+   "answer": "80 adultes et 40 enfants"
+  },
+  {
+   "start": "Combien de gobelets pleins la cuisinière peut-elle",
+   "skills": [
+    "volume"
+   ],
+   "answer": "212 gobelets"
+  }
+ ],
+ "p2": [
+  "7/12",
+  "B = 3√3",
+  "PGCD(252 et 180) = 36",
+  "E = 9x² − 12x − 12",
+  "E = 3(3x + 2)(x − 2)",
+  "S = {−2/3 ; 2}",
+  null,
+  "moyenne = 20,2 min",
+  null,
+  null,
+  null,
+  "AB = 2√5 ; BC = 2√5 ; AC = 2√10",
+  null,
+  "D(1 ; −2)",
+  null,
+  null,
+  null
+ ]
+}

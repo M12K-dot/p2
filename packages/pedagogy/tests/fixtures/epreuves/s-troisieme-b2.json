@@ -1,0 +1,158 @@
+{
+ "id": "s-troisieme-b2",
+ "subject": "PCT",
+ "curriculum": "CM-FR",
+ "level": "TROISIEME",
+ "track": null,
+ "lang": "fr",
+ "text": "DÉLÉGATION DÉPARTEMENTALE DE LA LÉKIÉ\nCOLLÈGE PRIVÉ LAÏC ESPOIR DE MONATÉLÉ\nBEPC BLANC            Épreuve de Physique – Chimie – Technologie (PCT)            Durée : 2 h      Coef : 3\n\nSECTION I : SCIENCES PHYSIQUES (10 points)\n\nA) CHIMIE\n1. Qu'est-ce qu'un électrolyte ? 0,5 pt\n2. L'aluminium des marmites de Yaoundé a pour numéro atomique Z = 13.\n   2.1 Donner la structure électronique de l'atome d'aluminium. 0,5 pt\n   2.2 Quel ion cet atome peut-il former ? Écrire sa formule. 0,5 pt\n3. Le calcaire est formé essentiellement de carbonate de calcium CaCO3. On donne en g/mol : C = 12 ; O = 16 ; Ca = 40.\n   3.1 Calculer la masse molaire du carbonate de calcium. 0,5 pt\n   3.2 Quelle quantité de matière y a-t-il dans 25 g de carbonate de calcium ? 0,75 pt\n4. Équilibrer l'équation de la réaction : Al + O2 → Al2O3 0,5 pt\n5. On réalise l'électrolyse de l'eau et on recueille 40 cm³ de dihydrogène à la cathode. Quel volume de dioxygène recueille-t-on à l'anode ? 0,75 pt\n6. Pour préparer une solution salée, une infirmière dissout 11,7 g de chlorure de sodium (M = 58,5 g/mol) dans de l'eau et complète à 500 mL. Calculer la concentration molaire de la solution. 1 pt\n7. Le pH d'un jus de citron vaut 3. Ce jus est-il acide, neutre ou basique ? Justifier. 0,5 pt\n\nB) PHYSIQUE\n1. La tension délivrée par la prise du salon a une période de 0,02 s. Calculer sa fréquence. 0,75 pt\n2. Faire le schéma du montage simple allumage d'une lampe : phase, neutre, interrupteur, lampe. 1,25 pt\n3. À l'aide d'une barre de fer servant de levier, un maçon soulève une pierre de poids 300 N placée à 0,4 m du point d'appui. Il appuie à 1,2 m de l'autre côté du point d'appui. Quelle force exerce-t-il ? 1 pt\n4. Le compteur électrique de la famille Essomba indiquait 4 215 kWh à la fin du mois de mars et 4 375 kWh à la fin du mois d'avril. Le kilowattheure est facturé 79 F. Combien coûte, hors taxes, l'énergie consommée en avril ? 1,5 pt\n\nSECTION II : TECHNOLOGIE (10 points)\nM. Atangana répare des motos et des moulins à écraser au carrefour d'Obala.\n1. Citer dans l'ordre les quatre temps d'un moteur à explosion. 2 pts\n2. Le moteur d'une moto a un seul cylindre d'alésage 50 mm et de course 50 mm.\n   Calculer sa cylindrée en cm³. On prendra π = 3,14. 2 pts\n3. Dans un moulin, un pignon moteur de 15 dents tourne à 600 tr/min et entraîne directement une roue de 45 dents.\n   a) Quelle est la vitesse de rotation de la roue ? 2 pts\n   b) Le pignon tourne dans le sens des aiguilles d'une montre. Dans quel sens tourne la roue ? Pourquoi ? 1 pt\n4. Un axe du moulin mesure en réalité 90 mm. Quelle longueur aura-t-il sur un dessin à l'échelle 1:2 ? 2 pts\nPrésentation : 1 pt",
+ "questions": [
+  {
+   "start": "Qu'est-ce qu'un électrolyte ?",
+   "skills": [
+    "c-electrolytes"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Donner la structure électronique de l'atome d'aluminium.",
+   "skills": [
+    "c-couches"
+   ],
+   "answer": "(K)2 (L)8 (M)3"
+  },
+  {
+   "start": "Quel ion cet atome peut-il former ? Écrire sa formule.",
+   "skills": [
+    "c-ions"
+   ],
+   "answer": "Al3+"
+  },
+  {
+   "start": "Calculer la masse molaire du carbonate de calcium.",
+   "skills": [
+    "c-masse-molaire"
+   ],
+   "answer": "100 g/mol"
+  },
+  {
+   "start": "Quelle quantité de matière y a-t-il dans 25 g de carbonate",
+   "skills": [
+    "c-mole"
+   ],
+   "answer": "0,25 mol"
+  },
+  {
+   "start": "Équilibrer l'équation de la réaction : Al + O2 → Al2O3",
+   "skills": [
+    "c-equilibrer"
+   ],
+   "answer": "4 Al + 3 O2 → 2 Al2O3"
+  },
+  {
+   "start": "On réalise l'électrolyse de l'eau et on recueille 40",
+   "skills": [
+    "c-electrolyse-eau"
+   ],
+   "answer": "20 cm³"
+  },
+  {
+   "start": "Pour préparer une solution salée, une infirmière dissout",
+   "skills": [
+    "c-concentration",
+    "c-dissolution"
+   ],
+   "answer": "0,4 mol/L"
+  },
+  {
+   "start": "Le pH d'un jus de citron vaut 3. Ce jus est-il acide,",
+   "skills": [
+    "c-ph"
+   ],
+   "answer": "acide car pH < 7"
+  },
+  {
+   "start": "La tension délivrée par la prise du salon a une période",
+   "skills": [
+    "e-alternatif"
+   ],
+   "answer": "50 Hz"
+  },
+  {
+   "start": "Faire le schéma du montage simple allumage d'une lampe",
+   "skills": [
+    "z-allumage"
+   ],
+   "answer": null
+  },
+  {
+   "start": "À l'aide d'une barre de fer servant de levier, un maçon",
+   "skills": [
+    "p-levier"
+   ],
+   "answer": "100 N"
+  },
+  {
+   "start": "Le compteur électrique de la famille Essomba indiquait",
+   "skills": [
+    "e-facture"
+   ],
+   "answer": "12 640 F"
+  },
+  {
+   "start": "Citer dans l'ordre les quatre temps d'un moteur à explosion.",
+   "skills": [
+    "z-quatre-temps"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer sa cylindrée en cm³. On prendra π = 3,14.",
+   "skills": [
+    "z-cylindree"
+   ],
+   "answer": "98,125 cm³ (≈ 98 cm³)"
+  },
+  {
+   "start": "Quelle est la vitesse de rotation de la roue ?",
+   "skills": [
+    "z-engrenages"
+   ],
+   "answer": "200 tr/min"
+  },
+  {
+   "start": "Le pignon tourne dans le sens des aiguilles d'une montre.",
+   "skills": [
+    "z-sens-engrenages"
+   ],
+   "answer": "sens inverse des aiguilles d'une montre"
+  },
+  {
+   "start": "Un axe du moulin mesure en réalité 90 mm. Quelle longueur",
+   "skills": [
+    "z-echelle"
+   ],
+   "answer": "45 mm"
+  }
+ ],
+ "p2": [
+  null,
+  "(K)² (L)⁸ (M)³",
+  "Al³⁺",
+  "M(CaCO₃) = 100 g/mol",
+  "n = 0,25 mol",
+  "4 Al + 3 O₂ → 2 Al₂O₃",
+  "20 cm³",
+  null,
+  null,
+  null,
+  null,
+  "F = 100 N",
+  null,
+  "admission, compression, explosion-détente, échappement",
+  "98,1 cm³",
+  "200 tr/min",
+  null,
+  "45 mm"
+ ]
+}

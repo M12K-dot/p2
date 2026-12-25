@@ -130,6 +130,7 @@ const secteur: Solveur = (s) => {
 // ───────── arithmétique ─────────
 
 const diophante: Solveur = (s) => {
+  if (/(?<![a-z\d])x\s*[×·]?\s*y\s*=/.test(s.q.replace(/\s+/g, " "))) return null; // xy = 10 : il y a une seconde relation
   if (!/(resou|solution|solve|determin|deduire)/.test(s.pq) || /(verifier que|show that|particuliere)/.test(s.pq) || !/(z ?× ?z|z ?x ?z|z\^2|ℤ|entiers? relatifs?|couples|integers)/.test(tout(s))) return null;
   const m = [...`${s.q}\n${s.e}`.matchAll(/(-?\s*\d*)\s*x\s*([-+])\s*(\d*)\s*y\s*=\s*(-?\s*\d+)/g)]; if (!m.length || new Set(m.map((x) => x[0].replace(/\s/g, ""))).size !== 1) return null;
   const n = (x: string) => { const z = x.replace(/\s/g, ""); return BigInt(z === "" ? 1 : z === "-" ? -1 : z); }, a = n(m[0]![1]!), b = n(m[0]![3]!) * (m[0]![2] === "-" ? -1n : 1n), c = n(m[0]![4]!), g = pgcd(a, b);

@@ -1,0 +1,152 @@
+{
+ "id": "m-terminale-b2",
+ "subject": "MATH",
+ "curriculum": "CM-FR",
+ "level": "TERMINALE",
+ "track": "C",
+ "lang": "fr",
+ "text": "INSTITUT SECONDAIRE BILINGUE LE LOGONE – YAGOUA\nBACCALAURÉAT BLANC – SESSION DE MARS\nÉpreuve : Mathématiques     Série : C     Durée : 4 heures     Coef : 7\n\nL'épreuve comporte quatre exercices, tous obligatoires.\n\nExercice 1 / 3 points\nOn considère dans ℤ × ℤ l'équation (E) : 17x − 12y = 1.\n1. Justifier, sans la résoudre, que (E) admet au moins une solution. 0,5pt\n2. Vérifier que (5 ; 7) est solution de (E), puis résoudre (E). 1,5pt\n3. Quel est le reste de la division euclidienne de 7^2026 par 5 ? 1pt\n\nExercice 2 / 4 points\nLe plan complexe est rapporté à un repère orthonormé direct (O ; u, v).\n1. Résoudre dans ℂ l'équation z² − 4z + 13 = 0. 1pt\n2. Mettre sous forme trigonométrique le nombre complexe c = 2√3 − 2i. 1pt\n3. Soit s la transformation du plan qui à tout point M d'affixe z associe le point M' d'affixe z' = (1 + i)z − 2i.\n   a) Donner la nature et les éléments caractéristiques de s. 1,25pt\n   b) Déterminer l'affixe de l'image par s du point A d'affixe 2 + 3i. 0,75pt\n\nExercice 3 / 8 points\nPartie A\nDéterminer la solution sur ℝ de l'équation différentielle y' + 3y = 6 qui prend la valeur 5 en 0. 1,5pt\nPartie B\nf est la fonction définie sur ]0 ; +∞[ par f(x) = x − 2 ln x. On note (C) sa courbe dans un repère orthonormé d'unité graphique 2 cm.\n1. Calculer la limite de f en +∞. 0,75pt\n2. Calculer f'(x) et dresser le tableau de variations de f. 1,5pt\n3. En déduire que f(x) > 0 pour tout x > 0. 0,75pt\n4. Tracer la courbe (C). 1pt\n5. a) Montrer que la fonction H : x ↦ x ln x − x est une primitive de la fonction ln sur ]0 ; +∞[. 0,75pt\n   b) Calculer, en cm², l'aire du domaine limité par (C), l'axe des abscisses et les droites d'équations x = 1 et x = e. 1,75pt\n\nExercice 4 / 5 points\nUn grossiste de Maroua vend des lampes solaires. 60 % de son stock vient du fournisseur F1 et le reste du fournisseur F2. On sait que 5 % des lampes de F1 et 10 % des lampes de F2 sont défectueuses. Un client choisit une lampe au hasard dans ce stock.\n1. Quelle est la probabilité que la lampe choisie soit défectueuse ? 1,5pt\n2. La lampe choisie est défectueuse. Calculer la probabilité qu'elle provienne de F1. 1,5pt\n3. Un autre client achète 5 lampes ; le stock est assez grand pour assimiler ces choix à des tirages avec remise. Calculer, à 10^−3 près, la probabilité qu'il y ait au moins une lampe défectueuse parmi elles. 2pts",
+ "questions": [
+  {
+   "start": "Justifier, sans la résoudre, que (E) admet au moins",
+   "skills": [
+    "bezout"
+   ],
+   "answer": "PGCD(17 ; 12) = 1"
+  },
+  {
+   "start": "Vérifier que (5 ; 7) est solution de (E), puis résoudre",
+   "skills": [
+    "bezout"
+   ],
+   "answer": "x = 5 + 12k ; y = 7 + 17k, k ∈ ℤ"
+  },
+  {
+   "start": "Quel est le reste de la division euclidienne de 7^2026",
+   "skills": [
+    "congruences"
+   ],
+   "answer": "4"
+  },
+  {
+   "start": "Résoudre dans ℂ l'équation z² − 4z + 13 = 0.",
+   "skills": [
+    "racines-complexes"
+   ],
+   "answer": "S = {2 − 3i ; 2 + 3i}"
+  },
+  {
+   "start": "Mettre sous forme trigonométrique le nombre complexe",
+   "skills": [
+    "module-argument"
+   ],
+   "answer": "4[cos(−π/6) + i sin(−π/6)]"
+  },
+  {
+   "start": "Donner la nature et les éléments caractéristiques de",
+   "skills": [
+    "similitude"
+   ],
+   "answer": "similitude directe de centre Ω d'affixe 2, de rapport √2 et d'angle π/4"
+  },
+  {
+   "start": "Déterminer l'affixe de l'image par s du point A d'affixe",
+   "skills": [
+    "complexe-calcul",
+    "similitude"
+   ],
+   "answer": "−1 + 3i"
+  },
+  {
+   "start": "Déterminer la solution sur ℝ de l'équation différentielle",
+   "skills": [
+    "equa-diff"
+   ],
+   "answer": "y = 3e^(−3x) + 2"
+  },
+  {
+   "start": "Calculer la limite de f en +∞.",
+   "skills": [
+    "limites"
+   ],
+   "answer": "+∞"
+  },
+  {
+   "start": "Calculer f'(x) et dresser le tableau de variations",
+   "skills": [
+    "derivee-composee",
+    "extremum"
+   ],
+   "answer": "f'(x) = (x − 2)/x ; minimum 2 − 2 ln 2 en 2"
+  },
+  {
+   "start": "En déduire que f(x) > 0 pour tout x > 0.",
+   "skills": [
+    "extremum"
+   ],
+   "answer": "f(x) ≥ 2 − 2 ln 2 > 0"
+  },
+  {
+   "start": "Tracer la courbe (C).",
+   "skills": [
+    "derivee-composee",
+    "limites"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Montrer que la fonction H : x ↦ x ln x − x est une",
+   "skills": [
+    "primitive"
+   ],
+   "answer": "H'(x) = ln x"
+  },
+  {
+   "start": "Calculer, en cm², l'aire du domaine limité par (C),",
+   "skills": [
+    "integrale"
+   ],
+   "answer": "2e² − 10 ≈ 4,78 cm²"
+  },
+  {
+   "start": "Quelle est la probabilité que la lampe choisie soit",
+   "skills": [
+    "arbre-proba"
+   ],
+   "answer": "0,07"
+  },
+  {
+   "start": "La lampe choisie est défectueuse. Calculer la probabilité",
+   "skills": [
+    "arbre-proba"
+   ],
+   "answer": "3/7"
+  },
+  {
+   "start": "Un autre client achète 5 lampes ; le stock est assez",
+   "skills": [
+    "binomiale"
+   ],
+   "answer": "0,304"
+  }
+ ],
+ "p2": [
+  "S = {(5 + 12k ; 7 + 17k), k ∈ ℤ}",
+  null,
+  "4",
+  "S = {2 − 3i ; 2 + 3i}",
+  null,
+  "similitude directe de rapport √2 et d'angle π/4, de centre d'affixe 2",
+  "−1 + 3i",
+  "y = 3e^(−3x) + 2",
+  "+∞ en +∞",
+  "f'(x) = 1 − 2/x",
+  null,
+  null,
+  null,
+  null,
+  "0,07",
+  "3/7",
+  "p ≈ 0,304"
+ ]
+}

@@ -201,6 +201,47 @@ describe("écritures protégées", () => {
   });
 });
 
+describe("épreuves ajoutées par un élève : à lui seul, pour les quatre opérations", () => {
+  const paper = (studentId: string) => ({ studentId, title: "Séquence 2", subjectCode: "MATH", lang: "fr", curriculumCode: "CM-FR", levelCode: "SECONDE", rawText: "1. Calculer 2 + 3.", engineVersion: 1, answersAt: new Date() });
+  let p = "", q = "", m = "";
+  beforeAll(async () => {
+    [p, q, m] = await asUser(prisma, ids.studentA!, async (tx) => {
+      const a = await tx.examPaper.create({ data: paper(ids.studentA!) }), b = await tx.examQuestion.create({ data: { paperId: a.id, studentId: ids.studentA!, position: 0, label: "1.", statement: "", body: "Calculer 2 + 3." } });
+      return [a.id, b.id, (await tx.examMock.create({ data: { paperId: a.id, studentId: ids.studentA!, items: [], durationMinutes: 30 } })).id] as const;
+    }) as [string, string, string];
+  });
+  it.each(["studentB", "parentA", "teacherA", "schoolAdmin1", "reviewer", "admin"])("%s ne lit, ne change et ne supprime rien", async (k) => {
+    await asUser(prisma, ids[k]!, async (tx) => {
+      expect([await tx.examPaper.count(), await tx.examQuestion.count(), await tx.examMock.count()]).toEqual([0, 0, 0]);
+      expect((await tx.examPaper.updateMany({ where: { id: p }, data: { title: "volé" } })).count).toBe(0);
+      expect((await tx.examQuestion.updateMany({ where: { id: q }, data: { body: "volé" } })).count).toBe(0);
+      expect((await tx.examMock.updateMany({ where: { id: m }, data: { score: 20 } })).count).toBe(0);
+      expect((await tx.examPaper.deleteMany({ where: { id: p } })).count + (await tx.examQuestion.deleteMany({ where: { id: q } })).count + (await tx.examMock.deleteMany({ where: { id: m } })).count).toBe(0);
+    });
+    expect((await prisma.examPaper.findUniqueOrThrow({ where: { id: p } })).title).toBe("Séquence 2");
+  });
+  it("personne ne dépose au nom d'un autre, ni n'accroche une question à l'épreuve d'un autre", async () => {
+    await expect(asUser(prisma, ids.studentB!, (tx) => tx.examPaper.create({ data: paper(ids.studentA!) }))).rejects.toThrow();
+    await expect(asUser(prisma, ids.studentB!, (tx) => tx.examQuestion.create({ data: { paperId: p, studentId: ids.studentA!, position: 1, label: "2.", statement: "", body: "x" } }))).rejects.toThrow();
+    // même en se nommant lui-même, la clé composée refuse
+    await expect(asUser(prisma, ids.studentB!, (tx) => tx.examQuestion.create({ data: { paperId: p, studentId: ids.studentB!, position: 1, label: "2.", statement: "", body: "x" } }))).rejects.toThrow();
+    await expect(asUser(prisma, ids.studentA!, (tx) => tx.examPaper.update({ where: { id: p }, data: { studentId: ids.studentB! } }))).rejects.toThrow();
+  });
+  it("un signalement vient de l'élève de la question ; l'administration le lit et le clôt, l'élève ne le clôt pas", async () => {
+    const report = (studentId: string) => ({ studentId, questionId: q, subjectCode: "MATH", levelCode: "SECONDE", lang: "fr", statement: "", body: "Calculer 2 + 3." });
+    await expect(asUser(prisma, ids.studentB!, (tx) => tx.examQuestionReport.create({ data: report(ids.studentB!) }))).rejects.toThrow();
+    const r = await asUser(prisma, ids.studentA!, (tx) => tx.examQuestionReport.create({ data: report(ids.studentA!) }));
+    expect((await asUser(prisma, ids.studentA!, (tx) => tx.examQuestionReport.updateMany({ where: { id: r.id }, data: { resolvedAt: new Date() } }))).count).toBe(0);
+    for (const k of ["studentB", "teacherA", "parentA"]) expect(await asUser(prisma, ids[k]!, (tx) => tx.examQuestionReport.count())).toBe(0);
+    expect((await asUser(prisma, ids.admin!, (tx) => tx.examQuestionReport.updateMany({ where: { id: r.id }, data: { resolvedAt: new Date() } }))).count).toBe(1);
+  });
+  it("l'élève supprime son épreuve : questions et copies partent avec, le signalement perd son lien", async () => {
+    await asUser(prisma, ids.studentA!, (tx) => tx.examPaper.delete({ where: { id: p } }));
+    expect([await prisma.examPaper.count(), await prisma.examQuestion.count(), await prisma.examMock.count()]).toEqual([0, 0, 0]);
+    expect((await prisma.examQuestionReport.findFirstOrThrow()).questionId).toBeNull();
+  });
+});
+
 describe("isolation entre établissements et contenus", () => {
   it("l'admin d'un établissement ne voit pas un autre établissement", async () => {
     const schools = await asUser(prisma, ids.schoolAdmin1!, (tx) => tx.school.findMany());

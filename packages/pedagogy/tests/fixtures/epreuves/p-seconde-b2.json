@@ -1,0 +1,150 @@
+{
+ "id": "p-seconde-b2",
+ "subject": "PHYSICS",
+ "curriculum": "CM-FR",
+ "level": "SECONDE",
+ "track": "C",
+ "lang": "fr",
+ "text": "COMPLEXE SCOLAIRE BILINGUE LES PIONNIERS DE BERTOUA\nClasse : 2nde C          Séquence n° 4          Durée : 2 h          Coef : 3\nÉPREUVE DE PHYSIQUE\nOn prendra g = 10 N/kg.\n\nPARTIE A : ÉVALUATION DES RESSOURCES / 14 pts\n\nExercice 1 : Vérification des savoirs / 3 pts\n1.1. Définir : référentiel. 1pt\n1.2. Énoncer le principe de l'inertie. 1pt\n1.3. Un voyageur est assis dans un car qui roule vers Batouri. Est-il en mouvement ou au repos par rapport au siège ? par rapport à un arbre de la route ? Justifier. 1pt\n\nExercice 2 : Application des savoirs / 6 pts\n2.1. Un élève mesure la longueur d'un cahier et trouve 21,4 cm à 0,1 cm près. Donner un encadrement de cette longueur. 1pt\n2.2. Un moto-taximan parcourt 18 km en 24 min. Calculer sa vitesse moyenne en m/s. 1pt\n2.3. Un résistor porte dans l'ordre les anneaux marron, noir, rouge et or. Quelle est la valeur de sa résistance ? 1pt\n2.4. Un rayon lumineux passe de l'air (indice 1) dans un bloc de verre d'indice 1,5.\n   a) L'angle d'incidence vaut 45°. Calculer l'angle de réfraction. 1,5pt\n   b) La lumière se propage maintenant du verre vers l'air. Au-delà de quel angle d'incidence n'y a-t-il plus de rayon réfracté ? 1,5pt\n\nExercice 3 : Utilisation des savoirs / 5 pts\n3.1. Une boule de masse 500 g est accrochée à l'extrémité libre d'un ressort vertical de raideur k = 50 N/m. L'ensemble est immobile.\n   a) Faire un schéma et y représenter les forces appliquées à la boule. 1pt\n   b) Calculer l'intensité du poids de la boule. 0,5pt\n   c) En déduire l'allongement du ressort. 1pt\n3.2. Un générateur de tension constante 12 V alimente un conducteur R3 = 10 Ω monté en série avec l'association en dérivation de R1 = 60 Ω et R2 = 30 Ω.\n   a) Déterminer la résistance équivalente du circuit. 1pt\n   b) Quelle intensité le générateur débite-t-il ? 0,75pt\n   c) Calculer la tension aux bornes de R3. 0,75pt\n\nPARTIE B : ÉVALUATION DES COMPÉTENCES / 6 pts\nAu marché central, un pousseur démarre du repos et pousse son engin en ligne droite avec une accélération constante de 0,5 m/s² pendant 6 s, puis le lâche. La masse totale du pousse-pousse chargé est de 80 kg. Aussitôt, il heurte un deuxième pousse-pousse de 40 kg, immobile ; les deux engins restent accrochés l'un à l'autre. On néglige les frottements. Le vendeur d'œufs installé à côté ne craint rien tant que l'ensemble repart à moins de 2,5 m/s.\n1. Quelle distance le pousseur a-t-il parcourue avant de lâcher son engin ? 2pts\n2. Calculer la vitesse du pousse-pousse à cet instant. 1,5pt\n3. Le vendeur d'œufs a-t-il raison d'être tranquille ? 2,5pts",
+ "questions": [
+  {
+   "start": "Définir : référentiel.",
+   "skills": [
+    "p-relativite"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Énoncer le principe de l'inertie.",
+   "skills": [
+    "p-inertie"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Un voyageur est assis dans un car qui roule vers Batouri.",
+   "skills": [
+    "p-relativite"
+   ],
+   "answer": "au repos par rapport au siège ; en mouvement par rapport à l'arbre"
+  },
+  {
+   "start": "Un élève mesure la longueur d'un cahier et trouve 21,4",
+   "skills": [
+    "p-incertitude"
+   ],
+   "answer": "21,3 cm ≤ L ≤ 21,5 cm"
+  },
+  {
+   "start": "Un moto-taximan parcourt 18 km en 24 min. Calculer",
+   "skills": [
+    "p-vitesse"
+   ],
+   "answer": "12,5 m/s"
+  },
+  {
+   "start": "Un résistor porte dans l'ordre les anneaux marron,",
+   "skills": [
+    "e-couleurs"
+   ],
+   "answer": "1 000 Ω à 5 % près"
+  },
+  {
+   "start": "L'angle d'incidence vaut 45°. Calculer l'angle de réfraction.",
+   "skills": [
+    "o-refraction"
+   ],
+   "answer": "28,1°"
+  },
+  {
+   "start": "La lumière se propage maintenant du verre vers l'air.",
+   "skills": [
+    "o-reflexion-totale"
+   ],
+   "answer": "41,8°"
+  },
+  {
+   "start": "Faire un schéma et y représenter les forces appliquées",
+   "skills": [
+    "p-equilibre-2"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer l'intensité du poids de la boule.",
+   "skills": [
+    "p-poids"
+   ],
+   "answer": "5 N"
+  },
+  {
+   "start": "En déduire l'allongement du ressort.",
+   "skills": [
+    "p-hooke"
+   ],
+   "answer": "10 cm"
+  },
+  {
+   "start": "Déterminer la résistance équivalente du circuit.",
+   "skills": [
+    "e-association"
+   ],
+   "answer": "30 Ω"
+  },
+  {
+   "start": "Quelle intensité le générateur débite-t-il ?",
+   "skills": [
+    "e-ohm"
+   ],
+   "answer": "0,4 A"
+  },
+  {
+   "start": "Calculer la tension aux bornes de R3.",
+   "skills": [
+    "e-ohm"
+   ],
+   "answer": "4 V"
+  },
+  {
+   "start": "Quelle distance le pousseur a-t-il parcourue avant",
+   "skills": [
+    "p-mrua"
+   ],
+   "answer": "9 m"
+  },
+  {
+   "start": "Calculer la vitesse du pousse-pousse à cet instant.",
+   "skills": [
+    "p-mrua"
+   ],
+   "answer": "3 m/s"
+  },
+  {
+   "start": "Le vendeur d'œufs a-t-il raison d'être tranquille ?",
+   "skills": [
+    "p-choc-vitesse",
+    "p-qdm"
+   ],
+   "answer": "oui : v = 2 m/s < 2,5 m/s"
+  }
+ ],
+ "p2": [
+  null,
+  null,
+  null,
+  null,
+  "v ≈ 12,5 m/s",
+  "R = 1 000 Ω ± 5 %",
+  "r ≈ 28,1°",
+  "41,8°",
+  null,
+  "P ≈ 5 N",
+  "x ≈ 10 cm",
+  "Re = 30 Ω",
+  "I = 0,4 A",
+  "U3 = 4 V",
+  null,
+  "v ≈ 3 m/s",
+  null
+ ]
+}

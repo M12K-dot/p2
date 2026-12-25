@@ -205,7 +205,12 @@ const factoriserS: Solveur = (s) => {
   if (!f) return null;
   const { racines } = racinesRationnelles(p), etapes = [`${pre}${ecrire(x.e)}`];
   const com = facteurCommun(x.e, x.v);
-  if (com) etapes.push(s.t(`${com} est un facteur commun : on le met en facteur.`, `${com} is a common factor: take it out.`));
+  const dc = com ? null : differenceDeCarres(x.e, p, x.v);
+  if (dc) {
+    const dit = s.t(`On reconnaît A² − B² = (A − B)(A + B), avec A = ${dc.A} et B = ${dc.B}.`, `Recognise A² − B² = (A − B)(A + B), with A = ${dc.A} and B = ${dc.B}.`), l = dc.lignes.map((z) => `${pre}${z}`);
+    etapes.push(...(dc.sorti ? [l[0]!, dit, ...l.slice(1)] : [dit, ...l]));
+  }
+  else if (com) etapes.push(s.t(`${com} est un facteur commun : on le met en facteur.`, `${com} is a common factor: take it out.`));
   else if (deg(p) === 2) {
     const [c, b, a] = p as [Q, Q, Q];
     const carre = (q: Q) => { const r = valeurRacine(q); return r; };
@@ -217,6 +222,20 @@ const factoriserS: Solveur = (s) => {
   etapes.push(`${pre}${f}`, s.t(`Vérification : en développant, on retrouve ${ecrirePoly(p, x.v)}.`, `Check: expanding gives back ${ecrirePoly(p, x.v)}.`));
   return { competence: "factoriser", reponse: `${pre}${f}`, etapes };
 };
+/** A² − B² quand on le voit dans l'écriture : (3x − 2)² − 16, 9x² − 25, 3x² − 48. */
+function differenceDeCarres(e: E, p: P, v: string): { A: string; B: string; lignes: string[]; /** Un nombre a d'abord été mis en facteur. */ sorti?: boolean } | null {
+  const racine = (t: E): P | null => {
+    if (t.k === "b" && t.op === "^" && t.b.k === "n" && t.b.v.eq(Q.of(2))) { const u = polyDe(t.a, v); return u && deg(u) <= 1 ? u : null; }
+    const u = polyDe(t, v); if (!u) return null; const d = deg(u), r = valeurRacine(u[d] ?? Q.ZERO);
+    return r && (d === 0 || (d === 2 && u[0]!.isZero() && u[1]!.isZero())) ? (d ? [Q.ZERO, r] : [r]) : null;
+  };
+  const somme = (a: P, b: P, k: 1 | -1): P => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => (a[i] ?? Q.ZERO).add((b[i] ?? Q.ZERO).mul(Q.of(k)))), par = (a: P) => ecrirePoly(a, v);
+  if (e.k === "b" && e.op === "-") { const A = racine(e.a), B = racine(e.b); if (A && B && deg(A) === 1) { const a = par(A), b = par(B), g = B.length > 1 ? `(${b})` : b, m = somme(A, B, -1), n = somme(A, B, 1); return { A: a, B: b, lignes: [`[${a} − ${g}][${a} + ${g}]`, ...(deg(m) && deg(n) ? [`(${par(m)})(${par(n)})`] : [])] }; } }
+  if (deg(p) !== 2 || !p[1]!.isZero() || p[0]!.isZero()) return null;
+  // 3x² − 48 : on sort d'abord le facteur commun
+  const k = p[2]!, m = valeurRacine(p[0]!.div(k).neg()); if (!m || k.eq(Q.ONE) || k.sign() < 0 || !k.isInteger()) return null;
+  return { A: v, B: ecrireQ(m), sorti: true, lignes: [`${ecrireQ(k)}(${v}² − ${ecrireQ(m.mul(m))})`, `${ecrireQ(k)}(${v} − ${ecrireQ(m)})(${v} + ${ecrireQ(m)})`] };
+}
 const valeurRacine = (q: Q): Q | null => { if (q.sign() <= 0) return null; const r = valeurExacte({ k: "f", n: "√", a: { k: "n", v: q } }); return r.kind === "exact" && r.q.isZero() ? r.p : null; };
 function facteurCommun(e: E, v: string): string | null {
   const facteurs = (x: E): P[] => (x.k === "neg" ? facteurs(x.a) : x.k === "b" && x.op === "*" ? [...facteurs(x.a), ...facteurs(x.b)] : x.k === "b" && x.op === "^" && x.b.k === "n" ? facteurs(x.a) : [polyDe(x, v) ?? []]);

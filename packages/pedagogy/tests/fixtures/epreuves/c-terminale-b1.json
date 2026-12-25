@@ -1,0 +1,151 @@
+{
+ "id": "c-terminale-b1",
+ "subject": "CHEMISTRY",
+ "curriculum": "CM-FR",
+ "level": "TERMINALE",
+ "track": "D",
+ "lang": "fr",
+ "text": "COMPLEXE SCOLAIRE LA SANAGA D'ÉDÉA\nConseil d'enseignement : Chimie – SVT\nÉVALUATION DE FIN DE TRIMESTRE            Terminale D            3 heures            Coef 2\n\nEXERCICE 1 : LA VITESSE D'UNE RÉACTION                               4,5 points\nL'eau oxygénée des pharmacies se décompose lentement selon l'équation : 2 H₂O₂ → 2 H₂O + O₂.\nOn suit, à température constante, l'évolution de la concentration restante en eau oxygénée.\n\nt en min               0        10       20       30       40       60\n[H₂O₂] en mol/L      0,100    0,078    0,061    0,048    0,038    0,023\n\n1-1) Représenter graphiquement [H₂O₂] = f(t).                                   1 pt\n1-2) Calculer la vitesse moyenne de disparition de l'eau oxygénée entre les instants t₁ = 10 min et t₂ = 30 min.   1 pt\n1-3) Au bout de combien de temps la moitié de l'eau oxygénée de départ a-t-elle disparu ?       1,5 pt\n1-4) Proposer deux façons de rendre cette décomposition plus rapide.         1 pt\n\nEXERCICE 2 : UN ACIDE DU COMMERCE                                    5,5 points\nLe pH d'une solution S d'acide éthanoïque CH₃COOH de concentration molaire 0,010 mol/L est égal à 3,4 à 25 °C.\n2-1) Prouver que l'acide éthanoïque est un acide faible.          1 pt\n2-2) Écrire l'équation de sa réaction avec l'eau.               1 pt\n2-3) Déterminer le pKa du couple CH₃COOH/CH₃COO⁻.            2 pts\n2-4) On verse progressivement dans 50 mL de S une solution d'hydroxyde de sodium à 0,020 mol/L. Quel volume de base a-t-on ajouté lorsque l'équivalence est atteinte ?   1,5 pt\n\nEXERCICE 3 : CHIMIE ORGANIQUE                                        5 points\nL'odeur de certains vernis à ongles est due à un ester E de formule brute C₄H₈O₂, préparé à partir de l'éthanol et d'un acide carboxylique A.\n3-1) Trouver la formule semi-développée de E et son nom.          1 pt\n3-2) Écrire l'équation-bilan de la synthèse de E.           0,75 pt\n3-3) Rappeler deux caractéristiques de cette réaction.           0,5 pt\n3-4) On chauffe à reflux 12 g de l'acide A avec 9,2 g d'éthanol. Lorsque la composition du mélange n'évolue plus, on isole 11,7 g d'ester. Quel est le rendement de la synthèse ? (C = 12 ; H = 1 ; O = 16, en g/mol)    1,5 pt\n3-5) L'alanine a pour formule CH₃-CH(NH₂)-COOH. Représenter en perspective ses deux énantiomères après avoir repéré par un astérisque le carbone asymétrique.    1,25 pt\n\nEXERCICE 4 : ÉVALUATION DES COMPÉTENCES                              5 points\nLe GIC « Femmes Dynamiques de Pongo » fabrique du savon de ménage en chauffant de l'huile de palme avec de la soude. On admettra que l'huile contient, en masse, 80 % de palmitine, le triester du glycérol et de l'acide palmitique C₁₅H₃₁-COOH, et que les autres constituants ne donnent pas de savon. Pour chaque cuisson, le groupe utilise 20 kg d'huile et la quantité de savon obtenue ne représente que 85 % de celle que prévoit la théorie. Le savon est découpé en morceaux de 200 g. Un supermarché de Douala vient de commander 80 morceaux à livrer après une seule cuisson.\nMasses molaires en g/mol : palmitine : 806 ; hydroxyde de sodium : 40 ; palmitate de sodium : 278.\nTâche A : Écrire l'équation-bilan de la réaction qui a lieu dans la marmite.       1,25 pt\nTâche B : Indiquer au GIC la masse minimale d'hydroxyde de sodium pur à prévoir pour une cuisson.     1,5 pt\nTâche C : Dire si la commande du supermarché pourra être honorée.         2,25 pts",
+ "questions": [
+  {
+   "start": "Représenter graphiquement [H₂O₂] = f(t).",
+   "skills": [
+    "c-courbe-vitesse"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer la vitesse moyenne de disparition de l'eau oxy",
+   "skills": [
+    "c-vitesse-moyenne"
+   ],
+   "answer": "1,5 × 10⁻³ mol/L/min"
+  },
+  {
+   "start": "Au bout de combien de temps la moitié de l'eau oxygénée",
+   "skills": [
+    "c-demi-reaction",
+    "c-courbe-vitesse"
+   ],
+   "answer": "28 min"
+  },
+  {
+   "start": "Proposer deux façons de rendre cette décomposition plus",
+   "skills": [
+    "c-facteurs-vitesse",
+    "c-catalyse"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Prouver que l'acide éthanoïque est un acide faible.",
+   "skills": [
+    "c-force-acide",
+    "c-ph-calcul"
+   ],
+   "answer": "[H₃O⁺] = 4,0 × 10⁻⁴ mol/L < 0,010 mol/L"
+  },
+  {
+   "start": "Écrire l'équation de sa réaction avec l'eau.",
+   "skills": [
+    "c-couples",
+    "c-force-acide"
+   ],
+   "answer": "CH₃COOH + H₂O ⇌ CH₃COO⁻ + H₃O⁺"
+  },
+  {
+   "start": "Déterminer le pKa du couple CH₃COOH/CH₃COO⁻.",
+   "skills": [
+    "c-pka",
+    "c-ph-calcul"
+   ],
+   "answer": "4,78"
+  },
+  {
+   "start": "On verse progressivement dans 50 mL de S une solution d",
+   "skills": [
+    "c-dosage"
+   ],
+   "answer": "25 mL"
+  },
+  {
+   "start": "Trouver la formule semi-développée de E et son nom.",
+   "skills": [
+    "c-esters",
+    "c-esterification"
+   ],
+   "answer": "CH₃-COO-CH₂-CH₃ (éthanoate d'éthyle)"
+  },
+  {
+   "start": "Écrire l'équation-bilan de la synthèse de E.",
+   "skills": [
+    "c-esterification"
+   ],
+   "answer": "CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O"
+  },
+  {
+   "start": "Rappeler deux caractéristiques de cette réaction.",
+   "skills": [
+    "c-esterification"
+   ],
+   "answer": null
+  },
+  {
+   "start": "On chauffe à reflux 12 g de l'acide A avec 9,2 g d'étha",
+   "skills": [
+    "c-rendement",
+    "c-esterification"
+   ],
+   "answer": "66,5 %"
+  },
+  {
+   "start": "L'alanine a pour formule CH₃-CH(NH₂)-COOH. Représenter",
+   "skills": [
+    "c-acides-amines",
+    "c-stereo"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Écrire l'équation-bilan de la réaction qui a lieu dans",
+   "skills": [
+    "c-saponification"
+   ],
+   "answer": "C₃H₅(OCO-C₁₅H₃₁)₃ + 3 NaOH → C₃H₅(OH)₃ + 3 C₁₅H₃₁-COONa"
+  },
+  {
+   "start": "Indiquer au GIC la masse minimale d'hydroxyde de sodium",
+   "skills": [
+    "c-saponification",
+    "c-stoechio"
+   ],
+   "answer": "2,38 kg"
+  },
+  {
+   "start": "Dire si la commande du supermarché pourra être honorée.",
+   "skills": [
+    "c-saponification",
+    "c-rendement"
+   ],
+   "answer": "70 morceaux"
+  }
+ ],
+ "p2": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  "CH₃COOH + H₂O ⇌ CH₃COO⁻ + H₃O⁺",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ]
+}

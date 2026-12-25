@@ -1,0 +1,144 @@
+{
+ "id": "m-quatrieme-b2",
+ "subject": "MATH",
+ "curriculum": "CM-FR",
+ "level": "QUATRIEME",
+ "track": null,
+ "lang": "fr",
+ "text": "GROUPE SCOLAIRE BILINGUE L'ÉTOILE DU MBÉRÉ\nMEIGANGA                                         Département de Mathématiques\nDEVOIR SURVEILLÉ DE LA QUATRIÈME SÉQUENCE\nClasse de 4e                    Durée : 2 heures                    Coef. : 4\n\nL'usage de la calculatrice est interdit.\n\nI- ACTIVITÉS NUMÉRIQUES / 6,5 pts\n1- Effectuer et simplifier : A = 3/4 + 5/6 ÷ 10/9. 1pt\n2- Écrire sous la forme d'une seule puissance de 10 le nombre B = (10^5 × 10^−2) / 10^−4. 1pt\n3- Donner l'écriture scientifique du nombre 0,000 482. 0,5pt\n4- Oumarou écrit sur sa copie que (−3)² = −9. A-t-il raison ? Explique. 0,5pt\n5- Développer puis réduire C = (2x − 5)(x + 3) − 2x². 1pt\n6- Factoriser l'expression D = 14ab − 21a². 0,5pt\n7- Résoudre dans ℚ :\n   a) 5x − 8 = 2x + 7 1pt\n   b) 4 − 3x ≥ 10 1pt\n\nII- ACTIVITÉS GÉOMÉTRIQUES / 4 pts\n1- Énoncer la propriété de Pythagore. 0,75pt\n2- On considère un triangle ABC rectangle en A tel que AB = 4,8 cm et AC = 3,6 cm. On note M le milieu du côté [BC].\n   a) Construire ce triangle en vraie grandeur et placer M. 1pt\n   b) Calculer la longueur BC. 1,25pt\n   c) Justifier que le point A appartient au cercle de centre M et de rayon 3 cm. 1pt\n\nIII- ORGANISATION DES DONNÉES / 2 pts\nVoici les notes obtenues par 20 élèves à un test d'informatique.\nNote sur 20 :         8     10     12     14     17\nNombre d'élèves :     3      6      5      4      2\nCalculer la moyenne de ce groupe d'élèves. 2pts\n\nIV- COMPÉTENCES / 6,5 pts\nAlhadji Bouba élève des bœufs près de Dir. Pour la saison sèche, il fait construire un réservoir d'eau cylindrique dont le rayon intérieur mesure 1 m et la hauteur 2,5 m. Au magasin, il achète 3 sacs de tourteau, tous au même prix, et paie 4 500 F de transport ; il dépense ainsi 58 500 F en tout. Il prend aussi une bâche affichée à 36 000 F sur laquelle le vendeur lui accorde une remise de 15 %.\nTâche 1 : Quel volume d'eau, en m³, ce réservoir peut-il contenir ? (π ≈ 3,14) 2pts\nTâche 2 : Trouver le prix d'un sac de tourteau. 2pts\nTâche 3 : Combien Alhadji Bouba paie-t-il réellement la bâche ? 2pts\nPropreté : 0,5pt",
+ "questions": [
+  {
+   "start": "Effectuer et simplifier : A = 3/4 + 5/6 ÷ 10/9.",
+   "skills": [
+    "fraction-calcul"
+   ],
+   "answer": "3/2"
+  },
+  {
+   "start": "Écrire sous la forme d'une seule puissance de 10 le",
+   "skills": [
+    "puissances"
+   ],
+   "answer": "10^7"
+  },
+  {
+   "start": "Donner l'écriture scientifique du nombre 0,000 482.",
+   "skills": [
+    "notation-scientifique"
+   ],
+   "answer": "4,82 × 10^−4"
+  },
+  {
+   "start": "Oumarou écrit sur sa copie que (−3)² = −9. A-t-il raison",
+   "skills": [
+    "puissances",
+    "relatifs"
+   ],
+   "answer": "non : (−3)² = 9"
+  },
+  {
+   "start": "Développer puis réduire C = (2x − 5)(x + 3) − 2x².",
+   "skills": [
+    "developper",
+    "reduire"
+   ],
+   "answer": "x − 15"
+  },
+  {
+   "start": "Factoriser l'expression D = 14ab − 21a².",
+   "skills": [
+    "factoriser"
+   ],
+   "answer": "7a(2b − 3a)"
+  },
+  {
+   "start": "5x − 8 = 2x + 7",
+   "skills": [
+    "equation-1"
+   ],
+   "answer": "x = 5"
+  },
+  {
+   "start": "4 − 3x ≥ 10",
+   "skills": [
+    "inequation"
+   ],
+   "answer": "x ≤ −2"
+  },
+  {
+   "start": "Énoncer la propriété de Pythagore.",
+   "skills": [
+    "pythagore"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Construire ce triangle en vraie grandeur et placer",
+   "skills": [
+    "pythagore"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer la longueur BC.",
+   "skills": [
+    "pythagore"
+   ],
+   "answer": "6 cm"
+  },
+  {
+   "start": "Justifier que le point A appartient au cercle de centre",
+   "skills": [
+    "pythagore",
+    "droites-remarquables"
+   ],
+   "answer": "MA = BC/2 = 3 cm"
+  },
+  {
+   "start": "Calculer la moyenne de ce groupe d'élèves.",
+   "skills": [
+    "stats"
+   ],
+   "answer": "11,7"
+  },
+  {
+   "start": "Quel volume d'eau, en m³, ce réservoir peut-il contenir",
+   "skills": [
+    "volume"
+   ],
+   "answer": "7,85 m³"
+  },
+  {
+   "start": "Trouver le prix d'un sac de tourteau.",
+   "skills": [
+    "equation-1"
+   ],
+   "answer": "18 000 F"
+  },
+  {
+   "start": "Combien Alhadji Bouba paie-t-il réellement la bâche",
+   "skills": [
+    "pourcentage"
+   ],
+   "answer": "30 600 F"
+  }
+ ],
+ "p2": [
+  "A = 3/2",
+  "10⁷",
+  "4,82 × 10⁻⁴",
+  null,
+  "C = x − 15",
+  null,
+  "x = 5",
+  "x ≤ −2, S = ]−∞ ; −2]",
+  null,
+  null,
+  "BC = 6 cm",
+  null,
+  "moyenne = 11,7",
+  "7,85 m³",
+  null,
+  "30 600 F"
+ ]
+}

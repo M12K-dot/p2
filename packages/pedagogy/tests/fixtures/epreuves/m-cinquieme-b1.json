@@ -1,0 +1,142 @@
+{
+ "id": "m-cinquieme-b1",
+ "subject": "MATH",
+ "curriculum": "CM-FR",
+ "level": "CINQUIEME",
+ "track": null,
+ "lang": "fr",
+ "text": "LYCÉE DE NKOLBIKOK II                                  Yaoundé, février 2026\nDépartement de Mathématiques\nDEVOIR SURVEILLÉ N° 4 — CLASSES DE CINQUIÈME — 2 HEURES\nL'usage de la calculatrice est interdit.\n\nEXERCICE 1                                                      4 points\n1.1 Calculer A = (−17) + 9 − (−6) + (−3).\n1.2 Calculer B = 5/6 − 3/8 + 1/4 et donner le résultat sous la forme d'une fraction irréductible.\n1.3 Effectuer 7/12 × 18/35 en simplifiant le plus possible.\n1.4 Donner la valeur du nombre 2^3 × 3 × 5^2.\n\nEXERCICE 2                                                      4 points\n2.1 Décomposer 180 et 264 en produits de facteurs premiers.\n2.2 En déduire le PPCM de 180 et 264.\n2.3 Deux cars de transport partent ensemble de la gare de Mvan à 6 h. Le premier repasse à la gare toutes les 36 minutes et le second toutes les 48 minutes. À quelle heure les deux cars se retrouveront-ils à la gare pour la première fois après leur départ ?\n\nEXERCICE 3                                                      1,5 point\nRépondre par VRAI ou FAUX.\na. Les diagonales de tout parallélogramme ont la même longueur.\nb. Deux angles de 37° et 53° sont complémentaires.\nc. Le nombre −12 est plus grand que le nombre −7.\n\nEXERCICE 4                                                      3,5 points\nEFG est un triangle tel que l'angle en E mesure 47° et l'angle en F mesure 68°. I est le milieu du côté [FG].\n4.1 Combien mesure l'angle en G ?\n4.2 Construire un tel triangle, puis le point H symétrique de E par rapport à I.\n4.3 Quelle est la nature du quadrilatère EFHG ? Justifier.\n\nEXERCICE 5 : À LA FERME                                         7 points\nM. Talla élève des poules pondeuses à Foumbot. Son réservoir d'eau est un pavé droit de 2,5 m de long, 1,6 m de large et 1,2 m de haut. Il a remarqué que 320 poules boivent 80 litres d'eau par jour. Il possède maintenant 500 poules. Cette semaine, il a ramassé 1 250 œufs mais 4 % de ces œufs sont cassés ; il range les œufs intacts dans des alvéoles de 30 œufs et vend chaque alvéole à 2 000 F.\ni) Combien de litres d'eau le réservoir plein peut-il contenir ?\nii) Pendant combien de jours entiers le réservoir plein suffira-t-il aux 500 poules ?\niii) Quelle somme M. Talla recevra-t-il s'il vend tous les œufs intacts de la semaine ?",
+ "questions": [
+  {
+   "start": "Calculer A = (−17) + 9 − (−6) + (−3).",
+   "skills": [
+    "relatifs"
+   ],
+   "answer": "−5"
+  },
+  {
+   "start": "Calculer B = 5/6 − 3/8 + 1/4 et donner le résultat",
+   "skills": [
+    "fraction-calcul"
+   ],
+   "answer": "17/24"
+  },
+  {
+   "start": "Effectuer 7/12 × 18/35 en simplifiant le plus",
+   "skills": [
+    "fraction-calcul"
+   ],
+   "answer": "3/10"
+  },
+  {
+   "start": "Donner la valeur du nombre 2^3 × 3 × 5^2.",
+   "skills": [
+    "puissances"
+   ],
+   "answer": "600"
+  },
+  {
+   "start": "Décomposer 180 et 264 en produits de facteurs",
+   "skills": [
+    "premiers"
+   ],
+   "answer": "180 = 2² × 3² × 5 ; 264 = 2³ × 3 × 11"
+  },
+  {
+   "start": "En déduire le PPCM de 180 et 264.",
+   "skills": [
+    "pgcd-ppcm"
+   ],
+   "answer": "3 960"
+  },
+  {
+   "start": "Deux cars de transport partent ensemble de la gare",
+   "skills": [
+    "pgcd-ppcm",
+    "duree"
+   ],
+   "answer": "8 h 24 min"
+  },
+  {
+   "start": "Les diagonales de tout parallélogramme ont la même",
+   "skills": [
+    "figures-planes"
+   ],
+   "answer": "faux"
+  },
+  {
+   "start": "Deux angles de 37° et 53° sont complémentaires.",
+   "skills": [
+    "angles"
+   ],
+   "answer": "vrai"
+  },
+  {
+   "start": "Le nombre −12 est plus grand que le nombre −7.",
+   "skills": [
+    "relatifs-ranger"
+   ],
+   "answer": "faux"
+  },
+  {
+   "start": "Combien mesure l'angle en G ?",
+   "skills": [
+    "angles"
+   ],
+   "answer": "65°"
+  },
+  {
+   "start": "Construire un tel triangle, puis le point H",
+   "skills": [],
+   "answer": null
+  },
+  {
+   "start": "Quelle est la nature du quadrilatère EFHG ?",
+   "skills": [
+    "figures-planes"
+   ],
+   "answer": "parallélogramme"
+  },
+  {
+   "start": "Combien de litres d'eau le réservoir plein peut-il",
+   "skills": [
+    "volume",
+    "conversion"
+   ],
+   "answer": "4 800 L"
+  },
+  {
+   "start": "Pendant combien de jours entiers le réservoir",
+   "skills": [
+    "proportion"
+   ],
+   "answer": "38 jours"
+  },
+  {
+   "start": "Quelle somme M. Talla recevra-t-il s'il vend tous",
+   "skills": [
+    "pourcentage",
+    "commerce"
+   ],
+   "answer": "80 000 F"
+  }
+ ],
+ "p2": [
+  "A = −5",
+  "17/24",
+  "3/10",
+  "600",
+  "180 = 2² × 3² × 5 ; 264 = 2³ × 3 × 11",
+  "PPCM(180 et 264) = 3960",
+  "8 h 24 min",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  "4 800 L",
+  null,
+  null
+ ]
+}

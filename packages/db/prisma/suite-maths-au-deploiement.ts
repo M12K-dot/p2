@@ -2,7 +2,8 @@
  * Chargement unique, en production, de la suite des maths (déc. 2026) : jeux des
  * leçons restantes (198/198), classes de concours (fermées) et fiches de leçon
  * enrichies. Ne fait rien hors production Vercel, ni si le chargement est déjà
- * fait (marque dans le journal). À retirer du build une fois passé.
+ * fait (marque dans le journal). Fait le 25 déc. 2026 par le build Vercel (96 jeux,
+ * 351 fiches mises à jour), puis retiré du build.
  *
  * - Rien n'est retiré ni réécrit côté jeux : seed-jeux n'ajoute que ce qui manque.
  * - Seules les classes déjà ouvertes reçoivent des contenus publiés ; les classes

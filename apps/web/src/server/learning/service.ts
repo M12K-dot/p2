@@ -84,6 +84,8 @@ export function viewOf(token: string, i: Instance): ExerciseView {
 }
 
 const nonce = () => randomBytes(12).toString("base64url");
+/** Un élément au hasard. */
+const pickOne = <T>(xs: readonly T[]): T => xs[randomBytes(4).readUInt32BE(0) % xs.length]!;
 const newSeed = () => (randomBytes(4).readUInt32BE(0) % 2 ** 31) + 1;
 
 // ───────── état du chapitre ─────────
@@ -239,7 +241,11 @@ export async function startLessonExercise(userId: string, chapterSlug: string, l
   const wanted = difficultyFor(skill?.state ?? emptyState(), state.rules).difficulty;
   const rows = await asUser(userId, (tx) => tx.exercise.findMany({ where: { lessonId: lesson.id, status: "PUBLISHED" }, orderBy: { difficulty: "asc" } }));
   if (rows.length === 0) throw new LearningError(404, "Aucun exercice publié pour cette leçon.");
-  const row = rows.reduce((best, r) => (Math.abs(r.difficulty - wanted) < Math.abs(best.difficulty - wanted) ? r : best), rows[0]!);
+  // Une leçon a plusieurs exercices par niveau : on donne celui que l'élève a le moins fait. À égalité, d'abord le jeu de base de la leçon, puis une situation au hasard.
+  const gap = Math.min(...rows.map((r) => Math.abs(r.difficulty - wanted))), near = rows.filter((r) => Math.abs(r.difficulty - wanted) === gap);
+  const tried = near.length < 2 ? new Map<string, number>() : new Map((await asUser(userId, (tx) => tx.exerciseAttempt.groupBy({ by: ["exerciseId"], where: { studentId: userId, context: "LESSON", contextId: lesson.id, exerciseId: { in: near.map((r) => r.id) } }, _count: { _all: true } }))).map((a) => [a.exerciseId, a._count._all]));
+  const least = Math.min(...near.map((r) => tried.get(r.id) ?? 0)), fresh = near.filter((r) => (tried.get(r.id) ?? 0) === least), base = fresh.filter((r) => !r.generator?.startsWith("cas-"));
+  const row = pickOne(base.length ? base : fresh);
   const d = (row.generator ? wanted : row.difficulty) as Difficulty;
   const seed = row.generator ? newSeed() : 0;
   const token = signTicket({ u: userId, e: row.id, ev: row.version, s: seed, d, c: "LESSON", x: lesson.id, n: nonce() });

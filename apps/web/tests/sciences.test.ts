@@ -18,6 +18,7 @@ const { registerUser } = await import("@/server/auth/service");
 const { arena } = await import("@/server/games/catalog");
 const games = await import("@/server/games/service");
 const learning = await import("@/server/learning/service");
+const { verifyTicket } = await import("@/server/learning/token");
 
 let db: PrismaClient, reviewer: string, n = 0;
 async function student(level: string, curriculum: string, track?: string): Promise<string> {
@@ -94,13 +95,30 @@ describe("chaque élève voit ses jeux de physique et de chimie, et seulement le
   });
 });
 
+describe("une leçon varie ses exercices", () => {
+  it("donne d'abord l'exercice de base, puis chaque situation avant de recommencer", async () => {
+    const id = await student("FORM_3", "CM-EN"), ch = SCIENCE_CHAPTERS.find((x) => x.level === "FORM_3" && x.subject === "PHYSICS")!, l = ch.lessons[0]!, seen: string[] = [];
+    const lesson = await db.lesson.findFirstOrThrow({ where: { slug: l.slug, chapter: { slug: ch.slug, academicLevel: { code: "FORM_3" } } } });
+    const rows = await db.exercise.findMany({ where: { lessonId: lesson.id, difficulty: 1 } });
+    expect(rows.length).toBeGreaterThan(3);
+    for (let k = 0; k < rows.length; k++) {
+      const ex = await learning.startLessonExercise(id, ch.slug, l.slug), e = verifyTicket(ex.token, id)!.e, row = rows.find((r) => r.id === e)!;
+      seen.push(row.generator!);
+      await db.exerciseAttempt.create({ data: { studentId: id, exerciseId: e, exerciseVersion: 1, context: "LESSON", contextId: lesson.id, answer: "x", isCorrect: false, score: 0, durationMs: 1 } });
+    }
+    expect(new Set(seen).size).toBe(rows.length);
+    expect(seen.findIndex((g) => g.startsWith("cas-"))).toBe(rows.filter((r) => !r.generator!.startsWith("cas-")).length);
+  }, 60_000);
+});
+
 describe("parties entières, gagnées avec les bonnes réponses", () => {
   it.each([["TERMINALE", "CM-FR", "C"], ["FORM_3", "CM-EN", undefined]] as const)("%s %s %s", async (level, cur, track) => {
     const id = await student(level, cur, track), codes = codesOf(await arena(id)).filter((x) => /-(phy|chi)-/.test(x) && !x.endsWith("-boss"));
     expect(codes.length).toBeGreaterThan(50);
     for (const code of codes) expect(await play(id, code), code).toBe("WON");
     const attempts = await db.exerciseAttempt.count({ where: { studentId: id } });
-    expect(attempts).toBe(codes.length * 5);
+    const rounds = new Map(SCIENCE_CHAPTERS.flatMap((c) => c.games.map((g) => [g.code, g.rules.rounds.length] as const)));
+    expect(attempts).toBe(codes.reduce((n, x) => n + rounds.get(x)!, 0)); // une réponse enregistrée par manche
   }, 180_000);
 });
 

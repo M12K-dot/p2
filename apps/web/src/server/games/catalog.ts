@@ -99,7 +99,12 @@ export async function arena(userId: string): Promise<Arena> {
     // requêtes en série : une transaction n'a qu'une connexion
     const hist = await history(tx, userId, chapters.flatMap((c) => c.games.map((g) => g.id)));
     const done = new Set((await tx.lessonProgress.findMany({ where: { studentId: userId, status: "COMPLETED", lesson: { chapterId: { in: chapterIds } } }, select: { lessonId: true } })).map((l) => l.lessonId));
-    const exercises = await tx.exercise.findMany({ where: { chapterId: { in: chapterIds }, status: "PUBLISHED", generator: { not: null } }, distinct: ["chapterId", "generator"], select: { chapterId: true, generator: true, skill: { select: { id: true, name: true } } } });
+    // Une ligne par type d'exercice et par chapitre, triée par la base : une classe de sciences en a des milliers, un par niveau et par situation.
+    const exercises = (!chapterIds.length ? [] : await tx.$queryRaw<{ chapterId: string; generator: string; id: string; name: string }[]>`
+      SELECT DISTINCT ON (x.chapter_id, x.generator) x.chapter_id AS "chapterId", x.generator, s.id, s.name
+      FROM exercises x JOIN skills s ON s.id = x.skill_id
+      WHERE x.chapter_id = ANY(${chapterIds}::uuid[]) AND x.status = 'PUBLISHED' AND x.generator IS NOT NULL
+      ORDER BY x.chapter_id, x.generator, x.created_at, x.id`).map(({ id, name, ...e }) => ({ ...e, skill: { id, name } }));
     const progress = await tx.learningProgress.findMany({ where: { studentId: userId, skillId: { in: [...new Set(exercises.map((e) => e.skill.id))] } } });
     return { student, chapters, hist, done, exercises, progress };
   });

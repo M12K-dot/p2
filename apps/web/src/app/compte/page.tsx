@@ -14,7 +14,7 @@ export default async function ComptePage() {
     ["Identifiant", s.user.username ?? "—"],
     ["Adresse e-mail", s.user.email ?? "—"],
     ["Rôles", s.user.roles.map((r) => ROLE[r] ?? r).join(", ")],
-    ["Double authentification", s.user.totpEnabled ? "Activée" : "Désactivée"],
+    ["Double authentification", s.user.mfaEnabled ? "Activée" : "Désactivée"],
   ];
   return (
     <div className="max-w-2xl space-y-6">

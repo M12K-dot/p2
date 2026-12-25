@@ -204,6 +204,7 @@ export async function deleteAccount(db: PrismaClient, actor: Actor, userId: stri
     await tx.passwordResetToken.deleteMany(own);
     await tx.totpRecoveryCode.deleteMany(own);
     await tx.totpFactor.deleteMany(own);
+    await tx.passkey.deleteMany(own);
     await tx.userRole.deleteMany(own);
     // Identité et données du compte.
     await tx.userProfile.deleteMany(own);

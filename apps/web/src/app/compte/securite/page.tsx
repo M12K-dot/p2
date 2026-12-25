@@ -1,8 +1,14 @@
+import { headers } from "next/headers";
 import { requireUser } from "@/server/auth/session";
 import { asUser } from "@/server/db";
 import { revokeSessionAction } from "@/app/actions/auth";
 import { Alert, Badge, Card } from "@/components/ui/card";
+import { Fold } from "@/components/ui/fold";
+import { PasskeyCard } from "@/components/forms/passkey-card";
 import { TotpCard } from "@/components/forms/totp-setup";
+import { deviceNames } from "@/lib/device";
+import { authDeps, rpOrNull } from "@/server/auth/deps";
+import { isRecentLogin } from "@/server/auth/service";
 
 export const metadata = { title: "Sécurité du compte" };
 
@@ -25,21 +31,43 @@ export default async function SecuritePage({ searchParams }: { searchParams: Pro
       select: { id: true, userAgent: true, createdAt: true, lastSeenAt: true },
     }),
   );
+  // Lecture sous RLS : chacun ne voit que ses propres clés.
+  const passkeys = await asUser(s.user.id, (tx) =>
+    tx.passkey.findMany({ where: { userId: s.user.id }, orderBy: { createdAt: "asc" }, select: { id: true, label: true, rpId: true, createdAt: true, lastUsedAt: true } }),
+  );
   const isAdmin = s.user.roles.includes("ADMIN") || s.user.roles.includes("REVIEWER");
+
+  const { method } = deviceNames((await headers()).get("user-agent"));
+  const recent = isAdmin && (await isRecentLogin(authDeps(), { sessionId: s.sessionId, userId: s.user.id }));
+  const here = rpOrNull()?.rpId;
 
   return (
     <div className="max-w-3xl space-y-8">
       <h1 className="text-3xl font-extrabold">Sécurité</h1>
-      {raison === "admin-2fa" && !s.user.totpEnabled ? (
-        <Alert tone="attention" title="Étape obligatoire">L'espace d'administration n'est accessible qu'avec la double authentification activée.</Alert>
+      {raison === "admin-2fa" && !s.user.mfaEnabled ? (
+        <Alert tone="attention" title="Étape obligatoire">L'espace d'administration s'ouvre après deux vérifications : ton mot de passe, puis cet appareil. Active-le ci-dessous, une seule fois. Si cet appareil ne le permet pas, ouvre les codes plus bas.</Alert>
       ) : null}
-      {raison === "relecture-2fa" && !s.user.totpEnabled ? (
-        <Alert tone="attention" title="Étape obligatoire">L'espace de relecture n'est accessible qu'avec la double authentification activée : votre avis décide de ce que les élèves verront.</Alert>
+      {raison === "relecture-2fa" && !s.user.mfaEnabled ? (
+        <Alert tone="attention" title="Étape obligatoire">L'espace de relecture s'ouvre après deux vérifications, le mot de passe puis cet appareil : votre avis décide de ce que les élèves verront.</Alert>
       ) : null}
 
-      <Card>
-        <TotpCard enabled={s.user.totpEnabled} mandatory={isAdmin} />
-      </Card>
+      {isAdmin && here ? (
+        <Card>
+          <PasskeyCard method={method} recent={recent} keys={passkeys.map((k) => ({
+            id: k.id, label: k.label, added: fmt.format(k.createdAt), used: k.lastUsedAt ? fmt.format(k.lastUsedAt) : null, elsewhere: k.rpId !== here,
+          }))} />
+        </Card>
+      ) : null}
+
+      {isAdmin ? (
+        <Fold title="Codes de secours par application" aside={s.user.totpEnabled ? "Activés" : "Facultatif"}>
+          <TotpCard enabled={s.user.totpEnabled} mandatory={isAdmin} />
+        </Fold>
+      ) : (
+        <Card>
+          <TotpCard enabled={s.user.totpEnabled} mandatory={isAdmin} />
+        </Card>
+      )}
 
       <Card className="space-y-4">
         <h2 className="text-xl font-bold">Sessions ouvertes</h2>

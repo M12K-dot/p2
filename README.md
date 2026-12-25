@@ -19,7 +19,7 @@ se publient avec `jeux:publish`, les programmes avec `programmes:publish`. BTS e
 
 | Dossier | Rôle |
 |---|---|
-| `packages/db` | Schéma Prisma (57 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
+| `packages/db` | Schéma Prisma (72 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
 | `packages/pedagogy` | Moteur mathématique exact (fractions, racines), correction avec diagnostic d'erreurs, générateurs d'exercices, moteur adaptatif, contenu du chapitre (sans dépendance à la base ni à une IA) |
 | `packages/game` | Plateau Phaser 3 (12 décors dessinés en formes vectorielles, chargé à la demande) et son banc d'essai Vite |
 | `apps/web` | Application Next.js 15 (App Router, TypeScript strict, Tailwind 4) |
@@ -41,7 +41,7 @@ ADMIN_PASSWORD='…' npm -w @p2/web run admin:create -- --email vous@exemple.com
 npm run dev                         # http://localhost:3000
 ```
 
-À la première connexion, l'administrateur doit activer la double authentification (TOTP).
+À la première connexion, l'administrateur doit activer un second facteur : Face ID (clé d'accès) ou codes TOTP.
 
 ## Tests
 

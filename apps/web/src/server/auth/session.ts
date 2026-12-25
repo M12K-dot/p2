@@ -48,6 +48,21 @@ export const getSession = cache(async (): Promise<ResolvedSession | null> => {
   return resolveSession(authDeps(), token);
 });
 
+/**
+ * Retour à la page Sécurité après une reconnexion demandée par elle. Le cookie
+ * ne porte qu'un oui : aucune adresse venue du navigateur n'est suivie.
+ */
+const BACK_COOKIE = "p2_retour_securite";
+export async function rememberSecurityPage() {
+  (await cookies()).set(BACK_COOKIE, "1", { httpOnly: true, secure: env().NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 600 });
+}
+export async function takeSecurityPage(): Promise<boolean> {
+  const jar = await cookies();
+  if (!jar.get(BACK_COOKIE)) return false;
+  jar.delete(BACK_COOKIE);
+  return true;
+}
+
 export const HOME_BY_ROLE: Record<RoleCode, string> = {
   ADMIN: "/admin",
   SCHOOL_ADMIN: "/enseignant",
@@ -65,7 +80,8 @@ export function homeFor(roles: RoleCode[]): string {
 
 /**
  * Garde serveur : utilisateur connecté, second facteur validé, rôle autorisé.
- * L'administration exige en plus que la double authentification soit activée.
+ * L'administration exige en plus un second facteur activé : clé d'accès (Face ID)
+ * ou codes TOTP. `requireTotp` demande l'un ou l'autre.
  */
 export async function requireUser(opts: { roles?: RoleCode[]; requireTotp?: boolean } = {}): Promise<ResolvedSession> {
   const s = await getSession();
@@ -74,7 +90,7 @@ export async function requireUser(opts: { roles?: RoleCode[]; requireTotp?: bool
   if (opts.roles && !opts.roles.some((r) => s.user.roles.includes(r))) redirect(homeFor(s.user.roles));
   // Administration et relecture décident de ce qui est publié : double authentification obligatoire.
   const sensitive = opts.requireTotp || (opts.roles?.includes("ADMIN") && opts.roles.length === 1);
-  if (sensitive && !s.user.totpEnabled) {
+  if (sensitive && !s.user.mfaEnabled) {
     redirect(`/compte/securite?raison=${opts.roles?.includes("REVIEWER") ? "relecture-2fa" : "admin-2fa"}`);
   }
   return s;

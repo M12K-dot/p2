@@ -7,7 +7,7 @@ import {
   AuthError, audit, authenticate, beginTotpSetup, completeMfa, confirmTotpSetup, disableTotp, rateLimit,
   registerUser, revokeSession,
 } from "@/server/auth/service";
-import { clearSessionCookie, clientIp, getSession, homeFor, requireUser, SESSION_COOKIE, setSessionCookie } from "@/server/auth/session";
+import { clearSessionCookie, clientIp, getSession, homeFor, requireUser, SESSION_COOKIE, setSessionCookie, takeSecurityPage } from "@/server/auth/session";
 import { asUser } from "@/server/db";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -25,7 +25,7 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   try {
     const r = await authenticate(authDeps(), { identifier: form.get("identifier"), password: form.get("password") }, await clientIp());
     await setSessionCookie(r.token);
-    dest = r.needsTotp ? "/connexion/verification" : "/tableau-de-bord";
+    dest = r.needsMfa ? "/connexion/verification" : (await takeSecurityPage()) ? "/compte/securite" : "/tableau-de-bord";
   } catch (e) {
     return fail(e);
   }
@@ -66,7 +66,7 @@ export async function verifyMfaAction(_: FormState, form: FormData): Promise<For
   } catch (e) {
     return fail(e);
   }
-  redirect(homeFor(s.user.roles));
+  redirect((await takeSecurityPage()) ? "/compte/securite" : homeFor(s.user.roles));
 }
 
 export async function logoutAction() {
@@ -79,7 +79,7 @@ export async function logoutAction() {
 export async function beginTotpAction(_: FormState): Promise<FormState> {
   const s = await requireUser();
   try {
-    const setup = await beginTotpSetup(authDeps(), s.user.id, s.user.email ?? s.user.username ?? s.user.id);
+    const setup = await beginTotpSetup(authDeps(), s.user.id, s.user.email ?? s.user.username ?? s.user.id, s.sessionId);
     return { data: { qrSvg: setup.qrSvg, secret: setup.secret } };
   } catch (e) {
     return fail(e);
@@ -90,7 +90,7 @@ export async function confirmTotpAction(_: FormState, form: FormData): Promise<F
   const s = await requireUser();
   try {
     // Pas de revalidatePath : la carte TOTP garde les codes de secours à l'écran.
-    const codes = await confirmTotpSetup(authDeps(), s.user.id, String(form.get("code") ?? ""));
+    const codes = await confirmTotpSetup(authDeps(), s.user.id, String(form.get("code") ?? ""), s.sessionId);
     return { ok: "Double authentification activée.", data: { recoveryCodes: codes } };
   } catch (e) {
     return fail(e);

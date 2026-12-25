@@ -25,7 +25,7 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
     select: {
       id: true, username: true, email: true, status: true, createdAt: true, lastLoginAt: true, deletedAt: true,
       profile: { select: { displayName: true } }, roles: { select: { role: { select: { code: true } } } }, totp: { select: { enabledAt: true } },
-      _count: { select: { sessions: true } },
+      _count: { select: { sessions: true, passkeys: true } },
     },
   });
   if (!u || u.deletedAt) notFound();
@@ -40,7 +40,7 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
       <header className="space-y-1">
         <h1 className="text-3xl font-extrabold">{u.profile?.displayName ?? "Compte"}</h1>
         <p className="text-encre-2"><span className="font-mono">{u.username ?? u.email}</span> · {codes.map((c) => ROLE[c] ?? c).join(", ")}</p>
-        <p className="text-sm text-encre-3">Créé le {fmt.format(u.createdAt)} · dernière connexion {u.lastLoginAt ? fmt.format(u.lastLoginAt) : "jamais"} · {u._count.sessions} session(s) · 2FA {u.totp?.enabledAt ? "activée" : "non activée"}</p>
+        <p className="text-sm text-encre-3">Créé le {fmt.format(u.createdAt)} · dernière connexion {u.lastLoginAt ? fmt.format(u.lastLoginAt) : "jamais"} · {u._count.sessions} session(s) · 2FA {u.totp?.enabledAt || u._count.passkeys ? "activée" : "non activée"}</p>
         <Badge tone={u.status === "ACTIVE" ? "kola" : "laterite"}>{u.status}</Badge>
       </header>
       {self ? <Card><p className="text-encre-2">C'est votre propre compte : son statut et ses rôles ne se modifient pas ici, et vous ne pouvez pas le supprimer.</p></Card> : (

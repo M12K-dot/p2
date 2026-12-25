@@ -37,6 +37,11 @@ enum PasswordResetPurpose {
   INVITATION // premier mot de passe d'un compte créé par un administrateur
 }
 
+enum WebauthnPurpose {
+  REGISTER // ajout d'une clé d'accès
+  LOGIN // second facteur à la connexion
+}
+
 enum ContentStatus {
   DRAFT
   IN_REVIEW
@@ -240,6 +245,8 @@ model User {
   sessions         Session[]
   totp             TotpFactor?
   recoveryCodes    TotpRecoveryCode[]
+  passkeys         Passkey[]
+  challenges       WebauthnChallenge[]
   passwordResets   PasswordResetToken[] @relation("PasswordResetOwner")
   resetsCreated    PasswordResetToken[] @relation("PasswordResetCreator")
   student          Student?
@@ -318,7 +325,8 @@ model Session {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenges WebauthnChallenge[]
 
   @@index([userId])
   @@index([expiresAt])
@@ -375,6 +383,52 @@ model TotpRecoveryCode {
 
   @@index([userId])
   @@map("totp_recovery_codes")
+}
+
+/// Clé d'accès (WebAuthn) : Face ID, Touch ID, Windows Hello. Second facteur après le mot de passe.
+/// Seule la clé publique est ici (SPKI DER, base64url).
+model Passkey {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  credentialId   String    @unique @map("credential_id")
+  publicKey      String    @map("public_key")
+  algorithm      Int
+  /// Domaine pour lequel la clé a été créée : elle ne marche que là.
+  rpId           String    @map("rp_id")
+  signCount      BigInt    @default(0) @map("sign_count")
+  backupEligible Boolean   @map("backup_eligible")
+  backedUp       Boolean   @map("backed_up")
+  transports     String[]  @default([])
+  label          String
+  lastUsedAt     DateTime? @map("last_used_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("passkeys")
+}
+
+/// Défi à usage unique d'une clé d'accès, lié à une session. Seul son SHA-256 est stocké.
+model WebauthnChallenge {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String          @map("user_id") @db.Uuid
+  sessionId     String          @map("session_id") @db.Uuid
+  purpose       WebauthnPurpose
+  challengeHash String          @unique @map("challenge_hash")
+  expiresAt     DateTime        @map("expires_at") @db.Timestamptz(6)
+  usedAt        DateTime?       @map("used_at") @db.Timestamptz(6)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+  @@index([expiresAt])
+  @@map("webauthn_challenges")
 }
 
 model RateLimitBucket {

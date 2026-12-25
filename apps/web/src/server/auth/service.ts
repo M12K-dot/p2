@@ -22,7 +22,8 @@ export class AuthError extends Error {
   constructor(
     public code:
       | "INVALID_CREDENTIALS" | "LOCKED" | "RATE_LIMITED" | "IDENTIFIER_TAKEN" | "INVALID_INPUT"
-      | "TOTP_INVALID" | "TOTP_LOCKED" | "TOTP_NOT_PENDING" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENABLED" | "FORBIDDEN" | "RESET_INVALID",
+      | "TOTP_INVALID" | "TOTP_LOCKED" | "TOTP_NOT_PENDING" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENABLED" | "FORBIDDEN" | "RESET_INVALID"
+      | "PASSKEY_INVALID" | "REAUTH_REQUIRED",
     message: string,
   ) {
     super(message);
@@ -33,6 +34,11 @@ const LOGIN_MAX_FAILS = 5;
 const LOGIN_LOCK_MIN = 15;
 const TOTP_MAX_FAILS = 5;
 const TOTP_LOCK_MIN = 15;
+
+/** Rôles qui décident de ce qui est publié ou des comptes : second facteur obligatoire. */
+export const PRIVILEGED_ROLES = ["ADMIN", "REVIEWER"] as const satisfies readonly RoleCode[];
+/** Changer la protection d'un compte exige une connexion complète de moins de quinze minutes. */
+export const RECENT_LOGIN_MIN = 15;
 
 const now = (d: AuthDeps) => (d.now ? d.now() : new Date());
 const addMin = (t: Date, m: number) => new Date(t.getTime() + m * 60_000);
@@ -176,7 +182,7 @@ export async function authenticate(d: AuthDeps, raw: unknown, ip: string | null)
   const ident = identifier.toLowerCase();
   const user = await d.db.user.findFirst({
     where: { OR: [{ email: ident }, { username: ident }], deletedAt: null },
-    include: { totp: { select: { enabledAt: true } } },
+    include: { totp: { select: { enabledAt: true } }, _count: { select: { passkeys: true } } },
   });
   if (!user) {
     await burnPasswordTime(password);
@@ -201,10 +207,11 @@ export async function authenticate(d: AuthDeps, raw: unknown, ip: string | null)
     throw new AuthError("INVALID_CREDENTIALS", "Identifiant ou mot de passe incorrect");
   }
   await d.db.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: now(d) } });
-  const needsTotp = Boolean(user.totp?.enabledAt);
-  const token = await createSession(d, user.id, { mfaPassed: !needsTotp, ip });
-  await audit(d, { actorUserId: user.id, action: "auth.login", entityType: "user", entityId: user.id, ip, metadata: { needsTotp } });
-  return { userId: user.id, token, needsTotp };
+  // Second facteur dû : codes TOTP ou clé d'accès (même faite pour une ancienne adresse du site).
+  const needsMfa = Boolean(user.totp?.enabledAt) || user._count.passkeys > 0;
+  const token = await createSession(d, user.id, { mfaPassed: !needsMfa, ip });
+  await audit(d, { actorUserId: user.id, action: "auth.login", entityType: "user", entityId: user.id, ip, metadata: { needsMfa } });
+  return { userId: user.id, token, needsMfa };
 }
 
 // ───────── Sessions (jeton opaque ; seul son SHA-256 est stocké) ─────────
@@ -213,7 +220,7 @@ export async function createSession(d: AuthDeps, userId: string, o: { mfaPassed:
   const token = randomToken(32);
   await d.db.session.create({
     data: {
-      userId, tokenHash: sha256(token), mfaPassed: o.mfaPassed,
+      userId, tokenHash: sha256(token), mfaPassed: o.mfaPassed, createdAt: now(d),
       expiresAt: new Date(now(d).getTime() + d.sessionTtlDays * 86_400_000),
       ipHash: hashIp(d, o.ip), userAgent: o.userAgent?.slice(0, 255) ?? null,
     },
@@ -232,6 +239,7 @@ export async function resolveSession(d: AuthDeps, token: string | undefined | nu
           profile: { select: { displayName: true } },
           roles: { select: { role: { select: { code: true } } } },
           totp: { select: { enabledAt: true } },
+          _count: { select: { passkeys: true } },
         },
       },
     },
@@ -255,6 +263,8 @@ export async function resolveSession(d: AuthDeps, token: string | undefined | nu
       displayName: s.user.profile?.displayName ?? s.user.username ?? "",
       roles: s.user.roles.map((r) => r.role.code) as RoleCode[],
       totpEnabled: Boolean(s.user.totp?.enabledAt),
+      /** Protégé par un second facteur, quel qu'il soit : codes TOTP ou clé d'accès. */
+      mfaEnabled: Boolean(s.user.totp?.enabledAt) || s.user._count.passkeys > 0,
     },
   };
 }
@@ -266,7 +276,33 @@ export async function revokeSession(d: AuthDeps, token: string) {
 
 // ───────── TOTP ─────────
 
-export async function beginTotpSetup(d: AuthDeps, userId: string, account: string) {
+/**
+ * Vrai si cette session a été ouverte (mot de passe) et validée (second facteur
+ * s'il y en a un) il y a moins de quinze minutes. Une session volée ou un
+ * téléphone laissé ouvert ne suffit donc pas pour changer la protection.
+ */
+export async function isRecentLogin(d: AuthDeps, who: { sessionId: string; userId: string }): Promise<boolean> {
+  const since = new Date(now(d).getTime() - RECENT_LOGIN_MIN * 60_000);
+  return (await d.db.session.count({ where: { id: who.sessionId, userId: who.userId, mfaPassed: true, createdAt: { gt: since }, expiresAt: { gt: now(d) } } })) === 1;
+}
+
+export async function assertRecentLogin(d: AuthDeps, who: { sessionId: string; userId: string }) {
+  if (!(await isRecentLogin(d, who))) throw new AuthError("REAUTH_REQUIRED", "Reconnecte-toi d'abord : c'est demandé pour changer la protection du compte.");
+}
+
+/**
+ * Un compte déjà protégé par une clé d'accès n'accepte un second moyen (les
+ * codes) que d'une session complète et récente : sinon, une session volée
+ * suffirait à s'ajouter une porte.
+ */
+async function assertMayAddTotp(d: AuthDeps, userId: string, sessionId?: string) {
+  if ((await d.db.passkey.count({ where: { userId } })) === 0) return;
+  if (!sessionId) throw new AuthError("REAUTH_REQUIRED", "Reconnecte-toi d'abord.");
+  await assertRecentLogin(d, { sessionId, userId });
+}
+
+export async function beginTotpSetup(d: AuthDeps, userId: string, account: string, sessionId?: string) {
+  await assertMayAddTotp(d, userId, sessionId);
   const existing = await d.db.totpFactor.findUnique({ where: { userId } });
   if (existing?.enabledAt) throw new AuthError("TOTP_ALREADY_ENABLED", "La double authentification est déjà active");
   const secret = generateTotpSecret();
@@ -302,14 +338,14 @@ async function checkTotpCode(d: AuthDeps, userId: string, code: string, requireE
 }
 
 /** Confirme l'activation et renvoie les codes de secours (affichés une seule fois). */
-export async function confirmTotpSetup(d: AuthDeps, userId: string, code: string) {
+export async function confirmTotpSetup(d: AuthDeps, userId: string, code: string, sessionId?: string) {
+  await assertMayAddTotp(d, userId, sessionId);
   await checkTotpCode(d, userId, code, false);
   const codes = generateRecoveryCodes();
   await d.db.$transaction([
     d.db.totpFactor.update({ where: { userId }, data: { enabledAt: now(d) } }),
     d.db.totpRecoveryCode.deleteMany({ where: { userId } }),
     d.db.totpRecoveryCode.createMany({ data: codes.map((c) => ({ userId, codeHash: sha256(c) })) }),
-    d.db.session.updateMany({ where: { userId }, data: { mfaPassed: true } }),
   ]);
   await audit(d, { actorUserId: userId, action: "auth.totp_enabled", entityType: "user", entityId: userId });
   return codes;
@@ -317,6 +353,8 @@ export async function confirmTotpSetup(d: AuthDeps, userId: string, code: string
 
 /** Second facteur à la connexion : code TOTP ou code de secours (usage unique). */
 export async function completeMfa(d: AuthDeps, sessionId: string, userId: string, code: string) {
+  // Compté ici aussi : un compte protégé par sa seule clé d'accès n'a pas le compteur d'échecs du TOTP.
+  if (!(await rateLimit(d, `mfa:code:${userId}`, 20, 900)).allowed) throw new AuthError("RATE_LIMITED", "Trop d'essais. Réessaie dans 15 minutes.");
   const trimmed = code.trim().toLowerCase();
   if (/^[a-z0-9]{5}-[a-z0-9]{5}$/.test(trimmed)) {
     const f = await d.db.totpFactor.findUnique({ where: { userId } });
@@ -341,12 +379,14 @@ export async function completeMfa(d: AuthDeps, sessionId: string, userId: string
 
 export async function disableTotp(d: AuthDeps, userId: string, code: string) {
   // Obligatoire pour l'administration et la relecture : refusé côté serveur, pas seulement masqué.
-  const privileged = await d.db.userRole.count({ where: { userId, role: { code: { in: ["ADMIN", "REVIEWER"] } } } });
+  const privileged = await d.db.userRole.count({ where: { userId, role: { code: { in: [...PRIVILEGED_ROLES] } } } });
   if (privileged > 0) throw new AuthError("FORBIDDEN", "La double authentification est obligatoire pour votre rôle");
   await checkTotpCode(d, userId, code, true);
+  // Les codes de secours restent tant qu'une clé d'accès protège le compte.
+  const keys = await d.db.passkey.count({ where: { userId } });
   await d.db.$transaction([
     d.db.totpFactor.delete({ where: { userId } }),
-    d.db.totpRecoveryCode.deleteMany({ where: { userId } }),
+    ...(keys === 0 ? [d.db.totpRecoveryCode.deleteMany({ where: { userId } })] : []),
   ]);
   await audit(d, { actorUserId: userId, action: "auth.totp_disabled", entityType: "user", entityId: userId });
 }

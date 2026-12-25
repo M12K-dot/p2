@@ -21,11 +21,11 @@ export const COMMENT_CEP = "CM2 : préparation au CEP, toutes les matières, ave
 const TIMEOUT = { timeout: 180_000, maxWait: 10_000 };
 type Report = { games: number; exercises: number; lessons: number; chapters: number; levels: string[] };
 
-export async function loadCep(db: PrismaClient, all: readonly ArcadeChapter[] = CEP_CHAPTERS): Promise<Report | "deja-fait"> {
+export async function loadCep(db: PrismaClient, all: readonly ArcadeChapter[] = CEP_CHAPTERS, via = VIA_CEP, comment = COMMENT_CEP): Promise<Report | "deja-fait"> {
   const reviewers = await db.user.findMany({ where: { roles: { some: { role: { code: "REVIEWER" } } } }, select: { id: true } });
   if (reviewers.length !== 1) throw new Error(`Jeux : un seul compte relecteur attendu, ${reviewers.length} trouvés.`);
   const reviewer = reviewers[0]!.id;
-  if (await db.auditLog.count({ where: { action: "games.publish", metadata: { path: ["via"], equals: VIA_CEP } } })) return "deja-fait";
+  if (await db.auditLog.count({ where: { action: "games.publish", metadata: { path: ["via"], equals: via } } })) return "deja-fait";
 
   const levels = [...new Set(all.map((c) => c.level))];
   if (levels.join() !== "CM2") throw new Error("CEP : seule la classe de CM2 est attendue, rien n'est chargé.");
@@ -46,11 +46,11 @@ export async function loadCep(db: PrismaClient, all: readonly ArcadeChapter[] = 
   return db.$transaction(async (tx) => {
     const now = await tx.chapter.findMany({ where: { ...ours, status: "IN_REVIEW" }, select: { id: true, version: true } }), ids = now.map((c) => c.id), chapters = { id: { in: ids } }, fresh = { chapterId: { in: ids }, status: "IN_REVIEW" as const };
     if (ids.length !== all.length) throw new Error(`CEP : ${ids.length} chapitres prêts sur ${all.length}, rien n'est publié.`);
-    await tx.contentReview.createMany({ data: now.map((c) => ({ chapterId: c.id, chapterVersion: c.version, reviewerUserId: reviewer, decision: "APPROVED" as const, comment: COMMENT_CEP })) });
+    await tx.contentReview.createMany({ data: now.map((c) => ({ chapterId: c.id, chapterVersion: c.version, reviewerUserId: reviewer, decision: "APPROVED" as const, comment })) });
     await tx.chapter.updateMany({ where: chapters, data: { status: "PUBLISHED", publishedAt: new Date() } });
     const exercises = (await tx.exercise.updateMany({ where: fresh, data: { status: "PUBLISHED" } })).count, lessons = (await tx.lesson.updateMany({ where: fresh, data: { status: "PUBLISHED" } })).count, games = (await tx.game.updateMany({ where: fresh, data: { status: "PUBLISHED" } })).count;
     const total: Report = { games, exercises, lessons, chapters: ids.length, levels };
-    await tx.auditLog.create({ data: { actorUserId: reviewer, action: "games.publish", entityType: "chapter", entityId: null, metadata: { via: VIA_CEP, ...total, newChapters: ids.length, lessonsUpdated: 0 } } });
+    await tx.auditLog.create({ data: { actorUserId: reviewer, action: "games.publish", entityType: "chapter", entityId: null, metadata: { via, ...total, newChapters: ids.length, lessonsUpdated: 0 } } });
     return total;
   }, TIMEOUT);
 }

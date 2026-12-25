@@ -61,8 +61,8 @@ const scenesOf = (gens: readonly ScienceName[], from = 0, part: "premieres" | "s
 };
 /** Manches d'un jeu en situation : cinq ou six, complétées par le jeu de base quand la leçon a peu de scènes. */
 const CAS_ROUNDS = 6;
-/** Un troisième jeu ne vaut la peine que s'il apporte au moins trois scènes que la leçon ne joue pas encore. */
-const FRESH_MIN = 3;
+/** Un troisième jeu ne vaut la peine que s'il apporte au moins deux scènes que la leçon ne joue pas encore. */
+const FRESH_MIN = 2;
 
 const cache = new Map<string, ReturnType<typeof generate>>();
 const sample = (n: ScienceName, l: Loc, seed: number, d: Difficulty) => {

@@ -118,7 +118,7 @@ export const QUETES_CHIMIE_SUITE = {
     title: ["Le menu des tomates sous serre", "Feeding the greenhouse tomatoes"],
     pitch: ["Les feuilles des tomates changent de couleur : il manque deux éléments. Trouve le bon sel, prépare le bidon et dis s'il tiendra toute la semaine.", "The tomato leaves are changing colour: two elements are missing. Find the right salt, prepare the drum and say whether it will last the week."],
     notions: ["c-engrais", "c-masse-molaire", "c-concentration", "c-mole", "c-dilution"],
-    classes: { "FORM_4:CHEMISTRY": 3, "FORM_5:CHEMISTRY": 3, "BT:CHEMISTRY": 3, "BTS_1:CHEMISTRY": 3, "CONCOURS_BAC:CHEMISTRY": 3 },
+    classes: { "TERMINALE:CHEMISTRY": 3, "FORM_4:CHEMISTRY": 3, "FORM_5:CHEMISTRY": 3, "BT:CHEMISTRY": 3, "BTS_1:CHEMISTRY": 3, "CONCOURS_BAC:CHEMISTRY": 3 },
     steps: (r, d, c) => {
       const S = r.pick([
         { f: "KNO₃", els: ["N", "K"], need: ["d'azote (N) et de potassium (K)", "nitrogen (N) and potassium (K)"], M: 101, at: ["K : 39, N : 14, O : 16", "K: 39, N: 14, O: 16"], sum: "39 + 14 + 3 × 16", key: "K", a: 39, ka: "39" },
@@ -316,7 +316,7 @@ export const QUETES_CHIMIE_SUITE = {
     title: ["Le jus pressé la veille", "Juice squeezed the night before"],
     pitch: ["Pour gagner du temps, on presse les oranges le soir et on laisse la carafe ouverte sur la table. Au matin, que reste-t-il de la vitamine C ?", "To save time, the oranges are squeezed in the evening and the jug is left open on the table. In the morning, how much vitamin C is left?"],
     notions: ["c-dosage-redox", "c-demi", "c-redox", "c-dosage-redox", "c-concentration"],
-    classes: { "PREMIERE:CHEMISTRY": 3, "LOWER_SIXTH:CHEMISTRY": 3, "UPPER_SIXTH:CHEMISTRY": 3 },
+    classes: { "PREMIERE:CHEMISTRY": 3, "TERMINALE:CHEMISTRY": 3, "LOWER_SIXTH:CHEMISTRY": 3, "UPPER_SIXTH:CHEMISTRY": 3 },
     steps: (r, d, c) => {
       const v = r.int(7, 10), F = r.pick([50, 52, 54, 55, 56, 58, 60]), k = r.int(3, 8), m = round(0.88 * v, 2), C = round(4.4 * v, 1), CC = fl(c, C), n = 5 * v, loss = round((100 * (F - C)) / F, 0), drink = (200 * F) / C, dim = c.t("Vitamine C", "Vitamin C");
       const intro: Two = [`Un jus d'orange pressé le soir contenait ${F} mg de vitamine C pour 100 mL. On le dose au matin.`, `Orange juice squeezed in the evening held ${F} mg of vitamin C per 100 mL. It is titrated in the morning.`];

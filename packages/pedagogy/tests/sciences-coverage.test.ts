@@ -68,6 +68,13 @@ const A_COMPLETER = new Set(SUITE_ECRITE ? [] : ["CAP", "BT", "BTS_1", "BTS_2", 
 const kindOf = (code: string) => { const q = code.split("-quete-")[1]; return q ? (isNewQuest(q) ? 4 : 2) : /-(cas-[23]|controle)$/.test(code) || LATE_CAS.has(code) ? 3 : code.endsWith("-cas") ? 1 : 0; };
 /** Quelques leçons n'avaient aucune scène au premier envoi : leur jeu « en situation » arrive avec la suite. */
 const LATE_CAS = new Set(SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.endsWith("-cas") && !g.rules.rounds.some((r) => { const m = /^cas-(.+)-(\d+)\./.exec(r.generator); return m && Number(m[2]) <= premieresOf(m[1] as ScienceName); })).map((g) => g.code)));
+/** Jeux en ligne avant la suite, par classe et par matière (version 337c949 du 25 décembre 2026). */
+const EN_LIGNE_AVANT: Record<string, number> = {
+  "QUATRIEME PCT": 62, "TROISIEME PCT": 91, "SECONDE PHYSICS": 72, "SECONDE CHEMISTRY": 48, "PREMIERE PHYSICS": 138, "PREMIERE CHEMISTRY": 62, "TERMINALE PHYSICS": 192, "TERMINALE CHEMISTRY": 99,
+  "FORM_1 PHYSICS": 99, "FORM_1 CHEMISTRY": 73, "FORM_2 PHYSICS": 74, "FORM_2 CHEMISTRY": 51, "FORM_3 PHYSICS": 155, "FORM_3 CHEMISTRY": 92, "FORM_4 PHYSICS": 133, "FORM_4 CHEMISTRY": 82, "FORM_5 PHYSICS": 127, "FORM_5 CHEMISTRY": 109,
+  "LOWER_SIXTH PHYSICS": 120, "LOWER_SIXTH CHEMISTRY": 138, "UPPER_SIXTH PHYSICS": 231, "UPPER_SIXTH CHEMISTRY": 114,
+  "CAP PHYSICS": 27, "CAP CHEMISTRY": 27, "BT CHEMISTRY": 2, "BTS_1 PHYSICS": 47, "BTS_1 CHEMISTRY": 82, "BTS_2 PHYSICS": 24, "CONCOURS_BAC PHYSICS": 25, "CONCOURS_BAC CHEMISTRY": 19,
+};
 describe("chapitres de physique et de chimie", () => {
   const all = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS], games = SCIENCE_CHAPTERS.flatMap((c) => c.games);
   const twice = (xs: string[]) => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
@@ -102,6 +109,11 @@ describe("chapitres de physique et de chimie", () => {
     expect(quests.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 48 : 24);
     // 2 615 jeux étaient en ligne avant la suite : ils y sont toujours, et leur nombre double.
     expect(games.filter((g) => kindOf(g.code) < 3).length).toBeGreaterThanOrEqual(2615); expect(games.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 5230 : 3900);
+  });
+  it("chaque classe et chaque matière ont au moins deux fois les jeux qu'elles avaient en ligne", () => {
+    const now = new Map<string, number>(); for (const c of SCIENCE_CHAPTERS) now.set(`${c.level} ${c.subject}`, (now.get(`${c.level} ${c.subject}`) ?? 0) + c.games.length);
+    expect(Object.values(EN_LIGNE_AVANT).reduce((a, b) => a + b, 0)).toBe(2615);
+    expect([...now].filter(([k, n]) => n < 2 * (EN_LIGNE_AVANT[k] ?? Infinity)).map(([k, n]) => `${k} : ${n} jeux pour ${EN_LIGNE_AVANT[k]}`)).toEqual([]);
   });
   it("chaque leçon a son contrôle, qui revient sur les leçons d'avant ; jamais deux jeux de situations avec les mêmes scènes", () => {
     for (const c of SCIENCE_CHAPTERS) {

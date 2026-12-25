@@ -34,7 +34,7 @@ Aucune leçon de physique ou de chimie n'a été trouvée pour la 6e et la 5e : 
 
 ## Situations et quêtes (25 déc. 2026)
 
-- **Situations** : 1 283 scènes (`arcade/sciences/cas/*.ts`), quatre par notion de physique et trois par notion de chimie,
+- **Situations** : 1 280 scènes (`arcade/sciences/cas/*.ts`), quatre par notion de physique et trois par notion de chimie,
   pour les 353 notions principales des programmes. Trois profondeurs par scène : relation directe, une étape de plus,
   raisonnement inverse ou comparaison. Chaque leçon d'une classe ouverte a son jeu « en situation » (code `…-cas`) et les
   exercices correspondants. Une scène s'ajoute à la fin de sa liste : son rang fait partie de son nom.

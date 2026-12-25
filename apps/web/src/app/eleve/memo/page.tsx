@@ -5,6 +5,8 @@ import { buttonClass } from "@/components/ui/button";
 import { FlashDeck } from "@/components/memo/flash-deck";
 import { MemoSkillCard } from "@/components/memo/memo-skill";
 import { getT } from "@/i18n/server";
+import { WayDone } from "@/components/memo/ways/parts";
+import { WAYS, WAY_ICON } from "@/lib/memo-ways";
 import { requireUser } from "@/server/auth/session";
 import { memoBook } from "@/server/memo/service";
 
@@ -12,8 +14,6 @@ export async function generateMetadata() {
   const { t } = await getT();
   return { title: t.memo.title };
 }
-
-const METHODS = ["test", "rythme", "contraste", "phrase", "image"] as const;
 
 /** Carnet mémo : réviser ses cartes, retrouver une technique par compétence, apprendre à mémoriser. */
 export default async function MemoPage() {
@@ -58,13 +58,18 @@ export default async function MemoPage() {
       </div>
 
       <section aria-labelledby="methodes">
-        <h2 id="methodes" className="text-2xl font-bold sm:text-3xl">{t.howTitle}</h2>
+        <h2 id="methodes" className="scroll-mt-24 text-2xl font-bold sm:text-3xl">{t.howTitle}</h2>
         <p className="mt-1 max-w-2xl text-encre-2">{t.howText}</p>
         <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           {t.methods.map((m, i) => (
-            <li key={m.name} className={`flex gap-3 rounded-[var(--radius-card)] border border-trait bg-white p-4 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ndop-700 text-soleil-300"><Icon name={METHODS[i]!} /></span>
-              <div><h3 className="text-lg leading-tight font-bold">{m.name}</h3><p className="mt-1 leading-snug text-encre-2">{m.how}</p><p className="mt-2 text-sm font-semibold text-laterite-700">{m.tonight}</p></div>
+            <li key={m.name} className={`flex flex-col gap-3 rounded-[var(--radius-card)] border border-trait bg-white p-4 sm:p-5 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
+              <div className="flex items-start gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ndop-700 text-soleil-300"><Icon name={WAY_ICON[WAYS[i]!]} /></span>
+                <div className="min-w-0 space-y-1"><h3 className="text-lg leading-tight font-bold">{m.name}</h3><WayDone userId={s.user.id} way={WAYS[i]!} /></div>
+              </div>
+              <p className="leading-snug text-encre-2">{m.how}</p>
+              <p className="text-sm text-encre-3"><b className="text-laterite-700">{t.ways.noScreen}</b> {m.tonight}</p>
+              <Link href={`/eleve/memo/${WAYS[i]!}`} className={buttonClass("primaire", "md", "mt-auto self-start")}>{t.ways.go[WAYS[i]!]}</Link>
             </li>
           ))}
         </ol>

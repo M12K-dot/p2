@@ -16,7 +16,7 @@ const U: readonly (readonly [string, Dim, number, number?])[] = [
   ["km\\s*/\\s*h", "vit", 1 / 3.6], ["m\\s*/\\s*s(?!\\^)", "vit", 1], ["m\\s*[·.]?\\s*s\\^\\(?-1\\)?", "vit", 1], ["cm/s", "vit", 0.01], ["km/s", "vit", 1000], ["rad/s", "rad/s", 1],
   ["tr\\s*/\\s*min", "tr/min", 1], ["tours?\\s*(?:/|par)\\s*min(?:ute)?", "tr/min", 1], ["rpm", "tr/min", 1], ["dents", "dents", 1], ["teeth", "dents", 1], ["spires", "spires", 1], ["turns", "spires", 1],
   ["kWh", "J", 3.6e6], ["MWh", "J", 3.6e9], ["Wh", "J", 3600], ["MeV", "eV", 1e6], ["eV", "eV", 1], ["MJ", "J", 1e6], ["kJ", "J", 1e3], ["mJ", "J", 1e-3], ["J", "J", 1], ["MW", "W", 1e6], ["kW", "W", 1e3], ["mW", "W", 1e-3], ["W", "W", 1],
-  ["kV", "V", 1e3], ["mV", "V", 1e-3], ["V", "V", 1], ["mA", "A", 1e-3], ["[µμ]A", "A", 1e-6], ["A", "A", 1], ["k\\s?[ΩΩ]", "ohm", 1e3], ["[ΩΩ]", "ohm", 1], ["ohms?", "ohm", 1], ["[µμ]F", "F", 1e-6], ["nF", "F", 1e-9], ["pF", "F", 1e-12], ["mT", "T", 1e-3], ["T(?![a-z])", "T", 1], ["mH", "H", 1e-3], ["mWb", "Wb", 1e-3], ["Wb", "Wb", 1],
+  ["kV", "V", 1e3], ["mV", "V", 1e-3], ["V", "V", 1], ["mA", "A", 1e-3], ["[µμ]A", "A", 1e-6], ["A", "A", 1], ["k\\s?[ΩΩ]", "ohm", 1e3], ["[ΩΩ]", "ohm", 1], ["ohms?", "ohm", 1], ["[µμ]F", "F", 1e-6], ["nF", "F", 1e-9], ["pF", "F", 1e-12], ["mT", "T", 1e-3], ["T(?![a-z])", "T", 1], ["mH", "H", 1e-3], ["[µμ]H", "H", 1e-6], ["H(?![a-zA-Z0-9_^+₂])", "H", 1], ["mWb", "Wb", 1e-3], ["Wb", "Wb", 1],
   ["kHz", "Hz", 1e3], ["MHz", "Hz", 1e6], ["GHz", "Hz", 1e9], ["Hz", "Hz", 1], ["kBq", "Bq", 1e3], ["MBq", "Bq", 1e6], ["GBq", "Bq", 1e9], ["Bq", "Bq", 1], ["[µμ]C", "C", 1e-6], ["nC", "C", 1e-9], ["mC", "C", 1e-3], ["C(?![a-z])", "C", 1],
   ["kPa", "Pa", 1e3], ["hPa", "Pa", 100], ["Pa", "Pa", 1], ["bars?", "Pa", 1e5], ["atm", "Pa", 101325], ["cmHg", "cmHg", 1], ["mmHg", "cmHg", 0.1], ["kN", "N", 1e3], ["mN", "N", 1e-3], ["N\\s*[·.]?\\s*m(?![a-z/])", "Nm", 1], ["N(?![a-zA-Z])", "N", 1],
   ["°\\s?C", "temp", 1], ["degres? celsius", "temp", 1], ["K(?![a-z])", "K", 1], ["dioptries?", "delta", 1], ["δ", "delta", 1], ["°(?!\\s?C)", "deg", 1],
@@ -35,7 +35,7 @@ export function grandeurs(s: Sujet): Grandeur[] {
   let phrase = 0;
   for (const [ou, txt] of [["e", s.e], ["q", s.q]] as const) for (const ph of txt.split(/(?<=[.?!;])\s+|\n/)) {
     phrase++;
-    const p = ph.replace(/(\d)\s*°\s*([Cc])\b/g, "$1 °C").replace(/(?<![×x*.,\d]\s*)(?<![\d.,])10\^\(?(-?\d+)\)?/g, "1 × 10^($1)");
+    const p = ph.replace(/(\d)\s*°\s*([Cc])\b/g, "$1 °C").replace(/(?<![\d.,A-Za-z_])(\d{1,3}(?: \d{3})*) (?=\d{3}(?!\d))/g, (x) => x.replace(/ /g, "")).replace(/(?<![×x*.,\d]\s*)(?<![\d.,])10\^\(?(-?\d+)\)?/g, "1 × 10^($1)");
     for (const m of p.matchAll(RE)) {
       const u = UX.find((x) => x.re.test(m[4]!)); if (!u) continue;
       // « l'eau à 1 mol » : le signe moins collé à une plage « 2-5 cm » n'est pas un signe.

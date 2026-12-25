@@ -30,7 +30,7 @@ function aCalculer(s: Sujet, vars = ""): { nom: string; e: E; src: string } | nu
   if (cites.length === 1) return { nom: cites[0]![0], ...cites[0]![1] };
   if (cites.length) return null;
   // « 45,7 + 8,96 » posé seul, ou après « Calculer : ».
-  const m = /^(?:.*?(?:calcul\w*|effectu\w*|evaluate|work out|simplif\w*|suivants?|value of|determin\w*|find)\b[^0-9(√-]*)?(?=[-(√\d])/i.exec(s.q);
+  const m = /^(?:.*?(?:calcul\w*|effectu\w*|evaluate|work out|simplif\w*|suivants?|value of|determin\w*|find|ecri\w*|[ée]cri\w*|mettre|donner|d[ée]velopper et (?:simplifier|r[ée]duire))\b[^0-9(√-]*)?(?=[-(√\d])/i.exec(s.q);
   if (!m) return null;
   const x = expressionEnTete(s.q.slice(m[0].length), vars);
   if (!x || !/[+\-×*÷:/^√]/.test(x.src.replace(/^-/, ""))) return null;
@@ -40,7 +40,9 @@ function aCalculer(s: Sujet, vars = ""): { nom: string; e: E; src: string } | nu
 }
 
 const calculNumerique: Solveur = (s) => {
-  if (/(encadr|arrondi|approch|probab|limite|deriv|developp|factoris|resou|solve|forme? algebrique|complex|parmi|convert|…|\.\.\.|newton|base |_two|_five|_ten)/.test(s.pq)) return null;
+  // « Développer (2√3 − 1)² » : sans lettre, c'est un calcul avec des radicaux.
+  if (/developp/.test(s.pq) && !(/√/.test(s.q) && !/(?<![a-zà-ÿ])[a-z](?![a-zà-ÿ])/i.test(s.q.replace(/ et /g, " ")))) return null;
+  if (/(encadr|arrondi|approch|probab|limite|deriv|factoris|resou|solve|forme? algebrique|complex|parmi|convert|…|\.\.\.|newton|base |_two|_five|_ten)/.test(s.pq)) return null;
   const x = aCalculer(s);
   if (!x || variables(x.e).size || contient(x.e, (y) => y.k === "c" || (y.k === "f" && y.n !== "√"))) return null;
   if (/_/.test(x.src) || /[+×]\s*(…|\.\.\.)/.test(`${s.q} ${s.e}`)) return null;

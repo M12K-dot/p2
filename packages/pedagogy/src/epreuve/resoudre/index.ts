@@ -14,12 +14,24 @@ import { COLLEGE } from "./maths-college";
 import { PCT_MATHS } from "./maths-college";
 import { MATHS_SUITE, serieDite } from "./maths-suite";
 import { CHIMIE_SUITE, PHYSIQUE_SUITE } from "./sciences-suite";
+import { MATHS_SUITE2 } from "./maths-suite2";
+import { CHIMIE_SUITE2, PHYSIQUE_SUITE2 } from "./sciences-suite2";
 import { LYCEE } from "./maths-lycee";
 import { CHIMIE, NUCLEAIRE } from "./chimie";
 import { PHYSIQUE } from "./physique";
 
 export type { Corrige };
-const SOLVEURS = { MATH: [...MATHS_SUITE, ...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...PHYSIQUE_SUITE, ...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_SUITE, ...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_SUITE, ...PHYSIQUE_SUITE, ...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
+const SOLVEURS = { MATH: [...MATHS_SUITE2, ...MATHS_SUITE, ...LYCEE, ...COLLEGE, ...MATHS_PLUS, ...DIVERS, ...GEOMETRIE, ...ANALYSE, ...ALGEBRE], PHYSICS: [...PHYSIQUE_SUITE2, ...PHYSIQUE_SUITE, ...NUCLEAIRE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES], CHEMISTRY: [...CHIMIE_SUITE2, ...CHIMIE_SUITE, ...CHIMIE_PLUS, ...CHIMIE], PCT: [...CHIMIE_SUITE2, ...PHYSIQUE_SUITE2, ...CHIMIE_SUITE, ...PHYSIQUE_SUITE, ...CHIMIE_PLUS, ...CHIMIE, ...PHYSIQUE_PLUS, ...PHYSIQUE, ...UNITES, ...PCT_MATHS] };
+
+/** « Quel est, en dm³, le volume… » : la réponse est donnée dans l'unité demandée. */
+const UNITES_DEM: Record<string, Record<string, number>> = { "cm³": { "dm³": 1e-3, L: 1e-3, "m³": 1e-6, mL: 1 }, "m³": { "dm³": 1e3, L: 1e3, "cm³": 1e6 }, "dm³": { L: 1, "cm³": 1e3, "m³": 1e-3 }, "cm²": { "m²": 1e-4, "dm²": 1e-2 }, "m²": { "cm²": 1e4, ha: 1e-4, "dm²": 100 }, cm: { m: 0.01, km: 1e-5, mm: 10 }, m: { km: 1e-3, cm: 100, mm: 1e3 }, g: { kg: 1e-3 }, kg: { g: 1e3 } };
+const unite = (c: Corrige, q: string): Corrige => {
+  const m = /(?:^|[ ,(])(?:en|in) (dm\^?3|cm\^?3|m\^?3|litres?|liters?|ml|dm\^?2|cm\^?2|m\^?2|hectares?|ha|km|kilometres?|cm|centimetres?|mm|metres?|m|kg|g)(?![a-z\/^\d])/.exec(q); if (!m) return c;
+  const u = m[1]!.replace(/\^?3/, "³").replace(/\^?2/, "²").replace(/^lit.*/, "L").replace("ml", "mL").replace(/^hect.*/, "ha").replace(/^kilom.*/, "km").replace(/^centim.*/, "cm").replace(/^metres?/, "m"), r = /^((?:[^=;]*= )?)(\d[\d ]*(?:,\d+)?) (cm³|m³|dm³|cm²|m²|cm|m|g|kg)$/.exec(c.reponse); if (!r || r[3] === u) return c;
+  const k = UNITES_DEM[r[3]!]?.[u]; if (!k) return c;
+  const v = Number((Number(r[2]!.replace(/ /g, "").replace(",", ".")) * k).toPrecision(12)).toLocaleString("fr-FR", { maximumFractionDigits: 6 }).replace(/[\u202f\u00a0]/g, " ");
+  return { ...c, reponse: `${r[1]}${v} ${u}`, etapes: [...c.etapes, `${r[2]} ${r[3]} = ${v} ${u}`] };
+};
 
 /** En anglais : point décimal, virgule entre deux valeurs. */
 const anglais = (c: Corrige, l: Loc): Corrige => {
@@ -53,7 +65,7 @@ function essayer(d: { texte: string; locale: Loc; matiere: Matiere; level: strin
   const s0 = sujet(d.texte, enonce, d.locale, d.matiere, d.level);
   const s = d.matiere === "MATH" ? serieDite(s0) : zNomme(s0);
   for (const f of SOLVEURS[d.matiere]) {
-    try { const c = f(s); if (c && !/NaN|undefined|Infinity/.test(c.reponse + c.etapes.join(""))) return anglais(nettoie(c), d.locale); } catch { /* expression hors de portée : on passe au suivant */ }
+    try { const c = f(s); if (c && !/NaN|undefined|Infinity/.test(c.reponse + c.etapes.join(""))) return anglais(nettoie(unite(c, s.pq)), d.locale); } catch { /* expression hors de portée : on passe au suivant */ }
   }
   return null;
 }

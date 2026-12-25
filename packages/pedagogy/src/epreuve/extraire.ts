@@ -27,9 +27,10 @@ export type Solveur = (s: Sujet) => Corrige | null;
 
 export function sujet(texte: string, enonce: string, l: Loc, matiere: Sujet["matiere"], level: string): Sujet {
   // « 340,000 » : en anglais, la virgule sépare les milliers.
-  if (l === "en") [texte, enonce] = [texte, enonce].map((x) => x.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => m.replace(/,/g, ""))) as [string, string];
+  if (l === "en") [texte, enonce] = [texte, enonce].map((x) => x.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?!\d|,\d)/g, (m) => m.replace(/,/g, ""))) as [string, string];
   // « (−17) + (+9) = » : signe plus d'un relatif, égal laissé en attente.
   [texte, enonce] = [texte, enonce].map((x) => x.replace(/\(\s*\+\s*(?=\d)/g, "(").replace(/=\s*(?:[….?_]*)\s*$/, "")) as [string, string];
+  if (l === "en") texte = texte.replace(/\bH\.\s?C\.\s?F\.?/g, "HCF").replace(/\bL\.\s?C\.\s?M\.?/g, "LCM");
   return { q: canon(texte).replace(/\n/g, " ; "), e: canon(enonce), pq: plat(texte).replace(/\n/g, " ; "), pe: plat(enonce), l, matiere, level, t: (fr, en) => (l === "en" ? en : fr) };
 }
 

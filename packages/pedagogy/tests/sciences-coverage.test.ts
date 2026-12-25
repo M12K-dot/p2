@@ -10,7 +10,7 @@ import { ARCADE_CHAPTERS, PREPA_HORS_SCIENCES, PREPA_SCIENCES, SCIENCE_CHAPTERS,
 import { GameRules, applyRound, currentRound, generate, grade, initialState, isLab, isBoard } from "../src";
 import { SCIENCE_NAMES } from "../src/arcade/sciences";
 import { BOSS_KEYS } from "../src/arcade/sciences/boss";
-import { sampleAnswer } from "./sciences-suite";
+import { sampleAnswer } from "./sample-answer";
 
 type Sheet = { classes: { level: string; subject: string; tracks?: string[]; modules: { title: string; lessons: string[] }[] }[] };
 const sheet = (f: string) => JSON.parse(readFileSync(join(__dirname, "../data/programmes-sciences", f), "utf8")) as Sheet;

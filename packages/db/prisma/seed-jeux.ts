@@ -7,8 +7,8 @@
  * `jeux:publish` le publie au nom d'un relecteur.
  */
 import { randomUUID } from "node:crypto";
-import { ARCADE_BADGES, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, isBoard, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
-import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { ARCADE_BADGES, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, isBoard, isLab, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
+import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { publishChapter, recordReview, type createPrisma, type ExerciseType, type Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -17,16 +17,19 @@ const json = (x: unknown) => x as Prisma.InputJsonValue;
 /** Type enregistré avec l'exercice. La base n'a ni « ranger » ni « placer un point » : on prend le plus proche, le correcteur, lui, lit le générateur. */
 function typeOf(e: ArcadeExercise): ExerciseType {
   const i = generate(e.generator, 1, e.difficulty);
-  if (i.layout || i.spec.type === "ORDER" || isBoard(i.spec)) return "MATCHING"; // plateaux de manipulation : le plus proche
+  if (i.layout || i.spec.type === "ORDER" || isBoard(i.spec) || isLab(i.spec)) return "MATCHING"; // plateaux de manipulation : le plus proche
   if (i.spec.type === "POINT") return "NUMERIC";
   return i.spec.type;
 }
 
 export type JeuxReport = { chapters: number; skills: number; lessons: number; exercises: number; games: number; skipped: string[] };
 
-export async function seedJeux(db: Db, opts: { levels?: string[] } = {}): Promise<JeuxReport> {
+/** Physique et chimie : mêmes règles que les jeux de maths, chargées à part pour ne jamais mêler les deux lots. */
+export const seedSciences = (db: Db, opts: { levels?: string[] } = {}) => seedJeux(db, { ...opts, chapters: SCIENCE_CHAPTERS });
+
+export async function seedJeux(db: Db, opts: { levels?: string[]; chapters?: readonly ArcadeChapter[] } = {}): Promise<JeuxReport> {
   const report: JeuxReport = { chapters: 0, skills: 0, lessons: 0, exercises: 0, games: 0, skipped: [] };
-  const wanted = ARCADE_CHAPTERS.filter((c) => !opts.levels || opts.levels.includes(c.level));
+  const wanted = (opts.chapters ?? ARCADE_CHAPTERS).filter((c) => !opts.levels || opts.levels.includes(c.level));
   const levels = await db.academicLevel.findMany({ select: { id: true, code: true, curriculum: { select: { code: true } }, tracks: { select: { track: { select: { id: true, code: true } } } } } });
   const levelOf = new Map(levels.map((l) => [`${l.curriculum.code}/${l.code}`, l]));
   const subjectOf = new Map((await db.subject.findMany({ select: { id: true, code: true } })).map((s) => [s.code, s.id]));
@@ -75,12 +78,13 @@ export async function seedJeux(db: Db, opts: { levels?: string[] } = {}): Promis
       report.lessons += (await tx.lesson.createMany({ data: lessons, skipDuplicates: true })).count;
       const lessonId = new Map((await tx.lesson.findMany({ where: { chapterId: { in: ids } }, select: { id: true, chapterId: true, slug: true } })).map((l) => [`${l.chapterId}/${l.slug}`, l.id]));
 
-      const seen = new Set((await tx.exercise.findMany({ where: { chapterId: { in: ids } }, select: { chapterId: true, generator: true, difficulty: true } })).map((e) => `${e.chapterId}/${e.generator}/${e.difficulty}`));
+      const seen = new Set((await tx.exercise.findMany({ where: { chapterId: { in: ids } }, select: { chapterId: true, lessonId: true, generator: true, difficulty: true } })).flatMap((e) => [`${e.chapterId}/${e.generator}/${e.difficulty}`, `${e.lessonId}/${e.generator}/${e.difficulty}`]));
       const exercises: Prisma.ExerciseCreateManyInput[] = [];
-      const add = (chapterId: string, lesson: string | null, e: ArcadeExercise) => {
-        const k = `${chapterId}/${e.generator}/${e.difficulty}`;
+      // Un type de question vit une fois par chapitre, sauf s'il sert plusieurs leçons du chapitre : chaque leçon a alors le sien.
+      const add = (chapterId: string, lesson: string | null, e: ArcadeExercise, shared = false) => {
+        const inChapter = `${chapterId}/${e.generator}/${e.difficulty}`, k = shared ? `${lesson}/${e.generator}/${e.difficulty}` : inChapter;
         if (seen.has(k)) return;
-        seen.add(k);
+        seen.add(k); seen.add(inChapter);
         exercises.push({
           chapterId, lessonId: lesson, skillId: skillId.get(e.skill)!, type: typeOf(e), difficulty: e.difficulty, generator: e.generator, status: "IN_REVIEW", offlineAllowed: lesson !== null,
           statement: { kind: "generated", generator: e.generator }, answerSpec: { kind: "generated" }, solution: { kind: "generated" }, hints: [],
@@ -88,7 +92,9 @@ export async function seedJeux(db: Db, opts: { levels?: string[] } = {}): Promis
       };
       for (const c of chapters) {
         const id = rows.get(c.slug)!;
-        for (const l of c.lessons) for (const e of l.exercises) add(id, lessonId.get(`${id}/${l.slug}`) ?? null, e);
+        const uses = new Map<string, number>();
+        for (const l of c.lessons) for (const g of new Set(l.exercises.map((e) => e.generator))) uses.set(g, (uses.get(g) ?? 0) + 1);
+        for (const l of c.lessons) for (const e of l.exercises) add(id, lessonId.get(`${id}/${l.slug}`) ?? null, e, uses.get(e.generator)! > 1);
         for (const e of c.pool) add(id, null, e);
       }
       report.exercises += (await tx.exercise.createMany({ data: exercises })).count;

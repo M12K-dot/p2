@@ -7,3 +7,7 @@ export { formatPoly, formatReal } from "./format";
 export { parseRootSet, parseSingle } from "./answers";
 export { formatDecimal, readError, readThousands } from "./reading";
 export { ARCADE_PREFIX, isExtraChapter } from "./arcade/prefix";
+// Physique et chimie : de quoi faire réagir un plateau sous les doigts. Lois et écritures seulement, aucune réponse.
+export { GATES, solveCircuit, type CompKind, type Gate, type Placed } from "./circuit";
+export { VALENCE, parseMol, type Mol } from "./molecule";
+export type { LabView } from "./labo";

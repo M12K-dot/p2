@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { LabSpec, arcadeKey, generate, grade, idealLab, isLab, labView, type Instance } from "../src";
 import { SCIENCES, SCIENCE_NAMES } from "../src/arcade/sciences";
-import { idealBoard, isBoardType, wrongBoard } from "./board-answers";
+import { wrongBoard } from "./board-answers";
+import { sampleAnswer } from "./sample-answer";
 
 const N = Number(process.env.SCI_SEEDS ?? 60), D = [1, 2, 3] as const;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-export const sampleAnswer = (s: Any): string => (isLab(s) ? idealLab(s) : isBoardType(s.type) ? idealBoard(s) : s.type === "ORDER" ? s.expected.join(",") : (() => { throw new Error(s.type); })());
 /** Une réponse bien formée mais fausse. */
 function wrong(s: Any): string {
   if (s.type === "ORDER") return [...s.expected].reverse().join(",");

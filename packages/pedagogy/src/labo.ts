@@ -9,7 +9,11 @@
  * n'envoie au navigateur que de quoi dessiner, jamais la réponse attendue.
  */
 import { z } from "zod";
+import { GATES, solveCircuit, type Gate } from "./circuit";
+import { VALENCE, parseMol, type Mol } from "./molecule";
 
+export { GATES, VALENCE, parseMol };
+export type { CompKind, Gate } from "./circuit";
 export type Two = readonly [fr: string, en: string];
 export type LabGrade = { ok: boolean; score: number; given: string; expected: string; fb?: Two } | { unreadable: Two };
 
@@ -194,24 +198,11 @@ function gradeCount(s: z.infer<typeof Count>, raw: string): LabGrade {
 
 // ───────── 7. assembler une molécule ─────────
 
-export const VALENCE: Record<string, number> = { H: 1, C: 4, N: 3, O: 2, F: 1, Cl: 1, Br: 1, I: 1, S: 2, P: 3, Na: 1 };
 const Molecule = z.object({
   type: z.literal("MOLECULE"), cols: z.int().min(2).max(9), rows: z.int().min(1).max(6), palette: z.array(z.string()).min(1).max(6),
   /** Les H des carbones (et de O, N) se complètent tout seuls : formule semi-développée. */
   implicitH: z.boolean(), start: z.string().max(200).default(""), /** Molécules acceptées : toutes les écritures d'un même graphe se valent. */ expected: z.array(z.string().max(220)).min(1).max(12), name: z.string().max(80).default(""),
 }).refine((s) => s.expected.every((e) => { const m = parseMol(e); return m !== null && m.atoms.length > 0 && !valenceFault(m, s.implicitH); }), "molécule attendue invalide");
-type Mol = { atoms: { el: string; at: string }[]; bonds: { a: string; b: string; n: number }[] };
-/** « C00,C10,O20|00101,10201 » : élément + colonne + ligne ; liaison = deux positions + ordre. */
-export function parseMol(raw: string): Mol | null {
-  const [a = "", b = ""] = raw.split("|");
-  const atoms = a.split(",").filter(Boolean).map((t) => /^([A-Z][a-z]?)(\d\d)$/.exec(t)), bonds = b.split(",").filter(Boolean).map((t) => /^(\d\d)(\d\d)([1-3])$/.exec(t));
-  if (atoms.some((m) => !m || !(m[1]! in VALENCE)) || bonds.some((m) => !m)) return null;
-  const mol: Mol = { atoms: atoms.map((m) => ({ el: m![1]!, at: m![2]! })), bonds: bonds.map((m) => ({ a: m![1]!, b: m![2]!, n: Number(m![3]) })) };
-  const at = new Set(mol.atoms.map((x) => x.at));
-  if (at.size !== mol.atoms.length || mol.bonds.some((x) => x.a === x.b || !at.has(x.a) || !at.has(x.b))) return null;
-  if (new Set(mol.bonds.map((x) => [x.a, x.b].sort().join())).size !== mol.bonds.length) return null;
-  return mol;
-}
 const degree = (m: Mol, at: string) => m.bonds.reduce((t, b) => t + (b.a === at || b.b === at ? b.n : 0), 0);
 function valenceFault(m: Mol, implicitH: boolean): { el: string; have: number; want: number } | null {
   for (const x of m.atoms) { const have = degree(m, x.at), want = VALENCE[x.el]!; if (have > want || (!implicitH && have < want)) return { el: x.el, have, want }; }
@@ -262,7 +253,6 @@ function gradeMolecule(s: z.infer<typeof Molecule>, raw: string): LabGrade {
 // ───────── 8. monter un circuit ─────────
 
 const Kind = z.enum(["pile", "lampe", "res", "amp", "volt", "inter", "ouvert", "diode", "diodeR", "fil", "moteur"]);
-export type CompKind = z.infer<typeof Kind>;
 const Comp = z.object({ id: z.string().regex(/^[a-z]$/), kind: Kind, value: z.number().default(0), label: z.string().max(30) });
 const Slot = z.object({ id: z.string().regex(/^[1-9]$/), a: z.string(), b: z.string(), x1: z.number(), y1: z.number(), x2: z.number(), y2: z.number(), fixed: Comp.optional() });
 const Check = z.discriminatedUnion("k", [
@@ -278,37 +268,6 @@ const Circuit = z.object({
 });
 type CircuitT = z.infer<typeof Circuit>;
 type Placed = { slot: z.infer<typeof Slot>; comp: z.infer<typeof Comp> };
-const R_OF: Record<CompKind, (v: number) => number> = { pile: () => 0, lampe: (v) => v || 10, res: (v) => v, moteur: (v) => v || 10, amp: () => 1e-6, volt: () => 1e9, inter: () => 1e-6, ouvert: () => 1e12, diode: () => 1e-6, diodeR: () => 1e-6, fil: () => 1e-6 };
-/** Résout le montage, diodes comprises : une diode ne laisse passer que dans son sens (a → b, ou b → a pour « diodeR »). */
-export function solveCircuit(ps: Placed[]): Map<string, { u: number; i: number }> | null {
-  const blocked = new Set<string>();
-  for (let turn = 0; ; turn++) {
-    const x = solveLinear(ps.map((p) => (blocked.has(p.slot.id) ? { ...p, comp: { ...p.comp, kind: "ouvert" as const } } : p)));
-    if (!x || turn > 6) return x;
-    const back = ps.filter((p) => !blocked.has(p.slot.id) && ((p.comp.kind === "diode" && x.get(p.slot.id)!.i < -1e-6) || (p.comp.kind === "diodeR" && x.get(p.slot.id)!.i > 1e-6)));
-    if (!back.length) return x;
-    for (const p of back) blocked.add(p.slot.id);
-  }
-}
-/** Loi des nœuds, en flottants : tensions et courants de chaque dipôle posé (convention récepteur, de a vers b). */
-function solveLinear(ps: Placed[]): Map<string, { u: number; i: number }> | null {
-  const names = [...new Set(ps.flatMap((p) => [p.slot.a, p.slot.b]))], ix = new Map(names.map((n, i) => [n, i])), n = names.length, piles = ps.filter((p) => p.comp.kind === "pile"), N = n + piles.length;
-  const M = Array.from({ length: N }, () => new Array<number>(N + 1).fill(0));
-  for (let i = 0; i < n; i++) M[i]![i]! += 1e-13; // fixe le potentiel d'un morceau isolé
-  for (const p of ps) { if (p.comp.kind === "pile") continue; const g = 1 / R_OF[p.comp.kind](p.comp.value), a = ix.get(p.slot.a)!, b = ix.get(p.slot.b)!; M[a]![a]! += g; M[b]![b]! += g; M[a]![b]! -= g; M[b]![a]! -= g; }
-  // la borne + du générateur est du côté b ; petite résistance interne pour qu'un court-circuit reste calculable
-  piles.forEach((p, k) => { const a = ix.get(p.slot.a)!, b = ix.get(p.slot.b)!, r = n + k; M[r]![b] = 1; M[r]![a] = -1; M[r]![r] = 1e-9; M[r]![N] = p.comp.value; M[b]![r]! -= 1; M[a]![r]! += 1; });
-  M[0]!.fill(0); M[0]![0] = 1;
-  for (let c = 0; c < N; c++) {
-    let best = c; for (let r = c + 1; r < N; r++) if (Math.abs(M[r]![c]!) > Math.abs(M[best]![c]!)) best = r;
-    if (Math.abs(M[best]![c]!) < 1e-18) return null;
-    [M[c], M[best]] = [M[best]!, M[c]!];
-    for (let r = 0; r < N; r++) { if (r === c) continue; const f = M[r]![c]! / M[c]![c]!; if (f) for (let k = c; k <= N; k++) M[r]![k]! -= f * M[c]![k]!; }
-  }
-  const x = M.map((row, i) => row[N]! / row[i]!), out = new Map<string, { u: number; i: number }>();
-  for (const p of ps) { const u = x[ix.get(p.slot.a)!]! - x[ix.get(p.slot.b)!]!, k = piles.indexOf(p); out.set(p.slot.id, { u, i: k >= 0 ? x[n + k]! : u / R_OF[p.comp.kind](p.comp.value) }); }
-  return out;
-}
 const placedOf = (s: CircuitT, got: Map<string, string>): Placed[] => s.slots.flatMap((slot): Placed[] => { if (slot.fixed) return [{ slot, comp: slot.fixed }]; const c = s.palette.find((p) => p.id === got.get(slot.id)); return c ? [{ slot, comp: c }] : []; });
 const near = (a: number, b: number) => Math.abs(a - b) <= 1e-3 * Math.max(1e-3, Math.abs(b));
 export function checkCircuit(s: CircuitT, got: Map<string, string>): Two | null {
@@ -431,8 +390,6 @@ function gradeLevels(s: z.infer<typeof Levels>, raw: string): LabGrade {
 
 // ───────── 14. portes logiques ─────────
 
-export const GATES = { AND: (a: boolean, b: boolean) => a && b, OR: (a: boolean, b: boolean) => a || b, NOT: (a: boolean, _b: boolean) => !a, NAND: (a: boolean, b: boolean) => !(a && b), NOR: (a: boolean, b: boolean) => !(a || b), XOR: (a: boolean, b: boolean) => a !== b } as const;
-export type Gate = keyof typeof GATES;
 const GateE = z.enum(["AND", "OR", "NOT", "NAND", "NOR", "XOR"]);
 const Logic = z.object({ type: z.literal("LOGIC"), inputs: z.array(z.string()).min(1).max(3), /** Chaque porte lit deux signaux : une entrée, ou la sortie d'une porte précédente (« g1 »). */ net: z.array(z.object({ a: z.string(), b: z.string() })).min(1).max(3), palette: z.array(GateE).min(2).max(6), table: z.string().regex(/^[01]+$/), expected: z.string(), names: z.record(z.string(), z.string()).default({}) });
 export function truth(inputs: string[], net: { a: string; b: string }[], gates: Gate[]): string {

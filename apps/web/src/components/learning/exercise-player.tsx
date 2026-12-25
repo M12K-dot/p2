@@ -96,7 +96,7 @@ export function ExercisePlayer({ chapter, lesson, initial, progress, nextLesson 
         <form id="exercice" className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
           <QuestionFields key={ex.token} q={ex} values={values} onChange={setValues} disabled={locked} reviewed={reviewedOf(result?.verdict, result?.review)} />
 
-          {missing ? <Alert tone="attention">{t.fillAll}</Alert> : null}
+          {missing && !filled ? <Alert tone="attention">{t.fillAll}</Alert> : null}
           {unreadable ? <Alert tone="attention" title={t.unreadableTitle}>{unreadable} {t.unreadableText}</Alert> : null}
           {error ? (
             <Alert tone="erreur">

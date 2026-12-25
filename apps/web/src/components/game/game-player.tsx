@@ -128,7 +128,7 @@ export function GamePlayer({ initial, place }: { initial: GameView; place: strin
 
             <form id="manche" className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
               <QuestionFields key={round.index} q={round} values={values} onChange={setValues} disabled={locked} reviewed={reviewedOf(outcome?.verdict, outcome?.review)} />
-              {missing ? <Alert tone="attention">{tp.fillAll}</Alert> : null}
+              {missing && !allFilled(round, values) ? <Alert tone="attention">{tp.fillAll}</Alert> : null}
               {unreadable ? <Alert tone="attention" title={tp.unreadableTitle}>{unreadable} {t.unreadable}</Alert> : null}
               {error ? (
                 <Alert tone="erreur">

@@ -17,6 +17,7 @@ import {
   AnglesSpec, BarsSpec, BoardSpec, CurveSpec, IntervalSpec, complement, curveOf, curveText, inGrid, intervalText, parseAngles, parseBars, parseHandles,
   parseIntervals, radText, ratOf, sameBounds, sameCoeffs, sameSet as sameIntervals, segOf, valueAt, vertexOf, type Coeffs,
 } from "./boards";
+import { LabSpec, gradeLab, isLab } from "./labo";
 
 const rationalString = z.string().regex(/^-?\d+(\/\d+)?$/, "rationnel attendu, ex. -3/2");
 export const QuadCtx = z.object({ a: rationalString, b: rationalString, c: rationalString });
@@ -90,12 +91,12 @@ const MultiStepSpec = z.object({
   parts: z.array(z.object({ id: z.string().regex(/^[a-z0-9_]+$/), label: z.string(), spec: SimpleSpec })).min(2).max(6),
 });
 /** Plateaux de manipulation (boards.ts) : une réponse à eux seuls, jamais une étape d'un exercice à plusieurs cases. */
-export const AnswerSpec = z.union([SimpleSpec, MultiStepSpec, BoardSpec]);
+export const AnswerSpec = z.union([SimpleSpec, MultiStepSpec, BoardSpec, LabSpec]);
 export type AnswerSpec = z.infer<typeof AnswerSpec>;
 export type SimpleSpec = z.infer<typeof SimpleSpec>;
 
 export const Answer = z.union([
-  z.string().max(200),
+  z.string().max(240),
   z.object({ a: z.string().max(40), b: z.string().max(40), c: z.string().max(40) }),
   z.record(z.string(), z.union([z.string().max(200), z.object({ a: z.string().max(40), b: z.string().max(40), c: z.string().max(40) })])),
 ]);
@@ -158,6 +159,7 @@ function gradeAny(specInput: unknown, answerInput: unknown): Result {
   if (!parsed.success) return { status: "unreadable", message: tr("Réponse au mauvais format.", "Wrong answer format.") };
   if (spec.type === "MULTI_STEP") return gradeMulti(spec, parsed.data);
   if (isBoard(spec)) return gradeBoard(spec, parsed.data);
+  if (isLab(spec)) return gradeLabSpec(spec, parsed.data);
   return gradeSimple(spec, parsed.data);
 }
 
@@ -455,6 +457,16 @@ function gradePoint(spec: z.infer<typeof PointSpec>, raw: string): Result {
   if (x === spec.x && y === spec.y) return verdict(true, 1, null, G, E);
   if (x === spec.y && y === spec.x) return verdict(false, 0, "SWAPPED_XY", G, E, { expected: E });
   return verdict(false, 0, null, G, E);
+}
+
+// ───────── PLATEAUX DE LABORATOIRE (labo.ts) ─────────
+
+function gradeLabSpec(spec: LabSpec, answer: Answer): Result {
+  if (typeof answer !== "string" || !answer.trim()) return { status: "unreadable", message: tr("Construis ta réponse sur le plateau.", "Build your answer on the board.") };
+  const g = gradeLab(spec, answer.trim(), L === "en");
+  if ("unreadable" in g) return { status: "unreadable", message: tr(...g.unreadable) };
+  const v = verdict(g.ok, g.score, null, g.given, g.expected);
+  return g.fb && !g.ok ? { ...v, feedback: tr(...g.fb) } : v;
 }
 
 // ───────── PLATEAUX DE MANIPULATION ─────────

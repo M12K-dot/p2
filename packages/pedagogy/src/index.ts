@@ -7,6 +7,7 @@ export * from "./errors";
 export { errorLabel } from "./errors-en";
 export * from "./validate";
 export * from "./boards";
+export { LAB_TYPES, LabSpec, gradeLab, idealLab, isLab, labView, type LabView, type Shape } from "./labo";
 export * from "./reading";
 export * from "./generators";
 export * from "./arcade";

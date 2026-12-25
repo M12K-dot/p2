@@ -63,7 +63,7 @@ const DEMANDES: readonly (readonly [RegExp, RegExp])[] = [
 /** Ce que la réponse doit contenir pour certaines demandes, où que la demande soit dans la question. */
 const FORMES: readonly (readonly [RegExp, RegExp])[] = [
   [/(?:a|vers) quelle heure|at what time|a quel moment de la journee/, /\d ?h(?:\b| )|\d:\d\d/], [/(?:ecriture|notation) scientifique|standard form|scientific notation/, /10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/], [/(?:forme|sous forme) d'une (?:seule )?puissance/, /[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/],
-  [/^(?:quelle est |calculer |determiner |trouver )?(?:la |the )?(?:distance focale|focal length)/, /f/], [/\bpka\b/, /pKa/], [/mesure (?:en degres )?(?:principale )?de l'angle(?! au centre en rad)|angle[^.;]{0,30}en degres/, /°|π|rad/], [/equation (?:cartesienne|reduite)|equation of the (?:line|circle)/, /=/], [/^(?:determiner |donner |calculer |trouver |find )?(?:les |the )?coordo?n/, /[;,]/],
+  [/^(?:quelle est |calculer |determiner |trouver )?(?:la |the )?(?:distance focale|focal length)/, /f/], [/\bpka\b/, /pKa/], [/^(?:.*[.;] )?(?:calculer|determiner|trouver|quelle est|find|calculate)\s+(?:la |the )?(?:diminution de |variation de |perte de |decrease in |loss of )?mass?e?\b(?! molaire| volumique| molar)/, /\d ?(?:k|m|µ)?g\b|\d ?t\b|\bu\b|moyenne|mean/], [/mesure (?:en degres )?(?:principale )?de l'angle(?! au centre en rad)|angle[^.;]{0,30}en degres/, /°|π|rad/], [/equation (?:cartesienne|reduite)|equation of the (?:line|circle)/, /=/], [/^(?:determiner |donner |calculer |trouver |find )?(?:les |the )?coordo?n/, /[;,]/],
 ];
 /** Au-delà, l'unité serait mal choisie ou la donnée mal lue : « 80 000 mm » pour un interfrange. */
 const PLAFOND: Record<string, number> = { mm: 1e4, cm: 1e5, nm: 1e5, g: 1e6, mL: 1e5, "cm³": 1e8, "°C": 6e3, "m/s": 3.01e8, "km/h": 2e5, "%": 1e4, mA: 1e5, "mg": 1e7 };
@@ -72,6 +72,13 @@ const TETE = /^(?:en deduire |deduire |hence |then )?(?:pendant |for )?(?:calcul
 /** La réponse est-elle du genre demandé : bonne unité, bonne lettre, probabilité entre 0 et 1 ? */
 export function duBonGenre(c: Corrige, q: string, enonce = ""): boolean {
   if (FORMES.some(([re, att]) => re.test(q) && !att.test(c.reponse))) return false;
+  // « Démontrer que… » : un calcul qui dit non a mal lu les données. « A-t-il raison ? » demande un avis, pas un nombre.
+  if (/^(?:en deduire |deduire |puis )?(?:de|)?(?:montrer|montre|justifier|justifie|verifier|verifie|prouver|show|prove|verify)[a-z]* (?:que|that)/.test(q) && /^(?:non|no)\b/.test(c.reponse)) return false;
+  if (/(a-t-(?:il|elle|on) raison|is (?:he|she|it) (?:right|correct)|vrai ou faux|true or false)/.test(q) && !/^(?:oui|non|vrai|faux|yes|no|true|false)\b/i.test(c.reponse)) return false;
+  // La vitesse après un choc ne répond qu'à une question qui parle de ce choc.
+  if (c.competence === "p-choc-vitesse" && !/(choc|ensemble|apres|collision|systeme|common|commune|repart|recul|heurt|accroch|impact)/.test(q)) return false;
+  // Équation différentielle : si une condition est donnée, la constante doit être calculée.
+  if (c.competence === "equa-diff" && /\bC(?:e|os)?\b|[AB](?:e|x| |cos|sin)/.test(c.reponse) && /(prend la valeur|telle que|verifi\w+ |such that|condition|\( ?0 ?\) ?=)/.test(q)) return false;
   // « Au moins un » demande de compter le contraire ou d'additionner des cas.
   if (/(au moins|au plus|at least|at most)/.test(q) && /combien|nombre|how many|probab/.test(q) && c.etapes.length && !/−|\+|contraire|complement|none/.test(c.etapes.join(" "))) return false;
   // « Remplie aux trois quarts » : la fraction doit servir quand on demande ce que contient le récipient.

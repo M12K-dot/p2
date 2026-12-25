@@ -11,7 +11,7 @@ const D2R = Math.PI / 180;
 /** « U(n+1) », « Un », « V0 » : indices tapés sans mise en forme, seulement quand il est question de suites. */
 export const indices = (s: Sujet): Sujet => {
   if (!/(suite|sequence|raison|termes?\b)/.test(tout(s))) return s;
-  const g = (x: string) => x.replace(/(?<![A-Za-z])([UVWuvw])\s*\(\s*n\s*\+\s*1\s*\)/g, (_, u: string) => `${u.toLowerCase()}_(n+1)`).replace(/(?<![A-Za-zÀ-ÿ])([UVWuvw])_n(?![a-z])/g, (_, u: string) => `${u.toLowerCase()}_n`)
+  const g = (x: string) => x.replace(/_\{([^{}]*)\}/g, (_, i: string) => (/^\w+$/.test(i) ? `_${i}` : `_(${i.replace(/\s+/g, "")})`)).replace(/(?<![A-Za-z])([UVWuvw])\s*\(\s*n\s*\+\s*1\s*\)/g, (_, u: string) => `${u.toLowerCase()}_(n+1)`).replace(/(?<![A-Za-zÀ-ÿ])([UVWuvw])_n(?![a-z])/g, (_, u: string) => `${u.toLowerCase()}_n`)
     .replace(/(?<![A-Za-zÀ-ÿ])([VWvw])n(?![a-zà-ÿ])/g, (_, u: string) => `${u.toLowerCase()}_n`).replace(/(?:(?<=[(\d)]\s?)[Uu]n(?![a-zà-ÿ])|(?<![A-Za-zÀ-ÿ])[Uu]n(?=\s*(?:=|[-+]\s*\d|\)|en fonction|in terms)))/g, "u_n")
     .replace(/(?<![A-Za-zÀ-ÿ])([UVWuvw])_?\(?(\d{1,2})\)?(?![\d,.]*\d|\s*[°ΩV])/g, (_, u: string, k: string) => `${u.toLowerCase()}_${k}`);
   const q = g(s.q), e = g(s.e);

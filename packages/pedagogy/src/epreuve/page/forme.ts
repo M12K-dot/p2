@@ -1,3 +1,4 @@
+const V = "\u20d7";
 /** Une écriture qui ne peut pas être une formule : elle a été mal lue, même si toutes les lectures s'accordent. */
 const IMPOSSIBLE = [
   /10\^\(?-?[A-Z]/, // 10^(-M)
@@ -11,6 +12,9 @@ const IMPOSSIBLE = [
   /(?<=[\s(])[1l]J\b|\([1l|]\/|\([A-Z]\/\)/, // (1J), (1/)
   /(?:^|[\p{L}\d)] )-(?: ?$| (?:de|des|du|et|puis|ou|en|of|and|the|for)(?![\p{L}]))/u, // trait de fraction resté seul
   /(?<![\p{L}])(?:mol|kg|cm|dm|mm|m|s|g|L|K|C|N|J)[-_](?=[.\s,;]|$)/u, // exposant d'unité perdu
+  /[\d.,][.·× ]{0,2} ?[.·×] ?10(?![\d^,.])/, // 6,62.10 : exposant perdu
+  /(?<![\d.,\p{L}])0\(\p{L}\)|(?<![\p{L}\d^_.,])\d = [\p{L}]/u, // 0(t), 6 = ω
+  /[+×=] -[\p{Ll}\d]\^[a-z]|\d ?(?:cm|dm|mm|m|km) ?["”“*]|\d m s(?= )/u,
   /10-(?!\d)|[A-Za-z]\d?[+-]{2}|\d[-+]\+/, // 10-, Na++
   /\d[a-zà-ÿ]\d[a-zà-ÿ]|\p{Ll}\d\p{Ll}{2}|\p{L}[_\]]\p{Ll}{3}/u, // int4r4t, f]aiusse
 ];
@@ -40,7 +44,6 @@ export function malFormee(s: string): boolean {
   return IMPOSSIBLE.some((r) => r.test(s)) || bancale(s) || baseDouteuse(s);
 }
 
-const V = "\u20d7";
 /** Le vecteur qui suit i⃗ dans une base est j⃗, et un repère a pour origine O. */
 function vecteurs(s: string): string {
   if (!s.includes(V)) return s;
@@ -74,6 +77,12 @@ export function redresser(ligne: string): string {
     .replace(/(?<=(?<![\p{L}])(?:mol|kg|cm|dm|m|s|g|[LKCNJV]))\^\(?-?[1lIı]\)?(?![\d\p{L}+)])/gu, "^(-1)").replace(/(?<=\d ?)gmo[l1](?=\s*(?:[,;.:]|$))/g, "g/mol").replace(/(?<=\d ?)gmol(?=\^)/g, "g.mol")
     // formules chimiques : la lettre O et le chiffre zéro
     .replace(/(?<![\p{L}])H_?[3z]_?[O0]\^?\+?(?=[\s.,;:)+]|$)/gu, (m) => (/\+$/.test(m) ? "H_3O^+" : "H_3O")).replace(/(?<![\p{L}])H_20(?!\d)/gu, "H_2O").replace(/COO-(?=[\s.,;:)\/]|$)/g, "COO^-").replace(/(?<![\p{L}])C[s6]H[s5](?=[-\s.,;)])/gu, "C_6H_5").replace(/(?<=(?:NO_3|HSO_4|MnO_4|HCO_3|OH|Cl|Br)) -(?= (?:→|\+|$))/g, "^-")
+    // dérivées et vecteurs : l'apostrophe et la flèche lues comme un exposant
+    .replace(/(?<=[\p{L}\d)])\^\(?(\/{1,2})\)?(?=[\s(=)]|$)/gu, (_, t: string) => "'".repeat(t.length)).replace(/(?<![\p{L}])([iIıjJuvw]) ?\^\(→\)/gu, (_, c: string) => `${({ I: "i", ı: "i", J: "j" } as Record<string, string>)[c] ?? c}${V}`)
+    .replace(/\(([O0AΩ]) ?[^\p{L}\d\s(]? ?([iu]\u20d7) ?[;,.]? ?([jv]\u20d7)(?=[)\s;,])/gu, (t, o: string, a: string, b: string) => (/^\([^0] ?[;,] ?\S+ ?[;,]/u.test(t) ? t : `(${o === "0" ? "O" : o}; ${a}, ${b}`))
+    // zéro et un lus comme des lettres
+    .replace(/(?<== ?)[oO](?=s\b|[,;.]|$| (?:et|ou|dans|where|and|is|est)(?![\p{L}]))/gu, "0").replace(/([[(])0_(\d)[O0]_(\d)/g, "$1O_$2O_$3").replace(/(?<=(?<![\p{L}])[mSVRCLxyt])_I(?![\p{L}\d])/gu, "_1")
+    .replace(/(?<![\p{L}'\d])ll(?= )/gu, "Il").replace(/^l[-–] ?(?=\p{Lu}\p{Ll})/u, "1-").replace(/^Il-(?= )/, "II-")
     // ions et particules
     .replace(/([A-Z][a-z]?\d)0(?=\d\^)/g, "$1O").replace(/(?<=[A-Z][a-z]?\d*)\^(\d) ?([-+])(?=\s*(?:$|[/.,;:)(])|\s{2})/g, "^($1$2)").replace(/(?<=[A-Z][a-z]?[A-Z]\d) ([-+]) ?(?=\/)/g, "^$1").replace(/(?<![\p{L}])([αβ]) ?([-+])(?=[ .,;)])/gu, "$1^$2")
     // un mot coupé par un faux indice, un barème mal terminé

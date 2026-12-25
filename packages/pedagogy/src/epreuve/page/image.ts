@@ -198,7 +198,7 @@ export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre 
   for (const t of gardees) if (haut(t) > 3.4 * X && larg(t) > 2.2 * X && !(haut(t) < 6 * X && larg(t) > 1.6 * haut(t) && t.n < 0.12 * larg(t) * haut(t) && contient(gardees, t))) figures.push({ x0: t.x0, y0: t.y0, x1: t.x1, y1: t.y1 });
   gardees = gardees.filter((t) => !(haut(t) > 3.4 * X && larg(t) > 2.2 * X && figures.some((f) => f.x0 === t.x0 && f.y0 === t.y0)));
   // poussière : petite et loin de toute lettre, ou seule sur sa ligne
-  const corps = voisinage(gardees.filter((t) => haut(t) > 0.55 * X && haut(t) < 2.4 * X && larg(t) > 0.12 * X && t.n > 0.1 * X * X), 3 * X);
+  const corps = voisinage(gardees.filter((t) => haut(t) > 0.55 * X && haut(t) < (larg(t) < 0.9 * X ? 5 : 2.4) * X && larg(t) > 0.12 * X && t.n > 0.1 * X * X), 3 * X);
   gardees = gardees.filter((t) => {
     const grande = Math.max(haut(t), larg(t)) > 0.55 * X;
     if (!grande) return t.n > 0.012 * X * X && (corps(t, 0.8 * X, 0.7 * X).length > 0 || (t.n > 0.02 * X * X && corps(t, 1.7 * X, 0.05 * X).length > 0));

@@ -84,7 +84,7 @@ export function lecteur(sg: Signes) {
     }
     for (const e of es) {
       if (pris.has(e)) continue; pris.add(e);
-      if (e.bloc) { out.push({ x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c: e.bloc, p: e.p, niv: niveau(e.axe ?? my(e)), bloc: true, genre: e.genre, suite: e.suite }); continue; }
+      if (e.bloc) { out.push({ x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c: e.bloc, p: e.p, niv: e.genre === "racine" && e.pied !== undefined ? niveau(e.pied - 0.27 * em) : niveau(e.axe ?? my(e)), bloc: true, genre: e.genre, suite: e.suite }); continue; }
       const libres = () => es.filter((f) => !pris.has(f) && !f.bloc);
       if (plat(e, X)) {
         const f = libres().find((f) => plat(f, X) && commun(e.x0, e.x1, f.x0, f.x1) > 0.7 && Math.abs(my(f) - my(e)) < 0.65 * X);
@@ -125,6 +125,7 @@ export function lecteur(sg: Signes) {
         if (v && (v.t === lu || (v.t === "—" && c === "-") || (!sous && v.t.normalize("NFD")[0] === lu && v.t !== lu))) q += 0.45 * Math.max(0, (v.c - 40) / 60);
         if (c === "√") continue;
         if (sous && !long && !/\p{L}/u.test(c)) continue; // sous une flèche, il n'y a que des lettres
+        if (/[≈⇌]/.test(c)) { if (haut(e) < 0.35 * X) continue; q *= 0.08; }
         if (/[→⇔⇒~]/.test(c) && larg(e) < 0.8 * em) q *= 0.02; // un moins un peu épais n'est pas une flèche
         if (/\d/.test(c)) q *= 1.5; else if (RARES.has(c)) q *= 0.25; else if (/[XZKW]/.test(c)) q *= 0.6;
         if (sous && !long) q *= /[ıȷuvwnkab]/.test(c) ? 4 : /[JIy]/.test(c) ? 0.2 : 1; else if (long && /[ıȷl]/.test(c)) q *= 0.02;
@@ -256,13 +257,15 @@ export function lecteur(sg: Signes) {
   const sousX = (g: readonly El[], X: number) => { const l = g.filter((e) => e.ta && !plat(e, X) && haut(e) > 0.4 * X).map((e) => { const [c, p] = tete(e), m = sg.mesures[c]; return p > 0.5 && m?.length && !"()[]{}√".includes(c) && !(CASSE.has(c) && /[a-z]/.test(c) === false) ? (0.5 * haut(e)) / corpsDe(c, 0.6) : 0; }).filter(Boolean); return l.length ? mediane(l, 0.6) : 0.8 * X; };
   const serrer = (s: string) => s.replace(/ ([-+=×]) /g, "$1");
 
+  /** `a`, petit, est nettement plus haut que sa voisine : un exposant, pas la lettre d'à côté. */
+  const perche = (a: Boite, b: Boite, X: number) => haut(a) < 1.15 * X && a.y1 < b.y1 - 0.4 * X && a.y0 < b.y0 - 0.2 * X;
   function lignes(e: Encre, mots: readonly Mot[]): Ligne[] {
     const X = e.X, votes = mots.flatMap((m) => m.s), els = blocs(e, votes);
     const coeur = (k: El): Boite => (k.axe && k.genre === "frac" ? { x0: k.x0, x1: k.x1, y0: k.axe - 0.55 * X, y1: k.axe + 0.55 * X } : k.pied ? { x0: k.x0, x1: k.x1, y0: k.pied - 1.4 * X, y1: k.pied } : k);
     const gros = els.filter((k) => k.bloc || (haut(k) > 0.62 * X && larg(k) > 0.1 * X)).map((k) => ({ ...coeur(k), k }));
     // Morceaux de ligne : lettres voisines qui se recouvrent en hauteur.
     const pere = new Map(gros.map((g) => [g, g])), rac = (g: (typeof gros)[number]): (typeof gros)[number] => { let r = g; while (pere.get(r) !== r) r = pere.get(r)!; pere.set(g, r); return r; }, pres = voisinage(gros, 3 * X);
-    for (const g of gros) for (const v of pres(g, 1.7 * X, 0)) if (v !== g && commun(g.y0, g.y1, v.y0, v.y1) > 0.55 && rac(g) !== rac(v)) pere.set(rac(g), rac(v));
+    for (const g of gros) for (const v of pres(g, 1.7 * X, 0)) if (v !== g && !perche(g, v, X) && !perche(v, g, X) && commun(g.y0, g.y1, v.y0, v.y1) > 0.55 && rac(g) !== rac(v)) pere.set(rac(g), rac(v));
     const groupes = new Map<object, typeof gros>(); for (const g of gros) { const r = rac(g); groupes.set(r, [...(groupes.get(r) ?? []), g]); }
     const morceaux = [...groupes.values()].map((l) => ({ l, z: englobe(l), ...ecriture(l, X) }));
     type Rang = { y: (x: number) => number; ms: typeof morceaux };
@@ -275,7 +278,7 @@ export function lecteur(sg: Signes) {
     // Un petit morceau seul, collé à une ligne : exposant, indice, ou signe décalé.
     for (const r of [...rangs]) {
       const n = r.ms.reduce((s, m) => s + m.l.length, 0); if (n > 8 || r.ms.some((m) => m.l.some((g) => haut(g) > 1.25 * X))) continue; const z = englobe(r.ms.map((m) => m.z));
-      const h = rangs.filter((q) => q !== r && q.ms.reduce((s, m) => s + m.l.length, 0) > n && Math.abs(q.y(mx(z)) - r.y(mx(z))) < 1.45 * X).flatMap((q) => q.ms.flatMap((m) => m.l.filter((g) => z.x0 - g.x1 < 0.5 * X && z.x0 - g.x1 > -0.6 * X && commun(g.y0, g.y1, z.y0, z.y1) > (haut(z) < 1.25 * X && z.x0 > mx(g) ? -0.2 : 0.12)).map((g) => ({ q, d: Math.abs(z.x0 - g.x1) })))).sort((a, b) => a.d - b.d)[0];
+      const h = rangs.filter((q) => q !== r && q.ms.reduce((s, m) => s + m.l.length, 0) > n && Math.abs(q.y(mx(z)) - r.y(mx(z))) < 1.45 * X).flatMap((q) => q.ms.flatMap((m) => m.l.filter((g) => (z.x0 - g.x1 < 0.5 * X || (z.x0 - g.x1 < 1.4 * X && els.some((p) => haut(p) < 0.4 * X && larg(p) > 0.25 * X && p.x0 > g.x1 - 0.3 * X && p.x1 < z.x0 + 0.3 * X && my(p) > z.y0 && my(p) < z.y1))) && z.x0 - g.x1 > -0.6 * X && commun(g.y0, g.y1, z.y0, z.y1) > (haut(z) < 1.25 * X && z.x0 > mx(g) ? -0.2 : 0.12)).map((g) => ({ q, d: Math.abs(z.x0 - g.x1) })))).sort((a, b) => a.d - b.d)[0];
       if (h && haut(z) < 1.5 * X) { for (const m of r.ms) { h.q.ms.push(m); for (const g of m.l) de.set(g.k, h.q); } rangs.splice(rangs.indexOf(r), 1); }
     }
     const autour = voisinage(gros, 3 * X);
@@ -313,8 +316,8 @@ export function lecteur(sg: Signes) {
 
   /** Exposant ou indice : petit signe net, nettement au-dessus ou au-dessous de la ligne d'écriture. */
   const etage = (k: El, base: number, X: number) => {
-    if (k.bloc || haut(k) > 1.25 * X || larg(k) > 1.3 * X) return false; const haute = k.y1 < base - 0.42 * X, basse = k.y1 > base + 0.14 * X && k.y0 > base - 0.62 * X;
-    if (plat(k, X)) return k.y1 < base - 0.85 * X && larg(k) > 0.35 * X;
+    if (k.bloc || haut(k) > 1.25 * X || larg(k) > 1.3 * X) return false; const haute = k.y1 < base - 0.42 * X, basse = k.y1 > base + 0.08 * X && k.y0 > base - 0.75 * X && k.y0 < base - 0.1 * X;
+    if (plat(k, X)) return k.y1 < base - 0.75 * X && larg(k) > 0.3 * X;
     return (haute || basse) && haut(k) > 0.55 * X && larg(k) > 0.2 * X && /^[\dA-Za-z+()\u0131]$/.test(tete(k)[0]);
   };
   const NOMBRE = /^[([]?\d+(?:[.,]\d+)?(?:%|pts?|h|cm|m|kg|g)?[)\]]?[.,;:]?$/, REPERE = /^(?:[IVX]{1,4}|\d{1,2}|[a-h])(?:[.\-]\d{1,2})*[.)\-:]*$/;
@@ -330,7 +333,7 @@ export function lecteur(sg: Signes) {
       if (s.some((k) => larg(k) > 0.55 * X && haut(k) < 0.6 * X && my(k) < m.y0 + 0.25 * X && k.y1 < ecrit(mx(k)) - 0.9 * X && proba(k, "ˆ") < 0.4)) continue;
       // un petit bout collé à une seule parenthèse est plus souvent une formule qu'un mot
       const bout = lettres.length < 4 && !/^\(?(?:pts?|cm|mm|km|kg|ans|min|mol|mks?)\)?[.,;:]?$/.test(m.t) && /[([{]/.test(m.t) !== /[)\]}]/.test(m.t);
-      const mot = !bout && PHRASE.test(m.t) && m.t !== "In" && !(lettres.length < 4 && lettres === lettres.toUpperCase() && (/["”?’']/.test(m.t) || m.c < 82)) && signesVus >= 0.45 * lettres.length && signesVus <= 1.7 * lettres.length + 1 && (lettres.length === 2 ? (COURTS.has(lettres.toLowerCase()) || lettres === lettres.toUpperCase()) && m.c > 55 : lettres.length === 3 ? m.c > 62 : m.c > (lettres.length < 5 ? 55 : 30));
+      const mot = !bout && !(lettres.length < 4 && /[;:]$/.test(m.t) && lettres === lettres.toUpperCase() && lettres.length > 1) && PHRASE.test(m.t) && m.t !== "In" && !(lettres.length < 4 && lettres === lettres.toUpperCase() && (/["”?’']/.test(m.t) || m.c < 82)) && signesVus >= 0.45 * lettres.length && signesVus <= 1.7 * lettres.length + 1 && (lettres.length === 2 ? (COURTS.has(lettres.toLowerCase()) || lettres === lettres.toUpperCase()) && m.c > 55 : lettres.length === 3 ? m.c > 62 : m.c > (lettres.length < 5 ? 55 : 30));
       const nombre = NOMBRE.test(m.t) && m.c > 80 && Math.abs(signesVus - chiffres - lettres.length - (m.t.match(/[()[\]]/g)?.length ?? 0) - (m.t.includes("%") ? 1 : 0)) <= (m.t.includes("%") ? 2 : 0);
       // une virgule ou un point d'encre que la lecture des mots n'a pas vus : 91,26 n'est pas 9126
       const points = nombre ? s.filter((k) => haut(k) < 0.6 * X && larg(k) < 0.5 * X && haut(k) > 0.12 * X && my(k) > ecrit(mx(k)) - 0.3 * X).length : 0;
@@ -339,7 +342,7 @@ export function lecteur(sg: Signes) {
       if (!mot && !nombre && !repere && !seul) continue;
       // un petit signe perché ou pendu juste après, cm², pK_a : c'est une formule
       const dernier = s.filter((k) => haut(k) > 0.6 * X).sort((a, b) => b.x1 - a.x1)[0];
-      if (dernier && lettres.length < 5 && l.some((k) => !s.includes(k) && libre.has(k) && k.x0 > mx(dernier) && k.x0 - dernier.x1 < 0.4 * X && etage(k, ecrit(mx(k)), X))) continue;
+      if (dernier && lettres.length < 5 && l.some((k) => k !== dernier && libre.has(k) && k.x0 > dernier.x1 - 0.2 * X && k.x0 - dernier.x1 < 0.4 * X && etage(k, ecrit(mx(k)), X))) continue;
       // « de f » lu d'un seul tenant : une lettre écartée du mot est une variable
       const gr = s.filter((k) => haut(k) > 0.6 * X).sort((a, b) => a.x0 - b.x0), trous = gr.slice(1).map((k, i) => k.x0 - gr[i]!.x1), tm = mediane(trous);
       if (mot && !/['’-]/.test(m.t) && gr.length > 2 && gr.length === lettres.length) { const t0 = trous[0]!, t1 = trous[trous.length - 1]!; if (t1 > 0.34 * X && t1 > tm + 0.22 * X || t0 > 0.34 * X && t0 > tm + 0.22 * X) {

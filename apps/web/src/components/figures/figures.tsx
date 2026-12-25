@@ -121,6 +121,28 @@ const FIGURES = {
   /** Des sillons et de jeunes plants de maïs, à écart régulier. */
   semis: <><L w={1.8} d="M12 92q12-12 24 0t24 0 24 0 24 0 24 0 16-8" /><L w={1.4} o={0.7} d="M12 106h136" />{[36, 84, 132].map((x) => <L key={x} d={`M${x} 92V62M${x} 78q-4-14-16-16M${x} 72q4-14 16-16`} />)}<circle cx={132} cy={22} r={9} fill={Y} /><L c={Y} w={1.8} d="M36 28v14m-3-4 3 4 3-4M60 18v14m-3-4 3 4 3-4" /></>,
 
+  // ── lettres, histoire, géographie… du primaire ──
+  /** Une phrase et ses deux groupes : le sujet, puis le groupe du verbe. */
+  phrase: <><T x={46} y={52} s={15}>Awa</T><T x={104} y={52} s={15}>lit un conte.</T><L c={B} d="M28 62v6h36v-6" /><L c={Y} d="M72 62v6h66v-6" /><T x={46} y={88} s={11} c={B}>sujet</T><T x={105} y={88} s={11} c={Y}>groupe du verbe</T></>,
+  /** Un verbe et ses terminaisons. */
+  conjugaison: <><T x={62} y={32} s={14} a="end">je chant</T><T x={64} y={32} s={14} a="start" c={Y}>e</T><T x={62} y={62} s={14} a="end">tu chant</T><T x={64} y={62} s={14} a="start" c={Y}>es</T><T x={62} y={92} s={14} a="end">nous chant</T><T x={64} y={92} s={14} a="start" c={Y}>ons</T><L w={1.6} o={0.6} d="M94 18v82" /><T x={124} y={64} s={12} c={B}>présent</T></>,
+  /** Un livre ouvert et la phrase que l'on suit. */
+  lecture: <><L d="M80 30C66 20 46 18 22 20v72c24-2 44 0 58 10 14-10 34-12 58-10V20c-24-2-44 0-58 10ZM80 30v72" /><L w={1.8} o={0.7} d="M34 36q18-1 34 5M34 50q18-1 34 5M34 78q18-1 34 5M92 41q16-6 34-5M92 55q16-6 34-5M92 69q16-6 34-5" /><L w={3.2} c={Y} d="M34 64q18-1 34 5" /></>,
+  /** Une frise : les siècles se suivent, un événement s'y place. */
+  frise: <><L d="M12 72h134m-6-4 6 4-6 4M34 66v12M74 66v12M114 66v12" /><T x={34} y={96} s={11}>1800</T><T x={74} y={96} s={11}>1900</T><T x={114} y={96} s={11}>2000</T><Dot x={98} y={72} r={4.5} /><L c={Y} w={1.8} d="M98 66V44" /><T x={98} y={36} s={13} c={Y}>1960</T></>,
+  /** Une carte : les points cardinaux et l'échelle. */
+  carte: <><L w={1.8} d="M24 22 56 14l40 10 40-10v78l-40 10-40-10-32 8ZM56 14v78M96 24v78" /><L c={Y} w={2.2} d="M116 62V38m-5 7 5-7 5 7" /><T x={116} y={78} s={12} c={Y}>N</T><L c={B} w={2} d="M30 40q14 8 20 24t42 14" /><L w={1.8} c={R} d="M64 40v-4M64 38h22M86 40v-4" /></>,
+  /** L'urne : un bulletin, une voix. */
+  vote: <><L d="M38 54h84v50H38ZM62 54h36" /><path d="M66 18h28v36H66Z" fill="var(--color-tableau)" stroke={Y} strokeWidth={2.4} strokeLinejoin="round" /><L c={Y} d="m73 34 5 6 9-12" /><L w={4} d="M62 54h36" /></>,
+  /** Une question et sa réponse, en anglais. */
+  dialogue: <><L d="M14 14h84v32H44L32 58V46H14Z" /><T x={56} y={35} s={13}>How are you?</T><L c={Y} d="M66 66h80v30h-12v12l-12-12H66Z" /><T x={106} y={86} s={13} c={Y}>I am fine.</T></>,
+  /** L'écran, le clavier et la souris. */
+  ordinateur: <><L d="M34 14h78v52H34ZM73 66v10M54 76h38M26 88h84v16H26Z" /><L w={1.6} o={0.7} d="M34 94h60M34 99h60" /><L c={Y} d="M124 90a8 8 0 0 1 16 0v8a8 8 0 0 1-16 0ZM132 82v8" /><path d="m62 28 20 12-9 2-4 9Z" fill={Y} /></>,
+  /** Les trois couleurs primaires et ce qu'elles donnent en se mélangeant. */
+  couleurs: <><circle cx={64} cy={46} r={28} fill={R} fillOpacity={0.45} stroke={R} strokeWidth={2} /><circle cx={96} cy={46} r={28} fill={Y} fillOpacity={0.45} stroke={Y} strokeWidth={2} /><circle cx={80} cy={74} r={28} fill={B} fillOpacity={0.45} stroke={B} strokeWidth={2} /></>,
+  /** Les couloirs d'une piste et la ligne d'arrivée. */
+  piste: <><L d="M54 24h52a36 36 0 0 1 0 72H54a36 36 0 0 1 0-72Z" /><L w={1.8} o={0.8} d="M54 36h52a24 24 0 0 1 0 48H54a24 24 0 0 1 0-48Z" /><L w={1.6} o={0.6} d="M54 48h52a12 12 0 0 1 0 24H54a12 12 0 0 1 0-24Z" /><L c={Y} w={3.4} d="M100 72v24" /></>,
+
   // ── révisions et épreuve ──
   cartes: <><path d="M58 22 118 14l10 74-60 8Z" fill="none" stroke={W} strokeWidth={2} opacity={0.6} /><path d="M34 30h64v72H34Z" fill="var(--color-tableau)" stroke={W} strokeWidth={2.4} /><T x={66} y={60} s={14}>a² − b²</T><L w={1.5} d="M44 70h44" /><T x={66} y={90} s={17} c={Y}>?</T></>,
   etapes: <><T x={20} y={34} s={13} a="start">3x + 6 = 18</T><T x={20} y={64} s={13} a="start">3x = 12</T><T x={20} y={94} s={13} a="start" c={Y}>x = 4</T><L c={R} w={1.8} d="M112 30q14 12 0 26m1-7-1 7 7-1M112 60q14 12 0 26m1-7-1 7 7-1" /><T x={140} y={48} s={11} c={R}>− 6</T><T x={140} y={78} s={11} c={R}>÷ 3</T></>,

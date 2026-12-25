@@ -32,6 +32,11 @@ const CEP: [RegExp, FigureName][] = [
   [/boss|blanches/, "epreuve"], [/ensembles/, "ensembles"], [/fractions/, "fraction"], [/mesures/, "mesures"], [/geometrie/, "angle"], [/donnees/, "statistiques"],
   [/corps/, "coeur"], [/sante/, "sante"], [/plantes/, "plante"], [/energie/, "circuit"], [/terre/, "volcan"], [/agriculture/, "semis"],
 ];
+/** Autres matières du CM2 : la figure de la matière, sauf pour les chapitres qui en ont une plus juste. */
+const LETTRES: Record<string, [RegExp, FigureName][]> = {
+  fra: [[/conjugaison/, "conjugaison"], [/lecture|vocabulaire|orthographe|expression/, "lecture"], [/./, "phrase"]],
+  his: [[/./, "frise"]], geo: [[/./, "carte"]], ecm: [[/./, "vote"]], ang: [[/./, "dialogue"]], tic: [[/./, "ordinateur"]], art: [[/./, "couleurs"]], eps: [[/./, "piste"]],
+};
 const BY_SCENE: Record<string, FigureName> = { cartes: "cartes", danse: "etapes", griot: "malin", boss: "epreuve" };
 
 /** La figure d'un chapitre (`slug`) ou d'un jeu de révision (`scene`) : ce que l'élève va vraiment travailler. */
@@ -42,6 +47,8 @@ export function figureOf(slug: string, scene?: string): FigureName {
   if (s.startsWith("phy-") || s.startsWith("pct-")) return pick(PHYSICS, "mesures");
   if (s.startsWith("chi-")) return pick(CHEMISTRY, "molecule");
   if (s.startsWith("cep-") || s.startsWith("sci-")) return pick(CEP, "epreuve");
+  const lettres = LETTRES[s.split("-")[0]!];
+  if (lettres) return /blanches|boss/.test(s) ? "epreuve" : pick(lettres, "epreuve");
   if (s.startsWith("memo")) return "cartes";
   return pick(MATH, "addition");
 }

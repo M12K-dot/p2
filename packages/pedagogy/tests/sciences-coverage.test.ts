@@ -140,7 +140,7 @@ describe("chapitres de physique et de chimie", () => {
     const rows = SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.includes("-quete-")).map((g) => ({ c, g, name: g.code.split("-quete-")[1]! })));
     expect(Object.keys(SCI_QUESTS).filter((q) => !rows.some((r) => r.name === q))).toEqual([]);
     for (const { g } of rows) { expect(g.rules.thread, g.code).toBe(true); expect(g.rules.rounds.length).toBe(5); }
-    for (const p of SCIENCE_PROGRAMMES) if (!A_COMPLETER.has(p.level)) for (const t of p.tracks.length ? p.tracks : [undefined]) {
+    for (const p of SCIENCE_PROGRAMMES) if (!A_COMPLETER.has(p.level) && !(p.level === "CM2" && !["MATH", "SCIENCES"].includes(p.subject))) /* pas de quête à étapes en lettres */ for (const t of p.tracks.length ? p.tracks : [undefined]) {
       const names = rows.filter((r) => r.c.level === p.level && r.c.subject === p.subject && (!t || r.c.tracks.includes(t))).map((r) => r.name);
       expect(names.length, `${p.level} ${p.subject} ${t ?? ""}`).toBeGreaterThanOrEqual(2); expect(twice(names)).toEqual([]);
     }

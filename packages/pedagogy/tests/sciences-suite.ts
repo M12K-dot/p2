@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LabSpec, arcadeKey, generate, grade, idealLab, isLab, labView, type Instance } from "../src";
-import { NOTION_NAMES, SCIENCES, type ScienceName } from "../src/arcade/sciences";
+import { NOTION_NAMES, SCIENCES, isLettres, type ScienceName } from "../src/arcade/sciences";
 import { wrongLab as wrong } from "./lab-answers";
 import { sampleAnswer } from "./sample-answer";
 
@@ -22,7 +22,9 @@ const strip = (s: Any): string => JSON.stringify(s, (k, v) => (["label", "why", 
 export const breathe = () => new Promise<void>((r) => setImmediate(r));
 /** Contrôle un type de jeu sur `n` tirages par niveau, dans les deux langues. */
 export function check(name: ScienceName, n: number) {
-  expect(SCIENCES[name]!.fr).not.toBe(""); expect(SCIENCES[name]!.en).not.toMatch(/[éèêàç]/);
+  // français, histoire… du CM2 : la langue de l'exercice ne change pas avec celle demandée
+  const lettres = isLettres(name);
+  expect(SCIENCES[name]!.fr).not.toBe(""); if (!lettres) expect(SCIENCES[name]!.en).not.toMatch(/[éèêàç]/);
   for (const d of D) {
     const seen = new Set<string>();
     for (let k = 0; k < n; k++) {
@@ -37,7 +39,7 @@ export function check(name: ScienceName, n: number) {
         if (isLab(i.spec)) { const v = JSON.stringify(labView(i.spec)); for (const w of ['"expected"', '"why"', '"pit"', '"tol"', '"also"', '"img"']) expect(v, `${at} : ${w} envoyé au navigateur`).not.toContain(w); expect(LabSpec.safeParse(i.spec).success).toBe(true); }
       }
       expect(strip(fr.spec), `${at} : les deux langues ne posent pas le même problème`).toBe(strip(en.spec));
-      for (const t of texts(en)) { expect(t, at).not.toMatch(FRENCH); expect(t.replace(/[Éé]déa|Hervé/g, ""), at).not.toMatch(/[éèêàçùôîœ«»]/); }
+      if (!lettres) for (const t of texts(en)) { expect(t, at).not.toMatch(FRENCH); expect(t.replace(/[Éé]déa|Hervé/g, ""), at).not.toMatch(/[éèêàçùôîœ«»]/); }
       seen.add(fr.statement + JSON.stringify(fr.spec));
     }
     expect(seen.size, `${name} d${d} : trop peu de variantes`).toBeGreaterThanOrEqual(Math.min(6, n / 2));

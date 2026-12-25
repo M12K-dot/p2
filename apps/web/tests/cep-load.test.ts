@@ -57,7 +57,7 @@ it("coupé en route, rien ne paraît ; relancé, tout paraît d'un coup ; rien d
   expect(await count()).toEqual([codes.length, 0, 0, 0]); expect(await old()).toEqual(before);
   const r = await loadCep(db); if (r === "deja-fait") throw new Error("chargement sauté");
   console.log(`CEP : ${r.chapters} chapitres, ${r.lessons} leçons, ${r.games} jeux, ${r.exercises} exercices`);
-  expect(r).toMatchObject({ games: codes.length, chapters: slugs.length, lessons: 65, levels: ["CM2"] });
+  expect(r).toMatchObject({ games: codes.length, chapters: slugs.length, lessons: 150, levels: ["CM2"] });
   expect(await count()).toEqual([codes.length, codes.length, slugs.length, 1]); expect(await old()).toEqual(before);
   const mine = { chapter: { slug: { in: slugs } } };
   for (const t of [db.lesson, db.exercise, db.game] as { count(o: object): Promise<number> }[]) expect(await t.count({ where: { ...mine, status: { not: "PUBLISHED" } } })).toBe(0);
@@ -68,15 +68,16 @@ it("coupé en route, rien ne paraît ; relancé, tout paraît d'un coup ; rien d
 
 it("un élève de CM2 voit ses anciens jeux, les leçons du CEP et les sciences ; un élève de 3e n'en voit rien", async () => {
   const id = await student("CM2"), a = await arena(id), subjects = subjectsOf(a);
-  expect(subjects.map((s) => s.code)).toEqual(["MATH", "SCIENCES"]);
+  expect(subjects.map((s) => s.code)).toEqual(["MATH", "SCIENCES", "LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS"]);
   expect(subjects[0]!.lessons.map((l) => l.slug).slice(0, 5)).toEqual(["jeux-nombres-operations", "jeux-fractions-decimaux", "jeux-mesures", "jeux-problemes", "jeux-cep-nombres-et-ensembles"]);
   expect(subjects[0]!.lessons.length).toBe(10); expect(subjects[1]!.lessons.length).toBe(7);
-  expect(subjects.map((s) => s.bosses.map((b) => b.game.name))).toEqual([["Le Sage du baobab", "Le Jury du CEP"], ["La Gardienne de la forêt"]]);
+  expect(subjects.slice(0, 2).map((s) => s.bosses.map((b) => b.game.name))).toEqual([["Le Sage du baobab", "Le Jury du CEP"], ["La Gardienne de la forêt"]]);
   // les sciences ont leur propre barre ; l'ancien boss garde la sienne
   const gates = Object.fromEntries(a.bosses.flatMap((c) => c.games).map((g) => [g.name, g.gate!.needed]));
   expect(gates["Le Sage du baobab"]).toBeLessThan(20); expect(gates["La Gardienne de la forêt"]).toBeGreaterThan(20);
-  for (const l of subjects.flatMap((s) => s.lessons).filter((l) => /^jeux-(cep|sci)-/.test(l.slug))) {
-    const p = byPart(l)!; expect(p.parts.length, l.slug).toBe(l.lessons); expect(p.parts.every((x) => x.games.length === 4), l.slug).toBe(true);
+  expect(subjects.slice(2).every((s) => s.bosses.length === 1)).toBe(true);
+  for (const l of subjects.flatMap((s) => s.lessons).filter((l) => /^jeux-(cep|sci|fra|his|geo|ecm|ang|tic|art|eps)-/.test(l.slug))) {
+    const p = byPart(l)!, k = /^jeux-(cep|sci)-/.test(l.slug) ? 4 : 3; expect(p.parts.length, l.slug).toBe(l.lessons); expect(p.parts.every((x) => x.games.length === k), l.slug).toBe(true);
     expect(p.rest.every((g) => /-quete-|-blanche-/.test(g.code)), l.slug).toBe(true);
   }
   const other = await arena(await student("TROISIEME")); expect([...other.chapters, ...other.bosses].flatMap((c) => c.games).filter((g) => codes.includes(g.code))).toEqual([]);
@@ -85,7 +86,7 @@ it("un élève de CM2 voit ses anciens jeux, les leçons du CEP et les sciences 
 
 it("une épreuve blanche, une quête et une leçon de chaque matière se jouent jusqu'au bout", async () => {
   const id = await student("CM2");
-  for (const code of ["jeux-cm2-cep-blanche-1", "jeux-cm2-sci-blanche-10", "jeux-cm2-cep-m03", "jeux-cm2-sci-s09-cas-2", CEP_CHAPTERS.flatMap((c) => c.games).find((g) => g.code.includes("-quete-"))!.code]) {
+  for (const code of ["jeux-cm2-cep-blanche-1", "jeux-cm2-sci-blanche-10", "jeux-cm2-cep-m03", "jeux-cm2-sci-s09-cas-2", "jeux-cm2-fra-f01", "jeux-cm2-his-h01-cas", "jeux-cm2-geo-blanche-1", "jeux-cm2-ecm-blanche-8", "jeux-cm2-ang-blanche-1", "jeux-cm2-tic-blanche-1", "jeux-cm2-art-r02-controle", "jeux-cm2-eps-p03", CEP_CHAPTERS.flatMap((c) => c.games).find((g) => g.code.includes("-quete-"))!.code]) {
     let v = await games.startGame(id, code, 1);
     while (v.status === "IN_PROGRESS") {
       const s = await db.gameSession.findUniqueOrThrow({ where: { id: v.sessionId }, include: { game: true } }), r = currentRound(GameRules.parse(s.game.rules), (s.state as { game: GameState }).game)!;
@@ -96,7 +97,7 @@ it("une épreuve blanche, une quête et une leçon de chaque matière se jouent 
     }
     expect(v.status, code).toBe("WON");
   }
-  for (const slug of ["jeux-cep-geometrie", "jeux-sci-le-corps-humain"]) {
+  for (const slug of ["jeux-cep-geometrie", "jeux-sci-le-corps-humain", "jeux-fra-conjugaison", "jeux-geo-la-nature", "jeux-eps-bien-bouger"]) {
     const l = CEP_CHAPTERS.find((c) => c.slug === slug)!.lessons[0]!, page = await learning.lessonPage(id, slug, l.slug); expect(JSON.stringify(page), slug).toContain(l.title);
   }
 }, 120_000);

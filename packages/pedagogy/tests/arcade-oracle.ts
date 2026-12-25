@@ -4,6 +4,8 @@
  * différente du générateur : évaluation numérique, énumération, dérivée ou
  * intégrale approchée. Aucun import du moteur ici, exprès.
  */
+import { ORACLES_PROGRAMMES } from "./oracle-programmes";
+
 export type Seen = { statement: string; question: string; figure?: any; spec: any; solution: string[] };
 export type Oracle = (i: Seen, d: 1 | 2 | 3) => unknown;
 
@@ -73,9 +75,9 @@ const vec = (s: string) => (clean(s).match(/\((-?\d+(?:, -?\d+)+)\)/g) ?? []).ma
 /** Racines entières ou demi-entières… d'une fonction, par balayage fin. */
 const scan = (f: (x: number) => number, lo = -60, hi = 60, den = 60) => { const out: number[] = []; for (let k = lo * den; k <= hi * den; k++) if (Math.abs(f(k / den)) < 1e-7) out.push(k / den); return out; };
 /** QCM : l'étiquette qui vérifie le critère doit être la bonne, et la seule. */
-const only = (i: Seen, ok: (label: string) => boolean) => { const good = i.spec.options.filter((o: any) => ok(o.label)); return good.length === 1 && good[0].id === i.spec.correct ? "ok" : `QCM : ${good.map((g: any) => g.label).join(" | ") || "aucune"} pour ${i.statement} / ${i.question}`; };
+export const only = (i: Seen, ok: (label: string) => boolean) => { const good = i.spec.options.filter((o: any) => ok(o.label)); return good.length === 1 && good[0].id === i.spec.correct ? "ok" : `QCM : ${good.map((g: any) => g.label).join(" | ") || "aucune"} pour ${i.statement} / ${i.question}`; };
 /** Paires, tris : chaque ligne, et elle seule, va avec sa réponse. */
-const each = (i: Seen, ok: (left: string, right: string) => boolean) => {
+export const each = (i: Seen, ok: (left: string, right: string) => boolean) => {
   for (const p of i.spec.parts) { const good = p.spec.options.filter((o: any) => ok(p.label, o.label)); if (good.length !== 1 || good[0].id !== p.spec.correct) return `« ${p.label} » : ${good.map((g: any) => g.label).join(" | ") || "rien"}`; }
   return "ok";
 };
@@ -114,6 +116,7 @@ const mat = (s: string) => (clean(s).match(/\[[^\]]+\|[^\]]+\]/g) ?? []).map((m)
 
 // ───────── un oracle par type de question ─────────
 export const ORACLES: Record<string, Oracle> = {
+  ...ORACLES_PROGRAMMES,
   // calcul mental : le texte affiché est évalué tel quel ; l'estimation gagnante est la plus proche de la valeur exacte
   "calcul-mental": (i) => { const t = i.statement.replace(" = ?", ""), m = /^(\d+)% of (\d+)$/.exec(t); return m ? (+m[1]! * +m[2]!) / 100 : ev(t); },
   estimation: (i) => { const v = ev(i.statement.replace(" = ?", "")), gap = (l: string) => Math.abs(ev(l) - v), best = Math.min(...i.spec.options.map((o: any) => gap(o.label))); return only(i, (l) => gap(l) === best); },

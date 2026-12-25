@@ -8,6 +8,7 @@
  * `plus` contient ce qui sort du programme quand la classe s'arrête au niveau 2.
  */
 import type { BaseName } from "./registry";
+import { PROG_MEMOS } from "./memos-programmes";
 
 export const MEMO_KINDS = {
   phrase: ["Phrase à retenir", "Catchphrase"], image: ["Image mentale", "Mental picture"], histoire: ["Petite histoire", "Little story"],
@@ -449,6 +450,7 @@ export const MEMOS: Record<BaseName, Memo> = {
     tips: [["contraste", "Au-delà de 1, les puissances grandissent. Entre 0 et 1, elles rapetissent : 0,5² = 0,25.", "Beyond 1, powers grow. Between 0 and 1, they shrink: 0.5² = 0.25."], ["image", "Le nombre 1 est un carrefour : √x, x, x² et x³ s'y croisent tous.", "The number 1 is a crossroads: √x, x, x² and x³ all meet there."]],
     cards: [["Entre 0 et 1", "x³ < x² < x < √x", "Between 0 and 1", "x³ < x² < x < √x"], ["Au-delà de 1", "√x < x < x² < x³", "Beyond 1", "√x < x < x² < x³"], ["Quand x = 1", "tous égaux", "When x = 1", "all equal"], ["0,5²", "0,25", "0.5²", "0.25"], ["√0,25", "0,5", "√0.25", "0.5"]],
   },
+  ...PROG_MEMOS,
 };
 
 /** Compétences dont une partie des cartes dépasse le niveau 2 : la version « base » sert aux classes plafonnées. */

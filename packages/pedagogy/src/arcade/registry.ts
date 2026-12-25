@@ -4,12 +4,13 @@ import { nombres } from "./gen-nombres";
 import { college } from "./gen-college";
 import { lycee } from "./gen-lycee";
 import { mental } from "./gen-mental";
+import { programmes } from "./gen-programmes";
 import { type EtapeName, etapeGens } from "./gen-etapes";
 import { type MemoName, memoGens } from "./gen-memo";
 import { MANIP_BASE, type ManipName, manip } from "./gen-manip";
 
 /** Les types de question « de base » : un par compétence. */
-const BASE = { ...nombres, ...college, ...lycee, ...mental };
+const BASE = { ...nombres, ...college, ...lycee, ...mental, ...programmes };
 export type BaseName = keyof typeof BASE & string;
 /** Variantes d'une compétence : cartes mémo, étapes à remettre dans l'ordre, manipulations. */
 export type VariantName = MemoName | EtapeName | ManipName;

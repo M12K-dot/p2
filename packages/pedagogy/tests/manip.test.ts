@@ -47,7 +47,7 @@ const choose = (n: number, k: number): number => (k === 0 ? 1 : (choose(n - 1, k
 const SUB = "₀₁₂₃₄₅₆₇₈₉";
 
 /** Ce que l'oracle recalcule : coefficients, ensemble, angles ou barres. */
-const ORACLE: Record<string, (st: string, q: string) => Any> = {
+const ORACLE: Record<string, (st: string, q: string, spec: Any) => Any> = {
   "manip-droite": (st) => fit(f(upto(after(st, "Draw the line y = "), /\.$/))),
   "manip-parallele": (st, q) => {
     const d = fit(f(upto(after(st, "equation y = "), /\. Point/))), [xa, ya] = nums(after(st, "Point A"));
@@ -92,6 +92,13 @@ const ORACLE: Record<string, (st: string, q: string) => Any> = {
     if (m) { const v = [+m[1]!]; for (let n = 1; n < 6; n++) v.push(2 * v[n - 1]! - +m[2]!); return v; }
     return `suite illisible : ${st}`;
   },
+  "manip-inequation": (st) => holds(upto(after(st, "such that "), /\.$/)),
+  "manip-diagramme": (st, q, spec) => {
+    const s = clean(st), ans = /Answers: (.+)\.$/.exec(s);
+    if (ans) { const xs = ans[1]!.split(", "); return spec.labels.map((l: string) => xs.filter((x) => x === l).length); }
+    const v = nums(s.split("Frequencies: ")[1]!);
+    return /cumulative/.test(q) ? v.map((_, i) => v.slice(0, i + 1).reduce((a, b) => a + b, 0)) : v;
+  },
   "manip-pascal": (st) => { const n = nums(st)[0]!; return Array.from({ length: n + 1 }, (_, k) => choose(n, k)); },
   "manip-chemins": (st) => { const n = nums(st)[0]!; return Array.from({ length: n + 1 }, (_, k) => choose(n, k)); },
 };
@@ -109,7 +116,7 @@ describe.each(MANIP_NAMES.map((n) => [n] as const))("%s", (name) => {
   it("réponse recalculée, partie gagnable, départ jamais déjà juste", { timeout: 30_000 }, () => {
     for (const d of D) for (const seed of seeds) {
       const en = generate(arcadeKey(name, "en"), seed, d), s = en.spec as Any, at = `${name} d${d} graine ${seed} : ${en.statement} | ${en.question}`;
-      const ok = agree(ORACLE[name]!(en.statement, en.question), s);
+      const ok = agree(ORACLE[name]!(en.statement, en.question, s), s);
       if (ok !== true) expect.fail(`${at}\n  ${ok}`);
       // gagnable : une position des pièces donne la réponse, et elle est acceptée
       const r = grade(s as AnswerSpec, idealBoard(s)) as Verdict;

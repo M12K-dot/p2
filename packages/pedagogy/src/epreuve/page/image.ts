@@ -190,16 +190,26 @@ function grille(t: Tache, X: number): { cases: Boite[][]; lettres: Tache[] } | n
   const e = Math.max(1, Math.round(0.12 * X)), L = new Float64Array(h), glisse = (v: Float64Array) => { const o = new Float64Array(v.length); for (let i = 0; i < v.length; i++) for (let j = Math.max(0, i - e); j <= Math.min(v.length - 1, i + e); j++) o[i]! += v[j]!; return o; };
   for (let i = 0; i < t.t.length; i += 3) { const n = t.t[i + 2]! - t.t[i + 1]!; if (n > 0.6 * X) L[t.t[i]! - t.y0]! += n; }
   const ys = traitsDe(glisse(L), 0.7 * w, e); if (ys.length < 2) return null;
-  const cases: Boite[][] = [], xsDe: number[][] = [];
-  for (let r = 0; r + 1 < ys.length; r++) {
-    const a = ys[r]!, z = ys[r + 1]!; if (z - a < 1.2 * X) { xsDe.push([]); continue; }
-    const C = new Float64Array(w), bout = new Uint8Array(w), q = 0.12 * (z - a); for (let i = 0; i < t.t.length; i += 3) { const y = t.t[i]! - t.y0; if (y > a + e && y < z - e && t.t[i + 2]! - t.t[i + 1]! < 0.6 * X) for (let x = t.t[i + 1]!; x < t.t[i + 2]!; x++) { C[x - t.x0]!++; bout[x - t.x0]! |= y < a + e + q ? 1 : y > z - e - q ? 2 : 0; } }
+  const pres = (xs: readonly number[], x: number, d: number) => xs.some((u) => Math.abs(u - x) <= d);
+  const bandes = ys.slice(1).map((z, r) => ({ a: ys[r]!, z })).map(({ a, z }) => {
+    if (z - a < 1.2 * X) return { a, z, C: null, droit: () => false, xs: [] as number[] };
+    const c = new Float64Array(w), bout = new Uint8Array(w), q = 0.12 * (z - a); for (let i = 0; i < t.t.length; i += 3) { const y = t.t[i]! - t.y0; if (y > a + e && y < z - e && t.t[i + 2]! - t.t[i + 1]! < 0.6 * X) for (let x = t.t[i + 1]!; x < t.t[i + 2]!; x++) { c[x - t.x0]!++; bout[x - t.x0]! |= y < a + e + q ? 1 : y > z - e - q ? 2 : 0; } }
     // un filet va d'un bord à l'autre de la rangée ; un crochet ou un 1, non
-    const touche = (x: number) => { let m = 0; for (let k = Math.max(0, Math.floor(x - 2 * e)); k <= Math.min(w - 1, x + 2 * e); k++) m |= bout[k]!; return m === 3; };
-    const xs = traitsDe(glisse(C), 0.93 * (z - a - 2 * e), e).filter(touche); xsDe.push(xs);
-    const bords = [...(xs[0]! < X ? [] : [0]), ...xs, ...(xs[xs.length - 1]! > w - X ? [] : [w])];
+    const touche = (x: number) => { let m = 0; for (let k = Math.max(0, Math.floor(x - 2 * e)); k <= Math.min(w - 1, x + 2 * e); k++) m |= bout[k]!; return m === 3; }, C = glisse(c);
+    return { a, z, C, droit: (x: number) => { let m = 0; for (let k = Math.max(0, Math.floor(x - 1.5 * e)); k <= Math.min(w - 1, x + 1.5 * e); k++) m = Math.max(m, c[k]!); return m > 0.8 * (z - a - 2 * e); }, xs: traitsDe(C, 0.93 * (z - a - 2 * e), e).filter(touche) };
+  });
+  // les rangées se confirment : un filet effacé par endroits est retrouvé, un crochet collé aux filets est écarté
+  const cases: Boite[][] = [];
+  const partages = bandes.flatMap((b, i) => b.xs.filter((x) => bandes.some((o, j) => j !== i && pres(o.xs, x, 0.35 * X))));
+  const xsDe = bandes.map((b, i) => {
+    if (!b.C) return []; const xs = b.xs.filter((x) => pres(partages, x, 0.35 * X) || (b.droit(x) && !pres(partages, x, 1.7 * X) && x > 1.7 * X && x < w - 1.7 * X));
+    for (const x of bandes.flatMap((o, j) => (j === i ? [] : o.xs))) if (!pres(b.xs, x, 0.5 * X) && !pres(xs, x, 0.5 * X) && Math.max(...b.C.subarray(Math.max(0, Math.floor(x - 0.2 * X)), Math.ceil(x + 0.2 * X) + 1)) > 0.55 * (b.z - b.a - 2 * e)) xs.push(x);
+    return xs.sort((p, q) => p - q);
+  });
+  bandes.forEach(({ a, z, C }, r) => {
+    if (!C) return; const xs = xsDe[r]!, bords = [...(xs.length && xs[0]! < X ? [] : [0]), ...xs, ...(xs.length && xs[xs.length - 1]! > w - X ? [] : [w])];
     if (bords.length > 1) cases.push(bords.slice(1).map((x, i) => ({ x0: t.x0 + bords[i]!, x1: t.x0 + x, y0: t.y0 + a, y1: t.y0 + z })));
-  }
+  });
   if (cases.flat().length < 4 || !cases.some((r) => r.length > 2) || Math.max(...cases.map((r) => r.length)) > 24) return null;
   const b = new Uint8Array(w * h); for (let i = 0; i < t.t.length; i += 3) b.fill(1, (t.t[i]! - t.y0) * w + t.t[i + 1]! - t.x0, (t.t[i]! - t.y0) * w + t.t[i + 2]! - t.x0);
   for (const y of ys) for (let k = Math.max(0, Math.floor(y - 1.6 * e)); k <= Math.min(h - 1, Math.ceil(y + 1.6 * e)); k++) b.fill(0, k * w, (k + 1) * w);

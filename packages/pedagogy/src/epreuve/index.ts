@@ -1,0 +1,34 @@
+/** Former un élève à partir de son épreuve : découpe, reconnaissance, corrigé. Aucun service extérieur. */
+import type { Loc } from "../arcade";
+import { type QuestionLue, decouper } from "./decoupe";
+import type { Competence } from "./lexique";
+import type { Classe, Matiere } from "./programmes";
+import { type Candidat, type Reconnaissance, reconnaitre } from "./reconnaitre";
+import { type Corrige, resoudre } from "./resoudre";
+
+export { decouper, type QuestionLue } from "./decoupe";
+export { type Competence, estCompetence, estScience, nomCompetence } from "./lexique";
+export { type Classe, type Matiere, competencesOuvertes } from "./programmes";
+export { type Candidat, type Reconnaissance, reconnaitre } from "./reconnaitre";
+export { type Corrige, resoudre } from "./resoudre";
+export { MAX_TEXTE, propre } from "./texte";
+
+export type QuestionAnalysee = QuestionLue & { avis: Reconnaissance["avis"]; candidats: Candidat[]; corrige: Corrige | null };
+
+export function analyserQuestions(qs: readonly QuestionLue[], d: { locale: Loc; classe: Classe; matiere: Matiere }): QuestionAnalysee[] {
+  const faits: (Corrige | null)[] = [];
+  return qs.map((q, i) => {
+    const memes = qs.slice(0, i).map((x, k) => ({ x, c: faits[k] })).filter(({ x }) => x.exercice === q.exercice);
+    // Les résultats déjà trouvés servent aux questions suivantes : « R = 4 700 Ω », puis la tension à ses bornes.
+    const avant = memes.map(({ x }) => x.texte).join("\n"), resultats = memes.filter(({ c }) => c && !c.partiel).map(({ c }) => c!.reponse.replace(/≈/g, "=")).join("\n");
+    const corrige = resoudre({ texte: q.texte, enonce: q.enonce, avant, resultats, locale: d.locale, matiere: d.matiere, level: d.classe.level });
+    faits.push(corrige);
+    const r = reconnaitre({ texte: q.texte, enonce: q.enonce, locale: d.locale, classe: d.classe, matiere: d.matiere });
+    if (!corrige) return { ...q, ...r, corrige };
+    // Le calcul effectué dit de quelle leçon il s'agit : c'est l'indice le plus sûr.
+    const c: Competence = corrige.competence, deja = r.candidats.find((x) => x.competence === c);
+    const candidats = [{ competence: c, score: (deja?.score ?? 0) + 12 }, ...r.candidats.filter((x) => x.competence !== c)].slice(0, 4);
+    return { ...q, avis: "sur" as const, candidats, corrige };
+  });
+}
+export const analyser = (texte: string, d: { locale: Loc; classe: Classe; matiere: Matiere }): QuestionAnalysee[] => analyserQuestions(decouper(texte), d);

@@ -1,0 +1,167 @@
+/**
+ * Découpe d'une épreuve en questions : les repères « Exercice 2 », « 1. »,
+ * « 2.1 », « b) », « (ii) » forment un arbre ; les feuilles sont les questions
+ * et tout ce qui les précède dans leur branche est leur énoncé.
+ */
+import { plat, propre } from "./texte";
+
+export type QuestionLue = {
+  /** Repère lisible : « Exercice 2, 1. b) ». */
+  repere: string;
+  /** Énoncé commun : ce qu'il faut savoir avant de lire la question. */
+  enonce: string;
+  texte: string;
+  points: number | null;
+  /** Rang de l'exercice dans l'épreuve, à partir de 0. */
+  exercice: number;
+};
+
+type Genre = "titre" | "exercice" | "ROMAIN" | "MAJ" | "deci" | "num" | "alpha" | "alphaP" | "roman" | "tache";
+type Noeud = { genre: Genre; rang: number; marque: string; texte: string; enfants: Noeud[] };
+
+const RANG: Record<Genre, number> = { titre: 0, exercice: 1, MAJ: 2, ROMAIN: 3, tache: 4, deci: 5, num: 5, alpha: 6, alphaP: 6, roman: 7 };
+const ROMAINS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
+
+const TITRE = /^(partie|part|section|volet)\b\s*[:\-–]?\s*([A-Z0-9]{1,4})?/i;
+const EXO = /^(exercice|exercise|probl[èe]me|question|situation(?=\s*\d)|sujet)\b\s*(?:n\s*°\s*)?([0-9]{1,2}|[IVX]{1,4}|[A-D])?\b/i;
+const TACHE = /^(t[âa]che|task|consigne)\s*(\d{1,2})\s*[:.)\-–]*\s*/i;
+
+const POINTS = /[\s/,;.:]*[([]?\s*(?:\/\s*)?(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:pts?|points?|marks?|mks?)\b\.?\s*[)\]]?\s*\.?$/i;
+/** Barème en fin de question : « (1,5 pt) », « [2pts] », « 0,75pt », « (3 marks) ». */
+export function bareme(s: string): { texte: string; points: number | null } {
+  const m = POINTS.exec(s);
+  if (!m) return { texte: s.trim(), points: null };
+  return { texte: s.slice(0, m.index).trim() || s.trim(), points: Number(m[1]!.replace(",", ".")) };
+}
+
+type Marque = { genre: Genre; rang: number; marque: string; reste: string };
+
+function lireMarque(l: string): Marque[] {
+  let m: RegExpExecArray | null;
+  if ((m = TACHE.exec(l))) return [{ genre: "tache", rang: Number(m[2]), marque: m[0].replace(/[\s:.)\-–]+$/, ""), reste: l.slice(m[0].length) }];
+  if ((m = /^(\d{1,2}(?:\s?\.\s?\d{1,2}){1,2})\s*[.)\-–:]*\s+(?=\S)/.exec(l))) {
+    const p = m[1]!.split(".").map((x) => Number(x));
+    return [{ genre: "deci", rang: p[p.length - 1]!, marque: m[1]!.replace(/\s/g, ""), reste: l.slice(m[0].length) }];
+  }
+  if ((m = /^(?:q\s?)?(\d{1,2})\s*(?:[°º]\s*)?(?:[.)]\s*[\-–]?|[\-–](?=\s)|\/(?=\s)|\)-)\s*(?=\D)/i.exec(l)) && Number(m[1]) < 60)
+    return [{ genre: "num", rang: Number(m[1]), marque: m[1]!, reste: l.slice(m[0].length) }];
+  if ((m = /^\(([ivx]{1,4})\)\s*/.exec(l)) && ROMAINS.includes(m[1]!)) return [
+    { genre: "roman", rang: ROMAINS.indexOf(m[1]!) + 1, marque: m[1]!, reste: l.slice(m[0].length) },
+    ...(m[1]!.length === 1 ? [{ genre: "alphaP" as const, rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }] : []),
+  ];
+  if ((m = /^([ivx]{1,4})\s?[.)]\s+/.exec(l)) && ROMAINS.includes(m[1]!)) return [
+    { genre: "roman", rang: ROMAINS.indexOf(m[1]!) + 1, marque: m[1]!, reste: l.slice(m[0].length) },
+    ...(m[1]!.length === 1 ? [{ genre: "alpha" as const, rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }] : []),
+  ];
+  if ((m = /^\(([a-k])\)\s*/.exec(l))) return [{ genre: "alphaP", rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }];
+  if ((m = /^([a-k])\s?(?:[)]|[.](?=\s)|[\-–](?=\s)|°\)?)\s*/.exec(l))) return [{ genre: "alpha", rang: m[1]!.charCodeAt(0) - 96, marque: m[1]!, reste: l.slice(m[0].length) }];
+  if ((m = /^([IVX]{1,4})\s?(?:[.)]|[\-–])\s*(?=\S)/.exec(l)) && ROMAINS.includes(m[1]!.toLowerCase()))
+    return [{ genre: "ROMAIN", rang: ROMAINS.indexOf(m[1]!.toLowerCase()) + 1, marque: m[1]!, reste: l.slice(m[0].length) }];
+  if ((m = /^([A-H])\s?(?:[.)]|[\-–])\s+(?=\S)/.exec(l))) return [{ genre: "MAJ", rang: m[1]!.charCodeAt(0) - 64, marque: m[1]!, reste: l.slice(m[0].length) }];
+  if ((m = TITRE.exec(l)) && l.length < 160) return [{ genre: "titre", rang: 0, marque: l.slice(0, 60), reste: "" }];
+  if ((m = EXO.exec(l)) && l.length < 160 && !/[?]/.test(l)) {
+    const reste = l.slice(m[0].length);
+    if (m[2] || /^\s*([:/(\-–]|$)/.test(reste)) {
+      const pts = bareme(l).texte;
+      return [{ genre: "exercice", rang: 0, marque: `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1).toLowerCase()}${m[2] ? ` ${m[2]}` : ""}`, reste: reste.length > 60 ? reste : pts === l ? "" : "" }];
+    }
+  }
+  return [];
+}
+
+const ENTETE = /\b(dur[ée]e|coef|coefficient|time allowed|ann[ée]e scolaire|[ée]preuve de|session|classe|minist[èe]re|r[ée]publique|d[ée]l[ée]gation|lyc[ée]e|coll[èe]ge|high school|paix|baccalaur[ée]at|probatoire|bepc|mock)\b/i;
+const PIED = /^(pr[ée]sentation( g[ée]n[ée]rale)?|bonne chance|good luck|end( of paper)?|fin|examinateur|page \d+)\b.{0,40}$/i;
+/** Verbes et tournures d'une vraie question. */
+export const CONSIGNE = /\b(calcule[rz]?|d[ée]termine[rz]?|r[ée]sou(dre|s|dez)|montre[rz]?|d[ée]montre[rz]?|justifie[rz]?|donne[rz]?|[ée]cri(re|s|vez)|[ée]nonce[rz]?|d[ée]fini(r|s|ssez)|trouve[rz]?|cite[rz]?|nomme[rz]?|[ée]tudie[rz]?|trace[rz]?|constru(ire|is|isez)|repr[ée]sente[rz]?|d[ée]velopp|factoris|simplifi|v[ée]rifie[rz]?|d[ée]dui|compl[èe]te|[ée]quilibre[rz]?|quel(le)?s?|combien|pourquoi|comment|convertir|convertis|range[rz]?|compare[rz]?|place[rz]?|explique[rz]?|[ée]value[rz]?|exprime[rz]?|pr[ée]cise[rz]?|indique[rz]?|identifie[rz]?|find|calculate|solve|show|state|define|prove|draw|sketch|write|determine|evaluate|simplify|factori[sz]e|expand|express|how (many|much|long|far)|what|which|why|explain|describe|give|name|copy|complete|balance|list|deduce|mention|suggest)\b/i;
+
+export function decouper(source: string): QuestionLue[] {
+  const lignes = propre(source).split("\n").map((l) => l.trim());
+  const racine: Noeud = { genre: "titre", rang: -1, marque: "", texte: "", enfants: [] };
+  let pile: Noeud[] = [racine];
+  let vuExo = false;
+
+  const poser = (m: Marque) => {
+    const n: Noeud = { genre: m.genre, rang: m.rang, marque: m.marque, texte: "", enfants: [] };
+    // Même genre déjà ouvert : on revient à son parent si la numérotation avance ou recommence.
+    let i = pile.length - 1;
+    const meme = (() => { for (let k = pile.length - 1; k > 0; k--) if (pile[k]!.genre === m.genre) return k; return -1; })();
+    if (m.genre === "titre") i = 0;
+    else if (m.genre === "exercice") { while (i > 0 && pile[i]!.genre !== "titre") i--; }
+    else if (meme > 0) i = meme - 1;
+    else while (i > 0 && RANG[pile[i]!.genre] >= RANG[m.genre]) i--;
+    pile = pile.slice(0, i + 1);
+    pile[i]!.enfants.push(n);
+    pile.push(n);
+  };
+
+  for (const brute of lignes) {
+    let l = brute;
+    if (!l) { const n = pile[pile.length - 1]!; if (n.texte) n.texte += "\n"; continue; }
+    if (PIED.test(l)) continue;
+    let pris = false;
+    for (let tour = 0; tour < 4; tour++) {
+      const ms = lireMarque(l);
+      if (!ms.length) break;
+      // (i) ou i) : chiffre romain, sauf si la lettre « h » vient d'être vue.
+      let m = ms[0]!;
+      if (ms.length > 1) {
+        const frere = [...pile].reverse().find((n) => n.genre === ms[1]!.genre);
+        if (frere && frere.rang === ms[1]!.rang - 1) m = ms[1]!;
+      }
+      if (m.genre === "exercice" || m.genre === "titre") vuExo = true;
+      // « C- » ou « A. » au milieu d'une phrase d'en-tête, « 2 » isolé : pas un repère.
+      if (m.genre === "num" && !m.reste.trim()) break;
+      poser(m);
+      pris = true;
+      l = m.reste.trim();
+      if (!l) break;
+    }
+    if (!l) continue;
+    if (!pris && !vuExo && pile.length === 1 && ENTETE.test(l)) continue;
+    const n = pile[pile.length - 1]!;
+    n.texte += (n.texte && !n.texte.endsWith("\n") ? "\n" : "") + l;
+  }
+
+  const out: QuestionLue[] = [];
+  let exercice = -1;
+  const aller = (n: Noeud, contexte: string[], chemin: Noeud[]) => {
+    if (n.genre === "exercice") exercice++;
+    const t = n.texte.trim();
+    const ici = n === racine ? chemin : [...chemin, n];
+    if (n.enfants.length) {
+      // Une question posée avant ses sous-questions reste de l'énoncé.
+      const c = t ? [...contexte, t] : contexte;
+      n.enfants.forEach((e) => aller(e, c, ici));
+      return;
+    }
+    if (!t || (n === racine && !CONSIGNE.test(plat(t)))) return;
+    const utile = n.genre !== "exercice" && n.genre !== "titre" && n.genre !== "MAJ" && n.genre !== "ROMAIN";
+    if (!utile && !CONSIGNE.test(plat(t))) return;
+    const rep = repere(ici);
+    const parts = morceaux(t);
+    for (const [k, p] of parts.entries()) {
+      const { texte, points } = bareme(p);
+      if (!texte) continue;
+      out.push({ repere: parts.length > 1 ? `${rep} (${k + 1})` : rep, enonce: contexte.map((x) => bareme(x).texte).join("\n").trim(), texte: texte.replace(/\s*[;.]?\s*$/, (x) => (x.includes(".") ? "." : "")), points, exercice: Math.max(0, exercice) });
+    }
+  };
+  aller(racine, [], []);
+  return out;
+}
+
+/** Une question faite d'une consigne puis d'expressions « A = … », « B = … » compte pour plusieurs. */
+function morceaux(t: string): string[] {
+  const ls = t.split("\n").map((x) => x.trim()).filter(Boolean);
+  const nommees = ls.filter((l) => /^[A-Z]\s*=\s*\S/.test(l));
+  if (nommees.length >= 2 && nommees.length === ls.length - 1 && /:$/.test(ls[0]!)) return nommees.map((x) => `${ls[0]} ${x}`);
+  return [ls.join("\n")];
+}
+
+function repere(chemin: Noeud[]): string {
+  const titre = chemin.filter((n) => n.genre === "exercice" || n.genre === "tache" || (n.genre === "titre" && n.rang === 0)).map((n) => n.marque.replace(/\s*[:(/].*$/, "").trim());
+  const tete = titre.length ? titre[titre.length - 1]! : "";
+  const suite = chemin.filter((n) => !["exercice", "titre", "tache"].includes(n.genre)).map((n) => (n.genre === "alpha" || n.genre === "alphaP" || n.genre === "roman" ? `${n.marque})` : n.genre === "deci" ? n.marque : `${n.marque}.`));
+  // 2.1 dit déjà 2 : on ne répète pas.
+  const nette = suite.filter((s, i) => !(suite[i + 1] && suite[i + 1]!.startsWith(s) && /^\d/.test(s)));
+  return [tete, nette.join(" ")].filter(Boolean).join(", ");
+}

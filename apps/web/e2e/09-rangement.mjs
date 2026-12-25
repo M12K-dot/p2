@@ -11,7 +11,13 @@ for (const who of ["jeux.cm2", "jeux.seconde", "jeux.lsixth"]) {
   check(`${who} : ${lessons.length} leçons, chacune sans exercice d'une autre`, lessons.length > 3 && !mixed.length, mixed.map((p) => p.url).join());
   check(`${who} : ${types.length} pages de révision, chacune d'une seule matière`, types.length >= 3 && types.every((p) => p.codes.length && p.codes.every((c) => home.get(c).subject === new URL(p.url, "http://x").searchParams.get("matiere"))));
   check(`${who} : aucune page de choix ne contient d'exercice ouvert`, pages[0].codes.length === 0);
-  check(`${who} : ${Object.keys(of).length} jeux rangés, page la plus longue : ${Math.max(...lessons.map((p) => p.codes.length))} par leçon`, lessons.every((p) => p.codes.length <= (/-(phy|chi|pct)-/.test(p.codes[0] ?? "") ? 20 : 15))); // sciences : huit leçons au plus, un jeu de base et un jeu en situation chacune, et les quêtes
+  const science = (p) => /-(phy|chi|pct)-/.test(p.codes[0] ?? "");
+  check(`${who} : ${Object.keys(of).length} jeux rangés, page la plus longue : ${Math.max(...lessons.map((p) => p.codes.length))} par leçon`, lessons.every((p) => p.codes.length <= (science(p) ? 48 : 15))); // sciences : huit fiches au plus, cinq jeux chacune, et les quêtes
+  // Sciences : une fiche par volet, une seule dépliée, cinq jeux au plus dans chacune, et les étoiles visibles volet fermé.
+  const labs = lessons.filter(science), sheets = labs.map((p) => [...p.html.matchAll(/<details([^>]*group\/volet[^>]*)>([\s\S]*?)<\/details>/g)].map((m) => ({ open: /\bopen\b/.test(m[1]), top: text(m[2].split("</summary>")[0]), codes: [...m[2].matchAll(/name="code" value="([a-z0-9-]+)"/g)].map((x) => x[1]) })));
+  if (labs.length) check(`${who} : sciences, ${labs.length} chapitres repliés fiche par fiche, une seule ouverte`, sheets.every((x) => x.length && x.filter((d) => d.open).length === 1 && x[0].open && x.every((d) => d.codes.length >= 2 && d.codes.length <= 5 && /\d+\/\d+/.test(d.top) && new Set(d.codes.map((c) => c.replace(/-(cas(-\d)?|controle)$/, ""))).size === 1)), labs.filter((_, i) => sheets[i].filter((d) => d.open).length !== 1).map((p) => p.url).join());
+  if (labs.length) check(`${who} : sciences, au plus ${Math.max(...sheets.flatMap((x) => x.map((d) => d.codes.length)))} jeux à la fois sous les yeux, noms courts`, labs.every((p) => /En situation|Real situations/.test(text(p.html)) && /Contrôle|Test/.test(text(p.html))));
+  if (!labs.length || who === "jeux.seconde") check(`${who} : la page d'un chapitre de maths ne change pas`, lessons.filter((p) => !science(p) && p.codes.length).every((p) => !/<details[^>]*group\/volet/.test(p.html)));
   if (who === "jeux.lsixth") check("quatre matières : on choisit d'abord la matière", subjects.length === 4 && pages[0].html.includes("Choose your subject") && !pages[0].html.includes('id="lecon-'), subjects.join());
 }
 let r = await get("/eleve/chapitre/jeux-operations-inconnues/jeux", "jeux.cm2"); check("leçon inconnue → 404", r.status === 404, String(r.status));
@@ -32,6 +38,13 @@ const memo = [...page.html.matchAll(/value="(jeux-cm2-memo-\d+)"/g)][0]?.[1];
 check("la leçon porte sa propre carte mémo, sous son titre de type", !!memo && text(page.html).includes("Cartes mémo") && text(page.html).includes("S'exercer"));
 r = await post(lecon, "jeux.cm2", form(memo), { level: "1" }); check("partie ouverte depuis la leçon", r.status === 303 && r.loc.endsWith("?de=jeux-problemes"), r.loc);
 let p = await get(r.loc, "jeux.cm2"); check("retour à la leçon, à la hauteur du jeu", p.html.includes(`href="${lecon}#${memo}"`) && p.html.includes("Retour à la leçon"));
+// sciences : un jeu d'une fiche repliée ramène à sa hauteur, et sa fiche est ouverte tant que la partie dure
+{
+  const { pages } = await gamePages("jeux.lsixth"), p = pages.find((x) => x.codes.some((c) => c.endsWith("-controle")) && (x.html.match(/<details[^>]*group\/volet/g) ?? []).length > 1), code = p.codes.filter((c) => c.endsWith("-controle")).at(-1);
+  const o = await post(p.url, "jeux.lsixth", form(code), { level: "1" }), play = await get(o.loc, "jeux.lsixth"), back = await get(p.url, "jeux.lsixth");
+  const open = [...back.html.matchAll(/<details([^>]*group\/volet[^>]*)>([\s\S]*?)<\/details>/g)].filter((m) => /\bopen\b/.test(m[1]));
+  check("sciences : contrôle ouvert depuis une fiche repliée, retour à sa hauteur, sa fiche ouverte", o.status === 303 && play.html.includes(`href="${p.url}#${code}"`) && open.length === 1 && open[0][2].includes(`id="${code}"`), `${o.status} ${code}`);
+}
 r = await get("/eleve/jeux/cartes?matiere=MATH", "jeux.cm2"); check("partie en cours : signalée", r.html.includes("Partie en cours"));
 r = await post("/eleve/jeux/cartes?matiere=MATH", "jeux.cm2", form(memo)); p = await get(r.loc, "jeux.cm2");
 check("depuis les cartes : retour aux cartes", p.html.includes(`href="/eleve/jeux/cartes?matiere=MATH#${memo}"`), r.loc);

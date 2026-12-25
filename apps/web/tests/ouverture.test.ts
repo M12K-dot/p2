@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { publishChapter, recordReview, type PrismaClient } from "@p2/db";
-import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { freshDb, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
@@ -24,6 +24,8 @@ const { arena } = await import("@/server/games/catalog");
 const games = await import("@/server/games/service");
 
 const NEW = ["CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT", "BTS_1", "BTS_2", "CONCOURS_BEPC", "CONCOURS_BAC"];
+/** Tous les jeux de ces classes : 478 le jour de l'ouverture, plus depuis. */
+const GAMES = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS].filter((c) => NEW.includes(c.level)).reduce((n, c) => n + c.games.length, 0);
 const closed = { academicLevel: { curriculum: { code: { in: [...PROGRAMMES_A_OUVRIR] } } } };
 const old = { intro: "ancienne fiche", blocks: [{ kind: "text", text: "Prix de revient = prix d'achat + frais." }], completion: { correctNeeded: 3 } };
 let db: PrismaClient, reviewer: string, approved: string, n = 0;
@@ -81,7 +83,7 @@ it("avant : ces classes ne sont proposées nulle part et refusent une inscriptio
 }, 60_000);
 
 it("un chapitre renvoyé en correction, un nombre inattendu : rien n'est écrit", async () => {
-  await expect(ouvrirClasses(db, { chapters: 94, games: 478 })).rejects.toThrow("Rien n'est publié");
+  await expect(ouvrirClasses(db, { chapters: 94, games: GAMES })).rejects.toThrow("Rien n'est publié");
   await db.chapter.update({ where: { id: approved }, data: { status: "DRAFT" } });
   await expect(ouvrirClasses(db)).rejects.toThrow("renvoyés en correction");
   await db.chapter.update({ where: { id: approved }, data: { status: "IN_REVIEW" } });
@@ -100,9 +102,9 @@ it("publie tout, met les fiches à jour, garde l'avis déjà donné, n'écrit ri
   ]);
   const games = () => db.game.findMany({ where: { chapter: closed }, select: { id: true, code: true, name: true, rules: true, config: true, createdAt: true }, orderBy: { id: "asc" } });
   const out = await elsewhere(), g0 = await games();
-  const r = await ouvrirClasses(db, { chapters: 95, games: 478 });
+  const r = await ouvrirClasses(db, { chapters: 95, games: GAMES });
   if (r === "deja-fait") throw new Error("ouverture sautée");
-  expect(r).toMatchObject({ chapters: 94, games: 474, lessonsUpdated: 4, approvalsKept: 1, empty: ["CONCOURS_LICENCE"] });
+  expect(r).toMatchObject({ chapters: 94, games: GAMES - 4, lessonsUpdated: 4, approvalsKept: 1, empty: ["CONCOURS_LICENCE"] });
   expect([...r.levels].sort()).toEqual([...NEW].sort()); expect([...r.curricula].sort()).toEqual([...PROGRAMMES_A_OUVRIR].sort());
   expect(await elsewhere()).toEqual(out); expect(await games()).toEqual(g0);
   for (const m of ["chapter", "game", "exercise", "lesson"] as const) expect(await (db[m] as typeof db.chapter).count({ where: { status: { not: "PUBLISHED" } } })).toBe(0);
@@ -112,7 +114,7 @@ it("publie tout, met les fiches à jour, garde l'avis déjà donné, n'écrit ri
   expect(await db.auditLog.count({ where: { action: "content.publish", metadata: { path: ["via"], equals: VIA_OUVERTURE } } })).toBe(94);
   expect(await db.auditLog.count({ where: { action: "curriculum.publish" } })).toBe(3);
   const [reviews, logs] = [await db.contentReview.count(), await db.auditLog.count()];
-  expect(await ouvrirClasses(db, { chapters: 95, games: 478 })).toBe("deja-fait");
+  expect(await ouvrirClasses(db, { chapters: 95, games: GAMES })).toBe("deja-fait");
   expect([await db.contentReview.count(), await db.auditLog.count()]).toEqual([reviews, logs]);
 }, 120_000);
 

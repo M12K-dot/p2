@@ -8,10 +8,11 @@ import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/icons";
 import { BackLink, StarBar, subjectName } from "@/components/game/arena-parts";
 import { GameTile } from "@/components/game/game-tile";
-import { byType, type LessonGames } from "@/lib/arena-view";
+import { byPart, byType, type LessonGames } from "@/lib/arena-view";
 import { BOSS_PLACE, lessonsPath, placePath, revisionPlace } from "@/lib/game-places";
 import { Board } from "@/components/figures/board";
 import { figureOf } from "@/components/figures/figure-of";
+import { Fold } from "@/components/ui/fold";
 import { cn } from "@/lib/cn";
 import { getT } from "@/i18n/server";
 
@@ -20,7 +21,7 @@ export async function generateMetadata() {
   return { title: t.games.chapterTitle };
 }
 
-/** Les exercices d'une seule leçon, rangés par type. Une autre leçon ne s'ouvre que si l'élève la choisit, tout en bas. */
+/** Les exercices d'une seule leçon, rangés par type ; en sciences, fiche par fiche, une seule dépliée. Une autre leçon ne s'ouvre que si l'élève la choisit, tout en bas. */
 export default async function JeuxPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ erreur?: string }> }) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const s = await requireUser({ roles: ["STUDENT"] });
@@ -40,7 +41,8 @@ export default async function JeuxPage({ params, searchParams }: { params: Promi
       <Alert tone="info">{t.none}</Alert>
     </div>
   );
-  const { lesson, before, after } = data, sections = byType(lesson.games);
+  const { lesson, before, after } = data, sheets = byPart(lesson), sections = byType(sheets?.rest ?? lesson.games);
+  const grid = (n: number) => cn("grid gap-3 sm:grid-cols-2 sm:gap-4", n > 2 && n !== 4 && "lg:grid-cols-3");
   const step = (l: LessonGames, next: boolean) => (
     <Link href={`/eleve/chapitre/${l.slug}/jeux`} className={cn(buttonClass(next ? "primaire" : "contour", "lg"), "h-auto min-h-14 min-w-0 justify-between gap-3 py-2.5 text-left", next ? "sm:col-start-2" : "")}>
       {next ? null : <Icon name="retour" size={20} className="shrink-0" />}
@@ -69,10 +71,20 @@ export default async function JeuxPage({ params, searchParams }: { params: Promi
       </header>
       {error ? <Alert tone="attention">{error}</Alert> : null}
 
+      {sheets ? (
+        <div className="space-y-3">
+          {sheets.parts.map((p) => (
+            <Fold key={p.slug} open={p.open} title={<h2 lang={lesson.games[0]?.lang}>{p.title}</h2>}
+              aside={<span className="flex items-center gap-1 text-soleil-700"><Icon name="etoile" size={15} /><span aria-hidden>{p.stars}/{p.maxStars}</span><span className="sr-only">{t.stars(p.stars, p.maxStars)}</span></span>}>
+              <ul className={grid(p.games.length)}>{p.games.map((x) => <GameTile key={x.game.code} g={x.game} name={x.name} chapter={slug} t={t} />)}</ul>
+            </Fold>
+          ))}
+        </div>
+      ) : null}
       {sections.map((x) => (
         <section key={x.type} aria-labelledby={`type-${x.type}`} className="space-y-3">
           <h2 id={`type-${x.type}`} className="flex items-baseline gap-2 text-2xl font-bold">{t.types[x.type]}{x.type === "boss" ? null : <span className="text-base font-semibold text-encre-3 tabular-nums">{x.games.length}</span>}</h2>
-          <ul className={cn("grid gap-3 sm:grid-cols-2 sm:gap-4", x.games.length > 2 && x.games.length !== 4 && "lg:grid-cols-3")}>{x.games.map((g) => <GameTile key={g.code} g={g} chapter={slug} t={t} />)}</ul>
+          <ul className={grid(x.games.length)}>{x.games.map((g) => <GameTile key={g.code} g={g} chapter={slug} t={t} />)}</ul>
         </section>
       ))}
 

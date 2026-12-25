@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { BASE_NAMES, VARIANT_NAMES, arcadeKey, generate, grade, type AnswerSpec, type Difficulty, type Instance } from "../src";
 import { ORACLES, eq, ev } from "./arcade-oracle";
 import { idealBoard, isBoardType, valueBoard, wrongBoard } from "./board-answers";
+
+/** Plus de mille essais d'un seul tenant : on laisse le lanceur répondre entre deux, même sur une machine chargée. */
+beforeEach(() => new Promise<void>((r) => setImmediate(r)));
 
 const SEEDS = Number(process.env.ARCADE_SEEDS ?? 150);
 const D = [1, 2, 3] as const;

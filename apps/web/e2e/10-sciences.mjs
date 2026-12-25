@@ -10,7 +10,8 @@ for (const [who, prefix, lang, least] of [["labo.4e", "jeux-quatrieme-", "fr", 2
   check(`${who} : page des jeux en ${ms} ms`, ms < 2000, String(ms));
   const { of, pages } = await gamePages(who), all = Object.keys(of).filter((c) => SCIENCE.test(c)), codes = all.filter((c) => c.startsWith(prefix));
   check(`${who} : aucun jeu d'une autre classe`, all.length === codes.length, String(all.length - codes.length));
-  const long = Math.max(...pages.filter((p) => p.url.startsWith("/eleve/chapitre/")).map((p) => p.codes.length));
+  const top = pages.filter((p) => p.url.startsWith("/eleve/chapitre/")).sort((a, b) => b.codes.length - a.codes.length)[0], long = top.codes.length;
+  for (const [quoi, url] of [["la plus longue page de jeux", top.url], ["la page de ce chapitre", top.url.replace(/\/jeux$/, "")]]) { const t = Date.now(), p = await get(url, who), d = Date.now() - t; check(`${who} : ${quoi} en ${d} ms, ${Math.round(p.html.length / 1024)} Ko`, p.status === 200 && d < 2000 && p.html.length < 600_000, `${p.status} ${d}`); }
   let opened = 0, boards = 0, leaks = 0, mixed = 0;
   await Promise.all(Array.from({ length: 4 }, async (_, w) => {
     for (const c of codes.filter((_, i) => i % 4 === w)) {

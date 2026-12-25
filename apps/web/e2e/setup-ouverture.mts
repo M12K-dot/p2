@@ -8,7 +8,7 @@ const db = createPrisma(process.env.E2E_DATABASE_URL);
 // la production n'a qu'un compte relecteur : ceux créés par les essais rendent leur rôle
 const garde = await db.user.findUniqueOrThrow({ where: { username: "e2e.relecteur" }, select: { id: true } });
 await db.userRole.deleteMany({ where: { userId: { not: garde.id }, role: { code: "REVIEWER" } } });
-await ouvrirClasses(db, { chapters: 95, games: 478 });
+await ouvrirClasses(db);
 const lv = await db.academicLevel.findMany({ where: { curriculum: { code: { in: ["CM-TECH", "CM-BTS", "CM-CONCOURS"] } } }, select: { id: true, code: true, name: true } });
 writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), ouverture: lv }, null, 1));
 await db.$disconnect();

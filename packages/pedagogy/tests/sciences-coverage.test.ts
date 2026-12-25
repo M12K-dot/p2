@@ -11,6 +11,7 @@ import { GameRules, applyRound, currentRound, generate, grade, initialState, isL
 import { NOTION_NAMES, SCIENCE_NAMES, SCI_QUESTS, casOf, isNewQuest, premieresOf, type ScienceName } from "../src/arcade/sciences";
 import { BOSS_KEYS } from "../src/arcade/sciences/boss";
 import { sampleAnswer } from "./sample-answer";
+import { breathe } from "./sciences-suite";
 
 type Sheet = { classes: { level: string; subject: string; tracks?: string[]; modules: { title: string; lessons: string[] }[] }[] };
 const sheet = (f: string) => JSON.parse(readFileSync(join(__dirname, "../data/programmes-sciences", f), "utf8")) as Sheet;
@@ -134,8 +135,9 @@ describe("chapitres de physique et de chimie", () => {
   it("chaque leçon se joue en manipulant : jamais de case à cocher ni de réponse à écrire", () => {
     for (const n of SCIENCE_NAMES) for (const d of [1, 2, 3] as const) { const s = generate(`${n}.fr.v1`, 11, d).spec; expect(isLab(s) || isBoard(s) || s.type === "ORDER", `${n} ${s.type}`).toBe(true); }
   });
-  it("chaque jeu se gagne avec les bonnes réponses, à chaque niveau", () => {
-    for (const g of games) {
+  it("chaque jeu se gagne avec les bonnes réponses, à chaque niveau", async () => {
+    for (const [i, g] of games.entries()) {
+      if (i % 200 === 0) await breathe(); // laisse le lanceur d'essais répondre
       const rules = GameRules.parse(g.rules);
       for (const d of [1, 3] as const) {
         let st = initialState(rules, 4242 + d, d);

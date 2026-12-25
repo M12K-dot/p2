@@ -74,10 +74,11 @@ automatisée : **aucun enseignant n'a encore relu ces contenus**.
 
 ## Mise en ligne
 
-1. Point de restauration de la base.
-2. Fusionner dans `main`, avec `&& tsx packages/db/prisma/sciences-au-deploiement.ts` ajouté à la fin de la commande `build` racine.
-3. Vérifier le journal du déploiement (1 279 jeux, 295 chapitres publiés sur 339), puis retirer la ligne.
+Faite le 25 déc. 2026 (main f55355c) : 1 279 jeux et 8 665 exercices chargés, 295 chapitres et
+1 145 jeux publiés dans les classes ouvertes, 44 chapitres et 134 jeux laissés en relecture (technique,
+BTS, concours). Jeux de maths, comptes, parties, tentatives et XP inchangés (empreintes comparées).
+Point de restauration : branche Neon `avant-physique-chimie-2026-12-25`.
 
-Le chargement ne fait rien hors production, n'écrit rien s'il manque une matière ou une série, ne touche à
-aucun jeu existant, ne publie que dans les classes ouvertes et ne s'exécute qu'une fois
-(`apps/web/tests/sciences-load.test.ts`). Aucune migration.
+Le chargement (`packages/db/prisma/sciences-au-deploiement.ts`) a été retiré du build ensuite. Il
+n'écrit rien s'il manque une matière ou une série, ne touche à aucun jeu existant et ne s'exécute
+qu'une fois (`apps/web/tests/sciences-load.test.ts`). Aucune migration.

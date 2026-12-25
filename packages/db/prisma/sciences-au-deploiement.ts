@@ -1,8 +1,7 @@
 /**
  * Chargement unique, en production, des jeux de physique, chimie et PCT.
- * PAS branché au build : à ajouter à la commande « build » du package.json
- * racine pour un seul déploiement, une fois la mise en ligne décidée, puis à
- * retirer. Ne fait rien hors production Vercel, ni si le chargement est déjà
+ * Branché au build Vercel le 25 déc. 2026 pour un seul déploiement, puis retiré.
+ * Ne fait rien hors production Vercel, ni si le chargement est déjà
  * fait (marque dans le journal).
  *
  * - Rien n'est retiré ni réécrit : seed-jeux n'ajoute que ce qui manque.

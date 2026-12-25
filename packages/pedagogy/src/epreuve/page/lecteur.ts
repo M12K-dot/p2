@@ -271,21 +271,32 @@ export function lecteur(sg: Signes) {
 
   /** `a`, petit, est nettement plus haut que sa voisine : un exposant, pas la lettre d'à côté. */
   const perche = (a: Boite, b: Boite, X: number) => haut(a) < 1.15 * X && a.y1 < b.y1 - 0.4 * X && a.y0 < b.y0 - 0.2 * X;
+  /** `a`, petit, pend sous la ligne de sa voisine : un indice. */
+  const pendu = (a: Boite, b: Boite, X: number) => haut(a) < 1.15 * X && haut(b) > 0.9 * X && a.y1 > b.y1 + 0.18 * X && a.y0 > b.y0 + 0.3 * X;
+  const decale = (a: Boite, b: Boite, X: number) => perche(a, b, X) || pendu(a, b, X);
   function lignes(e: Encre, mots: readonly Mot[]): Ligne[] {
     const X = e.X, votes = mots.flatMap((m) => m.s), els = blocs(e, votes);
     const coeur = (k: El): Boite => (k.axe && k.genre === "frac" ? { x0: k.x0, x1: k.x1, y0: k.axe - 0.55 * X, y1: k.axe + 0.55 * X } : k.pied ? { x0: k.x0, x1: k.x1, y0: k.pied - 1.4 * X, y1: k.pied } : k);
     const gros = els.filter((k) => k.bloc || (haut(k) > 0.62 * X && larg(k) > 0.1 * X)).map((k) => ({ ...coeur(k), k }));
     // Morceaux de ligne : lettres voisines qui se recouvrent en hauteur.
     const pere = new Map(gros.map((g) => [g, g])), rac = (g: (typeof gros)[number]): (typeof gros)[number] => { let r = g; while (pere.get(r) !== r) r = pere.get(r)!; pere.set(g, r); return r; }, pres = voisinage(gros, 3 * X);
-    for (const g of gros) for (const v of pres(g, 1.7 * X, 0)) if (v !== g && !perche(g, v, X) && !perche(v, g, X) && commun(g.y0, g.y1, v.y0, v.y1) > 0.55 && rac(g) !== rac(v)) pere.set(rac(g), rac(v));
+    for (const g of gros) for (const v of pres(g, 1.7 * X, 0)) if (v !== g && !decale(g, v, X) && !decale(v, g, X) && commun(g.y0, g.y1, v.y0, v.y1) > 0.55 && rac(g) !== rac(v)) pere.set(rac(g), rac(v));
     const groupes = new Map<object, typeof gros>(); for (const g of gros) { const r = rac(g); groupes.set(r, [...(groupes.get(r) ?? []), g]); }
     const morceaux = [...groupes.values()].map((l) => ({ l, z: englobe(l), ...ecriture(l, X) }));
     type Rang = { y: (x: number) => number; ms: typeof morceaux };
     const rangs: Rang[] = [];
-    for (const m of [...morceaux].sort((a, b) => b.l.length - a.l.length)) {
+    // Un exposant ou un indice collé à une lettre la suit, même si d'autres signes sont à sa hauteur plus loin.
+    const suit = new Map<object, (typeof morceaux)[number]>();
+    for (const m of morceaux) {
+      if (m.l.length > 5 || m.l.some((g) => haut(g) > 1.25 * X)) continue;
+      const v = morceaux.filter((o) => o !== m && suit.get(o) !== m).flatMap((o) => o.l.map((g) => ({ o, g, d: m.z.x0 - g.x1 }))).filter(({ g, d }) => d > -0.4 * X && d < 0.5 * X && haut(g) > 0.9 * X && haut(g) < 2.4 * X && commun(g.y0, g.y1, m.z.y0, m.z.y1) > 0.1 && decale(m.z, g, X)).sort((a, b) => a.d - b.d)[0];
+      if (v && (v.o.l.length > 1 || haut(v.g) > 1.2 * X)) suit.set(m, v.o);
+    }
+    for (const m of [...morceaux].filter((m) => !suit.has(m)).sort((a, b) => b.l.length - a.l.length)) {
       const r = rangs.map((r) => ({ r, d: Math.min(...r.ms.map((k) => { const x = mx(m.z) > mx(k.z) ? (m.z.x0 + k.z.x1) / 2 : (m.z.x1 + k.z.x0) / 2; return Math.abs(k.y(x) - m.y(x)); })) })).filter(({ r, d }) => d < 0.5 * X && !r.ms.some((k) => commun(k.z.x0, k.z.x1, m.z.x0, m.z.x1) > 0.3)).sort((a, b) => a.d - b.d)[0]?.r;
       if (r) r.ms.push(m); else rangs.push({ y: m.y, ms: [m] });
     }
+    for (const m of suit.keys()) { let o = m as (typeof morceaux)[number]; for (let k = 0; k < 9 && suit.has(o); k++) o = suit.get(o)!; const r = rangs.find((r) => r.ms.includes(o)); if (r) r.ms.push(m as (typeof morceaux)[number]); else rangs.push({ y: (m as (typeof morceaux)[number]).y, ms: [m as (typeof morceaux)[number]] }); }
     const de = new Map<El, Rang>(); for (const r of rangs) for (const m of r.ms) for (const g of m.l) de.set(g.k, r);
     // Un petit morceau seul, collé à une ligne : exposant, indice, ou signe décalé.
     for (const r of [...rangs]) {

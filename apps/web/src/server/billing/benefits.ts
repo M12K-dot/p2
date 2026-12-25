@@ -33,7 +33,7 @@ export const BENEFITS = {
   },
   epreuve: {
     label: "S'entraîner à partir de sa propre épreuve", labelEn: "Training from your own exam paper", hint: "L'élève ajoute une épreuve et P2 le prépare dessus.",
-    free: false, live: false, enforcedIn: "à contrôler à la mise en ligne de la fonction",
+    free: false, live: true, enforcedIn: "epreuve/service.ts allowed (dépôt, corrigé, exercices, épreuve blanche)",
   },
 } as const satisfies Record<string, BenefitDef>;
 

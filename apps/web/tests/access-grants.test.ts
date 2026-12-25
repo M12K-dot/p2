@@ -18,7 +18,7 @@ const { ForbiddenError } = await import("@/server/authz");
 const billing = await import("@/server/billing/service");
 const G = await import("@/server/billing/grants");
 const ent = await import("@/server/billing/entitlements");
-const { BENEFIT_KEYS, LIVE_BENEFITS, offerOf, readBenefits, FREE_BENEFITS_KEY } = await import("@/server/billing/benefits");
+const { BENEFITS, BENEFIT_KEYS, LIVE_BENEFITS, offerOf, readBenefits, FREE_BENEFITS_KEY } = await import("@/server/billing/benefits");
 const { requireBenefit } = await import("@/server/learning/service");
 const users = await import("@/server/accounts/admin-users");
 const family = await import("@/server/accounts/family");
@@ -36,7 +36,8 @@ let parentPlan = "", schoolPlan = "", premium = "", schoolId = "";
 const give = (who: string, planId = premium, target = "compte", until = day(30)) => G.giveAccess(db, admin(), { userId: ids[who], target, planId, until });
 const isOpen = async (who: string) => (await ent.accessFor(db, ids[who]!)).premium;
 const plan = (over: Record<string, unknown> = {}) => ({ name: "Parent — mensuel", priceAmount: 3000, isActive: true, maxStudents: 3, ...over });
-const allLive = () => [...LIVE_BENEFITS];
+/** Ce qui est ouvert à tous tant que l'administration n'a rien réglé. */
+const allLive = () => LIVE_BENEFITS.filter((k) => BENEFITS[k].free);
 const free = (benefits: string[]) => billing.updateBillingSettings(db, admin(), { freeDaily: 20, manualInstructions: "Dépôt au guichet, avec la référence.", benefits });
 
 beforeAll(async () => {
@@ -231,7 +232,6 @@ describe("avantages des formules", () => {
   it("pas de vente sans prix ; avantage inconnu ou limite absurde refusés", async () => {
     await expect(billing.updatePlan(db, admin(), premium, plan({ name: "Premium", priceAmount: 0 }))).rejects.toMatchObject({ status: 400 });
     await expect(billing.updatePlan(db, admin(), parentPlan, { ...plan(), benefits: ["tout"], daily: "" })).rejects.toThrow();
-    await expect(billing.updatePlan(db, admin(), parentPlan, { ...plan(), benefits: ["epreuve"], daily: "" })).rejects.toThrow();
     await expect(billing.updatePlan(db, admin(), parentPlan, { ...plan(), benefits: [], daily: "-3" })).rejects.toThrow();
   });
 

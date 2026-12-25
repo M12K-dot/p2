@@ -15,6 +15,12 @@ const MATHS = new Set(["MATH", "ADD_MATH", "PURE_MATH", "FURTHER_MATH", "PURE_MA
 const memeMatiere = (m: Matiere, sujet: string) =>
   m === "MATH" ? MATHS.has(sujet) : m === "PCT" ? !MATHS.has(sujet) : sujet === m || sujet === "PCT";
 
+/** Matières enseignées dans la classe, telles que les chapitres publiés de P2 les nomment : PCT au collège, physique et chimie ensuite. */
+export function matieresDe(cl: Classe): Matiere[] {
+  const vues = new Set([...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS].filter((c) => c.curriculum === cl.curriculum && c.level === cl.level && (!cl.track || !c.tracks.length || (c.tracks as readonly string[]).includes(cl.track))).map((c) => (MATHS.has(c.subject) ? "MATH" : c.subject)));
+  return (["MATH", "PHYSICS", "CHEMISTRY", "PCT"] as const).filter((m) => vues.has(m));
+}
+
 /** Compétence → nombre de classes d'écart (0 : au programme de l'élève). */
 export function competencesOuvertes(cl: Classe, m: Matiere): Map<Competence, number> {
   const p = PARCOURS[cl.curriculum] ?? [cl.level], ici = Math.max(0, p.indexOf(cl.level)), out = new Map<Competence, number>();

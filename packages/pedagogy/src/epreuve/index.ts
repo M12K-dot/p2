@@ -9,7 +9,7 @@ import { plat } from "./texte";
 
 export { decouper, type QuestionLue } from "./decoupe";
 export { type Competence, estCompetence, estScience, nomCompetence } from "./lexique";
-export { type Classe, type Matiere, competencesOuvertes } from "./programmes";
+export { type Classe, type Matiere, competencesOuvertes, matieresDe } from "./programmes";
 export { type Candidat, type Reconnaissance, reconnaitre } from "./reconnaitre";
 export { type Corrige, resoudre } from "./resoudre";
 export { MAX_TEXTE, propre } from "./texte";

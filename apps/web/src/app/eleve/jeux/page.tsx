@@ -16,7 +16,7 @@ export async function generateMetadata() {
   return { title: t.games.pageTitle };
 }
 
-const TYPE_ICON = { cartes: "memo", etapes: "aventure", calcul: "astuce" } as const;
+const TYPE_ICON = { cartes: "cartes", etapes: "etapes", calcul: "calcul" } as const;
 
 /**
  * L'arène se choisit par étapes : la matière (s'il y en a plusieurs), puis la
@@ -43,13 +43,13 @@ export default async function ArenePage({ searchParams }: { searchParams: Promis
             {many && subject ? <SubjectMark code={subject.code} className="size-16" /> : null}
             <div className="min-w-0">
               {many && subject
-                ? <h1 className="text-3xl font-extrabold sm:text-4xl">{subjectName(subject, locale)}</h1>
-                : <h1 className="text-3xl font-extrabold sm:text-4xl">{t.arena}{a.levelName ? <span className="text-ndop-500">, {a.levelName}{a.trackCode ? ` ${a.trackCode}` : ""}</span> : null}</h1>}
+                ? <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{subjectName(subject, locale)}</h1>
+                : <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{t.arena}{a.levelName ? <span>, {a.levelName}{a.trackCode ? ` ${a.trackCode}` : ""}</span> : null}</h1>}
               {many && subject ? null : <p className="mt-1.5 text-encre-2 sm:text-lg">{a.total ? t.arenaIntro : t.arenaEmpty}</p>}
             </div>
           </div>
           {a.total ? (
-            <div className="w-full max-w-sm rounded-2xl border border-trait bg-white p-4 sm:w-80">
+            <div className="w-full max-w-sm sm:w-72">
               <StarBar stars={stars.stars} max={stars.maxStars} t={t} />
               {many && subject ? null : <p className="mt-1.5 text-sm font-semibold text-encre-3 tabular-nums">{t.arenaWon(a.won, a.total)}</p>}
             </div>
@@ -61,25 +61,25 @@ export default async function ArenePage({ searchParams }: { searchParams: Promis
       {many && !subject ? (
         <section aria-labelledby="matieres" className="space-y-3">
           <h2 id="matieres" className="text-2xl font-bold">{t.subjectsTitle}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">{subjects.map((x) => <li key={x.code}><SubjectRow s={x} t={t} locale={locale} /></li>)}</ul>
+          <ul className="grid border-t border-carreau sm:grid-cols-2 sm:gap-x-8">{subjects.map((x) => <li key={x.code}><SubjectRow s={x} t={t} locale={locale} /></li>)}</ul>
         </section>
       ) : null}
 
       {subject?.lessons.length ? (
         <section aria-labelledby="lecons" className="space-y-3">
           <div><h2 id="lecons" className="text-2xl font-bold">{t.lessonsTitle}</h2><p className="text-encre-2">{t.lessonsHint}</p></div>
-          <ol className="grid gap-3 md:grid-cols-2">{subject.lessons.map((l, i) => <LessonRow key={l.id} l={l} index={i} t={t} />)}</ol>
+          <ol className="grid border-t border-carreau md:grid-cols-2 md:gap-x-8">{subject.lessons.map((l, i) => <LessonRow key={l.id} l={l} index={i} t={t} />)}</ol>
         </section>
       ) : null}
 
       {subject?.revision.length ? (
-        <section aria-labelledby="reviser" className="space-y-3 rounded-[var(--radius-card)] border-2 border-soleil-300 bg-soleil-100/40 p-4 sm:p-6">
+        <section aria-labelledby="reviser" className="space-y-3">
           <div className="max-w-2xl"><h2 id="reviser" className="scroll-mt-24 text-2xl font-bold">{t.reviseTitle}</h2><p className="mt-0.5 text-encre-2">{t.reviseText}</p></div>
-          <ul className="grid gap-3 md:grid-cols-3">
+          <ul className="grid border-t border-carreau md:grid-cols-3 md:gap-x-8">
             {subject.revision.map((r) => (
               <li key={r.type}>
-                <Link href={`/eleve/jeux/${r.type}?matiere=${subject.code}`} className="group flex h-full items-center gap-3.5 rounded-2xl border border-trait bg-white p-3.5 hover:border-ndop-400">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-soleil-300 text-encre"><Icon name={TYPE_ICON[r.type]} /></span>
+                <Link href={`/eleve/jeux/${r.type}?matiere=${subject.code}`} className="group flex h-full items-center gap-3.5 border-b border-carreau py-3.5 hover:bg-ndop-50">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-md border-2 border-ndop-700 text-ndop-700"><Icon name={TYPE_ICON[r.type]} size={28} /></span>
                   <span className="min-w-0 flex-1"><span className="block font-display text-lg leading-tight font-bold group-hover:text-ndop-700">{t.types[r.type]}</span><span className="block text-sm text-encre-3">{t.exercises(r.games.length)}</span><StarBar stars={r.stars} max={r.maxStars} t={t} className="mt-1" /></span>
                 </Link>
               </li>

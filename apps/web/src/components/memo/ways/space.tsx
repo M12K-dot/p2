@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Calebasse, CardSession, SessionSummary, useBoxes } from "@/components/memo/flash-deck";
+import { Boite, CardSession, SessionSummary, useBoxes } from "@/components/memo/flash-deck";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/i18n/client";
@@ -31,7 +31,7 @@ export function SpaceWay({ userId, lessons, wanted, lang }: WayProps) {
   return (
     <div className="space-y-5">
       <ol className="grid grid-cols-5 gap-1 rounded-[var(--radius-card)] border border-trait bg-white p-3" aria-label={t.stepsAria}>
-        {t.steps.map((x, i) => <li key={x} className="flex flex-col items-center gap-1 text-center text-xs leading-tight font-semibold text-encre-2 sm:text-sm"><Calebasse fill={(i + 1) / 5} n={i + 1} />{x}</li>)}
+        {t.steps.map((x, i) => <li key={x} className="flex flex-col items-center gap-1 text-center text-xs leading-tight font-semibold text-encre-2 sm:text-sm"><Boite fill={(i + 1) / 5} n={i + 1} />{x}</li>)}
       </ol>
       {last ? <SessionSummary s={last} /> : null}
       {blocked ? <p className="text-sm font-semibold text-laterite-700">{memo.blocked}</p> : null}

@@ -57,8 +57,8 @@ export default async function LeconPage({ params }: { params: Promise<{ slug: st
     <div className="space-y-8">
       <header className="space-y-2">
         <Link href={`/eleve/chapitre/${slug}`} className="text-sm font-semibold text-ndop-600 hover:underline">← {state.chapter.title}</Link>
-        <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-laterite-600">{t.step(index + 1, state.lessons.length)}</p>
-        <h1 className="text-4xl font-extrabold">{lesson.title}</h1>
+        <p className="font-display text-sm font-bold text-laterite-600">{t.step(index + 1, state.lessons.length)}</p>
+        <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{lesson.title}</h1>
       </header>
 
       <LessonContent explanation={page.explanation} example={page.workedExample} t={t} />

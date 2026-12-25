@@ -30,7 +30,7 @@ export default async function ContenuAdmin({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Contenu pédagogique</h1>
+        <h1 className="souligne text-3xl font-extrabold">Contenu pédagogique</h1>
         <p className="mt-1 max-w-3xl text-encre-2">
           Chaque chapitre passe par trois étapes : brouillon, relecture par un enseignant qui n'en est pas l'auteur, puis publication.
           La base refuse toute publication sans approbation de la version courante.
@@ -42,7 +42,7 @@ export default async function ContenuAdmin({ searchParams }: { searchParams: Pro
           const active = (f === "TOUS" && !status) || f === status;
           return (
             <Link key={f} href={f === "TOUS" ? "/admin/contenu" : `/admin/contenu?statut=${f}`} aria-current={active ? "page" : undefined}
-              className={`rounded-full border-2 px-4 py-1.5 text-sm font-semibold ${active ? "border-ndop-700 bg-ndop-700 text-white" : "border-encre/15 bg-white hover:border-ndop-400"}`}>
+              className={`rounded-xl border-2 px-4 py-1.5 text-sm font-semibold ${active ? "border-ndop-700 bg-ndop-700 text-white" : "border-encre-3/80 bg-white hover:border-ndop-700"}`}>
               {f === "TOUS" ? "Tous" : STATUS_LABEL[f]}
             </Link>
           );

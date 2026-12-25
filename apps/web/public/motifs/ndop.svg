@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="2">
-  <path d="M0 48h96M48 0v96"/>
-  <path d="M48 12 60 24 48 36 36 24Z M48 60 60 72 48 84 36 72Z M12 48 24 36 36 48 24 60Z M60 48 72 36 84 48 72 60Z"/>
-  <circle cx="48" cy="48" r="5"/>
-  <circle cx="0" cy="0" r="9"/><circle cx="96" cy="0" r="9"/><circle cx="0" cy="96" r="9"/><circle cx="96" cy="96" r="9"/>
-  <path d="M6 24h6M84 24h6M6 72h6M84 72h6M24 6v6M72 6v6M24 84v6M72 84v6"/>
-</svg>

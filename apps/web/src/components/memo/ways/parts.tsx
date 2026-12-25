@@ -28,7 +28,7 @@ export function LessonSelect({ lessons, value, onPick, label }: { lessons: WayLe
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="mb-1 block text-sm font-semibold text-encre-3">{label}</label>
-      <select id={id} data-lecon value={value} onChange={(e) => onPick(e.target.value)} className="h-12 w-full min-w-0 rounded-2xl border-2 border-encre/15 bg-white px-3 text-base font-semibold hover:border-ndop-400">
+      <select id={id} data-lecon value={value} onChange={(e) => onPick(e.target.value)} className="h-12 w-full min-w-0 rounded-2xl border-2 border-encre-3/80 bg-white px-3 text-base font-semibold hover:border-ndop-700">
         {chapters.map((c) => (
           <optgroup key={c} label={lessons.find((l) => l.slug === c)!.chapter}>
             {lessons.filter((l) => l.slug === c).map((l) => <option key={l.id} value={l.id}>{l.name}{l.due ? ` · ${t.dueTag}` : ""}</option>)}
@@ -95,5 +95,5 @@ export function WayDone({ userId, way }: { userId: string; way: Way }) {
   useEffect(() => { setAt(readLog(userId).done[way]?.at ?? null); }, [userId, way]);
   if (at === null) return null;
   const d = daysAgo(at, Date.now());
-  return <span className="rounded-full bg-kola-100 px-2.5 py-0.5 text-xs font-semibold text-kola-700">{d === 0 ? t.doneToday : d === 1 ? t.doneYesterday : t.doneAgo(d)}</span>;
+  return <span className="rounded-[var(--radius-pill)] bg-kola-100 px-2.5 py-0.5 text-xs font-semibold text-kola-700">{d === 0 ? t.doneToday : d === 1 ? t.doneYesterday : t.doneAgo(d)}</span>;
 }

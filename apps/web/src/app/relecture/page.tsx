@@ -25,7 +25,7 @@ export default async function Relecture({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Chapitres à relire</h1>
+        <h1 className="souligne text-3xl font-extrabold">Chapitres à relire</h1>
         <p className="mt-1 max-w-3xl text-encre-2">
           Aucun chapitre n'est montré aux élèves sans votre approbation. Vérifiez l'exactitude, le niveau et la conformité au programme officiel ;
           les chapitres dont vous êtes l'auteur ne vous sont jamais proposés.

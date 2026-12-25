@@ -21,12 +21,12 @@ export default async function EnseignantAccueil({ searchParams }: { searchParams
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Mes classes</h1>
+        <h1 className="souligne text-3xl font-extrabold">Mes classes</h1>
         <p className="mt-1 text-encre-2">{classes.length} classe{classes.length > 1 ? "s" : ""} active{classes.length > 1 ? "s" : ""}{schools.length ? ` · ${schools.map((x) => x.name).join(", ")}` : ""}.</p>
       </div>
       {archive ? <Alert tone="succes">Classe archivée : elle n'apparaît plus ici et son code est désactivé.</Alert> : null}
       {classes.length === 0 ? (
-        <Card className="texture-craie"><p className="text-encre-2">Vous n'avez encore aucune classe. Créez-en une ci-dessous, puis donnez son code à vos élèves.</p></Card>
+        <Card><p className="text-encre-2">Vous n'avez encore aucune classe. Créez-en une ci-dessous, puis donnez son code à vos élèves.</p></Card>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {classes.map((c) => (
@@ -50,7 +50,7 @@ export default async function EnseignantAccueil({ searchParams }: { searchParams
             <h2 className="mb-1 text-lg font-bold">Rejoindre un établissement</h2>
             <p className="mb-3 text-sm text-encre-2">Avec le code donné par le responsable de votre établissement.</p>
             <ActionForm action={joinSchoolAction} submit="Rejoindre">
-              <Field label="Code" htmlFor="code"><Input id="code" name="code" required autoComplete="off" placeholder="ABCD-EFGH" className="font-mono uppercase tracking-widest" maxLength={12} /></Field>
+              <Field label="Code" htmlFor="code"><Input id="code" name="code" required autoComplete="off" placeholder="ABCD-EFGH" className="font-mono" maxLength={12} /></Field>
             </ActionForm>
           </Card>
         </div>

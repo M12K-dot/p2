@@ -50,7 +50,7 @@ export default async function Commercial() {
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="text-3xl font-extrabold">Commercial</h1>
+        <h1 className="souligne text-3xl font-extrabold">Commercial</h1>
         <p className="text-encre-2">Formules, paiements, codes promotionnels et offre gratuite.</p>
       </header>
       {!d.saspayEnabled ? (
@@ -60,10 +60,10 @@ export default async function Commercial() {
       ) : null}
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Encaissé sur 12 mois" value={xaf(year)} tone="kola" />
-        <Stat label="Paiements réussis" value={succeeded.count} tone="ndop" />
-        <Stat label="En attente" value={d.pending.length} tone="soleil" />
-        <Stat label="Abonnements payés" value={d.active.reduce((n, a) => n + a.count, 0)} hint={gifts.count ? `et ${gifts.count} offert${gifts.count > 1 ? "s" : ""}, hors recettes` : undefined} tone="laterite" />
+        <Stat label="Encaissé sur 12 mois" value={xaf(year)} />
+        <Stat label="Paiements réussis" value={succeeded.count} />
+        <Stat label="En attente" value={d.pending.length} />
+        <Stat label="Abonnements payés" value={d.active.reduce((n, a) => n + a.count, 0)} hint={gifts.count ? `et ${gifts.count} offert${gifts.count > 1 ? "s" : ""}, hors recettes` : undefined} />
       </section>
 
       <Card>
@@ -186,7 +186,7 @@ export default async function Commercial() {
             <BenefitBoxes id="free" on={d.free.benefits} legend="Ouvert à tous gratuitement (décochez pour réserver aux formules qui l'ont)" />
             <Field label="Instructions de paiement hors ligne" htmlFor="mi" hint="Affichées au payeur avec sa référence. Vide : le paiement hors ligne n'est pas proposé.">
               <textarea id="mi" name="manualInstructions" defaultValue={d.manualInstructions ?? ""} rows={4} maxLength={1000}
-                className="w-full rounded-xl border border-trait bg-white px-3 py-2 focus:border-ndop-500" />
+                className="w-full rounded-xl border-2 border-encre-3/80 bg-white px-3 py-2 focus:border-ndop-500" />
             </Field>
           </ActionForm>
         </Card>

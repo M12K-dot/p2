@@ -29,7 +29,7 @@ export default async function SecuritePage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="max-w-3xl space-y-8">
-      <h1 className="text-3xl font-extrabold">Sécurité</h1>
+      <h1 className="souligne text-3xl font-extrabold">Sécurité</h1>
       {raison === "admin-2fa" && !s.user.totpEnabled ? (
         <Alert tone="attention" title="Étape obligatoire">L'espace d'administration n'est accessible qu'avec la double authentification activée.</Alert>
       ) : null}

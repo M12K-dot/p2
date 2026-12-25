@@ -41,7 +41,7 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
     <div className="space-y-8">
       <Link href="/admin/utilisateurs" className="text-sm font-semibold text-ndop-700 hover:underline">← Utilisateurs</Link>
       <header className="space-y-1">
-        <h1 className="text-3xl font-extrabold">{u.profile?.displayName ?? "Compte"}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{u.profile?.displayName ?? "Compte"}</h1>
         <p className="text-encre-2"><span className="font-mono">{u.username ?? u.email}</span> · {codes.map((c) => ROLE[c] ?? c).join(", ")}</p>
         <p className="text-sm text-encre-3">Créé le {fmt.format(u.createdAt)} · dernière connexion {u.lastLoginAt ? fmt.format(u.lastLoginAt) : "jamais"} · {u._count.sessions} session(s) · 2FA {u.totp?.enabledAt ? "activée" : "non activée"}</p>
         <Badge tone={u.status === "ACTIVE" ? "kola" : "laterite"}>{u.status}</Badge>

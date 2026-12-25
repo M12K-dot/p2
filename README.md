@@ -21,7 +21,7 @@ se publient avec `jeux:publish`, les programmes avec `programmes:publish`. BTS e
 |---|---|
 | `packages/db` | Schéma Prisma (57 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
 | `packages/pedagogy` | Moteur mathématique exact (fractions, racines), correction avec diagnostic d'erreurs, générateurs d'exercices, moteur adaptatif, contenu du chapitre (sans dépendance à la base ni à une IA) |
-| `packages/game` | Plateau Phaser 3 (12 décors dessinés en formes vectorielles, chargé à la demande) et son banc d'essai Vite |
+| `packages/game` | Tableau de partie en Phaser 3 (droite graduée des manches, vie du boss en bâtons, chargé à la demande) et son banc d'essai Vite |
 | `apps/web` | Application Next.js 15 (App Router, TypeScript strict, Tailwind 4) |
 | `scripts/` | Base PostgreSQL locale, copie vers le dossier partagé |
 | `docs/` | Audit, décisions d'architecture (ADR), plan des lots |

@@ -25,9 +25,9 @@ export function NavLinks({ items, dark, className }: { items: NavItem[]; dark: b
         const active = isActive(path, it);
         return (
           <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined}
-            className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors",
-              dark ? (active ? "bg-white text-encre" : "text-white/85 hover:bg-white/10")
-                   : (active ? "bg-ndop-700 text-white" : "text-encre-2 hover:bg-craie-2"))}>
+            className={cn("inline-flex items-center gap-1.5 whitespace-nowrap border-b-3 px-2.5 py-2.5 text-[0.95rem] font-bold transition-colors",
+              dark ? (active ? "border-craie-jaune text-white" : "border-transparent text-craie-blanche/85 hover:text-white")
+                   : (active ? "border-marge text-encre" : "border-transparent text-encre-2 hover:text-ndop-700"))}>
             {it.icon ? <Icon name={it.icon} size={19} /> : null}{it.label}
           </Link>
         );
@@ -41,14 +41,14 @@ export function TabBar({ items, children }: { items: NavItem[]; children: ReactN
   const path = usePathname(), t = useT().shell;
   if (inGame(path)) return null;
   return (
-    <nav aria-label={t.nav} className="fixed inset-x-0 bottom-0 z-30 border-t border-trait bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(16_21_58/0.350)] md:hidden">
+    <nav aria-label={t.nav} className="fixed inset-x-0 bottom-0 z-30 border-t border-trait bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {items.map((it) => {
           const active = isActive(path, it);
           return (
             <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined}
-              className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 text-[0.650rem] font-semibold tracking-tight", active ? "text-ndop-700" : "text-encre-3")}>
-              <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", active && "bg-soleil-300 text-encre")}>{it.icon ? <Icon name={it.icon} /> : null}</span>
+              className={cn("-mt-px flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 border-t-3 text-[0.7rem] font-bold", active ? "border-marge text-ndop-700" : "border-transparent text-encre-2")}>
+              {it.icon ? <Icon name={it.icon} size={25} /> : null}
               <span className="max-w-full truncate px-0.5">{it.label}</span>
             </Link>
           );

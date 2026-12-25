@@ -43,8 +43,8 @@ function voter(textes: readonly string[]): { texte: string; accord: number } {
   return { texte: texte.replace(/ {5,}/g, "    ").trim(), accord };
 }
 
-/** `lectures[0]` donne les lignes et leur place ; `k` : taille de chaque lecture par rapport à la première. */
-export function accorder(lectures: readonly { lignes: readonly Ligne[]; k: number }[]): Ligne[] {
+/** `lectures[0]` donne les lignes et leur place ; `k` : taille de chaque lecture par rapport à la première ; `flou` : une formule n'est sûre que si toutes la voient pareille. */
+export function accorder(lectures: readonly { lignes: readonly Ligne[]; k: number }[], flou = false): Ligne[] {
   const [base, ...autres] = lectures; if (!base) return [];
   return base.lignes.map((l) => {
     const voix = [l, ...autres.flatMap(({ lignes, k }) => {
@@ -52,7 +52,7 @@ export function accorder(lectures: readonly { lignes: readonly Ligne[]; k: numbe
       return m ? [m.x] : [];
     })];
     const { texte: brut, accord } = voter(voix.map((v) => v.texte)), texte = redresser(brut);
-    return { ...l, texte, doute: voix.length < 0.7 * lectures.length || accord < SEUIL || l.perdu || (l.rangee ? texte.split(" | ") : [texte]).some(malFormee) };
+    return { ...l, texte, doute: voix.length < 0.7 * lectures.length || accord < (flou && /[=≤≥<>^_√∫∈\u20d7]|\p{L}\(/u.test(texte) ? 1 : SEUIL) || l.perdu || (l.rangee ? texte.split(" | ") : [texte]).some(malFormee) };
   });
 }
 /** Part des lectures qui doivent voir le même signe. */

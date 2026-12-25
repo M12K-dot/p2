@@ -18,7 +18,16 @@ const IMPOSSIBLE = [
   /10\*|\p{L}_\p{L}_\(|\^\(\)|_\(\)|\d-\d?\+\)|\^\(\d-\+/u,
   /10-(?!\d)|[A-Za-z]\d?[+-]{2}|\d[-+]\+/, // 10-, Na++
   /\d[a-zà-ÿ]\d[a-zà-ÿ]|\p{Ll}\d\p{Ll}{2}|\p{L}[_\]]\p{Ll}{3}/u, // int4r4t, f]aiusse
+  /[(,;] ?'\d|\d'\d ?[;,)]|\([,.;]/, // (3,'2), (,S)
+  /\(\d+\/\d+\) ?\d(?![\d.,]*[\p{L}(])/u, // (3/2) 2 : exposant tombé
+  /pK(?![_aeb])/,
 ];
+/** Constantes de physique : mantisse, puissance de dix, et l'unité qui la suit quand elle ne laisse aucun doute. */
+const CONSTANTES: readonly (readonly [RegExp, number])[] = [[/6,0[23]/, 23], [/6,6(?:2|3|26)/, -34], [/1,60?2?/, -19], [/6,67/, -11], [/8,85/, -12], [/9,1(?:1|09)?/, -31], [/1,67\d?/, -27], [/1,66\d?/, -27]];
+const PUISSANCE = /(?<![\d,.])(\d,\d{1,3}) ?[.·×x] ?10\^\(?(-?\d{1,2})\)?/g;
+/** 6,62·10^34 ne peut être que 6,62·10^(-34) ; un autre écart est signalé. */
+const constante = (m: string, e: string): number | null => { const c = CONSTANTES.find(([r]) => new RegExp(`^(?:${r.source})$`).test(m)); return c && Number(e) !== c[1] ? c[1] : null; };
+const constanteFausse = (s: string) => [...s.matchAll(PUISSANCE)].some((m) => (m[1]!.startsWith("6,0") || m[1]!.startsWith("6,6")) && constante(m[1]!, m[2]!) !== null);
 const PAIRE: Record<string, string> = { "(": ")", "{": "}" };
 
 /** Parenthèses et accolades qui ne vont pas ensemble. Les crochets d'un intervalle, ]1 ; +∞[, se ferment dans les deux sens. */
@@ -42,7 +51,7 @@ function bancale(s: string): boolean {
 const baseDouteuse = (s: string) => /[ij]\u20d7/.test(s) && /(?<![\p{L}])\p{L}?[trlgyfş]\u20d7/u.test(s);
 
 export function malFormee(s: string): boolean {
-  return IMPOSSIBLE.some((r) => r.test(s)) || bancale(s) || baseDouteuse(s);
+  return IMPOSSIBLE.some((r) => r.test(s)) || bancale(s) || baseDouteuse(s) || constanteFausse(s);
 }
 
 /** Le vecteur qui suit i⃗ dans une base est j⃗, et un repère a pour origine O. */
@@ -81,6 +90,12 @@ export function redresser(ligne: string): string {
     // dérivées et vecteurs : l'apostrophe et la flèche lues comme un exposant
     .replace(/(?<=[\p{L}\d)])\^\(?(\/{1,2})\)?(?=[\s(=)]|$)/gu, (_, t: string) => "'".repeat(t.length)).replace(/(?<![\p{L}])([iIıjJuvw]) ?\^\(→\)/gu, (_, c: string) => `${({ I: "i", ı: "i", J: "j" } as Record<string, string>)[c] ?? c}${V}`)
     .replace(/\(([O0AΩ]) ?[^\p{L}\d\s(]? ?([iu]\u20d7) ?[;,.]? ?([jv]\u20d7)(?=[)\s;,])/gu, (t, o: string, a: string, b: string) => (/^\([^0] ?[;,] ?\S+ ?[;,]/u.test(t) ? t : `(${o === "0" ? "O" : o}; ${a}, ${b}`))
+    // constantes de physique : seul le trait du moins a pu se perdre
+    .replace(PUISSANCE, (t, m: string, e: string) => { const v = constante(m, e); return v !== null && v === -Number(e) ? t.replace(/\^\(?-?\d{1,2}\)?$/, `^(${v})`) : t; })
+    // une racine ne contient pas de virgule : c'est la parenthèse d'une base, (u⃗, v⃗)
+    .replace(/√(\p{L}\u20d7?)( ?[,;] ?)(\p{L}\u20d7)\)/gu, (_, a: string, v: string, b: string) => `(${a[0]}${V}${v}${b})`)
+    .replace(/(\[[^[\]]*[π\d∞])L(?![\p{L}\d])/gu, "$1[").replace(/°\/ ?[oO0](?![\p{L}\d])/gu, "%").replace(/(?<=\(en)%/, " %")
+    .replace(/(?<=(?<![\p{L}])t(?:_[\p{L}\d])? = \d+(?:[.,]\d+)? ?)S(?![\p{L}\d_^])/gu, "s").replace(/^i-(?= ?\d)/, "I-")
     // entre deux crochets, deux nombres sont séparés par un point-virgule
     .replace(/(?<=[[\]] ?-?[\d,∞]+ ?):(?= ?[-+]?[\d∞][\d,]* ?[[\]])/g, ";")
     // zéro et un lus comme des lettres

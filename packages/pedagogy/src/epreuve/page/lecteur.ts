@@ -129,7 +129,7 @@ export function lecteur(sg: Signes) {
         if (u > 0.14 && u < 0.42 && !haute) { seul(e, "·", 0.75); continue; }
         seul(e, haute ? "," : ".", 0.85, u < -0.16 ? -1 : 0); continue;
       }
-      if (egal(e, X)) { seul(e, "=", 0.8); continue; }
+      if (egal(e, X) && (base - my(e)) / em < 0.6) { seul(e, "=", 0.8); continue; }
       // Signe ordinaire : forme, taille et place décident ensemble ; la lecture des mots donne sa voix.
       const z = sg.lire(e.ta!), v = vote(e), h = haut(e) / em, bas = (base - e.y1) / em, forme = larg(e) / haut(e); let points = false;
       const barre = libres().find((f) => plat(f, X) && commun(e.x0, e.x1, f.x0, f.x1) > 0.7 && f.y0 > e.y1 - 0.25 * haut(e) && f.y0 - e.y1 < 0.3 * X);

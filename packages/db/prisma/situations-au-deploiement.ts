@@ -1,7 +1,7 @@
 /**
  * Chargement unique, en production, des jeux de situations de maths (41 types, 90 jeux dans les
- * chapitres des classes ouvertes). À lancer une fois, sur un seul déploiement, sur l'accord du
- * propriétaire du projet et après un point de restauration ; à retirer du build ensuite.
+ * chapitres des classes ouvertes). A tourné une fois en production le 25 déc. 2026, sur un seul
+ * déploiement, sur l'accord du propriétaire du projet et après un point de restauration ; retiré du build.
  * Même méthode que la suite des maths : on ajoute, on ne retire rien, et les fiches de leçon
  * déjà en ligne ne sont pas réécrites.
  */

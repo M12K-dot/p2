@@ -21,6 +21,8 @@ const IMPOSSIBLE = [
   /[(,;] ?'\d|\d'\d ?[;,)]|\([,.;]/, // (3,'2), (,S)
   /\(\d+\/\d+\) ?\d(?![\d.,]*[\p{L}(])/u, // (3/2) 2 : exposant tombé
   /pK(?![_aeb])/,
+  /(?<![\p{L}])l[ir1]m(?! ?_|[\p{L}(])/u, // limite sans son point
+  /\(O ?[,;][^()]*-\d/, // (O,e-1,e-2)
   /(?<![\p{L}'’])\p{L}, ?=/u, // θ, = 18 : indice pris pour une virgule
   /\p{Lu} [⇒⇔] \p{Lu} (?:est|et|sont)(?![\p{L}])/u, // chapeau d'un angle collé à sa lettre
   /(?:[Cc]alculer|[Dd]éterminer|[Rr]ésoudre) -(?= ?\p{Ll})/u, // trait de fraction resté seul
@@ -48,7 +50,7 @@ function bancale(s: string): boolean {
       if (PAIRE[pile.pop()!] !== c) return true;
     }
   }
-  return pile.length > 0;
+  return pile.length > 0 || ((s.match(/[[\]]/g)?.length ?? 0) % 2 === 1 && /[=+×∈]/.test(s));
 }
 
 /** Vecteurs d'une base : avec i⃗ ou j⃗ sur la ligne, un t⃗ ou un g⃗ est un i⃗ ou un j⃗ mal lu. */
@@ -116,6 +118,19 @@ export function redresser(ligne: string): string {
     .replace(/(?<!\.)\.{2}(?= [+])/g, "...").replace(/(?<!\.)\.{2}(?=\s)/g, ".").replace(/^(\d{1,2}), (?=\p{Lu})/u, "$1. ")
     .replace(/(?<=[(,;] ?)[l|](?=[,;)] ?[A-Z)])/g, "I").replace(/(?<=[A-Z], [A-Z] et )([cosvwxz])(?![\p{L}'])/gu, (c) => c.toUpperCase());
   s = s
+    // barème : 2p_t, 1_(pt), 0,(5pt)
+    .replace(/(?<=\d ?)[_^]?\(?p_?[tl1I]\)?(?= *$)/, (m, _i: number, t: string) => (/[([]\d[\d.,]* ?$/.test(t.slice(0, t.length - m.length)) ? "pt)" : "pt")).replace(/(\d),_?\(,?(\d{1,2}) ?pt\)? *$/, "$1,$2pt")
+    // intégrales, noyau et image
+    .replace(/(?<![\p{L}])lm(?= ?[φψ(])/gu, "Im").replace(/J(?=_(?:[\p{L}\d]|\([^()]*\))\^.*(?<![\p{L}])d[txu](?![\p{L}]))/gu, "∫")
+    // unités et ions
+    .replace(/mol,(?=L)/g, "mol.").replace(/mo\/(?=\^)/g, "mol").replace(/(?<=(?:mol|[Lsmg]))\^\(-[Il|]\)/g, "^(-1)").replace(/(?<=[=×.] ?)[l\]I]0(?=\^\()/g, "10").replace(/(?<=(?<![\p{L}])[A-Z])_l(?= ?=)/gu, "_1")
+    .replace(/(?<=[A-Z][a-z]?)\^(\d)([-+])(?= [-+→])/g, "^($1$2)").replace(/(?<![\p{L}])(Ag|Na|Li|H_3O|NH_4)\+(?= [+→]|[/|,;)]|$)/gu, "$1^+").replace(/(?<![\p{L}])MnO_4(?=[ ,;/)])(?! ?\^)/gu, "MnO_4^-").replace(/(?<![\p{L}\d])H20(?![\p{L}\d])/gu, "H_2O").replace(/CaCz(?![\p{L}])/gu, "CaC_2")
+    .replace(/(?<![\p{L}\d])([VCn])([12])(?= (?:de|du|d['’])| ?=)/gu, "$1_$2")
+    // exposants, sinus, pourcentages, degrés
+    .replace(/\^\(×\)/g, "^x").replace(/(?<![\p{L}])s_?[t1i]n(?=\^\d|\()/gu, "sin").replace(/(?<=[\p{L}\d)]) ?[°∘] ?(?:\/_?|%)[oO0]/gu, "%").replace(/(?<=\d) ?∘ ?(?=[cC](?![\p{L}]))/gu, "°")
+    .replace(/(?<![\p{L}])lrm(?![\p{L}])/gu, "lim").replace(/^(\d{1,2})[∞=≈](\d{1,2}) ?[-.](?= )/, "$1-$2-").replace(/(?<=[≤≥] ?)Un,?(?= ?[≤≥])/g, "u_n").replace(/(?<![\p{L}])([xyn]);(?= de \p{L}(?![\p{L}]))/gu, "$1_i")
+    // flèche lue comme un tiret : t_(A-B), (A-B⃗, AD⃗), (O,e-1,e-2)
+    .replace(/_\(([A-Z])-([A-Z])\)/g, `_($1$2${V})`).replace(/(?<=[(,; ])([A-Z])-([A-Z])\u20d7/g, `$1$2${V}`).replace(/\(O([,;]) ?([eiu])-1 ?([,;]) ?\2-2\)/g, `(O$1 $2${V}_1$3 $2${V}_2)`).replace(/\(O([,;]) ?ii\u20d7/g, `(O$1u${V}`)
     // déliés cassés : le crochet gauche d'un x devient un point
     .replace(/(?<=[(=+\-×:;] ?)[.·](?=\p{L}(?![\p{L}]))/gu, "").replace(/C'(?=_[a-z])/g, "C")
     .replace(/(?<=(?<!\d) )\/_?1(?=\(\p{L}\)| (?:est|sont|dans|sur|définie|et|aux|dans)(?![\p{L}]))|(?<= de )\/_?1(?=[.,]? *$|\.)/gu, "h").replace(/(?<=(?<![\p{L}])(?:centre|point) )\/(?= )/gu, "I")
@@ -125,7 +140,7 @@ export function redresser(ligne: string): string {
     .replace(/(?<=(?<![\p{L}])[nkp] (?:de|dans|∈) )N(?![\p{L}])/gu, "ℕ").replace(/(?<=(?<![\p{L}])x (?:de|dans|∈) )R(?![\p{L}])/gu, "ℝ").replace(/(?<=ensemble )C(?= des nombres)/g, "ℂ").replace(/(?<=ensemble )R(?= des nombres)/g, "ℝ")
     // indice lu à part, (U ; n) ; intensité lue comme un l ; repère (O ; I, J)
     .replace(/\(([UVW]) ?; ?n\)/g, "($1_n)").replace(/(?<![\p{L}\d])l(?= ?= ?\d[\d.,]* ?m?A(?![\p{L}]))/gu, "I").replace(/\([0oO] ?([;,]) ?[1lI|/] ?([;,]) ?J\)/g, "(O$1I$2J)")
-    .replace(/\(O ?([;,]) ?-[IiıTl] ?([;,]) ?-[JjȷT]\)/g, `(O$1 i${V}$2 j${V})`).replace(/(?<![\p{L}])θ([a-z])(?![\p{L}])/gu, "θ_$1")
+    .replace(/\(O ?([;,]) ?-[IiıTlr] ?([;,]) ?-[JjȷT]\)/g, `(O$1 i${V}$2 j${V})`).replace(/(?<![\p{L}])θ([a-z])(?![\p{L}])/gu, "θ_$1")
     // barème : (2P^t}, (2tt), 1,5p^t)
     .replace(/(?<=(?:^|[\s(\[])\d{1,2}(?:[.,]\d{1,2})? ?)(?:[pP]\^?\(?[tl]|tt|t\^t)\)?[)}\]]?[·.]?$/, (m, i: number, t: string) => (m.endsWith("]") ? m : `pt${{ "(": ")", "[": "]" }[/([(\[])\d[\d.,]* ?$/.exec(t.slice(0, i))?.[1] ?? ""] ?? ""}`))
     // un indice 1 lu comme une virgule, quand le 2 est sur la même ligne

@@ -106,7 +106,7 @@ export const CONSIGNE = /\b(est demand[ée]|d[ée]cri(?:re|s|vez)|r[ée]dige[rz]
 
 export function decouper(source: string): QuestionLue[] {
   // « a) 32   b) −32   c) 64 » sur une ligne : une réponse par ligne.
-  const lignes = propre(source).split("\n").map((l) => finDeLigne(l).replace(/^\s*[.·'`]\s*(?=(?:exercice|exercise|partie|part)\b|\d{1,2}\s?[).])/i, "").replace(/^\s*(\d{1,2})\s?[:,]\s+(?=[A-ZÀ-Ý])/, "$1. ").replace(/^\s*[▪•■□◦●►▶➢➤✓❖◆*]+\s*(?=(?:exercice|exercise|partie|part|probl|question|\d|[A-Z]\s?[).]))/i, "").replace(/\s*[.…_]{4,}\s*(?=(?:[\/(\[]?\s*\d|$))/, " ")).flatMap((l) => {
+  const lignes = propre(source).split("\n").map((l) => finDeLigne(l).replace(/^\s*[.·'`]\s*(?=(?:exercice|exercise|partie|part)\b|\d{1,2}\s?[).])/i, "").replace(/^\s*(\d{1,2})\s?[:,]\s+(?=[A-ZÀ-Ý]|[a-k]\s?[).])/, "$1. ").replace(/^\s*(\d{1,2})[-–]\.\s+/, "$1. ").replace(/^\s*i_i(?:_i)?(?=[.)]\s)/, (m) => m.replace(/_/g, "")).replace(/^\s*[▪•■□◦●►▶➢➤✓❖◆*]+\s*(?=(?:exercice|exercise|partie|part|probl|question|\d|[A-Z]\s?[).]))/i, "").replace(/\s*[.…_]{4,}\s*(?=(?:[\/(\[]?\s*\d|$))/, " ")).flatMap((l) => {
     const t = /^\s*a ?[-–] ?(\S.*?)\s+b ?[-–] ?(\S.*?)(?:\s+c ?[-–] ?(\S.*?))?(?:\s+d ?[-–] ?(\S.*?))?$/.exec(l); if (t) return t.slice(1).filter(Boolean).map((x, i) => `${"abcd"[i]}) ${x}`);
     const m = /^\s*(\(?)(a|i|A)([).])[-–]?\s/.exec(l); if (!m) return [l.trim()];
     const suite = m[2] === "a" ? ["b", "c", "d", "e"] : m[2] === "A" ? ["B", "C", "D", "E"] : ["ii", "iii", "iv", "v"], o: string[] = [];
@@ -189,7 +189,7 @@ export function decouper(source: string): QuestionLue[] {
     let t = n.texte.trim();
     const ici = n === racine ? chemin : [...chemin, n];
     // QCM : la phrase commune est la question, a) b) c) sont les réponses proposées.
-    const attend = /\b(?:est|sont|vaut|valent|[ée]gale?s? [àa])\s*:\s*$/i.test(bareme(t).texte), vraiFaux = /\b(vrai|faux|true|false)\b/.test(plat(t)), qcm = !vraiFaux && n.enfants.length >= 2 && n.enfants.length <= 5 && t && n.enfants.every((e) => !e.enfants.length && /^(alpha|alphaP|MAJ|roman)$/.test(e.genre) && e.texte.trim().length < 90 && !CONSIGNE.test(plat(e.texte))) && (attend || !/\b(effectu|calcul|resou|ecri[rst]|determin|donne[rz]?\b|factoris|develop|trouv|simplif|solve|find|evaluate|work out|convert|compar|range|express|write|complet|construi|trace)/.test(plat(t)) || /(choisi|bonne reponse|reponse juste|correct answer|choose)/.test(plat(t))) && (/(:|\?|…|=|est|is|\.)$/.test(bareme(t).texte) || /(choisi|bonne reponse|correct)/.test(plat(t)));
+    const attend = /\b(?:est|sont|vaut|valent|[ée]gale?s? [àa])\s*:\s*$/i.test(bareme(t).texte), vraiFaux = /\b(vrai|faux|true|false)\b/.test(plat(t)), qcm = !vraiFaux && n.enfants.filter((e) => baremeDe(e.texte.trim()).points !== null).length < 2 && n.enfants.length >= 2 && n.enfants.length <= 5 && t && n.enfants.every((e) => !e.enfants.length && /^(alpha|alphaP|MAJ|roman)$/.test(e.genre) && e.texte.trim().length < 90 && !CONSIGNE.test(plat(e.texte))) && (attend || !/\b(effectu|calcul|resou|ecri[rst]|determin|donne[rz]?\b|factoris|develop|trouv|simplif|solve|find|evaluate|work out|convert|compar|range|express|write|complet|construi|trace)/.test(plat(t)) || /(choisi|bonne reponse|reponse juste|correct answer|choose)/.test(plat(t))) && (/(:|\?|…|=|est|is|\.)$/.test(bareme(t).texte) || /(choisi|bonne reponse|correct)/.test(plat(t)));
     if (qcm) {
       const b = baremeDe(t), texte = b.texte, points = b.points ?? bareme(n.enfants[n.enfants.length - 1]!.texte.trim()).points;
       out.push({ repere: repere(ici), enonce: contexte.map((x) => bareme(x).texte).join("\n").trim(), texte: `${texte}\n${n.enfants.map((e) => `${e.marque}) ${bareme(e.texte.trim()).texte.replace(/[;,.]\s*$/, "")}`).join("\n")}`, points, exercice: Math.max(0, exercice) });
@@ -202,6 +202,9 @@ export function decouper(source: string): QuestionLue[] {
       // « Définir : 0,5 × 2 pt » suivi de deux réponses à donner : 0,5 point chacune
       const part = / ?[×x*] ?(\d) ?pts?\b/i.exec(t.split("\n").pop() ?? ""), total = part ? bareme(t).points : null;
       const chacun = part && total && Number(part[1]) === n.enfants.length && n.enfants.every((e) => !e.enfants.length && baremeDe(e.texte.trim()).points === null) ? total / n.enfants.length : null;
+      // « i) … ; ii) … 2 × 0,5 pt » : chaque réponse vaut un demi-point
+      const der = n.enfants[n.enfants.length - 1]!, fois = /[\s([]*(\d) ?[×x*] ?(\d(?:[.,]\d{1,2})?) ?pts?\b[)\]]?\s*$/i.exec(der.texte);
+      if (fois && Number(fois[1]) === n.enfants.length && n.enfants.length > 1 && n.enfants.every((e) => !e.enfants.length && (e === der || baremeDe(e.texte.trim()).points === null))) { der.texte = der.texte.slice(0, fois.index); for (const e of n.enfants) e.texte = `${e.texte.trim()} (${fois[2]} pt)`; }
       n.enfants.forEach((e, k) => {
         // Une nouvelle situation écrite sous une question annonce les questions suivantes.
         const ls = e.texte.trim().split("\n").map((x) => x.trim()).filter(Boolean), j = !e.enfants.length && k < n.enfants.length - 1 && ls.length > 1 && CONSIGNE.test(plat(ls[0]!)) ? ls.findIndex((x, i) => i > 0 && x.length > 60 && /^[A-ZÀ-Ý]/.test(x) && /[.:]$/.test(x) && !CONSIGNE.test(plat(x)) && !/^(on donne|donnees?|on prend|prendre|given|take|rappel|nb|n\.b)/.test(plat(x))) : -1;

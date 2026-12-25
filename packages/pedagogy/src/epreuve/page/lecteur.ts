@@ -27,6 +27,7 @@ const RARES = new Set([..."∃∀ℕℤ∅ψητ∂∫∪∩⇒⇔ϵ⊥⊂∉ℂ
 /** Mots de deux lettres du français et de l'anglais. */
 const COURTS = new Set("le la de du un en et ou où au il on ne se sa si ce ci ma ta tu me te je qu est es as ai ni nu pt cm mm km kg cl dl is of to in at if it or an be by as do no so we he my up us".split(" "));
 const TITRE = /^\W*(?:ex[eo]r|partie|part[ _]|probl|situat|quest|activit|[ée]valua|section)/i;
+const BAREME = /\d ?(?:pts?|points?)[)\]]?\.?$/, SEUL = /^[([]?\d{1,2}(?:[.,]\d{1,2})? ?pts?[)\]]?\.?$/;
 const plat = (b: Boite, X: number) => haut(b) <= Math.max(3, 0.38 * X) && larg(b) >= 2.7 * haut(b);
 const quotient = (s: string) => (/^(?:\p{L}'?\([^()]*\)|\p{L}\^\d|√?[\p{L}\d,]+|√\([^()]*\)|\([^()]*\)\^[\p{L}\d])$/u.test(s) ? s : `(${s})`);
 
@@ -38,9 +39,10 @@ export function lecteur(sg: Signes) {
   /** Chapeau d'un angle : large, le milieu plus haut que les deux bouts. */
   /** Les deux traits d'un = se touchent sur un scan flou : une rangée pleine en haut, une autre en bas, d'un bord à l'autre. */
   const egal = (e: El, X: number) => {
-    const t = e.ta, w = larg(e), h = haut(e); if (!t || h < 0.3 * X || h > 0.8 * X || w < 1.25 * h || w > 3 * h || w < 0.55 * X || w > 1.5 * X) return false;
+    const t = e.ta, w = larg(e), h = haut(e); if (!t || h < 0.42 * X || h > 0.8 * X || w < 1.25 * h || w > 3 * h || w < 0.55 * X || w > 1.5 * X || proba(e, "∞") > 0.12 || tete(e)[0] === "∞") return false;
     const n = new Float64Array(h), g = new Float64Array(h).fill(Infinity), d = new Float64Array(h); for (let i = 0; i < t.t.length; i += 3) { const y = t.t[i]! - t.y0; n[y]! += t.t[i + 2]! - t.t[i + 1]!; g[y] = Math.min(g[y]!, t.t[i + 1]! - t.x0); d[y] = Math.max(d[y]!, t.t[i + 2]! - t.x0); }
     const plein = (a: number, b: number) => { for (let y = Math.floor(a * h); y < Math.ceil(b * h); y++) if (n[y]! > 0.78 * w && g[y]! < 0.14 * w && d[y]! > 0.86 * w) return true; return false; };
+    if (Math.min(...n.subarray(Math.floor(0.3 * h), Math.ceil(0.7 * h))) > 0.85 * Math.max(...n)) return false; // un tiret épais n'a pas de creux
     return plein(0, 0.45) && plein(0.55, 1);
   };
   const chapeau = (e: El, X: number) => {
@@ -269,7 +271,7 @@ export function lecteur(sg: Signes) {
       const bord = (z: Boite) => els.some((k) => !a.includes(k) && !b.includes(k) && k !== s && !plat(k, X) && haut(k) > 0.8 * X && haut(k) < 1.9 * X && !/^[()[\]{}|]$/.test(tete(k)[0]) && commun(k.y0, k.y1, z.y0, z.y1) > 0.6 && (Math.abs(k.x1 - z.x0) < 0.3 * X || Math.abs(k.x0 - z.x1) < 0.3 * X));
       if (!ok(za) || !ok(zb) || bord(za) || bord(zb)) continue;
       // S O' : l'apostrophe dépasse du trait
-      for (const [g, z] of [[a, za], [b, zb]] as const) g.push(...els.filter((k) => !g.includes(k) && k.ta && haut(k) < 0.8 * X && haut(k) > 1.2 * larg(k) && k.x0 >= z.x1 - 0.1 * X && k.x0 - z.x1 < 0.45 * X && my(k) < z.y0 + 0.4 * haut(z) && my(k) > z.y0 - 0.4 * X));
+      for (const [g, z] of [[a, za], [b, zb]] as const) if (!/^\d$/.test(tete(g.filter((k) => haut(k) > 0.4 * X).sort((p, q) => q.x1 - p.x1)[0] ?? g[0]!)[0])) g.push(...els.filter((k) => !g.includes(k) && k.ta && haut(k) < 0.8 * X && haut(k) > 1.2 * larg(k) && k.x0 >= z.x1 - 0.1 * X && k.x0 - z.x1 < 0.45 * X && my(k) < z.y0 + 0.4 * haut(z) && my(k) > z.y0 - 0.4 * X));
       const x = sousX([...a, ...b], X), n = rangee(a, x, votes), d = rangee(b, x, votes);
       if (TITRE.test(serrer(n.s))) continue; // « Exercice 1 » souligné, avec du texte dessous
       els = els.filter((k) => k !== s && !a.includes(k) && !b.includes(k));
@@ -297,6 +299,8 @@ export function lecteur(sg: Signes) {
         const l = els.filter((k) => k !== g && k !== d && dans(k) && mx(k) < d.x1 && (k.bloc || larg(k) > 0.09 * X)), r = rangees(l); if (r.length < 2 || r.length > 4 || l.some((k) => haut(k) > 0.8 * haut(g))) continue;
         const cases = r.map((l) => { const o: El[][] = []; let fin = -Infinity; for (const k of l) { if (k.x0 - fin > 0.85 * X) o.push([]); o[o.length - 1]!.push(k); fin = Math.max(fin, k.x1); } return o; });
         if (cases.some((c) => c.length !== cases[0]!.length)) continue;
+        // (C_f) : un indice est plus bas que sa lettre, mais à sa droite ; les rangées d'une matrice sont l'une sous l'autre
+        if (cases.some((c, i) => i > 0 && (my(englobe(r[i]!)) - my(englobe(r[i - 1]!)) < 1.15 * X || c.some((k, j) => { const u = englobe(k), v = englobe(cases[0]![j]!); return commun(u.x0, u.x1, v.x0, v.x1) < 0.25 && Math.abs(mx(u) - mx(v)) > 0.6 * X; })))) continue;
         const lus = cases.map((r) => r.map(lire)), tous = lus.flat();
         els = els.filter((k) => k !== g && k !== d && !l.includes(k)); els.push({ ...englobe([g, d]), bloc: `(${lus.map((r) => r.map((x) => x.s).join(" ")).join(" ; ")})`, genre: "pile", p: Math.min(...tous.map((x) => x.p)), axe: my(g), suite: tous.flatMap((x) => x.suite) });
         continue;
@@ -367,14 +371,21 @@ export function lecteur(sg: Signes) {
       if (v) de.set(k, de.get(v.g.k)!);
     }
     const contenu = new Map<Rang, El[]>(); for (const [k, r] of de) contenu.set(r, [...(contenu.get(r) ?? []), k]);
-    const out: (Ligne & { base: number })[] = [], perdus: El[] = [];
+    const out: (Ligne & { base: number; y: Rang["y"] })[] = [], perdus: El[] = [];
     for (const r of rangs) {
       const l = (contenu.get(r) ?? []).sort((a, b) => a.x0 - b.x0), zone = englobe(l); if (!l.length) continue;
-      const t = ligne(l, r.y, X, mots, votes, e.figures, caseSeule); if (t && t.texte.trim()) out.push({ ...t, zone, base: r.y(mx(zone)) }); else perdus.push(...l);
+      const t = ligne(l, r.y, X, mots, votes, e.figures, caseSeule); if (t && t.texte.trim()) out.push({ ...t, zone, base: r.y(mx(zone)), y: r.y }); else perdus.push(...l);
     }
     // de l'encre laissée de côté contre une ligne : il manque peut-être un signe
     for (const k of perdus) if (haut(k) > 0.45 * X && larg(k) > 0.25 * X && haut(k) < 2.2 * X) { const o = out.find((o) => k.x0 > o.zone.x0 - 0.8 * X && k.x1 < o.zone.x1 + 0.8 * X && Math.max(o.zone.y0 - k.y1, k.y0 - o.zone.y1) < 0.35 * X && o.texte.length > 6); if (o) o.perdu = true; }
-    return out.sort((a, b) => a.base - b.base || a.zone.x0 - b.zone.x0).map(({ base: _b, ...x }) => x);
+    // page qui ondule : un barème de la marge droite, un peu plus haut que sa question, la rejoint
+    for (const b of [...out]) {
+      if (!SEUL.test(b.texte)) continue;
+      const q = out.filter((o) => o !== b && o.zone.x1 < b.zone.x0 + 0.5 * X && o.texte.length > 6 && !BAREME.test(o.texte)).map((o) => ({ o, d: Math.min(Math.abs(o.base - b.base), Math.abs(o.y(mx(b.zone)) - b.base)) })).sort((u, v) => u.d - v.d)[0];
+      if (!q || q.d > 1.3 * X) continue; const o = q.o;
+      o.texte += `    ${b.texte}`; o.zone = englobe([o.zone, b.zone]); o.doute ||= b.doute; o.sur = Math.min(o.sur, b.sur); o.suite = [...(o.suite ?? []), ...(b.suite ?? [])]; out.splice(out.indexOf(b), 1);
+    }
+    return out.sort((a, b) => a.base - b.base || a.zone.x0 - b.zone.x0).map(({ base: _b, y: _y, ...x }) => x);
   }
 
   /** Ligne sur laquelle les lettres sont posées ; elle peut pencher sur une photo. */

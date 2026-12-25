@@ -53,6 +53,14 @@ describe("tableaux, matrices et scans flous", () => {
     expect(redresser("la suite (U ; n) définie pour tout n de N")).toBe("la suite (U_n) définie pour tout n de ℕ"); expect(redresser("le repère (0;1,J).")).toBe("le repère (O;I,J)."); expect(redresser("est I = 0,25 A. (2P^t}")).toBe("est I = 0,25 A. (2pt)"); expect(redresser("la nature ? [0,5pt]")).toBe("la nature ? [0,5pt]");
     expect(redresser("m, = 250 g et m_2 = 300 g")).toBe("m_1 = 250 g et m_2 = 300 g"); expect(malFormee("la chaleur θ, = 18 °C")).toBe(true); expect(redresser("Le point A(2, 1) et la note 3 /1 pt")).toBe("Le point A(2, 1) et la note 3 /1 pt");
   });
+  it("remet barèmes, ions, unités et intégrales dans l'écriture d'usage", () => {
+    expect(redresser("Calculer la fem E.    1p_t")).toBe("Calculer la fem E.    1pt"); expect(redresser("0 ≤ F(x) ≤ √2.    0,(5pt)")).toBe("0 ≤ F(x) ≤ √2.    0,5pt"); expect(redresser("F(x) = J_1^xf(t) dt.")).toBe("F(x) = ∫_1^xf(t) dt.");
+    expect(redresser("Ag+ + Sn → Ag + Sn^2+ + X")).toBe("Ag^+ + Sn → Ag + Sn^(2+) + X"); expect(redresser("C_0 = 0,1 mol,L^(-I)")).toBe("C_0 = 0,1 mol.L^(-1)"); expect(malFormee("Démontrer que lim g(x) = +∞")).toBe(true); expect(malFormee("lim_(x→+∞) g(x) = 0 sur ]1;+∞[")).toBe(false);
+  });
+  it("donne à chaque réponse son propre barème", () => {
+    expect(decouper("Exercice 1\n1. En déduire que la suite u est :\ni) décroissante ; 0,5 pt\nii) convergente. 0,5 pt").map((q) => q.points)).toEqual([0.5, 0.5]);
+    expect(decouper("Exercice 1\n1. Résoudre les inéquations suivantes :\ni) f'(x) ≤ 0\nii) f(x) ≥ 6. 2 × 0,5 pt").map((q) => q.points)).toEqual([0.5, 0.5]);
+  });
   it("numérote un exercice dont le numéro est mal imprimé", () => { expect(decouper("Exercice 1 : savoirs\n1. Définir un photon. (1pt)\nExercice : application\n1. Calculer la puissance. (2pt)").map((q) => [q.repere, q.points])).toEqual([["Exercice 1, 1.", 1], ["Exercice 2, 1.", 2]]); });
   it("remet le point-virgule d'un intervalle et la parenthèse d'une base", () => { expect(redresser("[2:3[")).toBe("[2;3["); expect(redresser(`la base √u, v${V})`)).toBe(`la base (u${V}, v${V})`); });
 });

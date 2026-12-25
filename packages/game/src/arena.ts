@@ -71,7 +71,16 @@ export class ArenaScene extends Phaser.Scene {
       }
     }
     // un astre derrière la scène : il donne de la profondeur et change de couleur selon le décor
-    const glow = { forge: C.laterite500, marche: C.soleil400, danse: C.kola500, griot: C.laterite300, boss: C.piment700 }[this.s.scene as "forge"] ?? C.ndop500;
+    const glow = { forge: C.laterite500, marche: C.soleil400, danse: C.kola500, griot: C.laterite300, atelier: C.soleil300, boss: C.piment700 }[this.s.scene as "forge"] ?? C.ndop500;
+    if (this.s.scene === "atelier") {
+      // papier quadrillé du géomètre, une parabole tracée à la craie
+      g.lineStyle(1, C.ndop300, 0.16);
+      for (let x = 0; x <= W; x += 24 * k) g.lineBetween(x, 0, x, G + 30);
+      for (let y = G + 30; y >= 0; y -= 24 * k) g.lineBetween(0, y, W, y);
+      g.lineStyle(3, C.soleil300, 0.22).beginPath();
+      for (let t = 0; t <= 40; t++) { const x = (t / 40) * W, u = (x - W / 2) / (W / 2); g.lineTo(x, G * 0.18 + G * 0.7 * u * u); }
+      g.strokePath();
+    }
     g.fillStyle(glow, 0.16).fillCircle(W / 2, G - 16, G * 0.62).fillStyle(glow, 0.18).fillCircle(W / 2, G - 16, G * 0.42);
     if (this.s.scene === "pirogue") {
       // le fleuve : trois rangs de vagues
@@ -291,6 +300,17 @@ export class ArenaScene extends Phaser.Scene {
         g.fillStyle(C.craie2, 1).fillEllipse(0, -24, 28, 11);
         g.lineStyle(1.5, C.craie, 0.85).lineBetween(-7, -15, 9, -58).lineBetween(-1, -14, 10, -50).lineBetween(5, -14, 10, -42);
         if (current || mark === "ok") g.lineStyle(2.5, C.soleil400, 0.9).beginPath().arc(4, -34, 28, -0.45, 0.35).strokePath();
+        break;
+      }
+      case "atelier": {
+        // équerre posée ; la poignée se remplit à la couleur du résultat
+        g.fillStyle(C.craie2, 1).fillTriangle(-22, -2, 22, -2, -22, -50);
+        g.fillStyle(C.ndop800, 1).fillTriangle(-15, -9, 4, -9, -15, -32);
+        g.lineStyle(current ? 3 : 1.5, edge, 1).strokeTriangle(-22, -2, 22, -2, -22, -50);
+        g.lineStyle(1.5, C.ndop500, 0.9);
+        for (let t = 0; t < 4; t++) g.lineBetween(-22 + 9 * (t + 1), -2, -22 + 9 * (t + 1), -6);
+        g.fillStyle(mark ? col : current ? C.soleil400 : C.ndop500, 1).fillCircle(14, -40, 7);
+        g.lineStyle(2, C.craie, 0.9).strokeCircle(14, -40, 7);
         break;
       }
       case "boss": {

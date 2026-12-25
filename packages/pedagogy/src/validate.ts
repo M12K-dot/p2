@@ -13,6 +13,10 @@ import { type Quadratic, discriminant, setNotation, solve } from "./quadratic";
 import { ERRORS, type ErrorCode } from "./errors";
 import { ERRORS_EN } from "./errors-en";
 import { formatDecimal, readError, readThousands, type GradeLocale } from "./reading";
+import {
+  AnglesSpec, BarsSpec, BoardSpec, CurveSpec, IntervalSpec, complement, curveOf, curveText, inGrid, intervalText, parseAngles, parseBars, parseHandles,
+  parseIntervals, radText, ratOf, sameBounds, sameCoeffs, sameSet as sameIntervals, segOf, valueAt, vertexOf, type Coeffs,
+} from "./boards";
 
 const rationalString = z.string().regex(/^-?\d+(\/\d+)?$/, "rationnel attendu, ex. -3/2");
 export const QuadCtx = z.object({ a: rationalString, b: rationalString, c: rationalString });
@@ -85,7 +89,8 @@ const MultiStepSpec = z.object({
   type: z.literal("MULTI_STEP"),
   parts: z.array(z.object({ id: z.string().regex(/^[a-z0-9_]+$/), label: z.string(), spec: SimpleSpec })).min(2).max(6),
 });
-export const AnswerSpec = z.union([SimpleSpec, MultiStepSpec]);
+/** Plateaux de manipulation (boards.ts) : une réponse à eux seuls, jamais une étape d'un exercice à plusieurs cases. */
+export const AnswerSpec = z.union([SimpleSpec, MultiStepSpec, BoardSpec]);
 export type AnswerSpec = z.infer<typeof AnswerSpec>;
 export type SimpleSpec = z.infer<typeof SimpleSpec>;
 
@@ -152,6 +157,7 @@ function gradeAny(specInput: unknown, answerInput: unknown): Result {
   const parsed = Answer.safeParse(answerInput);
   if (!parsed.success) return { status: "unreadable", message: tr("Réponse au mauvais format.", "Wrong answer format.") };
   if (spec.type === "MULTI_STEP") return gradeMulti(spec, parsed.data);
+  if (isBoard(spec)) return gradeBoard(spec, parsed.data);
   return gradeSimple(spec, parsed.data);
 }
 
@@ -449,4 +455,111 @@ function gradePoint(spec: z.infer<typeof PointSpec>, raw: string): Result {
   if (x === spec.x && y === spec.y) return verdict(true, 1, null, G, E);
   if (x === spec.y && y === spec.x) return verdict(false, 0, "SWAPPED_XY", G, E, { expected: E });
   return verdict(false, 0, null, G, E);
+}
+
+// ───────── PLATEAUX DE MANIPULATION ─────────
+
+const BOARD_TYPES = new Set(["CURVE", "INTERVAL", "ANGLES", "BARS"]);
+export const isBoard = (s: AnswerSpec): s is BoardSpec => BOARD_TYPES.has(s.type);
+
+function gradeBoard(spec: BoardSpec, answer: Answer): Result {
+  try {
+    const raw = asText(answer);
+    switch (spec.type) {
+      case "CURVE": return gradeCurve(spec, raw);
+      case "INTERVAL": return gradeInterval(spec, raw);
+      case "ANGLES": return gradeAngles(spec, raw);
+      case "BARS": return gradeBars(spec, raw);
+    }
+  } catch (e) {
+    if (e instanceof MathError) return unreadable(e);
+    throw e;
+  }
+}
+const said = (v: Verdict, fr: string, en: string): Verdict => ({ ...v, feedback: tr(fr, en) });
+const num = (q: Q) => formatQ(q);
+
+function gradeCurve(spec: z.infer<typeof CurveSpec>, raw: string): Result {
+  const h = parseHandles(raw);
+  if (!h || !h.every((p) => inGrid(p, spec.grid))) return { status: "unreadable", message: tr("Place les deux poignées sur la grille.", "Put both handles on the grid.") };
+  if (spec.lockFirst && (h[0].x !== spec.start[0]!.x || h[0].y !== spec.start[0]!.y)) return { status: "unreadable", message: tr("Le point de contact ne se déplace pas.", "The point of contact stays where it is.") };
+  const c = curveOf(spec.family, h);
+  const line = spec.family === "line";
+  if (c === "VERTICAL") return { status: "unreadable", message: line ? tr("Tes deux points sont l'un au-dessus de l'autre : cette droite n'est pas la courbe d'une fonction.", "Your two points are one above the other: that line is not the graph of a function.") : tr("Écarte le second point du sommet sur l'axe horizontal.", "Move the second point sideways, away from the vertex.") };
+  if (c === "FLAT") return { status: "unreadable", message: tr("Le second point est à la hauteur du sommet : la parabole serait aplatie. Monte-le ou descends-le.", "The second point is level with the vertex: the parabola would be flat. Move it up or down.") };
+  const G = curveText(c);
+  if (spec.target.kind === "through") {
+    const pts = spec.target.points.map((p) => ({ x: ratOf(p.x), y: ratOf(p.y) }));
+    const missed = pts.filter((p) => !valueAt(c, p.x).eq(p.y));
+    const E = tr(`passer par ${pts.map((p) => `(${num(p.x)} ; ${num(p.y)})`).join(", ")}`, `go through ${pts.map((p) => `(${num(p.x)}, ${num(p.y)})`).join(", ")}`);
+    if (!missed.length) return verdict(true, 1, null, G, E);
+    const m = missed[0]!, at = valueAt(c, m.x);
+    const v = verdict(false, 0.5 * (1 - missed.length / pts.length), null, G, E);
+    return said(v, `Ta courbe passe à côté du point (${num(m.x)} ; ${num(m.y)}) : pour x = ${num(m.x)}, elle vaut ${num(at)}, ${at.cmp(m.y) > 0 ? "trop haut" : "trop bas"}.`,
+      `Your curve misses (${num(m.x)}, ${num(m.y)}): at x = ${num(m.x)} it is ${num(at)}, ${at.cmp(m.y) > 0 ? "too high" : "too low"}.`);
+  }
+  const e = spec.target.coeffs.map(ratOf) as Coeffs, E = curveText(e);
+  if (sameCoeffs(c, e)) return verdict(true, 1, null, G, E);
+  const v = (score: number) => verdict(false, score, null, G, E);
+  if (line) {
+    const [p0, m0] = e, [p, m] = c;
+    if (m.eq(m0)) return said(v(0.5), `La pente est la bonne (${num(m0)}), mais ta droite coupe l'axe des ordonnées en ${num(p)} au lieu de ${num(p0)}.`, `The gradient is right (${num(m0)}), but your line crosses the y-axis at ${num(p)} instead of ${num(p0)}.`);
+    if (p.eq(p0) && m.eq(m0.neg())) return said(v(0.5), `Bonne ordonnée à l'origine, mais ta droite descend au lieu de monter (ou l'inverse) : la pente est ${num(m0)}, pas ${num(m)}.`, `Right y-intercept, but your line slopes the wrong way: the gradient is ${num(m0)}, not ${num(m)}.`);
+    if (!m0.isZero() && m.eq(Q.ONE.div(m0))) return said(v(p.eq(p0) ? 0.5 : 0), `Tu as inversé les deux déplacements : la pente est « variation de y ÷ variation de x ».`, `You swapped the two steps: the gradient is "change in y ÷ change in x".`);
+    if (p.eq(p0)) return said(v(0.5), `Bonne ordonnée à l'origine. Pour la pente ${num(m0)} : quand x avance de 1, y doit changer de ${num(m0)}.`, `Right y-intercept. For gradient ${num(m0)}: when x goes up by 1, y must change by ${num(m0)}.`);
+    return v(0);
+  }
+  const want = vertexOf(e), got = vertexOf(c);
+  const sameV = got.h.eq(want.h) && got.k.eq(want.k);
+  if (sameV && got.a.eq(want.a.neg())) return said(v(0.5), `Le sommet est juste, mais ta parabole est tournée du mauvais côté : a = ${num(want.a)} est ${want.a.sign() > 0 ? "positif, elle s'ouvre vers le haut" : "négatif, elle s'ouvre vers le bas"}.`, `The vertex is right, but your parabola opens the wrong way: a = ${num(want.a)} is ${want.a.sign() > 0 ? "positive, so it opens upwards" : "negative, so it opens downwards"}.`);
+  const up = want.a.sign() > 0, abs = up ? want.a : want.a.neg();
+  if (sameV) return said(v(0.5), `Le sommet est juste. Pour l'ouverture : à 1 carreau du sommet, la courbe doit ${up ? "monter" : "descendre"} de ${num(abs)}, car a = ${num(want.a)}.`, `The vertex is right. For the width: 1 square from the vertex, the curve must go ${up ? "up" : "down"} by ${num(abs)}, because a = ${num(want.a)}.`);
+  const sq = want.h.sign() > 0 ? `(x − ${num(want.h)})²` : `(x + ${num(want.h.neg())})²`;
+  if (got.a.eq(want.a) && got.h.eq(want.h.neg()) && got.k.eq(want.k) && !want.h.isZero()) return said(v(0), `Tu as décalé la courbe du mauvais côté : ${sq} place le sommet en x = ${num(want.h)}, pas en x = ${num(want.h.neg())}.`, `You shifted the curve the wrong way: ${sq} puts the vertex at x = ${num(want.h)}, not x = ${num(want.h.neg())}.`);
+  if (got.a.eq(want.a)) return said(v(0.25), `L'ouverture est bonne, mais le sommet doit être en (${num(want.h)} ; ${num(want.k)}).`, `The width is right, but the vertex must be at (${num(want.h)}, ${num(want.k)}).`);
+  return v(0);
+}
+
+function gradeInterval(spec: z.infer<typeof IntervalSpec>, raw: string): Result {
+  const given = parseIntervals(raw), expected = spec.expected.map(segOf), en = L === "en";
+  const G = intervalText(given, en), E = intervalText(expected, en);
+  if (sameIntervals(given, expected)) return verdict(true, 1, null, G, E);
+  const v = (score: number) => verdict(false, score, null, G, E);
+  if (sameBounds(given, expected)) return said(v(0.5), "Les bornes sont justes ; revois les crochets : une valeur exclue (inégalité stricte, valeur interdite, infini) prend un crochet ouvert.", "The end points are right; check the brackets: an excluded value (strict inequality, forbidden value, infinity) gets an open end.");
+  if (sameIntervals(given, complement(expected))) return said(v(0), "Tu as pris exactement le contraire : les valeurs que tu as gardées sont celles qu'il fallait exclure.", "You took exactly the opposite: the values you kept are the ones to leave out.");
+  if (sameBounds(given, complement(expected))) return said(v(0), "Tu as gardé le mauvais côté des bornes : compare avec le signe demandé.", "You kept the wrong side of the end points: check the sign you need.");
+  return v(0);
+}
+
+function gradeAngles(spec: z.infer<typeof AnglesSpec>, raw: string): Result {
+  const given = parseAngles(raw, spec.step), want = [...spec.expected].sort((a, b) => a - b);
+  const show = (xs: number[]) => xs.map(radText).join(" ; ");
+  const G = show(given), E = show(want);
+  if (given.length === want.length && given.every((d, i) => d === want[i])) return verdict(true, 1, null, G, E);
+  const v = (score: number) => verdict(false, score, null, G, E);
+  const hits = given.filter((d) => want.includes(d)).length;
+  if (spec.many) {
+    if (hits === given.length) return said(v(0.5 * hits / want.length), `Tes points sont justes, mais il en manque : l'équation a ${want.length} solutions sur un tour.`, `Your points are right, but some are missing: the equation has ${want.length} solutions in one turn.`);
+    if (hits === want.length) return said(v(0.5), "Toutes les solutions y sont, plus un point en trop : vérifie chacun sur l'axe.", "All the solutions are there, plus an extra point: check each one on the axis.");
+    return v(hits ? 0.25 : 0);
+  }
+  const e = want[0]!, d = given[0]!;
+  if (given.length > 1) return said(v(0), "Un seul point est attendu.", "Only one point is expected.");
+  if (d === (360 - e) % 360) return said(v(0), "Tu as pris l'angle opposé : ton point est le symétrique par rapport à l'axe horizontal (même cosinus, sinus opposé).", "You took the opposite angle: your point is the mirror image in the horizontal axis (same cosine, opposite sine).");
+  if (d === (540 - e) % 360) return said(v(0), "Ton point est le symétrique par rapport à l'axe vertical : même sinus, cosinus opposé.", "Your point is the mirror image in the vertical axis: same sine, opposite cosine.");
+  if (d === (e + 180) % 360) return said(v(0), "Ton point est diamétralement opposé : tu as ajouté un demi-tour (π).", "Your point is diametrically opposite: you added half a turn (π).");
+  return v(0);
+}
+
+function gradeBars(spec: z.infer<typeof BarsSpec>, raw: string): Result {
+  const given = parseBars(raw, spec.expected.length).map((x, i) => (spec.given[i] ? spec.expected[i]! : x));
+  if (given.some((x) => x < spec.min || x > spec.max)) return { status: "unreadable", message: tr("Une barre sort du graphique.", "A bar is off the chart.") };
+  const show = (xs: number[]) => xs.map((x, i) => `${spec.labels[i]} = ${String(x).replace("-", "−")}`).join(" ; ");
+  const G = show(given), E = show(spec.expected);
+  const free = spec.expected.map((_, i) => i).filter((i) => !spec.given[i]);
+  const wrong = free.filter((i) => given[i] !== spec.expected[i]);
+  if (!wrong.length) return verdict(true, 1, null, G, E);
+  const i = wrong[0]!;
+  const v = verdict(false, wrong.length === 1 && free.length > 2 ? 0.5 : 0, null, G, E);
+  return said(v, `Première barre à revoir : ${spec.labels[i]} (${wrong.length} sur ${free.length} à corriger).`, `First bar to check: ${spec.labels[i]} (${wrong.length} of ${free.length} to fix).`);
 }

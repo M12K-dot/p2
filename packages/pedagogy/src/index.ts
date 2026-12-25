@@ -6,6 +6,7 @@ export * from "./answers";
 export * from "./errors";
 export { errorLabel } from "./errors-en";
 export * from "./validate";
+export * from "./boards";
 export * from "./reading";
 export * from "./generators";
 export * from "./arcade";

@@ -12,7 +12,7 @@ await publishJeux(db, rv.id);
 await db.appSetting.upsert({ where: { key: "billing.freeDailyActivities" }, create: { key: "billing.freeDailyActivities", value: 100 }, update: { value: 100 } });
 const prev = JSON.parse(readFileSync(file, "utf8")), tokens: Record<string, string> = {};
 const role = await db.role.findUniqueOrThrow({ where: { code: "STUDENT" } });
-for (const [name, code, curriculum] of [["jeux.cm2", "CM2", "CM-FR"], ["jeux.form3", "FORM_3", "CM-EN"], ["jeux.cm2bis", "CM2", "CM-FR"]] as const) {
+for (const [name, code, curriculum] of [["jeux.cm2", "CM2", "CM-FR"], ["jeux.form3", "FORM_3", "CM-EN"], ["jeux.cm2bis", "CM2", "CM-FR"], ["jeux.seconde", "SECONDE", "CM-FR"], ["jeux.lsixth", "LOWER_SIXTH", "CM-EN"]] as const) {
   const level = await db.academicLevel.findFirstOrThrow({ where: { code, curriculum: { code: curriculum } } });
   const u = await db.user.create({
     data: { username: name, passwordHash: "x", roles: { create: { roleId: role.id } }, profile: { create: { displayName: "Élève test" } }, student: { create: { pseudonym: `Test-${name.replace(".", "-")}`, academicLevelId: level.id } } },

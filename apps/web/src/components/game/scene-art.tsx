@@ -96,6 +96,18 @@ const ART: Record<string, Art> = {
       {[0, 1, 2, 3].map((i) => <path key={i} d={`M${167 - i * 1.500} ${24 + i * 9} ${144 + i * 5} 110`} stroke={C1} strokeWidth="1.800" />)}
       <path d="M212 62c10 8 10 26 0 34M228 50c18 14 18 44 0 58M92 62c-10 8-10 26 0 34M76 50c-18 14-18 44 0 58" stroke={S4} strokeWidth="5" fill="none" strokeLinecap="round" />
     </>) },
+  atelier: { sky: N8, art: (
+    <>
+      <path d={[...Array.from({ length: 21 }, (_, i) => `M${i * 16} 0v160`), ...Array.from({ length: 11 }, (_, i) => `M0 ${i * 16}h320`)].join("")} stroke={N3} strokeWidth="1" opacity=".18" />
+      <path d="M0 128h320M160 0v160" stroke={N3} strokeWidth="2" opacity=".35" />
+      <path d="M96 24Q160 232 224 24" fill="none" stroke={S4} strokeWidth="6" strokeLinecap="round" />
+      <path d="M100 120 228 56" stroke={L3} strokeWidth="4" strokeLinecap="round" strokeDasharray="10 7" />
+      <circle cx="160" cy="128" r="11" fill={S3} stroke={N9} strokeWidth="4" /><circle cx="160" cy="128" r="20" fill="none" stroke={S3} strokeWidth="2.500" opacity=".6" />
+      <circle cx="208" cy="69.500" r="9" fill={C1} stroke={L5} strokeWidth="4" />
+      <path d="M22 150V86l58 64Z" fill={C1} opacity=".92" /><path d="M32 140v-28l26 28Z" fill={N8} />
+      <path d="M244 150a46 46 0 0 1 92 0Z" fill={L5} opacity=".9" /><path d="M262 150a28 28 0 0 1 56 0" fill="none" stroke={C1} strokeWidth="2.500" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M${290 + 40 * Math.cos(Math.PI - (i * Math.PI) / 6)} ${150 - 40 * Math.sin((i * Math.PI) / 6)}l${-6 * Math.cos(Math.PI - (i * Math.PI) / 6)} ${6 * Math.sin((i * Math.PI) / 6)}`} stroke={C1} strokeWidth="2" />)}
+    </>) },
   boss: { sky: N9, art: (
     <>
       <circle cx="160" cy="80" r="74" fill={N7} opacity=".6" /><Diamonds y={14} /><Diamonds y={148} />

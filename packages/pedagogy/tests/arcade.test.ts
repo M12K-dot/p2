@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BASE_NAMES, VARIANT_NAMES, arcadeKey, generate, grade, type AnswerSpec, type Difficulty, type Instance } from "../src";
 import { ORACLES, eq, ev } from "./arcade-oracle";
+import { idealBoard, isBoardType, valueBoard, wrongBoard } from "./board-answers";
 
 const SEEDS = Number(process.env.ARCADE_SEEDS ?? 150);
 const D = [1, 2, 3] as const;
@@ -10,6 +11,7 @@ type Any = any;
 
 /** Réponse parfaite, telle que l'élève la taperait. */
 function ideal(s: Any): Any {
+  if (isBoardType(s.type)) return idealBoard(s);
   switch (s.type) {
     case "NUMERIC": return s.expected;
     case "ROOT_SET": return s.expected.join(" ; ");
@@ -22,6 +24,7 @@ function ideal(s: Any): Any {
 }
 /** Réponse plausible mais fausse, partout. */
 function wrong(s: Any): Any {
+  if (isBoardType(s.type)) return wrongBoard(s);
   switch (s.type) {
     case "NUMERIC": return String(Math.round(ev(s.expected)) + 1013);
     case "ROOT_SET": return "1013";
@@ -33,6 +36,7 @@ function wrong(s: Any): Any {
 }
 /** Valeur attendue par le moteur, mise en nombres pour la comparer à l'oracle. */
 function value(s: Any): Any {
+  if (isBoardType(s.type)) return valueBoard(s);
   switch (s.type) {
     case "NUMERIC": return ev(s.expected);
     case "ROOT_SET": return new Set(s.expected.map((x: string) => ev(x)));

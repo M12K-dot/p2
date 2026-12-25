@@ -7,7 +7,7 @@
  * `jeux:publish` le publie au nom d'un relecteur.
  */
 import { randomUUID } from "node:crypto";
-import { ARCADE_BADGES, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
+import { ARCADE_BADGES, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, isBoard, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
 import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { publishChapter, recordReview, type createPrisma, type ExerciseType, type Prisma } from "../src/index";
 
@@ -17,7 +17,7 @@ const json = (x: unknown) => x as Prisma.InputJsonValue;
 /** Type enregistré avec l'exercice. La base n'a ni « ranger » ni « placer un point » : on prend le plus proche, le correcteur, lui, lit le générateur. */
 function typeOf(e: ArcadeExercise): ExerciseType {
   const i = generate(e.generator, 1, e.difficulty);
-  if (i.layout || i.spec.type === "ORDER") return "MATCHING";
+  if (i.layout || i.spec.type === "ORDER" || isBoard(i.spec)) return "MATCHING"; // plateaux de manipulation : le plus proche
   if (i.spec.type === "POINT") return "NUMERIC";
   return i.spec.type;
 }

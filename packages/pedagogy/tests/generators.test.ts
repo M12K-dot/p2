@@ -28,7 +28,7 @@ describe.each(KEYS)("générateur %s", (key) => {
       const txt = [inst.statement, inst.question, ...inst.solution, ...inst.hints].join(" ");
       expect(txt, `${key} ${seed}`).not.toMatch(/NaN|undefined|Infinity|\+ −|− −|\[object/);
       // la réponse idéale est acceptée
-      const answer = spec.type === "MULTI_STEP" ? Object.fromEntries(spec.parts.map((p) => [p.id, ideal(p.spec)])) : ideal(spec);
+      const answer = spec.type === "MULTI_STEP" ? Object.fromEntries(spec.parts.map((p) => [p.id, ideal(p.spec)])) : ideal(spec as SimpleSpec);
       const r = grade(spec, answer) as Verdict;
       expect(r.status, `${key} ${seed}`).toBe("graded");
       expect(r.correct, `${key} ${seed} ${JSON.stringify(answer)}`).toBe(true);

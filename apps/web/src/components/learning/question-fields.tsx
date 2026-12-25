@@ -4,6 +4,7 @@ import type { ExerciseView } from "@/server/learning/service";
 import { useT } from "@/i18n/client";
 import { AnswerInput, emptyValue, isFilled, type InputKind, type OptionReview, type PartValue } from "./answer-input";
 import { MemoryAnswer, OrderAnswer, PairsAnswer, PointAnswer, SortAnswer } from "./card-answers";
+import { BoardAnswer, boardStart } from "./boards";
 import { FigureView } from "./figure";
 import { MathText } from "./math-text";
 
@@ -11,10 +12,10 @@ import { MathText } from "./math-text";
 export type Values = Record<string, PartValue>;
 /** Ce que la correction ajoute sur place : une raison par proposition, un signe par carte. */
 export type Reviewed = { options?: OptionReview[] | null; marks?: Record<string, boolean> };
-type Q = Pick<ExerciseView, "statement" | "question" | "input" | "choices" | "parts" | "figure" | "layout" | "grid" | "lang">;
+type Q = Pick<ExerciseView, "statement" | "question" | "input" | "choices" | "parts" | "figure" | "layout" | "grid" | "lang" | "board">;
 
 export const initialValues = (q: Q | null): Values =>
-  !q ? {} : q.parts ? Object.fromEntries(q.parts.map((p) => [p.id, emptyValue(p.input)])) : { _: emptyValue(q.input) };
+  !q ? {} : q.parts ? Object.fromEntries(q.parts.map((p) => [p.id, emptyValue(p.input)])) : q.board ? { _: boardStart(q.board) } : { _: emptyValue(q.input) };
 export const answerOf = (q: Q, v: Values): unknown => (q.parts ? v : v._);
 export function allFilled(q: Q, v: Values): boolean {
   if (q.parts) return q.parts.every((p) => isFilled(p.input, v[p.id]!));
@@ -46,6 +47,7 @@ export function QuestionFields({ q, values, onChange, disabled, reviewed }: { q:
     </div>
   ));
   const one = (v: PartValue) => onChange({ _: v });
+  if (q.board) return <BoardAnswer board={q.board} value={String(values._ ?? "")} onChange={one} disabled={disabled} lang={q.lang} />;
   if (q.input === "order") return <OrderAnswer choices={q.choices ?? []} value={String(values._ ?? "")} onChange={one} disabled={disabled} />;
   if (q.input === "point" && q.grid) return <PointAnswer grid={q.grid} value={String(values._ ?? "")} onChange={one} disabled={disabled} />;
   return <AnswerInput kind={q.input as InputKind} label={t.yourAnswer} value={values._!} disabled={disabled} choices={q.choices} lang={q.lang} onChange={one} review={reviewed?.options} />;

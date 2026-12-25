@@ -4,7 +4,8 @@
  * Les exercices générés sont montrés par des exemples tirés du moteur.
  */
 import {
-  AnswerSpec, GameRules, LessonExplanation, StaticExercise, WorkedExample, generate, isGeneratorKey, type Difficulty, type SimpleSpec,
+  AnswerSpec, GameRules, LessonExplanation, StaticExercise, WorkedExample, curveText, generate, intervalText, isBoard, isGeneratorKey, radText, ratOf, segOf,
+  type BoardSpec, type Coeffs, type Difficulty, type SimpleSpec,
 } from "@p2/pedagogy";
 import { LessonContent } from "@/components/learning/lesson-content";
 import { FigureView } from "@/components/learning/figure";
@@ -26,8 +27,19 @@ function simple(spec: SimpleSpec): string {
   }
 }
 
+/** Plateaux de manipulation : la position attendue, en clair. */
+function board(spec: BoardSpec): string {
+  switch (spec.type) {
+    case "CURVE": return spec.target.kind === "equals" ? `courbe : ${curveText(spec.target.coeffs.map(ratOf) as Coeffs)}` : `courbe passant par ${spec.target.points.map((p) => `(${p.x} ; ${p.y})`).join(", ")}`;
+    case "INTERVAL": return `ensemble : ${intervalText(spec.expected.map(segOf))}`;
+    case "ANGLES": return `points du cercle : ${spec.expected.map(radText).join(" ; ")}`;
+    case "BARS": return `barres : ${spec.labels.map((l, i) => `${l} = ${spec.expected[i]}`).join(" ; ")}`;
+  }
+}
+
 export function expectedAnswer(specInput: unknown): string {
   const spec = AnswerSpec.parse(specInput);
+  if (isBoard(spec)) return board(spec);
   if (spec.type === "MULTI_STEP") return spec.parts.map((p) => `${p.label} → ${simple(p.spec)}`).join(" · ");
   return simple(spec);
 }

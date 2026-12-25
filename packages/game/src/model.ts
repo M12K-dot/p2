@@ -3,7 +3,7 @@
  * La scène ne décide de rien ; elle traduit cet état en dessin et en animations.
  */
 
-export const SCENES = ["portes", "loupe", "paires", "forge", "marche", "pirogue", "mont", "tambours", "cartes", "danse", "griot", "boss"] as const;
+export const SCENES = ["portes", "loupe", "paires", "forge", "marche", "pirogue", "mont", "tambours", "cartes", "danse", "griot", "atelier", "boss"] as const;
 export type SceneKind = (typeof SCENES)[number];
 export type RoundMark = "ok" | "partial" | "ko";
 

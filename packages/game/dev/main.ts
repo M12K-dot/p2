@@ -1,7 +1,7 @@
 import { describe, mountGame, type GameHandle, type RoundMark, type SceneKind, type VisualState } from "../src";
 
-const TITLES: Record<SceneKind, string> = { portes: "Les cinq portes", loupe: "Chasse à l'erreur", paires: "Les paires de solutions", forge: "La forge à formules", marche: "Marchand à Mokolo", pirogue: "La pirogue du Wouri", mont: "L'ascension des grands nombres", tambours: "Le partage du village", cartes: "Mémo", danse: "Les pas de la danse", griot: "Le calcul du griot", boss: "Le Gardien du discriminant" };
-const ROUNDS: Record<SceneKind, number> = { portes: 5, loupe: 4, paires: 3, forge: 3, marche: 5, pirogue: 5, mont: 5, tambours: 5, cartes: 5, danse: 5, griot: 5, boss: 5 };
+const TITLES: Record<SceneKind, string> = { portes: "Les cinq portes", loupe: "Chasse à l'erreur", paires: "Les paires de solutions", forge: "La forge à formules", marche: "Marchand à Mokolo", pirogue: "La pirogue du Wouri", mont: "L'ascension des grands nombres", tambours: "Le partage du village", cartes: "Mémo", danse: "Les pas de la danse", griot: "Le calcul du griot", atelier: "L'atelier du géomètre", boss: "Le Gardien du discriminant" };
+const ROUNDS: Record<SceneKind, number> = { portes: 5, loupe: 4, paires: 3, forge: 3, marche: 5, pirogue: 5, mont: 5, tambours: 5, cartes: 5, danse: 5, griot: 5, atelier: 5, boss: 5 };
 const DAMAGE = [15, 20, 20, 25, 25];
 const stage = document.getElementById("stage")!;
 const sr = document.getElementById("sr")!;

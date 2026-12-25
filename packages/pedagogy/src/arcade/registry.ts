@@ -6,20 +6,23 @@ import { lycee } from "./gen-lycee";
 import { mental } from "./gen-mental";
 import { type EtapeName, etapeGens } from "./gen-etapes";
 import { type MemoName, memoGens } from "./gen-memo";
+import { MANIP_BASE, type ManipName, manip } from "./gen-manip";
 
 /** Les types de question « de base » : un par compétence. */
 const BASE = { ...nombres, ...college, ...lycee, ...mental };
 export type BaseName = keyof typeof BASE & string;
-/** Variantes d'une compétence : cartes mémo et étapes à remettre dans l'ordre. */
-export type VariantName = MemoName | EtapeName;
+/** Variantes d'une compétence : cartes mémo, étapes à remettre dans l'ordre, manipulations. */
+export type VariantName = MemoName | EtapeName | ManipName;
 export type ArcadeName = BaseName | VariantName;
-const LIB: Record<ArcadeName, Gen> = { ...BASE, ...memoGens, ...etapeGens };
+const LIB: Record<ArcadeName, Gen> = { ...BASE, ...memoGens, ...etapeGens, ...manip };
 export type ArcadeKey = `${ArcadeName}.${Loc}.v1`;
 export const BASE_NAMES = Object.keys(BASE) as BaseName[];
-export const VARIANT_NAMES = [...Object.keys(memoGens), ...Object.keys(etapeGens)] as VariantName[];
+export const VARIANT_NAMES = [...Object.keys(memoGens), ...Object.keys(etapeGens), ...Object.keys(manip)] as VariantName[];
+export const MANIP_NAMES = Object.keys(manip) as ManipName[];
 export const ARCADE_NAMES = Object.keys(LIB) as ArcadeName[];
 /** Compétence travaillée par un type de question : « memo-volume-base » et « volume » travaillent la même. */
-export const baseOf = (n: ArcadeName): BaseName => (Object.hasOwn(BASE, n) ? n : n.replace(/^(memo|etapes)-/, "").replace(/-base$/, "")) as BaseName;
+export const baseOf = (n: ArcadeName): BaseName =>
+  (Object.hasOwn(BASE, n) ? n : Object.hasOwn(MANIP_BASE, n) ? MANIP_BASE[n as ManipName] : n.replace(/^(memo|etapes)-/, "").replace(/-base$/, "")) as BaseName;
 
 const split = (k: string) => /^(.+)\.(fr|en)\.v1$/.exec(k);
 export function isArcadeKey(k: string): k is ArcadeKey {

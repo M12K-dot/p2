@@ -20,7 +20,7 @@ export const arcadeSkillCode = (level: string, name: ArcadeName) => `${level}_${
 
 const ROUND: Record<Scene | "boss", readonly [fr: string, en: string]> = {
   portes: ["Porte", "Door"], loupe: ["Indice", "Clue"], paires: ["Plateau", "Board"], forge: ["Pièce", "Piece"], marche: ["Étal", "Stall"],
-  pirogue: ["Étape", "Stage"], mont: ["Camp", "Camp"], tambours: ["Battement", "Beat"], cartes: ["Tour", "Turn"], danse: ["Pas", "Step"], griot: ["Corde", "String"], boss: ["Assaut", "Attack"],
+  pirogue: ["Étape", "Stage"], mont: ["Camp", "Camp"], tambours: ["Battement", "Beat"], cartes: ["Tour", "Turn"], danse: ["Pas", "Step"], griot: ["Corde", "String"], atelier: ["Tracé", "Build"], boss: ["Assaut", "Attack"],
 };
 const GOAL: Record<Scene, readonly [fr: string, en: string]> = {
   portes: ["Une bonne réponse ouvre la porte suivante.", "Each right answer opens the next door."], loupe: ["Observe, élimine, et trouve la bonne réponse.", "Look closely, rule things out, find the answer."],
@@ -29,9 +29,10 @@ const GOAL: Record<Scene, readonly [fr: string, en: string]> = {
   mont: ["Monte d'un camp à chaque bonne réponse.", "Climb one camp with each right answer."], tambours: ["Garde le rythme : une bonne réponse, un battement.", "Keep the beat: one right answer, one beat."],
   cartes: ["Retrouve la réponse de tête, puis retourne la carte.", "Find the answer in your head, then turn the card over."], danse: ["Remets les étapes d'une solution dans l'ordre.", "Put the steps of a solution in order."],
   griot: ["Calcule de tête : la correction te montre l'astuce.", "Work it out in your head: the correction shows you the trick."],
+  atelier: ["Construis la réponse de tes mains : glisse les points, tourne la droite, pose les crochets.", "Build the answer with your hands: drag the points, turn the line, set the ends."],
 };
 const MECHANIC: Record<Scene, GameRules["mechanic"]> = {
-  portes: "DOOR_SEQUENCE", loupe: "FIX_THE_ERROR", paires: "MATCH_PAIRS", forge: "COMPLETE_FORMULA", marche: "MULTI_STEP_QUEST", pirogue: "MULTI_STEP_QUEST", mont: "DOOR_SEQUENCE", tambours: "MULTI_STEP_QUEST", cartes: "MATCH_PAIRS", danse: "MULTI_STEP_QUEST", griot: "DOOR_SEQUENCE",
+  portes: "DOOR_SEQUENCE", loupe: "FIX_THE_ERROR", paires: "MATCH_PAIRS", forge: "COMPLETE_FORMULA", marche: "MULTI_STEP_QUEST", pirogue: "MULTI_STEP_QUEST", mont: "DOOR_SEQUENCE", tambours: "MULTI_STEP_QUEST", cartes: "MATCH_PAIRS", danse: "MULTI_STEP_QUEST", griot: "DOOR_SEQUENCE", atelier: "COMPLETE_FORMULA",
 };
 
 export type ArcadeExercise = { generator: ArcadeKey; difficulty: Difficulty; skill: string };

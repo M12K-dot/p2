@@ -62,7 +62,7 @@ export function Plane({ xmin, xmax, ymin, ymax, children, w = 340 }: { xmin: num
 }
 export const planeHeight = (g: { xmin: number; xmax: number; ymin: number; ymax: number }, w = 340) => Math.min(w, ((w - 28) / (g.xmax - g.xmin)) * (g.ymax - g.ymin) + 28);
 
-function curvePath(poly: number[], g: { xmin: number; xmax: number; ymin: number; ymax: number }, sx: (x: number) => number, sy: (y: number) => number): string {
+export function curvePath(poly: number[], g: { xmin: number; xmax: number; ymin: number; ymax: number }, sx: (x: number) => number, sy: (y: number) => number): string {
   const n = poly.length <= 2 ? 80 : 160, val = (x: number) => poly.reduceRight((acc, c) => acc * x + c, 0);
   let d = "", pen = false;
   for (let i = 0; i <= n; i++) {

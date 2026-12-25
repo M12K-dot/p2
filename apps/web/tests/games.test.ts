@@ -56,7 +56,7 @@ async function answerRound(sessionId: string, kind: "ideal" | "wrong") {
   const r = currentRound(rules, (s.state as { game: GameState }).game)!;
   const spec = generate(r.generator, r.seed, r.difficulty).spec;
   const f = kind === "ideal" ? ideal : wrong;
-  return spec.type === "MULTI_STEP" ? Object.fromEntries(spec.parts.map((x) => [x.id, f(x.spec)])) : f(spec);
+  return spec.type === "MULTI_STEP" ? Object.fromEntries(spec.parts.map((x) => [x.id, f(x.spec)])) : f(spec as SimpleSpec);
 }
 async function completeLessons(userId: string, slugs: string[]) {
   const lessons = await db.lesson.findMany({ where: { slug: { in: slugs } } });

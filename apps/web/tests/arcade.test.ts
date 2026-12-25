@@ -8,6 +8,7 @@ import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedEq2 } from "../../../packages/db/prisma/seed-content";
 import { publishJeux, seedJeux } from "../../../packages/db/prisma/seed-jeux";
+import { idealBoard, isBoardType, wrongBoard } from "../../../packages/pedagogy/tests/board-answers";
 
 process.env.DATABASE_URL = TEST_DB;
 process.env.TOTP_ENCRYPTION_KEY = randomBytes(32).toString("base64");
@@ -43,6 +44,7 @@ afterAll(() => db?.$disconnect());
 
 /** Réponse juste, dans la forme envoyée par le navigateur. */
 function right(spec: AnswerSpec): unknown {
+  if (isBoardType(spec.type)) return idealBoard(spec);
   switch (spec.type) {
     case "NUMERIC": case "EXPRESSION": case "COEFFICIENTS": return spec.expected;
     case "ROOT_SET": return spec.expected.length ? spec.expected.join(" ; ") : "∅";
@@ -54,6 +56,7 @@ function right(spec: AnswerSpec): unknown {
   }
 }
 function wrong(spec: AnswerSpec): unknown {
+  if (isBoardType(spec.type)) return wrongBoard(spec);
   switch (spec.type) {
     case "NUMERIC": return "987654321";
     case "EXPRESSION": return "x + 987654";
@@ -153,6 +156,41 @@ describe.runIf(process.env.ARCADE_FULL)("tous les jeux, tous les niveaux, joués
     }));
     console.log(`${done.reduce((x, y) => x + y, 0)} jeux gagnés à tous leurs niveaux, ${done.length} classes`);
   }, 600_000);
+});
+
+describe("jeux de manipulation du lycée", () => {
+  const LYCEE = CLASSES.filter((c) => ["SECONDE", "PREMIERE", "TERMINALE", "LOWER_SIXTH", "UPPER_SIXTH"].includes(c.level));
+  it.each(LYCEE.map((c) => [c.name, c] as const))("%s : chaque jeu de l'atelier se gagne aux trois niveaux, sans jamais montrer la réponse", async (_, c) => {
+    const id = await student(c.level, c.curriculum, c.level === "PREMIERE" || c.level === "TERMINALE" ? "C" : undefined);
+    const list = (await arena(id)).chapters.flatMap((x) => x.games).filter((g) => g.scene === "atelier");
+    expect(list.length, c.name).toBeGreaterThanOrEqual(3);
+    for (const g of list) for (let l = 1; l <= g.maxStars; l++) {
+      let v = await games.startGame(id, g.code, l as 1 | 2 | 3);
+      for (; v.status === "IN_PROGRESS";) {
+        const round = v.round!;
+        expect(round.board, `${g.code} : plateau`).toBeDefined();
+        // le navigateur reçoit de quoi dessiner, jamais la position attendue
+        expect(JSON.stringify(round)).not.toMatch(/"(expected|target|coeffs|given)"/);
+        const r = await games.submitRound(id, v.sessionId, v.roundIndex, right(await specOf(v.sessionId)), 0);
+        if ("unreadable" in r) throw new Error(`${g.code} : ${r.unreadable}`);
+        expect(r.verdict.correct).toBe(true);
+        v = r.view;
+      }
+      expect(v.status, `${g.code} niveau ${l}`).toBe("WON");
+    }
+  }, 120_000);
+  it("une pièce mal placée coûte un cœur, avec une correction qui dit quoi changer", async () => {
+    const id = await student("SECONDE", "CM-FR"), code = "jeux-seconde-fonctions-3";
+    const v = await games.startGame(id, code, 1);
+    const r = await games.submitRound(id, v.sessionId, v.roundIndex, wrong(await specOf(v.sessionId)), 0);
+    if ("unreadable" in r) throw new Error(r.unreadable);
+    expect(r.verdict.correct).toBe(false);
+    expect(r.lifeLost).toBe(true);
+    expect(r.solution.length).toBeGreaterThan(1);
+    // poignées hors de la grille : illisible, rien n'est compté
+    const bad = await games.submitRound(id, v.sessionId, r.view.roundIndex, "40;40|1;1", 0);
+    expect(bad).toHaveProperty("unreadable");
+  });
 });
 
 describe("niveaux et étoiles", () => {

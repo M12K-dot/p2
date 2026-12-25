@@ -37,7 +37,7 @@ export const WorkedExample = z.object({
 });
 export type WorkedExample = z.infer<typeof WorkedExample>;
 
-export const InputKindSchema = z.enum(["roots", "number", "coefficients", "choice", "expression", "text", "multi", "order", "point"]);
+export const InputKindSchema = z.enum(["roots", "number", "coefficients", "choice", "expression", "text", "multi", "order", "point", "curve", "interval", "angles", "bars"]);
 
 /** Exercice écrit à la main : énoncé, réponse attendue et correction fixes. */
 export const StaticStatement = z.object({ kind: z.literal("static"), statement: text, question: text, input: InputKindSchema });
@@ -68,5 +68,9 @@ export function inputFor(spec: AnswerSpec): z.infer<typeof InputKindSchema> {
     case "MULTI_STEP": return "multi";
     case "ORDER": return "order";
     case "POINT": return "point";
+    case "CURVE": return "curve";
+    case "INTERVAL": return "interval";
+    case "ANGLES": return "angles";
+    case "BARS": return "bars";
   }
 }

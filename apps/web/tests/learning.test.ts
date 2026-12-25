@@ -53,7 +53,7 @@ async function answerFor(token: string, kind: "ideal" | "wrong") {
   const row = await db.exercise.findUniqueOrThrow({ where: { id: p.e } });
   const spec = svc.instanceOf(row, p.s, p.d).spec;
   const f = kind === "ideal" ? ideal : wrong;
-  return spec.type === "MULTI_STEP" ? Object.fromEntries(spec.parts.map((x) => [x.id, f(x.spec)])) : f(spec);
+  return spec.type === "MULTI_STEP" ? Object.fromEntries(spec.parts.map((x) => [x.id, f(x.spec)])) : f(spec as SimpleSpec);
 }
 const attempts = (u: string) => db.exerciseAttempt.count({ where: { studentId: u } });
 

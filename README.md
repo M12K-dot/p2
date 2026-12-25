@@ -74,6 +74,18 @@ Les tests vident la base `p2_test` : ne jamais faire pointer `TEST_DATABASE_URL`
 - Classes sans programme officiel dans `contenu/programmes` : Sixième, Cinquième, Class 6, Form 1, Form 2 (`sansProgramme`). Leur contenu demande une relecture attentive par un enseignant.
 - Le navigateur n'importe que `@p2/pedagogy/client` : générateurs et réponses attendues restent sur le serveur.
 
+## Jeux de manipulation du lycée (décor « atelier »)
+
+- 26 jeux pour Seconde, Première, Terminale, Lower et Upper Sixth : l'élève construit sa réponse au lieu de la taper. Quatre plateaux, corrigés côté serveur en calcul exact (`packages/pedagogy/src/boards.ts`) :
+  - **courbe** (`CURVE`) : deux poignées à coordonnées entières façonnent une droite ou une parabole (sommet + ouverture), ou font pivoter une tangente autour d'un point fixe ;
+  - **droite graduée** (`INTERVAL`) : bornes glissées, crochets ouverts ou fermés, infini, réunion de deux morceaux, ∅ ; deux écritures du même ensemble sont acceptées ;
+  - **cercle trigonométrique** (`ANGLES`) : un point à placer, ou toutes les solutions d'une équation sur un tour ;
+  - **barres** (`BARS`) : termes d'une suite, ligne du triangle de Pascal.
+- 16 manipulations (`arcade/gen-manip.ts`), chacune rattachée à une compétence déjà au programme (`MANIP_BASE`) : la maîtrise gagnée compte pour le chapitre. Erreurs fréquentes reconnues (parabole retournée, décalage du mauvais côté, pente inversée, crochets, ensemble contraire, angle symétrique…).
+- Le navigateur reçoit `board` (de quoi dessiner : grille, poignées de départ, points repères), jamais la position attendue. Plateaux au doigt, à la souris et au clavier (`components/learning/boards.tsx`).
+- Tests : `tests/manip.test.ts` recalcule chaque réponse depuis l'énoncé anglais (évaluation numérique, dérivée approchée, Simpson, balayage du cercle), vérifie que chaque partie se gagne sur la grille et que le départ n'est jamais déjà la réponse ; `apps/web/tests/arcade.test.ts` joue chaque jeu de l'atelier aux trois niveaux ; `e2e/08-manipulation.mjs` ouvre chaque partie en production locale.
+- Mise en ligne : `npm run db:seed` ajoute les nouveaux jeux et exercices en relecture (sans toucher à l'existant), puis `npm run jeux:publish -w @p2/db` les publie.
+
 ## Récompenses et jeux du second degré (lot 3)
 
 - `/eleve/chapitre/equations-second-degre/jeux` : 4 mini-jeux (Les paires de solutions, Chasse à l'erreur, La forge à formules, Les cinq portes) et le Boss « Le Gardien du discriminant », chacun ouvert par les leçons qu'il utilise.

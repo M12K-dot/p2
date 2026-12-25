@@ -25,5 +25,5 @@ for (const [who, prefix, lang] of [["jeux.seconde", "jeux-seconde-", "fr"], ["je
 }
 // le texte d'aide du plateau est dans la langue de la classe
 const o = await post("/eleve/chapitre/jeux-differentiation/jeux", "jeux.lsixth", form("jeux-lower-sixth-differentiation-3"), { level: "1" }), p = await get(o.loc, "jeux.lsixth");
-check("tangente en anglais : plateau, consigne, aucun mot français", p.status === 200 && text(p.html).includes("Turn the line about A") && text(p.html).includes("Drag the handles") && !text(p.html).includes("Fais glisser"), String(p.status));
+check("tangente en anglais : plateau, consigne, aucun mot français", p.status === 200 && text(p.html).includes("Turn the line about A") && text(p.html).includes("Pull a handle") && !text(p.html).includes("Tire une poignée"), String(p.status));
 await done("08 manipulation");

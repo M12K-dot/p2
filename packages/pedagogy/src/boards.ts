@@ -263,3 +263,21 @@ export function boardOf(spec: BoardSpec): Board {
     case "BARS": return { kind: "bars", labels: spec.labels, min: spec.min, max: spec.max, step: spec.step, fixed: spec.expected.map((v, i) => (spec.given[i] ? v : null)) };
   }
 }
+
+/**
+ * La bonne réponse, telle que le plateau sait la dessiner. Envoyée seulement
+ * APRÈS la correction (review.ts), jamais avec l'énoncé.
+ */
+export type BoardSolution =
+  | { kind: "curve"; /** null : plusieurs courbes conviennent. */ coeffs: number[] | null }
+  | { kind: "interval"; /** Notation du plateau : « [-2;3[ ». */ value: string }
+  | { kind: "angles"; at: number[] }
+  | { kind: "bars"; values: number[] };
+export function solutionOf(spec: BoardSpec): BoardSolution {
+  switch (spec.type) {
+    case "CURVE": return { kind: "curve", coeffs: spec.target.kind === "equals" ? spec.target.coeffs.map((c) => ratOf(c).toNumber()) : null };
+    case "INTERVAL": return { kind: "interval", value: spec.expected.map((p) => `${p.loClosed ? "[" : "]"}${p.lo};${p.hi}${p.hiClosed ? "]" : "["}`).join("U") || "∅" };
+    case "ANGLES": return { kind: "angles", at: spec.expected };
+    case "BARS": return { kind: "bars", values: spec.expected };
+  }
+}

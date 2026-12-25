@@ -13,6 +13,7 @@ type PartResult = Verdict | { status: "unreadable"; message: string };
 /** Un signe par carte ou par case, à afficher sur la réponse elle-même. */
 export const reviewedOf = (verdict: Verdict | undefined, review: Review | undefined): Reviewed | undefined => (verdict ? {
   options: review?.options ?? null,
+  ...(review?.board ? { board: { correct: verdict.correct, solution: review.board } } : {}),
   ...(verdict.parts ? { marks: Object.fromEntries(Object.entries(verdict.parts as Record<string, PartResult>).map(([id, p]) => [id, p.status !== "unreadable" && p.correct])) } : {}),
 } : undefined);
 

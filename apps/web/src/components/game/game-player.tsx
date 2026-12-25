@@ -60,11 +60,12 @@ export function GamePlayer({ initial, place }: { initial: GameView; place: strin
   const [pending, start] = useTransition();
   const panel = useRef<HTMLDivElement>(null);
   const after = useRef<HTMLDivElement>(null);
-  // La correction arrive sous les yeux : sur les propositions elles-mêmes pour un QCM, sinon sur le bloc de correction.
+  // La correction arrive sous les yeux : sur les propositions d'un QCM ou sur le plateau, là où l'élève a répondu, sinon sur le bloc de correction.
   useEffect(() => {
     if (!outcome) return;
     const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    (outcome.review.options ? panel : after).current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    const here = outcome.review.board ? panel.current?.querySelector("[data-jeu]")?.closest("fieldset") : outcome.review.options ? panel.current : after.current;
+    here?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: outcome.review.board ? "center" : "start" });
   }, [outcome]);
   const visual = useMemo(() => toVisual(view), [view]);
 

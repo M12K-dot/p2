@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 import { MathText } from "./math-text";
-import { Plane, planeHeight } from "./figure";
+import { GridStage, Notch, type Grid, type Lang } from "./board-kit";
 import { memoryStart, touchCard, type Move } from "@/lib/memory-board";
 
 /**
@@ -245,40 +245,25 @@ export function OrderAnswer({ choices, value, onChange, disabled }: { choices: C
   );
 }
 
-type Grid = { xmin: number; xmax: number; ymin: number; ymax: number };
 const minus = (n: number) => String(n).replace("-", "−");
 
-export function PointAnswer({ grid, value, onChange, disabled }: { grid: Grid; value: string; onChange: (v: string) => void; disabled: boolean }) {
+export function PointAnswer({ grid, value, onChange, disabled, lang }: { grid: Grid; value: string; onChange: (v: string) => void; disabled: boolean; lang: Lang }) {
   const t = useT().answer, id = useId();
   const m = /^(-?\d+);(-?\d+)$/.exec(value), p = m ? { x: Number(m[1]), y: Number(m[2]) } : null;
-  const W = 340, H = planeHeight(grid, W), clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const set = (x: number, y: number) => onChange(`${clamp(x, grid.xmin, grid.xmax)};${clamp(y, grid.ymin, grid.ymax)}`);
-  const pick = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (disabled) return;
-    const r = e.currentTarget.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H;
-    set(Math.round(grid.xmin + ((px - 14) / (W - 28)) * (grid.xmax - grid.xmin)), Math.round(grid.ymax - ((py - 14) / (H - 28)) * (grid.ymax - grid.ymin)));
-  };
   const step = (axis: "x" | "y", d: number) => { const q = p ?? { x: 0, y: 0 }; set(q.x + (axis === "x" ? d : 0), q.y + (axis === "y" ? d : 0)); };
   return (
     <fieldset disabled={disabled} className="space-y-3">
       <legend className="mb-2 text-sm text-encre-2">{t.pointHelp}</legend>
-      <svg viewBox={`0 0 ${W} ${H}`} onPointerDown={pick} aria-hidden data-jeu="grille" className={cn("mx-auto block w-full max-w-md touch-manipulation rounded-2xl border-2 border-ndop-200 bg-white", !disabled && "cursor-crosshair")}>
-        <Plane {...grid} w={W}>
-          {(sx, sy) => p ? (
-            <>
-              <path d={`M${sx(p.x)} ${sy(0)}V${sy(p.y)}H${sx(0)}`} fill="none" stroke="var(--color-laterite-500)" strokeWidth={2} strokeDasharray="5 4" />
-              <circle cx={sx(p.x)} cy={sy(p.y)} r={8} fill="var(--color-soleil-400)" stroke="var(--color-ndop-700)" strokeWidth={3} />
-            </>
-          ) : null}
-        </Plane>
-      </svg>
+      <GridStage grid={grid} handles={p ? [{ ...p, name: t.board.point, fill: "var(--color-soleil-400)" }] : []} active={0} onActive={() => undefined} onMove={(_, q) => set(q.x, q.y)} onPlace={(q) => set(q.x, q.y)} disabled={disabled} lang={lang} name="grille">{() => null}</GridStage>
       <div className="flex flex-wrap items-center justify-center gap-4">
         {(["x", "y"] as const).map((axis) => (
           <div key={axis} className="flex items-center gap-2" role="group" aria-labelledby={`${id}-${axis}`}>
             <span id={`${id}-${axis}`} className="font-display text-lg font-bold text-ndop-700">{axis} =</span>
-            <button type="button" onClick={() => step(axis, -1)} aria-label={t.less(axis)} className="grid size-10 place-items-center rounded-xl border-2 border-trait bg-white text-lg font-bold enabled:hover:border-ndop-400">−</button>
+            <Notch onStep={() => step(axis, -1)} label={t.less(axis)}>−</Notch>
             <output className="min-w-8 text-center font-mono text-lg font-semibold" aria-live="polite">{p ? minus(p[axis]) : "?"}</output>
-            <button type="button" onClick={() => step(axis, 1)} aria-label={t.more(axis)} className="grid size-10 place-items-center rounded-xl border-2 border-trait bg-white text-lg font-bold enabled:hover:border-ndop-400">+</button>
+            <Notch onStep={() => step(axis, 1)} label={t.more(axis)}>+</Notch>
           </div>
         ))}
       </div>

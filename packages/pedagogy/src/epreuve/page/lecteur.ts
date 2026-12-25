@@ -9,7 +9,7 @@ import { malFormee, redresser } from "./forme";
 import type { Signes } from "./signes";
 
 export type Mot = Boite & { t: string; c: number; s: (Boite & { t: string; c: number })[] };
-export type Ligne = { texte: string; doute: boolean; /** De l'encre près de la ligne n'a pas été lue. */ perdu?: boolean; zone: Boite; /** Confiance du signe le moins sûr. */ sur: number; /** Signes lus et leur place, dans l'ordre. */ suite?: Vu[] };
+export type Ligne = { texte: string; doute: boolean; /** De l'encre près de la ligne n'a pas été lue. */ perdu?: boolean; zone: Boite; /** Confiance du signe le moins sûr. */ sur: number; /** Signes lus et leur place, dans l'ordre. */ suite?: Vu[]; /** Une rangée de tableau, ses cases séparées par « | ». */ rangee?: true };
 /** Signe lu à un endroit de l'image. */
 export type Vu = Boite & { c: string };
 /** Élément d'une ligne : une tache d'encre, ou un bloc déjà lu (fraction, racine). */
@@ -275,6 +275,17 @@ export function lecteur(sg: Signes) {
   const pendu = (a: Boite, b: Boite, X: number) => haut(a) < 1.3 * X && haut(b) > 0.9 * X && a.y1 > b.y1 + 0.18 * X && a.y0 > b.y0 + 0.3 * X;
   const decale = (a: Boite, b: Boite, X: number) => perche(a, b, X) || pendu(a, b, X);
   function lignes(e: Encre, mots: readonly Mot[]): Ligne[] {
+    if (!e.tableaux.length) return lignesDe(e, mots);
+    // chaque case d'un tableau se lit seule, puis la rangée se recompose : a | b | c
+    const dans = (b: Boite, c: Boite) => mx(b) > c.x0 && mx(b) < c.x1 && my(b) > c.y0 && my(b) < c.y1, zones = e.tableaux.map((t) => englobe(t.flat())), rangees: Ligne[] = [];
+    for (const t of e.tableaux) for (const r of t) {
+      const lues = r.map((c) => lignesDe({ ...e, taches: e.taches.filter((k) => dans(k, c)), figures: [], tableaux: [] }, mots.filter((m) => dans(m, c)), true)), l = lues.flat(); if (!l.length) continue;
+      rangees.push({ texte: r.length > 1 ? lues.map((x) => x.map((y) => y.texte).join(" ").replace(/ {2,}/g, " ")).join(" | ") : l.map((y) => y.texte).join(" "), doute: l.some((x) => x.doute), zone: englobe(r), sur: Math.min(...l.map((x) => x.sur)), suite: l.flatMap((x) => x.suite ?? []), rangee: true });
+    }
+    const hors = (b: Boite) => !zones.some((z) => dans(b, z)), reste = lignesDe({ ...e, taches: e.taches.filter(hors), figures: e.figures, tableaux: [] }, mots.filter(hors));
+    return [...reste, ...rangees].sort((a, b) => my(a.zone) - my(b.zone) || a.zone.x0 - b.zone.x0);
+  }
+  function lignesDe(e: Encre, mots: readonly Mot[], caseSeule = false): Ligne[] {
     const X = e.X, votes = mots.flatMap((m) => m.s), els = blocs(e, votes);
     const coeur = (k: El): Boite => (k.axe && k.genre === "frac" ? { x0: k.x0, x1: k.x1, y0: k.axe - 0.55 * X, y1: k.axe + 0.55 * X } : k.pied ? { x0: k.x0, x1: k.x1, y0: k.pied - 1.4 * X, y1: k.pied } : k);
     const gros = els.filter((k) => k.bloc || (haut(k) > 0.62 * X && larg(k) > 0.1 * X)).map((k) => ({ ...coeur(k), k }));
@@ -313,7 +324,7 @@ export function lecteur(sg: Signes) {
     const out: (Ligne & { base: number })[] = [], perdus: El[] = [];
     for (const r of rangs) {
       const l = (contenu.get(r) ?? []).sort((a, b) => a.x0 - b.x0), zone = englobe(l); if (!l.length) continue;
-      const t = ligne(l, r.y, X, mots, votes, e.figures); if (t && t.texte.trim()) out.push({ ...t, zone, base: r.y(mx(zone)) }); else perdus.push(...l);
+      const t = ligne(l, r.y, X, mots, votes, e.figures, caseSeule); if (t && t.texte.trim()) out.push({ ...t, zone, base: r.y(mx(zone)) }); else perdus.push(...l);
     }
     // de l'encre laissée de côté contre une ligne : il manque peut-être un signe
     for (const k of perdus) if (haut(k) > 0.45 * X && larg(k) > 0.25 * X && haut(k) < 2.2 * X) { const o = out.find((o) => k.x0 > o.zone.x0 - 0.8 * X && k.x1 < o.zone.x1 + 0.8 * X && Math.max(o.zone.y0 - k.y1, k.y0 - o.zone.y1) < 0.35 * X && o.texte.length > 6); if (o) o.perdu = true; }
@@ -348,7 +359,7 @@ export function lecteur(sg: Signes) {
   const NOMBRE = /^[([]?\d+(?:[.,]\d+)?(?:%|pts?|h|cm|m|kg|g)?[)\]]?[.,;:]?$/, REPERE = /^(?:[IVX]{1,4}|\d{1,2}|[a-h])(?:[.\-]\d{1,2})*[.)\-:]*$/;
   const PHRASE = /^[«"“(]?(?:[ldnscjmtLDNSCJMT]|qu|Qu|lorsqu|jusqu|puisqu|aujourd)?['’]?\p{L}{2,}(?:[-'’]\p{L}+)*(?:\((?:e|s|es)\)s?)?-?[»"”)]?[.,;:?!…]*$/u;
   const SIGLE = /^(?:[A-Z]{2,4}|im\p{L}|[a-z]{2})$/u;
-  function ligne(l: El[], ecrit: (x: number) => number, X: number, mots: readonly Mot[], votes: Mot["s"], figures: readonly Boite[]): Ligne | null {
+  function ligne(l: El[], ecrit: (x: number) => number, X: number, mots: readonly Mot[], votes: Mot["s"], figures: readonly Boite[], caseSeule = false): Ligne | null {
     const z = englobe(l), ici = mots.filter((m) => m.y0 < z.y1 && m.y1 > z.y0 && m.x1 > z.x0 - X && m.x0 < z.x1 + X), libre = new Set(l);
     const pieces: { x0: number; x1: number; s: string; p: number; phrase: boolean; suite?: Vu[] }[] = [], vus = (m: Mot): Vu[] => m.s.map(({ t, x0, y0, x1, y1 }) => ({ x0, y0, x1, y1, c: t }));
     for (const m of ici.map((m) => ajuster(m, ici)).sort((a, b) => a.x0 - b.x0)) {
@@ -389,12 +400,12 @@ export function lecteur(sg: Signes) {
     pieces.sort((a, b) => a.x0 - b.x0);
     // miettes à droite de la ligne, ou petit bout sans mot ni nombre : reste d'un dessin
     while (pieces.length > 1) { const d = pieces[pieces.length - 1]!, a = pieces[pieces.length - 2]!; if (!d.phrase && d.x0 - a.x1 > 4 * X && ((d.s.length < 8 && !/[\p{L}]|^\d/u.test(d.s)) || (d.s.length < 12 && malFormee(d.s)))) pieces.pop(); else break; }
-    if (!pieces.some((p) => p.phrase) && pieces.map((p) => p.s).join("").length < 10 && !pieces.some((p) => /[=≤≥<>\d]/.test(p.s))) return null;
+    if (!caseSeule && !pieces.some((p) => p.phrase) && pieces.map((p) => p.s).join("").length < 10 && !pieces.some((p) => /[=≤≥<>\d]/.test(p.s))) return null;
     // majuscule vue au milieu d'une phrase : la lecture des mots confond parfois « Une » et « une »
     pieces.forEach((p, i) => { if (i > 1 && p.phrase && /^(?:Le|La|Les|Un|Une|Des|De|Du|Et|Est|En|Au|Ou|Où|On|Se)$/.test(p.s) && /[\p{L}\d\u20d7],?$/u.test(pieces[i - 1]!.s)) p.s = p.s.toLowerCase(); });
     // lettres d'une figure, ou miettes sans aucun mot
     if (!pieces.some((p) => p.phrase && /\p{L}{3}/u.test(p.s)) && figures.some((f) => z.x0 < f.x1 + 1.5 * X && z.x1 > f.x0 - 1.5 * X && z.y0 < f.y1 + 1.8 * X && z.y1 > f.y0 - 1.5 * X) && (pieces.every((p) => p.s.length < 4) || pieces.some((p) => p.p < 0.5))) return null;
-    if (l.length < 4 && pieces.every((p) => p.p < 0.6)) return null;
+    if (!caseSeule && l.length < 4 && pieces.every((p) => p.p < 0.6)) return null;
     let texte = ""; pieces.forEach((p, i) => { const a = pieces[i - 1], t = a ? p.x0 - a.x1 : 0; texte += `${!a ? "" : t > 4 * X ? "    " : (t > 0.2 * X || (a.phrase && p.phrase)) && !/^[.,)\]]/.test(p.s) && !/[([]$/.test(a.s) ? " " : ""}${p.s}`; });
     texte = redresser(texte);
     return { texte, doute: pieces.some((p) => p.p < 0.62) || malFormee(texte), zone: z, sur: Math.min(...pieces.map((p) => p.p)), suite: pieces.flatMap((p) => p.suite ?? []) };

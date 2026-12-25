@@ -7,7 +7,7 @@ export type Gris = { w: number; h: number; d: Uint8Array | Uint8ClampedArray };
 export type Boite = { x0: number; y0: number; x1: number; y1: number };
 /** Tache d'un seul tenant ; `t` liste ses traits horizontaux : ligne, début, fin (exclue). */
 export type Tache = Boite & { n: number; t: number[] };
-export type Encre = { w: number; h: number; /** Hauteur d'une petite lettre, en pixels. */ X: number; taches: Tache[]; figures: Boite[] };
+export type Encre = { w: number; h: number; /** Hauteur d'une petite lettre, en pixels. */ X: number; taches: Tache[]; figures: Boite[]; /** Tableaux tracés : une liste de cases par rangée. */ tableaux: Boite[][][] };
 
 export const larg = (b: Boite) => b.x1 - b.x0;
 export const haut = (b: Boite) => b.y1 - b.y0;
@@ -177,14 +177,46 @@ export function pointilles(ts: readonly Tache[], h: number): Set<Tache> {
   return out;
 }
 
+/** Valeurs où `v` dépasse `seuil`, regroupées : le milieu de chaque trait. */
+function traitsDe(v: Float64Array, seuil: number, e: number): number[] {
+  const o: number[] = []; let a = -1, z = -1;
+  for (let i = 0; i <= v.length; i++) { if (i < v.length && v[i]! >= seuil) { if (a < 0) a = i; z = i; } else if (a >= 0 && (i - z > e || i === v.length)) { o.push((a + z) / 2); a = -1; } }
+  return o;
+}
+
+/** Une grille tracée, lue comme un tableau : ses cases, et les lettres qui touchaient ses filets. */
+function grille(t: Tache, X: number): { cases: Boite[][]; lettres: Tache[] } | null {
+  const w = larg(t), h = haut(t); if (w < 6 * X || h < 1.7 * X || t.n > 0.3 * w * h) return null;
+  const e = Math.max(1, Math.round(0.12 * X)), L = new Float64Array(h), glisse = (v: Float64Array) => { const o = new Float64Array(v.length); for (let i = 0; i < v.length; i++) for (let j = Math.max(0, i - e); j <= Math.min(v.length - 1, i + e); j++) o[i]! += v[j]!; return o; };
+  for (let i = 0; i < t.t.length; i += 3) { const n = t.t[i + 2]! - t.t[i + 1]!; if (n > 0.6 * X) L[t.t[i]! - t.y0]! += n; }
+  const ys = traitsDe(glisse(L), 0.7 * w, e); if (ys.length < 2) return null;
+  const cases: Boite[][] = [], xsDe: number[][] = [];
+  for (let r = 0; r + 1 < ys.length; r++) {
+    const a = ys[r]!, z = ys[r + 1]!; if (z - a < 1.2 * X) { xsDe.push([]); continue; }
+    const C = new Float64Array(w), bout = new Uint8Array(w), q = 0.12 * (z - a); for (let i = 0; i < t.t.length; i += 3) { const y = t.t[i]! - t.y0; if (y > a + e && y < z - e && t.t[i + 2]! - t.t[i + 1]! < 0.6 * X) for (let x = t.t[i + 1]!; x < t.t[i + 2]!; x++) { C[x - t.x0]!++; bout[x - t.x0]! |= y < a + e + q ? 1 : y > z - e - q ? 2 : 0; } }
+    // un filet va d'un bord à l'autre de la rangée ; un crochet ou un 1, non
+    const touche = (x: number) => { let m = 0; for (let k = Math.max(0, Math.floor(x - 2 * e)); k <= Math.min(w - 1, x + 2 * e); k++) m |= bout[k]!; return m === 3; };
+    const xs = traitsDe(glisse(C), 0.93 * (z - a - 2 * e), e).filter(touche); xsDe.push(xs);
+    const bords = [...(xs[0]! < X ? [] : [0]), ...xs, ...(xs[xs.length - 1]! > w - X ? [] : [w])];
+    if (bords.length > 1) cases.push(bords.slice(1).map((x, i) => ({ x0: t.x0 + bords[i]!, x1: t.x0 + x, y0: t.y0 + a, y1: t.y0 + z })));
+  }
+  if (cases.flat().length < 4 || !cases.some((r) => r.length > 2) || Math.max(...cases.map((r) => r.length)) > 24) return null;
+  const b = new Uint8Array(w * h); for (let i = 0; i < t.t.length; i += 3) b.fill(1, (t.t[i]! - t.y0) * w + t.t[i + 1]! - t.x0, (t.t[i]! - t.y0) * w + t.t[i + 2]! - t.x0);
+  for (const y of ys) for (let k = Math.max(0, Math.floor(y - 1.6 * e)); k <= Math.min(h - 1, Math.ceil(y + 1.6 * e)); k++) b.fill(0, k * w, (k + 1) * w);
+  xsDe.forEach((xs, r) => { for (const x of xs) for (let y = Math.max(0, Math.floor(ys[r]!)); y < Math.min(h, ys[r + 1]!); y++) b.fill(0, y * w + Math.max(0, Math.floor(x - 1.6 * e)), y * w + Math.min(w, Math.ceil(x + 1.6 * e) + 1)); });
+  const lettres = taches(b, w, h).filter((c) => haut(c) > 0.4 * X && c.n > 0.05 * X * X).map((c) => { const u = c.t.map((v, i) => v + (i % 3 ? t.x0 : t.y0)); return { x0: c.x0 + t.x0, x1: c.x1 + t.x0, y0: c.y0 + t.y0, y1: c.y1 + t.y0, n: c.n, t: u }; });
+  return { cases, lettres };
+}
+
 /** Garde l'écriture ; retire poussières, filets, codes QR et dessins. */
 export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre {
-  const file = pointilles(toutes, Math.max(w, h)), ts = toutes.filter((t) => t.y0 > 0 && t.y1 < h && !file.has(t)); // une ligne coupée par le bord ne se lit pas
+  const file = pointilles(toutes, Math.max(w, h)); let ts = toutes.filter((t) => t.y0 > 0 && t.y1 < h && !file.has(t)); // une ligne coupée par le bord ne se lit pas
   const lettres = ts.filter((t) => haut(t) >= 7 && haut(t) < Math.max(h / 25, w / 30) && larg(t) < w / 15 && t.n > 14 && larg(t) > 1);
   // hauteur la plus fréquente parmi celles qui portent le plus d'encre : celle des petites lettres
   const H = new Float64Array(400); for (const t of lettres) H[Math.min(399, haut(t))]! += Math.min(haut(t), 40);
   let X = 12, best = 0; for (let i = 8; i < 398; i++) { const s = H[i - 1]! + H[i]! * 1.2 + H[i + 1]!; if (s > best) { best = s; X = i; } }
-  const figures: Boite[] = [];
+  const figures: Boite[] = [], tableaux: Boite[][][] = [];
+  for (const t of ts.filter((t) => larg(t) >= 6 * X && haut(t) >= 1.7 * X)) { const g = grille(t, X); if (!g) continue; const z = englobe(g.cases.flat()), dans = ts.filter((c) => c !== t && haut(c) > 0.5 * X && haut(c) < 2.5 * X && larg(c) < 3 * X && mx(c) > z.x0 && mx(c) < z.x1 && my(c) > z.y0 && my(c) < z.y1); if (dans.length < 4) continue; tableaux.push(g.cases); ts = ts.filter((c) => c !== t).concat(g.lettres); }
   let gardees = ts.filter((t) => !(haut(t) > 9 * X && larg(t) < 1.2 * X) && !(larg(t) > 14 * X && haut(t) < 0.6 * X) && !((t.x0 < X || t.x1 > w - X) && haut(t) > 3 * X) && t.n > Math.max(3, 0.008 * X * X));
   // code QR : un amas carré, dense, fait de blocs
   const gros = gardees.filter((t) => haut(t) > 1.1 * X && larg(t) > 1.1 * X && Math.abs(haut(t) - larg(t)) < 0.25 * haut(t) && haut(t) < 6 * X), pres = voisinage(gardees, 4 * X);
@@ -206,7 +238,7 @@ export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre 
     if (!grande) return t.n > 0.012 * X * X && (corps(t, 0.8 * X, 0.7 * X).length > 0 || (t.n > 0.02 * X * X && corps(t, 1.7 * X, 0.05 * X).length > 0));
     return corps(t, 5.5 * X, 0.2 * X).length > 1 || (haut(t) < 2 * X && corps(t, 1.2 * X, 1.4 * X).length > 1);
   });
-  return { w, h, X, taches: recoller(gardees, X), figures };
+  return { w, h, X, taches: recoller(gardees, X), figures, tableaux };
 }
 const contient = (ts: readonly Tache[], r: Tache) => ts.some((t) => t !== r && haut(t) > 6 && t.x0 > r.x0 && t.x1 <= r.x1 + 4 && t.y0 >= r.y0 && t.y1 <= r.y1 + 4);
 

@@ -52,7 +52,7 @@ export function accorder(lectures: readonly { lignes: readonly Ligne[]; k: numbe
       return m ? [m.x] : [];
     })];
     const { texte: brut, accord } = voter(voix.map((v) => v.texte)), texte = redresser(brut);
-    return { ...l, texte, doute: voix.length < 0.7 * lectures.length || accord < SEUIL || l.perdu || malFormee(texte) };
+    return { ...l, texte, doute: voix.length < 0.7 * lectures.length || accord < SEUIL || l.perdu || (l.rangee ? texte.split(" | ") : [texte]).some(malFormee) };
   });
 }
 /** Part des lectures qui doivent voir le même signe. */

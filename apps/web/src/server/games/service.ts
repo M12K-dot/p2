@@ -13,7 +13,7 @@ import { arena, cardFor, configOf, langOf, type Lang } from "./catalog";
 import { lessonIn, subjectsOf, type LessonGames, type SubjectGames } from "@/lib/arena-view";
 import { hintsOf, reviewOf, type Review } from "../learning/review";
 import { stableUuid } from "../learning/token";
-import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
+import { award, lockStudent, loadRewardRules, type RewardSummary } from "../gamification/service";
 
 /**
  * Parties de jeu, arbitrées par le serveur.
@@ -199,6 +199,7 @@ export async function submitRound(userId: string, sessionId: string, roundIndex:
     const locked = await tx.$queryRaw<{ state: Stored; status: string }[]>`SELECT state, status FROM game_sessions WHERE id = ${sessionId}::uuid AND student_id = ${userId}::uuid FOR UPDATE`;
     const cur = locked[0];
     if (!cur || cur.status !== "IN_PROGRESS" || cur.state.game.results.length !== roundIndex) throw new LearningError(409, "Cette manche a déjà été jouée.");
+    await lockStudent(tx, userId);
     let attemptId: string;
     try {
       attemptId = (await tx.exerciseAttempt.create({

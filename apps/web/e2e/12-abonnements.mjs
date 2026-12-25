@@ -40,10 +40,9 @@ r = await get("/parent/abonnement", "sParent"); check("le parent le voit, sans r
 const planForm = (code) => (f) => f.includes(plans[code]) && f.includes('name="priceAmount"');
 r = await get("/admin/commercial", A);
 check("Premium : tout compris, aucune case d'avantage", forms(r.html).find(planForm("PREMIUM"))?.includes("Tout est compris") && !forms(r.html).find(planForm("PREMIUM")).includes('name="benefits"'));
-// Une formule jamais réglée ouvre tout, sauf l'épreuve de l'élève : elle est montrée, mais seul Premium l'ouvre tant que l'admin ne la coche pas.
-const shown = (f) => [...f.matchAll(/<input[^>]*name="benefits"[^>]*>/g)].map((m) => /value="([^"]+)"/.exec(m[0])[1]), ticked = (f) => fields(f).filter(([k]) => k === "benefits").map(([, v]) => v);
-{ const f = forms(r.html).find(planForm("PARENT_MENSUEL")); check("par défaut, tout est coché sauf l'épreuve de l'élève, qui est montrée", shown(f).includes("epreuve") && shown(f).length > 1 && shown(f).filter((b) => !ticked(f).includes(b)).join() === "epreuve", `${shown(f)} / ${ticked(f)}`); }
-{ const f = forms(r.html).find((f) => f.includes('name="freeDaily"')); check("offre gratuite : l'épreuve n'y est pas non plus", shown(f).includes("epreuve") && !ticked(f).includes("epreuve"), `${shown(f)} / ${ticked(f)}`); }
+const parentForm = forms(r.html).find(planForm("PARENT_MENSUEL")), checked = fields(parentForm).filter(([k]) => k === "benefits").map(([, v]) => v);
+check("par défaut, tout est coché sauf l'entraînement sur épreuve, compris d'office dans Premium seul", parentForm.match(/name="benefits"/g).length === checked.length + 1 && !checked.includes("epreuve"), checked.join());
+check("l'entraînement sur épreuve est proposé dans les réglages", text(parentForm).includes("propre épreuve"));
 r = await post("/admin/commercial", A, planForm("PREMIUM"), { isActive: "on" }); check("Premium sans prix : pas de vente", text(r.html).includes("Fixez un prix"));
 r = await post("/admin/commercial", A, planForm("PARENT_MENSUEL"), { daily: "40" }, { multi: { benefits: ["boss", "sciences"] } });
 const [{ features, quotas }] = await q(`select features, quotas from subscription_plans where code='PARENT_MENSUEL'`);

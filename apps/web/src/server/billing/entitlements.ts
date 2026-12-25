@@ -144,12 +144,17 @@ export async function consumeActivity(db: Db, studentId: string, now = new Date(
   if (limit === null) return;
   const { key, resetAt } = doualaDay(now);
   if (limit === 0) throw new QuotaExceeded(limit, resetAt, subscribed);
-  const rows = await db.$queryRaw<{ used: number }[]>`
+  // La ligne du jour d'abord, à zéro. Deux index uniques protègent cette ligne : « ON CONFLICT » sans
+  // cible les couvre tous les deux, alors qu'une cible n'en couvre qu'un et laissait l'autre signaler
+  // un doublon quand deux premières activités du jour arrivaient au même instant.
+  await db.$executeRaw`
     INSERT INTO usage_quotas (user_id, quota_key, period_key, limit_value, used, reset_at)
-    VALUES (${studentId}::uuid, ${FREE_QUOTA_KEY}, ${key}, ${limit}, 1, ${resetAt})
-    ON CONFLICT (user_id, quota_key, period_key) WHERE subscription_id IS NULL
-    DO UPDATE SET used = usage_quotas.used + 1, limit_value = EXCLUDED.limit_value, updated_at = now()
-    WHERE usage_quotas.used < EXCLUDED.limit_value
+    VALUES (${studentId}::uuid, ${FREE_QUOTA_KEY}, ${key}, ${limit}, 0, ${resetAt})
+    ON CONFLICT DO NOTHING`;
+  const rows = await db.$queryRaw<{ used: number }[]>`
+    UPDATE usage_quotas SET used = used + 1, limit_value = ${limit}, updated_at = now()
+    WHERE user_id = ${studentId}::uuid AND quota_key = ${FREE_QUOTA_KEY} AND period_key = ${key}
+      AND subscription_id IS NULL AND used < ${limit}
     RETURNING used`;
   if (rows.length === 0) throw new QuotaExceeded(limit, resetAt, subscribed);
 }

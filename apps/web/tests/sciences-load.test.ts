@@ -1,7 +1,7 @@
 /** Mise en ligne de la physique et de la chimie : seules les classes ouvertes, une seule fois, sans toucher au reste. */
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { PrismaClient } from "@p2/db";
-import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { ARCADE_CHAPTERS, PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { freshDb, makeReviewer } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";

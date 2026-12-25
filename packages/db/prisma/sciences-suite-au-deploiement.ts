@@ -21,7 +21,7 @@
  * ou publiée d'un bloc, et la marque au journal n'arrive qu'en dernier.
  */
 import type { ArcadeChapter } from "@p2/pedagogy";
-import { SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { createPrisma, type PrismaClient } from "../src/index";
 import { seedJeux } from "./seed-jeux";
 

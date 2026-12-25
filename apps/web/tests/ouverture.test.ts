@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { publishChapter, recordReview, type PrismaClient } from "@p2/db";
-import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { ARCADE_CHAPTERS, PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { freshDb, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";

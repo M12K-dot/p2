@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
-import { SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { GameRules, currentRound, generate, idealLab, isLab, type AnswerSpec, type GameState } from "@p2/pedagogy";
 import { labReady, labStart } from "@/lib/lab-board";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";

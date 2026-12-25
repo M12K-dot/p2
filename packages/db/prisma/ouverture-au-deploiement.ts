@@ -18,7 +18,7 @@
  *   arrête un second passage.
  */
 import { ARCADE_PREFIX } from "@p2/pedagogy";
-import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { ARCADE_CHAPTERS, PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { createPrisma, publishChapter, recordReview, startNewVersion, submitForReview, type Prisma, type PrismaClient } from "../src/index";
 import { same } from "./suite-maths-au-deploiement";
 

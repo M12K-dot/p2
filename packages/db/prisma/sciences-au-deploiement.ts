@@ -12,7 +12,7 @@
  */
 import { createPrisma, publishChapter, recordReview, type PrismaClient } from "../src/index";
 import { ARCADE_PREFIX } from "@p2/pedagogy";
-import { SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { seedSciences } from "./seed-jeux";
 
 export const VIA = "deploiement-sciences";

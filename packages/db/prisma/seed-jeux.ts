@@ -8,7 +8,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { ARCADE_BADGES, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, isBoard, isLab, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
-import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { ARCADE_CHAPTERS, CEP_CHAPTERS, PHYSIQUE_CHIMIE } from "@p2/pedagogy/arcade-content";
 import { publishChapter, recordReview, type createPrisma, type ExerciseType, type Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -25,7 +25,9 @@ function typeOf(e: ArcadeExercise): ExerciseType {
 export type JeuxReport = { chapters: number; skills: number; lessons: number; exercises: number; games: number; skipped: string[] };
 
 /** Physique et chimie : mêmes règles que les jeux de maths, chargées à part pour ne jamais mêler les deux lots. */
-export const seedSciences = (db: Db, opts: { levels?: string[] } = {}) => seedJeux(db, { ...opts, chapters: SCIENCE_CHAPTERS });
+export const seedSciences = (db: Db, opts: { levels?: string[] } = {}) => seedJeux(db, { ...opts, chapters: PHYSIQUE_CHIMIE });
+/** CM2 : préparation au CEP, maths et sciences. */
+export const seedCep = (db: Db) => seedJeux(db, { chapters: CEP_CHAPTERS });
 
 export async function seedJeux(db: Db, opts: { levels?: string[]; chapters?: readonly ArcadeChapter[]; /** Durée laissée à chaque classe ; à allonger pour un très gros ajout. */ timeoutMs?: number } = {}): Promise<JeuxReport> {
   const report: JeuxReport = { chapters: 0, skills: 0, lessons: 0, exercises: 0, games: 0, skipped: [] };

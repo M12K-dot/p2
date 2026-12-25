@@ -220,7 +220,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   // Huit notions prises à intervalle régulier dans tout le programme.
   const n = Math.min(8, firsts.length), picked = Array.from({ length: n }, (_, k) => firsts[Math.floor(((k + 0.5) * firsts.length) / n)]!), label = (g: ScienceName, k: number) => `${L ? "Attack" : "Assaut"} ${k}${L ? ": " : " : "}${inline(title(g))}`;
   chapters.push({
-    ...base, kind: "boss", slug: `${ARCADE_PREFIX}${s}${tr}-boss`, title: boss, order: start + 190, skills: [], lessons: [], pool: uses(picked),
+    ...base, kind: "boss", slug: `${ARCADE_PREFIX}${s}${tr}-boss`, title: boss, order: c.level === "CM2" ? 995 : start + 190, /* au CM2, après « Le Sage du baobab », déjà en ligne */ skills: [], lessons: [], pool: uses(picked),
     summary: L ? "The final challenge of the subject." : "Le grand défi de la matière.",
     games: [{
       code: `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-boss`, name: boss, scene: "boss",

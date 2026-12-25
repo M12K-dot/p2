@@ -5,7 +5,7 @@
  */
 import { createPrisma, type RoleCode } from "../src/index";
 import { seedEq2 } from "./seed-content";
-import { seedJeux, seedSciences } from "./seed-jeux";
+import { seedCep, seedJeux, seedSciences } from "./seed-jeux";
 import { seedReferentiel } from "./referentiel/seed-referentiel";
 import { seedProgrammes } from "./referentiel/seed-programmes";
 
@@ -58,10 +58,11 @@ async function main() {
     // Jeux de toutes les classes : chargés en relecture, publiés par `jeux:publish`.
     const jeux = await seedJeux(db);
     const sciences = await seedSciences(db);
-    const skipped = [...new Set([...jeux.skipped, ...sciences.skipped])];
+    const cep = await seedCep(db);
+    const skipped = [...new Set([...jeux.skipped, ...sciences.skipped, ...cep.skipped])];
     if (skipped.length) console.warn(`Classes absentes de la base, jeux non chargés : ${skipped.join(", ")}`);
     console.log(
-      `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 3 formules ; ${content} ; jeux ajoutés : ${jeux.games} (${jeux.chapters} chapitres, ${jeux.lessons} fiches, ${jeux.exercises} exercices) ; physique et chimie : ${sciences.games} (${sciences.chapters} chapitres, ${sciences.lessons} fiches, ${sciences.exercises} exercices).`,
+      `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 3 formules ; ${content} ; jeux ajoutés : ${jeux.games} (${jeux.chapters} chapitres, ${jeux.lessons} fiches, ${jeux.exercises} exercices) ; physique et chimie : ${sciences.games} (${sciences.chapters} chapitres, ${sciences.lessons} fiches, ${sciences.exercises} exercices) ; CEP : ${cep.games} (${cep.chapters} chapitres, ${cep.lessons} fiches, ${cep.exercises} exercices).`,
     );
   } finally {
     await db.$disconnect();

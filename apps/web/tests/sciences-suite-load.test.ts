@@ -1,7 +1,7 @@
 /** Chargement unique de la suite de physique et de chimie, sur une base pareille à la production d'avant : toutes les classes ouvertes, premier envoi en ligne. */
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { PrismaClient } from "@p2/db";
-import { SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { freshDb, makeReviewer } from "./helpers";
 import { NOTION_NAMES, SCI_QUESTS, casOf, isNewQuest, premieresOf } from "../../../packages/pedagogy/src/arcade/sciences";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";

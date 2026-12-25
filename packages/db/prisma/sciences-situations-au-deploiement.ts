@@ -6,7 +6,7 @@
  * Même méthode que la suite des maths : on ajoute, on ne retire rien, et les
  * fiches de leçon déjà en ligne ne sont pas réécrites.
  */
-import { SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
+import { PHYSIQUE_CHIMIE as SCIENCE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { createPrisma } from "../src/index";
 import { loadSuiteMaths } from "./suite-maths-au-deploiement";
 

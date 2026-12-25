@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASE_NAMES, MEMOS, MEMO_KINDS, SKILL_NAMES, arcadeKey, cardText, generate, memoOf, type BaseName } from "../src";
+import { BASE_NAMES, MEMOS, MEMO_KINDS, SKILL_NAMES, arcadeKey, cardId, cardText, generate, memoOf, type BaseName } from "../src";
 import { ARCADE_CHAPTERS } from "../src/arcade-content";
 import { isExtraChapter, isMemoChapter } from "../src";
 import { eq, ev, same } from "./arcade-oracle";
@@ -22,6 +22,31 @@ describe("contenu des mémos", () => {
       }
       for (const t of [...m.tips.map((t) => t[2]), ...m.cards.flatMap((c) => cardText(c, "en"))]) if (FRENCH.test(t) || /[éèàùçœ]/.test(t)) expect.fail(`${n} : du français en anglais « ${t} »`);
     }
+  });
+
+  it("aucune carte n'a deux bonnes réponses dans son paquet, même écrites autrement", () => {
+    const value = (s: string) => { try { return ev(s.replace(/(?<![√\d])\d+\/\d+/g, "($&)")); } catch { return null; } };
+    for (const n of BASE_NAMES) {
+      const got = memoOf(n).cards.map((c) => cardText(c, "en")[1]).flatMap((a) => { const v = value(a); return v === null ? [] : [[a, v] as const]; });
+      got.forEach(([a, v], i) => { const twin = got.slice(0, i).find(([, w]) => eq(v, w)); expect(twin, `${n} : « ${a} » vaut « ${twin?.[0]} »`).toBeUndefined(); });
+    }
+  });
+
+  it("l'identifiant d'une carte suit sa question, pas sa place, et reste unique", () => {
+    const ids = BASE_NAMES.flatMap((n) => memoOf(n).cards.map((c) => cardId(n, c)));
+    expect(new Set(ids).size).toBe(ids.length);
+    // valeur figée : si elle change, les révisions gardées sur les téléphones sont perdues
+    expect(cardId("priorites", ["2 + 3 × 4", "14"])).toBe(cardId("priorites", ["2 + 3 × 4", "autre réponse"]));
+    expect(cardId("priorites", ["2 + 3 × 4", "14"])).toBe("priorites.c4zz51g");
+  });
+
+  it("un jeu de mémo ne repose presque jamais la même manche dans une partie", () => {
+    let same = 0, all = 0;
+    for (const c of ARCADE_CHAPTERS) for (const g of c.games) if (g.scene === "cartes") for (let s = 1; s <= 6; s++) {
+      const past = new Set<string>();
+      g.rules.rounds.forEach((r, i) => { const k = generate(r.generator, s * 7919 + i, r.max ?? 3).solution.filter((x) => x.includes("→")).sort().join("|"); all++; if (past.has(k)) same++; past.add(k); });
+    }
+    expect(same / all).toBeLessThan(0.05); // 0,34 avec quatre ou cinq cartes par paquet
   });
 
   it("les cartes calculables sont justes (évaluées par l'oracle, sans le moteur)", () => {

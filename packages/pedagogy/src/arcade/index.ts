@@ -1,5 +1,5 @@
 export { ARCADE_NAMES, BASE_NAMES, MANIP_NAMES, VARIANT_NAMES, arcadeKey, baseOf, baseOfKey, isArcadeKey, type ArcadeKey, type ArcadeName, type BaseName } from "./registry";
-export { MEMOS, MEMO_KINDS, cardText, memoOf, tipText, type Memo, type MemoCard, type MemoKind, type MemoTip } from "./memos";
+export { MEMOS, MEMO_KINDS, askOf, cardId, cardText, memoOf, tipText, type Memo, type MemoCard, type MemoKind, type MemoTip } from "./memos";
 export type { Loc } from "./core";
 export type { Curve, Figure, Layout } from "./figures";
 export { CLASSES, type ClassSpec, type Scene } from "./classes";

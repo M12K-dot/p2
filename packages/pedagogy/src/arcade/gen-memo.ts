@@ -7,25 +7,27 @@
  * d'une AUTRE carte, et son explication dit laquelle.
  */
 import { type Body, type Ctx, type Gen, type Rng, choice, pairs, sort } from "./core";
-import { MEMOS, cardText, memoOf } from "./memos";
+import { MEMOS, askOf, cardText, memoOf } from "./memos";
 import type { BaseName } from "./registry";
 
 type Pair = readonly [cue: string, answer: string];
+/** La consigne du paquet devant la question : « √12 » seul ne dit pas qu'il faut simplifier. */
+const asked = (ask: string | null, question: string) => (ask ? `${ask}${/\?$/.test(ask) ? "" : "."} ${question}` : question);
 const quote = (c: Ctx, s: string) => c.t(`« ${s} »`, `"${s}"`);
 
-function memory(r: Rng, c: Ctx, deck: readonly Pair[], hints: string[]): Body {
+function memory(r: Rng, c: Ctx, deck: readonly Pair[], hints: string[], ask: string | null): Body {
   const four = r.shuffle(deck).slice(0, 4);
   return {
     statement: c.t("Pour chaque carte, cherche la réponse de tête AVANT de retourner les cartes du bas.", "For each card, find the answer in your head BEFORE you turn over the cards below."),
-    question: c.t("Quelle réponse va avec chaque carte ?", "Which answer goes with each card?"), ...pairs(r, four), layout: "memory",
+    question: asked(ask, c.t("Quelle réponse va avec chaque carte ?", "Which answer goes with each card?")), ...pairs(r, four), layout: "memory",
     solution: four.map(([q, a]) => `${q} → ${a}`), hints,
   };
 }
-function recall(r: Rng, c: Ctx, deck: readonly Pair[], hints: string[], back: boolean): Body {
+function recall(r: Rng, c: Ctx, deck: readonly Pair[], hints: string[], back: boolean, ask: string | null): Body {
   const [good, ...rest] = r.shuffle(deck) as [Pair, ...Pair[]], k = back ? 0 : 1, shown = good[back ? 1 : 0];
   return {
     statement: quote(c, shown),
-    question: back ? c.t("À quelle question cette réponse correspond-elle ?", "Which question does this answer belong to?") : c.t("Quelle est la réponse à savoir par cœur ?", "Which answer should you know by heart?"),
+    question: back ? c.t("À quelle question cette réponse correspond-elle ?", "Which question does this answer belong to?") : asked(ask, c.t("Quelle est la réponse à savoir par cœur ?", "Which answer should you know by heart?")),
     ...choice(r, good[k], rest.map((p) => [p[k], back ? c.t(`La réponse serait ${quote(c, p[1])}.`, `The answer would be ${quote(c, p[1])}.`) : c.t(`C'est la réponse à ${quote(c, p[0])}.`, `That is the answer to ${quote(c, p[0])}.`)] as const)),
     solution: [`${good[0]} → ${good[1]}`, ...hints.slice(0, 1)], hints,
   };
@@ -41,9 +43,9 @@ function trueFalse(r: Rng, c: Ctx, deck: readonly Pair[], hints: string[]): Body
 }
 
 const make = (name: BaseName, base: boolean): Gen => (r, d, c) => {
-  const m = memoOf(name, base), deck = m.cards.map((x) => cardText(x, c.l)), hints = m.tips.map((t) => c.t(t[1], t[2]));
-  if (d === 1) return r.next() < 0.6 ? memory(r, c, deck, hints) : recall(r, c, deck, hints, false);
-  if (d === 2) return recall(r, c, deck, hints, r.next() < 0.6);
+  const m = memoOf(name, base), deck = m.cards.map((x) => cardText(x, c.l)), hints = m.tips.map((t) => c.t(t[1], t[2])), ask = askOf(name, c.l);
+  if (d === 1) return r.next() < 0.6 ? memory(r, c, deck, hints, ask) : recall(r, c, deck, hints, false, ask);
+  if (d === 2) return recall(r, c, deck, hints, r.next() < 0.6, ask);
   return trueFalse(r, c, deck, hints);
 };
 

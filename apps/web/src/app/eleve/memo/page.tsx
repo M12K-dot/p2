@@ -28,7 +28,7 @@ export default async function MemoPage() {
   );
   const skills = book.chapters.flatMap((c) => c.skills), due = book.due;
   // les compétences à revoir passent devant dans la séance de cartes
-  const deck = [...due, ...skills.filter((k) => !k.due)].flatMap((k) => k.cards.map((c, i) => ({ id: `${k.id}.${i}`, skill: k.name, ...c })));
+  const deck = [...due, ...skills.filter((k) => !k.due)].flatMap((k) => k.cards);
 
   return (
     <div className="space-y-10">

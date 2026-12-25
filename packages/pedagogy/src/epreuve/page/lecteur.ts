@@ -34,6 +34,12 @@ export function lecteur(sg: Signes) {
   const proba = (e: El, c: string) => (e.ta ? sg.lire(e.ta)[idx.get(c) ?? -1] ?? 0 : 0);
   const tete = (e: El): [string, number] => { if (!e.ta) return ["", 0]; const z = sg.lire(e.ta); let k = 0; for (let i = 1; i < z.length; i++) if (z[i]! > z[k]!) k = i; return [sg.classes[k]!, z[k]!]; };
 
+  /** Chapeau d'un angle : large, le milieu plus haut que les deux bouts. */
+  const chapeau = (e: El, X: number) => {
+    const t = e.ta; if (!t || larg(t) < 1.3 * X || haut(t) < 0.22 * X || haut(t) > 0.9 * X) return false;
+    const s = [0, 0, 0], n = [0, 0, 0]; for (let i = 0; i < t.t.length; i += 3) for (let x = t.t[i + 1]!; x < t.t[i + 2]!; x++) { const u = (x - t.x0) / larg(t), k = u < 0.2 ? 0 : u > 0.8 ? 2 : u > 0.4 && u < 0.6 ? 1 : -1; if (k >= 0) { s[k]! += t.t[i]!; n[k]!++; } }
+    if (!n[0] || !n[1] || !n[2]) return false; const [a, b, c] = s.map((v, k) => v / n[k]!) as [number, number, number], d = 0.3 * haut(t); return a - b > d && c - b > d;
+  };
   const corpsDe = (c: string, r: number) => { const l = sg.mesures[c]; return l?.length ? l.map((m) => m[0] - m[1]).reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a)) : 0; };
   /** f' dont l'apostrophe touche la lettre : à droite du crochet, l'encre redescend. */
   function primeColle(e: El, X: number): El[] | null {
@@ -71,7 +77,7 @@ export function lecteur(sg: Signes) {
     const pieds = surs.map(({ e, t }) => { const g = haut(e) / em, m = sg.mesures[t[0]]!.reduce((a, b) => (Math.abs(b[0] - b[1] - g) < Math.abs(a[0] - a[1] - g) ? b : a)); return { y: e.y1 + m[1] * em, g: haut(e) / (m[0] - m[1]) }; }).filter((p) => p.g > 0.82 * em).map((p) => p.y);
     const base = base0 !== undefined ? (() => { const pr = pieds.filter((y) => Math.abs(y - base0) < 0.16 * em); return pr.length ? mediane(pr) : base0; })() : pieds.length ? mediane(pieds) : es.some((e) => e.axe) ? es.find((e) => e.axe)!.axe! + 0.26 * em : Math.max(...es.map((e) => e.y1));
 
-    const out: Signe[] = [], pris = new Set<El>(), vecteurs: Boite[] = [], coiffes = new Map<El, El>();
+    const out: Signe[] = [], pris = new Set<El>(), vecteurs: Boite[] = [], chapeaux: Boite[] = [], coiffes = new Map<El, El>();
     const seul = (b: Boite, c: string, p: number, niv: -1 | 0 | 1 = 0) => out.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, c, p, niv });
     const niveau = (centre: number, axe = 0.27): -1 | 0 | 1 => { const u = (base - centre) / em - axe; return u > 0.2 ? 1 : u < -0.2 ? -1 : 0; };
     const vote = (e: Boite) => votes.find((v) => Math.abs(mx(v) - mx(e)) < 0.4 * Math.max(larg(e), 0.3 * X) && commun(v.y0, v.y1, e.y0, e.y1) > 0.6 && larg(v) < 1.8 * larg(e) + 4);
@@ -80,7 +86,8 @@ export function lecteur(sg: Signes) {
       if (e.bloc || larg(e) < 0.4 * X || haut(e) > 0.6 * X) continue;
       const dessous = es.filter((f) => f !== e && !plat(f, X) && haut(f) > 0.45 * X && mx(f) > e.x0 - 0.25 * X && mx(f) < e.x1 + 0.1 * X && f.y0 > e.y0 + 0.1 * haut(e) && f.y0 < e.y1 + 0.45 * X && my(f) > e.y1);
       if (!dessous.length || (base - my(e)) / em < 0.5) continue;
-      pris.add(e); if (larg(e) < 2.6 * X || proba(e, "→") > 0.3) vecteurs.push(e);
+      pris.add(e); if (chapeau(e, X)) { chapeaux.push(e); continue; }
+      if (larg(e) < 2.6 * X || proba(e, "→") > 0.3) vecteurs.push(e);
     }
     for (const e of es) {
       if (pris.has(e)) continue; pris.add(e);
@@ -151,6 +158,7 @@ export function lecteur(sg: Signes) {
     }
     out.sort((a, b) => a.x0 - b.x0);
     for (const b of vecteurs) { const l = out.filter((s) => !s.bloc && /^\p{L}$/u.test(s.c) && mx(s) > b.x0 - 0.25 * X && mx(s) < b.x1 + 0.15 * X); if (l.length) l[l.length - 1]!.c += FLECHE; }
+    for (const b of chapeaux) { const l = out.filter((s) => !s.bloc && /^\p{Lu}$/u.test(s.c) && mx(s) > b.x0 - 0.5 * X && mx(s) < b.x1 + 0.5 * X); if (l.length === 3 || l.length === 1) { l[0]!.c = `angle(${l[0]!.c}`; l[l.length - 1]!.c += ")"; } else out.forEach((s) => (s.p = Math.min(s.p, 0.4))); }
     const suite = out.flatMap((s) => s.suite ?? [{ x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, c: s.c }]);
     return { ...ecrire(out, em), suite };
   }
@@ -282,7 +290,7 @@ export function lecteur(sg: Signes) {
     // Un petit morceau seul, collé à une ligne : exposant, indice, ou signe décalé.
     for (const r of [...rangs]) {
       const n = r.ms.reduce((s, m) => s + m.l.length, 0); if (n > 8 || r.ms.some((m) => m.l.some((g) => haut(g) > 1.25 * X))) continue; const z = englobe(r.ms.map((m) => m.z));
-      const h = rangs.filter((q) => q !== r && q.ms.reduce((s, m) => s + m.l.length, 0) > n && Math.abs(q.y(mx(z)) - r.y(mx(z))) < 1.45 * X).flatMap((q) => q.ms.flatMap((m) => m.l.filter((g) => (z.x0 - g.x1 < 0.5 * X || (z.x0 - g.x1 < 1.4 * X && els.some((p) => haut(p) < 0.4 * X && larg(p) > 0.25 * X && p.x0 > g.x1 - 0.3 * X && p.x1 < z.x0 + 0.3 * X && my(p) > z.y0 && my(p) < z.y1))) && z.x0 - g.x1 > -0.6 * X && commun(g.y0, g.y1, z.y0, z.y1) > (haut(z) < 1.25 * X && z.x0 > mx(g) ? -0.2 : 0.12)).map((g) => ({ q, d: Math.abs(z.x0 - g.x1) })))).sort((a, b) => a.d - b.d)[0];
+      const h = rangs.filter((q) => q !== r && q.ms.reduce((s, m) => s + m.l.length, 0) > n && Math.abs(q.y(mx(z)) - r.y(mx(z))) < 3.2 * X).flatMap((q) => q.ms.flatMap((m) => m.l.filter((g) => Math.abs(q.y(mx(z)) - r.y(mx(z))) < (haut(g) > 1.9 * X && larg(g) < X && z.y1 < my(g) ? 3.2 : 1.45) * X && (z.x0 - g.x1 < 0.5 * X || (z.x0 - g.x1 < 1.4 * X && els.some((p) => haut(p) < 0.4 * X && larg(p) > 0.25 * X && p.x0 > g.x1 - 0.3 * X && p.x1 < z.x0 + 0.3 * X && my(p) > z.y0 && my(p) < z.y1))) && z.x0 - g.x1 > -0.6 * X && commun(g.y0, g.y1, z.y0, z.y1) > (haut(z) < 1.25 * X && z.x0 > mx(g) ? -0.2 : 0.12)).map((g) => ({ q, d: Math.abs(z.x0 - g.x1) })))).sort((a, b) => a.d - b.d)[0];
       if (h && haut(z) < 1.5 * X) { for (const m of r.ms) { h.q.ms.push(m); for (const g of m.l) de.set(g.k, h.q); } rangs.splice(rangs.indexOf(r), 1); }
     }
     const autour = voisinage(gros, 3 * X);
@@ -336,7 +344,7 @@ export function lecteur(sg: Signes) {
       const s = l.filter((k) => libre.has(k) && mx(k) > m.x0 - 0.1 * X && mx(k) < m.x1 + 0.1 * X && my(k) > m.y0 - 0.35 * X && my(k) < m.y1 + 0.3 * X); if (!s.length || s.some((k) => k.bloc) || commun(m.y0, m.y1, z.y0, z.y1) < 0.5) continue;
       const lettres = m.t.replace(/[^\p{L}]/gu, ""), signesVus = s.filter((k) => haut(k) > 0.6 * X).length, chiffres = m.t.replace(/[^\d]/g, "").length;
       // une flèche ou un trait au-dessus : c'est une formule
-      if (s.some((k) => larg(k) > 0.55 * X && haut(k) < 0.6 * X && my(k) < m.y0 + 0.25 * X && k.y1 < ecrit(mx(k)) - 0.9 * X && proba(k, "ˆ") < 0.4)) continue;
+      if (s.some((k) => larg(k) > 0.55 * X && haut(k) < 0.6 * X && my(k) < m.y0 + 0.25 * X && k.y1 < ecrit(mx(k)) - 0.9 * X && (proba(k, "ˆ") < 0.4 || chapeau(k, X)))) continue;
       // un petit bout collé à une seule parenthèse est plus souvent une formule qu'un mot
       const bout = lettres.length < 4 && !/^\(?(?:pts?|cm|mm|km|kg|ans|min|mol|mks?)\)?[.,;:]?$/.test(m.t) && /[([{]/.test(m.t) !== /[)\]}]/.test(m.t);
       const mot = !bout && !(lettres.length < 4 && /[;:]$/.test(m.t) && lettres === lettres.toUpperCase() && lettres.length > 1) && PHRASE.test(m.t) && m.t !== "In" && !(lettres.length < 4 && lettres === lettres.toUpperCase() && (/["”?’']/.test(m.t) || m.c < 82)) && signesVus >= 0.45 * lettres.length && signesVus <= 1.7 * lettres.length + 1 && (lettres.length === 2 ? (COURTS.has(lettres.toLowerCase()) || lettres === lettres.toUpperCase()) && m.c > 55 : lettres.length === 3 ? m.c > 62 : m.c > (lettres.length < 5 ? 55 : 30));
@@ -346,6 +354,8 @@ export function lecteur(sg: Signes) {
       if (nombre && points > (m.t.match(/[.,;:]/g)?.length ?? 0)) continue;
       const repere = !pieces.length && REPERE.test(m.t) && m.c > 55 && m.x0 < z.x0 + 0.5 * X, seul = /^(?:à|[AayY]-t-\p{L}+[.?]?|%|n°|N°)$/u.test(m.t) && m.c > 45;
       if (!mot && !nombre && !repere && !seul) continue;
+      // deux signes qui ne sont pas à la même hauteur, S_0 lu « se », ou plus de signes que de lettres, pK_a lu « pK »
+      if (mot && lettres.length < 3) { const g = s.filter((k) => haut(k) > 0.6 * X && !plat(k, X)).sort((a, b) => a.x0 - b.x0), pied = g.map((k) => (/^[gjpqyQ,;]$/.test(tete(k)[0]) ? ecrit(mx(k)) : k.y1)); if ((g.length > lettres.length && !COURTS.has(lettres.toLowerCase())) || Math.max(...pied) - Math.min(...pied) > 0.28 * X) continue; }
       // un petit signe perché ou pendu juste après, cm², pK_a : c'est une formule
       const pose = mediane(s.filter((k) => haut(k) > 0.6 * X).map((k) => k.y1)), net = (k: El) => haut(k) < 1.02 * X && k.y1 < pose - 0.4 * X && etage(k, ecrit(mx(k)), X);
       const dernier = s.filter((k) => haut(k) > 0.6 * X && !net(k)).sort((a, b) => b.x1 - a.x1)[0];

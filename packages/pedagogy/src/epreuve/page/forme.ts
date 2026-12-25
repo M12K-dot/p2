@@ -85,6 +85,7 @@ export function redresser(ligne: string): string {
     .replace(/(?<== ?)[oO](?=s\b|[,;.]|$| (?:et|ou|dans|where|and|is|est)(?![\p{L}]))/gu, "0").replace(/([[(])0_(\d)[O0]_(\d)/g, "$1O_$2O_$3").replace(/(?<=(?<![\p{L}])[mSVRCLxytF])_I(?![\p{L}\d])/gu, "_1")
     .replace(/(?<![\p{L}'\d])ll(?= )/gu, "Il").replace(/^l[-–] ?(?=\p{Lu}\p{Ll})/u, "1-").replace(/^Il-(?= )/, "II-")
     .replace(/(?<=(?<![\p{L}])[\p{L}]\u20d7?)_[oO](?= ?[=;,)]| \p{Ll})/gu, "_0").replace(/\(0(?=[,;] ?[IiAu]\u20d7?[,;])/g, "(O").replace(/(?<=\d )J\.S(?![\p{L}])/gu, "J.s").replace(/\^\(2-\+\)/g, "^(2+)").replace(/·(?=\))/g, "").replace(/(?<=\d) ∘ C(?![\p{L}])/gu, "°C").replace(/(?<=\))·(?=\s)/g, ".")
+    .replace(/(?<=[\p{L}])_\(?∘\)?/gu, "_0")
     // ions et particules
     .replace(/([A-Z][a-z]?\d)0(?=\d\^)/g, "$1O").replace(/(?<=[A-Z][a-z]?\d*)\^(\d) ?([-+])(?=\s*(?:$|[/.,;:)(])|\s{2})/g, "^($1$2)").replace(/(?<=[A-Z][a-z]?[A-Z]\d) ([-+]) ?(?=\/)/g, "^$1").replace(/(?<![\p{L}])([αβ]) ?([-+])(?=[ .,;)])/gu, "$1^$2")
     // un mot coupé par un faux indice, un barème mal terminé

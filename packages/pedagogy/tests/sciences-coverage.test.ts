@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARCADE_CHAPTERS, PREPA_HORS_SCIENCES, PREPA_SCIENCES, SCIENCE_CHAPTERS, SCIENCE_PROGRAMMES } from "../src/arcade-content";
 import { GameRules, applyRound, currentRound, generate, grade, initialState, isLab, isBoard } from "../src";
-import { NOTION_NAMES, SCIENCE_NAMES, SCI_QUESTS, casOf } from "../src/arcade/sciences";
+import { NOTION_NAMES, SCIENCE_NAMES, SCI_QUESTS, casOf, isNewQuest, premieresOf } from "../src/arcade/sciences";
 import { BOSS_KEYS } from "../src/arcade/sciences/boss";
 import { sampleAnswer } from "./sample-answer";
 
@@ -56,7 +56,15 @@ describe("chaque leçon de physique et de chimie a son jeu", () => {
   });
 });
 
-const CLOSED = new Set(["CAP", "BT", "BTS_1", "BTS_2", "CONCOURS_BAC"]);
+/**
+ * Le deuxième envoi (cas/suite-*.ts, quetes/*-suite.ts) est-il écrit ? À passer à `true` une fois tous les lots réunis :
+ * les seuils montent alors au double du premier envoi, et ils valent pour toutes les classes (elles sont toutes ouvertes).
+ */
+const SUITE_ECRITE = false;
+/** Classes sans quête, et avec des leçons sans situation, tant que la suite n'est pas là. */
+const A_COMPLETER = new Set(SUITE_ECRITE ? [] : ["CAP", "BT", "BTS_1", "BTS_2", "CONCOURS_BAC"]);
+/** Genre d'un jeu, dans l'ordre où il est venu sur le site : base, situations, quêtes, puis la suite, puis les nouvelles quêtes. */
+const kindOf = (code: string) => { const q = code.split("-quete-")[1]; return q ? (isNewQuest(q) ? 4 : 2) : code.endsWith("-cas") ? 1 : /-(cas-[23]|controle)$/.test(code) ? 3 : 0; };
 describe("chapitres de physique et de chimie", () => {
   const all = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS], games = SCIENCE_CHAPTERS.flatMap((c) => c.games);
   const twice = (xs: string[]) => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
@@ -80,22 +88,42 @@ describe("chapitres de physique et de chimie", () => {
     }
     expect(lost).toEqual([]);
   });
-  it("chaque leçon d'une classe ouverte a son jeu en situation, avec au moins trois vraies situations", () => {
-    const poor = SCIENCE_PROGRAMMES.filter((c) => !CLOSED.has(c.level)).flatMap((c) => c.chapters.flatMap((h) => h.lessons.filter((l) => new Set(l.gens.flatMap(casOf)).size < 3).map((l) => `${c.level} ${c.subject} ${l.title}`)));
+  it("chaque leçon a son jeu en situation, avec au moins trois vraies situations", () => {
+    const poor = SCIENCE_PROGRAMMES.filter((c) => !A_COMPLETER.has(c.level)).flatMap((c) => c.chapters.flatMap((h) => h.lessons.filter((l) => new Set(l.gens.flatMap(casOf)).size < (SUITE_ECRITE ? 6 : 3)).map((l) => `${c.level} ${c.subject} ${l.title}`)));
     expect(poor).toEqual([]);
-    for (const c of SCIENCE_CHAPTERS) if (!CLOSED.has(c.level)) expect(c.games.filter((g) => g.code.endsWith("-cas")).length, c.slug).toBe(c.lessons.length);
+    for (const c of SCIENCE_CHAPTERS) if (!A_COMPLETER.has(c.level)) expect(c.games.filter((g) => g.code.endsWith("-cas")).length, c.slug).toBe(c.lessons.length);
+  });
+  it("le deuxième envoi double le premier : scènes, quêtes et jeux", () => {
+    const first = NOTION_NAMES.reduce((t, n) => t + premieresOf(n), 0), scenes = NOTION_NAMES.reduce((t, n) => t + casOf(n).length, 0), quests = Object.keys(SCI_QUESTS);
+    expect(first).toBe(1280); expect(scenes).toBeGreaterThanOrEqual(SUITE_ECRITE ? 2 * first : first);
+    expect(quests.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 48 : 24);
+    // 2 615 jeux étaient en ligne avant la suite : ils y sont toujours, et leur nombre double.
+    expect(games.filter((g) => kindOf(g.code) < 3).length).toBeGreaterThanOrEqual(2615); expect(games.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 5230 : 3900);
+  });
+  it("chaque leçon a son contrôle, qui revient sur les leçons d'avant ; jamais deux jeux de situations avec les mêmes scènes", () => {
+    for (const c of SCIENCE_CHAPTERS) {
+      const tests = c.games.filter((g) => g.code.endsWith("-controle")); expect(tests.length, c.slug).toBe(c.lessons.length);
+      for (const [k, g] of tests.entries()) {
+        expect(g.rules.rounds.length, g.code).toBeGreaterThanOrEqual(5);
+        const own = new Set<string>(c.lessons[k]!.exercises.map((e) => e.generator)), before = new Set<string>(c.lessons.slice(0, k).flatMap((l) => l.exercises.map((e) => e.generator)));
+        expect(g.rules.rounds.filter((r) => own.has(r.generator)).length, g.code).toBeGreaterThanOrEqual(Math.min(2, own.size));
+        if ([...before].some((x) => !own.has(x))) expect(g.rules.rounds.some((r) => before.has(r.generator) && !own.has(r.generator)), g.code).toBe(true);
+      }
+      const seen = new Map<string, string>();
+      for (const g of c.games.filter((g) => /-cas(-\d)?$/.test(g.code))) { const key = `${g.code.replace(/-cas(-\d)?$/, "")} ${g.rules.rounds.map((r) => r.generator).sort().join()}`; expect(seen.get(key), g.code).toBeUndefined(); seen.set(key, g.code); }
+    }
   });
   it("les jeux déjà en ligne gardent leur code et leur place : les nouveaux viennent toujours après", () => {
-    for (const c of SCIENCE_CHAPTERS) { const kind = c.games.map((g) => (g.code.includes("-quete-") ? 2 : g.code.endsWith("-cas") ? 1 : 0)); expect(kind, c.slug).toEqual([...kind].sort()); }
+    for (const c of SCIENCE_CHAPTERS) { const kind = c.games.map((g) => kindOf(g.code)); expect(kind, c.slug).toEqual([...kind].sort()); }
   });
-  it("une page de chapitre reste courte : huit leçons au plus, quatre quêtes au plus", () => {
-    expect(SCIENCE_CHAPTERS.filter((c) => c.lessons.length > 8 || c.games.length > 20 || c.games.filter((g) => g.code.includes("-quete-")).length > 4).map((c) => `${c.level}/${c.slug} ${c.lessons.length} ${c.games.length}`)).toEqual([]);
+  it("une page de chapitre reste rangée : huit leçons au plus, cinq jeux par leçon, huit quêtes au plus", () => {
+    expect(SCIENCE_CHAPTERS.filter((c) => c.lessons.length > 8 || c.games.filter((g) => !g.code.includes("-quete-")).length > 5 * Math.max(1, c.lessons.length) || c.games.filter((g) => g.code.includes("-quete-")).length > 8).map((c) => `${c.level}/${c.slug} ${c.lessons.length} ${c.games.length}`)).toEqual([]);
   });
-  it("quêtes : au moins deux par classe et par matière ouvertes, jamais deux fois la même pour une série, même tirage du début à la fin", () => {
+  it("quêtes : au moins deux par classe et par matière, jamais deux fois la même pour une série, même tirage du début à la fin", () => {
     const rows = SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.includes("-quete-")).map((g) => ({ c, g, name: g.code.split("-quete-")[1]! })));
     expect(Object.keys(SCI_QUESTS).filter((q) => !rows.some((r) => r.name === q))).toEqual([]);
     for (const { g } of rows) { expect(g.rules.thread, g.code).toBe(true); expect(g.rules.rounds.length).toBe(5); }
-    for (const p of SCIENCE_PROGRAMMES) if (!CLOSED.has(p.level)) for (const t of p.tracks.length ? p.tracks : [undefined]) {
+    for (const p of SCIENCE_PROGRAMMES) if (!A_COMPLETER.has(p.level)) for (const t of p.tracks.length ? p.tracks : [undefined]) {
       const names = rows.filter((r) => r.c.level === p.level && r.c.subject === p.subject && (!t || r.c.tracks.includes(t))).map((r) => r.name);
       expect(names.length, `${p.level} ${p.subject} ${t ?? ""}`).toBeGreaterThanOrEqual(2); expect(twice(names)).toEqual([]);
     }

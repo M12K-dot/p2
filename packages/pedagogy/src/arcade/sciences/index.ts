@@ -67,6 +67,8 @@ const cas = Object.fromEntries(Object.entries(CAS).flatMap(([n, list]) => {
 }));
 
 export const SCI_QUESTS: Readonly<Record<string, SciQuest>> = { ...QUETES_PHYSIQUE, ...QUETES_CHIMIE, ...QUETES_PHYSIQUE_SUITE, ...QUETES_CHIMIE_SUITE };
+/** Une quête du deuxième envoi : elle se range après tout ce qui est déjà en ligne. */
+export const isNewQuest = (q: string): boolean => Object.hasOwn(QUETES_PHYSIQUE_SUITE, q) || Object.hasOwn(QUETES_CHIMIE_SUITE, q);
 /** Les cinq étapes d'une quête : « quete-sc-puits-1 » à « quete-sc-puits-5 ». */
 export const questStep = (q: string, i: number): ScienceName => `quete-sc-${q}-${i}`;
 const quetes = Object.fromEntries(Object.entries(SCI_QUESTS).flatMap(([q, x]) => ([0, 1, 2, 3, 4] as const).map((i): [string, SciDef] => {

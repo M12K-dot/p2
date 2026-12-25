@@ -10,7 +10,7 @@ import type { ArcadeChapter, ArcadeExercise, ArcadeGame, ArcadeLesson } from "..
 import type { Loc } from "../core";
 import { ARCADE_PREFIX } from "../prefix";
 import { arcadeKey } from "../registry";
-import { SCIENCES, SCI_QUESTS, casOf, questStep, type ScienceName } from "./index";
+import { SCIENCES, SCI_QUESTS, casOf, isNewQuest, premieresOf, questStep, type ScienceName } from "./index";
 import { bossOf } from "./boss";
 import { PROGRAMMES, type SciClass, type SciLesson } from "./programmes";
 
@@ -55,12 +55,14 @@ const parts = (L: 0 | 1) => (ch: SciClass["chapters"][number]): SciClass["chapte
  * chaque notion, puis la deuxième… `from` décale le départ quand une autre
  * leçon de la classe travaille déjà les mêmes notions.
  */
-const scenesOf = (gens: readonly ScienceName[], from = 0): ScienceName[] => {
-  const lists = gens.map((g) => { const x = casOf(g); return x.map((_, i) => x[(i + from) % x.length]!); });
+const scenesOf = (gens: readonly ScienceName[], from = 0, part: "premieres" | "suite" = "premieres"): ScienceName[] => {
+  const lists = gens.map((g) => { const x = part === "suite" ? casOf(g).slice(premieresOf(g)) : casOf(g).slice(0, premieresOf(g)); return x.map((_, i) => x[(i + from) % x.length]!); });
   return Array.from({ length: Math.max(0, ...lists.map((x) => x.length)) }, (_, k) => lists.flatMap((x) => x[k] ?? [])).flat();
 };
 /** Manches d'un jeu en situation : cinq ou six, complétées par le jeu de base quand la leçon a peu de scènes. */
 const CAS_ROUNDS = 6;
+/** Un troisième jeu ne vaut la peine que s'il apporte au moins trois scènes que la leçon ne joue pas encore. */
+const FRESH_MIN = 3;
 
 const cache = new Map<string, ReturnType<typeof generate>>();
 const sample = (n: ScienceName, l: Loc, seed: number, d: Difficulty) => {
@@ -109,17 +111,45 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   };
 
   const turn = new Map<ScienceName, number>();
-  /** De vraies situations, toutes différentes, sur les notions de la leçon. Vient après les jeux déjà en ligne. */
-  const casOfLesson = (l: SciLesson): ArcadeGame[] => {
-    const from = turn.get(l.gens[0]!) ?? 0, scenes = scenesOf(l.gens, from).slice(0, CAS_ROUNDS);
+  const codeOf = (l: SciLesson) => `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-${ref(l.id)}`;
+  const casGame = (l: SciLesson, n: number, scenes: readonly ScienceName[], fill: readonly ScienceName[]): ArcadeGame => {
+    const extra = [...new Set(fill)].filter((g) => !scenes.includes(g)), rounds = [...scenes, ...Array.from({ length: Math.max(0, 5 - scenes.length) }, (_, k) => extra[k % extra.length]!)], many = n > 1 ? new Set(rounds.filter((g) => g.startsWith("cas-"))).size : scenes.length, tag = `${L ? "real situations" : "en situation"}${n > 1 ? ` ${n}` : ""}`;
+    return {
+      code: `${codeOf(l)}-cas${n > 1 ? `-${n}` : ""}`, name: `${l.title} (${tag})`, scene: s === "chi" ? "forge" : "marche",
+      pitch: L ? `${many} different situations from daily life and the laboratory, to work out with your hands.` : `${many} situations différentes, de la vie de tous les jours et du laboratoire, à résoudre en manipulant.`,
+      rules: { version: 1, mechanic: "COMPLETE_FORMULA", lives: 3, passScore: 0.6, winAccuracy: 0.6, rounds: rounds.map((g, k) => round(g, `Situation ${k + 1}`)) },
+    };
+  };
+  /**
+   * De vraies situations, toutes différentes, sur les notions de la leçon. `live` : le premier jeu, déjà en ligne, qui ne
+   * prend que les scènes du premier envoi et ne change plus. `more` : les jeux suivants, avec les scènes que la leçon ne joue pas encore.
+   */
+  const casOfLesson = (l: SciLesson): { live: ArcadeGame[]; more: ArcadeGame[] } => {
+    const from = turn.get(l.gens[0]!) ?? 0, old = scenesOf(l.gens, from), next = scenesOf(l.gens, from, "suite"), first = old.slice(0, CAS_ROUNDS);
     turn.set(l.gens[0]!, from + 1);
-    if (!scenes.length) return [];
-    const rounds = [...scenes, ...Array.from({ length: Math.max(0, 5 - scenes.length) }, (_, k) => l.gens[k % l.gens.length]!)];
-    return [{
-      code: `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-${ref(l.id)}-cas`, name: `${l.title} (${L ? "real situations" : "en situation"})`, scene: s === "chi" ? "forge" : "marche",
-      pitch: L ? `${scenes.length} different situations from daily life and the laboratory, to work out with your hands.` : `${scenes.length} situations différentes, de la vie de tous les jours et du laboratoire, à résoudre en manipulant.`,
-      rules: { version: 1, mechanic: "COMPLETE_FORMULA", lives: 3, passScore: 0.6, winAccuracy: 0.6, rounds: rounds.map((g, n) => round(g, `Situation ${n + 1}`)) },
-    }];
+    const live = first.length ? [casGame(l, 1, first, l.gens)] : [], more: ArcadeGame[] = [];
+    let left = [...next, ...old.slice(CAS_ROUNDS)];
+    for (let n = live.length + 1; n <= 3 && left.length >= (n < 3 ? 1 : FRESH_MIN); n++) { more.push(casGame(l, n, left.slice(0, CAS_ROUNDS), [...first, ...l.gens])); left = left.slice(CAS_ROUNDS); }
+    return { live, more };
+  };
+  /** Contrôle : la leçon et celles d'avant dans le chapitre, mêlées. On n'y suit plus le fil d'une seule leçon. */
+  const controleOf = (l: SciLesson, before: readonly SciLesson[], rank: number): ArcadeGame => {
+    // Une scène du premier envoi, une de la suite, et ainsi de suite, en commençant par les dernières : ni le même choix ni le même ordre qu'« En situation ».
+    const all = (x: SciLesson) => { const o = scenesOf(x.gens).reverse(), n = scenesOf(x.gens, 0, "suite").reverse(); return [...Array.from({ length: Math.max(o.length, n.length) }, (_, i) => [o[i], n[i]]).flat().filter((g) => g !== undefined), ...x.gens]; };
+    const own = new Set(all(l)), others = (x: SciLesson) => all(x).filter((g) => !own.has(g)), picked: ScienceName[] = [];
+    const take = (list: readonly ScienceName[], n: number, shift = 0) => { let k = 0; for (let i = 0; i < list.length && k < n; i++) { const g = list[(i + shift) % list.length]!; if (!picked.includes(g)) { picked.push(g); k++; } } };
+    const near = [...before].reverse().filter((x) => others(x).length).slice(0, 3), share = Math.min(3, near.length * 2);
+    take([l.gens[0]!], 1); take(all(l), 5 - share);
+    for (let i = 0; i < share; i++) take(others(near[i % near.length]!), 1, rank + i);
+    take([...all(l), ...near.flatMap(others)], 6 - picked.length);
+    const mixed = picked.map((g, i) => [g, i % 2 ? 6 - i : i] as const).sort((x, y) => x[1] - y[1]).map((x) => x[0]), rounds = Array.from({ length: Math.max(5, mixed.length) }, (_, k) => mixed[k % mixed.length]!);
+    return {
+      code: `${codeOf(l)}-controle`, name: `${l.title} (${L ? "test" : "contrôle"})`, scene: "loupe",
+      pitch: near.length
+        ? L ? "This lesson and the ones before it, all mixed: do you still know which method to use?" : "Cette leçon et celles d'avant, toutes mélangées : sais-tu encore quelle méthode choisir ?"
+        : L ? "The whole lesson in one go, in no particular order: do you know which method to use?" : "Toute la leçon d'un coup, dans le désordre : sais-tu quelle méthode choisir ?",
+      rules: { version: 1, mechanic: "COMPLETE_FORMULA", lives: 3, passScore: 0.6, winAccuracy: 0.6, rounds: rounds.map((g, k) => round(g, `Question ${k + 1}`)) },
+    };
   };
   /** Quêtes de la classe, rangées dans le premier chapitre qui enseigne une de leurs notions (dans l'ordre de la quête). */
   const quests = Object.entries(SCI_QUESTS).flatMap(([name, q]) => {
@@ -130,7 +160,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     given.set(key, new Set([...had, ...c.tracks]));
     const cap = Math.min(top, max) as Difficulty, steps = q.notions.map((n, i) => ({ step: questStep(name, i + 1), notion: taught.has(n as ScienceName) ? (n as ScienceName) : home }));
     return [{
-      home, pool: steps.flatMap(({ step, notion }) => usesAs([step], notion, cap)),
+      home, late: isNewQuest(name), pool: steps.flatMap(({ step, notion }) => usesAs([step], notion, cap)),
       game: {
         code: `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-quete-${name}`, name: q.title[L], pitch: q.pitch[L], scene: "quete",
         rules: { version: 1, mechanic: "MULTI_STEP_QUEST", lives: 3, thread: true, passScore: 0.6, winAccuracy: 0.6, rounds: steps.map(({ step }, i) => ({ generator: arcadeKey(step, locale), ...(cap < 3 ? { max: cap } : {}), label: `${L ? "Step" : "Étape"} ${i + 1}` })) },
@@ -144,6 +174,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     fresh.forEach((g) => owned.add(g));
     const here = new Set(ch.lessons.flatMap((l) => l.gens)), mine = quests.filter((q) => here.has(q.home) && !placed.has(q.game.code));
     mine.forEach((q) => placed.add(q.game.code));
+    const cas = ch.lessons.map(casOfLesson);
     let slug = `${ARCADE_PREFIX}${s}${tr}-${slugify(ch.title.replace(/ \(\d+ (?:of|sur) \d+\)$/, ""))}`;
     if (slugs.has(slug)) slug += `-${i + 1}`;
     slugs.add(slug);
@@ -151,8 +182,8 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
       ...base, kind: "chapter", slug, title: ch.title, order: start + i,
       summary: L ? `${ch.lessons.length} lesson${ch.lessons.length > 1 ? "s" : ""} to work through with your hands.` : `${ch.lessons.length} leçon${ch.lessons.length > 1 ? "s" : ""} à travailler en manipulant.`,
       skills: fresh.map((g, k) => ({ code: skillCode(g), name: title(g), order: k + 1 })), lessons: ch.lessons.map((l, k) => lessonOf(l, k + 1)), pool: mine.flatMap((q) => q.pool),
-      // Les jeux déjà en ligne d'abord, puis les situations, puis les quêtes : on ajoute toujours à la fin.
-      games: [...ch.lessons.map(gameOf), ...ch.lessons.flatMap(casOfLesson), ...mine.map((q) => q.game)],
+      // Le premier envoi d'abord (jeux de base, situations, quêtes), dans son ordre ; puis la suite : on ajoute toujours à la fin.
+      games: [...ch.lessons.map(gameOf), ...cas.flatMap((x) => x.live), ...mine.filter((q) => !q.late).map((q) => q.game), ...ch.lessons.flatMap((l, k) => [...cas[k]!.more, controleOf(l, ch.lessons.slice(0, k), k)]), ...mine.filter((q) => q.late).map((q) => q.game)],
     };
   });
 

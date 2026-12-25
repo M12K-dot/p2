@@ -81,12 +81,18 @@ const smooth = (p: readonly (readonly [number, number])[]) => p.map(([x, y], i) 
   return `C${(z[0] + (x - a[0]) / 6).toFixed(1)} ${(z[1] + (y - a[1]) / 6).toFixed(1)} ${(x - (e[0] - z[0]) / 6).toFixed(1)} ${(y - (e[1] - z[1]) / 6).toFixed(1)} ${x} ${y}`;
 }).join("");
 
+/** Place des abscisses sur l'axe : à l'échelle quand ce sont des nombres assez écartés pour se lire, sinon à intervalles égaux. */
+export function spots(labels: readonly string[], width: number): number[] {
+  const parts = labels.map((x) => /^([−-]?\d+(?:[.,]\d+)?)(.*)$/.exec(x)), v = parts.map((m) => Number(m?.[1]!.replace("−", "-").replace(",", "."))), last = labels.length - 1;
+  const even = labels.map((_, i) => (i / last) * width), real = v.map((x) => ((x - v[0]!) / (v[last]! - v[0]!)) * width);
+  return parts.every((m) => m && m[2] === parts[0]![2]) && real.every((x, i) => i === 0 || x - real[i - 1]! >= 24) ? real : even;
+}
 export function PlotBoard({ board: b, value, onChange, disabled, lang, review }: LabProps<"plot">) {
-  const t = useT().answer.labo, W = 340, H = 270, L = 48, R = W - 14, top = 26, bot = H - 44, n = b.xs.length, xs = (i: number) => L + 14 + (i / (n - 1)) * (R - L - 24), y = (k: number) => bot - (k / b.n) * (bot - top);
+  const t = useT().answer.labo, W = 340, H = 270, L = 48, R = W - 14, top = 26, bot = H - 44, n = b.xs.length, at = spots(b.xs, R - L - 24), xs = (i: number) => L + 14 + at[i]!, y = (k: number) => bot - (k / b.n) * (bot - top);
   const ks = b.fixed.map((f, i) => f ?? clamp(ints(value, ",")[i] || 0, 0, b.n)), first = b.fixed.findIndex((f) => f === null), [sel, setSel] = useState(first);
   const set = (i: number, k: number) => { if (b.fixed[i] !== null) return; const v = ks.map((x, j) => (j === i ? clamp(Math.round(k), 0, b.n) : x)).join(","); if (v !== value) onChange(v); };
   const want = wantOf(review)?.split(",").map(Number), line = (ps: readonly (readonly [number, number])[]) => (b.join === "smooth" ? smooth(ps) : ps.map(([x, z], i) => `${i ? "L" : "M"}${x} ${z}`).join(""));
-  const drag = useDrag<number>(W, H, disabled, (p) => { const i = clamp(Math.round(((p.x - L - 14) / (R - L - 24)) * (n - 1)), 0, n - 1); if (b.fixed[i] !== null || Math.abs(xs(i) - p.x) > 26) return null; setSel(i); return i; }, (i, p) => set(i, ((bot - p.y) / (bot - top)) * b.n));
+  const drag = useDrag<number>(W, H, disabled, (p) => { const i = at.reduce((best, x, k) => (Math.abs(x + L + 14 - p.x) < Math.abs(at[best]! + L + 14 - p.x) ? k : best), 0); if (b.fixed[i] !== null || Math.abs(xs(i) - p.x) > 26) return null; setSel(i); return i; }, (i, p) => set(i, ((bot - p.y) / (bot - top)) * b.n));
   const every = [1, 2, 5, 10, 20].find((k) => b.n / k <= 7) ?? b.n, k0 = Array.from({ length: every }, (_, k) => k).find((k) => { const v = (b.ymin + k * b.step) / (every * b.step); return Math.abs(v - Math.round(v)) < 1e-6; }) ?? 0, ticks = Array.from({ length: b.n + 1 }, (_, k) => k).filter((k) => k % every === k0), say = (k: number) => nf(b.ymin + k * b.step, b.digits, lang), whole = ticks.every((k) => Math.abs(b.ymin + k * b.step - Math.round(b.ymin + k * b.step)) < 1e-6), pts = ks.map((k, i) => [xs(i), y(k)] as const);
   return (
     <Board help={t.plotHelp} disabled={disabled} name="graphique" review={review}>

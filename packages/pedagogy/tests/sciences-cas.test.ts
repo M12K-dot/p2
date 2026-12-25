@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { arcadeKey, generate, grade } from "../src";
 import { SCIENCE_NAMES, SCI_QUESTS, casOf, type ScienceName } from "../src/arcade/sciences";
 import { sampleAnswer } from "./sample-answer";
-import { check, deeper } from "./sciences-suite";
+import { breathe, check, deeper } from "./sciences-suite";
 
 const only = process.env.NOTIONS?.split(",").filter(Boolean), quests = process.env.QUESTS?.split(",").filter(Boolean), some = !!(only || quests);
 const scenes = SCIENCE_NAMES.filter((n) => n.startsWith("cas-") && (!some || only?.some((o) => casOf(o as ScienceName).includes(n))));
@@ -18,6 +18,6 @@ const show = (n: ScienceName) => { if (process.env.SHOW) for (const d of [1, 2, 
 
 if (only) it("chaque notion du lot a ses scènes", () => { expect(only.filter((n) => casOf(n as ScienceName).length < Number(process.env.MIN ?? 3))).toEqual([]); });
 describe.each([...scenes, ...steps].map((n) => [n] as const))("%s", (name) => {
-  it("se joue, se corrige, et change de profondeur", { timeout: 60_000 }, () => { check(name, N); if (name.startsWith("cas-")) deeper(name); show(name); });
+  it("se joue, se corrige, et change de profondeur", { timeout: 60_000 }, async () => { await breathe(); check(name, N); if (name.startsWith("cas-")) deeper(name); show(name); });
 });
 it("quêtes : cinq étapes, des classes connues, deux langues", () => { for (const q of Object.values(SCI_QUESTS)) { expect(q.notions.length).toBe(5); expect(Object.keys(q.classes).length).toBeGreaterThan(0); expect(q.pitch[1]).not.toMatch(/[éèêàç]/); } });

@@ -18,6 +18,8 @@ const BAD = /undefined|NaN(?!O)|Infinity|\[object|\+ −|− −|\+ \+|--|\bnull
 const FRENCH = /\b(le|la|les|est|une|des|du|combien|donne|calcule|quel|quelle|pour|avec|dans|ou|et|vaut|sur|règle|trace)\b/i;
 const strip = (s: Any): string => JSON.stringify(s, (k, v) => (["label", "why", "pic", "xTitle", "yTitle", "scale", "f", "name", "names", "unit", "centre", "xUnit", "yUnit", "labels", "options", "xs", "start", "target", "edges", "items"].includes(k) ? undefined : v));
 
+/** Laisse vitest rendre compte entre deux essais longs. */
+export const breathe = () => new Promise<void>((r) => setImmediate(r));
 /** Contrôle un type de jeu sur `n` tirages par niveau, dans les deux langues. */
 export function check(name: ScienceName, n: number) {
   expect(SCIENCES[name]!.fr).not.toBe(""); expect(SCIENCES[name]!.en).not.toMatch(/[éèêàç]/);
@@ -50,5 +52,5 @@ export function deeper(name: ScienceName) {
 
 /** Les notions se partagent entre plusieurs fichiers, que vitest lance en parallèle. */
 export const suite = (part: number, of: number) => describe.each(NOTION_NAMES.filter((_, k) => k % of === part).map((n) => [n] as const))("%s", (name) => {
-  it("réponse juste acceptée, réponse fausse refusée, deux langues d'accord, textes propres", { timeout: 60_000 }, () => check(name, N));
+  it("réponse juste acceptée, réponse fausse refusée, deux langues d'accord, textes propres", { timeout: 60_000 }, async () => { await breathe(); check(name, N); });
 });

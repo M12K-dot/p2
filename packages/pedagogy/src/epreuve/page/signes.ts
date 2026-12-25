@@ -5,7 +5,7 @@
  */
 import { type Tache, haut, larg } from "./image";
 
-export type Modele = { classes: string[]; cote: number; cache: number; e1: number; e2: number; b1: number[]; b2: number[]; p1: string; p2: string; mesures: Mesures; formes: Record<string, [number, number]> };
+export type Modele = { classes: string[]; cote: number; cache: number; f1: number; f2: number; c1: string; c2: string; p1: string; p2: string; ec1: number; ec2: number; ep1: number; ep2: number; d1: number[]; d2: number[]; b1: number[]; b2: number[]; mesures: Mesures; formes: Record<string, [number, number]> };
 /** Haut et bas de chaque signe par rapport à la ligne, en cadratins ; plusieurs dessins possibles selon la police. */
 type Mesures = Record<string, [number, number][]>;
 export type Signes = { classes: string[]; mesures: Mesures; /** Largeur sur hauteur, du plus étroit au plus large. */ formes: Record<string, [number, number]>; lire: (t: Tache) => Float32Array };
@@ -26,20 +26,31 @@ function vignette(t: Tache, N: number): Float32Array {
   return o;
 }
 
+/** Filtre 3 × 3 suivi d'une réduction de moitié : `x` est rangée ligne, colonne, canal. */
+function filtrer(x: Float32Array, n: number, e: number, s: number, w: Float32Array, b: Float32Array): Float32Array {
+  const y = new Float32Array(n * n * s), M = n >> 1, o = new Float32Array(M * M * s);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let c = 0, k = (i * n + j) * e; c < e; c++, k++) {
+    const v = x[k]!; if (!v) continue; // une case vide n'apporte rien
+    for (let u = Math.max(0, 1 - i), U = Math.min(3, n - i + 1); u < U; u++) for (let t = Math.max(0, 1 - j), T = Math.min(3, n - j + 1); t < T; t++) {
+      const p = ((i + u - 1) * n + j + t - 1) * s, q = (((2 - u) * 3 + (2 - t)) * e + c) * s; for (let f = 0; f < s; f++) y[p + f]! += v * w[q + f]!;
+    }
+  }
+  for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) for (let f = 0; f < s; f++) { const p = (2 * i * n + 2 * j) * s + f, L = n * s; o[(i * M + j) * s + f] = Math.max(0, Math.max(y[p]!, y[p + s]!, y[p + L]!, y[p + L + s]!) + b[f]!); }
+  return o;
+}
+
 export function signes(m: Modele): Signes {
-  const { classes, cote: N, cache: H, e1, e2, b1, b2 } = m, p1 = octets(m.p1), p2 = octets(m.p2), I = N * N + 1, C = classes.length, vus = new WeakMap<Tache, Float32Array>();
+  const { classes, cote: N, cache: H, f1, f2 } = m, poids = (s: string, e: number) => Float32Array.from(octets(s), (v) => v * e);
+  const c1 = poids(m.c1, m.ec1), c2 = poids(m.c2, m.ec2), p1 = poids(m.p1, m.ep1), p2 = poids(m.p2, m.ep2), d1 = Float32Array.from(m.d1), d2 = Float32Array.from(m.d2), C = classes.length, vus = new WeakMap<Tache, Float32Array>();
   return {
     classes, mesures: m.mesures, formes: m.formes,
     lire(t) {
       const deja = vus.get(t); if (deja) return deja;
-      const v = vignette(t, N), x = new Float32Array(I), h = new Float32Array(H), z = new Float32Array(C); x.set(v); x[I - 1] = Math.log(larg(t) / haut(t));
-      for (let j = 0; j < H; j++) h[j] = b1[j]!;
-      for (let i = 0; i < I; i++) { const xi = x[i]! * e1; if (xi) for (let j = 0, k = i * H; j < H; j++) h[j]! += xi * p1[k + j]!; }
-      let s = -Infinity;
-      for (let c = 0; c < C; c++) z[c] = b2[c]!;
-      for (let j = 0; j < H; j++) if (h[j]! > 0) { const hj = h[j]! * e2; for (let c = 0, k = j * C; c < C; c++) z[c]! += hj * p2[k + c]!; }
-      for (let c = 0; c < C; c++) s = Math.max(s, z[c]!);
-      let T = 0; for (let c = 0; c < C; c++) T += z[c] = Math.exp(z[c]! - s);
+      const v = filtrer(filtrer(vignette(t, N), N, 1, f1, c1, d1), N >> 1, f1, f2, c2, d2), I = v.length, h = Float32Array.from(m.b1), z = Float32Array.from(m.b2);
+      for (let i = 0; i <= I; i++) { const x = i < I ? v[i]! : Math.log(larg(t) / haut(t)); if (x) for (let j = 0, k = i * H; j < H; j++) h[j]! += x * p1[k + j]!; }
+      for (let j = 0; j < H; j++) if (h[j]! > 0) { const x = h[j]!; for (let c = 0, k = j * C; c < C; c++) z[c]! += x * p2[k + c]!; }
+      const s = Math.max(...z); let T = 0;
+      for (let c = 0; c < C; c++) T += z[c] = Math.exp(z[c]! - s);
       for (let c = 0; c < C; c++) z[c]! /= T;
       vus.set(t, z); return z;
     },

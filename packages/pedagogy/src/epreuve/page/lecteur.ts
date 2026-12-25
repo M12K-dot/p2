@@ -9,10 +9,12 @@ import { malFormee, redresser } from "./forme";
 import type { Signes } from "./signes";
 
 export type Mot = Boite & { t: string; c: number; s: (Boite & { t: string; c: number })[] };
-export type Ligne = { texte: string; doute: boolean; zone: Boite; /** Confiance du signe le moins sûr. */ sur: number };
+export type Ligne = { texte: string; doute: boolean; zone: Boite; /** Confiance du signe le moins sûr. */ sur: number; /** Signes lus et leur place, dans l'ordre. */ suite?: Vu[] };
+/** Signe lu à un endroit de l'image. */
+export type Vu = Boite & { c: string };
 /** Élément d'une ligne : une tache d'encre, ou un bloc déjà lu (fraction, racine). */
-type El = Boite & { ta?: Tache; bloc?: string; genre?: "frac" | "racine"; p: number; axe?: number; pied?: number };
-type Signe = Boite & { c: string; p: number; niv: -1 | 0 | 1; bloc?: boolean; genre?: "frac" | "racine" };
+type El = Boite & { ta?: Tache; bloc?: string; genre?: "frac" | "racine"; p: number; axe?: number; pied?: number; suite?: Vu[] };
+type Signe = Boite & { c: string; p: number; niv: -1 | 0 | 1; bloc?: boolean; genre?: "frac" | "racine"; suite?: Vu[] };
 
 const FLECHE = "\u20d7";
 const COLLES = new Set(["(", "[", "{", "√"]), FERME = new Set([")", "]", "}", ",", ";", ".", ":"]);
@@ -58,9 +60,9 @@ export function lecteur(sg: Signes) {
   }
 
   /** Suite de signes sur une même ligne → texte. `X` : hauteur des petites lettres autour ; `votes` : lettres vues par la lecture des mots. */
-  function rangee(entree: readonly El[], X: number, votes: Mot["s"], base0?: number): { s: string; p: number } {
+  function rangee(entree: readonly El[], X: number, votes: Mot["s"], base0?: number): { s: string; p: number; suite: Vu[] } {
     let es = entree.flatMap((e) => (e.bloc ? [e] : couper(e, X))).sort((a, b) => a.x0 - b.x0);
-    if (!es.length) return { s: "", p: 1 };
+    if (!es.length) return { s: "", p: 1, suite: [] };
     const corps = es.filter((e) => !e.bloc && haut(e) > 0.5 * X && !plat(e, X));
     // Taille des caractères et ligne d'écriture, lues sur les signes les plus sûrs.
     const surs = corps.map((e) => ({ e, t: tete(e) })).filter(({ t }) => t[1] > 0.6 && sg.mesures[t[0]]?.length && !"()[]{}/|∫√".includes(t[0]));
@@ -82,7 +84,7 @@ export function lecteur(sg: Signes) {
     }
     for (const e of es) {
       if (pris.has(e)) continue; pris.add(e);
-      if (e.bloc) { out.push({ x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c: e.bloc, p: e.p, niv: niveau(e.axe ?? my(e)), bloc: true, genre: e.genre }); continue; }
+      if (e.bloc) { out.push({ x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c: e.bloc, p: e.p, niv: niveau(e.axe ?? my(e)), bloc: true, genre: e.genre, suite: e.suite }); continue; }
       const libres = () => es.filter((f) => !pris.has(f) && !f.bloc);
       if (plat(e, X)) {
         const f = libres().find((f) => plat(f, X) && commun(e.x0, e.x1, f.x0, f.x1) > 0.7 && Math.abs(my(f) - my(e)) < 0.65 * X);
@@ -93,6 +95,7 @@ export function lecteur(sg: Signes) {
         if (pts.length === 2) { pts.forEach((p) => pris.add(p)); seul(englobe([e, ...pts]), "÷", 0.9); continue; }
         seul(e, "-", 0.95, niveau(my(e), 0.27)); continue;
       }
+      if (haut(e) < 0.42 * X && larg(e) > 1.5 * haut(e) && larg(e) < 1.6 * X && e.ta!.n > 0.75 * larg(e) * haut(e)) { seul(e, "-", 0.85, niveau(my(e), 0.27)); continue; }
       const petit = (haut(e) < 0.5 * X && larg(e) < 0.55 * X) || (haut(e) < 0.66 * X && larg(e) < 0.36 * X);
       if (petit) {
         const u = (base - my(e)) / em, haute = haut(e) > 1.35 * larg(e) || (e.y1 - base) / em > 0.075;
@@ -145,7 +148,8 @@ export function lecteur(sg: Signes) {
     }
     out.sort((a, b) => a.x0 - b.x0);
     for (const b of vecteurs) { const l = out.filter((s) => !s.bloc && /^\p{L}$/u.test(s.c) && mx(s) > b.x0 - 0.25 * X && mx(s) < b.x1 + 0.15 * X); if (l.length) l[l.length - 1]!.c += FLECHE; }
-    return ecrire(out, em);
+    const suite = out.flatMap((s) => s.suite ?? [{ x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, c: s.c }]);
+    return { ...ecrire(out, em), suite };
   }
 
   /** Signes placés → écriture en ligne de P2 : x^2, C_f, (a+b)/c, √(3). */
@@ -210,7 +214,7 @@ export function lecteur(sg: Signes) {
       if (racines.has(s)) {
         const c = els.filter((k) => k !== s && dedans(k, s, X)); if (!c.length) continue;
         const r = rangee(c, sousX(c, X), votes); const z = englobe([s, ...c]);
-        els = els.filter((k) => k !== s && !c.includes(k)); els.push({ ...z, bloc: /^[\p{L}\d,]+$/u.test(r.s) ? `√${r.s}` : `√(${r.s})`, genre: "racine", p: r.p, axe: (s.y0 + s.y1) / 2, pied: mediane(c.filter((k) => k.bloc || haut(k) > 0.4 * X).map((k) => k.pied ?? k.y1)) }); continue;
+        els = els.filter((k) => k !== s && !c.includes(k)); els.push({ ...z, bloc: /^[\p{L}\d,]+$/u.test(r.s) ? `√${r.s}` : `√(${r.s})`, genre: "racine", p: r.p, suite: [{ x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, c: "√" }, ...r.suite], axe: (s.y0 + s.y1) / 2, pied: mediane(c.filter((k) => k.bloc || haut(k) > 0.4 * X).map((k) => k.pied ?? k.y1)) }); continue;
       }
       const large = els.filter((k) => k !== s && mx(k) > s.x0 - 0.12 * X && mx(k) < s.x1 + 0.12 * X && k.x0 > s.x0 - 0.5 * X && k.x1 < s.x1 + 0.6 * X && !(haut(k) < 0.4 * X && larg(k) < 0.4 * X && mx(k) > s.x1 - 0.05 * X) && my(k) > s.y0 - 3.4 * X && my(k) < s.y1 + 3.4 * X);
       const cote = (up: boolean) => {
@@ -226,7 +230,7 @@ export function lecteur(sg: Signes) {
       if (!ok(za) || !ok(zb) || bord(za) || bord(zb)) continue;
       const x = sousX([...a, ...b], X), n = rangee(a, x, votes), d = rangee(b, x, votes);
       els = els.filter((k) => k !== s && !a.includes(k) && !b.includes(k));
-      els.push({ ...englobe([s, ...a, ...b]), bloc: `${quotient(serrer(n.s))}/${quotient(serrer(d.s))}`, genre: "frac", p: Math.min(n.p, d.p), axe: my(s) });
+      els.push({ ...englobe([s, ...a, ...b]), bloc: `${quotient(serrer(n.s))}/${quotient(serrer(d.s))}`, genre: "frac", p: Math.min(n.p, d.p), axe: my(s), suite: [...n.suite, ...d.suite] });
     }
     return els;
   }
@@ -291,11 +295,11 @@ export function lecteur(sg: Signes) {
   }
 
   const NOMBRE = /^[([]?\d+(?:[.,]\d+)?(?:%|pts?|h|cm|m|kg|g)?[)\]]?[.,;:]?$/, REPERE = /^(?:[IVX]{1,4}|\d{1,2}|[a-h])(?:[.\-]\d{1,2})*[.)\-:]*$/;
-  const PHRASE = /^[«"“(]?(?:[ldnscjmtLDNSCJMT]|qu|Qu|lorsqu|jusqu|puisqu|aujourd)?['’]?\p{L}{2,}(?:[-'’]\p{L}+)*[»"”)]?[.,;:?!…]*$/u;
+  const PHRASE = /^[«"“(]?(?:[ldnscjmtLDNSCJMT]|qu|Qu|lorsqu|jusqu|puisqu|aujourd)?['’]?\p{L}{2,}(?:[-'’]\p{L}+)*(?:\((?:e|s|es)\)s?)?-?[»"”)]?[.,;:?!…]*$/u;
   const SIGLE = /^(?:[A-Z]{2,4}|im\p{L}|[a-z]{2})$/u;
   function ligne(l: El[], ecrit: (x: number) => number, X: number, mots: readonly Mot[], votes: Mot["s"], figures: readonly Boite[]): Ligne | null {
     const z = englobe(l), ici = mots.filter((m) => m.y0 < z.y1 && m.y1 > z.y0 && m.x1 > z.x0 - X && m.x0 < z.x1 + X), libre = new Set(l);
-    const pieces: { x0: number; x1: number; s: string; p: number; phrase: boolean }[] = [];
+    const pieces: { x0: number; x1: number; s: string; p: number; phrase: boolean; suite?: Vu[] }[] = [], vus = (m: Mot): Vu[] => m.s.map(({ t, x0, y0, x1, y1 }) => ({ x0, y0, x1, y1, c: t }));
     for (const m of ici.map((m) => ajuster(m, ici)).sort((a, b) => a.x0 - b.x0)) {
       const s = l.filter((k) => libre.has(k) && mx(k) > m.x0 - 0.1 * X && mx(k) < m.x1 + 0.1 * X && my(k) > m.y0 - 0.35 * X && my(k) < m.y1 + 0.3 * X); if (!s.length || s.some((k) => k.bloc) || commun(m.y0, m.y1, z.y0, z.y1) < 0.5) continue;
       const lettres = m.t.replace(/[^\p{L}]/gu, ""), signesVus = s.filter((k) => haut(k) > 0.6 * X).length, chiffres = m.t.replace(/[^\d]/g, "").length;
@@ -314,15 +318,15 @@ export function lecteur(sg: Signes) {
       const gr = s.filter((k) => haut(k) > 0.6 * X).sort((a, b) => a.x0 - b.x0), trous = gr.slice(1).map((k, i) => k.x0 - gr[i]!.x1), tm = mediane(trous);
       if (mot && !/['’-]/.test(m.t) && gr.length > 2 && gr.length === lettres.length) { const t0 = trous[0]!, t1 = trous[trous.length - 1]!; if (t1 > 0.34 * X && t1 > tm + 0.22 * X || t0 > 0.34 * X && t0 > tm + 0.22 * X) {
         const der = t1 >= t0, iso = der ? gr[gr.length - 1]! : gr[0]!, reste = s.filter((k) => (der ? mx(k) < iso.x0 : mx(k) > iso.x1)), t = der ? m.t.replace(/\p{L}[^\p{L}]*$/u, "") : m.t.replace(/^[^\p{L}]*\p{L}/u, "");
-        if (COURTS.has(t.toLowerCase()) || t.length > 3) { reste.forEach((k) => libre.delete(k)); const b = englobe(reste); pieces.push({ x0: b.x0, x1: b.x1, s: t, p: 1, phrase: true }); continue; }
+        if (COURTS.has(t.toLowerCase()) || t.length > 3) { reste.forEach((k) => libre.delete(k)); const b = englobe(reste); pieces.push({ x0: b.x0, x1: b.x1, s: t, p: 1, phrase: true, suite: vus(m) }); continue; }
       } }
-      s.forEach((k) => libre.delete(k)); const b = englobe(s); pieces.push({ x0: b.x0, x1: b.x1, s: m.t, p: m.c > 60 ? 1 : 0.4 + m.c / 200, phrase: true });
+      s.forEach((k) => libre.delete(k)); const b = englobe(s); pieces.push({ x0: b.x0, x1: b.x1, s: m.t, p: m.c > 60 ? 1 : 0.4 + m.c / 200, phrase: true, suite: vus(m) });
     }
     // Le reste, entre deux mots : des formules.
     const bornes = pieces.map((p) => mx({ ...p, y0: 0, y1: 0 })).sort((a, b) => a - b), rang = (k: El) => bornes.filter((b) => b < mx(k)).length, groupes = new Map<string, El[]>();
     let suite = 0, fin = -Infinity, cle = -1;
     for (const k of l.filter((k) => libre.has(k))) { const r = rang(k); if (r !== cle || k.x0 - fin > 2.6 * X) suite++; cle = r; fin = Math.max(k.x0 - fin > 2.6 * X || r !== cle ? k.x1 : fin, k.x1); const c = `${suite}`; groupes.set(c, [...(groupes.get(c) ?? []), k]); }
-    for (const g of groupes.values()) { const r = rangee(g, X, votes, ecrit(mx(englobe(g)))), b = englobe(g); if (r.s) pieces.push({ x0: b.x0, x1: b.x1, s: r.s, p: r.p, phrase: false }); }
+    for (const g of groupes.values()) { const r = rangee(g, X, votes, ecrit(mx(englobe(g)))), b = englobe(g); if (r.s) pieces.push({ x0: b.x0, x1: b.x1, s: r.s, p: r.p, phrase: false, suite: r.suite }); }
     pieces.sort((a, b) => a.x0 - b.x0);
     // miettes à droite de la ligne, ou petit bout sans mot ni nombre : reste d'un dessin
     while (pieces.length > 1) { const d = pieces[pieces.length - 1]!, a = pieces[pieces.length - 2]!; if (!d.phrase && d.x0 - a.x1 > 4 * X && ((d.s.length < 8 && !/[\p{L}]|^\d/u.test(d.s)) || (d.s.length < 12 && malFormee(d.s)))) pieces.pop(); else break; }
@@ -334,7 +338,7 @@ export function lecteur(sg: Signes) {
     if (l.length < 4 && pieces.every((p) => p.p < 0.6)) return null;
     let texte = ""; pieces.forEach((p, i) => { const a = pieces[i - 1], t = a ? p.x0 - a.x1 : 0; texte += `${!a ? "" : t > 4 * X ? "    " : (t > 0.2 * X || (a.phrase && p.phrase)) && !/^[.,)\]]/.test(p.s) && !/[([]$/.test(a.s) ? " " : ""}${p.s}`; });
     texte = redresser(texte);
-    return { texte, doute: pieces.some((p) => p.p < 0.62) || malFormee(texte), zone: z, sur: Math.min(...pieces.map((p) => p.p)) };
+    return { texte, doute: pieces.some((p) => p.p < 0.62) || malFormee(texte), zone: z, sur: Math.min(...pieces.map((p) => p.p)), suite: pieces.flatMap((p) => p.suite ?? []) };
   }
   return { lignes };
 }

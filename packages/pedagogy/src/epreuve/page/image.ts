@@ -23,17 +23,54 @@ export function binariser(g: Gris): Uint8Array {
   const { w, h, d } = g, o = new Uint8Array(w * h), n = w * h;
   let nets = 0; for (let i = 0; i < n; i += 7) if (d[i]! < 40 || d[i]! > 215) nets++;
   if (nets > (0.97 * n) / 7) { for (let i = 0; i < n; i++) o[i] = d[i]! < 128 ? 1 : 0; return o; }
-  const r = Math.max(8, Math.round(Math.max(w, h) / 90)), col = new Float64Array(w), S = new Float64Array(w + 1);
+  const r = Math.max(8, Math.round(Math.max(w, h) / 90)), col = new Float64Array(w), S = new Float64Array(w + 1), seuil = voile(g);
   let y0 = 0, y1 = 0;
   for (let y = 0; y < h; y++) {
     const a = Math.max(0, y - r), b = Math.min(h, y + r + 1);
     while (y1 < b) { const k = y1 * w; for (let x = 0; x < w; x++) col[x]! += d[k + x]!; y1++; }
     while (y0 < a) { const k = y0 * w; for (let x = 0; x < w; x++) col[x]! -= d[k + x]!; y0++; }
     for (let x = 0; x < w; x++) S[x + 1] = S[x]! + col[x]!;
-    const k = y * w, H = b - a;
-    for (let x = 0; x < w; x++) { const p = Math.max(0, x - r), q = Math.min(w, x + r + 1), m = (S[q]! - S[p]!) / ((q - p) * H); o[k + x] = d[k + x]! < 0.8 * m - 4 ? 1 : 0; }
+    const k = y * w, H = b - a, [haute, pale] = seuil(y);
+    for (let x = 0; x < w; x++) { const p = Math.max(0, x - r), q = Math.min(w, x + r + 1), m = (S[q]! - S[p]!) / ((q - p) * H); const t = d[k + x]!; o[k + x] = t < haute[x]! && t < Math.max(0.8 * m - 4, Math.min(pale[x]!, 0.93 * m)) ? 1 : 0; }
   }
   return o;
+}
+
+/**
+ * Seuil du filigrane : un tampon gris ou le verso vu par transparence est bien plus
+ * pâle que l'écriture d'à côté. Donne, pour une ligne, la valeur au-dessus de laquelle
+ * un point n'est pas de l'encre, lissée d'une case à l'autre de la page.
+ */
+function voile({ w, h, d }: Gris): (y: number) => readonly [Float64Array, Float64Array] {
+  const c = Math.max(24, Math.round(Math.max(w, h) / 40)), W = Math.ceil(w / c), H = Math.ceil(h / c), fond = new Float64Array(W * H), noir = new Float64Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const t = new Uint32Array(256); let n = 0;
+    for (let y = j * c; y < Math.min(h, (j + 1) * c); y += 2) for (let x = i * c; x < Math.min(w, (i + 1) * c); x++) { t[d[y * w + x]!]!++; n++; }
+    let s = 0, v = 0; while (s < 0.012 * n) s += t[v++]!; noir[j * W + i] = v - 1;
+    while (s < 0.8 * n) s += t[v++]!; fond[j * W + i] = v - 1;
+  }
+  const ecart = fond.map((f, k) => f - noir[k]!), page = [...ecart].sort((a, b) => a - b)[Math.floor(0.85 * W * H)]!, T = new Float64Array(W * H), D = new Float64Array(W * H), clair = mediane([...fond]);
+  // un aplat de gris, ni encre ni papier, est un filigrane : son ton dit où mettre le seuil
+  const teinte = new Uint32Array(256); let encre = 0;
+  for (let y = 1; y < h - 1; y += 2) for (let x = 1, k = y * w + 1; x < w - 1; x++, k++) {
+    const v = d[k]!; if (v < clair - 0.55 * page) { encre++; continue; }
+    if (v < clair - 0.08 * page && Math.abs(d[k - 1]! - v) < 8 && Math.abs(d[k + 1]! - v) < 8 && Math.abs(d[k - w]! - v) < 8 && Math.abs(d[k + w]! - v) < 8) teinte[v]!++;
+  }
+  const somme = (a: number, b: number) => { let n = 0; for (let u = Math.max(0, a); u < Math.min(256, b); u++) n += teinte[u]!; return n; };
+  let ton = 0; for (let v = 0; v < 244; v++) { const n = somme(v, v + 12); if (n > 0.03 * encre && n > 2 * somme(v - 14, v - 2) && n > 1.5 * somme(v + 14, v + 26)) { ton = (clair - v) / page; break; } }
+  const part = ton > 0.2 ? 0.42 : 0.22, sol = ton > 0.08 ? 0.2 : 0.1;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    let m = 0; for (let v = Math.max(0, j - 2); v <= Math.min(H - 1, j + 2); v++) for (let u = Math.max(0, i - 2); u <= Math.min(W - 1, i + 2); u++) m = Math.max(m, ecart[v * W + u]!);
+    let p = 0; for (let v = Math.max(0, j - 1); v <= Math.min(H - 1, j + 1); v++) for (let u = Math.max(0, i - 1); u <= Math.min(W - 1, i + 1); u++) p = Math.max(p, ecart[v * W + u]!);
+    D[j * W + i] = fond[j * W + i]! - 0.45 * p; // écriture pâle ou floue : le seuil suit l'encre d'à côté
+    T[j * W + i] = fond[j * W + i]! - Math.max(part * m, sol * page);
+  }
+  const A = new Float64Array(w), B = new Float64Array(w);
+  return (y) => {
+    const fy = Math.min(H - 1, Math.max(0, y / c - 0.5)), j = Math.floor(fy), b = fy - j, J = Math.min(H - 1, j + 1);
+    for (const [M, L] of [[T, A], [D, B]] as const) for (let x = 0; x < w; x++) { const fx = Math.min(W - 1, Math.max(0, x / c - 0.5)), i = Math.floor(fx), a = fx - i, I = Math.min(W - 1, i + 1); L[x] = (1 - b) * ((1 - a) * M[j * W + i]! + a * M[j * W + I]!) + b * ((1 - a) * M[J * W + i]! + a * M[J * W + I]!); }
+    return [A, B];
+  };
 }
 
 export function taches(b: Uint8Array, w: number, h: number): Tache[] {
@@ -123,9 +160,24 @@ export function recoller(ts: readonly Tache[], X: number): Tache[] {
   return [...out];
 }
 
+/** Points de conduite d'une ligne à remplir : une longue file de points égaux et réguliers. */
+export function pointilles(ts: readonly Tache[], h: number): Set<Tache> {
+  const c = ts.filter((t) => haut(t) < h / 150 && larg(t) < h / 150 && larg(t) > 1 && haut(t) > 1 && larg(t) < 1.7 * haut(t) && haut(t) < 1.7 * larg(t) && t.n > 0.6 * larg(t) * haut(t)).sort((a, b) => a.x0 - b.x0), out = new Set<Tache>(), vus = new Set<Tache>(), pres = voisinage(c, h / 60);
+  for (const t of c) {
+    if (vus.has(t)) continue; vus.add(t); const file = [t]; let pas = 0;
+    for (let a = t; ;) {
+      const g = Math.max(haut(a), larg(a)), n = pres(a, 3.5 * g, 0.3 * g).filter((b) => mx(b) - mx(a) > 0.8 * g && !vus.has(b) && Math.abs(my(b) - my(a)) < 0.45 * g && haut(b) < 1.5 * haut(a) + 1 && haut(a) < 1.5 * haut(b) + 1).sort((p, q) => p.x0 - q.x0)[0];
+      if (!n) break; const d = mx(n) - mx(a); if (pas && Math.abs(d - pas) > 0.3 * pas + 1 && Math.abs(d - 2 * pas) > 0.3 * pas) break;
+      if (!pas || d < 1.5 * pas) pas = pas ? 0.8 * pas + 0.2 * d : d; vus.add(n); file.push(n); a = n;
+    }
+    if (file.length >= 12) for (const f of file) out.add(f);
+  }
+  return out;
+}
+
 /** Garde l'écriture ; retire poussières, filets, codes QR et dessins. */
 export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre {
-  const ts = toutes.filter((t) => t.y0 > 0 && t.y1 < h); // une ligne coupée par le bord ne se lit pas
+  const file = pointilles(toutes, Math.max(w, h)), ts = toutes.filter((t) => t.y0 > 0 && t.y1 < h && !file.has(t)); // une ligne coupée par le bord ne se lit pas
   const lettres = ts.filter((t) => haut(t) >= 7 && haut(t) < Math.max(h / 25, w / 30) && larg(t) < w / 15 && t.n > 14 && larg(t) > 1);
   // hauteur la plus fréquente parmi celles qui portent le plus d'encre : celle des petites lettres
   const H = new Float64Array(400); for (const t of lettres) H[Math.min(399, haut(t))]! += Math.min(haut(t), 40);

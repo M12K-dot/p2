@@ -53,6 +53,11 @@ function vecteurs(s: string): string {
 /** Remet une ligne lue dans l'écriture d'usage : ce qui n'est possible que d'une seule façon est écrit ainsi. */
 export function redresser(ligne: string): string {
   let s = ligne
+    // accent resté à côté de sa majuscule, puce lue comme un signe, trace devant un numéro
+    .replace(/´ ?(\p{L})/gu, (_, c: string) => (/[aeiouAEIOU]/.test(c) ? (c + "\u0301").normalize("NFC") : c)).replace(/^\s*[∞→~»•·] ?(?=\p{Lu}|\p{Ll}{3})/u, "- ").replace(/^[:;.,'’~]\s*(?=\d{1,2}\s?[.)] )/, "")
+    // chiffres vus comme des lettres : 1o^(-6), 6o, ipt
+    .replace(/(?<=\d[.,]?)[oO](?=[\d.,^)]|\b(?!\)))|(?<![\p{L}\d])[oO](?=[.,]\d)/gu, "0").replace(/(?<=\d ?[.·×x*] ?)[rIlti|][oO0](?=\^|_)/g, "10").replace(/(?<=(?:^|[\s(\[]))[iIltA|](?=pts?\)?\.?$)/g, "1").replace(/^(exercice|exercise|partie|part|situation|question|sujet) [iIlt|](?=\s?(?:[:.(\-–/]|$))/i, "$1 1")
+    .replace(/(?<=(?:^|[\s(\[])\d{1,2}(?:[.,]\d{1,2})?) ?[≠#]$/, " pt").replace(/(?<=\d) [xX] (?=\d)/g, " × ").replace(/(\d) ∘ ?(?=\))/g, "$1°")
     // fonctions et signes composés
     .replace(/(?<![\p{L}])s[1l|]n(?![\p{L}])/gu, "sin").replace(/(?<![\p{L}\d,])1n(?= ?[\dx(])/gu, "ln").replace(/(?<![\p{L}])In(?= ?[({]| [xt\d]\b)/gu, "ln")
     .replace(/(?<![\p{L}])ln(?=[xt](?![\p{L}]))/gu, "ln ")
@@ -65,7 +70,7 @@ export function redresser(ligne: string): string {
     // ions et particules
     .replace(/([A-Z][a-z]?\d)0(?=\d\^)/g, "$1O").replace(/(?<=[A-Z][a-z]?\d*)\^(\d) ?([-+])(?=\s*(?:$|[/.,;:)(])|\s{2})/g, "^($1$2)").replace(/(?<=[A-Z][a-z]?[A-Z]\d) ([-+]) ?(?=\/)/g, "^$1").replace(/(?<![\p{L}])([αβ]) ?([-+])(?=[ .,;)])/gu, "$1^$2")
     // un mot coupé par un faux indice, un barème mal terminé
-    .replace(/(?<=\p{Ll}{1,2})_[l1I](?=\p{Ll}{3})/gu, "i").replace(/(?<=\p{Ll}{2})_(?=\p{Ll}{2})/gu, "").replace(/(?<=\d ?)p\^?[flt]$/, "pt").replace(/(?<![\p{L}])([a-z])_[zε] ([a-z]) et ([a-z])(?![\p{L}])/gu, "$1, $2 et $3").replace(/(?<= )0,2[^\d\s]\S*(?= ?pts?$)/, "0,25")
+    .replace(/(?<=\p{Ll}{1,2})_[l1I](?=\p{Ll}{3})/gu, "i").replace(/(?<=\p{L}{2})_\(?[1lIı]\)?(?=[\p{Ll}-])/gu, "i").replace(/(?<![\p{L}\d])(\p{Ll})_[1lIı](?=\p{Ll}{4})/gu, "$1i").replace(/(?<=\p{Ll}{2})_(?=\p{Ll}{2})|(?<![\p{L}\d])(?<=\p{Ll})_(?=\p{Ll}{4})/gu, "").replace(/(?<=\d ?)p\^?[flt]$/, "pt").replace(/(?<![\p{L}])([a-z])_[zε] ([a-z]) et ([a-z])(?![\p{L}])/gu, "$1, $2 et $3").replace(/(?<= )0,2[^\d\s]\S*(?= ?pts?$)/, "0,25")
     // numéros en tête de ligne et ponctuation
     .replace(/ ([.,])(?=\s|$)/g, "$1").replace(/^[.,·'`\-\s]+(?=\p{Lu}|\d|[a-h]\))/u, "").replace(/^([1l|])(?= et [A-Z]\b)/, "I").replace(/(?<=\d ?pts?)['`.,]+$/, "").replace(/^\[1(?=\.\d)/, "I.1").replace(/^(I{1,3}(?:\.\d)*)\.[Ll](?= )/, "$1.1")
     .replace(/(?<!\.)\.{2}(?= [+])/g, "...").replace(/(?<!\.)\.{2}(?=\s)/g, ".").replace(/^(\d{1,2}), (?=\p{Lu})/u, "$1. ")
@@ -74,5 +79,6 @@ export function redresser(ligne: string): string {
   if (/\p{L}_\d/u.test(s)) s = s.replace(/(?<=\p{L})_I(?![\p{L}\d])/gu, "_1").replace(/(?<=\p{L})_\(I(\d)\)/gu, "_(1$1)");
   if (/(?<![\p{L}])x(?![\p{L}])/u.test(s) && !/[PEVF]\(X|al[ée]atoire|random/u.test(s)) s = s.replace(/(?<![\p{L}])X(?![\p{L}'])/gu, "x");
   if (/(?<![\p{L}])z(?![\p{L}])|complexe|affixe/u.test(s)) s = s.replace(/(?<![\p{L}])[Zz]_?([A-DGHM])(?![\p{L}])/gu, "z_$1");
+  if (/√/.test(s)) s = s.replace(/(?<=[-+=(] ?)V(?=\d)/g, "√");
   return vecteurs(s);
 }

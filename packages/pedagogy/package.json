@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
-    "./arcade-content": "./src/arcade-content.ts"
+    "./arcade-content": "./src/arcade-content.ts",
+    "./epreuve": "./src/epreuve/index.ts",
+    "./pdf-texte": "./src/epreuve/pdf-texte.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

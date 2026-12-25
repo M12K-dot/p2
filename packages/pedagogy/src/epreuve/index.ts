@@ -13,6 +13,7 @@ export { type Classe, type Matiere, competencesOuvertes } from "./programmes";
 export { type Candidat, type Reconnaissance, reconnaitre } from "./reconnaitre";
 export { type Corrige, resoudre } from "./resoudre";
 export { MAX_TEXTE, propre } from "./texte";
+export { type Exemple, type Methode, exempleProche, generateursProches, methode } from "./methode";
 
 export type QuestionAnalysee = QuestionLue & { avis: Reconnaissance["avis"]; candidats: Candidat[]; corrige: Corrige | null };
 

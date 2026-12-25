@@ -10,7 +10,7 @@ import { plat } from "./texte";
 
 export type Competence = BaseName | ScienceName;
 export const estScience = (c: string): c is ScienceName => Object.hasOwn(SCIENCES, c);
-export const nomCompetence = (c: Competence, l: Loc): string => (estScience(c) ? SCIENCES[c][l] : SKILL_NAMES[c][l === "en" ? 1 : 0]);
+export const nomCompetence = (c: Competence, l: Loc): string => (estScience(c) ? SCIENCES[c][l] : SKILL_NAMES[c]![l === "en" ? 1 : 0]);
 export const estCompetence = (c: string): c is Competence => estScience(c) || Object.hasOwn(SKILL_NAMES, c);
 
 const VIDES = new Set((

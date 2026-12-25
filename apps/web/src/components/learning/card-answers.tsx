@@ -6,7 +6,7 @@ import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 import { MathText } from "./math-text";
 import { GridStage, Notch, type Grid, type Lang } from "./board-kit";
-import { keepSeen, memoryStart, takeBack, touchCard, type MemoryState } from "@/lib/memory-board";
+import { memoryStart, touchCard, type Move } from "@/lib/memory-board";
 
 /**
  * Réponses qui se jouent : relier des cartes, trier dans des paniers, ranger,
@@ -36,66 +36,62 @@ function Verdict({ ok }: { ok: boolean }) {
 
 /**
  * Cartes mémo : les questions sont visibles, les réponses face cachée. L'élève
- * cherche d'abord de tête, puis retourne une carte et décide si c'est la bonne.
- * Rien n'est corrigé avant l'envoi du plateau entier.
- *
- * Une seule face est dessinée à la fois (pas de retournement 3D) ; la décision
- * se prend juste au-dessus des cartes, là où l'œil se trouve.
+ * cherche d'abord de tête, puis touche une carte : elle se retourne et reste
+ * visible ; il la touche encore pour la choisir. Tout se passe sous le doigt,
+ * sans bouton à aller chercher ailleurs sur l'écran.
  */
 export function MemoryAnswer({ parts, values, onChange, disabled, marks }: CardsProps) {
   const t = useT().answer;
   const ids = parts.map((p) => p.id);
   const [state, setState] = useState(() => memoryStart(ids, values));
+  const [move, setMove] = useState<Move | null>(null);
   const rights = parts[0]?.choices ?? [];
   const labelOf = (id: string | undefined) => rights.find((r) => r.id === id)?.label ?? "";
-  const cue = parts.find((p) => p.id === state.picked);
-  const apply = (r: { values: Record<string, string>; state: MemoryState }) => { onChange(r.values); setState(r.state); };
-  const small = "inline-flex min-h-11 items-center gap-2 rounded-2xl px-4 py-2 text-left font-semibold";
+  const at = parts.findIndex((p) => p.id === state.picked), cue = parts[at];
+  const touch = (card: string) => { const r = touchCard(ids, values, state, card); if (r.values !== values) onChange(r.values); setState(r.state); setMove(r.move); };
+  const free = rights.some((r) => state.open.includes(r.id) && !ids.some((p) => values[p] === r.id));
   return (
-    <fieldset disabled={disabled} className="space-y-4">
+    <fieldset disabled={disabled} className="space-y-3">
       <legend className="mb-2 text-sm text-encre-2">{t.memoryHelp}</legend>
       <ul className="grid gap-2 sm:grid-cols-2">
         {parts.map((p, i) => {
-          const linked = !!values[p.id];
+          const mine = labelOf(values[p.id]);
           return (
             <li key={p.id}>
-              <button type="button" aria-pressed={state.picked === p.id} onClick={() => setState({ picked: p.id, seen: state.seen })} data-jeu="gauche"
-                aria-label={`${p.label}${linked ? `, ${t.linkedTo(labelOf(values[p.id]))}` : ""}`}
-                className={cn(card, linked ? LINK[i % LINK.length] : "border-trait bg-white enabled:hover:border-ndop-300", state.picked === p.id && !disabled && "outline-3 outline-offset-2 outline-soleil-400")}>
-                <Tag n={i + 1} /><span className="min-w-0 break-words"><MathText>{p.label}</MathText></span>{marks && p.id in marks ? <Verdict ok={marks[p.id]!} /> : null}
+              <button type="button" aria-pressed={state.picked === p.id} onClick={() => { setState({ ...state, picked: p.id }); setMove(null); }} data-jeu="gauche"
+                aria-label={`${p.label}${mine ? `, ${t.linkedTo(mine)}` : ""}`}
+                className={cn(card, "touch-manipulation", mine ? LINK[i % LINK.length] : "border-trait bg-white enabled:hover:border-ndop-300", state.picked === p.id && !disabled && "outline-3 outline-offset-2 outline-soleil-400")}>
+                <Tag n={i + 1} />
+                <span className="min-w-0 break-words"><MathText>{p.label}</MathText>{mine ? <span className="block text-ndop-800"><MathText>{`→ ${mine}`}</MathText></span> : null}</span>
+                {marks && p.id in marks ? <Verdict ok={marks[p.id]!} /> : null}
               </button>
             </li>
           );
         })}
       </ul>
       {disabled ? null : (
-        <div className="flex min-h-14 flex-wrap items-center gap-2" aria-live="polite">
-          {state.seen && cue ? (
-            <>
-              <button type="button" onClick={() => apply(keepSeen(ids, values, state))} data-jeu="garder" className={cn(small, "bg-kola-500 text-white hover:bg-kola-600")}><Icon name="juste" size={17} /><span className="min-w-0 break-words">{t.keepCard} <MathText>{cue.label}</MathText></span></button>
-              <button type="button" onClick={() => setState({ ...state, seen: null })} className={cn(small, "border-2 border-trait bg-white hover:border-ndop-400")}><Icon name="retourner" size={17} />{t.turnBack}</button>
-            </>
-          ) : cue && values[cue.id] ? (
-            <>
-              <p className="min-w-0 text-sm text-encre-3">{t.placedFor} <b className="text-encre"><MathText>{cue.label}</MathText></b></p>
-              <button type="button" onClick={() => apply(takeBack(values, state))} data-jeu="retirer" className={cn(small, "border-2 border-trait bg-white hover:border-ndop-400")}><Icon name="retourner" size={17} />{t.removeCard}</button>
-            </>
-          ) : <p className="text-sm text-encre-3">{cue ? <>{t.thinkFirst} <b className="text-encre"><MathText>{cue.label}</MathText></b></> : t.allPlaced}</p>}
+        <div role="status" data-jeu="main" className="motif-ndop flex min-h-14 items-center gap-3 rounded-2xl px-4 py-2.5 text-white">
+          {cue ? <><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-soleil-400 font-display font-bold text-encre">{at + 1}</span>
+            <span className="min-w-0 leading-snug"><b className="block break-words"><MathText>{cue.label}</MathText></b><span className="text-sm text-ndop-100">{move === "reprise" ? t.taken : free ? t.tapAgain : t.tapCard}</span></span></>
+          : <span className="font-semibold">{t.memoryDone}</span>}
         </div>
       )}
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {rights.map((r, i) => {
-          const o = parts.findIndex((p) => values[p.id] === r.id), up = o >= 0 || state.seen === r.id || disabled;
+          const o = parts.findIndex((p) => values[p.id] === r.id), up = o >= 0 || state.open.includes(r.id) || disabled, pick = up && o < 0 && !disabled;
           return (
             <li key={r.id} className="grid">
-              <button key={up ? "face" : "dos"} type="button" onClick={() => setState(touchCard(ids, values, state, r.id))} data-jeu="droite" data-face={up ? "visible" : "cachee"}
-                aria-label={up ? `${r.label}${o >= 0 ? `, ${t.linkedTo(parts[o]!.label)}` : ""}` : t.hiddenCard(i + 1)}
-                className={cn("grid min-h-24 w-full animate-carte place-items-center rounded-2xl border-3 px-2 py-2", up ? (o >= 0 ? LINK[o % LINK.length] : "border-soleil-500 bg-white") : "motif-ndop border-ndop-300")}>
+              <button type="button" onClick={() => touch(r.id)} data-jeu="droite" data-face={o >= 0 ? "posee" : up ? "visible" : "cachee"}
+                aria-label={o >= 0 ? `${r.label}, ${t.linkedTo(parts[o]!.label)}` : up ? `${r.label}${pick && cue ? `, ${t.pickFor(cue.label)}` : ""}` : t.hiddenCard(i + 1)}
+                className={cn("grid min-h-26 w-full touch-manipulation overflow-hidden rounded-2xl border-3 transition-transform enabled:active:scale-[0.970]", up ? (o >= 0 ? LINK[o % LINK.length] : "border-soleil-500 bg-white") : "motif-ndop border-ndop-300")}>
                 {up ? (
-                  <span className="flex max-w-full items-center justify-center gap-1.5 text-center text-[0.930rem] leading-tight font-semibold">
-                    {o >= 0 ? <Tag n={o + 1} /> : null}<span className="min-w-0 break-words hyphens-auto"><MathText>{r.label}</MathText></span>
+                  <span key="face" className="flex animate-carte flex-col">
+                    <span className="flex flex-1 items-center justify-center gap-1.5 px-2 py-2 text-center text-[0.930rem] leading-tight font-semibold">
+                      {o >= 0 ? <Tag n={o + 1} /> : null}<span className="min-w-0 break-words hyphens-auto"><MathText>{r.label}</MathText></span>
+                    </span>
+                    {pick ? <span aria-hidden className="bg-kola-500 py-1.5 text-center text-sm font-bold text-white">{t.pickCard}</span> : null}
                   </span>
-                ) : <span aria-hidden className="grid size-10 rotate-45 place-items-center rounded-lg bg-soleil-400 font-display text-lg font-extrabold text-encre"><span className="-rotate-45">{i + 1}</span></span>}
+                ) : <span key="dos" aria-hidden className="grid size-10 rotate-45 animate-carte place-items-center self-center justify-self-center rounded-lg bg-soleil-400 font-display text-lg font-extrabold text-encre"><span className="-rotate-45">{i + 1}</span></span>}
               </button>
             </li>
           );
@@ -111,7 +107,9 @@ export function PairsAnswer({ parts, values, onChange, disabled, marks }: CardsP
   const rights = parts[0]?.choices ?? [];
   const ownerOf = (r: string) => parts.findIndex((p) => values[p.id] === r);
   const link = (r: string) => {
-    if (!picked) return;
+    // aucune carte en main (tout est relié), ou sa propre partenaire : toucher la reprend, au lieu de ne rien faire
+    const owner = parts[ownerOf(r)]?.id;
+    if (!picked || owner === picked) { if (owner) { onChange({ ...values, [owner]: "" }); setPicked(owner); } return; }
     const next = { ...values };
     for (const p of parts) if (next[p.id] === r) next[p.id] = "";
     next[picked] = r;

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/i18n/client";
 import type { Session } from "@/lib/leitner";
-import { foundIn, markDone, readLog, writeLog, type WayLesson } from "@/lib/memo-ways";
+import { foundIn, markDone, readLog, sheetCards, writeLog, type WayLesson } from "@/lib/memo-ways";
 import { Helps, LessonPicker, SortRow, WayEnd, useLesson, type WayProps } from "./parts";
 
 /** Se tester avant de relire : une feuille blanche, puis on ouvre la leçon et on compte ce qui manquait. */
@@ -27,7 +27,7 @@ function Sheet({ userId, lesson, onOpen, onAgain }: { userId: string; lesson: Wa
   const [text, setText] = useState(""), [paper, setPaper] = useState(false);
   const [had, setHad] = useState<Record<string, boolean>>({}), [found, setFound] = useState<string[]>([]);
   const [before, setBefore] = useState<{ ok: number; n: number } | null>(null), [filled, setFilled] = useState<Session | null>(null);
-  const cards = lesson.cards, missed = cards.filter((c) => had[c.id] === false), left = cards.filter((c) => had[c.id] === undefined).length, ok = cards.length - missed.length;
+  const cards = sheetCards(lesson.cards), missed = cards.filter((c) => had[c.id] === false), left = cards.filter((c) => had[c.id] === undefined).length, ok = cards.length - missed.length;
 
   const open = () => {
     const seen = paper ? [] : cards.filter((c) => foundIn(text, c.a)).map((c) => c.id);
@@ -61,7 +61,7 @@ function Sheet({ userId, lesson, onOpen, onAgain }: { userId: string; lesson: Wa
       <Button type="button" size="lg" data-finir disabled={left > 0} onClick={close}>{left ? t.left(left) : all.finish}</Button>
     </section>
   );
-  if (step === "fill") return <CardSession cards={missed} onJudge={judge} onStop={() => setStep("end")} onEnd={(s) => { setFilled(s); setStep("end"); }} />;
+  if (step === "fill") return <CardSession cards={missed} peers={lesson.cards} boxes={boxes} onJudge={judge} onStop={() => setStep("end")} onEnd={(s) => { setFilled(s); setStep("end"); }} />;
   return (
     <WayEnd title={t.result(ok, cards.length)} lesson={lesson} boxes={boxes} onAgain={onAgain} againLabel={all.other}>
       {before ? <p className="text-encre-2">{t.before(before.ok, before.n)}</p> : null}

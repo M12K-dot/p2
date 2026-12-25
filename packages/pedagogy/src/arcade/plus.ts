@@ -63,8 +63,11 @@ export function plusOf(c: ClassSpec): PlusSpec[] {
 
   const main = [...groups.values()][0]!;
   const skills = etapesOf(main.chapters);
-  const n = Math.min(3, Math.ceil(skills.length / 2)), etapes: GameSpec[] = [];
-  for (let i = 0; i < n; i++) etapes.push(["danse", ETAPES[i]![L], skills.filter((_, k) => k % n === i)]);
+  // Méthodes : une partie par leçon (deux méthodes au plus), pour ne pas mêler les leçons.
+  const lessonOf = (g: GenRef) => main.chapters.findIndex((ch) => ch.gens.some((x) => split(x).name === split(g).name.replace(/^etapes-/, "")));
+  const byCh = new Map<number, GenRef[]>(); for (const g of skills) byCh.set(lessonOf(g), [...(byCh.get(lessonOf(g)) ?? []), g]);
+  const packs = [...byCh.values()].flatMap((g) => Array.from({ length: Math.ceil(g.length / 2) }, (_, i) => g.slice(2 * i, 2 * i + 2)));
+  const etapes: GameSpec[] = packs.map((pk, i) => ["danse", i < ETAPES.length ? ETAPES[i]![L] : `${ETAPES[i % ETAPES.length]![L]} ${Math.floor(i / ETAPES.length) + 1}`, pk]);
   const quick: GenRef = YOUNG.has(c.level) ? "calcul-mental:2" : "calcul-mental";
   const mental: GameSpec[] = SENIOR.has(c.level)
     ? [["griot", t("L'échauffement du griot", "The griot's warm-up"), [quick, "estimation"]]]
@@ -75,14 +78,17 @@ export function plusOf(c: ClassSpec): PlusSpec[] {
     const caps = new Map<string, 1 | 2 | 3>();
     for (const ch of chapters) for (const g of ch.gens) { const { name, max } = split(g); caps.set(name, Math.max(caps.get(name) ?? 1, max) as 1 | 2 | 3); }
     const ref = (n: string, base: string): GenRef => { const m = caps.get(base)!; return (m < 3 ? `${n}:${m}` : n) as GenRef; };
-    const steps = ETAPE_SKILLS_PLUS.filter((k) => caps.has(k) && !used.has(k)).map((k) => { used.add(k); return ref(`etapes-${k}`, k); });
+    // une partie ne mêle que des compétences d'une même leçon (chapitre de la classe)
+    const ownerOf = (base: string) => chapters.findIndex((ch) => ch.gens.some((g) => split(g).name === base));
+    const byLesson = <T,>(xs: readonly [T, string][]) => { const m = new Map<number, T[]>(); for (const [x, base] of xs) { const k = ownerOf(base); m.set(k, [...(m.get(k) ?? []), x]); } return [...m.values()].flatMap((g) => Array.from({ length: Math.ceil(g.length / 2) }, (_, i) => g.slice(2 * i, 2 * i + 2))); };
+    const steps = ETAPE_SKILLS_PLUS.filter((k) => caps.has(k) && !used.has(k)).map((k): [GenRef, string] => { used.add(k); return [ref(`etapes-${k}`, k), k]; });
     const out: GameSpec[] = [];
-    for (let i = 0; i < steps.length; i += 2) { const nm = ETAPES_PLUS[named % ETAPES_PLUS.length]![L]; out.push(["danse", named >= ETAPES_PLUS.length ? `${nm} ${Math.floor(named / ETAPES_PLUS.length) + 1}` : nm, steps.slice(i, i + 2)]); named++; }
+    for (const pair of byLesson(steps)) { const nm = ETAPES_PLUS[named % ETAPES_PLUS.length]![L]; out.push(["danse", named >= ETAPES_PLUS.length ? `${nm} ${Math.floor(named / ETAPES_PLUS.length) + 1}` : nm, pair]); named++; }
     // Deux familles d'astuces par jeu : une partie mêle deux leçons voisines.
     const mine = (Object.entries(MALIN_BASE) as [MalinName, string][]).filter(([m, base]) => caps.has(base) && !used.has(m));
     mine.forEach(([m]) => used.add(m));
-    for (let i = 0; i < mine.length; i += 2) {
-      const [a, b] = [mine[i]!, mine[i + 1]];
+    for (const [a, b] of byLesson(mine.map((m): [[MalinName, string], string] => [m, m[1]]))) {
+      if (!a) continue;
       out.push(["griot", b ? `${MALIN_TITLES[a[0]][L]}, ${MALIN_TITLES[b[0]][L].replace(/^./, (x) => x.toLowerCase())}` : MALIN_TITLES[a[0]][L], b ? [ref(a[0], a[1]), ref(b[0], b[1])] : [ref(a[0], a[1])]]);
     }
     return out;
@@ -118,8 +124,12 @@ function keepPublished(level: string, p: PlusSpec, suite: string): PlusSpec {
     if (!was && !fresh.length) continue;
     fresh.forEach((x) => seen.add(x));
     // une suite reprend aussi des compétences du jeu d'origine : une partie ne repose pas cinq fois la même manche
-    const mix = [...fresh, ...g[2].filter((x) => !fresh.includes(x))].slice(0, Math.max(fresh.length, 5));
-    added.push([g[0], was ? `${g[1]}${suite}` : g[1], mix]);
+    // une suite reprend des compétences de son propre jeu, jamais d'une autre leçon
+    const mix = was ? [...new Set([...fresh, ...g[2]])].slice(0, Math.max(fresh.length, 5)) : [...g[2]];
+    const taken = new Set([...old.games, ...added].map((x) => x[1]));
+    let name = was ? `${g[1]}${suite}` : g[1];
+    for (let k = 2; taken.has(name); k++) name = `${g[1]}${suite} ${k}`;
+    added.push([g[0], name, mix]);
   }
   return { ...p, order: old.order, games: [...old.games, ...added] };
 }

@@ -12,7 +12,7 @@ import { publishJeux, seedJeux } from "../../../packages/db/prisma/seed-jeux";
 import { loadCouverture } from "../../../packages/db/prisma/couverture-au-deploiement";
 import prod from "./fixtures/jeux-prod-2026-12-25.json";
 
-const CLOSED = ["CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT"];
+const CLOSED = ["CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT", "CONCOURS_BEPC", "CONCOURS_BAC"];
 let db: PrismaClient;
 beforeAll(async () => {
   db = await freshDb();

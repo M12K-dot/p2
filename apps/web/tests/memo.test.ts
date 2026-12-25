@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
-import { GameRules, baseOfKey, currentRound, generate, type GameState } from "@p2/pedagogy";
+import { GameRules, MEMOS, baseOfKey, cardText, currentRound, generate, type GameState } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { publishJeux, seedJeux } from "../../../packages/db/prisma/seed-jeux";
@@ -60,7 +60,9 @@ describe("carnet mémo", () => {
   it("les cartes au-delà du niveau 2 ne sortent pas d'une classe qui s'y arrête", async () => {
     const all = (await db.exercise.findMany({ where: { generator: { contains: "-base." } }, select: { generator: true, chapter: { select: { academicLevel: { select: { code: true } } } } }, distinct: ["generator"] }));
     expect(all.length).toBeGreaterThan(0);
-    expect((await memoBook(form3)).chapters.flatMap((c) => c.skills).find((s) => s.id === "volume")?.cards.length ?? 0).toBeLessThan(12);
+    const shown = (await memoBook(form3)).chapters.flatMap((c) => c.skills), capped = shown.filter((s) => all.some((e) => e.chapter.academicLevel?.code === "FORM_3" && e.generator!.startsWith(`memo-${s.id}-base.`)));
+    expect(capped.length).toBeGreaterThan(0);
+    for (const s of capped) for (const c of MEMOS[s.id].plus!.cards) expect(s.cards.map((x) => x.q), s.id).not.toContain(cardText(c, "en")[0]);
   });
   it("une compétence due apparaît chez son élève, jamais chez un camarade", async () => {
     const other = await student("CM2", "CM-FR"), skill = await db.skill.findFirstOrThrow({ where: { code: "CM2_OPERATIONS" } });
@@ -68,6 +70,22 @@ describe("carnet mémo", () => {
     expect((await memoBook(cm2)).due.map((s) => [s.id, s.mastery])).toEqual([["operations", 0.4]]);
     expect(await dueCount(cm2)).toBe(1); expect(await dueCount(other)).toBe(0);
     expect(await dueCount(cm2, new Date(Date.now() - 86_400_000))).toBe(0);
+  });
+  it("chaque compétence mène à sa leçon : ouverte, elle s'ouvre vraiment ; fermée, le lien reste sur le chapitre", async () => {
+    const read = async (u: string) => (await memoBook(u)).chapters.flatMap((c) => c.skills.map((k) => ({ ...k, slug: c.slug })));
+    const linked = (await read(cm2)).filter((k) => k.lesson);
+    expect(linked.length).toBeGreaterThan(8); expect(linked.some((k) => k.lesson!.open)).toBe(true);
+    for (const k of linked) {
+      const [, chapter, lesson] = /^\/eleve\/chapitre\/([^/]+)(?:\/lecon\/([^/]+))?$/.exec(k.lesson!.href)!;
+      expect(chapter).toBe(k.slug); expect(!!lesson).toBe(k.lesson!.open);
+      if (lesson) expect((await learning.lessonPage(cm2, chapter!, lesson)).lesson.title).toBe(k.lesson!.title);
+    }
+    // valider une leçon ouvre la suivante, chez cet élève seulement
+    const shut = linked.find((k) => !k.lesson!.open)!, lessons = await db.lesson.findMany({ where: { chapter: { slug: shut.slug, academicLevel: { code: "CM2" } } }, orderBy: { order: "asc" } });
+    const before = lessons[lessons.findIndex((l) => l.title === shut.lesson!.title) - 1]!, other = await student("CM2", "CM-FR");
+    await db.lessonProgress.create({ data: { studentId: other, lessonId: before.id, status: "COMPLETED", completedAt: new Date() } });
+    expect((await read(other)).find((k) => k.id === shut.id)!.lesson!.open).toBe(true);
+    expect((await read(cm2)).find((k) => k.id === shut.id)!.lesson!.open).toBe(false);
   });
   it("réservé aux élèves", async () => {
     const t = (await registerUser(d(), { kind: "TEACHER", email: "prof.memo@ex.cm", password: "maths2026t", displayName: "Prof" })).userId;

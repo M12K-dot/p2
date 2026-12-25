@@ -14,7 +14,7 @@ import { memoBook, type MemoBook } from "./service";
  * de la matière : une leçon avec des cartes entre d'elle-même dans les activités.
  */
 export const lessonsOf = (book: Pick<MemoBook, "chapters">): WayLesson[] =>
-  book.chapters.flatMap((c) => c.skills.map((k) => ({ id: k.id, name: k.name, chapter: c.title, slug: c.slug, tips: k.tips, cards: k.cards, due: k.due, mastery: k.mastery })));
+  book.chapters.flatMap((c) => c.skills.map((k) => ({ id: k.id, name: k.name, chapter: c.title, slug: c.slug, tips: k.tips, cards: k.cards, due: k.due, mastery: k.mastery, lesson: k.lesson })));
 
 /** Une méthode à poser sur le chemin : un exemple pour apprendre l'ordre, un second, avec d'autres nombres, pour le retrouver. */
 export type Route = { method: string | null; learn: { goal: string; lines: string[] }; replay: { goal: string; lines: string[] } };

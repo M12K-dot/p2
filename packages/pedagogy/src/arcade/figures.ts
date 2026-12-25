@@ -20,4 +20,5 @@ export type Figure = { alt: string } & (
   | { kind: "table"; head: string[]; rows: string[][] }
 );
 /** Une manche à plusieurs réponses se joue en reliant des cartes, en triant dans des paniers, ou en retournant des cartes mémo. */
-export type Layout = "pairs" | "sort" | "memory";
+/** `copy` : les propositions sont les lignes d'une copie d'élève, dans l'ordre ; on touche la première qui est fausse. */
+export type Layout = "pairs" | "sort" | "memory" | "copy";

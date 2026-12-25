@@ -27,6 +27,8 @@ export const GameRules = z.object({
   passScore: z.number().min(0.1).max(1),
   /** Taux de réussite exigé à la fin pour gagner (jeux hors boss). */
   winAccuracy: z.number().min(0).max(1),
+  /** Quête : toutes les manches partagent la même histoire, donc le même tirage. */
+  thread: z.literal(true).optional(),
   boss: z.object({
     maxHp: z.number().int().min(10).max(1000),
     /** Dégâts de base par manche (cyclés), multipliés par le score de la manche. */
@@ -76,7 +78,7 @@ export function roundAt(rules: GameRules, state: GameState, index: number): { ge
   if (index < 0 || index >= totalRounds(rules)) return null;
   const extra = index >= rules.rounds.length;
   const spec = extra ? rules.boss!.extraRounds[(index - rules.rounds.length) % rules.boss!.extraRounds.length]! : rules.rounds[index]!;
-  return { generator: spec.generator as GeneratorKey, difficulty: spec.difficulty ?? (Math.min(state.baseDifficulty, spec.max ?? 3) as Difficulty), seed: roundSeed(state.seed, index), label: spec.label, extra };
+  return { generator: spec.generator as GeneratorKey, difficulty: spec.difficulty ?? (Math.min(state.baseDifficulty, spec.max ?? 3) as Difficulty), seed: roundSeed(state.seed, rules.thread ? 0 : index), label: spec.label, extra };
 }
 
 export const currentRound = (rules: GameRules, state: GameState) => state.status === "IN_PROGRESS" ? roundAt(rules, state, state.results.length) : null;

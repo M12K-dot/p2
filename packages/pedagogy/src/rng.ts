@@ -1,6 +1,6 @@
 /** Hasard reproductible et types partagés par tous les générateurs. */
 export type Difficulty = 1 | 2 | 3;
-export type InputKind = "roots" | "number" | "coefficients" | "choice" | "expression" | "text" | "order" | "point" | "curve" | "interval" | "angles" | "bars";
+export type InputKind = "roots" | "number" | "coefficients" | "choice" | "expression" | "text" | "order" | "point" | "curve" | "interval" | "angles" | "bars" | "shape" | "spots" | "signs" | "region" | "area" | "tree" | "witness";
 
 export class Rng {
   private s: number;

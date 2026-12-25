@@ -17,6 +17,8 @@ import {
   AnglesSpec, BarsSpec, BoardSpec, CurveSpec, IntervalSpec, complement, curveOf, curveText, inGrid, intervalText, parseAngles, parseBars, parseHandles,
   parseIntervals, radText, ratOf, sameBounds, sameCoeffs, sameSet as sameIntervals, segOf, valueAt, vertexOf, type Coeffs,
 } from "./boards";
+import { PLUS_TYPES, PlusSpec, gradePlus } from "./boards-plus";
+import { isPlus, type AnyBoardSpec } from "./boards-all";
 
 const rationalString = z.string().regex(/^-?\d+(\/\d+)?$/, "rationnel attendu, ex. -3/2");
 export const QuadCtx = z.object({ a: rationalString, b: rationalString, c: rationalString });
@@ -90,7 +92,7 @@ const MultiStepSpec = z.object({
   parts: z.array(z.object({ id: z.string().regex(/^[a-z0-9_]+$/), label: z.string(), spec: SimpleSpec })).min(2).max(6),
 });
 /** Plateaux de manipulation (boards.ts) : une réponse à eux seuls, jamais une étape d'un exercice à plusieurs cases. */
-export const AnswerSpec = z.union([SimpleSpec, MultiStepSpec, BoardSpec]);
+export const AnswerSpec = z.union([SimpleSpec, MultiStepSpec, BoardSpec, PlusSpec]);
 export type AnswerSpec = z.infer<typeof AnswerSpec>;
 export type SimpleSpec = z.infer<typeof SimpleSpec>;
 
@@ -459,12 +461,13 @@ function gradePoint(spec: z.infer<typeof PointSpec>, raw: string): Result {
 
 // ───────── PLATEAUX DE MANIPULATION ─────────
 
-const BOARD_TYPES = new Set(["CURVE", "INTERVAL", "ANGLES", "BARS"]);
-export const isBoard = (s: AnswerSpec): s is BoardSpec => BOARD_TYPES.has(s.type);
+const BOARD_TYPES = new Set<string>(["CURVE", "INTERVAL", "ANGLES", "BARS", ...PLUS_TYPES]);
+export const isBoard = (s: AnswerSpec): s is AnyBoardSpec => BOARD_TYPES.has(s.type);
 
-function gradeBoard(spec: BoardSpec, answer: Answer): Result {
+function gradeBoard(spec: AnyBoardSpec, answer: Answer): Result {
   try {
     const raw = asText(answer);
+    if (isPlus(spec)) return gradePlus(spec, raw, { tr, en: L === "en", verdict: (ok, score, given, expected, feedback) => ({ ...verdict(ok, score, null, given, expected), ...(feedback ? { feedback } : {}) }) });
     switch (spec.type) {
       case "CURVE": return gradeCurve(spec, raw);
       case "INTERVAL": return gradeInterval(spec, raw);

@@ -8,24 +8,31 @@ import { programmes } from "./gen-programmes";
 import { type EtapeName, etapeGens } from "./gen-etapes";
 import { type MemoName, memoGens } from "./gen-memo";
 import { MANIP_BASE, type ManipName, manip } from "./gen-manip";
+import { PLATEAU_BASE, type PlateauName, plateaux } from "./gen-plateaux";
+import { JUGE_BASE, type JugeName, juge } from "./gen-juge";
+import { QUETE_BASE, type QueteName, quetes } from "./gen-quetes";
 import { MALIN_BASE, type MalinName, malinGens } from "./gen-malin";
 
 /** Les types de question « de base » : un par compétence. */
 const BASE = { ...nombres, ...college, ...lycee, ...mental, ...programmes };
 export type BaseName = keyof typeof BASE & string;
 /** Variantes d'une compétence : cartes mémo, étapes à remettre dans l'ordre, manipulations. */
-export type VariantName = MemoName | EtapeName | ManipName | MalinName;
+export type VariantName = MemoName | EtapeName | ManipName | MalinName | PlateauName | JugeName | QueteName;
 export type ArcadeName = BaseName | VariantName;
-const LIB: Record<ArcadeName, Gen> = { ...BASE, ...memoGens, ...etapeGens, ...manip, ...malinGens };
+const LIB: Record<ArcadeName, Gen> = { ...BASE, ...memoGens, ...etapeGens, ...manip, ...malinGens, ...plateaux, ...juge, ...quetes };
 export type ArcadeKey = `${ArcadeName}.${Loc}.v1`;
 export const BASE_NAMES = Object.keys(BASE) as BaseName[];
-export const VARIANT_NAMES = [...Object.keys(memoGens), ...Object.keys(etapeGens), ...Object.keys(manip), ...Object.keys(malinGens)] as VariantName[];
+export const VARIANT_NAMES = [...Object.keys(memoGens), ...Object.keys(etapeGens), ...Object.keys(manip), ...Object.keys(malinGens), ...Object.keys(plateaux), ...Object.keys(juge), ...Object.keys(quetes)] as VariantName[];
 export const MALIN_NAMES = Object.keys(malinGens) as MalinName[];
+export const PLATEAU_NAMES = Object.keys(plateaux) as PlateauName[];
+export const JUGE_NAMES = Object.keys(juge) as JugeName[];
+export const QUETE_NAMES = Object.keys(quetes) as QueteName[];
 export const MANIP_NAMES = Object.keys(manip) as ManipName[];
 export const ARCADE_NAMES = Object.keys(LIB) as ArcadeName[];
 /** Compétence travaillée par un type de question : « memo-volume-base » et « volume » travaillent la même. */
+const VARIANT_BASE: Readonly<Record<string, BaseName>> = { ...MANIP_BASE, ...MALIN_BASE, ...PLATEAU_BASE, ...JUGE_BASE, ...QUETE_BASE };
 export const baseOf = (n: ArcadeName): BaseName =>
-  (Object.hasOwn(BASE, n) ? n : Object.hasOwn(MANIP_BASE, n) ? MANIP_BASE[n as ManipName] : Object.hasOwn(MALIN_BASE, n) ? MALIN_BASE[n as MalinName] : n.replace(/^(memo|etapes)-/, "").replace(/-base$/, "")) as BaseName;
+  (Object.hasOwn(BASE, n) ? n : Object.hasOwn(VARIANT_BASE, n) ? VARIANT_BASE[n] : n.replace(/^(memo|etapes)-/, "").replace(/-base$/, "")) as BaseName;
 
 const split = (k: string) => /^(.+)\.(fr|en)\.v1$/.exec(k);
 export function isArcadeKey(k: string): k is ArcadeKey {

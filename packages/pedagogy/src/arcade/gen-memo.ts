@@ -7,7 +7,7 @@
  * d'une AUTRE carte, et son explication dit laquelle.
  */
 import { type Body, type Ctx, type Gen, type Rng, choice, pairs, sort } from "./core";
-import { MEMOS, askOf, cardText, memoOf } from "./memos";
+import { MEMOS, askOf, cardText, gameCards, memoOf } from "./memos";
 import type { BaseName } from "./registry";
 
 type Pair = readonly [cue: string, answer: string];
@@ -43,7 +43,7 @@ function trueFalse(r: Rng, c: Ctx, deck: readonly Pair[], hints: string[]): Body
 }
 
 const make = (name: BaseName, base: boolean): Gen => (r, d, c) => {
-  const m = memoOf(name, base), deck = m.cards.map((x) => cardText(x, c.l)), hints = m.tips.map((t) => c.t(t[1], t[2])), ask = askOf(name, c.l);
+  const m = memoOf(name, base), deck = gameCards(name, base).map((x) => cardText(x, c.l)), hints = m.tips.map((t) => c.t(t[1], t[2])), ask = askOf(name, c.l);
   if (d === 1) return r.next() < 0.6 ? memory(r, c, deck, hints, ask) : recall(r, c, deck, hints, false, ask);
   if (d === 2) return recall(r, c, deck, hints, r.next() < 0.6, ask);
   return trueFalse(r, c, deck, hints);

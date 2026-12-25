@@ -86,11 +86,11 @@ export const PROG_MEMOS: Record<keyof typeof programmes, Memo> = {
   },
   "racines-complexes": {
     tips: [["phrase", "Δ négatif ? Pas de panique : √(−Δ) devient i√(−Δ), et les deux solutions sont conjuguées.", "Negative Δ? No problem: √(−Δ) becomes i√(−Δ), and the two solutions are conjugates."], ["image", "Les racines n-ièmes forment un polygone régulier posé sur un cercle.", "The nth roots form a regular polygon sitting on a circle."]],
-    cards: [["Solutions si Δ < 0", "(−b ± i√(−Δ))/2a", "Solutions if Δ < 0", "(−b ± i√(−Δ))/2a"], ["z² + 1 = 0", "z = i ou z = −i", "z² + 1 = 0", "z = i or z = −i"], ["Nombre de solutions de zⁿ = a", "n", "Number of solutions of zⁿ = a", "n"], ["Module des solutions de z³ = 8", "2", "Modulus of the solutions of z³ = 8", "2"]],
+    cards: [["Solutions si Δ < 0", "(−b ± i√(−Δ))/2a", "Solutions if Δ < 0", "(−b ± i√(−Δ))/2a"], ["z² + 1 = 0", "z = i ou z = −i", "z² + 1 = 0", "z = i or z = −i"], ["Nombre de solutions de zⁿ = a, avec a ≠ 0", "n", "Number of solutions of zⁿ = a, with a ≠ 0", "n"], ["Module des solutions de z³ = 8", "2", "Modulus of the solutions of z³ = 8", "2"]],
   },
   similitude: {
     tips: [["phrase", "z′ = az + b : le module de a donne le rapport, son argument donne l'angle.", "z′ = az + b: the modulus of a gives the ratio, its argument gives the angle."], ["test", "Le centre ne bouge pas : vérifie que ω = aω + b.", "The centre does not move: check that ω = aω + b."]],
-    cards: [["Rapport de z′ = 2iz", "2", "Ratio of z′ = 2iz", "2"], ["Angle de z′ = 2iz", "90°", "Angle of z′ = 2iz", "90°"], ["Centre de z′ = az + b", "b/(1 − a)", "Centre of z′ = az + b", "b/(1 − a)"], ["a réel positif", "homothétie", "a a positive real", "enlargement"], ["|a| = 1", "rotation", "|a| = 1", "rotation"]],
+    cards: [["Rapport de z′ = 2iz", "2", "Ratio of z′ = 2iz", "2"], ["Angle de z′ = 2iz", "90°", "Angle of z′ = 2iz", "90°"], ["Centre de z′ = az + b", "b/(1 − a)", "Centre of z′ = az + b", "b/(1 − a)"], ["a réel positif, a ≠ 1", "homothétie", "a positive real, a ≠ 1", "enlargement"], ["|a| = 1, avec a ≠ 1", "rotation", "|a| = 1, with a ≠ 1", "rotation"]],
   },
   "plans-3d": {
     tips: [["lien", "Les coefficients de x, y et z dans l'équation du plan sont les coordonnées d'un vecteur normal.", "The coefficients of x, y and z in the equation of a plane are a normal vector."], ["astuce", "Distance d'un point au plan : remplace ses coordonnées, puis divise par la norme du vecteur normal.", "Distance from a point to a plane: substitute its coordinates, then divide by the length of the normal vector."]],

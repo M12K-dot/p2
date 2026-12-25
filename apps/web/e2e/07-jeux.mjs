@@ -39,6 +39,9 @@ check(`les ${codes.length} jeux de Form 3 s'ouvrent`, ok === codes.length && cod
 r = await get("/eleve/memo"); check("carnet mémo sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/memo", "jeux.cm2"); check("carnet mémo de CM2 : cartes et techniques de sa classe", r.status === 200 && r.html.includes("Carnet mémo") && r.html.includes('id="memo-operations"') && !r.html.includes('id="memo-integrale"'), String(r.status));
 r = await get("/eleve/memo", "jeux.form3"); check("carnet mémo en anglais", r.status === 200 && r.html.includes("Memo book") && r.html.includes("Five ways to remember better") && !r.html.includes("Carnet mémo"));
+for (const [who, mots] of [["jeux.cm2", ["Que veux-tu revoir ?", "Trouve l'erreur", "Le sens et l'emploi", "Relire : "]], ["jeux.form3", ["What do you want to review?", "Find the mistake", "Meaning and use", "Read again: "]]]) {
+  r = await get("/eleve/memo", who); const vu = text(r.html).replace(/&#x27;|&#39;/g, "'"); check(`cartes de fond, choix et lien vers la leçon (${who})`, mots.every((m) => vu.includes(m)) && /href="\/eleve\/chapitre\/[^"]+\/lecon\/[^"#]+#entrainement"/.test(r.html), mots.filter((m) => !vu.includes(m)).join(", "));
+}
 const FACONS = ["tester", "espacer", "melanger", "expliquer", "chemin"];
 r = await get("/eleve/memo", "jeux.cm2"); check("chaque façon de retenir a son bouton", FACONS.every((f) => r.html.includes(`href="/eleve/memo/${f}"`)));
 for (const [who, lang, mots] of [["jeux.cm2", "fr", ["Ouvrir la leçon", "Ajouter une leçon|Ouverture de tes cartes", "Les trois leçons à mélanger", "À qui expliques-tu", "Mets tes vrais endroits"]], ["jeux.lsixth", "en", ["Open the lesson", "Add a lesson|Opening your cards", "The three lessons to mix", "Who are you explaining to", "Use your real places"]]]) {

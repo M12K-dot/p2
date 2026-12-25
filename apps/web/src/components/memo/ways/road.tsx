@@ -41,7 +41,7 @@ function Walk({ userId, lesson, route, onBusy, onOther }: { userId: string; less
   const start = () => {
     writeLog(userId, (l) => ({ ...l, places: names }));
     const list: Stop[] = route ? route.learn.lines.slice(0, PLACES).map((text) => ({ cue: null, text, card: null }))
-      : pickCards(lesson.cards, boxes, Date.now(), PLACES).map((c) => ({ cue: c.ask ? `${c.ask} : ${c.q}` : c.q, text: c.a, card: c.id }));
+      : pickCards(lesson.cards.filter((c) => c.short), boxes, Date.now(), PLACES).map((c) => ({ cue: c.ask ? `${c.ask} : ${c.q}` : c.q, text: c.a, card: c.id }));
     setStops(list); setAt(0); setShown(false); setMissed([]); setSlips(0); setWrong(null); setStep("put"); onBusy();
   };
   const placed = () => { if (at + 1 < n) setAt(at + 1); else { setAt(0); setShown(false); setStep("walk"); } };

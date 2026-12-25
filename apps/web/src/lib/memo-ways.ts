@@ -12,7 +12,15 @@ export const WAY_ICON = { tester: "test", espacer: "rythme", melanger: "contrast
 
 export type WayTip = { kind: string; label: string; text: string };
 /** Une leçon du carnet : une compétence, ses cartes, et ce que l'élève en sait déjà. */
-export type WayLesson = { id: string; name: string; chapter: string; slug: string; tips: WayTip[]; cards: FlashCard[]; due: boolean; mastery: number | null };
+export type WayLesson = { id: string; name: string; chapter: string; slug: string; tips: WayTip[]; cards: FlashCard[]; due: boolean; mastery: number | null; lesson?: { href: string; title: string; open: boolean } | null };
+
+/** Cartes qu'on peut retrouver devant une feuille blanche : ni erreur à corriger, ni exemple chiffré à deviner. */
+export const sheetCards = (cards: readonly FlashCard[]) => cards.filter((c) => c.kind !== "p" && c.kind !== "e");
+/** Ce qu'on raconte en une minute : ce que ça veut dire, quand s'en servir, l'erreur à éviter, puis les cartes à revoir. */
+export function talkCards(cards: readonly FlashCard[], rest: (left: FlashCard[], n: number) => FlashCard[], n: number): FlashCard[] {
+  const lead = (["s", "q", "p"] as const).flatMap((k) => cards.find((c) => c.kind === k) ?? []).slice(0, n), more = rest(cards.filter((c) => !c.kind), n - lead.length);
+  return [...lead.filter((c) => c.kind === "s"), ...more, ...lead.filter((c) => c.kind !== "s")];
+}
 
 /** Dans quel ordre proposer les leçons : à revoir, puis déjà travaillées (la plus fragile d'abord), puis le programme. */
 export function ranked<T extends Pick<WayLesson, "due" | "mastery">>(lessons: readonly T[]): T[] {

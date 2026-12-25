@@ -58,7 +58,7 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   "fraction-ranger": {
     tips: [["image", "Plus on est nombreux à partager, plus la part est petite : 1/8 < 1/5.", "The more people share, the smaller each share: 1/8 < 1/5."], ["lien", "Sers-toi de 1/2 comme repère : 3/7 est en dessous, 5/9 au-dessus.", "Use 1/2 as a landmark: 3/7 is below it, 5/9 is above it."]],
-    cards: [["La plus grande : 1/5 ou 1/8 ?", "1/5", "The larger: 1/5 or 1/8?", "1/5"], ["La plus grande : 3/7 ou 5/9 ?", "5/9", "The larger: 3/7 or 5/9?", "5/9"], ["La plus grande : 7/8 ou 9/10 ?", "9/10", "The larger: 7/8 or 9/10?", "9/10"], ["La plus petite : 2/3 ou 3/4 ?", "2/3", "The smaller: 2/3 or 3/4?", "2/3"], ["Fraction plus grande que 1", "le haut dépasse le bas", "Fraction greater than 1", "the top is bigger than the bottom"]],
+    cards: [["La plus grande : 1/5 ou 1/8 ?", "1/5", "The larger: 1/5 or 1/8?", "1/5"], ["La plus grande : 3/7 ou 5/9 ?", "5/9", "The larger: 3/7 or 5/9?", "5/9"], ["La plus grande : 7/8 ou 9/10 ?", "9/10", "The larger: 7/8 or 9/10?", "9/10"], ["La plus petite : 2/3 ou 3/4 ?", "2/3", "The smaller: 2/3 or 3/4?", "2/3"], ["Une fraction dépasse 1 quand", "le haut dépasse le bas", "A fraction is greater than 1 when", "the top is bigger than the bottom"]],
   },
   "fraction-quantite": {
     tips: [["phrase", "« De » veut dire « fois » : 3/4 de 200, c'est 3/4 × 200.", "\"Of\" means \"times\": 3/4 of 200 is 3/4 × 200."], ["geste", "Divise par le bas pour avoir une part, multiplie par le haut pour en prendre plusieurs.", "Divide by the bottom to get one part, multiply by the top to take several."]],
@@ -114,11 +114,11 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   angles: {
     tips: [["geste", "Déchire les trois coins d'un triangle en papier et colle-les : ils forment un angle plat, 180°.", "Tear off the three corners of a paper triangle and put them together: they make a straight line, 180°."], ["image", "Un triangle isocèle plié en deux : ses deux angles à la base se superposent.", "Fold an isosceles triangle in half: its two base angles match."]],
-    cards: [["Somme des angles d'un triangle", "180°", "Angles of a triangle add up to", "180°"], ["Un angle droit", "90°", "A right angle", "90°"], ["Chaque angle d'un triangle équilatéral", "60°", "Each angle of an equilateral triangle", "60°"], ["Un tour complet", "360°", "A full turn", "360°"], ["Isocèle, sommet 40° : chaque angle à la base", "70°", "Isosceles, top angle 40°: each base angle", "70°"]],
+    cards: [["Somme des angles d'un triangle", "180°", "Angles of a triangle add up to", "180°"], ["Un angle droit", "90°", "A right angle", "90°"], ["Mesure de chaque angle d'un triangle équilatéral", "60°", "Size of each angle of an equilateral triangle", "60°"], ["Un tour complet", "360°", "A full turn", "360°"], ["Isocèle, sommet 40° : mesure de chaque angle à la base", "70°", "Isosceles, top angle 40°: size of each base angle", "70°"]],
   },
   repere: {
     tips: [["phrase", "On marche avant de grimper : d'abord l'horizontale, ensuite la verticale.", "Along the corridor, then up the stairs: across first, then up."], ["lien", "Comme dans l'alphabet : x vient avant y.", "Just like the alphabet: x comes before y."]],
-    cards: [["Premier nombre du couple", "l'abscisse", "First number of the pair", "the x-coordinate"], ["Deuxième nombre du couple", "l'ordonnée", "Second number of the pair", "the y-coordinate"], ["Coordonnées de l'origine", "(0 ; 0)", "Coordinates of the origin", "(0 ; 0)"], ["Le point (3 ; 0) est", "sur l'axe horizontal", "The point (3 ; 0) is", "on the horizontal axis"], ["Le point (0 ; 3) est", "sur l'axe vertical", "The point (0 ; 3) is", "on the vertical axis"]],
+    cards: [["Premier nombre du couple", "l'abscisse", "First number of the pair", "the x-coordinate"], ["Deuxième nombre du couple", "l'ordonnée", "Second number of the pair", "the y-coordinate"], ["Coordonnées de l'origine", "(0 ; 0)", "Coordinates of the origin", "(0 ; 0)"], ["Où est le point (3 ; 0) ?", "sur l'axe horizontal", "Where is the point (3 ; 0)?", "on the horizontal axis"], ["Où est le point (0 ; 3) ?", "sur l'axe vertical", "Where is the point (0 ; 3)?", "on the vertical axis"]],
   },
   diagramme: {
     tips: [["geste", "Trois regards avant les barres : le titre, les axes, la graduation.", "Three looks before the bars: the title, the axes, the scale."], ["test", "Demande-toi combien vaut l'écart entre deux traits voisins : 1, 5, 10 ?", "Ask what the gap between two lines is worth: 1, 5, 10?"]],
@@ -190,7 +190,7 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   thales: {
     tips: [["phrase", "Petit sur grand, partout pareil : AM/AB = AN/AC = MN/BC.", "Small over big, the same everywhere: AM/AB = AN/AC = MN/BC."], ["histoire", "On raconte que Thalès a mesuré une pyramide avec son ombre : même soleil, donc mêmes proportions.", "The story goes that Thales measured a pyramid from its shadow: same sun, so same proportions."]],
-    cards: [["AM/AB = AN/AC = ?", "MN/BC"], ["Condition pour utiliser Thalès", "(MN) parallèle à (BC)", "Condition for the equal ratios", "MN parallel to BC"], ["AM = 2 et AB = 6 : rapport AM/AB", "1/3", "AM = 2 and AB = 6: ratio AM/AB", "1/3"], ["Rapport 1/3 et MN = 4 : BC", "12", "Ratio 1/3 and MN = 4: BC", "12"]],
+    cards: [["AM/AB = AN/AC = ?", "MN/BC"], ["Condition pour utiliser Thalès", "(MN) parallèle à (BC)", "Condition for the equal ratios", "MN parallel to BC"], ["AM = 2 et AB = 6 : AM/AB en fraction simplifiée", "1/3", "AM = 2 and AB = 6: AM/AB as a simplified fraction", "1/3"], ["Rapport 1/3 et MN = 4 : BC", "12", "Ratio 1/3 and MN = 4: BC", "12"]],
   },
   "trigo-rapport": {
     tips: [["phrase", "CAH SOH TOA : Cosinus = Adjacent/Hypoténuse, Sinus = Opposé/Hypoténuse, Tangente = Opposé/Adjacent.", "SOH CAH TOA: Sine = Opposite/Hypotenuse, Cosine = Adjacent/Hypotenuse, Tangent = Opposite/Adjacent."], ["geste", "Pose le doigt sur l'angle : l'adjacent touche ton doigt, l'opposé est en face, l'hypoténuse est la plus longue.", "Put your finger on the angle: the adjacent side touches it, the opposite faces it, the hypotenuse is the longest."]],
@@ -285,7 +285,7 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   "suite-nature": {
     tips: [["test", "Soustrais deux termes voisins, puis divise-les : ce qui reste constant donne la nature.", "Subtract neighbouring terms, then divide them: whatever stays constant tells you the type."], ["lien", "Arithmétique avance comme une droite, géométrique explose (ou s'éteint) comme une exponentielle.", "Arithmetic moves like a straight line, geometric explodes (or fades) like an exponential."]],
-    cards: [["uₙ₊₁ − uₙ constant", "arithmétique", "uₙ₊₁ − uₙ constant", "arithmetic"], ["uₙ₊₁ ÷ uₙ constant", "géométrique", "uₙ₊₁ ÷ uₙ constant", "geometric"], ["uₙ = n²", "ni l'une ni l'autre", "uₙ = n²", "neither"], ["uₙ = 3n + 2 : raison", "3", "uₙ = 3n + 2: common difference", "3"], ["uₙ = 5 × 2ⁿ : raison", "2", "uₙ = 5 × 2ⁿ: common ratio", "2"]],
+    cards: [["uₙ₊₁ − uₙ constant", "arithmétique", "uₙ₊₁ − uₙ constant", "arithmetic"], ["uₙ₊₁ ÷ uₙ constant", "géométrique", "uₙ₊₁ ÷ uₙ constant", "geometric"], ["uₙ = n² : arithmétique ou géométrique ?", "ni l'une ni l'autre", "uₙ = n²: arithmetic or geometric?", "neither"], ["uₙ = 3n + 2 : raison", "3", "uₙ = 3n + 2: common difference", "3"], ["uₙ = 5 × 2ⁿ : raison", "2", "uₙ = 5 × 2ⁿ: common ratio", "2"]],
   },
   "suite-somme": {
     tips: [["histoire", "On raconte que Gauss, écolier, a plié 1 + 2 + … + 100 en deux : 50 paires qui valent 101, soit 5 050.", "The story goes that young Gauss folded 1 + 2 + … + 100 in two: 50 pairs worth 101, so 5,050."], ["phrase", "Suite arithmétique : nombre de termes × moyenne du premier et du dernier.", "Arithmetic sequence: number of terms × average of the first and the last."]],
@@ -357,7 +357,7 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   integrale: {
     tips: [["phrase", "F du haut moins F du bas.", "F at the top minus F at the bottom."], ["image", "L'aire sous la courbe : au-dessus de l'axe elle compte en plus, en dessous elle compte en moins.", "The area under the curve: above the axis it counts as plus, below it counts as minus."]],
-    cards: [["Intégrale de f de a à b", "F(b) − F(a)", "Integral of f from a to b", "F(b) − F(a)"], ["Intégrale de f de a à a", "0", "Integral of f from a to a", "0"], ["On échange les deux bornes", "l'intégrale change de signe", "Swap the two limits", "the integral changes sign"], ["Valeur moyenne de f sur [a ; b]", "intégrale ÷ (b − a)", "Mean value of f on [a ; b]", "integral ÷ (b − a)"]],
+    cards: [["Intégrale de f de a à b, avec une primitive F", "F(b) − F(a)", "Integral of f from a to b, with an antiderivative F", "F(b) − F(a)"], ["Intégrale de f de a à a", "0", "Integral of f from a to a", "0"], ["On échange les deux bornes", "l'intégrale change de signe", "Swap the two limits", "the integral changes sign"], ["Valeur moyenne de f sur [a ; b]", "intégrale ÷ (b − a)", "Mean value of f on [a ; b]", "integral ÷ (b − a)"]],
   },
   "complexe-point": {
     tips: [["lien", "a + bi, c'est le point (a ; b) : partie réelle à l'horizontale, partie imaginaire à la verticale.", "a + bi is the point (a ; b): real part across, imaginary part up."], ["image", "Le conjugué est le reflet dans l'eau : l'axe réel est la surface.", "The conjugate is the reflection in water: the real axis is the surface."]],
@@ -385,7 +385,7 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   "point-moyen": {
     tips: [["image", "Le nuage de points est un essaim : G est son centre, et la droite d'ajustement passe par lui.", "The cloud of points is a swarm: G is its centre, and the best-fit line goes through it."], ["geste", "Méthode de Mayer : coupe le nuage en deux moitiés, prends le point moyen de chacune, relie-les.", "Two-group method: cut the cloud into two halves, take the mean point of each, join them."]],
-    cards: [["Point moyen G", "(moyenne des x ; moyenne des y)", "Mean point G", "(mean of x ; mean of y)"], ["Droite de Mayer", "passe par G₁ et G₂", "Two-group best-fit line", "goes through G₁ and G₂"], ["Pente de la droite (G₁G₂)", "(y₂ − y₁)/(x₂ − x₁)", "Gradient of the line G₁G₂", "(y₂ − y₁)/(x₂ − x₁)"], ["Prévoir y pour un x donné", "remplacer x dans l'équation", "Predict y for a given x", "put x into the equation"]],
+    cards: [["Point moyen G", "(moyenne des x ; moyenne des y)", "Mean point G", "(mean of x ; mean of y)"], ["Les 2 points qui définissent la droite de Mayer", "G₁ et G₂, points moyens des deux groupes", "The 2 points that define the two-group line", "G₁ and G₂, mean points of the two groups"], ["Pente de la droite (G₁G₂)", "(y₂ − y₁)/(x₂ − x₁)", "Gradient of the line G₁G₂", "(y₂ − y₁)/(x₂ − x₁)"], ["Prévoir y pour un x donné", "remplacer x dans l'équation", "Predict y for a given x", "put x into the equation"]],
   },
   congruences: {
     tips: [["image", "Une horloge : 15 h, c'est 3 h. Donc 15 ≡ 3 [12].", "A clock: 15:00 is 3 o'clock. So 15 ≡ 3 (mod 12)."], ["geste", "Grande puissance ? Calcule les premières et guette le premier reste qui revient (souvent 1) : le cycle est trouvé.", "Big power? Work out the first few and wait for a remainder to come back (often 1): you have the cycle."]],
@@ -437,7 +437,7 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   "quantite-mouvement": {
     tips: [["image", "Deux chariots qui se cognent : ce que l'un perd, l'autre le gagne. Le total ne bouge pas.", "Two trolleys bump: what one loses, the other gains. The total does not change."], ["geste", "Choisis un sens positif avec une flèche avant d'écrire : l'autre sens prend un signe −.", "Draw an arrow for the positive direction first: the other way takes a − sign."]],
-    cards: [["Quantité de mouvement", "masse × vitesse", "Momentum", "mass × velocity"], ["Impulsion", "force × durée", "Impulse", "force × time"], ["Choc sans force extérieure : la somme des mv après", "la même qu'avant", "Collision, no outside force: total mv afterwards", "the same as before"], ["Vitesses de deux chariots qui restent accrochés", "une seule vitesse commune", "Velocities of two trolleys that stick together", "one common velocity"], ["Coefficient de restitution e", "vitesse d'éloignement ÷ vitesse d'approche", "Coefficient of restitution e", "separation speed ÷ approach speed"]],
+    cards: [["Quantité de mouvement", "masse × vitesse", "Momentum", "mass × velocity"], ["Impulsion, à partir de la force F et de la durée t", "F × t", "Impulse, from the force F and the time t", "F × t"], ["Choc sans force extérieure : la somme des mv après", "la même qu'avant", "Collision, no outside force: total mv afterwards", "the same as before"], ["Vitesses de deux chariots qui restent accrochés", "une seule vitesse commune", "Velocities of two trolleys that stick together", "one common velocity"], ["Coefficient de restitution e", "vitesse d'éloignement ÷ vitesse d'approche", "Coefficient of restitution e", "separation speed ÷ approach speed"]],
   },
   coniques: {
     tips: [["contraste", "Un + entre les carrés : ellipse. Un − : hyperbole. Un seul carré : parabole.", "A + between the squares: ellipse. A −: hyperbola. Only one square: parabola."], ["image", "Coupe un cône : en biais, une ellipse ; bien droit vers le bas, une hyperbole ; parallèlement au bord, une parabole.", "Slice a cone: at a slant, an ellipse; straight down, a hyperbola; parallel to the sloping edge, a parabola."]],
@@ -449,7 +449,7 @@ export const MEMOS: Record<BaseName, Memo> = {
   },
   "croissance-ranger": {
     tips: [["contraste", "Au-delà de 1, les puissances grandissent. Entre 0 et 1, elles rapetissent : 0,5² = 0,25.", "Beyond 1, powers grow. Between 0 and 1, they shrink: 0.5² = 0.25."], ["image", "Le nombre 1 est un carrefour : √x, x, x² et x³ s'y croisent tous.", "The number 1 is a crossroads: √x, x, x² and x³ all meet there."]],
-    cards: [["Entre 0 et 1", "x³ < x² < x < √x", "Between 0 and 1", "x³ < x² < x < √x"], ["Au-delà de 1", "√x < x < x² < x³", "Beyond 1", "√x < x < x² < x³"], ["Quand x = 1", "tous égaux", "When x = 1", "all equal"], ["0,5²", "0,25", "0.5²", "0.25"], ["√0,25", "0,5", "√0.25", "0.5"]],
+    cards: [["Ordre de x, x², x³ et √x pour 0 < x < 1", "x³ < x² < x < √x", "Order of x, x², x³ and √x for 0 < x < 1", "x³ < x² < x < √x"], ["Ordre de x, x², x³ et √x pour x > 1", "√x < x < x² < x³", "Order of x, x², x³ and √x for x > 1", "√x < x < x² < x³"], ["Quand x = 1", "tous égaux", "When x = 1", "all equal"], ["0,5²", "0,25", "0.5²", "0.25"], ["√0,25", "0,5", "√0.25", "0.5"]],
   },
   ...PROG_MEMOS,
 };

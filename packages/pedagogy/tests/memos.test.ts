@@ -67,6 +67,28 @@ describe("contenu des mémos", () => {
   });
 });
 
+describe("plateaux de cartes à relier", () => {
+  it("jamais deux réponses de même valeur : une bonne association ne peut pas être refusée", () => {
+    const value = (s: string) => { try { return ev(s.replace(/(?<![√\d])\d+\/\d+/g, "($&)")); } catch { return null; } };
+    let boards = 0;
+    for (const key of new Set(ARCADE_CHAPTERS.flatMap((c) => c.pool.map((e) => e.generator)))) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= 12; seed++) {
+      if (key.endsWith(".fr.v1")) continue; // l'oracle lit les nombres écrits à l'anglaise ; les cartes sont les mêmes
+      const g = generate(key, seed, d); if ((g.layout !== "memory" && g.layout !== "pairs") || g.spec.type !== "MULTI_STEP") continue;
+      boards++;
+      for (const labels of [g.spec.parts.map((p) => p.label), (g.spec.parts[0]!.spec as { options: { label: string }[] }).options.map((o) => o.label)]) {
+        expect(new Set(labels.map((x) => x.trim().toLowerCase())).size, `${key} ${seed}`).toBe(labels.length);
+        const got = labels.map(value); got.forEach((v, i) => { if (v !== null) for (let j = 0; j < i; j++) if (got[j] !== null) expect(eq(v, got[j]!), `${key} ${d} ${seed} : « ${labels[i]} » = « ${labels[j]} »`).toBe(false); });
+      }
+    }
+    expect(boards).toBeGreaterThan(500);
+  });
+  it("aucune question de mémo n'accepte la réponse d'une autre carte du paquet : cas relevés et corrigés", () => {
+    // paquet, puis réponses qui ne doivent plus jamais voisiner : elles répondaient à la même question
+    for (const [n, ...twins] of [["parite", "f paire", "paire"], ["parite", "f impaire", "impaire"], ["numeration", "dix mille", "10 000"], ["thales", "(MN) parallèle à (BC)", "les droites sont parallèles"], ["interets", "capital + intérêts", "C × (1 + t/100)ⁿ"], ["pgcd-ppcm", "produit des deux nombres", "35"]] as const)
+      expect(memoOf(n).cards.filter((c) => (twins as readonly string[]).includes(c[1])).length, `${n} : ${twins.join(" / ")}`).toBeLessThanOrEqual(1);
+  });
+});
+
 describe("étapes dans l'ordre", () => {
   const lines = (name: string, seed: number, d: 1 | 2 | 3) => { const i = generate(arcadeKey(name as BaseName, "en"), seed, d); if (i.spec.type !== "ORDER") throw new Error(name); const at = new Map(i.spec.items.map((x) => [x.id, x.label])); return { goal: i.statement, seq: i.spec.expected.map((x) => at.get(x)!) }; };
   it("chaque ligne d'un calcul garde la valeur de la précédente", () => {

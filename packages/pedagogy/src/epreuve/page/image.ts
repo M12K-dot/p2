@@ -210,7 +210,30 @@ export function nettoyer(toutes: readonly Tache[], w: number, h: number): Encre 
 }
 const contient = (ts: readonly Tache[], r: Tache) => ts.some((t) => t !== r && haut(t) > 6 && t.x0 > r.x0 && t.x1 <= r.x1 + 4 && t.y0 >= r.y0 && t.y1 <= r.y1 + 4);
 
-export function preparer(g: Gris): Encre & { gris: Gris } {
+/** Un scan flou bouche les creux des lettres : on accentue ce qui dépasse de la moyenne d'à côté. */
+export function accentuer(g: Gris, r: number, force: number): Gris {
+  const { w, h, d } = g, m = new Float32Array(w * h), o = new Uint8Array(w * h), l = 2 * r + 1;
+  for (let y = 0; y < h; y++) { const k = y * w; let s = 0; for (let x = -r; x <= r; x++) s += d[k + Math.min(w - 1, Math.max(0, x))]!; for (let x = 0; x < w; x++) { m[k + x] = s / l; s += d[k + Math.min(w - 1, x + r + 1)]! - d[k + Math.max(0, x - r)]!; } }
+  const S = new Float32Array(w); for (let y = -r; y <= r; y++) { const k = Math.min(h - 1, Math.max(0, y)) * w; for (let x = 0; x < w; x++) S[x]! += m[k + x]!; }
+  for (let y = 0; y < h; y++) { const k = y * w, a = Math.max(0, y - r) * w, b = Math.min(h - 1, y + r + 1) * w; for (let x = 0; x < w; x++) { const v = d[k + x]!; o[k + x] = Math.min(255, Math.max(0, v + force * (v - S[x]! / l))); S[x]! += m[b + x]! - m[a + x]!; } }
+  return { w, h, d: o };
+}
+
+/** Largeur moyenne des bords de lettres, en points pour une page de 2 600 points de haut : une page nette est sous 1,2. */
+function flou({ w, h, d }: Gris): number {
+  let n = 0, s = 0;
+  const suivre = (k: number, pas: number, fin: number) => { let v = d[k]!, avant = v < 90 ? 0 : v > 200 ? 2 : 1, long = 0; for (let i = 1; i < fin; i++) { v = d[(k += pas)]!; const c = v < 90 ? 0 : v > 200 ? 2 : 1; if (c === 1) { long++; continue; } if (c !== avant && avant !== 1) { n++; s += long; } avant = c; long = 0; } };
+  for (let y = 0; y < h; y += 3) suivre(y * w, 1, w);
+  for (let x = 0; x < w; x += 3) suivre(x, w, h);
+  return ((s / Math.max(1, n)) * 2600) / Math.max(w, h);
+}
+
+/** Accentuation à donner à chacune des lectures d'une page ; rien pour une page nette. Un scan flou se lit aussi plus grand. */
+export const forces = (g: Gris): number[] => (flou(g) > 1.5 ? [1.5, 2.5, 1, 2, 1.5] : []);
+
+/** `force` : voir `forces`. */
+export function preparer(g0: Gris, force = 0): Encre & { gris: Gris } {
+  const g = force ? accentuer(g0, Math.max(2, Math.round(Math.max(g0.w, g0.h) / 520)), force) : g0;
   let gris = g, ts = taches(binariser(g), g.w, g.h), e = nettoyer(ts, g.w, g.h);
   const a = pente(e.taches, e.X);
   if (Math.abs(a) > 0.0035) { gris = tourner(g, a); ts = taches(binariser(gris), g.w, g.h); e = nettoyer(ts, g.w, g.h); }

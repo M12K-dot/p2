@@ -11,6 +11,14 @@ export type FlashCard = {
   old?: string;
   /** Une technique de la compétence, montrée quand la carte est ratée. */
   tip?: string;
+  /** Nature d'une carte de fond (sens, emploi, erreur, exemple, fait) et son nom affiché. */
+  kind?: "s" | "q" | "p" | "e" | "f"; label?: string;
+  /** Pourquoi c'est la réponse : une phrase montrée au verso. */
+  why?: string;
+  /** Réponse courte, qu'on peut proposer parmi d'autres ou faire écrire. */
+  short?: boolean;
+  /** Compétence de la carte, pour retrouver sa leçon. */
+  of?: string;
 };
 export type Boxes = Record<string, { b: number; at: number }>;
 /** Jours d'attente avant de revoir une carte, par boîte. */
@@ -42,6 +50,12 @@ export function dueCards(cards: FlashCard[], boxes: Boxes, now: number): FlashCa
   const due = cards.filter((c) => isDue(boxes[c.id], now));
   return [...mixed(due.filter((c) => boxes[c.id])), ...mixed(due.filter((c) => !boxes[c.id]))];
 }
+/**
+ * Le paquet de la séance : chaque compétence commence à un autre endroit de ses
+ * cartes, sinon la première séance ne montrerait que des définitions.
+ */
+export const staggered = (skills: readonly { cards: FlashCard[] }[]): FlashCard[] =>
+  skills.flatMap(({ cards }, i) => { const at = ((i % 3) * Math.ceil(cards.length / 3)) % Math.max(1, cards.length); return [...cards.slice(at), ...cards.slice(0, at)]; });
 /** Mélange par compétence : une carte de chacune, puis la deuxième de chacune… */
 export function mixed(cards: FlashCard[]): FlashCard[] {
   const by = new Map<string, FlashCard[]>();

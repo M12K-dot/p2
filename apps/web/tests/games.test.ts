@@ -77,7 +77,9 @@ const ALL = ["comprendre", "coefficients", "discriminant", "nombre-de-solutions"
 
 describe("jeux : accès", () => {
   it("un jeu verrouillé refuse de démarrer (403) et dit quoi faire", async () => {
-    const list = await games.gamesForChapter(ids.a!, CH);
+    const page = await games.gamesForChapter(ids.a!, CH);
+    if (page.kind !== "lesson") throw new Error(page.kind);
+    const list = page.lesson;
     expect(list.games).toHaveLength(5);
     expect(list.games.at(-1)!.boss).toBe(true);
     expect(list.games.every((g) => !g.unlocked && g.lockReason)).toBe(true);

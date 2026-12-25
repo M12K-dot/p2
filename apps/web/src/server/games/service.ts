@@ -8,7 +8,8 @@ import { Prisma } from "@p2/db";
 import { asUser, system } from "../db";
 import { consumeActivity, quotaMessage, QuotaExceeded } from "@/server/billing/entitlements";
 import { LearningError, chapterState, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
-import { arena, cardFor, configOf, langOf, type GameCard, type Lang } from "./catalog";
+import { arena, cardFor, configOf, langOf, type Lang } from "./catalog";
+import { lessonIn, subjectsOf, type LessonGames, type SubjectGames } from "@/lib/arena-view";
 import { hintsOf, reviewOf, type Review } from "../learning/review";
 import { stableUuid } from "../learning/token";
 import { award, loadRewardRules, type RewardSummary } from "../gamification/service";
@@ -25,12 +26,25 @@ import { award, loadRewardRules, type RewardSummary } from "../gamification/serv
 
 export type { GameCard, Lang } from "./catalog";
 
-export async function gamesForChapter(userId: string, chapterSlug: string): Promise<{ chapterTitle: string; classBoss: boolean; games: GameCard[] }> {
+/** La page des exercices d'une leçon : ses jeux, ses voisines dans la matière. `extra` et `boss` se rangent ailleurs que dans une leçon. */
+export type LessonPage =
+  | { kind: "lesson"; subject: Pick<SubjectGames, "code" | "name" | "nameEn">; subjects: number; lesson: LessonGames; index: number; count: number; before: LessonGames | null; after: LessonGames | null }
+  | { kind: "empty"; title: string }
+  | { kind: "boss" }
+  | { kind: "extra"; memo: boolean; subject: string };
+
+export async function gamesForChapter(userId: string, chapterSlug: string): Promise<LessonPage> {
   const a = await arena(userId);
-  const chapter = [...a.chapters, ...a.bosses].find((c) => c.slug === chapterSlug);
-  if (chapter) return { chapterTitle: chapter.title, classBoss: chapter.classBoss, games: chapter.games };
+  if (a.bosses.some((c) => c.slug === chapterSlug)) return { kind: "boss" };
+  const extra = a.chapters.find((c) => c.slug === chapterSlug && c.kind !== "lesson");
+  if (extra) return { kind: "extra", memo: extra.kind === "memo", subject: extra.subject.code };
+  const subjects = subjectsOf(a), found = lessonIn(subjects, chapterSlug);
+  if (found) {
+    const { subject: s, lesson, index, before, after } = found;
+    return { kind: "lesson", subject: { code: s.code, name: s.name, nameEn: s.nameEn }, subjects: subjects.length, lesson, index, count: s.lessons.length, before, after };
+  }
   // chapitre sans jeu : le contrôle de classe et de série se fait ici (404 sinon)
-  return { chapterTitle: (await chapterState(userId, chapterSlug)).chapter.title, classBoss: false, games: [] };
+  return { kind: "empty", title: (await chapterState(userId, chapterSlug)).chapter.title };
 }
 
 type Stored = { game: GameState };

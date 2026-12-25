@@ -1,10 +1,12 @@
 import "server-only";
 import {
-  ARCADE_PREFIX, GameRules, difficultyFor, emptyState, isExtraChapter, isMemoChapter, localeOfGenerator, maxLevel, openLevel, starsOf,
+  ARCADE_PREFIX, GameRules, baseOfKey, difficultyFor, emptyState, isExtraChapter, isMemoChapter, localeOfGenerator, maxLevel, openLevel, starsOf,
   type AdaptiveRules, type Difficulty, type SkillState,
 } from "@p2/pedagogy";
 import type { Tx } from "@p2/db";
 import { asUser } from "../db";
+import { homeOf, revisionTypeOf } from "@/lib/arena-view";
+import { BOSS_PLACE, revisionPlace } from "@/lib/game-places";
 import { LearningError, forStudent, loadRules, toState } from "../learning/service";
 
 /**
@@ -15,6 +17,8 @@ import { LearningError, forStudent, loadRules, toState } from "../learning/servi
  */
 
 export type Lang = "fr" | "en";
+/** Matières dont le boss ne dépend que de leurs propres jeux. */
+const SCIENCES = new Set(["PHYSICS", "CHEMISTRY", "PCT"]);
 type GameConfig = { pitch: string; unlockAfter: string[]; scene: string; /** Part des jeux de la classe à gagner avant ce boss. */ unlockShare: number | null };
 export const configOf = (c: unknown): GameConfig => {
   const o = (c ?? {}) as Partial<GameConfig>;
@@ -35,6 +39,10 @@ export type GameCard = {
   stars: 0 | Difficulty; maxStars: Difficulty; openLevel: Difficulty; suggested: Difficulty; suggestedReason: string;
   /** Avancement vers l'ouverture d'un boss de classe. */
   gate: { won: number; needed: number } | null;
+  /** Jeu de révision (cartes, étapes, calcul malin) : la leçon qu'il travaille à elle seule, sinon null. */
+  home: string | null;
+  /** Où ce jeu est rangé, et donc où ramener l'élève après la partie. Voir lib/game-places. */
+  place: string;
 };
 export type ArenaChapter = {
   id: string; slug: string; title: string; summary: string | null; subject: { code: string; name: string; nameEn: string | null };
@@ -99,6 +107,10 @@ export async function arena(userId: string): Promise<Arena> {
 
   const stateOf = new Map(data.progress.map((p) => [p.skillId, toState(p)]));
   const skillOf = new Map(data.exercises.map((e) => [`${e.chapterId}/${e.generator}`, e.skill]));
+  // Compétences travaillées, pour rattacher un jeu de révision à sa leçon.
+  const basesOf = (keys: (string | null)[]) => new Set(keys.flatMap((k) => (k && baseOfKey(k)) || []));
+  const lessonSkills = data.chapters.filter((c) => !isExtraChapter(c.slug) && !c.games.some((g) => isClassBoss(c.slug, configOf(g.config))))
+    .map((c) => ({ slug: c.slug, subject: c.subject.code, skills: basesOf(data.exercises.filter((e) => e.chapterId === c.id).map((e) => e.generator)) }));
   const all: ArenaChapter[] = data.chapters.map((c) => {
     const titles = new Map(c.lessons.map((l) => [l.slug, l]));
     let classBoss = false;
@@ -114,12 +126,14 @@ export async function arena(userId: string): Promise<Arena> {
       const missing = cfg.unlockAfter.filter((slug) => { const l = titles.get(slug); return !l || !data.done.has(l.id); });
       const plays = mine.reduce((n, h) => n + h.done, 0);
       const open = openLevel(rules, stars, s.d);
+      const extra = isExtraChapter(c.slug), home = extra ? homeOf(basesOf(rules.rounds.map((r) => r.generator)), lessonSkills.filter((l) => l.subject === c.subject.code)) : null;
       return [{
         code: g.code, name: g.name, pitch: cfg.pitch, mechanic: g.mechanic, scene: cfg.scene, boss: !!g.bossBattle, lang,
         unlocked: missing.length === 0,
         lockReason: missing.length ? (en ? `Complete first: ${missing.map((x) => `"${titles.get(x)?.title ?? x}"`).join(", ")}.` : `Termine d'abord : ${missing.map((x) => `« ${titles.get(x)?.title ?? x} »`).join(", ")}.`) : null,
         wins: mine.reduce((n, h) => n + h.won, 0), plays, bestAccuracy: plays ? Math.max(...mine.map((h) => h.best ?? 0)) : null, inProgress: mine.some((h) => h.live),
         stars, maxStars: maxLevel(rules), openLevel: open, suggested: Math.min(s.d, open) as Difficulty, suggestedReason: s.reason, gate: null,
+        home, place: isClassBoss(c.slug, cfg) ? BOSS_PLACE : !extra ? c.slug : home ?? revisionPlace(revisionTypeOf(cfg.scene), c.subject.code),
       }];
     });
     games.sort((a, b) => Number(a.boss) - Number(b.boss)); // le boss en dernier
@@ -128,21 +142,22 @@ export async function arena(userId: string): Promise<Arena> {
 
   // Boss de classe : il s'ouvre quand l'élève a gagné assez de jeux différents de sa classe.
   const regular = all.filter((c) => !c.classBoss), bosses = all.filter((c) => c.classBoss);
-  const pool = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX)).flatMap((c) => c.games);
-  const won = pool.filter((g) => g.wins > 0).length;
+  // Physique, chimie et PCT : chaque matière a son boss, qui ne compte que ses propres jeux. Les boss de maths ne comptent pas ceux des sciences.
+  const side = (subject: string) => (SCIENCES.has(subject) ? subject : "AUTRES");
   // Les cartes mémo et les défis comptent comme des victoires, mais ne relèvent pas la barre : le boss ne s'éloigne jamais quand on ajoute des jeux.
   // Seuls comptent les jeux de leçon arrivés avec le boss : un jeu ajouté plus tard à la classe ne recule pas la barre.
   const bornOf = new Map(data.chapters.flatMap((c) => c.games.map((g) => [g.code, g.createdAt.getTime()] as const)));
-  const lessonGames = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && c.kind === "lesson").flatMap((c) => c.games);
+  const lessonGames = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && c.kind === "lesson").flatMap((c) => c.games.map((g) => ({ code: g.code, side: side(c.subject.code) })));
   const shareOf = new Map(data.chapters.flatMap((c) => c.games.map((g) => [g.code, configOf(g.config).unlockShare] as const)));
-  for (const g of bosses.flatMap((b) => b.games)) {
-    const born = (bornOf.get(g.code) ?? Infinity) + 10 * 60_000, programme = lessonGames.filter((x) => (bornOf.get(x.code) ?? 0) <= born).length;
+  for (const [g, mine] of bosses.flatMap((b) => b.games.map((x) => [x, side(b.subject.code)] as const))) {
+    const won = regular.filter((c) => c.slug.startsWith(ARCADE_PREFIX) && side(c.subject.code) === mine).flatMap((c) => c.games).filter((x) => x.wins > 0).length;
+    const born = (bornOf.get(g.code) ?? Infinity) + 10 * 60_000, programme = lessonGames.filter((x) => x.side === mine && (bornOf.get(x.code) ?? 0) <= born).length;
     const needed = Math.ceil(programme * (shareOf.get(g.code) ?? 0));
     g.gate = { won: Math.min(won, needed), needed };
     if (won < needed) {
       const left = needed - won;
       g.unlocked = false;
-      g.lockReason = g.lang === "en" ? `Win ${left} more game${left > 1 ? "s" : ""} in your class to face this boss.` : `Gagne encore ${left} jeu${left > 1 ? "x" : ""} de ta classe pour affronter ce boss.`;
+      g.lockReason = g.lang === "en" ? `Win ${left} more game${left > 1 ? "s" : ""} ${mine === "AUTRES" ? "in your class" : "in this subject"} to face this boss.` : `Gagne encore ${left} jeu${left > 1 ? "x" : ""} ${mine === "AUTRES" ? "de ta classe" : "de cette matière"} pour affronter ce boss.`;
     }
   }
   const everything = all.flatMap((c) => c.games);

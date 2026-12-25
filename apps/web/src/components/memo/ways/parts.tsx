@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { MathText } from "@/components/learning/math-text";
 import { MemoTips } from "@/components/memo/memo-skill";
+import { LessonLinks } from "@/components/memo/flash-deck";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/i18n/client";
@@ -55,7 +56,7 @@ export function SortRow({ card, value, onChange, yes, no, note }: { card: FlashC
   const button = "min-h-11 flex-1 rounded-xl border-2 px-3 font-semibold";
   return (
     <li className="space-y-2.5 rounded-2xl border border-trait bg-white p-3.5">
-      <p className="leading-snug break-words"><span className="block text-encre-2">{card.ask ? `${card.ask} : ` : ""}<MathText>{card.q}</MathText></span><b className="text-lg text-ndop-800"><MathText>{card.a}</MathText></b></p>
+      <p className="leading-snug break-words"><span className="block text-encre-2">{card.ask ? `${card.ask} : ` : ""}<MathText>{card.q}</MathText></span><b className="text-lg text-ndop-800"><MathText>{card.a}</MathText></b>{card.why ? <span className="mt-1 block text-sm text-encre-2"><MathText>{card.why}</MathText></span> : null}</p>
       {note ? <p className="text-sm font-semibold text-kola-700">{note}</p> : null}
       <div className="flex gap-2">
         <button type="button" data-oui aria-pressed={value === true} onClick={() => onChange(true)} className={cn(button, value === true ? "border-kola-500 bg-kola-500 text-white" : "border-trait bg-white hover:border-kola-500")}>{yes}</button>
@@ -73,6 +74,7 @@ export function WayEnd({ title, children, lesson, boxes, onAgain, againLabel }: 
       <h2 className="text-2xl leading-tight font-bold">{title}</h2>
       {children}
       {plan ? <p className="text-sm font-semibold text-encre-2">{t.comesBack(plan.next)}</p> : null}
+      {lesson?.lesson ? <LessonLinks lesson={lesson.lesson} /> : null}
       <div className="flex flex-wrap gap-3">
         <Button type="button" data-encore onClick={onAgain}>{againLabel ?? t.again}</Button>
         <Link href="/eleve/memo" className={buttonClass("contour")}>{t.toBook}</Link>

@@ -52,7 +52,7 @@ export async function listChapters(db: PrismaClient, actor: Actor, filter: { sta
       ? { status: "IN_REVIEW", OR: [{ authorUserId: null }, { authorUserId: { not: actor.id } }] }
       : filter.status ? { status: filter.status } : {},
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
-    take: 200,
+    take: 1000, // toutes les classes et matières : au-delà de 200, des chapitres disparaissaient de la liste
     select: {
       id: true, title: true, slug: true, status: true, version: true, updatedAt: true,
       academicLevel: { select: { name: true, curriculum: { select: { subsystem: true } } } },

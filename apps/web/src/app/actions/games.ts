@@ -9,7 +9,8 @@ import { abandonGame, startGame, submitRound, type GameView } from "@/server/gam
 import type { RewardSummary } from "@/server/gamification/service";
 import type { Review } from "@/server/learning/review";
 import { setLeaderboardOptIn } from "@/server/gamification/service";
-import { ARCADE_PREFIX, type Difficulty, type Verdict } from "@p2/pedagogy";
+import { placePath, readPlace, sessionPath } from "@/lib/game-places";
+import type { Difficulty, Verdict } from "@p2/pedagogy";
 
 type Fail = { ok: false; error: string; reload?: boolean };
 const CODE = z.string().regex(/^[a-z0-9-]{1,80}$/);
@@ -23,26 +24,24 @@ const fail = (e: unknown): Fail => {
 };
 
 const LEVEL = z.coerce.number().int().min(1).max(3);
-/** Page de retour : l'arène pour un jeu de classe, la page du chapitre sinon. */
-const backTo = (chapter: string | undefined) => (chapter?.startsWith(ARCADE_PREFIX) ? "/eleve/jeux" : chapter ? `/eleve/chapitre/${chapter}/jeux` : "/eleve/jeux");
 
-/** Formulaire « Jouer » : ouvre (ou reprend) la partie puis envoie sur sa page. */
+/** Formulaire « Jouer » : ouvre (ou reprend) la partie puis envoie sur sa page. `chapter` est le lieu d'où part l'élève : il y revient. */
 export async function startGameFormAction(formData: FormData) {
   const s = await requireUser({ roles: ["STUDENT"] });
   const code = CODE.safeParse(formData.get("code"));
-  const chapter = CODE.safeParse(formData.get("chapter"));
+  const place = readPlace(formData.get("chapter"));
   const level = formData.has("level") ? LEVEL.safeParse(formData.get("level")) : null;
-  const back = backTo(chapter.data);
+  const back = placePath(place, code.success ? { game: code.data } : {});
   if (level && !level.success) redirect(back);
   if (!code.success) redirect(back);
   let view: GameView;
   try {
     view = await startGame(s.user.id, code.data, level?.data as Difficulty | undefined);
   } catch (e) {
-    if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`);
+    if (e instanceof LearningError) redirect(placePath(place, { game: code.data, error: e.message }));
     throw e;
   }
-  redirect(`/eleve/partie/${view.sessionId}`);
+  redirect(sessionPath(view.sessionId, view.game.chapterSlug, place));
 }
 
 const RoundInput = z.object({
@@ -66,7 +65,7 @@ export async function submitRoundAction(input: z.input<typeof RoundInput>): Prom
     if (r.view.status !== "IN_PROGRESS") {
       revalidatePath(`/eleve/chapitre/${r.view.game.chapterSlug}`, "layout");
       revalidatePath("/eleve/recompenses");
-      revalidatePath("/eleve/jeux");
+      revalidatePath("/eleve/jeux", "layout");
     }
     return { ok: true, ...r };
   } catch (e) { return fail(e); }
@@ -75,12 +74,12 @@ export async function submitRoundAction(input: z.input<typeof RoundInput>): Prom
 export async function abandonGameAction(formData: FormData) {
   const s = await requireUser({ roles: ["STUDENT"] });
   const id = ID.safeParse(formData.get("sessionId"));
-  const chapter = CODE.safeParse(formData.get("chapter"));
+  const place = readPlace(formData.get("chapter")), game = CODE.safeParse(formData.get("code"));
   if (id.success) {
     try { await abandonGame(s.user.id, id.data); }
     catch (e) { if (!(e instanceof LearningError)) throw e; }
   }
-  redirect(backTo(chapter.data));
+  redirect(placePath(place, game.success ? { game: game.data } : {}));
 }
 
 /** L'élève choisit lui-même d'apparaître (sous son pseudonyme) dans les classements. */

@@ -27,7 +27,7 @@ export function SpaceWay({ userId, lessons, wanted, lang }: WayProps) {
   const go = (name: string, list: FlashCard[]) => { setLast(null); setRun({ name, cards: list }); };
   const end = (s: Session) => { setLast(s); setRun(null); markDone(userId, "espacer"); };
 
-  if (run) return <section className="space-y-3" lang={lang}><h2 className="text-xl font-bold">{run.name}</h2><CardSession cards={run.cards} onJudge={judge} onStop={() => setRun(null)} onEnd={end} /></section>;
+  if (run) return <section className="space-y-3" lang={lang}><h2 className="text-xl font-bold">{run.name}</h2><CardSession cards={run.cards} peers={cards} boxes={boxes} onJudge={judge} onStop={() => setRun(null)} onEnd={end} /></section>;
   return (
     <div className="space-y-5">
       <ol className="grid grid-cols-5 gap-1 rounded-[var(--radius-card)] border border-trait bg-white p-3" aria-label={t.stepsAria}>

@@ -1,5 +1,5 @@
 // Jeux de classe : accueil, arène, ouverture d'une partie, niveau fermé, autre classe, autre élève, anglais.
-import { check, done, forms, get, post, q, text } from "./lib.mjs";
+import { check, done, gamePages, get, post, q, text } from "./lib.mjs";
 
 // relecture d'un boss de classe : le relecteur voit les jeux et leurs questions
 const [b] = await q("select c.id from chapters c join academic_levels l on l.id = c.academic_level_id where c.slug = 'jeux-boss' and l.code = 'CM2'");
@@ -7,16 +7,18 @@ let r = await get(`/admin/contenu/${b.id}`, "e2e.admin"); check("aperçu d'un bo
 r = await get("/"); check("accueil : classes et jeux réels", r.status === 200 && /\d+ jeux, 16 classes/.test(text(r.html)) && r.html.includes("Upper Sixth"), text(r.html).match(/\d+ jeux[^<]*/)?.[0]);
 r = await get("/eleve/jeux"); check("arène sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/jeux", "jeux.cm2");
-const tuiles = forms(r.html).filter((f) => f.includes('name="code"'));
-check("arène de CM2 : les 10 jeux du programme, les jeux de mémo et de méthode, boss fermé", r.status === 200 && tuiles.filter((f) => !/jeux-cm2-(memo|defis)-/.test(f)).length === 10 && tuiles.some((f) => f.includes("jeux-cm2-memo-1")) && tuiles.some((f) => f.includes("jeux-cm2-defis-1")) && r.html.includes("Le Sage du baobab") && text(r.html).includes("0 / 5 jeux gagnés"), String(r.status));
-check("aucun jeu d'une autre classe", ![...r.html.matchAll(/name="code" value="([^"]+)"/g)].some((m) => !m[1].startsWith("jeux-cm2-")));
+const cm2 = await gamePages("jeux.cm2"), tuiles = Object.keys(cm2.of), vrais = (l) => l.filter((c) => !/-(memo|defis)-/.test(c));
+check("arène de CM2 : les 13 jeux du programme, les jeux de mémo et de méthode, boss fermé", r.status === 200 && vrais(tuiles).length === 13 && tuiles.includes("jeux-cm2-memo-1") && tuiles.includes("jeux-cm2-defis-1") && r.html.includes("Le Sage du baobab") && text(r.html).includes("0 / 7 jeux gagnés"), `${r.status} ${vrais(tuiles).length}`);
+check("l'arène ne montre aucun exercice : seulement des leçons à choisir", cm2.pages[0].codes.length === 0 && r.html.includes("Choisis ta leçon") && (r.html.match(/id="lecon-jeux-/g) ?? []).length === 4);
+const lecon = "/eleve/chapitre/jeux-problemes/jeux";
+check("aucun jeu d'une autre classe", tuiles.every((c) => c.startsWith("jeux-cm2-")));
 r = await get("/eleve", "jeux.cm2"); check("tableau de bord : arène et missions du jour", r.status === 200 && r.html.includes("Les jeux de ta classe") && r.html.includes("Missions du jour"));
 const form = (code) => (f) => f.includes(`value="${code}"`);
-r = await post("/eleve/jeux", "jeux.cm2", form("jeux-cm2-problemes-1"), { level: "3" });
-check("niveau 3 forcé → refusé avec l'explication", r.status === 303 && r.loc.startsWith("/eleve/jeux?erreur="), `${r.status} ${r.loc}`);
-r = await post("/eleve/jeux", "jeux.cm2", form("jeux-cm2-problemes-1"), { code: "jeux-form-3-equations-1", level: "1" });
-check("jeu d'une autre classe → refusé", r.status === 303 && r.loc.startsWith("/eleve/jeux?erreur="), `${r.status} ${r.loc}`);
-r = await post("/eleve/jeux", "jeux.cm2", form("jeux-cm2-problemes-1"), { level: "1" });
+r = await post(lecon, "jeux.cm2", form("jeux-cm2-problemes-1"), { level: "3" });
+check("niveau 3 forcé → refusé avec l'explication, sur la même leçon", r.status === 303 && r.loc.startsWith(`${lecon}?erreur=`) && r.loc.endsWith("#jeux-cm2-problemes-1"), `${r.status} ${r.loc}`);
+r = await post(lecon, "jeux.cm2", form("jeux-cm2-problemes-1"), { code: "jeux-form-3-equations-1", level: "1" });
+check("jeu d'une autre classe → refusé", r.status === 303 && r.loc.startsWith(`${lecon}?erreur=`), `${r.status} ${r.loc}`);
+r = await post(lecon, "jeux.cm2", form("jeux-cm2-problemes-1"), { level: "1" });
 check("partie ouverte", r.status === 303 && /^\/eleve\/partie\/[0-9a-f-]{36}$/.test(r.loc), `${r.status} ${r.loc}`);
 const partie = r.loc;
 r = await get(partie, "jeux.cm2"); check("page de partie", r.status === 200 && r.html.includes("Marchand à Mokolo") && text(r.html).includes("Manche 1 sur 5"), String(r.status));
@@ -25,17 +27,21 @@ r = await get(partie, "jeux.cm2bis"); check("partie d'un autre élève → 404",
 r = await get(partie, "jeux.form3"); check("partie d'un élève d'une autre classe → 404", r.status === 404, String(r.status));
 // une page par type de figure et de saisie : chaque jeu de Form 3 s'ouvre sans erreur, en anglais
 r = await get("/eleve/jeux", "jeux.form3");
-check("arène en anglais", r.html.includes('<html lang="en"') && r.html.includes("Games for my class") && r.html.includes("Tap a star to play") && !r.html.includes("Touche une étoile pour jouer"));
-const codes = [...new Set([...r.html.matchAll(/value="(jeux-form-3-[a-z0-9-]+)"/g)].map((m) => m[1]))].filter((c) => !/-(phy|chi)-/.test(c)); // physique et chimie : 09-sciences
+check("arène en anglais", r.html.includes('<html lang="en"') && r.html.includes("Games for my class") && r.html.includes("Choose your lesson") && !r.html.includes("Choisis ta leçon"));
+const form3 = await gamePages("jeux.form3"), codes = Object.keys(form3.of).filter((c) => !/-(phy|chi)-/.test(c)); // physique et chimie : 10-sciences
+check("pages de leçon en anglais", form3.pages.slice(1).every((p) => p.status === 200 && !/Touche une étoile|Leçon suivante|S'exercer/.test(text(p.html))) && form3.pages.some((p) => p.html.includes("Tap a star to play")));
 let ok = 0;
 for (const c of codes) {
-  const o = await post("/eleve/jeux", "jeux.form3", form(c), { level: "1" }), p = o.status === 303 ? await get(o.loc, "jeux.form3") : { status: 0, html: "" };
+  const o = await post(form3.of[c], "jeux.form3", form(c), { level: "1" }), p = o.status === 303 ? await get(o.loc, "jeux.form3") : { status: 0, html: "" };
   if (p.status === 200 && text(p.html).includes("Round 1 of 5")) ok++; else console.log("   ", c, o.status, o.loc, p.status);
 }
 check(`les ${codes.length} jeux de Form 3 s'ouvrent`, ok === codes.length && codes.filter((c) => !/-(memo|defis)-/.test(c)).length === 10 && ok > 15, `${ok}/${codes.length}`);
 r = await get("/eleve/memo"); check("carnet mémo sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/memo", "jeux.cm2"); check("carnet mémo de CM2 : cartes et techniques de sa classe", r.status === 200 && r.html.includes("Carnet mémo") && r.html.includes('id="memo-operations"') && !r.html.includes('id="memo-integrale"'), String(r.status));
 r = await get("/eleve/memo", "jeux.form3"); check("carnet mémo en anglais", r.status === 200 && r.html.includes("Memo book") && r.html.includes("Five ways to remember better") && !r.html.includes("Carnet mémo"));
+for (const [who, mots] of [["jeux.cm2", ["Que veux-tu revoir ?", "Trouve l'erreur", "Le sens et l'emploi", "Relire : "]], ["jeux.form3", ["What do you want to review?", "Find the mistake", "Meaning and use", "Read again: "]]]) {
+  r = await get("/eleve/memo", who); const vu = text(r.html).replace(/&#x27;|&#39;/g, "'"); check(`cartes de fond, choix et lien vers la leçon (${who})`, mots.every((m) => vu.includes(m)) && /href="\/eleve\/chapitre\/[^"]+\/lecon\/[^"#]+#entrainement"/.test(r.html), mots.filter((m) => !vu.includes(m)).join(", "));
+}
 const FACONS = ["tester", "espacer", "melanger", "expliquer", "chemin"];
 r = await get("/eleve/memo", "jeux.cm2"); check("chaque façon de retenir a son bouton", FACONS.every((f) => r.html.includes(`href="/eleve/memo/${f}"`)));
 for (const [who, lang, mots] of [["jeux.cm2", "fr", ["Ouvrir la leçon", "Ajouter une leçon|Ouverture de tes cartes", "Les trois leçons à mélanger", "À qui expliques-tu", "Mets tes vrais endroits"]], ["jeux.lsixth", "en", ["Open the lesson", "Add a lesson|Opening your cards", "The three lessons to mix", "Who are you explaining to", "Use your real places"]]]) {

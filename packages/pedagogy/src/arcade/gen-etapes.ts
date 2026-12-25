@@ -8,7 +8,8 @@
  */
 import { type Body, type Ctx, type Gen, type Rng, formatQ, gcd, lcm, order, par, plus, poly, q, z } from "./core";
 import type { BaseName } from "./registry";
-import { ETAPE_SKILLS_PLUS, type EtapeSkillPlus, G_PLUS } from "./gen-etapes-plus";
+import { ETAPE_SKILLS_PLUS, type EtapeSkillPlus, G_PLUS, ITEMS } from "./gen-etapes-plus";
+import { ETAPE_FORMS } from "./gen-etapes-forms";
 
 const C = (n: number, k: number) => { let v = 1; for (let i = 0; i < k; i++) v = (v * (n - i)) / (i + 1); return v; };
 /** « x − 3 », « 2x − 3 ». */
@@ -67,7 +68,8 @@ const G: Record<EtapeSkill, Gen> = {
   },
   pourcentage: (r, d, c) => {
     const k = d === 1 ? r.pick([2, 3, 4]) : r.pick([2, 3, 4, 6]), P = 1000 * r.int(2, 30), ten = P / 10, cut = k * ten, up = d === 3;
-    return steps(r, c, up ? c.t(`Un article à ${c.fcfa(P)} augmente de ${10 * k} %.`, `The price of an item, ${c.fcfa(P)}, goes up by ${10 * k}%.`) : c.t(`Un article à ${c.fcfa(P)} est soldé à −${10 * k} %.`, `An item at ${c.fcfa(P)} is reduced by ${10 * k}%.`), [
+    const [IF, , IE, ie] = r.pick(ITEMS);
+    return steps(r, c, up ? c.t(`${IF} à ${c.fcfa(P)} augmente de ${10 * k} %.`, `The price of ${ie}, ${c.fcfa(P)}, goes up by ${10 * k}%.`) : c.t(`${IF} à ${c.fcfa(P)} est soldé à −${10 * k} %.`, `${IE} at ${c.fcfa(P)} is reduced by ${10 * k}%.`), [
       c.t(`10 % : ${c.n(P)} ÷ 10 = ${c.n(ten)}`, `10%: ${c.n(P)} ÷ 10 = ${c.n(ten)}`), c.t(`${10 * k} % : ${c.n(ten)} × ${k} = ${c.n(cut)}`, `${10 * k}%: ${c.n(ten)} × ${k} = ${c.n(cut)}`), `${c.n(P)} ${up ? "+" : "−"} ${c.n(cut)}`, c.t(`Nouveau prix : ${c.fcfa(up ? P + cut : P - cut)}`, `New price: ${c.fcfa(up ? P + cut : P - cut)}`),
     ], c.t("10 % d'abord, puis le pourcentage demandé, puis le nouveau prix.", "10% first, then the percentage you need, then the new price."));
   },
@@ -173,5 +175,9 @@ const G: Record<EtapeSkill, Gen> = {
 export const ETAPE_ALL = [...ETAPE_SKILLS, ...ETAPE_SKILLS_PLUS] as const satisfies readonly BaseName[];
 export type EtapeName = `etapes-${EtapeSkill | EtapeSkillPlus}`;
 /** Au-dessus du niveau 1, une manche sur trois reprend la méthode du niveau d'en dessous : la partie varie davantage. */
-const mixed = (g: Gen): Gen => (r, d, c) => g(r, d > 1 && r.int(0, 2) === 0 ? ((d - 1) as 1 | 2) : d, c);
-export const etapeGens = Object.fromEntries([...ETAPE_SKILLS.map((k) => [`etapes-${k}`, mixed(G[k])] as const), ...ETAPE_SKILLS_PLUS.map((k) => [`etapes-${k}`, mixed(G_PLUS[k])] as const)]) as Record<EtapeName, Gen>;
+/** D'autres rédactions de la même méthode, tirées à parts égales avec celle d'origine (gen-etapes-forms). */
+const mixed = (k: string, g: Gen): Gen => (r, d, c) => {
+  const dd = d > 1 && r.int(0, 2) === 0 ? ((d - 1) as 1 | 2) : d, more = ETAPE_FORMS[k]?.[dd] ?? [], i = r.int(0, more.length);
+  return i < more.length ? more[i]!(r, c) : g(r, dd, c);
+};
+export const etapeGens = Object.fromEntries([...ETAPE_SKILLS.map((k) => [`etapes-${k}`, mixed(k, G[k])] as const), ...ETAPE_SKILLS_PLUS.map((k) => [`etapes-${k}`, mixed(k, G_PLUS[k])] as const)]) as Record<EtapeName, Gen>;

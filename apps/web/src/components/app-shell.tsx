@@ -57,7 +57,7 @@ export async function AppShell({
     <div className={cn("min-h-dvh", tabs.length > 0 && "max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]")}>
       <header className={cn("sticky top-0 z-20", header)}>
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:h-16">
-          <Link href="/tableau-de-bord" className="shrink-0 px-1"><Logo craie={dark} className="h-8 md:h-9" /></Link>
+          <Link href="/tableau-de-bord" className="shrink-0 px-1"><Logo craie={dark} className="text-[1.65rem] md:text-3xl" /></Link>
           <NavLinks items={main} dark={dark} className="hidden md:flex" />
           <div className={cn("ml-auto", tabs.length > 0 && "max-md:hidden")}>
             <Menu label={t.shell.menu} triggerClass={cn("flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold", dark ? "bg-white/10 hover:bg-white/20" : "bg-craie-2 hover:bg-trait")}

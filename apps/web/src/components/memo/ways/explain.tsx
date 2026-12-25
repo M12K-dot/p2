@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { MathText } from "@/components/learning/math-text";
-import { Calebasse, useBoxes } from "@/components/memo/flash-deck";
+import { useBoxes } from "@/components/memo/flash-deck";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/i18n/client";
@@ -46,7 +46,7 @@ function Talk({ userId, lesson, onBusy, onOther }: { userId: string; lesson: Way
       <h2 className="text-xl font-bold">{t.who}</h2>
       <div className="grid gap-2.5" role="group">
         {t.audience.map((a, i) => (
-          <button key={a.name} type="button" data-public aria-pressed={who === i} onClick={() => setWho(i)} className={cn("rounded-2xl border-2 px-4 py-3 text-left", who === i ? "border-ndop-700 bg-ndop-50" : "border-trait bg-white hover:border-ndop-400")}><b className="block">{a.name}</b><span className="text-sm text-encre-2">{a.rule}</span></button>
+          <button key={a.name} type="button" data-public aria-pressed={who === i} onClick={() => setWho(i)} className={cn("rounded-2xl border-2 px-4 py-3 text-left", who === i ? "border-ndop-700 bg-ndop-50" : "border-encre-3/80 bg-white hover:border-ndop-700")}><b className="block">{a.name}</b><span className="text-sm text-encre-2">{a.rule}</span></button>
         ))}
       </div>
       <Button type="button" size="lg" data-parler disabled={!ready} onClick={() => talk(talkCards(lesson.cards, (left, n) => pickCards(left, boxes, Date.now(), n), POINTS))}>{t.start}</Button>
@@ -54,14 +54,15 @@ function Talk({ userId, lesson, onBusy, onOther }: { userId: string; lesson: Way
   );
   if (step === "talk") return (
     <section className="space-y-4">
-      <div className="motif-ndop flex items-center gap-4 rounded-[var(--radius-card)] p-4 text-white sm:p-5">
-        <span className="shrink-0 rounded-2xl bg-white px-2 py-1"><Calebasse fill={left / SECONDS} n={9} /></span>
-        <div className="min-w-0"><h2 className="text-xl leading-tight font-bold">{lesson.name}</h2><p className="mt-1 text-sm text-ndop-100">{t.audience[who]!.rule}</p><p className="mt-1 font-semibold text-soleil-300 tabular-nums" role="timer">{left ? t.left(left) : t.minute}</p></div>
+      <div className="tableau flex items-center gap-4 rounded-[var(--radius-card)] p-4 sm:p-5">
+        {/* la minute qui passe : un cadran que la craie referme */}
+        <svg viewBox="0 0 56 56" aria-hidden className="size-14 shrink-0 -rotate-90"><circle cx="28" cy="28" r="23" fill="none" stroke="var(--color-tableau-2)" strokeWidth="6" /><circle cx="28" cy="28" r="23" fill="none" stroke="var(--color-craie-jaune)" strokeWidth="6" pathLength="1" strokeDasharray={`${left / SECONDS} 1`} /></svg>
+        <div className="min-w-0"><h2 className="text-xl leading-tight font-bold">{lesson.name}</h2><p className="mt-1 text-sm text-craie-blanche/85">{t.audience[who]!.rule}</p><p className="mt-1 font-semibold text-craie-jaune tabular-nums" role="timer">{left ? t.left(left) : t.minute}</p></div>
       </div>
       <div><h3 className="text-lg font-bold">{t.points}</h3><p className="text-encre-2">{t.pointsText}</p></div>
       <ul className="space-y-2.5">
         {points.map((c) => { const open = stuck.includes(c.id); return (
-          <li key={c.id}><button type="button" data-bloque aria-expanded={open} disabled={open} onClick={() => setStuck([...stuck, c.id])} className={cn("flex min-h-13 w-full items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-left", open ? "border-soleil-500 bg-soleil-100" : "border-trait bg-white hover:border-ndop-400")}>
+          <li key={c.id}><button type="button" data-bloque aria-expanded={open} disabled={open} onClick={() => setStuck([...stuck, c.id])} className={cn("flex min-h-13 w-full items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-left", open ? "border-soleil-500 bg-soleil-100" : "border-encre-3/80 bg-white hover:border-ndop-700")}>
             <span className="min-w-0 flex-1 leading-snug font-semibold break-words">{c.kind === "p" ? <span className="block text-sm text-laterite-700">{c.ask}</span> : null}<MathText>{c.q}</MathText>{open ? <span className="mt-0.5 block text-ndop-800"><MathText>{`→ ${c.a}`}</MathText></span> : null}</span>
             <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-soleil-700"><Icon name="indice" size={18} />{open ? null : t.stuck}</span>
           </button></li>

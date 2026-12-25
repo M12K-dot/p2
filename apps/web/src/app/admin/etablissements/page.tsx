@@ -13,7 +13,7 @@ export default async function AdminEtablissements() {
   const schools = await listSchools(system("liste des établissements : rôle ADMIN vérifié"), { id: s.user.id, roles: s.user.roles });
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-extrabold">Établissements <span className="text-encre-3">({schools.length})</span></h1>
+      <h1 className="souligne text-3xl font-extrabold">Établissements <span className="text-encre-3">({schools.length})</span></h1>
       {schools.length ? (
         <div className="overflow-x-auto rounded-[var(--radius-card)] border border-trait bg-white">
           <table className="w-full text-left text-sm">

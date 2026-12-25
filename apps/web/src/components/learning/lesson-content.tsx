@@ -8,19 +8,19 @@ function BlockView({ b, t }: { b: Block; t: L }) {
   switch (b.kind) {
     case "text": return <p className="leading-relaxed"><MathText>{b.text}</MathText></p>;
     case "formula": return (
-      <figure className="my-1 rounded-2xl bg-ndop-50 px-5 py-4 text-center">
+      <figure className="my-1 border-y border-carreau bg-ndop-50 px-5 py-4 text-center">
         <p className="font-mono text-xl font-semibold text-ndop-800"><MathText>{b.text}</MathText></p>
         {b.caption ? <figcaption className="mt-1 text-sm text-encre-3">{b.caption}</figcaption> : null}
       </figure>
     );
     case "rule": return (
-      <aside className="rounded-2xl border-2 border-ndop-200 bg-white px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ndop-600">{t.remember} · {b.title}</p>
+      <aside className="rounded-xl border-2 border-ndop-700 bg-white px-4 py-3 sm:px-5">
+        <p className="font-display text-lg leading-tight font-bold text-ndop-700"><span className="text-marge">{t.remember} : </span>{b.title}</p>
         <p className="mt-1 leading-relaxed"><MathText>{b.text}</MathText></p>
       </aside>
     );
     case "warning": return (
-      <aside className="rounded-2xl border-l-4 border-laterite-500 bg-laterite-50 px-5 py-3">
+      <aside className="rounded-r-xl border-l-4 border-marge bg-laterite-50 px-4 py-3">
         <p className="text-sm font-semibold text-laterite-700">{t.pitfall}</p>
         <p className="mt-0.5 leading-relaxed"><MathText>{b.text}</MathText></p>
       </aside>
@@ -45,18 +45,18 @@ export function LessonContent({ explanation, example, t = MESSAGES.fr.lesson }: 
         <p className="text-lg leading-relaxed text-encre-2">{explanation.intro}</p>
         {explanation.blocks.map((b, i) => <BlockView key={i} b={b} t={t} />)}
       </section>
-      <section className="rounded-[var(--radius-card)] bg-ndop-800 p-6 text-white" aria-labelledby="exemple">
-        <h2 id="exemple" className="text-2xl font-bold text-soleil-300">{t.workedExample}</h2>
+      <section className="tableau rounded-[var(--radius-card)] p-5 sm:p-6" aria-labelledby="exemple">
+        <h2 id="exemple" className="text-2xl font-bold text-craie-jaune">{t.workedExample}</h2>
         <p className="mt-2 text-lg"><MathText>{example.statement}</MathText></p>
         <ol className="mt-4 space-y-2">
           {example.steps.map((s, i) => (
             <li key={i} className="flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/15 font-display text-sm font-bold">{i + 1}</span>
+              <span className="w-6 shrink-0 text-right font-display text-lg font-bold text-craie-jaune">{i + 1}</span>
               <span className="pt-0.5 leading-relaxed"><MathText>{s}</MathText></span>
             </li>
           ))}
         </ol>
-        <p className="mt-4 rounded-2xl bg-white/10 px-4 py-2 font-semibold">{t.answer} <span><MathText>{example.answer}</MathText></span></p>
+        <p className="mt-4 w-fit border-b-2 border-craie-jaune pb-1 text-lg font-bold">{t.answer} <span><MathText>{example.answer}</MathText></span></p>
       </section>
     </div>
   );

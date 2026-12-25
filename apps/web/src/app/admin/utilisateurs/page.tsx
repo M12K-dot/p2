@@ -32,7 +32,7 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-extrabold">Utilisateurs <span className="text-encre-3">({total})</span></h1>
+        <h1 className="souligne text-3xl font-extrabold">Utilisateurs <span className="text-encre-3">({total})</span></h1>
         <form className="flex gap-2" role="search">
           <label htmlFor="q" className="sr-only">Rechercher</label>
           <input id="q" name="q" defaultValue={q} placeholder="Nom, identifiant, e-mail" className="rounded-xl border border-trait bg-white px-3 py-2" />

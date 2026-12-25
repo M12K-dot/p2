@@ -16,7 +16,7 @@ r = await get("/eleve", f4);
 check("élève anglophone : interface en anglais", r.status === 200 && r.html.includes('<html lang="en"') && r.html.includes("My journey") && r.html.includes("Your subjects"), String(r.status));
 check("élève anglophone : aucun chapitre de Seconde", !r.html.includes("equations-second-degre"));
 r = await get("/eleve", sec);
-check("élève de Seconde : français, maths listées", r.html.includes('<html lang="fr"') && r.html.includes("Mon aventure") && r.html.includes("/eleve/chapitre/equations-second-degre"));
+check("élève de Seconde : français, maths listées", r.html.includes('<html lang="fr"') && r.html.includes("Tes matières") && r.html.includes("/eleve/chapitre/equations-second-degre"));
 r = await get("/eleve/chapitre/equations-second-degre", p1c); check("chapitre de Seconde → 404 pour la Première C", r.status === 404, String(r.status));
 r = await get("/eleve/chapitre/equations-second-degre/lecon/comprendre", sec); check("leçon en français", r.status === 200 && r.html.includes("À toi de jouer"), String(r.status));
 r = await post("/eleve", sec, (f) => f.includes('name="locale"'));

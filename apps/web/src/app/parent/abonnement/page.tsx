@@ -16,7 +16,7 @@ export default async function ParentAbonnement() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-3xl font-extrabold">Abonnement</h1>
+        <h1 className="souligne text-3xl font-extrabold">Abonnement</h1>
         <p className="mt-1 max-w-2xl text-encre-2">
           L'accès complet lève la limite d'activités gratuites par jour pour les enfants que vous choisissez. Aucun prélèvement automatique :
           pour renouveler, vous refaites une demande et la validez sur votre téléphone.

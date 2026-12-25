@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 export const metadata = { title: "Créer un compte" };
 
 const PROFILS = {
-  eleve: { kind: "STUDENT", label: "Élève", titre: "Prêt pour l'aventure ?" },
+  eleve: { kind: "STUDENT", label: "Élève", titre: "Crée ton compte élève" },
   parent: { kind: "PARENT", label: "Parent", titre: "Suivez la progression de vos enfants" },
   enseignant: { kind: "TEACHER", label: "Enseignant", titre: "Faites progresser vos classes" },
 } as const;
@@ -48,11 +48,11 @@ export default async function Inscription({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <nav aria-label="Type de compte" className="mb-8 grid grid-cols-3 gap-1 rounded-2xl bg-craie-2 p-1">
+      <nav aria-label="Type de compte" className="mb-8 grid grid-cols-3 border-b-2 border-trait">
         {(Object.keys(PROFILS) as (keyof typeof PROFILS)[]).map((k) => (
           <Link key={k} href={`/inscription?profil=${k}`} aria-current={k === key ? "page" : undefined}
-            className={cn("rounded-xl py-2 text-center text-sm font-semibold transition-colors",
-              k === key ? "bg-white text-ndop-800 shadow-[var(--shadow-relief)]" : "text-encre-3 hover:text-encre")}>
+            className={cn("-mb-0.5 border-b-[3px] py-2.5 text-center font-semibold transition-colors",
+              k === key ? "border-marge text-encre" : "border-transparent text-encre-2 hover:border-encre-3")}>
             {PROFILS[k].label}
           </Link>
         ))}

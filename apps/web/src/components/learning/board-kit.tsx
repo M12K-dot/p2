@@ -73,7 +73,7 @@ export const ease = (t: number) => t * t * (3 - 2 * t);
 
 // ───────── boutons ─────────
 
-const square = "grid place-items-center rounded-xl border-2 border-trait bg-white text-lg font-bold text-encre-2 enabled:hover:border-ndop-400 enabled:active:translate-y-0.5 disabled:opacity-50 select-none touch-manipulation";
+const square = "grid place-items-center rounded-xl border-2 border-encre-3/80 bg-white text-lg font-bold text-encre-2 enabled:hover:border-ndop-700 enabled:active:translate-y-0.5 disabled:opacity-50 select-none touch-manipulation";
 /** Bouton d'un cran ; maintenu, il avance tout seul. */
 export function Notch({ onStep, label, children, disabled, className }: { onStep: () => void; label: string; children: ReactNode; disabled?: boolean; className?: string }) {
   const latest = useRef(onStep), timer = useRef<ReturnType<typeof setTimeout> | null>(null), ran = useRef(false);
@@ -98,7 +98,7 @@ export function Pad({ label, onMove, disabled }: { label: (d: string) => string;
     </div>
   );
 }
-export const toolClass = (on = false) => cn("min-h-11 rounded-xl border-2 px-3 text-sm font-semibold touch-manipulation", on ? "border-ndop-500 bg-ndop-50 text-ndop-800" : "border-trait bg-white text-encre-2 enabled:hover:border-ndop-400");
+export const toolClass = (on = false) => cn("min-h-11 rounded-xl border-2 px-3 text-sm font-semibold touch-manipulation", on ? "border-ndop-500 bg-ndop-50 text-ndop-800" : "border-trait bg-white text-encre-2 enabled:hover:border-ndop-700");
 
 // ───────── loupe ─────────
 

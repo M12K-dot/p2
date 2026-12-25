@@ -25,16 +25,16 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-4xl font-extrabold">{t.title}</h1>
+        <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{t.title}</h1>
         <p className="max-w-2xl text-lg text-encre-2">
           {t.intro}
         </p>
       </header>
 
-      <nav aria-label={t.period} className="inline-flex rounded-2xl bg-craie-2 p-1">
+      <nav aria-label={t.period} className="inline-flex border-b-2 border-trait">
         {([["WEEKLY", t.week, "/eleve/classement"], ["ALL_TIME", t.all, "/eleve/classement?periode=total"]] as const).map(([p, label, href]) => (
           <Link key={p} href={href} aria-current={period === p ? "page" : undefined}
-            className={cn("rounded-xl px-4 py-2 text-sm font-semibold", period === p ? "bg-white shadow-[var(--shadow-relief)]" : "text-encre-2 hover:text-encre")}>
+            className={cn("-mb-0.5 border-b-[3px] px-4 py-2 font-semibold", period === p ? "border-marge" : "border-transparent text-encre-2 hover:border-encre-3")}>
             {label}
           </Link>
         ))}
@@ -58,9 +58,9 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
             {b.entries.length ? (
               <ol className="mt-3 space-y-1">
                 {b.entries.map((e, i) => (
-                  <li key={i} className={cn("flex items-center gap-3 rounded-xl px-3 py-2", e.me ? "bg-soleil-100 font-semibold" : i % 2 ? "" : "bg-craie")}>
-                    <span className={cn("grid size-8 shrink-0 place-items-center rounded-full font-display text-sm font-bold tabular-nums",
-                      e.rank === 1 ? "bg-soleil-400 text-encre" : e.rank <= 3 ? "bg-ndop-700 text-white" : "bg-craie-2 text-encre-2")}>{e.rank}</span>
+                  <li key={i} className={cn("flex items-center gap-3 border-b border-carreau py-2.5 pr-2 last:border-b-0", e.me && "bg-soleil-100 font-bold")}>
+                    <span className={cn("w-9 shrink-0 text-center font-display text-xl font-bold tabular-nums",
+                      e.rank <= 3 ? "text-laterite-600" : "text-encre-2")}>{e.rank}</span>
                     <span className="min-w-0 flex-1 truncate font-mono">{e.displayName}{e.me ? t.you : ""}</span>
                     <span className="tabular-nums">{e.score} XP</span>
                   </li>

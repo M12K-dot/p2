@@ -26,13 +26,13 @@ export default async function Etablissement({ params }: { params: Promise<{ id: 
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-3xl font-extrabold">{d.school.name}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{d.school.name}</h1>
         <p className="text-encre-2">{[d.school.city, d.school.region].filter(Boolean).join(", ") || "Ville non renseignée"}</p>
       </header>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Enseignants" value={d.teachers.length} tone="ndop" />
-        <Stat label="Classes actives" value={d.classes.length} tone="soleil" />
-        <Stat label="Élèves inscrits" value={students} tone="kola" />
+        <Stat label="Enseignants" value={d.teachers.length} />
+        <Stat label="Classes actives" value={d.classes.length} />
+        <Stat label="Élèves inscrits" value={students} />
       </section>
       <p><Link href={`/etablissement/${d.school.id}/abonnement`} className={buttonClass("contour")}>Abonnement et paiements</Link></p>
       <Card>

@@ -30,7 +30,7 @@ export default async function ProgrammeEleve({ params }: { params: Promise<{ mat
     <div className="space-y-6">
       <Link href="/eleve" className="text-sm font-semibold text-ndop-700 hover:underline">{t.programme.back}</Link>
       <div>
-        <h1 className="text-3xl font-extrabold">{t.programme.title(name)}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{t.programme.title(name)}</h1>
         <p className="mt-1 text-encre-2">{t.programme.intro}</p>
       </div>
       {!p.official ? <Alert tone="info">{t.programme.notOfficial}</Alert> : null}

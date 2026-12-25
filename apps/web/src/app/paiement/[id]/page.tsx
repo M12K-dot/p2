@@ -25,7 +25,7 @@ export default async function Paiement({ params }: { params: Promise<{ id: strin
   return (
     <div className="max-w-2xl space-y-6">
       <header>
-        <h1 className="text-3xl font-extrabold">Paiement</h1>
+        <h1 className="souligne text-3xl font-extrabold">Paiement</h1>
         <p className="text-encre-2">{p.planName}{p.schoolName ? ` · ${p.schoolName}` : ""}</p>
       </header>
       <Card>

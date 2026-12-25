@@ -24,7 +24,7 @@ export default async function MemoPage() {
   const t = all.memo;
   if (!book.chapters.length) return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-extrabold sm:text-4xl">{t.title}</h1>
+      <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{t.title}</h1>
       <Card><p className="text-encre-2">{t.empty}</p></Card>
     </div>
   );
@@ -35,7 +35,7 @@ export default async function MemoPage() {
   return (
     <div className="space-y-10">
       <header className="max-w-2xl">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{t.title}</h1>
+        <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{t.title}</h1>
         <p className="mt-1.5 text-encre-2 sm:text-lg">{t.intro(book.cards, skills.length)}</p>
       </header>
 
@@ -50,7 +50,7 @@ export default async function MemoPage() {
             <>
               <p className="text-encre-2">{t.dueText}</p>
               <ul className="space-y-2" lang={book.lang}>
-                {due.slice(0, 6).map((k) => <li key={k.id}><a href={`#memo-${k.id}`} className="flex items-center justify-between gap-3 rounded-xl border-2 border-trait px-3 py-2 font-semibold hover:border-ndop-400"><span className="min-w-0">{k.name}</span><span className="shrink-0 text-sm text-encre-3 tabular-nums">{Math.round((k.mastery ?? 0) * 100)} %</span></a></li>)}
+                {due.slice(0, 6).map((k) => <li key={k.id}><a href={`#memo-${k.id}`} className="flex items-center justify-between gap-3 rounded-xl border-2 border-trait px-3 py-2 font-semibold hover:border-ndop-700"><span className="min-w-0">{k.name}</span><span className="shrink-0 text-sm text-encre-3 tabular-nums">{Math.round((k.mastery ?? 0) * 100)} %</span></a></li>)}
               </ul>
               {due.length > 6 ? <p className="text-sm text-encre-3">{t.dueMore(due.length - 6)}</p> : null}
             </>
@@ -66,7 +66,7 @@ export default async function MemoPage() {
           {t.methods.map((m, i) => (
             <li key={m.name} className={`flex flex-col gap-3 rounded-[var(--radius-card)] border border-trait bg-white p-4 sm:p-5 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
               <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ndop-700 text-soleil-300"><Icon name={WAY_ICON[WAYS[i]!]} /></span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-md border-2 border-ndop-700 text-ndop-700"><Icon name={WAY_ICON[WAYS[i]!]} /></span>
                 <div className="min-w-0 space-y-1"><h3 className="text-lg leading-tight font-bold">{m.name}</h3><WayDone userId={s.user.id} way={WAYS[i]!} /></div>
               </div>
               <p className="leading-snug text-encre-2">{m.how}</p>

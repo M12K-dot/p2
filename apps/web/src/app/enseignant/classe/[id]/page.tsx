@@ -32,13 +32,13 @@ export default async function ClassePage({ params }: { params: Promise<{ id: str
     <div className="space-y-8">
       <Link href="/enseignant" className="text-sm font-semibold text-ndop-700 hover:underline">← Mes classes</Link>
       <header>
-        <h1 className="text-3xl font-extrabold">{c.name}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{c.name}</h1>
         <p className="text-encre-2">{c.academicLevel.name}{c.track ? ` · série ${c.track.code}` : " · toutes séries"} · {c.schoolYear}{c.school ? ` · ${c.school.name}` : ""}</p>
       </header>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Élèves" value={c.members.length} tone="ndop" />
-        <Stat label="Ont commencé" value={active} hint={`${c.lessonsTotal} leçon(s) publiée(s) pour la classe`} tone="kola" />
-        <Stat label="Devoirs" value={c.assignments.length} tone="soleil" />
+        <Stat label="Élèves" value={c.members.length} />
+        <Stat label="Ont commencé" value={active} hint={`${c.lessonsTotal} leçon(s) publiée(s) pour la classe`} />
+        <Stat label="Devoirs" value={c.assignments.length} />
       </section>
 
       <Card>
@@ -106,7 +106,7 @@ export default async function ClassePage({ params }: { params: Promise<{ id: str
               <Field label="Date limite (facultative)" htmlFor="dueAt"><Input id="dueAt" name="dueAt" type="date" /></Field>
             </div>
             <Field label="Consigne (facultative)" htmlFor="instructions">
-              <textarea id="instructions" name="instructions" rows={2} maxLength={1000} className="w-full rounded-2xl border-2 border-encre/15 bg-white p-3 text-sm focus:border-ndop-500 focus:outline-none" />
+              <textarea id="instructions" name="instructions" rows={2} maxLength={1000} className="w-full rounded-2xl border-2 border-encre-3/80 bg-white p-3 text-sm focus:border-ndop-500 focus:outline-none" />
             </Field>
           </ActionForm>
         )}

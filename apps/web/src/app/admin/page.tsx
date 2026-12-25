@@ -23,12 +23,12 @@ export default async function AdminAccueil() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-extrabold">Vue d'ensemble</h1>
+      <h1 className="souligne text-3xl font-extrabold">Vue d'ensemble</h1>
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Comptes">
-        <Stat label="Élèves" value={count("STUDENT")} tone="soleil" />
-        <Stat label="Parents" value={count("PARENT")} tone="kola" />
-        <Stat label="Enseignants" value={count("TEACHER")} tone="ndop" />
-        <Stat label="Établissements" value={schools} hint={classes > 1 ? `${classes} classes actives` : `${classes} classe active`} tone="laterite" />
+        <Stat label="Élèves" value={count("STUDENT")} />
+        <Stat label="Parents" value={count("PARENT")} />
+        <Stat label="Enseignants" value={count("TEACHER")} />
+        <Stat label="Établissements" value={schools} hint={classes > 1 ? `${classes} classes actives` : `${classes} classe active`} />
       </section>
       <div className="grid gap-4 md:grid-cols-2">
         <Card>

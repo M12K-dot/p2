@@ -108,6 +108,8 @@
   :focus-visible { outline: 3px solid var(--color-ndop-500); outline-offset: 2px; border-radius: 4px; }
   /* sur le tableau, le bleu ne se verrait pas : le contour passe à la craie jaune */
   .tableau :focus-visible, .bg-ndop-800 :focus-visible, .bg-encre :focus-visible { outline-color: var(--color-craie-jaune); }
+  /* sur le cahier, le jaune ne se verrait pas (cartes et cadrans des plateaux) */
+  [class*="outline-soleil-400"]:has(:focus-visible) { outline-color: var(--color-ndop-500) !important; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
   }

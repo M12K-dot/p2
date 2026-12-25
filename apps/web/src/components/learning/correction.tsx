@@ -41,7 +41,7 @@ function Steps({ steps, open }: { steps: string[]; open: boolean }) {
         <ol className="mt-2 space-y-2" aria-live="polite">
           {steps.slice(0, shown).map((s, i) => (
             <li key={i} className="flex gap-3">
-              <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-ndop-100 font-display text-sm font-bold text-ndop-700">{i + 1}</span>
+              <span aria-hidden className="w-6 shrink-0 text-right font-display text-lg font-bold text-laterite-600">{i + 1}</span>
               <span className="min-w-0 pt-0.5 leading-relaxed"><MathText>{s}</MathText></span>
             </li>
           ))}
@@ -49,7 +49,7 @@ function Steps({ steps, open }: { steps: string[]; open: boolean }) {
       ) : null}
       {left > 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" data-etape onClick={() => setShown((n) => n + 1)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-ndop-200 bg-ndop-50 px-3 text-sm font-semibold text-ndop-800 hover:border-ndop-400">
+          <button type="button" data-etape onClick={() => setShown((n) => n + 1)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-ndop-200 bg-ndop-50 px-3 text-sm font-semibold text-ndop-800 hover:border-ndop-700">
             {shown ? t.nextStep(shown + 1, steps.length) : t.showSteps}<Icon name="fleche" size={16} />
           </button>
           {shown && left > 1 ? <button type="button" onClick={() => setShown(steps.length)} className="text-sm font-semibold text-encre-3 underline underline-offset-2 hover:text-ndop-700">{t.allSteps}</button> : null}
@@ -85,7 +85,7 @@ function OrderReview({ given, expected }: { given: string[]; expected: string[] 
           <ol className="mt-1.5 space-y-1.5">
             {c.list.map((x, i) => {
               const ok = !c.mine || expected[i] === x;
-              return <li key={i} className="flex items-start gap-2 leading-snug font-semibold"><span className={cn("grid size-6 shrink-0 place-items-center rounded-full font-display text-xs font-bold text-white", ok ? "bg-kola-500" : "bg-laterite-500")}>{c.mine ? <><Icon name={ok ? "juste" : "faux"} size={12} /><span className="sr-only">{ok ? t.markRight : t.markWrong}</span></> : i + 1}</span><span className="min-w-0"><MathText>{x}</MathText></span></li>;
+              return <li key={i} className="flex items-start gap-2 leading-snug font-semibold"><span className={cn("grid size-6 shrink-0 place-items-center rounded-md font-display text-xs font-bold text-white", ok ? "bg-kola-500" : "bg-laterite-500")}>{c.mine ? <><Icon name={ok ? "juste" : "faux"} size={12} /><span className="sr-only">{ok ? t.markRight : t.markWrong}</span></> : i + 1}</span><span className="min-w-0"><MathText>{x}</MathText></span></li>;
             })}
           </ol>
         </div>

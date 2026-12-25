@@ -18,7 +18,7 @@ export default async function ComptePage() {
   ];
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-3xl font-extrabold">Mon compte</h1>
+      <h1 className="souligne text-3xl font-extrabold">Mon compte</h1>
       <Card>
         <dl className="divide-y divide-trait">
           {rows.map(([k, v]) => (

@@ -25,7 +25,7 @@ export default async function AbonnementEtablissement({ params }: { params: Prom
     <div className="space-y-8">
       <header>
         <Link href={`/etablissement/${d.school.id}`} className="text-sm text-encre-3 hover:underline">← {d.school.name}</Link>
-        <h1 className="text-3xl font-extrabold">Abonnement de l'établissement</h1>
+        <h1 className="souligne text-3xl font-extrabold">Abonnement de l'établissement</h1>
         <p className="mt-1 max-w-2xl text-encre-2">
           L'abonnement donne l'accès complet à tous les élèves inscrits dans une classe active de l'établissement, pour toute la période.
         </p>

@@ -5,12 +5,11 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("rounded-[var(--radius-card)] border border-trait bg-white p-5", className)} {...rest} />;
 }
 
-export function Stat({ label, value, hint, tone = "ndop" }: { label: string; value: ReactNode; hint?: string; tone?: "ndop" | "soleil" | "kola" | "laterite" }) {
-  const tones = { ndop: "text-ndop-700", soleil: "text-soleil-700", kola: "text-kola-600", laterite: "text-laterite-600" };
+export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div className="border-l-[3px] border-marge py-0.5 pl-3">
       <p className="text-sm text-encre-2">{label}</p>
-      <p className={cn("font-display text-3xl leading-tight font-bold tabular-nums", tones[tone])}>{value}</p>
+      <p className="font-display text-3xl leading-tight font-bold tabular-nums">{value}</p>
       {hint ? <p className="text-sm text-encre-3">{hint}</p> : null}
     </div>
   );

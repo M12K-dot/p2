@@ -19,7 +19,7 @@ export function SyllabusReviewForm({ syllabusId }: { syllabusId: string }) {
       <Result state={state} />
       <Field label="Vos remarques" htmlFor="comment" hint="Obligatoires pour demander des modifications : citez le code de l'élément concerné (ex. CL2.MATH.3).">
         <textarea id="comment" name="comment" rows={5} maxLength={4000}
-          className="w-full rounded-2xl border-2 border-encre/15 bg-white p-3 text-sm focus:border-ndop-500 focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-encre-3/80 bg-white p-3 text-sm focus:border-ndop-500 focus:outline-none" />
       </Field>
       <div className="flex flex-wrap gap-3">
         <Submit name="decision" value="APPROVED" pendingLabel="Envoi…">Approuver et publier</Submit>

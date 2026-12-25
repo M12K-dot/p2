@@ -11,17 +11,17 @@ export function ProgressView({ p }: { p: NonNullable<StudentProgress> }) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-extrabold">{p.name}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{p.name}</h1>
         <p className="text-encre-2">
           {p.className ?? "Classe non renseignée"}{p.track ? ` · ${p.track}` : ""} · pseudonyme <span className="font-mono">{p.pseudonym}</span>
           {" · "}accord parental : <Badge tone={p.consent === "GRANTED" ? "kola" : "soleil"}>{CONSENT[p.consent]}</Badge>
         </p>
       </header>
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Indicateurs">
-        <Stat label="Niveau" value={p.level} hint={`${p.xp} XP`} tone="ndop" />
-        <Stat label="Série en cours" value={`${p.streak} j`} hint={`Record : ${p.bestStreak} j`} tone="laterite" />
-        <Stat label="Exercices (7 jours)" value={p.week.attempts} hint={rate === null ? "Aucun cette semaine" : `${rate} % justes`} tone="soleil" />
-        <Stat label="Dernière activité" value={p.lastActivity ? fmt.format(p.lastActivity) : "—"} tone="kola" />
+        <Stat label="Niveau" value={p.level} hint={`${p.xp} XP`} />
+        <Stat label="Série en cours" value={`${p.streak} j`} hint={`Record : ${p.bestStreak} j`} />
+        <Stat label="Exercices (7 jours)" value={p.week.attempts} hint={rate === null ? "Aucun cette semaine" : `${rate} % justes`} />
+        <Stat label="Dernière activité" value={p.lastActivity ? fmt.format(p.lastActivity) : "—"} />
       </section>
       <Card>
         <h2 className="mb-3 text-lg font-bold">Chapitres de sa classe</h2>
@@ -33,8 +33,8 @@ export function ProgressView({ p }: { p: NonNullable<StudentProgress> }) {
                   <p className="font-semibold">{c.title} <span className="text-sm font-normal text-encre-3">· {c.subject}</span></p>
                   <p className="text-sm text-encre-3">{c.completed} {c.completed > 1 ? "leçons terminées" : "leçon terminée"} sur {c.lessons} · {c.mastered} {c.mastered > 1 ? "compétences maîtrisées" : "compétence maîtrisée"} sur {c.skills}</p>
                 </div>
-                <div className="h-2 w-40 rounded-full bg-craie-2" role="img" aria-label={`Maîtrise ${Math.round(c.mastery * 100)} %`}>
-                  <div className="h-full rounded-full bg-kola-500" style={{ width: `${Math.round(c.mastery * 100)}%` }} />
+                <div className="h-3 w-40 overflow-hidden rounded-[2px] border-[1.5px] border-encre-3" role="img" aria-label={`Maîtrise ${Math.round(c.mastery * 100)} %`}>
+                  <div className="h-full bg-kola-500" style={{ width: `${Math.round(c.mastery * 100)}%` }} />
                 </div>
               </li>
             ))}

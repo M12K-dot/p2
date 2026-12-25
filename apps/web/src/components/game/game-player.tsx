@@ -18,8 +18,10 @@ import { HintButton, HintList } from "@/components/learning/hints";
 import { QuestionFields, QuestionText, allFilled, answerOf, initialValues } from "@/components/learning/question-fields";
 import type { Review } from "@/server/learning/review";
 import { useT } from "@/i18n/client";
+import { cn } from "@/lib/cn";
 import { placePath } from "@/lib/game-places";
 import { showCorrection } from "@/lib/show-correction";
+import { figureOf } from "@/components/figures/figure-of";
 import { GameStage } from "./game-stage";
 import { Hud } from "./hud";
 import { RewardsSummary } from "./rewards-summary";
@@ -101,15 +103,15 @@ export function GamePlayer({ initial, place }: { initial: GameView; place: strin
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="flex items-start gap-3">
-        <Link href={back} aria-label={lesson ? t.backLesson : t.backToGames} className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-trait bg-white text-ndop-700 hover:border-ndop-400"><Icon name="retour" /></Link>
+        <Link href={back} aria-label={lesson ? t.backLesson : t.backToGames} className="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-ndop-700 bg-white text-ndop-700 hover:bg-ndop-50"><Icon name="retour" /></Link>
         <div className="min-w-0 flex-1">
           <h1 className="text-xl leading-tight font-extrabold sm:text-2xl">{view.game.name}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-encre-3"><span>{t.level(view.baseDifficulty)}</span><span aria-hidden>·</span><span>{t.noTimer}</span></p>
         </div>
       </header>
 
-      <div className="overflow-hidden rounded-[var(--radius-card)] border border-trait shadow-[var(--shadow-relief)]">
-        <GameStage state={visual} event={event} />
+      <div className="overflow-hidden rounded-[var(--radius-card)] border border-trait">
+        <GameStage state={visual} event={event} figure={figureOf(view.boss ? "boss" : view.game.chapterSlug, view.game.scene)} />
         <Hud view={view} />
       </div>
 
@@ -117,7 +119,7 @@ export function GamePlayer({ initial, place }: { initial: GameView; place: strin
 
       <div ref={panel} className="scroll-mt-20 space-y-4">
         {round && (!finished || outcome) ? (
-          <div className="rounded-[var(--radius-card)] border border-trait bg-white p-4 shadow-[var(--shadow-relief)] sm:p-6">
+          <div className="rounded-[var(--radius-card)] border border-trait bg-white p-4 sm:p-6">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone="soleil">{t.round(round.index + 1, view.boss ? null : view.totalRounds)}</Badge>
               {/^\S+( \S+)? \d+$/.test(round.label) ? null : <span className="text-sm font-semibold text-encre-3">{round.label}</span>}
@@ -187,9 +189,9 @@ function Debrief({ view, back, place, label }: { view: GameView; back: string; p
   const won = view.status === "WON";
   const level = won && view.baseDifficulty < view.maxStars ? view.baseDifficulty + 1 : view.baseDifficulty;
   return (
-    <section aria-labelledby="bilan" className={won ? "motif-ndop rounded-[var(--radius-card)] p-6 text-white" : "rounded-[var(--radius-card)] border-2 border-laterite-100 bg-laterite-50 p-6"}>
-      <p className={won ? "text-xs font-semibold uppercase tracking-[0.16em] text-soleil-300" : "text-xs font-semibold uppercase tracking-[0.16em] text-laterite-700"}>{t.summary}</p>
-      <h2 id="bilan" className="mt-1 text-2xl font-bold">
+    <section aria-labelledby="bilan" className={cn("rounded-[var(--radius-card)] p-5 sm:p-6", won ? "tableau" : "border-2 border-encre bg-white")}>
+      <p className={cn("text-sm font-semibold", won ? "text-craie-jaune" : "text-encre-2")}>{t.summary}</p>
+      <h2 id="bilan" className={cn("mt-1 text-2xl font-bold", !won && "souligne")}>
         {view.status === "ABANDONED" ? t.abandoned : won ? (view.boss ? t.bossWon(view.boss.name) : t.won) : t.lost}
       </h2>
       {d ? (

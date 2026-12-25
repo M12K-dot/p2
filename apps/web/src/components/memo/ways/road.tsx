@@ -67,8 +67,8 @@ function Walk({ userId, lesson, route, onBusy, onOther }: { userId: string; less
       <RoadScene active={null} count={PLACES} />
       <div><h2 className="text-xl font-bold">{t.mine}</h2><p className="mt-1 text-encre-2">{t.mineText}</p></div>
       <ol className="grid gap-2.5 sm:grid-cols-2">
-        {t.places.map((p, i) => <li key={i}><label className="flex items-center gap-2.5"><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-ndop-700 font-display text-sm font-bold text-white">{i + 1}</span><span className="sr-only">{t.place(i + 1)}</span>
-          <input data-endroit value={names[i] ?? ""} placeholder={p} maxLength={PLACE_MAX} onChange={(e) => setNames(Array.from({ length: PLACES }, (_, k) => (k === i ? e.target.value : names[k] ?? "")))} className="h-12 w-full min-w-0 rounded-2xl border-2 border-trait bg-white px-3 text-base outline-none focus:border-ndop-500" /></label></li>)}
+        {t.places.map((p, i) => <li key={i}><label className="flex items-center gap-2.5"><span aria-hidden className="w-5 shrink-0 text-right font-display text-xl font-bold text-laterite-600">{i + 1}</span><span className="sr-only">{t.place(i + 1)}</span>
+          <input data-endroit value={names[i] ?? ""} placeholder={p} maxLength={PLACE_MAX} onChange={(e) => setNames(Array.from({ length: PLACES }, (_, k) => (k === i ? e.target.value : names[k] ?? "")))} className="h-12 w-full min-w-0 rounded-2xl border-2 border-encre-3/80 bg-white px-3 text-base outline-none focus:border-ndop-500" /></label></li>)}
       </ol>
       <Button type="button" size="lg" data-poser disabled={!ready} onClick={start}>{t.start}</Button>
     </Card>

@@ -19,14 +19,14 @@ export function CopyAnswer({ choices, value, onChange, disabled, review }: { cho
   return (
     <fieldset disabled={disabled} className="space-y-3">
       <legend className="mb-2 text-sm text-encre-2">{t.copyHelp}</legend>
-      <div data-jeu="copie" className="relative overflow-hidden rounded-2xl border-2 border-ndop-200 bg-white shadow-[0_4px_0_0_var(--color-trait)]">
+      <div data-jeu="copie" className="relative overflow-hidden rounded-2xl border-2 border-ndop-200 bg-white">
         <span aria-hidden className="absolute inset-y-0 left-11 w-0.5 bg-laterite-300" />
         <ol>
           {lines.map((l, i) => {
             const mine = value === l.id, state = !review ? (mine ? "picked" : "free") : l.id === right ? "bug" : bug >= 0 && i > bug ? "after" : "fine";
             return (
               <li key={l.id} className="border-b border-ndop-100 last:border-b-0">
-                <label data-choix={l.id} className={cn("relative flex min-h-13 items-center gap-0 has-focus-visible:outline-3 has-focus-visible:-outline-offset-2 has-focus-visible:outline-soleil-400",
+                <label data-choix={l.id} className={cn("relative flex min-h-13 items-center gap-0 has-focus-visible:outline-3 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ndop-500",
                   !disabled && "cursor-pointer hover:bg-ndop-50", state === "picked" && "bg-laterite-50", state === "bug" && "bg-laterite-50", state === "after" && "opacity-65")}>
                   <input type="radio" name={name} value={l.id} checked={mine} disabled={disabled} onChange={() => onChange(l.id)} className="sr-only" aria-label={`${t.lineN(i + 1)} : ${l.label}`} />
                   <span aria-hidden className={cn("grid w-11 shrink-0 place-items-center text-sm font-bold", state === "fine" ? "text-kola-700" : state === "bug" || state === "picked" ? "text-laterite-700" : "text-encre-3")}>
@@ -40,14 +40,14 @@ export function CopyAnswer({ choices, value, onChange, disabled, review }: { cho
                     </span>
                     {review && (l.id === right || mine) && why(l.id) ? <span className="mt-1.5 block text-[0.950rem] leading-snug text-encre-2"><MathText>{why(l.id)!}</MathText></span> : null}
                   </span>
-                  {review && mine ? <span className="mr-2 shrink-0 rounded-full bg-ndop-700 px-2 py-0.5 text-xs font-bold text-white">{t.yourPen}</span> : null}
+                  {review && mine ? <span className="mr-2 shrink-0 rounded-[var(--radius-pill)] bg-ndop-700 px-2 py-0.5 text-xs font-bold text-white">{t.yourPen}</span> : null}
                 </label>
               </li>
             );
           })}
         </ol>
       </div>
-      <label data-choix={stamp.id} className={cn("mx-auto flex min-h-13 w-fit items-center gap-2 rounded-2xl border-3 px-5 font-display text-lg font-extrabold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-soleil-400",
+      <label data-choix={stamp.id} className={cn("mx-auto flex min-h-13 w-fit items-center gap-2 rounded-2xl border-3 px-5 font-display text-lg font-extrabold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ndop-500",
         !disabled && "cursor-pointer active:translate-y-0.5", review ? (right === stamp.id ? "-rotate-2 border-kola-500 bg-kola-50 text-kola-700" : value === stamp.id ? "border-laterite-500 bg-laterite-50 text-laterite-700" : "border-trait text-encre-3") : value === stamp.id ? "-rotate-2 border-kola-500 bg-kola-50 text-kola-700" : "border-dashed border-trait bg-white text-encre-2 hover:border-kola-500")}>
         <input type="radio" name={name} value={stamp.id} checked={value === stamp.id} disabled={disabled} onChange={() => onChange(stamp.id)} className="sr-only" />
         <Icon name="juste" size={20} />{stamp.label}

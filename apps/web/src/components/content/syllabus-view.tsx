@@ -15,7 +15,7 @@ export function SyllabusView({ s }: { s: SyllabusDetail }) {
           <StatusBadge status={s.status} />
           <Badge tone={s.official ? "ndop" : "soleil"}>{s.official ? "Texte officiel" : "Programme non officiel, validé par le responsable du contenu"}</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold">{s.subject.name} · {s.levelLabel}</h1>
+        <h1 className="souligne text-3xl font-extrabold">{s.subject.name} · {s.levelLabel}</h1>
         <p className="text-encre-2">{s.curriculum.name} · {scopeText(s.scopeLabels)} · {s.chapters.length} chapitres, {items} éléments</p>
         <p className="font-mono text-xs text-encre-3">{s.code} · examens : {s.examCodes.join(", ")}</p>
       </header>

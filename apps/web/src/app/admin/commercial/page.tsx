@@ -47,7 +47,7 @@ export default async function Commercial() {
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="text-3xl font-extrabold">Commercial</h1>
+        <h1 className="souligne text-3xl font-extrabold">Commercial</h1>
         <p className="text-encre-2">Formules, paiements, codes promotionnels et offre gratuite.</p>
       </header>
       {!d.saspayEnabled ? (
@@ -57,10 +57,10 @@ export default async function Commercial() {
       ) : null}
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Encaissé sur 12 mois" value={xaf(year)} tone="kola" />
-        <Stat label="Paiements réussis" value={succeeded.count} tone="ndop" />
-        <Stat label="En attente" value={d.pending.length} tone="soleil" />
-        <Stat label="Abonnements actifs" value={d.active.reduce((n, a) => n + a.count, 0)} tone="laterite" />
+        <Stat label="Encaissé sur 12 mois" value={xaf(year)} />
+        <Stat label="Paiements réussis" value={succeeded.count} />
+        <Stat label="En attente" value={d.pending.length} />
+        <Stat label="Abonnements actifs" value={d.active.reduce((n, a) => n + a.count, 0)} />
       </section>
 
       <Card>

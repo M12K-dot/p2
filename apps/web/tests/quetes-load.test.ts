@@ -7,6 +7,7 @@ import { freshDb, makeReviewer } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedEq2 } from "../../../packages/db/prisma/seed-content";
 import { publishJeux, seedJeux } from "../../../packages/db/prisma/seed-jeux";
+import { loadSciences } from "../../../packages/db/prisma/sciences-au-deploiement";
 import { loadQuetes } from "../../../packages/db/prisma/quetes-au-deploiement";
 
 const CLOSED = ["CAP", "PREMIERE_TECH", "TERMINALE_TECH", "BT", "CONCOURS_BEPC", "CONCOURS_BAC"], NEW = /^(figure|repere|tableau|region|aire|copie|proces|quete)-|^arbre-(conditionnel|tirage)/;
@@ -20,6 +21,7 @@ beforeAll(async () => {
   const ex = await db.exercise.findMany({ where: { chapter: { slug: { startsWith: "jeux-" } } }, select: { id: true, generator: true } });
   await db.exercise.deleteMany({ where: { id: { in: ex.filter((e) => NEW.test(e.generator ?? "") && !/^(repere|proportion|tableau)\./.test(e.generator!)).map((e) => e.id) } } });
   await publishJeux(db, reviewer, { levels: [...new Set(ARCADE_CHAPTERS.map((c) => c.level))].filter((l) => !CLOSED.includes(l)) });
+  await loadSciences(db); // la physique et la chimie sont en ligne avant les quêtes : elles ne doivent pas bouger
 }, 300_000);
 afterAll(() => db?.$disconnect());
 

@@ -31,7 +31,8 @@ function solveCurve(s: Any): [P, P] | null {
 }
 const handles = (h: [P, P]) => `${h[0].x};${h[0].y}|${h[1].x};${h[1].y}`;
 const wire = (parts: Any[]) => (parts.length ? parts.map((p) => `${p.loClosed ? "[" : "]"}${p.lo};${p.hi}${p.hiClosed ? "]" : "["}`).join("U") : "∅");
-const shift = (b: string) => (b.endsWith("inf") ? b : String(rat(b) + 1));
+/** Une unité plus loin, écrite comme le plateau l'écrit : « 17/2 » donne « 19/2 ». */
+const shift = (b: string) => { if (b.endsWith("inf")) return b; const [n, d] = b.split("/").map(Number); return d ? `${n! + d}/${d}` : String(n! + 1); };
 
 export function idealBoard(s: Any): string {
   if (isPlusType(s.type)) return idealPlus(s);

@@ -42,6 +42,8 @@ async function play(userId: string, code: string) {
     const r = await games.submitRound(userId, v.sessionId, v.roundIndex, sampleAnswer(spec), 0);
     if ("unreadable" in r) throw new Error(`${code} : ${r.unreadable}`);
     expect(r.verdict.correct, code).toBe(true);
+    // la bonne construction n'arrive qu'avec la correction, pour être dessinée sur le plateau
+    if (isLab(spec)) { expect(r.review.lab, code).toBe(idealLab(spec)); expect(sent, code).not.toMatch(/"(review|solution)"/); }
     v = r.view;
   }
   return v.status;

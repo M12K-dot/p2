@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
-import { Board, CLAY, INK, LINE, MUTE, Pic, SUN, T, WATER, btn, clamp, focusable, nf, svgBox, useDrag, type Lang, type LabProps, type View } from "./parts";
+import { Board, CLAY, INK, LINE, MUTE, Pic, SUN, T, WATER, btn, clamp, focusable, nf, frame, useDrag, wantOf, GoodArrow, LEAF, type Lang, type LabProps, type LabReview, type View } from "./parts";
 
 type Dial = View<"gauge">["gauges"][number];
 const W = 320;
@@ -22,7 +22,8 @@ const valueText = (g: Dial, k: number, lang: Lang) => `${nf(g.min + k * g.step, 
 const PH = ["#c8202f", "#dc3b2c", "#e8622c", "#f08c2e", "#f5b335", "#f5d63f", "#c9d640", "#6cb545", "#3aa36b", "#2b9b97", "#2b7fb8", "#2f5fae", "#3f479c", "#523a8c", "#5e2f7d"];
 
 /** Appareil vertical : thermomètre, verre gradué, dynamomètre à ressort. */
-function Tall({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
+type Face = { g: Dial; k: number; lang: Lang; /** Le bon cran, dessiné en vert une fois la réponse corrigée. */ want: number | null };
+function Tall({ g, k, lang, want }: Face) {
   const top = 16, bot = 166, y = (i: number) => bot - (i / g.n) * (bot - top), x = 150, spring = g.skin === "ressort", glass = g.skin === "verre", w = glass ? 64 : 16;
   const md = roundDigits(g, majors(g));
   // un ressort s'allonge vers le bas : la graduation se lit de haut en bas
@@ -49,11 +50,12 @@ function Tall({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
           <circle cx={x} cy={bot + 10} r={13} fill="#d5493b" stroke={INK} strokeWidth={3} /><rect x={x - 4} y={y(k)} width={8} height={bot + 6 - y(k)} rx={4} fill="#d5493b" />
         </>
       )}
+      {want === null ? null : <g data-bonne><path d={`M${x - (spring ? 34 : w / 2 + 6)} ${yy(want)}H${x + (spring ? 26 : w / 2 + 3)}`} stroke="#fff" strokeWidth={8} strokeLinecap="round" /><path d={`M${x - (spring ? 34 : w / 2 + 6)} ${yy(want)}H${x + (spring ? 26 : w / 2 + 3)}`} stroke={LEAF} strokeWidth={4} strokeLinecap="round" /><path d={`M${x - (spring ? 36 : w / 2 + 8)} ${yy(want)}l-13 -8v16z`} fill={LEAF} /><text x={x - (spring ? 54 : w / 2 + 26)} y={yy(want) + 5} textAnchor="end" fontSize={15} fontWeight={700} fill={LEAF} style={{ fontFamily: "var(--font-sans)" }}>{valueText(g, want, lang)}</text></g>}
     </g>
   );
 }
 /** Appareil à aiguille : demi-cadran, ou manomètre aux trois quarts. */
-function Needle({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
+function Needle({ g, k, lang, want }: Face) {
   const round = g.skin === "pression", cx = W / 2, cy = round ? 100 : 142, R = round ? 78 : 112, a0 = round ? 225 : 170, span = round ? 270 : 160;
   const p = (i: number, r: number) => { const a = ((a0 - (i / g.n) * span) * Math.PI) / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)] as const; };
   const seg = (i: number, r1: number, r2: number) => { const [x1, y1] = p(i, r1), [x2, y2] = p(i, r2); return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; };
@@ -63,16 +65,16 @@ function Needle({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
       {round ? <circle cx={cx} cy={cy} r={R + 14} fill="var(--color-ndop-50)" stroke={INK} strokeWidth={4} /> : <path d={`M${cx - R - 16} ${cy + 22}V${cy - 20}Q${cx - R - 10} ${cy - R - 14} ${cx} ${cy - R - 14}Q${cx + R + 10} ${cy - R - 14} ${cx + R + 16} ${cy - 20}V${cy + 22}z`} fill="var(--color-ndop-50)" stroke={INK} strokeWidth={4} strokeLinejoin="round" />}
       <path d={minors(g).map((i) => seg(i, R - 6, R)).join("")} stroke={MUTE} strokeWidth={1.2} /><path d={majors(g).map((i) => seg(i, R - 10, R)).join("")} stroke={INK} strokeWidth={2.5} />
       {majors(g).map((i) => { const [x, y] = p(i, R - 23); return <T key={i} x={x} y={y + 4} size={11.5}>{nf(g.min + i * g.step, md, lang)}</T>; })}
-      <path d={`M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}`} stroke={CLAY} strokeWidth={4} strokeLinecap="round" /><circle cx={cx} cy={cy} r={8} fill={INK} />
+      <path d={`M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}`} stroke={CLAY} strokeWidth={4} strokeLinecap="round" strokeDasharray={want === null ? undefined : "3 8"} />{want === null ? null : <GoodArrow d={(() => { const [x, y] = p(want, R - 14); return `M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}`; })()} />}<circle cx={cx} cy={cy} r={8} fill={INK} />
       <T x={round ? cx : cx + 16} y={round ? cy + 46 : cy + 15} at={round ? "middle" : "start"} bold fill={INK} size={13}>{g.unit}</T>
     </g>
   );
 }
 /** Règle à curseur, bande de pH ou compteur à chiffres. */
-function Flat({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
+function Flat({ g, k, lang, want }: Face) {
   const md = roundDigits(g, majors(g)), x0 = 34, x1 = W - 34, x = (i: number) => x0 + (i / g.n) * (x1 - x0), y = 62, ph = g.skin === "ph";
   if (g.skin === "compteur") {
-    return <g><rect x={50} y={16} width={W - 100} height={62} rx={12} fill={INK} /><text x={W / 2} y={60} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff" style={{ fontFamily: "var(--font-mono, monospace)", letterSpacing: "0.06em" }}>{valueText(g, k, lang)}</text></g>;
+    return <g><rect x={50} y={16} width={W - 100} height={62} rx={12} fill={INK} /><text x={W / 2} y={60} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff" style={{ fontFamily: "var(--font-mono, monospace)", letterSpacing: "0.06em" }}>{valueText(g, k, lang)}</text>{want === null ? null : <g data-bonne><path d={`M70 47H${W - 70}`} stroke={CLAY} strokeWidth={4} /><rect x={50} y={90} width={W - 100} height={62} rx={12} fill={LEAF} /><text x={W / 2} y={134} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff" style={{ fontFamily: "var(--font-mono, monospace)", letterSpacing: "0.06em" }}>{valueText(g, want, lang)}</text></g>}</g>;
   }
   return (
     <g>
@@ -80,12 +82,14 @@ function Flat({ g, k, lang }: { g: Dial; k: number; lang: Lang }) {
       <path d={minors(g).map((i) => `M${x(i).toFixed(1)} ${ph ? y : y - 14}v7`).join("")} stroke={MUTE} strokeWidth={1.1} /><path d={majors(g).map((i) => `M${x(i).toFixed(1)} ${ph ? y : y - 14}v12`).join("")} stroke={INK} strokeWidth={2.2} />
       {majors(g).map((i) => <T key={i} x={x(i)} y={y + (ph ? 26 : 16)}>{nf(g.min + i * g.step, md, lang)}</T>)}
       <path d={`M${x(k)} ${ph ? y - 34 : y - 16}l-9 -14h18z`} fill={CLAY} stroke={INK} strokeWidth={2} strokeLinejoin="round" /><path d={`M${x(k)} ${ph ? y - 34 : y - 16}v${ph ? 34 : 14}`} stroke={CLAY} strokeWidth={2.5} />
+      {want === null ? null : <g data-bonne><path d={`M${x(want)} ${ph ? y - 32 : y - 16}v${ph ? 36 : 48}`} stroke="#fff" strokeWidth={8} /><path d={`M${x(want)} ${ph ? y - 32 : y - 16}v${ph ? 36 : 48}`} stroke={LEAF} strokeWidth={4} /><path d={`M${x(want)} ${ph ? y + 2 : y + 24}l-9 15h18z`} fill={LEAF} stroke="#fff" strokeWidth={2} strokeLinejoin="round" /></g>}
     </g>
   );
 }
 
-export function DialFace({ g, k, lang, onSet, disabled }: { g: Dial; k: number; lang: Lang; onSet: (k: number) => void; disabled: boolean }) {
-  const t = useT().answer.labo, id = useId(), tall = ["thermo", "verre", "ressort"].includes(g.skin), needle = g.skin === "aiguille" || g.skin === "pression", H = tall ? 194 : g.skin === "pression" ? 200 : needle ? 172 : 98;
+export function DialFace({ g, k, lang, onSet, disabled, review, good }: { g: Dial; k: number; lang: Lang; onSet: (k: number) => void; disabled: boolean; review?: LabReview | undefined; /** Le bon cran, connu après la réponse. */ good?: number }) {
+  const want = review && !review.correct && good !== undefined && good !== k ? good : null;
+  const t = useT().answer.labo, id = useId(), tall = ["thermo", "verre", "ressort"].includes(g.skin), needle = g.skin === "aiguille" || g.skin === "pression", H = tall ? 194 : g.skin === "pression" ? 200 : needle ? 172 : want !== null && g.skin === "compteur" ? 160 : 104;
   const set = (x: number) => { const v = clamp(Math.round(x), 0, g.n); if (v !== k) onSet(v); };
   // tirer directement sur l'appareil règle la valeur
   const drag = useDrag<true>(W, H, disabled, (p) => (g.skin === "compteur" ? null : needle ? (Math.hypot(p.x - W / 2, p.y - (g.skin === "pression" ? 100 : 142)) > 14 ? true : null) : true), (_, p) => {
@@ -95,30 +99,31 @@ export function DialFace({ g, k, lang, onSet, disabled }: { g: Dial; k: number; 
   });
   const big = g.n > 40 ? 10 : g.n > 24 ? 5 : 0, text = valueText(g, k, lang);
   return (
-    <div className="space-y-2 rounded-2xl bg-craie p-2.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-soleil-400" role="group" aria-labelledby={id}>
+    <div data-appareil={review ? (want === null ? "juste" : "faux") : undefined} style={review ? { boxShadow: `inset 0 0 0 2px var(--color-${want === null ? "kola-500" : "laterite-300"})` } : undefined} className="space-y-2 rounded-2xl bg-craie p-2.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-soleil-400" role="group" aria-labelledby={id}>
       <p id={id} className="text-sm font-semibold text-encre-2">{g.label}</p>
       <svg viewBox={`0 0 ${W} ${H}`} {...drag} aria-hidden className={cn("mx-auto block w-full max-w-sm select-none", disabled ? "" : "cursor-pointer touch-none")}>
-        {tall ? <Tall g={g} k={k} lang={lang} /> : needle ? <Needle g={g} k={k} lang={lang} /> : <Flat g={g} k={k} lang={lang} />}
+        {tall ? <Tall g={g} k={k} lang={lang} want={want} /> : needle ? <Needle g={g} k={k} lang={lang} want={want} /> : <Flat g={g} k={k} lang={lang} want={want} />}
       </svg>
-      <div className="flex items-center justify-center gap-1.5">
+      {review ? <p className="text-center font-display text-lg font-bold">{want === null ? <span className="text-kola-700">{text}</span> : <><s className="mr-2 text-base text-laterite-600 decoration-2">{text}</s><span className="text-kola-700">{valueText(g, want, lang)}</span></>}</p> : <div className="flex items-center justify-center gap-1.5">
         {big ? <button type="button" className={btn} disabled={disabled || k === 0} onClick={() => set(k - big)} aria-label={t.less(g.label, big)}>−−</button> : null}
         <button type="button" className={btn} disabled={disabled || k === 0} onClick={() => set(k - 1)} aria-label={t.less(g.label, 1)}>−</button>
         <input type="range" min={0} max={g.n} value={k} disabled={disabled} onChange={(e) => set(Number(e.target.value))} aria-label={g.label} aria-valuetext={text} className="sr-only" data-cran />
         <output className="min-w-24 text-center font-display text-lg font-bold text-encre" aria-live="polite">{text}</output>
         <button type="button" className={btn} disabled={disabled || k === g.n} onClick={() => set(k + 1)} aria-label={t.more(g.label, 1)}>+</button>
         {big ? <button type="button" className={btn} disabled={disabled || k === g.n} onClick={() => set(k + big)} aria-label={t.more(g.label, big)}>++</button> : null}
-      </div>
+      </div>}
     </div>
   );
 }
 
-export function GaugeBoard({ board: b, value, onChange, disabled, lang }: LabProps<"gauge">) {
+export function GaugeBoard({ board: b, value, onChange, disabled, lang, review }: LabProps<"gauge">) {
+  const good = review?.solution.split(";").map(Number);
   const t = useT().answer.labo, ks = b.gauges.map((g, i) => { const k = Number(value.split(";")[i]); return Number.isInteger(k) ? clamp(k, 0, g.n) : g.start; });
   return (
-    <Board help={t.gaugeHelp} disabled={disabled} name="appareils">
-      {b.pic ? <svg viewBox={`0 0 ${b.w} ${b.h}`} className={svgBox} aria-hidden><Pic shapes={b.pic} /></svg> : null}
+    <Board help={t.gaugeHelp} disabled={disabled} name="appareils" review={review}>
+      {b.pic ? <svg viewBox={`0 0 ${b.w} ${b.h}`} className={frame()} aria-hidden><Pic shapes={b.pic} /></svg> : null}
       <div className={cn("grid gap-3", b.gauges.length > 1 && "sm:grid-cols-2")}>
-        {b.gauges.map((g, i) => <DialFace key={i} g={g} k={ks[i]!} lang={lang} disabled={disabled} onSet={(k) => onChange(ks.map((x, j) => (j === i ? k : x)).join(";"))} />)}
+        {b.gauges.map((g, i) => <DialFace key={i} g={g} k={ks[i]!} lang={lang} disabled={disabled} review={review} {...(good ? { good: good[i]! } : {})} onSet={(k) => onChange(ks.map((x, j) => (j === i ? k : x)).join(";"))} />)}
       </div>
     </Board>
   );
@@ -189,27 +194,28 @@ function Bench({ b, i, f, m, lang }: { b: View<"lab">; i: number; f: number; m: 
 }
 
 /** Une expérience à mener : on règle, on observe, on note ses mesures, puis on conclut avec l'appareil du bas. */
-export function LabBoard({ board: b, value, onChange, disabled, lang }: LabProps<"lab">) {
-  const t = useT().answer.labo, last = b.control.values.length - 1, [i, setI] = useState(0), [notes, setNotes] = useState<number[]>([]);
+export function LabBoard({ board: b, value, onChange, disabled, lang, review }: LabProps<"lab">) {
+  // après une erreur, le montage se place au bon endroit : la couleur qui bascule, ou le réglage qu'il fallait trouver
+  const t = useT().answer.labo, last = b.control.values.length - 1, [i0, setI] = useState(0), same = b.control.unit === b.answer.unit && b.control.unit !== "", goal = review && !review.correct ? b.answer.min + Number(review.solution) * b.answer.step : null, i = goal === null ? i0 : b.flip ? b.flip.at : same ? b.control.values.reduce((best, x, j) => (Math.abs(x - goal) < Math.abs(b.control.values[best]! - goal) ? j : best), 0) : i0, [notes, setNotes] = useState<number[]>([]);
   const k = /^\d+$/.test(value) ? clamp(Number(value), 0, b.answer.n) : b.answer.start, set = (x: number) => setI(clamp(x, 0, last));
   const say = (c: { values: number[]; digits: number; unit: string }, j: number) => `${nf(c.values[j]!, c.digits, lang)}${c.unit ? ` ${c.unit}` : ""}`;
   return (
-    <Board help={t.labHelp} disabled={disabled} name="experience">
+    <Board help={t.labHelp} disabled={disabled} name="experience" review={review}>
       <div className="space-y-2.5 rounded-2xl border-2 border-ndop-200 bg-white p-3">
         <svg viewBox={`0 0 ${W} 200`} className="mx-auto block w-full max-w-sm" aria-hidden><Bench b={b} i={i} f={i / last} m={b.reads[0] ? mix(b.reads[0].values, i) : i / last} lang={lang} /></svg>
-        <div className="flex items-center gap-2">
+        {review ? <p className="text-center text-sm font-semibold text-encre-2">{b.control.label} : <span className="font-display text-base font-bold text-encre">{say(b.control, i)}</span></p> : <div className="flex items-center gap-2">
           <button type="button" className={btn} disabled={disabled || i === 0} onClick={() => set(i - 1)} aria-label={t.less(b.control.label, 1)}>−</button>
           <label className="min-w-0 flex-1 text-center text-sm font-semibold text-encre-2">
             <span>{b.control.label} : <span className="font-display text-base font-bold text-encre">{say(b.control, i)}</span></span>
             <input type="range" min={0} max={last} value={i} disabled={disabled} onChange={(e) => set(Number(e.target.value))} aria-valuetext={say(b.control, i)} className={cn("mt-1 block h-8 w-full accent-laterite-500", focusable)} data-reglage />
           </label>
           <button type="button" className={btn} disabled={disabled || i === last} onClick={() => set(i + 1)} aria-label={t.more(b.control.label, 1)}>+</button>
-        </div>
+        </div>}
         {b.flip ? <p aria-live="polite" className="flex items-center justify-center gap-2 text-sm text-encre-2"><span aria-hidden className="size-5 rounded-full border-2 border-encre-3" style={{ background: i >= b.flip.at ? b.flip.after : b.flip.before }} />{i >= b.flip.at ? t.flipped : t.notFlipped}</p> : null}
         {b.reads.length ? (
           <div className="flex flex-wrap items-center justify-center gap-2" aria-live="polite">
             {b.reads.map((r) => <p key={r.label} className="rounded-xl bg-ndop-800 px-3 py-1.5 text-sm text-white">{r.label} <b className="ml-1 font-mono text-base">{say(r, i)}</b></p>)}
-            <button type="button" disabled={disabled || notes.includes(i) || notes.length >= 6} onClick={() => setNotes([...notes, i].sort((x, y) => x - y))} className="min-h-11 rounded-xl border-2 border-ndop-300 bg-ndop-50 px-3 text-sm font-semibold text-ndop-800 disabled:opacity-40">{t.note}</button>
+            {review ? null : <button type="button" disabled={disabled || notes.includes(i) || notes.length >= 6} onClick={() => setNotes([...notes, i].sort((x, y) => x - y))} className="min-h-11 rounded-xl border-2 border-ndop-300 bg-ndop-50 px-3 text-sm font-semibold text-ndop-800 disabled:opacity-40">{t.note}</button>}
           </div>
         ) : null}
         {notes.length ? (
@@ -219,7 +225,7 @@ export function LabBoard({ board: b, value, onChange, disabled, lang }: LabProps
         ) : null}
       </div>
       <p className="text-sm font-semibold text-encre-2">{t.conclude}</p>
-      <DialFace g={b.answer} k={k} lang={lang} disabled={disabled} onSet={(x) => onChange(String(x))} />
+      <DialFace g={b.answer} k={k} lang={lang} disabled={disabled} review={review} {...(review ? { good: Number(review.solution) } : {})} onSet={(x) => onChange(String(x))} />
     </Board>
   );
 }

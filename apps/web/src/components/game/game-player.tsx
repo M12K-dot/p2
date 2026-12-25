@@ -19,6 +19,7 @@ import { QuestionFields, QuestionText, allFilled, answerOf, initialValues } from
 import type { Review } from "@/server/learning/review";
 import { useT } from "@/i18n/client";
 import { placePath } from "@/lib/game-places";
+import { showCorrection } from "@/lib/show-correction";
 import { GameStage } from "./game-stage";
 import { Hud } from "./hud";
 import { RewardsSummary } from "./rewards-summary";
@@ -60,12 +61,9 @@ export function GamePlayer({ initial, place }: { initial: GameView; place: strin
   const [pending, start] = useTransition();
   const panel = useRef<HTMLDivElement>(null);
   const after = useRef<HTMLDivElement>(null);
-  // La correction arrive sous les yeux : sur les propositions d'un QCM ou sur le plateau, là où l'élève a répondu, sinon sur le bloc de correction.
+  // La correction arrive sous les yeux : sur le plateau ou les propositions, là où l'élève a répondu, sinon sur le bloc de correction.
   useEffect(() => {
-    if (!outcome) return;
-    const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const here = outcome.review.board ? panel.current?.querySelector("[data-jeu]")?.closest("fieldset") : outcome.review.options ? panel.current : after.current;
-    here?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: outcome.review.board ? "center" : "start" });
+    if (outcome) showCorrection(panel.current, after.current, outcome.review);
   }, [outcome]);
   const visual = useMemo(() => toVisual(view), [view]);
 

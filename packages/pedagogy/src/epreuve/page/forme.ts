@@ -15,6 +15,7 @@ const IMPOSSIBLE = [
   /[\d.,][.·× ]{0,2} ?[.·×] ?10(?![\d^,.])/, // 6,62.10 : exposant perdu
   /(?<![\d.,\p{L}])0\(\p{L}\)|(?<![\p{L}\d^_.,])\d = [\p{L}]/u, // 0(t), 6 = ω
   /[+×=] -[\p{Ll}\d]\^[a-z]|\d ?(?:cm|dm|mm|m|km) ?["”“*]|\d m s(?= )/u,
+  /10\*|\p{L}_\p{L}_\(|\^\(\)|_\(\)|\d-\d?\+\)|\^\(\d-\+/u,
   /10-(?!\d)|[A-Za-z]\d?[+-]{2}|\d[-+]\+/, // 10-, Na++
   /\d[a-zà-ÿ]\d[a-zà-ÿ]|\p{Ll}\d\p{Ll}{2}|\p{L}[_\]]\p{Ll}{3}/u, // int4r4t, f]aiusse
 ];
@@ -81,8 +82,9 @@ export function redresser(ligne: string): string {
     .replace(/(?<=[\p{L}\d)])\^\(?(\/{1,2})\)?(?=[\s(=)]|$)/gu, (_, t: string) => "'".repeat(t.length)).replace(/(?<![\p{L}])([iIıjJuvw]) ?\^\(→\)/gu, (_, c: string) => `${({ I: "i", ı: "i", J: "j" } as Record<string, string>)[c] ?? c}${V}`)
     .replace(/\(([O0AΩ]) ?[^\p{L}\d\s(]? ?([iu]\u20d7) ?[;,.]? ?([jv]\u20d7)(?=[)\s;,])/gu, (t, o: string, a: string, b: string) => (/^\([^0] ?[;,] ?\S+ ?[;,]/u.test(t) ? t : `(${o === "0" ? "O" : o}; ${a}, ${b}`))
     // zéro et un lus comme des lettres
-    .replace(/(?<== ?)[oO](?=s\b|[,;.]|$| (?:et|ou|dans|where|and|is|est)(?![\p{L}]))/gu, "0").replace(/([[(])0_(\d)[O0]_(\d)/g, "$1O_$2O_$3").replace(/(?<=(?<![\p{L}])[mSVRCLxyt])_I(?![\p{L}\d])/gu, "_1")
+    .replace(/(?<== ?)[oO](?=s\b|[,;.]|$| (?:et|ou|dans|where|and|is|est)(?![\p{L}]))/gu, "0").replace(/([[(])0_(\d)[O0]_(\d)/g, "$1O_$2O_$3").replace(/(?<=(?<![\p{L}])[mSVRCLxytF])_I(?![\p{L}\d])/gu, "_1")
     .replace(/(?<![\p{L}'\d])ll(?= )/gu, "Il").replace(/^l[-–] ?(?=\p{Lu}\p{Ll})/u, "1-").replace(/^Il-(?= )/, "II-")
+    .replace(/(?<=(?<![\p{L}])[\p{L}]\u20d7?)_[oO](?= ?[=;,)]| \p{Ll})/gu, "_0").replace(/\(0(?=[,;] ?[IiAu]\u20d7?[,;])/g, "(O").replace(/(?<=\d )J\.S(?![\p{L}])/gu, "J.s").replace(/\^\(2-\+\)/g, "^(2+)").replace(/·(?=\))/g, "").replace(/(?<=\d) ∘ C(?![\p{L}])/gu, "°C").replace(/(?<=\))·(?=\s)/g, ".")
     // ions et particules
     .replace(/([A-Z][a-z]?\d)0(?=\d\^)/g, "$1O").replace(/(?<=[A-Z][a-z]?\d*)\^(\d) ?([-+])(?=\s*(?:$|[/.,;:)(])|\s{2})/g, "^($1$2)").replace(/(?<=[A-Z][a-z]?[A-Z]\d) ([-+]) ?(?=\/)/g, "^$1").replace(/(?<![\p{L}])([αβ]) ?([-+])(?=[ .,;)])/gu, "$1^$2")
     // un mot coupé par un faux indice, un barème mal terminé

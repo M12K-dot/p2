@@ -9,7 +9,7 @@ import { malFormee, redresser } from "./forme";
 import type { Signes } from "./signes";
 
 export type Mot = Boite & { t: string; c: number; s: (Boite & { t: string; c: number })[] };
-export type Ligne = { texte: string; doute: boolean; zone: Boite; /** Confiance du signe le moins sûr. */ sur: number; /** Signes lus et leur place, dans l'ordre. */ suite?: Vu[] };
+export type Ligne = { texte: string; doute: boolean; /** De l'encre près de la ligne n'a pas été lue. */ perdu?: boolean; zone: Boite; /** Confiance du signe le moins sûr. */ sur: number; /** Signes lus et leur place, dans l'ordre. */ suite?: Vu[] };
 /** Signe lu à un endroit de l'image. */
 export type Vu = Boite & { c: string };
 /** Élément d'une ligne : une tache d'encre, ou un bloc déjà lu (fraction, racine). */
@@ -107,6 +107,8 @@ export function lecteur(sg: Signes) {
         if (f) { coiffes.set(f, e); continue; }
         if (es.some((k) => k !== e && !k.bloc && haut(k) > 0.6 * X && !pris.has(e) === false && mx(e) > k.x0 && mx(e) < k.x1 && e.y0 > k.y1 - 0.15 * X && e.y0 < k.y1 + 0.2 * X && /^[+×=]$/.test(tete(k)[0]))) continue; // miette sous un signe
         if (es.some((k) => k !== e && !k.bloc && pris.has(k) && k.y0 > e.y1 - 2 && k.y0 - e.y1 < 0.45 * X && mx(e) > k.x0 - 0.1 * X && mx(e) < k.x1 + 0.25 * X)) continue; // point ou accent d'une lettre
+        // petit moins d'un exposant, 10^(-34) : plus large que haut, avec un chiffre perché juste après
+        if (u > 0.42 && larg(e) > 1.2 * haut(e) && larg(e) > 0.25 * X && es.some((k) => k !== e && !k.bloc && haut(k) > 0.55 * X && haut(k) < 1.25 * X && k.y1 < base - 0.3 * X && k.x0 - e.x1 < 0.5 * X && k.x0 > e.x0 && my(e) > k.y0 && my(e) < k.y1)) { seul(e, "-", 0.75, 1); continue; }
         if (u > 0.42) { if (proba(e, "∘") + proba(e, "o") + proba(e, "0") > 0.4 && larg(e) > 0.25 * X) seul(e, "∘", 0.8); else if (haut(e) > 0.22 * X) seul(e, "'", 0.85); continue; }
         if (u > 0.14 && u < 0.42 && !haute) { seul(e, "·", 0.75); continue; }
         seul(e, haute ? "," : ".", 0.85, u < -0.16 ? -1 : 0); continue;
@@ -238,14 +240,16 @@ export function lecteur(sg: Signes) {
       const cote = (up: boolean) => {
         const l = large.filter((k) => (up ? k.y1 <= s.y0 + 2 : k.y0 >= s.y1 - 2)).sort((a, b) => (up ? b.y1 - a.y1 : a.y0 - b.y0)), g: El[] = []; let bord = up ? s.y0 : s.y1;
         const grand = l.find((k) => haut(k) > 0.4 * X); if (!grand || (up ? s.y0 - grand.y1 : grand.y0 - s.y1) > 1.35 * X) return g;
-        for (const k of l) { if ((up ? bord - k.y1 : k.y0 - bord) > (g.length ? 0.2 : 1.35) * X) continue; g.push(k); bord = up ? Math.min(bord, k.y0) : Math.max(bord, k.y1); if (Math.abs(bord - my(s)) > 3.2 * X) return []; }
+        for (const k of l) { if ((up ? bord - k.y1 : k.y0 - bord) > (g.length ? 0.2 : 1.35) * X) continue; g.push(k); bord = up ? Math.min(bord, k.y0) : Math.max(bord, k.y1); if (Math.abs(bord - my(s)) > 4.4 * X) return []; }
         return g;
       };
       const a = cote(true), b = cote(false); if (!a.length || !b.length || !a.some((k) => haut(k) > 0.4 * X) || !b.some((k) => haut(k) > 0.4 * X)) continue;
       const za = englobe(a), zb = englobe(b), ok = (z: Boite) => Math.abs(mx(z) - mx(s)) < 0.12 * larg(s) + 0.3 * X;
       // le texte qui continue de part et d'autre : c'est un soulignement, pas une fraction
-      const bord = (z: Boite) => els.some((k) => !a.includes(k) && !b.includes(k) && k !== s && !plat(k, X) && haut(k) > 0.5 * X && haut(k) < 1.9 * X && !/^[()[\]{}|]$/.test(tete(k)[0]) && commun(k.y0, k.y1, z.y0, z.y1) > 0.6 && (Math.abs(k.x1 - z.x0) < 0.3 * X || Math.abs(k.x0 - z.x1) < 0.3 * X));
+      const bord = (z: Boite) => els.some((k) => !a.includes(k) && !b.includes(k) && k !== s && !plat(k, X) && haut(k) > 0.8 * X && haut(k) < 1.9 * X && !/^[()[\]{}|]$/.test(tete(k)[0]) && commun(k.y0, k.y1, z.y0, z.y1) > 0.6 && (Math.abs(k.x1 - z.x0) < 0.3 * X || Math.abs(k.x0 - z.x1) < 0.3 * X));
       if (!ok(za) || !ok(zb) || bord(za) || bord(zb)) continue;
+      // S O' : l'apostrophe dépasse du trait
+      for (const [g, z] of [[a, za], [b, zb]] as const) g.push(...els.filter((k) => !g.includes(k) && k.ta && haut(k) < 0.8 * X && haut(k) > 1.2 * larg(k) && k.x0 >= z.x1 - 0.1 * X && k.x0 - z.x1 < 0.45 * X && my(k) < z.y0 + 0.4 * haut(z) && my(k) > z.y0 - 0.4 * X));
       const x = sousX([...a, ...b], X), n = rangee(a, x, votes), d = rangee(b, x, votes);
       els = els.filter((k) => k !== s && !a.includes(k) && !b.includes(k));
       els.push({ ...englobe([s, ...a, ...b]), bloc: `${quotient(serrer(n.s))}/${quotient(serrer(d.s))}`, genre: "frac", p: Math.min(n.p, d.p), axe: my(s), suite: [...n.suite, ...d.suite] });
@@ -287,11 +291,13 @@ export function lecteur(sg: Signes) {
       if (v) de.set(k, de.get(v.g.k)!);
     }
     const contenu = new Map<Rang, El[]>(); for (const [k, r] of de) contenu.set(r, [...(contenu.get(r) ?? []), k]);
-    const out: (Ligne & { base: number })[] = [];
+    const out: (Ligne & { base: number })[] = [], perdus: El[] = [];
     for (const r of rangs) {
       const l = (contenu.get(r) ?? []).sort((a, b) => a.x0 - b.x0), zone = englobe(l); if (!l.length) continue;
-      const t = ligne(l, r.y, X, mots, votes, e.figures); if (t && t.texte.trim()) out.push({ ...t, zone, base: r.y(mx(zone)) });
+      const t = ligne(l, r.y, X, mots, votes, e.figures); if (t && t.texte.trim()) out.push({ ...t, zone, base: r.y(mx(zone)) }); else perdus.push(...l);
     }
+    // de l'encre laissée de côté contre une ligne : il manque peut-être un signe
+    for (const k of perdus) if (haut(k) > 0.45 * X && larg(k) > 0.25 * X && haut(k) < 2.2 * X) { const o = out.find((o) => k.x0 > o.zone.x0 - 0.8 * X && k.x1 < o.zone.x1 + 0.8 * X && Math.max(o.zone.y0 - k.y1, k.y0 - o.zone.y1) < 0.35 * X && o.texte.length > 6); if (o) o.perdu = true; }
     return out.sort((a, b) => a.base - b.base || a.zone.x0 - b.zone.x0).map(({ base: _b, ...x }) => x);
   }
 
@@ -341,8 +347,9 @@ export function lecteur(sg: Signes) {
       const repere = !pieces.length && REPERE.test(m.t) && m.c > 55 && m.x0 < z.x0 + 0.5 * X, seul = /^(?:à|[AayY]-t-\p{L}+[.?]?|%|n°|N°)$/u.test(m.t) && m.c > 45;
       if (!mot && !nombre && !repere && !seul) continue;
       // un petit signe perché ou pendu juste après, cm², pK_a : c'est une formule
-      const dernier = s.filter((k) => haut(k) > 0.6 * X).sort((a, b) => b.x1 - a.x1)[0];
-      if (dernier && lettres.length < 5 && l.some((k) => k !== dernier && libre.has(k) && k.x0 > dernier.x1 - 0.2 * X && k.x0 - dernier.x1 < 0.4 * X && etage(k, ecrit(mx(k)), X))) continue;
+      const pose = mediane(s.filter((k) => haut(k) > 0.6 * X).map((k) => k.y1)), net = (k: El) => haut(k) < 1.02 * X && k.y1 < pose - 0.4 * X && etage(k, ecrit(mx(k)), X);
+      const dernier = s.filter((k) => haut(k) > 0.6 * X && !net(k)).sort((a, b) => b.x1 - a.x1)[0];
+      if (dernier && lettres.length < 5 && l.some((k) => k !== dernier && libre.has(k) && k.x0 > dernier.x1 - 0.2 * X && k.x0 - dernier.x1 < 0.4 * X && (s.includes(k) ? net(k) || (plat(k, X) && etage(k, ecrit(mx(k)), X) && !/[-–—]/.test(m.t)) : etage(k, ecrit(mx(k)), X)))) continue;
       // « de f » lu d'un seul tenant : une lettre écartée du mot est une variable
       const gr = s.filter((k) => haut(k) > 0.6 * X).sort((a, b) => a.x0 - b.x0), trous = gr.slice(1).map((k, i) => k.x0 - gr[i]!.x1), tm = mediane(trous);
       if (mot && !/['’-]/.test(m.t) && gr.length > 2 && gr.length === lettres.length) { const t0 = trous[0]!, t1 = trous[trous.length - 1]!; if (t1 > 0.34 * X && t1 > tm + 0.22 * X || t0 > 0.34 * X && t0 > tm + 0.22 * X) {

@@ -6,7 +6,8 @@ import { ouvrirClasses } from "../../../packages/db/prisma/ouverture-au-deploiem
 const file = process.env.E2E_STATE!;
 const db = createPrisma(process.env.E2E_DATABASE_URL);
 // la production n'a qu'un compte relecteur : ceux créés par les essais rendent leur rôle
-await db.userRole.deleteMany({ where: { user: { NOT: { username: "e2e.relecteur" } }, role: { code: "REVIEWER" } } });
+const garde = await db.user.findUniqueOrThrow({ where: { username: "e2e.relecteur" }, select: { id: true } });
+await db.userRole.deleteMany({ where: { userId: { not: garde.id }, role: { code: "REVIEWER" } } });
 await ouvrirClasses(db, { chapters: 95, games: 478 });
 const lv = await db.academicLevel.findMany({ where: { curriculum: { code: { in: ["CM-TECH", "CM-BTS", "CM-CONCOURS"] } } }, select: { id: true, code: true, name: true } });
 writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), ouverture: lv }, null, 1));

@@ -103,7 +103,7 @@ qu'une fois (`apps/web/tests/sciences-load.test.ts`). Aucune migration.
 `packages/db/prisma/ouverture-au-deploiement.ts` publie les 95 chapitres et 478 jeux (maths, physique,
 chimie) de ces classes, met à jour leurs fiches de maths, puis publie les programmes CM-TECH, CM-BTS et
 CM-CONCOURS. Chaque avis cite l'accord de maek. Essais : `apps/web/tests/ouverture.test.ts` et
-`apps/web/e2e/13-ouverture.mjs`.
+`apps/web/e2e/14-ouverture.mjs`.
 
 | Classe | Maths | Physique | Chimie | Jeux |
 |---|---|---|---|---|

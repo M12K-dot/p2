@@ -4,6 +4,7 @@ export { MEMOS, MEMO_KINDS, askOf, cardId, cardText, gameCards, memoOf, tipText,
 export type { Loc } from "./core";
 export type { Curve, Figure, Layout } from "./figures";
 export { CLASSES, type ClassSpec, type Scene } from "./classes";
+export { MORE_GAMES, QUEST_TITLES } from "./quests-by-class";
 // Les chapitres construits (ARCADE_CHAPTERS) ne sont pas ici : ils ne servent qu'au
 // chargement de la base, voir « @p2/pedagogy/arcade-content ».
 export type { ArcadeChapter, ArcadeExercise, ArcadeGame } from "./build";

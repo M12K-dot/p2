@@ -18,6 +18,7 @@ function ideal(s: Any): Any {
     case "MULTIPLE_CHOICE": return s.correct;
     case "ORDER": return s.expected.join(",");
     case "POINT": return `${s.x};${s.y}`;
+    case "EXPRESSION": return s.expected;
     case "MULTI_STEP": return Object.fromEntries(s.parts.map((p: Any) => [p.id, ideal(p.spec)]));
     default: throw new Error(s.type);
   }
@@ -30,6 +31,7 @@ function wrong(s: Any): Any {
     case "ROOT_SET": return "1013";
     case "MULTIPLE_CHOICE": return s.options.find((o: Any) => o.id !== s.correct).id;
     case "ORDER": return [...s.expected].reverse().join(",");
+    case "EXPRESSION": return "x + 987654";
     case "POINT": return `${s.x === 6 ? -6 : s.x + 1};${s.y}`;
     default: return Object.fromEntries(s.parts.map((p: Any) => [p.id, wrong(p.spec)]));
   }
@@ -42,6 +44,7 @@ function value(s: Any): Any {
     case "ROOT_SET": return new Set(s.expected.map((x: string) => ev(x)));
     case "ORDER": return s.expected;
     case "POINT": return [s.x, s.y];
+    case "EXPRESSION": return [s.expected];
     case "MULTI_STEP": return s.parts.map((p: Any) => value(p.spec));
     default: return s.correct;
   }

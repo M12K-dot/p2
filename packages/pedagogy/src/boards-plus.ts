@@ -194,8 +194,9 @@ export const PLUS_TYPES = ["SHAPE", "SPOTS", "SIGNS", "REGION", "AREA", "TREE", 
 
 // ───────── ce que reçoit le navigateur ─────────
 
-type Traced = { coeffs: number[] } | { path: XY[] };
-const traced = (c: TracedCurve): Traced => ("coeffs" in c ? { coeffs: c.coeffs.map((x) => ratOf(x).toNumber()) } : { path: c.path });
+/** Courbe à dessiner : un polynôme (termes par degré croissant) ou une ligne brisée. */
+type Traced = { poly: number[] } | { path: XY[] };
+const traced = (c: TracedCurve): Traced => ("coeffs" in c ? { poly: c.coeffs.map((x) => ratOf(x).toNumber()) } : { path: c.path });
 /** Probabilité telle qu'on l'écrit dans l'arbre. */
 export function probText(x: string, show: "frac" | "dec", en: boolean): string {
   const v = ratOf(x);

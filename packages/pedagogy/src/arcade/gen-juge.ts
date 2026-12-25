@@ -105,7 +105,7 @@ const drafts = {
   "copie-developper": (r, d, c) => {
     const hint = c.t("(a + b)² a trois termes ; un signe − devant une parenthèse change tous les signes.", "(a + b)² has three terms; a minus sign in front of a bracket changes every sign.");
     if (d === 1) {
-      const k = r.int(2, 6), a = r.int(1, 7), m = r.int(2, 6), b = r.int(1, 7), S = (n: number) => poly([n, k - m]); if (k === m || k * a === m * b) return null;
+      const k = r.int(2, 6), a = r.int(1, 7), m = r.int(2, 6), b = r.int(1, 7), S = (n: number) => poly([n, k - m]); if (k === m || k * a === m * b || k * a - m * b === a - b) return null;
       return copy(r, d, c, { task: c.t(`développer et réduire ${k}(x + ${a}) − ${m}(x + ${b}).`, `expand and simplify ${k}(x + ${a}) − ${m}(x + ${b}).`), hint, lines: [`${k}x + ${k * a} − ${m}x − ${m * b}`, `${k}x − ${m}x + ${k * a} − ${m * b}`, S(k * a - m * b)],
         bugs: [{ at: 0, lines: [`${k}x + ${k * a} − ${m}x + ${m * b}`, `${k}x − ${m}x + ${k * a} + ${m * b}`, S(k * a + m * b)], why: c.t(`Le − s'applique aux deux termes : −${m} × ${b} = −${m * b}.`, `The minus applies to both terms: −${m} × ${b} = −${m * b}.`) },
           { at: 0, lines: [`${k}x + ${a} − ${m}x − ${b}`, `${k}x − ${m}x + ${a} − ${b}`, S(a - b)], why: c.t(`${k} multiplie aussi ${a}, et ${m} multiplie aussi ${b}.`, `${k} also multiplies ${a}, and ${m} also multiplies ${b}.`) }].filter((b2) => new Set(b2.lines).size === 3) });
@@ -131,8 +131,9 @@ const drafts = {
     if (d < 3) {
       const minus = d === 2, op = minus ? "−" : "+", N = minus ? N1 - N2 : N1 + N2; if (N === 0 || (minus && b === e) || D <= 1) return null;
       const end = (n: number, den: number) => { const t = `${z(n)}/${den}`, s = fq(q(n, den)); return s === t ? [t] : [t, s]; };
-      const wrongD = minus ? b - e : b + e, bugs: Bug[] = [
-        ...(wrongD > 0 && (minus ? a - f : a + f) > 0 ? [{ at: 0, lines: [`(${a} ${op} ${f})/(${b} ${op} ${e})`, ...end(minus ? a - f : a + f, wrongD)], why: c.t(`On ne peut pas ${minus ? "soustraire" : "additionner"} les dénominateurs : il faut d'abord un dénominateur commun, ici ${D}.`, `You cannot ${minus ? "subtract" : "add"} the denominators: first find a common one, here ${D}.`) }] : []),
+      const wrongD = minus ? b - e : b + e, top = minus ? a - f : a + f; if (top === N) return null; // une faute qui tomberait sur le bon résultat n'apprend rien
+      const bugs: Bug[] = [
+        ...(wrongD > 0 && top > 0 && top * D !== N * wrongD ? [{ at: 0, lines: [`(${a} ${op} ${f})/(${b} ${op} ${e})`, ...end(minus ? a - f : a + f, wrongD)], why: c.t(`On ne peut pas ${minus ? "soustraire" : "additionner"} les dénominateurs : il faut d'abord un dénominateur commun, ici ${D}.`, `You cannot ${minus ? "subtract" : "add"} the denominators: first find a common one, here ${D}.`) }] : []),
         { at: 0, lines: [`${a}/${D} ${op} ${f}/${D}`, ...end(minus ? a - f : a + f, D)], why: c.t(`En passant au dénominateur ${D}, le numérateur doit être multiplié aussi : ${a}/${b} = ${N1}/${D}.`, `When the denominator becomes ${D}, the numerator must be multiplied too: ${a}/${b} = ${N1}/${D}.`) }];
       if (minus && a === f) return null;
       return copy(r, d, c, { task: c.t(`calculer ${a}/${b} ${op} ${f}/${e}.`, `work out ${a}/${b} ${op} ${f}/${e}.`), hint, lines: [`${N1}/${D} ${op} ${N2}/${D}`, ...end(N, D)], bugs });
@@ -271,7 +272,7 @@ const drafts = {
 
   "copie-puissances": (r, d, c) => {
     const b = r.pick([2, 3, 5, 7, 10]), m = r.int(2, 6), n = r.int(2, 6), up = (x: number) => String(x).replace("-", "⁻").replace(/\d/g, (k) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+k]!), P = (x: number) => `${b}${up(x)}`, hint = c.t("Même base : × ajoute les exposants, ÷ les soustrait, une puissance de puissance les multiplie.", "Same base: × adds the exponents, ÷ subtracts them, a power of a power multiplies them.");
-    if (m === n || m * n === m + n) return null;
+    if (m === n || m * n === m + n || m * n === m + n + 1) return null;
     if (d === 1) return copy(r, d, c, { task: c.t(`écrire ${P(m)} × ${P(n)} × ${b} sous la forme d'une puissance de ${b}.`, `write ${P(m)} × ${P(n)} × ${b} as a power of ${b}.`), hint, lines: [`${P(m)} × ${P(n)} × ${P(1)}`, `${b}${up(m)}⁺${up(n)}⁺¹`, P(m + n + 1)],
       bugs: [{ at: 0, lines: [`${P(m)} × ${P(n)} × ${P(0)}`, `${b}${up(m)}⁺${up(n)}⁺⁰`, P(m + n)], why: c.t(`${b} tout seul, c'est ${P(1)}, pas ${P(0)} (qui vaut 1).`, `${b} on its own is ${P(1)}, not ${P(0)} (which is 1).`) }, { at: 1, lines: [`${b}${up(m)}ˣ${up(n)}ˣ¹`, P(m * n)], why: c.t("Pour un produit de puissances, on additionne les exposants.", "For a product of powers, add the exponents.") }] });
     const k = r.int(2, 4), e = d === 2 ? r.int(1, m * k - 1) : m * k + r.int(1, 5); if (m * k === m + k || m + k - e === 0 || m * k - e === 0) return null;

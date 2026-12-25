@@ -172,11 +172,11 @@ function useSlide(o: { w: number; h: number; x0: number; notch: number; min: num
 
 type Traced = Extract<PlusBoard, { kind: "area" }>["curve"];
 const curveY = (c: Traced, x: number): number => {
-  if ("coeffs" in c) return c.coeffs.reduceRight((s, k) => s * x + k, 0);
+  if ("poly" in c) return c.poly.reduceRight((s, k) => s * x + k, 0);
   const p = c.path, i = clamp(p.findIndex((q) => q.x >= x), 1, p.length - 1), a = p[i - 1]!, b = p[i]!;
   return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
 };
-const tracePath = (c: Traced, g: Grid, sx: (x: number) => number, sy: (y: number) => number) => ("coeffs" in c ? curvePath(c.coeffs, g, sx, sy) : `M${c.path.map((p) => `${sx(p.x)} ${sy(p.y)}`).join("L")}`);
+const tracePath = (c: Traced, g: Grid, sx: (x: number) => number, sy: (y: number) => number) => ("poly" in c ? curvePath(c.poly, g, sx, sy) : `M${c.path.map((p) => `${sx(p.x)} ${sy(p.y)}`).join("L")}`);
 /** Abscisses où la courbe existe : tout le cadre, ou la ligne brisée d'un bout à l'autre. */
 const domain = (c: Traced, g: Grid): [number, number] => ("path" in c ? [Math.max(g.xmin, c.path[0]!.x), Math.min(g.xmax, c.path.at(-1)!.x)] : [g.xmin, g.xmax]);
 

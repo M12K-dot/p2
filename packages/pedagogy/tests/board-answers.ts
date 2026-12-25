@@ -55,6 +55,7 @@ export function wrongBoard(s: Any): string {
 }
 /** Valeur à comparer à l'oracle. */
 export function valueBoard(s: Any): Any {
+  if (isPlusType(s.type)) return [idealPlus(s)];
   switch (s.type) {
     case "CURVE": return s.target.kind === "equals" ? s.target.coeffs.map(rat) : s.target.points.flatMap((p: Any) => [rat(p.x), rat(p.y)]);
     case "INTERVAL": return s.expected.flatMap((p: Any) => [p.lo === "-inf" ? -1e9 : rat(p.lo), p.loClosed ? 1 : 0, p.hi === "+inf" ? 1e9 : rat(p.hi), p.hiClosed ? 1 : 0]);

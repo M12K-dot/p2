@@ -6,7 +6,7 @@ import { idealBoard, isBoardType, wrongBoard } from "./board-answers";
 const N = Number(process.env.SCI_SEEDS ?? 60), D = [1, 2, 3] as const;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const ideal = (s: Any): string => (isLab(s) ? idealLab(s) : isBoardType(s.type) ? idealBoard(s) : s.type === "ORDER" ? s.expected.join(",") : (() => { throw new Error(s.type); })());
+export const sampleAnswer = (s: Any): string => (isLab(s) ? idealLab(s) : isBoardType(s.type) ? idealBoard(s) : s.type === "ORDER" ? s.expected.join(",") : (() => { throw new Error(s.type); })());
 /** Une réponse bien formée mais fausse. */
 function wrong(s: Any): string {
   if (s.type === "ORDER") return [...s.expected].reverse().join(",");
@@ -54,7 +54,7 @@ export const suite = (part: number, of: number) => describe.each(SCIENCE_NAMES.f
         const seed = 1 + k * 7919, at = `${name} d${d} graine ${seed}`;
         const fr = generate(arcadeKey(name, "fr"), seed, d), en = generate(arcadeKey(name, "en"), seed, d);
         for (const [i, l] of [[fr, "fr"], [en, "en"]] as const) {
-          const good = grade(i.spec, ideal(i.spec), l) as Any, bad = grade(i.spec, wrong(i.spec), l) as Any;
+          const good = grade(i.spec, sampleAnswer(i.spec), l) as Any, bad = grade(i.spec, wrong(i.spec), l) as Any;
           expect(good.correct, `${at} : bonne réponse refusée ${JSON.stringify(good)}`).toBe(true);
           expect(bad.correct ?? false, `${at} : mauvaise réponse acceptée ${wrong(i.spec)}`).toBe(false);
           expect(i.hints.length, at).toBeGreaterThan(0); expect(i.solution.length, at).toBeGreaterThan(0);

@@ -76,7 +76,7 @@ Les tests vident la base `p2_test` : ne jamais faire pointer `TEST_DATABASE_URL`
 
 ## Jeux de manipulation du lycée (décor « atelier »)
 
-- 26 jeux pour Seconde, Première, Terminale, Lower et Upper Sixth : l'élève construit sa réponse au lieu de la taper. Quatre plateaux, corrigés côté serveur en calcul exact (`packages/pedagogy/src/boards.ts`) :
+- 25 jeux pour Seconde, Première, Terminale, Lower et Upper Sixth : l'élève construit sa réponse au lieu de la taper. Quatre plateaux, corrigés côté serveur en calcul exact (`packages/pedagogy/src/boards.ts`) :
   - **courbe** (`CURVE`) : deux poignées à coordonnées entières façonnent une droite ou une parabole (sommet + ouverture), ou font pivoter une tangente autour d'un point fixe ;
   - **droite graduée** (`INTERVAL`) : bornes glissées, crochets ouverts ou fermés, infini, réunion de deux morceaux, ∅ ; deux écritures du même ensemble sont acceptées ;
   - **cercle trigonométrique** (`ANGLES`) : un point à placer, ou toutes les solutions d'une équation sur un tour ;

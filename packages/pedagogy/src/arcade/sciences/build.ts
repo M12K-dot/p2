@@ -61,7 +61,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   const L: 0 | 1 = c.curriculum === "CM-EN" ? 1 : 0, locale: Loc = L ? "en" : "fr", s = SUBJ[c.subject]!, tr = c.tracks.length ? `-${low(c.tracks.join(""))}` : "";
   const max: Difficulty = MAX2.has(c.level) ? 2 : 3, levels = ([1, 2, 3] as Difficulty[]).filter((d) => d <= max);
   const base = { curriculum: c.curriculum, level: c.level, locale, subject: c.subject, tracks: c.tracks };
-  const skillCode = (g: ScienceName) => `${c.level}_${s}${tr}_${g}`.toUpperCase().replace(/-/g, "_"), title = (g: ScienceName) => (L ? SCIENCES[g].en : SCIENCES[g].fr);
+  const skillCode = (g: ScienceName) => `${c.level}_${s}${tr}_${g}`.toUpperCase().replace(/-/g, "_"), title = (g: ScienceName) => (L ? SCIENCES[g]!.en : SCIENCES[g]!.fr);
   const uses = (gens: readonly ScienceName[]): ArcadeExercise[] => gens.flatMap((g) => levels.map((difficulty) => ({ generator: arcadeKey(g, locale), difficulty, skill: skillCode(g) })));
   const round = (g: ScienceName, label: string) => ({ generator: arcadeKey(g, locale), ...(max < 3 ? { max } : {}), label });
 

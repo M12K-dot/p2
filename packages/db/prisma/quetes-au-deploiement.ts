@@ -1,7 +1,7 @@
 /**
  * Chargement unique, en production, des quêtes, graphiques à construire, copies
- * à corriger et affirmations à juger. Branché sur le build pour un seul
- * déploiement, sur l'accord du propriétaire du projet et après un point de restauration, puis retiré.
+ * à corriger et affirmations à juger. A tourné une fois en production, sur un seul
+ * déploiement, sur l'accord du propriétaire du projet et après un point de restauration ; retiré du build.
  * Même méthode que la suite des maths : on ajoute, on ne retire rien, et les
  * fiches de leçon déjà en ligne ne sont pas réécrites.
  */

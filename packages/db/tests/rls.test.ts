@@ -130,7 +130,7 @@ describe("couverture RLS", () => {
          and not exists (select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.relname)
        order by 1`,
     );
-    expect(rows.map((r) => r.relname)).toEqual(["password_reset_tokens", "rate_limit_buckets", "totp_factors", "totp_recovery_codes"]);
+    expect(rows.map((r) => r.relname)).toEqual(["password_reset_tokens", "rate_limit_buckets", "totp_factors", "totp_recovery_codes", "webauthn_challenges"]);
   });
 
   it("anon n'a accès à aucune table", async () => {

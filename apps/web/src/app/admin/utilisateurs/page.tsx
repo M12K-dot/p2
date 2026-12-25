@@ -28,7 +28,7 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
       tx.user.count({ where }),
       tx.user.findMany({
         where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE, take: PAGE,
-        select: { id: true, username: true, email: true, status: true, createdAt: true, lastLoginAt: true, profile: { select: { displayName: true } }, roles: { select: { role: { select: { code: true } } } }, totp: { select: { enabledAt: true } } },
+        select: { id: true, username: true, email: true, status: true, createdAt: true, lastLoginAt: true, profile: { select: { displayName: true } }, roles: { select: { role: { select: { code: true } } } }, totp: { select: { enabledAt: true } }, _count: { select: { passkeys: true } } },
       }),
     ]),
   );
@@ -60,7 +60,7 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
                 <td className="px-4 py-3 font-mono">{u.username ?? u.email}</td>
                 <td className="px-4 py-3">{u.roles.map((r) => ROLE[r.role.code] ?? r.role.code).join(", ")}</td>
                 <td className="px-4 py-3"><Badge tone={u.status === "ACTIVE" ? "kola" : "laterite"}>{u.status}</Badge></td>
-                <td className="px-4 py-3">{u.totp?.enabledAt ? "Oui" : "Non"}</td>
+                <td className="px-4 py-3">{u.totp?.enabledAt || u._count.passkeys ? "Oui" : "Non"}</td>
                 <td className="px-4 py-3">{fmt.format(u.createdAt)}</td>
               </tr>
             ))}

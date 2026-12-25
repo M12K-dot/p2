@@ -130,7 +130,7 @@ describe("lien de nouveau mot de passe", () => {
     expect(await db.totpRecoveryCode.count({ where: { userId: ids.papa! } })).toBe(10);
     tick(1);
     const r = await login("papa@exemple.cm", "nouveau2027");
-    expect(r.needsTotp).toBe(true);
+    expect(r.needsMfa).toBe(true);
     const s = await resolveSession(d, r.token);
     expect(s?.mfaPassed).toBe(false);
     await completeMfa(d, s!.sessionId, ids.papa!, codeNow());

@@ -78,10 +78,10 @@ function Setup({ begin, beginAction, confirm, confirmAction, offOk }: { begin: S
   );
 }
 
-function RecoveryCodes({ codes }: { codes: string[] }) {
+export function RecoveryCodes({ codes, title = "Double authentification activée" }: { codes: string[]; title?: string }) {
   return (
     <div className="space-y-4">
-      <Alert tone="succes" title="Double authentification activée">
+      <Alert tone="succes" title={title}>
         Note ces 10 codes de secours et range-les en lieu sûr. Chacun ne sert qu'une fois, et ils ne seront plus jamais affichés.
       </Alert>
       <ol className="grid grid-cols-2 gap-2 font-mono text-lg">

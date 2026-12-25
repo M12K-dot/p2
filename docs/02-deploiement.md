@@ -22,7 +22,7 @@ Modèle complet : [`.env.example`](../.env.example). Ne jamais les committer ; l
 |---|---|---|
 | `DATABASE_URL` | oui | Connexion de l'application (poolée si disponible). |
 | `DIRECT_URL` | oui (migrations) | Connexion directe, pour `prisma migrate deploy` et les sauvegardes. |
-| `APP_URL` | oui | URL publique en `https://` : contrôle d'origine des formulaires, retour de paiement. |
+| `APP_URL` | oui | URL publique en `https://` : contrôle d'origine des formulaires, retour de paiement, clés d'accès (section 10). |
 | `TOTP_ENCRYPTION_KEY` | oui | 32 octets en base64. Chiffre les secrets TOTP **et** signe les jetons d'exercice. La perdre désactive toutes les doubles authentifications. |
 | `IP_HASH_SALT` | oui | 16 caractères au moins. Pseudonymise les adresses IP du journal. |
 | `SESSION_TTL_DAYS` | non | Durée de session (défaut 30, max 90). |
@@ -44,7 +44,7 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"  
 ```bash
 npm ci
 npm run db:generate
-DIRECT_URL=… npm run db:migrate        # 16 migrations : schéma, RLS, gardes de publication, paiements, liens de mot de passe, abonnements offerts
+DIRECT_URL=… npm run db:migrate        # 17 migrations : schéma, RLS, gardes de publication, paiements, liens de mot de passe, abonnements offerts, clés d'accès
 DATABASE_URL=… DIRECT_URL=… npm run db:seed   # rôles, référentiel Cameroun, 156 programmes en relecture, formules, chapitre de démonstration
 ADMIN_PASSWORD='…' DATABASE_URL=… npm -w @p2/web run admin:create -- --email vous@exemple.com --name "Votre nom"
 DATABASE_URL=… npm -w @p2/db run programmes:publish -- --email relecteur@exemple.com   # publie les 156 programmes validés (compte REVIEWER requis)
@@ -59,7 +59,7 @@ npm run build && npm -w @p2/web run start
   L'application exécute ses requêtes élève/parent/enseignant avec `SET LOCAL ROLE authenticated` dans une
   transaction : l'utilisateur de `DATABASE_URL` doit pouvoir prendre ce rôle. **À vérifier sur Supabase**
   en lançant `npm -w @p2/db test` contre une base de test du projet (jamais la production : les tests la vident).
-- À la première connexion, l'administrateur doit activer la double authentification (TOTP).
+- À la première connexion, l'administrateur doit activer un second facteur : Face ID (clé d'accès) ou codes TOTP (section 10).
 - Contenu : le chapitre de démonstration et les 156 programmes arrivent **en relecture**. Un compte relecteur
   (rôle donné depuis l'administration) doit les approuver avant que les élèves les voient. Les programmes, déjà
   validés par le responsable du contenu, se publient d'un coup avec `programmes:publish` (avis du relecteur enregistré).
@@ -166,3 +166,22 @@ de passe, sessions, réponses, parties, XP, liens famille et classes). Il reste 
 relecture et le journal d'audit, qui est en ajout seul. Les classes d'un enseignant sont archivées, pas supprimées.
 Un abonnement payé reste valable jusqu'à son terme. On ne peut supprimer ni son propre compte ni le dernier
 administrateur. Les sauvegardes antérieures contiennent encore ces données jusqu'à leur rotation.
+
+## 10. Confirmer la connexion avec Face ID (clés d'accès)
+
+Administrateurs et relecteurs entrent leur mot de passe, puis confirment avec Face ID, Touch ID ou Windows Hello
+(WebAuthn, écrit maison : `server/auth/webauthn.ts` et `passkeys.ts`, aucune dépendance). C'est un second facteur à
+côté des codes TOTP, pas un remplacement du mot de passe : l'un des deux reste obligatoire pour ces rôles.
+
+- **Migration d'abord** : `20261225000017_passkeys` crée `passkeys` et `webauthn_challenges`. Le nouveau code lit ces tables à
+  chaque page connectée : l'appliquer **avant** de déployer, sinon toutes les sessions tombent en erreur.
+- **Adresse du site** : une clé ne marche que pour le domaine de `APP_URL`. Changer de domaine rend toutes les clés
+  inutiles : chacun se connecte alors avec un code (application ou secours), puis réactive Face ID. Vérifier avant un
+  changement que chaque administrateur a ses codes.
+- **Ajouter ou retirer un appareil** demande une connexion de moins de quinze minutes. Le dernier second facteur d'un
+  administrateur ou d'un relecteur ne se retire pas.
+- **Premier accès sur un seul téléphone** : lien d'invitation, mot de passe, « Activer Face ID ». Dix codes de secours
+  s'affichent alors une seule fois si le compte n'avait pas de TOTP.
+- La base ne garde que la clé publique. La clé privée reste dans l'appareil ou le trousseau iCloud du titulaire ; ni
+  image du visage ni empreinte n'est envoyée.
+- Journal : `auth.passkey_added`, `auth.passkey_used`, `auth.passkey_removed`, `auth.passkey_failed` (avec la cause).

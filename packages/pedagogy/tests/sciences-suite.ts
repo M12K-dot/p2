@@ -40,7 +40,7 @@ const texts = (i: Instance): string[] => {
   walk([i.statement, i.question, i.solution, i.hints, i.spec]);
   return out;
 };
-const BAD = /undefined|NaN|Infinity|\[object|\+ −|− −|\+ \+|--|\bnull\b|  \+|\s$|  /;
+const BAD = /undefined|NaN(?!O)|Infinity|\[object|\+ −|− −|\+ \+|--|\bnull\b|  \+|\s$|  /;
 const FRENCH = /\b(le|la|les|est|une|des|du|combien|donne|calcule|quel|quelle|pour|avec|dans|ou|et|vaut|sur|règle|trace)\b/i;
 const strip = (s: Any): string => JSON.stringify(s, (k, v) => (["label", "why", "pic", "xTitle", "yTitle", "scale", "f", "name", "names", "unit", "centre", "xUnit", "yUnit", "labels", "options", "xs", "start", "target", "edges", "items"].includes(k) ? undefined : v));
 

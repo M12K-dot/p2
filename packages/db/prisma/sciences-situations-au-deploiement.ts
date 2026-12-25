@@ -1,8 +1,8 @@
 /**
  * Chargement unique, en production, des situations et des quêtes de physique et
  * de chimie : un jeu « en situation » par leçon, ses exercices, et les quêtes en
- * cinq étapes. À lancer une fois, sur un seul déploiement, sur l'accord du
- * propriétaire du projet et après un point de restauration ; à retirer du build ensuite.
+ * cinq étapes. A tourné une fois en production, le 25 déc. 2026, sur l'accord du
+ * propriétaire du projet et après un point de restauration ; retiré du build.
  * Même méthode que la suite des maths : on ajoute, on ne retire rien, et les
  * fiches de leçon déjà en ligne ne sont pas réécrites.
  */

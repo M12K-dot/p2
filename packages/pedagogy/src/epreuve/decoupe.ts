@@ -17,7 +17,7 @@ export type QuestionLue = {
 };
 
 type Genre = "titre" | "exercice" | "ROMAIN" | "MAJ" | "deci" | "num" | "alpha" | "alphaP" | "roman" | "tache";
-type Noeud = { genre: Genre; rang: number; marque: string; texte: string; enfants: Noeud[] };
+type Noeud = { genre: Genre; rang: number; marque: string; texte: string; enfants: Noeud[]; /** Nombre de chiffres du repère : 2.2.1 en a trois. */ prof: number };
 
 const RANG: Record<Genre, number> = { titre: 0, exercice: 1, MAJ: 2, ROMAIN: 3, tache: 4, deci: 5, num: 5, alpha: 6, alphaP: 6, roman: 7 };
 const ROMAINS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
@@ -38,19 +38,19 @@ export function bareme(s: string): { texte: string; points: number | null } {
   return { texte: s.slice(0, m.index).trim() || s.trim(), points: Number(m[1]!.replace(",", ".")) };
 }
 
-type Marque = { genre: Genre; rang: number; marque: string; reste: string };
+type Marque = { genre: Genre; rang: number; marque: string; reste: string; prof?: number };
 
 function lireMarque(l: string): Marque[] {
   let m: RegExpExecArray | null;
   if ((m = TACHE.exec(l))) return [{ genre: "tache", rang: Number(m[2]), marque: m[0].replace(/[\s:.)\-–]+$/, ""), reste: l.slice(m[0].length) }];
-  if ((m = /^(\d{1,2}(?:\s?\.\s?\d{1,2}){1,2})\s*[.)\-–:]*\s+(?=\S)/.exec(l))) {
-    const p = m[1]!.split(".").map((x) => Number(x));
-    return [{ genre: "deci", rang: p[p.length - 1]!, marque: m[1]!.replace(/\s/g, ""), reste: l.slice(m[0].length) }];
+  if ((m = /^(\d{1,2}(?:\s?\.\s?\d{1,2}){1,3})\s*[.)\-–:]*\s+(?=\S)/.exec(l) ?? /^(\d{1,2}(?:[\-–]\d{1,2}){1,2})\s*[.)\-–:]*\s+(?=[A-ZÀ-Ý«(])/.exec(l))) {
+    const p = m[1]!.split(/[.\-–]/).map((x) => Number(x));
+    return [{ prof: p.length, genre: "deci", rang: p[p.length - 1]!, marque: m[1]!.replace(/\s/g, ""), reste: l.slice(m[0].length) }];
   }
   if ((m = /^(?:q\s?)?(\d{1,2})\s*(?:[°º]\s*)?(?:[.)]\s*[\-–]?|[\-–](?=\s)|\/(?=\s)|\)-)\s*(?=\D)/i.exec(l)) && Number(m[1]) < 60)
     return [{ genre: "num", rang: Number(m[1]), marque: m[1]!, reste: l.slice(m[0].length) }];
   // « I.1 », « A-1-1 », « B-2 » : la fin du repère donne le numéro de la question dans sa partie.
-  if ((m = /^([IVX]{1,4}|[A-H])\s?[.\-–]\s?(\d{1,2})((?:\s?[.\-–]\s?\d{1,2})*)\s*[.):\-–]*\s+(?=\S)/.exec(l))) return [{ genre: m[3] ? "deci" : "num", rang: Number(/(\d+)$/.exec(m[2]! + m[3]!)![1]), marque: `${m[1]}${m[2] ? `-${m[2]}` : ""}${m[3]}`.replace(/\s/g, ""), reste: l.slice(m[0].length) }];
+  if ((m = /^([IVX]{1,4}|[A-H])\s?[.\-–]\s?(\d{1,2})((?:\s?[.\-–]\s?\d{1,2})*)\s*[.):\-–]*\s+(?=\S)/.exec(l))) return [{ prof: (m[3]!.match(/\d+/g)?.length ?? 0) + 1, genre: m[3] ? "deci" : "num", rang: Number(/(\d+)$/.exec(m[2]! + m[3]!)![1]), marque: `${m[1]}${m[2] ? `-${m[2]}` : ""}${m[3]}`.replace(/\s/g, ""), reste: l.slice(m[0].length) }];
   // « 3  In a titration… » : numéro suivi d'au moins deux espaces.
   if ((m = /^(\d{1,2})(?:\s{2,}|\t)(?=[A-ZÀ-Ý(])/.exec(l)) && Number(m[1]) < 40) return [{ genre: "num", rang: Number(m[1]), marque: m[1]!, reste: l.slice(m[0].length) }];
   // « A1) », « B3. » : la lettre dit la partie, le chiffre la question.
@@ -96,17 +96,21 @@ export function decouper(source: string): QuestionLue[] {
     let r = l; for (const x of suite) { const k = r.search(new RegExp(`(?<=[\\s;,.])\\${m[1] || "b"}`.replace("\\b", "") + `${x}\\${m[3]}\\s`)); if (k < 1) break; o.push(r.slice(0, k).trim()); r = r.slice(k); }
     return [...o, r.trim()];
   });
-  const racine: Noeud = { genre: "titre", rang: -1, marque: "", texte: "", enfants: [] };
+  const racine: Noeud = { genre: "titre", rang: -1, marque: "", texte: "", enfants: [], prof: 0 };
   let pile: Noeud[] = [racine];
   let vuExo = false;
 
   const poser = (m: Marque) => {
-    const n: Noeud = { genre: m.genre, rang: m.rang, marque: m.marque, texte: "", enfants: [] };
+    const n: Noeud = { genre: m.genre, rang: m.rang, marque: m.marque, texte: "", enfants: [], prof: m.prof ?? 1 };
     // Même genre déjà ouvert : on revient à son parent si la numérotation avance ou recommence.
     let i = pile.length - 1;
-    const meme = (() => { for (let k = pile.length - 1; k > 0; k--) if (pile[k]!.genre === m.genre) return k; return -1; })();
+    const chiffre = (g: Genre) => g === "num" || g === "deci";
+    // « 2.2.1 » se range sous « 2.2 », pas à côté.
+    const meme = (() => { for (let k = pile.length - 1; k > 0; k--) if (chiffre(m.genre) ? chiffre(pile[k]!.genre) && pile[k]!.prof >= n.prof : pile[k]!.genre === m.genre) return k; return -1; })();
+    const mere = m.genre === "deci" ? (() => { for (let k = pile.length - 1; k > 0; k--) if (chiffre(pile[k]!.genre) && pile[k]!.prof < n.prof) return k; return -1; })() : -1;
     if (m.genre === "titre") i = 0;
     else if (m.genre === "exercice") { while (i > 0 && pile[i]!.genre !== "titre") i--; }
+    else if (mere > meme) i = mere;
     else if (meme > 0) i = meme - 1;
     else while (i > 0 && RANG[pile[i]!.genre] >= RANG[m.genre]) i--;
     pile = pile.slice(0, i + 1);

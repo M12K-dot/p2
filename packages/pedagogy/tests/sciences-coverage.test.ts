@@ -88,6 +88,9 @@ describe("chapitres de physique et de chimie", () => {
   it("les jeux déjà en ligne gardent leur code et leur place : les nouveaux viennent toujours après", () => {
     for (const c of SCIENCE_CHAPTERS) { const kind = c.games.map((g) => (g.code.includes("-quete-") ? 2 : g.code.endsWith("-cas") ? 1 : 0)); expect(kind, c.slug).toEqual([...kind].sort()); }
   });
+  it("une page de chapitre reste courte : huit leçons au plus, quatre quêtes au plus", () => {
+    expect(SCIENCE_CHAPTERS.filter((c) => c.lessons.length > 8 || c.games.length > 20 || c.games.filter((g) => g.code.includes("-quete-")).length > 4).map((c) => `${c.level}/${c.slug} ${c.lessons.length} ${c.games.length}`)).toEqual([]);
+  });
   it("quêtes : au moins deux par classe et par matière ouvertes, jamais deux fois la même pour une série, même tirage du début à la fin", () => {
     const rows = SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.includes("-quete-")).map((g) => ({ c, g, name: g.code.split("-quete-")[1]! })));
     expect(Object.keys(SCI_QUESTS).filter((q) => !rows.some((r) => r.name === q))).toEqual([]);

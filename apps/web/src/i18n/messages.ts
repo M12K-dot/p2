@@ -4,6 +4,7 @@
  * TypeScript). Le contenu pédagogique, lui, est écrit dans la langue de son
  * programme et n'est jamais traduit automatiquement.
  */
+import { epreuveEn, epreuveFr } from "./epreuve";
 import { waysEn, waysFr } from "./memo-ways";
 
 export const LOCALES = ["fr", "en"] as const;
@@ -23,7 +24,8 @@ const fr = {
     nav: "Navigation principale", menu: "Menu du compte", more: "Plus",
     roles: { STUDENT: "Élève", PARENT: "Parent", TEACHER: "Enseignant", SCHOOL_ADMIN: "Établissement", ADMIN: "Administration", REVIEWER: "Relecture" },
   },
-  studentNav: { home: "Accueil", games: "Jeux", memo: "Mémo", classes: "Mes classes", rewards: "Récompenses", leaderboard: "Classement", family: "Ma famille", account: "Mon compte" },
+  epreuve: epreuveFr,
+  studentNav: { home: "Accueil", games: "Jeux", memo: "Mémo", epreuve: "Mon épreuve", classes: "Mes classes", rewards: "Récompenses", leaderboard: "Classement", family: "Ma famille", account: "Mon compte" },
   classes: {
     title: "Mes classes",
     intro: "Rejoins la classe de ton enseignant avec le code qu'il te donne, et retrouve ici tes devoirs.",
@@ -371,7 +373,8 @@ const en: Messages = {
     nav: "Main navigation", menu: "Account menu", more: "More",
     roles: { STUDENT: "Student", PARENT: "Parent", TEACHER: "Teacher", SCHOOL_ADMIN: "School", ADMIN: "Administration", REVIEWER: "Review" },
   },
-  studentNav: { home: "Home", games: "Games", memo: "Memo", classes: "My classes", rewards: "Rewards", leaderboard: "Leaderboard", family: "My family", account: "My account" },
+  epreuve: epreuveEn,
+  studentNav: { home: "Home", games: "Games", memo: "Memo", epreuve: "My exam paper", classes: "My classes", rewards: "Rewards", leaderboard: "Leaderboard", family: "My family", account: "My account" },
   classes: {
     title: "My classes",
     intro: "Join your teacher's class with the code they give you, and find your homework here.",

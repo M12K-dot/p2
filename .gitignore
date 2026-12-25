@@ -14,3 +14,4 @@ playwright-report/
 test-results/
 dist-harness/
 .vercel
+apps/web/public/lecture/

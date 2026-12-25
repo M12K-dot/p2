@@ -50,5 +50,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [{ source: "/((?!_next/static|_next/image|api|motifs|icones|favicon|manifest|sw\\.js|hors-ligne\\.html).*)", missing: [{ type: "header", key: "next-router-prefetch" }] }],
+  matcher: [{ source: "/((?!_next/static|_next/image|api|lecture/|motifs|icones|favicon|manifest|sw\\.js|hors-ligne\\.html).*)", missing: [{ type: "header", key: "next-router-prefetch" }] }],
 };

@@ -24,6 +24,8 @@ const config: NextConfig = {
       { source: "/nouveau-mot-de-passe", headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // Le service worker doit être relu à chaque visite pour que les mises à jour arrivent.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
+      // Lecture d'une épreuve sur le téléphone (PDF, photo) : le dossier porte la version, rien n'y change jamais.
+      { source: "/lecture/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Réponses d'API : jamais en cache, jamais interprétées comme autre chose que du JSON.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
     ];

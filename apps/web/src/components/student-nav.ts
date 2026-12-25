@@ -8,6 +8,7 @@ export const studentNav = (t: Messages): NavItem[] => [
   { href: "/eleve/memo", label: t.studentNav.memo, icon: "memo" },
   { href: "/eleve/recompenses", label: t.studentNav.rewards, icon: "recompenses" },
   { href: "/eleve/classement", label: t.studentNav.leaderboard, icon: "classement" },
+  { href: "/eleve/epreuve", label: t.studentNav.epreuve, icon: "exercices", menu: true },
   { href: "/eleve/classes", label: t.studentNav.classes, icon: "classes", menu: true },
   { href: "/eleve/famille", label: t.studentNav.family, icon: "famille", menu: true },
   { href: "/compte", label: t.studentNav.account, icon: "compte", menu: true },

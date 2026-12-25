@@ -79,3 +79,6 @@ const quetes = Object.fromEntries(Object.entries(SCI_QUESTS).flatMap(([q, x]) =>
 
 export const SCIENCES: Record<ScienceName, SciDef> = { ...ALL, ...cas, ...quetes };
 export const SCIENCE_NAMES = Object.keys(SCIENCES) as ScienceName[];
+const SUITE_NAMES = new Set<string>([...NOTION_NAMES.flatMap((n) => casOf(n).slice(premieresOf(n))), ...Object.keys(SCI_QUESTS).filter(isNewQuest).flatMap((q) => [1, 2, 3, 4, 5].map((i) => questStep(q, i)))]);
+/** Scène ou étape de quête du deuxième envoi. */
+export const isSuite = (n: string): boolean => SUITE_NAMES.has(n);

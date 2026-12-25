@@ -24,11 +24,11 @@ export const VIA = "deploiement-suite-maths";
 const canon = (x: unknown): unknown => (Array.isArray(x) ? x.map(canon) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, canon(v)])) : x);
 export const same = (a: unknown, b: unknown) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 
-export async function loadSuiteMaths(db: PrismaClient): Promise<{ games: number; exercises: number; chapters: number; newChapters: number; lessonsUpdated: number; levels: string[] } | "deja-fait"> {
+export async function loadSuiteMaths(db: PrismaClient, via = VIA, comment = "Jeux des leçons restantes et fiches de leçon enrichies"): Promise<{ games: number; exercises: number; chapters: number; newChapters: number; lessonsUpdated: number; levels: string[] } | "deja-fait"> {
   const reviewers = await db.user.findMany({ where: { roles: { some: { role: { code: "REVIEWER" } } } }, select: { id: true } });
   if (reviewers.length !== 1) throw new Error(`Jeux : un seul compte relecteur attendu, ${reviewers.length} trouvés.`);
   const reviewer = reviewers[0]!.id;
-  if (await db.auditLog.count({ where: { action: "games.publish", metadata: { path: ["via"], equals: VIA } } })) return "deja-fait";
+  if (await db.auditLog.count({ where: { action: "games.publish", metadata: { path: ["via"], equals: via } } })) return "deja-fait";
   const open = [...new Set((await db.chapter.findMany({ where: { slug: { startsWith: ARCADE_PREFIX }, status: "PUBLISHED" }, select: { academicLevel: { select: { code: true } } } })).map((c) => c.academicLevel.code))].sort();
   const before = new Set((await db.chapter.findMany({ where: { slug: { startsWith: ARCADE_PREFIX } }, select: { id: true } })).map((c) => c.id));
   const s = await seedJeux(db);
@@ -49,7 +49,7 @@ export async function loadSuiteMaths(db: PrismaClient): Promise<{ games: number;
       await startNewVersion(tx, c.id);
       for (const { l, w } of stale) await tx.lesson.update({ where: { id: l.id }, data: { explanation: w!.explanation as Prisma.InputJsonValue, workedExample: w!.workedExample as Prisma.InputJsonValue } });
       await submitForReview(tx, c.id);
-      await recordReview(tx, { chapterId: c.id, reviewerUserId: reviewer, decision: "APPROVED", comment: "Jeux des leçons restantes et fiches de leçon enrichies" });
+      await recordReview(tx, { chapterId: c.id, reviewerUserId: reviewer, decision: "APPROVED", comment });
       await publishChapter(tx, c.id);
     }, { timeout: 60_000, maxWait: 10_000 });
     lessonsUpdated += stale.length; chapters++;
@@ -61,7 +61,7 @@ export async function loadSuiteMaths(db: PrismaClient): Promise<{ games: number;
       await publishChapter(tx, c.id);
     });
   }
-  await db.auditLog.create({ data: { actorUserId: reviewer, action: "games.publish", entityType: "chapter", entityId: null, metadata: { via: VIA, games: s.games, exercises: s.exercises, chapters, newChapters: fresh.length, lessonsUpdated, levels: open } } });
+  await db.auditLog.create({ data: { actorUserId: reviewer, action: "games.publish", entityType: "chapter", entityId: null, metadata: { via, games: s.games, exercises: s.exercises, chapters, newChapters: fresh.length, lessonsUpdated, levels: open } } });
   return { games: s.games, exercises: s.exercises, chapters, newChapters: fresh.length, lessonsUpdated, levels: open };
 }
 

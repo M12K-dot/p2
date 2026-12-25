@@ -63,8 +63,8 @@ describe("étapes dans l'ordre", () => {
     for (const d of [1, 2, 3] as const) for (let s = 1; s < 80; s++) {
       const p = lines("etapes-pgcd-ppcm", s, d), [a, b] = nums(p.goal); expect(nums(p.seq.at(-1)!)[0]).toBe(g(a!, b!));
       const k = lines("etapes-pourcentage", s, d), [P, t] = nums(k.goal); expect(nums(k.seq.at(-1)!)[0], k.goal).toBeCloseTo(P! * (1 + (/up/.test(k.goal) ? 1 : -1) * Math.abs(t!) / 100));
-      const y = lines("etapes-pythagore", s, d), v = nums(y.goal); if (d < 3) expect(nums(y.seq.at(-1)!)[0], y.goal).toBeCloseTo(d === 1 ? Math.hypot(v[0]!, v[1]!) : Math.sqrt(v[1]! ** 2 - v[0]! ** 2)); else expect(/not/.test(y.seq.at(-1)!), y.goal).toBe(Math.hypot(v[0]!, v[1]!) !== v[2]);
-      const q = lines("etapes-signe-trinome", s, d), f = /of (.+)\.$/.exec(q.goal)![1]!, r = nums(q.seq[3]!.split("roots, ")[1]!); for (const x of r) expect(eq(ev(f, { x }), 0), q.goal).toBe(true); if (d > 1) expect(ev(f, { x: (r[0]! + r[1]!) / 2 }) < 0, q.goal).toBe(/negative/.test(q.seq[4]!));
+      const y = lines("etapes-pythagore", s, d), v = nums(y.goal); if (!/right-angled\?/.test(y.goal)) expect(nums(y.seq.at(-1)!)[0], y.goal).toBeCloseTo(/look for BC/.test(y.goal) ? Math.hypot(v[0]!, v[1]!) : Math.sqrt(v[1]! ** 2 - v[0]! ** 2)); else expect(/not/.test(y.seq.at(-1)!), y.goal).toBe(Math.hypot(v[0]!, v[1]!) !== v[2]);
+      const q = lines("etapes-signe-trinome", s, d), f = /of (.+)\.$/.exec(q.goal)![1]!, r = nums(q.seq[3]!.split("roots, ")[1]!); for (const x of r) expect(eq(ev(f, { x }), 0), q.goal).toBe(true); if (/sign of/.test(q.goal)) expect(ev(f, { x: (r[0]! + r[1]!) / 2 }) < 0, q.goal).toBe(/negative/.test(q.seq[4]!));
       const I = lines("etapes-integrale", s, d), m = /f\(x\) = (.+) from (\S+) to (\S+)\.$/.exec(I.goal)!, lo = ev(m[2]!), hi = ev(m[3]!); let S = 0; for (let j = 0; j < 400; j++) S += ev(m[1]!, { x: lo + ((j + 0.5) * (hi - lo)) / 400 }) * (hi - lo) / 400; expect(ev(I.seq.at(-1)!.split(" = ")[1]!), I.goal).toBeCloseTo(S, 1);
     }
   });

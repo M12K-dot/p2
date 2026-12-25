@@ -229,7 +229,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
         version: 1, mechanic: "BOSS_BATTLE", lives: 3, passScore: 0.6, winAccuracy: 0, rounds: picked.slice(0, 5).map((g, k) => round(g, label(g, k + 1))),
         boss: { maxHp: 100, damage: [20, 20, 20, 20, 20], extraRounds: picked.slice(5).map((g, k) => round(g, label(g, k + 6))), maxRounds: 8 },
       },
-      boss: { name: boss, rewardXp: 150, phases: L ? [{ label: "Shield up", from: 100 }, { label: "Angry", from: 60 }, { label: "Last breath", from: 25 }] : [{ label: "Bouclier", from: 100 }, { label: "Colère", from: 60 }, { label: "Dernier souffle", from: 25 }] },
+      boss: { name: boss, rewardXp: 150, ...(c.level === "CM2" ? { share: 0.25 } : {}), phases: L ? [{ label: "Shield up", from: 100 }, { label: "Angry", from: 60 }, { label: "Last breath", from: 25 }] : [{ label: "Bouclier", from: 100 }, { label: "Colère", from: 60 }, { label: "Dernier souffle", from: 25 }] },
     }],
   });
   return chapters;

@@ -71,7 +71,7 @@ export type ArcadeExercise = { generator: ArcadeKey; difficulty: Difficulty; ski
 export type ArcadeLesson = { slug: string; title: string; order: number; skill: string; explanation: LessonExplanation; workedExample: WorkedExample; exercises: ArcadeExercise[] };
 export type ArcadeGame = {
   code: string; name: string; pitch: string; scene: Scene | "boss"; rules: GameRules;
-  boss?: { name: string; rewardXp: number; phases: { label: string; from: number }[] };
+  boss?: { name: string; rewardXp: number; /** Part des jeux de la matière à gagner avant de l'affronter ; la moitié si rien n'est dit. */ share?: number; phases: { label: string; from: number }[] };
 };
 export type ArcadeChapter = {
   curriculum: string; level: string; subject: string; tracks: readonly string[]; locale: Loc;

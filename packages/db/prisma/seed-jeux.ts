@@ -108,8 +108,8 @@ export async function seedJeux(db: Db, opts: { levels?: string[]; chapters?: rea
       await tx.game.createMany({
         data: games.map(({ id, chapterId, g, createdAt }) => ({
           id, chapterId, code: g.code, name: g.name, mechanic: g.rules.mechanic, rules: json(g.rules), status: "IN_REVIEW" as const, createdAt,
-          // le boss s'ouvre quand la moitié des jeux de la classe est gagnée
-          config: json({ pitch: g.pitch, unlockAfter: [], scene: g.scene, ...(g.boss ? { unlockShare: 0.5 } : {}) }),
+          // le boss s'ouvre quand la moitié des jeux de la classe est gagnée (le quart au CM2, où ils sont très nombreux)
+          config: json({ pitch: g.pitch, unlockAfter: [], scene: g.scene, ...(g.boss ? { unlockShare: g.boss.share ?? 0.5 } : {}) }),
         })),
       });
       await tx.bossBattle.createMany({

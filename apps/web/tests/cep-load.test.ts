@@ -11,6 +11,7 @@ import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-pro
 import { publishJeux, seedJeux, seedSciences } from "../../../packages/db/prisma/seed-jeux";
 import { VIA_CEP, loadCep } from "../../../packages/db/prisma/cep-au-deploiement";
 import { CULTURES_CHAPTERS, VIA_CULTURES, loadCultures } from "../../../packages/db/prisma/cultures-au-deploiement";
+import { CM2_FIN_CHAPTERS, VIA_CM2_FIN, loadCm2Fin } from "../../../packages/db/prisma/cm2-fin-au-deploiement";
 import { sampleAnswer } from "../../../packages/pedagogy/tests/sample-answer";
 
 process.env.DATABASE_URL = TEST_DB;
@@ -24,8 +25,8 @@ const { memoBook } = await import("@/server/memo/service");
 
 /** Les matières ouvertes au CM2 par le chargement portent cette référence. */
 const CEP_REF = "cep-minedub-curriculum-primaire-2018";
-/** Le premier chargement, déjà fait en production : tout sauf les cultures nationales. */
-const FIRST = CEP_CHAPTERS.filter((c) => !CULTURES_CHAPTERS.includes(c)), codes = FIRST.flatMap((c) => c.games.map((g) => g.code)), slugs = FIRST.map((c) => c.slug);
+/** Le premier chargement, déjà fait en production : tout sauf les cultures nationales et les quatre dernières leçons. */
+const FIRST = CEP_CHAPTERS.filter((c) => !CULTURES_CHAPTERS.includes(c) && !CM2_FIN_CHAPTERS.includes(c)), codes = FIRST.flatMap((c) => c.games.map((g) => g.code)), slugs = FIRST.map((c) => c.slug);
 let db: PrismaClient, reviewer: string, n = 0;
 async function student(level: string): Promise<string> {
   const d = { db, totpKey: process.env.TOTP_ENCRYPTION_KEY!, ipSalt: process.env.IP_HASH_SALT!, sessionTtlDays: 30, now: () => new Date() };
@@ -80,11 +81,20 @@ it("les cultures nationales arrivent ensuite, une seule fois, sans toucher aux j
   expect(await loadCultures(db)).toBe("deja-fait"); expect(await db.auditLog.count({ where: { metadata: { path: ["via"], equals: VIA_CULTURES } } })).toBe(1);
 }, 120_000);
 
+it("les quatre dernières leçons de maths et de sciences arrivent à leur tour, une seule fois, sans rien changer d'autre", async () => {
+  const theirs = CM2_FIN_CHAPTERS.map((c) => c.slug), all = { chapter: { slug: { notIn: theirs } } }, order = { orderBy: { id: "asc" as const } };
+  const rest = async () => [await db.chapter.findMany({ where: { slug: { notIn: theirs } }, ...order }), await db.lesson.findMany({ where: all, ...order }), await db.exercise.findMany({ where: all, ...order }), await db.game.findMany({ where: all, ...order }), await db.subjectOffering.count()];
+  const before = await rest(), r = await loadCm2Fin(db); if (r === "deja-fait") throw new Error("chargement sauté");
+  expect(r).toMatchObject({ games: 16, chapters: 2, lessons: 4 }); expect(await rest()).toEqual(before);
+  expect(await db.game.count({ where: { chapter: { slug: { in: theirs } }, status: "PUBLISHED" } })).toBe(16);
+  expect(await loadCm2Fin(db)).toBe("deja-fait"); expect(await db.auditLog.count({ where: { metadata: { path: ["via"], equals: VIA_CM2_FIN } } })).toBe(1);
+}, 120_000);
+
 it("un élève de CM2 voit ses anciens jeux, les leçons du CEP et les sciences ; un élève de 3e n'en voit rien", async () => {
   const id = await student("CM2"), a = await arena(id), subjects = subjectsOf(a);
   expect(subjects.map((s) => s.code)).toEqual(["MATH", "LANGUE_FRANCAISE", "SCIENCES", "ANGLAIS", "HISTORY", "GEOGRAPHY", "ECM", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES"]);
   expect(subjects[0]!.lessons.map((l) => l.slug).slice(0, 5)).toEqual(["jeux-nombres-operations", "jeux-fractions-decimaux", "jeux-mesures", "jeux-problemes", "jeux-cep-nombres-et-ensembles"]);
-  expect(subjects[0]!.lessons.length).toBe(10); const [maths, , sciences] = subjects; expect(sciences!.lessons.length).toBe(7);
+  expect(subjects[0]!.lessons.length).toBe(11); const [maths, , sciences] = subjects; expect(sciences!.lessons.length).toBe(8);
   expect([maths!, sciences!].map((s) => s.bosses.map((b) => b.game.name))).toEqual([["Le Sage du baobab", "Le Jury du CEP"], ["La Gardienne de la forêt"]]);
   // les sciences ont leur propre barre ; l'ancien boss garde la sienne
   const gates = Object.fromEntries(a.bosses.flatMap((c) => c.games).map((g) => [g.name, g.gate!.needed]));

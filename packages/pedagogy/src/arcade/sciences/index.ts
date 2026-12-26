@@ -57,6 +57,8 @@ import { SV3, SV3_CAS } from "./cep/sv3";
 import { SV4, SV4_CAS } from "./cep/sv4";
 import { SV5, SV5_CAS } from "./cep/sv5";
 import { SV6, SV6_CAS } from "./cep/sv6";
+import { CM7, CM7_CAS } from "./cep/cm7";
+import { SV7, SV7_CAS } from "./cep/sv7";
 import { LETTRES } from "./cep/lettres";
 import { QUETES_CEP_MATHS } from "./cep/quetes-maths";
 import { QUETES_CEP_SCIENCES } from "./cep/quetes-sciences";
@@ -65,7 +67,7 @@ const LETTRES_DEFS: Record<string, SciDef> = Object.assign({}, ...LETTRES.map((x
 /** Notion de français, d'histoire, de géographie… : l'exercice est en français (ou dans la langue étudiée) quelle que soit la langue demandée. */
 export const isLettres = (n: string): boolean => Object.hasOwn(LETTRES_DEFS, n.replace(/^cas-(.+)-\d+$/, "$1"));
 /** CM2, préparation au CEP : notions de maths et de sciences du primaire. */
-const CEP = { ...CM1, ...CM2, ...CM3, ...CM4, ...CM5, ...CM6, ...SV1, ...SV2, ...SV3, ...SV4, ...SV5, ...SV6, ...LETTRES_DEFS } satisfies Record<string, SciDef>;
+const CEP = { ...CM1, ...CM2, ...CM3, ...CM4, ...CM5, ...CM6, ...SV1, ...SV2, ...SV3, ...SV4, ...SV5, ...SV6, ...LETTRES_DEFS, ...CM7, ...SV7 } satisfies Record<string, SciDef>;
 const ALL = { ...mesureMeca, ...elec, ...ondesOptique, ...thermoModerne, ...techno, ...chimieMatiere, ...chimieReactions, ...chimiePhysique, ...chimieOrganique, ...complements, ...CEP } satisfies Record<string, SciDef>;
 type BaseScience = keyof typeof ALL & string;
 /** Les scènes « en situation » (cas/*.ts) et les étapes de quête (quetes/*.ts) ont un nom formé sur leur notion ou leur histoire. */
@@ -73,7 +75,7 @@ export type ScienceName = BaseScience | `cas-${string}` | `quete-sc-${string}`;
 export const isNotion = (n: string): n is BaseScience => Object.hasOwn(ALL, n);
 export const NOTION_NAMES = Object.keys(ALL) as BaseScience[];
 
-const PREMIERES: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5, ...CM1_CAS, ...CM2_CAS, ...CM3_CAS, ...CM4_CAS, ...CM5_CAS, ...CM6_CAS, ...SV1_CAS, ...SV2_CAS, ...SV3_CAS, ...SV4_CAS, ...SV5_CAS, ...SV6_CAS, ...LETTRES_CAS };
+const PREMIERES: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5, ...CM1_CAS, ...CM2_CAS, ...CM3_CAS, ...CM4_CAS, ...CM5_CAS, ...CM6_CAS, ...SV1_CAS, ...SV2_CAS, ...SV3_CAS, ...SV4_CAS, ...SV5_CAS, ...SV6_CAS, ...LETTRES_CAS, ...CM7_CAS, ...SV7_CAS };
 /** La suite vient toujours après : le rang d'une scène fait partie de son nom, et les premières sont déjà en ligne. */
 const SUITE: Scenes = { ...SUITE_PH1, ...SUITE_PH2, ...SUITE_PH3, ...SUITE_PH4, ...SUITE_PH5, ...SUITE_PH6, ...SUITE_PH7, ...SUITE_PH8, ...SUITE_PH9, ...SUITE_CH1, ...SUITE_CH2, ...SUITE_CH3, ...SUITE_CH4, ...SUITE_CH5 };
 const CAS: Scenes = Object.fromEntries([...new Set([...Object.keys(PREMIERES), ...Object.keys(SUITE)])].map((n) => [n, [...(PREMIERES[n] ?? []), ...(SUITE[n] ?? [])]]));

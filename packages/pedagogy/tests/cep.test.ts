@@ -11,11 +11,11 @@ const programmes = SCIENCE_PROGRAMMES.filter((c) => c.level === "CM2" && BASES.i
 const notionOf = (g: string) => { const n = g.replace(/\.(fr|en)\.v1$/, ""); return /^cas-(.+)-\d+$/.exec(n)?.[1] ?? n; };
 
 describe("préparation au CEP", () => {
-  it("65 leçons, deux notions chacune, toutes jouées, six situations par notion", () => {
+  it("69 leçons, deux notions chacune, toutes jouées, six situations par notion", () => {
     const lessons = programmes.flatMap((p) => p.chapters.flatMap((h) => h.lessons));
     expect(programmes.map((p) => p.subject)).toEqual(["MATH", "SCIENCES"]);
-    expect(lessons.length).toBe(65); expect(lessons.every((l) => l.gens.length === 2)).toBe(true);
-    expect(notions.length).toBe(130); expect([...new Set(lessons.flatMap((l) => l.gens as readonly string[]))].sort()).toEqual([...notions].sort());
+    expect(lessons.length).toBe(69); expect(lessons.every((l) => l.gens.length === 2)).toBe(true);
+    expect(notions.length).toBe(138); expect([...new Set(lessons.flatMap((l) => l.gens as readonly string[]))].sort()).toEqual([...notions].sort());
     expect(notions.filter((n) => casOf(n as ScienceName).length !== 6)).toEqual([]);
     expect(Object.keys(SCI_QUESTS).filter((q) => q.startsWith("cep")).length).toBe(28);
   });
@@ -31,7 +31,7 @@ describe("préparation au CEP", () => {
     expect(tout.flatMap((c) => c.games.flatMap((g) => g.rules.rounds)).filter((r) => !isCep(r.generator.replace(/\.(fr|en)\.v1$/, "")))).toEqual([]);
   });
   it.each(["cep", "sci"])("dix épreuves blanches (%s) : douze leçons différentes, dans l'ordre, jamais deux fois la même question", (s) => {
-    const papers = cm2.flatMap((c) => c.games).filter((g) => new RegExp(`-${s}-blanche-\\d+$`).test(g.code)), order = programmes[s === "cep" ? 0 : 1]!.chapters.flatMap((h) => h.lessons), seen = new Set<string>();
+    const papers = cm2.flatMap((c) => c.games).filter((g) => new RegExp(`-${s}-blanche-\\d+$`).test(g.code)), order = programmes[s === "cep" ? 0 : 1]!.chapters.filter((h) => !h.late).flatMap((h) => h.lessons), seen = new Set<string>();
     const rank = (n: string) => order.findIndex((l) => (l.gens as readonly string[]).includes(n));
     expect(papers.length).toBe(10);
     for (const p of papers) {

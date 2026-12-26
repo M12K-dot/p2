@@ -41,6 +41,10 @@ m29 cm-interets,cm-partage-proportionnel = Intérêts et parts proportionnelles
 m30 cm-tableau,cm-graphique = Tableaux et graphiques
 # CEP : épreuves blanches de maths
 m31 cm-methode,cm-verifier = Réussir l'épreuve de maths
+#+ CEP : pour aller plus loin en maths
+m32 cm-fraction-produit,cm-fraction-division = Multiplier et diviser des fractions
+m33 cm-complements,cm-operation-trou = Compléter et trouver le nombre manquant
+m34 cm-aire-perimetre,cm-decomposer = Aire, périmètre et figures à découper
 @ CM-FR CM2 SCIENCES -
 # CEP : le corps humain
 s01 sv-aliments,sv-rations = Bien manger
@@ -83,4 +87,6 @@ s32 sv-protection-cultures,sv-calendrier = Soigner ses cultures
 s33 sv-pisciculture,sv-elevages = Poissons, poules et lapins
 # CEP : épreuves blanches de sciences
 s34 sv-demarche,sv-verites = Réussir l'épreuve de sciences
+#+ CEP : l'électricité et le sous-sol
+s35 sv-courant,sv-mines = Produire du courant, creuser le sol
 `;

@@ -197,7 +197,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   });
 
   if (c.level === "CM2" && BLANCHES[c.subject]) {
-    const subject = BLANCHES[c.subject]!, last = chapters.at(-1)!, all = c.chapters.flatMap((ch) => ch.lessons), pool = new Map<string, ArcadeExercise>(), used = new Map<string, number>();
+    const subject = BLANCHES[c.subject]!, live = c.chapters.filter((ch) => !ch.late), last = chapters[live.flatMap(parts(L)).length - 1]!, all = live.flatMap((ch) => ch.lessons), pool = new Map<string, ArcadeExercise>(), used = new Map<string, number>();
     // la dernière leçon, « Réussir l'épreuve », est dans le même chapitre : l'épreuve porte sur toutes les autres
     const asked = c.subject === "ICT" ? all : all.slice(0, -1);
     // peu de leçons : toutes reviennent à chaque épreuve, et chacune a huit questions différentes
@@ -219,7 +219,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     last.pool.push(...pool.values());
   }
 
-  const boss = bossOf(c), lessons = c.chapters.flatMap((ch) => ch.lessons), main = [...new Set(lessons.map((l) => l.gens[0]!))], firsts = main.length < 8 ? [...new Set(lessons.flatMap((l) => l.gens))] : main;
+  const boss = bossOf(c), lessons = c.chapters.filter((ch) => !ch.late).flatMap((ch) => ch.lessons), main = [...new Set(lessons.map((l) => l.gens[0]!))], firsts = main.length < 8 ? [...new Set(lessons.flatMap((l) => l.gens))] : main;
   if (!boss || firsts.length < 6) return chapters;
   // Huit notions prises à intervalle régulier dans tout le programme.
   const n = Math.min(8, firsts.length), picked = Array.from({ length: n }, (_, k) => firsts[Math.floor(((k + 0.5) * firsts.length) / n)]!), label = (g: ScienceName, k: number) => `${L ? "Attack" : "Assaut"} ${k}${L ? ": " : " : "}${inline(title(g))}`;

@@ -52,7 +52,7 @@ const quadrillage = (x: number, y: number, u: number, cols: number, rows: number
 };
 /** Un pavé en perspective : largeur, hauteur, profondeur en pixels. */
 const pave = (x: number, y: number, w: number, h: number, p: number): Shape[] => [rect(x, y, w, h, "soft"), path(`M${x} ${y}l${p} ${-p * 0.6}h${w}l${-p} ${p * 0.6}`, "ink", { fill: "white" }), path(`M${x + w} ${y}l${p} ${-p * 0.6}v${h}l${-p} ${p * 0.6}z`, "ink", { fill: "line" })];
-const CEP = { "CM2:MATH": 3 } as const;
+const CEP = { "CM2:MATH": 3, "CLASS_6:MATH": 3 } as const;
 /** « de » devant un prénom : de Brice, d'Amina. */
 const de = (x: string) => (/^[AEHIOU]/.test(x) ? `d'${x}` : `de ${x}`);
 const s1 = (n: number) => (n > 1 ? "s" : "");

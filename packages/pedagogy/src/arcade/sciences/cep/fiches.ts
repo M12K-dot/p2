@@ -58,8 +58,10 @@ function plateau(kind: string, st: Two, q: Two, rows: string[], hints: Two[], at
 }
 
 export type Fiches = { defs: Record<string, SciDef>; scenes: Scenes; programme: string };
-export function fiches(subject: string, text: string): Fiches {
-  const defs: Record<string, SciDef> = {}, scenes: Record<string, readonly Scene[]> = {}, programme = [`@ CM-FR CM2 ${subject} -`];
+/** `level` CLASS_6 : fiches en anglais du sous-système anglophone. `libre` : les leçons sont composées ailleurs (programmes-fslc.ts), avec d'autres notions. */
+export function fiches(subject: string, text: string, o: { level?: "CM2" | "CLASS_6"; libre?: boolean } = {}): Fiches {
+  const en = o.level === "CLASS_6";
+  const defs: Record<string, SciDef> = {}, scenes: Record<string, readonly Scene[]> = {}, programme = [en ? `@ CM-EN CLASS_6 ${subject} -` : `@ CM-FR CM2 ${subject} -`];
   let lesson: { id: string; title: string; gens: string[] } | null = null, notion: { name: string; title: string; hints: Two[]; boards: { kind: string; head: string; rows: string[] }[] } | null = null;
   const closeNotion = () => {
     if (!notion) return;
@@ -70,11 +72,11 @@ export function fiches(subject: string, text: string): Fiches {
     defs[n.name] = def(n.title, n.title, turn(0)); scenes[n.name] = [turn(1), turn(2), turn(3)];
     lesson!.gens.push(n.name); notion = null;
   };
-  const closeLesson = () => { closeNotion(); if (!lesson) return; if (lesson.gens.length !== 2) throw new Error(`${lesson.title} : deux notions attendues`); programme.push(`${lesson.id} ${lesson.gens.join(",")} = ${lesson.title}`); lesson = null; };
+  const closeLesson = () => { closeNotion(); if (!lesson) return; if (lesson.gens.length !== 2 && !o.libre) throw new Error(`${lesson.title} : deux notions attendues`); programme.push(`${lesson.id} ${lesson.gens.join(",")} = ${lesson.title}`); lesson = null; };
   for (const raw of text.split("\n")) {
     const row = raw.trim(); if (!row) continue;
     const m = /^([#@=iTROPC]) (.+)$/.exec(row), rest = m?.[2] ?? "";
-    if (m && m[1] === "#") { closeLesson(); programme.push(`# CEP : ${rest}`); }
+    if (m && m[1] === "#") { closeLesson(); programme.push(en ? `# ${rest}` : `# CEP : ${rest}`); }
     else if (m && m[1] === "@") { closeLesson(); const [id, title] = cut(rest, " ", row); lesson = { id, title, gens: [] }; }
     else if (m && m[1] === "=") { closeNotion(); const [name, title] = cut(rest, " ", row); notion = { name, title, hints: [], boards: [] }; }
     else if (m && m[1] === "i") notion!.hints.push(two(rest));
@@ -82,5 +84,5 @@ export function fiches(subject: string, text: string): Fiches {
     else { const at = notion?.boards.at(-1); if (!at) throw new Error(`ligne hors plateau : ${row}`); at.rows.push(row); }
   }
   closeLesson();
-  return { defs, scenes, programme: `${programme.join("\n")}\n` };
+  return { defs, scenes, programme: o.libre ? "" : `${programme.join("\n")}\n` };
 }

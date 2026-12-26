@@ -14,9 +14,11 @@ import { SCIENCES, SCI_QUESTS, casOf, isNewQuest, premieresOf, questStep, type S
 import { bossOf } from "./boss";
 import { PROGRAMMES, type SciClass, type SciLesson } from "./programmes";
 
-const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct", /* CM2, préparation au CEP */ MATH: "cep", SCIENCES: "sci", LANGUE_FRANCAISE: "fra", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ANGLAIS: "ang", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul" };
-/** Matières de lettres du CM2 : on y parle d'exercices, pas de situations de laboratoire. */
-const LETTRES = new Set(["LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES"]);
+const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct", /* CM2, préparation au CEP */ MATH: "cep", SCIENCES: "sci", LANGUE_FRANCAISE: "fra", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ANGLAIS: "ang", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul", /* Class 6 */ ENGLISH_LANGUAGE: "eng", FRENCH: "fre", CITIZENSHIP: "civ" };
+/** Fin du primaire : CM2 et Class 6. */
+const PRIMAIRE = new Set(["CM2", "CLASS_6"]);
+/** Matières de lettres du primaire : on y parle d'exercices, pas de situations de laboratoire. */
+const LETTRES = new Set(["LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES", "ENGLISH_LANGUAGE", "FRENCH", "CITIZENSHIP"]);
 /** Les classes qui débutent la matière n'ont pas de troisième niveau. */
 const MAX2 = new Set(["FORM_1", "FORM_2", "QUATRIEME"]);
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
@@ -71,6 +73,7 @@ const FRESH_MIN = 2;
  * D'une épreuve à l'autre, une leçon ne ressort jamais avec la même question.
  */
 const BLANCHES: Readonly<Record<string, string>> = { MATH: "de maths", SCIENCES: "de sciences", LANGUE_FRANCAISE: "de français", HISTORY: "d'histoire", GEOGRAPHY: "de géographie", ECM: "d'éducation civique", ANGLAIS: "d'anglais", ICT: "d'informatique", CULTURES_NATIONALES: "de cultures nationales" };
+const MOCKS: Readonly<Record<string, string>> = { MATH: "mathematics", SCIENCES: "science", ENGLISH_LANGUAGE: "English", FRENCH: "French", HISTORY: "history", GEOGRAPHY: "geography", CITIZENSHIP: "citizenship", ICT: "ICT" };
 const BLANCHES_N = 10, BLANCHE_ROUNDS = 12;
 
 const cache = new Map<string, ReturnType<typeof generate>>();
@@ -102,7 +105,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     });
     return {
       slug: `lecon-${ref(l.id)}`, title: l.title, order, skill: skillCode(g0),
-      explanation: LessonExplanation.parse({ intro: L ? "What to remember, one worked example, then your turn at the bench." : "Ce qu'il faut retenir, un exemple résolu, puis à toi de manipuler.", blocks, completion: { correctNeeded: 3 } }),
+      explanation: LessonExplanation.parse({ intro: L ? (PRIMAIRE.has(c.level) ? "What to remember, one worked example, then your turn to play." : "What to remember, one worked example, then your turn at the bench.") : "Ce qu'il faut retenir, un exemple résolu, puis à toi de manipuler.", blocks, completion: { correctNeeded: 3 } }),
       workedExample: WorkedExample.parse({ statement: ex.statement ? `${ex.statement} ${ex.question}` : ex.question, steps: ex.solution.slice(0, 15), answer: ex.solution.at(-1)! }),
       exercises: [...uses(l.gens), ...l.gens.flatMap((g) => usesAs(casOf(g), g))],
     };
@@ -122,10 +125,10 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   const turn = new Map<ScienceName, number>();
   const codeOf = (l: SciLesson) => `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-${ref(l.id)}`;
   const casGame = (l: SciLesson, n: number, scenes: readonly ScienceName[], fill: readonly ScienceName[]): ArcadeGame => {
-    const extra = [...new Set(fill)].filter((g) => !scenes.includes(g)), rounds = [...scenes, ...Array.from({ length: Math.max(0, 5 - scenes.length) }, (_, k) => extra[k % extra.length]!)], many = n > 1 ? new Set(rounds.filter((g) => g.startsWith("cas-"))).size : scenes.length, tag = `${L ? "real situations" : LETTRES.has(c.subject) ? "entraînement" : "en situation"}${n > 1 ? ` ${n}` : ""}`;
+    const extra = [...new Set(fill)].filter((g) => !scenes.includes(g)), rounds = [...scenes, ...Array.from({ length: Math.max(0, 5 - scenes.length) }, (_, k) => extra[k % extra.length]!)], many = n > 1 ? new Set(rounds.filter((g) => g.startsWith("cas-"))).size : scenes.length, tag = `${L ? (LETTRES.has(c.subject) ? "practice" : "real situations") : LETTRES.has(c.subject) ? "entraînement" : "en situation"}${n > 1 ? ` ${n}` : ""}`;
     return {
       code: `${codeOf(l)}-cas${n > 1 ? `-${n}` : ""}`, name: `${l.title} (${tag})`, scene: s === "chi" ? "forge" : "marche",
-      pitch: LETTRES.has(c.subject) ? `${many} exercices différents sur toute la leçon : trier, relier, remettre en ordre.` : L ? `${many} different situations from daily life and the laboratory, to work out with your hands.` : `${many} situations différentes, de la vie de tous les jours${c.level === "CM2" ? "" : " et du laboratoire"}, à résoudre en manipulant.`,
+      pitch: LETTRES.has(c.subject) ? L ? `${many} different exercises on the whole lesson: sort, match, put in order.` : `${many} exercices différents sur toute la leçon : trier, relier, remettre en ordre.` : L ? `${many} different situations from daily life${PRIMAIRE.has(c.level) ? "" : " and the laboratory"}, to work out with your hands.` : `${many} situations différentes, de la vie de tous les jours${c.level === "CM2" ? "" : " et du laboratoire"}, à résoudre en manipulant.`,
       rules: { version: 1, mechanic: "COMPLETE_FORMULA", lives: 3, passScore: 0.6, winAccuracy: 0.6, rounds: rounds.map((g, k) => round(g, `Situation ${k + 1}`)) },
     };
   };
@@ -196,8 +199,9 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     };
   });
 
-  if (c.level === "CM2" && BLANCHES[c.subject]) {
-    const subject = BLANCHES[c.subject]!, live = c.chapters.filter((ch) => !ch.late), last = chapters[live.flatMap(parts(L)).length - 1]!, all = live.flatMap((ch) => ch.lessons), pool = new Map<string, ArcadeExercise>(), used = new Map<string, number>();
+  const papersOf = L ? MOCKS : BLANCHES;
+  if (PRIMAIRE.has(c.level) && papersOf[c.subject]) {
+    const subject = papersOf[c.subject]!, live = c.chapters.filter((ch) => !ch.late), last = chapters[live.flatMap(parts(L)).length - 1]!, all = live.flatMap((ch) => ch.lessons), pool = new Map<string, ArcadeExercise>(), used = new Map<string, number>();
     // la dernière leçon, « Réussir l'épreuve », est dans le même chapitre : l'épreuve porte sur toutes les autres
     const asked = c.subject === "ICT" ? all : all.slice(0, -1);
     // peu de leçons : toutes reviennent à chaque épreuve, et chacune a huit questions différentes
@@ -211,8 +215,8 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
       });
       for (const [g, notion] of picks) for (const e of usesAs([g], notion)) pool.set(`${e.generator}/${e.difficulty}`, e);
       last.games.push({
-        code: `${ARCADE_PREFIX}${low(c.level)}-${s}-blanche-${n}`, name: `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
-        pitch: `${picks.length === 12 ? "Douze" : picks.length} questions sur tout le programme, comme le jour du CEP. Tu as cinq cœurs : lis bien chaque consigne.`,
+        code: `${ARCADE_PREFIX}${low(c.level)}-${s}-blanche-${n}`, name: L ? `Mock paper ${n}: ${subject}` : `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
+        pitch: L ? `${picks.length === 12 ? "Twelve" : picks.length} questions on the whole programme, as on exam day. You have five hearts: read each instruction carefully.` : `${picks.length === 12 ? "Douze" : picks.length} questions sur tout le programme, comme le jour du CEP. Tu as cinq cœurs : lis bien chaque consigne.`,
         rules: { version: 1, mechanic: "DOOR_SEQUENCE", lives: 5, passScore: 0.6, winAccuracy: 0.5, rounds: picks.map(([g], k) => round(g, `Question ${k + 1}`)) },
       });
     }
@@ -224,7 +228,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   // Huit notions prises à intervalle régulier dans tout le programme.
   const n = Math.min(8, firsts.length), picked = Array.from({ length: n }, (_, k) => firsts[Math.floor(((k + 0.5) * firsts.length) / n)]!), label = (g: ScienceName, k: number) => `${L ? "Attack" : "Assaut"} ${k}${L ? ": " : " : "}${inline(title(g))}`;
   chapters.push({
-    ...base, kind: "boss", slug: `${ARCADE_PREFIX}${s}${tr}-boss`, title: boss, order: c.level === "CM2" ? 995 : start + 190, /* au CM2, après « Le Sage du baobab », déjà en ligne */ skills: [], lessons: [], pool: uses(picked),
+    ...base, kind: "boss", slug: `${ARCADE_PREFIX}${s}${tr}-boss`, title: boss, order: PRIMAIRE.has(c.level) ? 995 : start + 190, /* au primaire, après « Le Sage du baobab », déjà en ligne */ skills: [], lessons: [], pool: uses(picked),
     summary: L ? "The final challenge of the subject." : "Le grand défi de la matière.",
     games: [{
       code: `${ARCADE_PREFIX}${low(c.level)}-${s}${tr}-boss`, name: boss, scene: "boss",
@@ -233,7 +237,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
         version: 1, mechanic: "BOSS_BATTLE", lives: 3, passScore: 0.6, winAccuracy: 0, rounds: picked.slice(0, 5).map((g, k) => round(g, label(g, k + 1))),
         boss: { maxHp: 100, damage: [20, 20, 20, 20, 20], extraRounds: picked.slice(5).map((g, k) => round(g, label(g, k + 6))), maxRounds: 8 },
       },
-      boss: { name: boss, rewardXp: 150, ...(c.level === "CM2" ? { share: 0.25 } : {}), phases: L ? [{ label: "Shield up", from: 100 }, { label: "Angry", from: 60 }, { label: "Last breath", from: 25 }] : [{ label: "Bouclier", from: 100 }, { label: "Colère", from: 60 }, { label: "Dernier souffle", from: 25 }] },
+      boss: { name: boss, rewardXp: 150, ...(PRIMAIRE.has(c.level) ? { share: 0.25 } : {}), phases: L ? [{ label: "Shield up", from: 100 }, { label: "Angry", from: 60 }, { label: "Last breath", from: 25 }] : [{ label: "Bouclier", from: 100 }, { label: "Colère", from: 60 }, { label: "Dernier souffle", from: 25 }] },
     }],
   });
   return chapters;

@@ -59,6 +59,14 @@ import { SV5, SV5_CAS } from "./cep/sv5";
 import { SV6, SV6_CAS } from "./cep/sv6";
 import { CM7, CM7_CAS } from "./cep/cm7";
 import { SV7, SV7_CAS } from "./cep/sv7";
+import { MT1, MT1_CAS } from "./cep/mt1";
+import { MT2, MT2_CAS } from "./cep/mt2";
+import { CX1, CX1_CAS } from "./cep/cx1";
+import { CX2, CX2_CAS } from "./cep/cx2";
+import { SC1, SC1_CAS } from "./cep/sc1";
+import { SC2, SC2_CAS } from "./cep/sc2";
+import { SC3, SC3_CAS } from "./cep/sc3";
+import { FSLC } from "./cep/fslc";
 import { LETTRES } from "./cep/lettres";
 import { QUETES_CEP_MATHS } from "./cep/quetes-maths";
 import { QUETES_CEP_SCIENCES } from "./cep/quetes-sciences";
@@ -66,8 +74,12 @@ import { QUETES_CEP_SCIENCES } from "./cep/quetes-sciences";
 const LETTRES_DEFS: Record<string, SciDef> = Object.assign({}, ...LETTRES.map((x) => x.defs)), LETTRES_CAS: Scenes = Object.assign({}, ...LETTRES.map((x) => x.scenes));
 /** Notion de français, d'histoire, de géographie… : l'exercice est en français (ou dans la langue étudiée) quelle que soit la langue demandée. */
 export const isLettres = (n: string): boolean => Object.hasOwn(LETTRES_DEFS, n.replace(/^cas-(.+)-\d+$/, "$1"));
+/** Class 6, sous-système anglophone : notions que le CM2 ne travaille pas, et fiches écrites en anglais. */
+const FSLC_DEFS: Record<string, SciDef> = Object.assign({ ...MT1, ...MT2, ...CX1, ...CX2, ...SC1, ...SC2, ...SC3 }, ...FSLC.map((x) => x.defs)), FSLC_CAS: Scenes = Object.assign({ ...MT1_CAS, ...MT2_CAS, ...CX1_CAS, ...CX2_CAS, ...SC1_CAS, ...SC2_CAS, ...SC3_CAS }, ...FSLC.map((x) => x.scenes));
+/** Notion (ou scène) écrite pour Class 6. */
+export const isFslc = (n: string): boolean => Object.hasOwn(FSLC_DEFS, n.replace(/^cas-(.+)-\d+$/, "$1"));
 /** CM2, préparation au CEP : notions de maths et de sciences du primaire. */
-const CEP = { ...CM1, ...CM2, ...CM3, ...CM4, ...CM5, ...CM6, ...SV1, ...SV2, ...SV3, ...SV4, ...SV5, ...SV6, ...LETTRES_DEFS, ...CM7, ...SV7 } satisfies Record<string, SciDef>;
+const CEP = { ...CM1, ...CM2, ...CM3, ...CM4, ...CM5, ...CM6, ...SV1, ...SV2, ...SV3, ...SV4, ...SV5, ...SV6, ...LETTRES_DEFS, ...CM7, ...SV7, ...FSLC_DEFS } satisfies Record<string, SciDef>;
 const ALL = { ...mesureMeca, ...elec, ...ondesOptique, ...thermoModerne, ...techno, ...chimieMatiere, ...chimieReactions, ...chimiePhysique, ...chimieOrganique, ...complements, ...CEP } satisfies Record<string, SciDef>;
 type BaseScience = keyof typeof ALL & string;
 /** Les scènes « en situation » (cas/*.ts) et les étapes de quête (quetes/*.ts) ont un nom formé sur leur notion ou leur histoire. */
@@ -75,7 +87,7 @@ export type ScienceName = BaseScience | `cas-${string}` | `quete-sc-${string}`;
 export const isNotion = (n: string): n is BaseScience => Object.hasOwn(ALL, n);
 export const NOTION_NAMES = Object.keys(ALL) as BaseScience[];
 
-const PREMIERES: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5, ...CM1_CAS, ...CM2_CAS, ...CM3_CAS, ...CM4_CAS, ...CM5_CAS, ...CM6_CAS, ...SV1_CAS, ...SV2_CAS, ...SV3_CAS, ...SV4_CAS, ...SV5_CAS, ...SV6_CAS, ...LETTRES_CAS, ...CM7_CAS, ...SV7_CAS };
+const PREMIERES: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5, ...CM1_CAS, ...CM2_CAS, ...CM3_CAS, ...CM4_CAS, ...CM5_CAS, ...CM6_CAS, ...SV1_CAS, ...SV2_CAS, ...SV3_CAS, ...SV4_CAS, ...SV5_CAS, ...SV6_CAS, ...LETTRES_CAS, ...CM7_CAS, ...SV7_CAS, ...FSLC_CAS };
 /** La suite vient toujours après : le rang d'une scène fait partie de son nom, et les premières sont déjà en ligne. */
 const SUITE: Scenes = { ...SUITE_PH1, ...SUITE_PH2, ...SUITE_PH3, ...SUITE_PH4, ...SUITE_PH5, ...SUITE_PH6, ...SUITE_PH7, ...SUITE_PH8, ...SUITE_PH9, ...SUITE_CH1, ...SUITE_CH2, ...SUITE_CH3, ...SUITE_CH4, ...SUITE_CH5 };
 const CAS: Scenes = Object.fromEntries([...new Set([...Object.keys(PREMIERES), ...Object.keys(SUITE)])].map((n) => [n, [...(PREMIERES[n] ?? []), ...(SUITE[n] ?? [])]]));
@@ -105,5 +117,9 @@ const SUITE_NAMES = new Set<string>([...NOTION_NAMES.flatMap((n) => casOf(n).sli
 /** Scène ou étape de quête du deuxième envoi. */
 export const isSuite = (n: string): boolean => SUITE_NAMES.has(n);
 const CEP_NAMES = new Set<string>([...Object.keys(CEP).flatMap((n) => [n, ...casOf(n as ScienceName)]), ...[...Object.keys(QUETES_CEP_MATHS), ...Object.keys(QUETES_CEP_SCIENCES)].flatMap((q) => [1, 2, 3, 4, 5].map((i) => questStep(q, i)))]);
-/** Notion, scène ou étape de quête du CM2 (préparation au CEP). */
+/** Classes du primaire : une école anglophone compte de Class 1 à Class 6. Seuls les textes anglais changent. */
+const CLASSES: Record<string, string> = { SIL: "Class 1", CP: "Class 2", CE1: "Class 3", CE2: "Class 4", CM1: "Class 5", CM2: "Class 6" };
+const anglophone = <V>(x: V): V => (typeof x === "string" ? x.replace(/\b(SIL|CP|CE1|CE2|CM1|CM2)\b/g, (m) => CLASSES[m]!) : Array.isArray(x) ? x.map(anglophone) : x && typeof x === "object" && Object.getPrototypeOf(x) === Object.prototype ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, anglophone(v)])) : x) as V;
+for (const n of CEP_NAMES) if (!isLettres(n)) { const x = SCIENCES[n as ScienceName]!; SCIENCES[n as ScienceName] = { ...x, gen: (r, d, c) => (c.l === "en" ? anglophone(x.gen(r, d, c)) : x.gen(r, d, c)) }; }
+/** Notion, scène ou étape de quête du primaire : CM2 (préparation au CEP) et Class 6. */
 export const isCep = (n: string): boolean => CEP_NAMES.has(n);

@@ -4,7 +4,7 @@ import { baseOfKey } from "../arcade";
 import type { Competence } from "./lexique";
 
 /** Sans les jeux de préparation au CEP, que le lecteur d'épreuves ne connaît pas. */
-const CHAPITRES = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2")];
+const CHAPITRES = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2" && c.level !== "CLASS_6")];
 
 export type Classe = { curriculum: string; level: string; track: string | null };
 export type Matiere = "MATH" | "PHYSICS" | "CHEMISTRY" | "PCT";

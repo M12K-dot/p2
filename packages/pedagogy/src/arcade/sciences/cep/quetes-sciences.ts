@@ -38,7 +38,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["L'eau du puits est-elle coupable ?", "Is the well water to blame?"],
     pitch: ["Depuis une semaine, beaucoup d'enfants du quartier ont mal au ventre. Et si l'eau du puits y était pour quelque chose ? Mène l'enquête.", "For a week, many children in the neighbourhood have had a stomach ache. Could the well water be the cause? Investigate."],
     notions: ["sv-demarche", "sv-eau-durable", "sv-eau-proprietes", "sv-maladies", "sv-prevention"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const [P, M] = r.pick([[40, 28], [40, 32], [40, 24], [30, 21], [30, 24], [20, 14], [20, 16]] as const), [Q, N] = r.pick([[20, 1], [25, 2], [25, 1], [20, 2]] as const), [L, k] = r.pick([[7, 3], [4, 4], [5, 5], [5, 4], [4, 6], [3, 6], [4, 3], [6, 3]] as const), D = L * k, a = r.int(2, 9), ys = [4 * a, 4 * a, 3 * a, 2 * a, a, 0], g0 = r.pick([[0], [5], [0, 5]]);
       return [
@@ -72,7 +72,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Des fièvres après la pluie", "Fevers after the rain"],
     pitch: ["Chaque année, après les premières pluies, les fièvres reviennent au quartier. La classe part sur la piste d'un tout petit suspect.", "Every year, after the first rains, fevers come back to the neighbourhood. The class goes after a very small suspect."],
     notions: ["sv-maladies", "sv-animaux-naissance", "sv-prevention", "sv-demarche", "sv-prevention"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const e = r.int(2, 3), l = r.int(5, 8), n = 2, T = e + l + n, S0 = r.int(18, 28), S = S0 === 2 * T ? S0 + 1 : S0, G = r.pick([30, 40, 50, 60]), y = r.int(3, 5), A = G / 10, B = y * A, wa = parts(r, A, 4), wb = parts(r, B, 4), fam = r.pick([8, 10, 12, 15]), p = r.pick([5, 7]), net = (p + 1) / 2, ok = r.int(6, 15), torn = r.int(2, 5), need = fam * net - ok;
       type Lieu = readonly [code: string, fr: string, en: string, eau: boolean];
@@ -106,7 +106,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Le cœur d'Awa bat trop vite", "Awa's heart is racing"],
     pitch: ["À la mi-temps, Awa sent son cœur cogner. Pourra-t-elle rejouer après la pause ? Prends son pouls et suis son sang.", "At half-time, Awa feels her heart pounding. Will she be able to play again after the break? Take her pulse and follow her blood."],
     notions: ["sv-circulation", "sv-demarche", "sv-respiration", "sv-sang", "sv-circulation"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const R = r.pick([76, 80, 84, 88]), [k, T] = r.pick([[8, 5], [8, 6], [8, 7], [12, 4], [12, 5], [10, 4], [10, 6]] as const), E = 100 + k * T, ys = [R, R + 24, E - 20, E - 8, E], pause = r.pick([10, 15]), [b, v] = r.pick([[20, 0.4], [20, 0.5], [24, 0.5]] as const), [B, W] = r.pick([[40, 1], [36, 1], [44, 1], [32, 1], [40, 1.2]] as const), air = round(b * v, 1), AIR = round(B * W, 1);
       const fall = Array.from({ length: 11 }, (_, i) => Math.max(R, E - k * i)), rest = E - 132, t3 = 2 + rest / 4;
@@ -135,7 +135,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Le menu de Bouba avant le concours", "Bouba's menu before the exam"],
     pitch: ["Bouba saute des repas, ne mange presque que du manioc, et il est toujours fatigué. Aide-le à composer une vraie journée de repas avant le concours.", "Bouba skips meals, eats almost nothing but cassava, and he is always tired. Help him plan a proper day of meals before the exam."],
     notions: ["sv-rations", "sv-aliments", "sv-digestion", "sv-rations", "sv-rations"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const W = r.pick([360, 400, 440, 480, 520, 560]), q = W / 4, J = r.pick([1800, 2000, 2200, 2400]), [mt, gt] = r.pick([[4, 10], [5, 10], [4, 20], [5, 20]] as const), lunch = (J * 2) / 5, am = J / mt, snack = J / gt, night = J - lunch - am - snack, m0 = r.int(1, 12), dur = [0, 30, 60, 90, 120], mic = [1, 2, 4, 8, 16].map((x) => x * m0), fridge = [m0, 2 * m0, 4 * m0, 4 * m0, 4 * m0];
       const B: Two = ["Bâtisseurs", "Body-building"], En: Two = ["Énergétiques", "Energy-giving"], Pr: Two = ["Protecteurs", "Protective"];
@@ -167,7 +167,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Le manguier sans mangues", "The mango tree with no mangoes"],
     pitch: ["Le manguier de l'école se couvre de fleurs, mais presque aucune mangue n'apparaît. Que manque-t-il aux fleurs pour devenir des fruits ?", "The school mango tree is covered in flowers, but hardly any mangoes appear. What do the flowers need to turn into fruit?"],
     notions: ["sv-fleur", "sv-fleur", "sv-demarche", "sv-demarche", "sv-plantes-repro"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const G = 10, f = r.pick([2, 3]), Fr = G * f, S = r.pick([1, 2, 3]), H = Fr - r.pick([2, 3, 4]), M = [r.int(2, 4), r.int(6, 10), r.int(11, 14), r.int(7, 9), r.int(1, 3)].reduce<number[]>((m, x) => [...m, m.at(-1)! + 10 * x], [0]), g = r.pick([3, 4]), one = 1, seed = r.pick([7, 8, 9]), nb = r.pick([6, 8, 10, 12]);
       const pic: Shape[] = [line(170, 168, 170, 214, "leaf", 5), path("M170 168C120 170 84 130 92 78C128 88 160 120 170 168z", "ink", { fill: "sun" }), path("M170 168C220 170 256 130 248 78C212 88 180 120 170 168z", "ink", { fill: "sun" }), path("M170 170C146 178 128 172 116 158C136 154 156 158 170 170z", "leaf", { fill: "leaf" }), path("M170 170C194 178 212 172 224 158C204 154 184 158 170 170z", "leaf", { fill: "leaf" }),
@@ -197,7 +197,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Rien ne pousse au jardin de l'école", "Nothing grows in the school garden"],
     pitch: ["Les élèves arrosent tous les jours, et pourtant les légumes jaunissent. Trouve ce qui ne va pas avant la fête de l'école.", "The pupils water every day, and yet the vegetables turn yellow. Find out what is wrong before the school party."],
     notions: ["sv-sols", "sv-amelioration-sol", "sv-photosynthese", "sv-calendrier", "sv-protection-cultures"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const A = r.pick([10, 20, 30]), Sb = A * 5 <= 160 && A > 20 ? 150 : r.pick([150, 160, 170]), Lm = r.pick([80, 90, 100]), up = r.int(2, 5), s0 = r.int(4, 7), sun = [0, 1, 2, 3, 4].map((i) => s0 + i * up), dark = [s0, s0, s0 - 1, s0 - 2, s0 - 3], pep = r.pick([3, 4]), bed = r.pick([4, 5, 6]), W = r.int(12, 20), pl = r.pick([20, 30, 40, 50]), per = r.pick([5, 10]), n = r.pick([3, 4, 5, 6]), kept = pl - pl / per, need = kept * n - r.int(1, Math.floor(kept / 2)), tot = 1 + pep + bed;
       return [
@@ -228,7 +228,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Faut-il chasser les hérons ?", "Should the herons be driven away?"],
     pitch: ["Au village, on accuse les hérons de vider l'étang de ses poissons. Avant de les chasser, la classe observe qui mange qui.", "In the village, the herons are accused of emptying the pond of its fish. Before they are driven away, the class watches who eats whom."],
     notions: ["sv-chaines", "sv-chaines", "sv-animaux-nutrition", "sv-equilibre", "sv-equilibre"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const f = r.pick([2, 3, 4, 5]), h = r.pick([3, 4, 5, 6]), D = r.pick([7, 10, 20]), w = r.pick([5, 10, 15]), s = 10 * r.int(1, 12), ys = [s, 2 * s, 4 * s, 4 * s, 2 * s, s];
       const eat = [[["têtard", "tadpole"], [0]], [["larve de libellule", "dragonfly larva"], r.pick([[1], [1, 4]])], [["silure", "catfish"], r.pick([[2, 4], [1, 2], [1, 2, 4]])], [["héron", "heron"], r.pick([[3], [1, 3]])]] as const;
@@ -261,7 +261,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Les poules ne pondent plus", "The hens have stopped laying"],
     pitch: ["Au poulailler de l'école, le panier d'œufs est de plus en plus léger. Nourriture, place, propreté : que faut-il changer ?", "At the school henhouse, the egg basket is getting lighter and lighter. Food, space, cleanliness: what must change?"],
     notions: ["sv-elevages", "sv-elevages", "sv-elevages", "sv-demarche", "sv-elevages"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const n = 5 * r.pick([3, 5, 6, 7, 8, 9, 10]), rate = r.pick([[6, 5, 5, 4, 3], [6, 6, 5, 4, 3], [6, 5, 4, 4, 3], [6, 6, 4, 4, 3], [6, 5, 4, 3, 3]]), ys = rate.map((x) => x * n), B = 20 * r.int(2, 12), area = n / 5, l0 = Math.floor(area * 0.45) / 2, t = r.pick([4, 5, 6, 8, 10]), wk = r.pick([2, 3]), good = r.pick([5, 6]), eggs = 5 * n, price = r.pick([75, 100]), feed = r.pick([200, 225, 250]), gain = eggs * price - n * feed, k = r.int(3, 6), cost = gain * k;
       return [
@@ -289,7 +289,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Le tas d'ordures devient un trésor", "The rubbish heap becomes a treasure"],
     pitch: ["Derrière l'école, un tas de déchets sent mauvais. Et si on en faisait de la nourriture pour le jardin ? Y en aura-t-il assez ?", "Behind the school, a heap of waste smells bad. What if it became food for the garden? Will there be enough?"],
     notions: ["sv-compost", "sv-compost", "sv-demarche", "sv-dechets", "sv-amelioration-sol"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const w = r.pick([20, 40, 60, 80]), k = r.int(4, 8), m = r.int(1, 3), tot = w * k, C = tot / 2, G = (w * (k + m)) / 4, miss = (w * m) / 2, p = r.pick([3, 4, 5]), Tm = r.pick([60, 62, 64, 66]), up = [[0, 0.45, 0.8, 1], [0, 0.3, 0.6, 0.85, 1], [0, 0.25, 0.5, 0.7, 0.88, 1]][p - 3]!, days = Array.from({ length: 11 }, (_, i) => 2 * i), temp = days.map((_, i) => (i <= p ? Math.round(28 + (Tm - 28) * up[i]!) : Tm - [0, 4, 9, 14, 19, 24, 28, 31][i - p]!)), low = days[temp.findIndex((x, i) => i > p && x < 50)]!, hot = temp.flatMap((x, i) => (x >= 55 ? [days[i]!] : [])), span = hot.at(-1)! - hot[0]!;
       const ok: Item[] = [["épluchures de manioc", "cassava peelings", 0], ["feuilles mortes", "dead leaves", 0], ["herbes coupées", "cut grass", 0], ["coquilles d'œufs écrasées", "crushed eggshells", 0], ["marc de café", "coffee grounds", 0], ["paille", "straw", 0], ["fumier de chèvre", "goat manure", 0], ["fruits pourris", "rotten fruit", 0]], rats: Item[] = [["restes de viande", "scraps of meat", 1], ["têtes de poisson", "fish heads", 1], ["reste de sauce grasse", "leftover greasy sauce", 1]], hard: Item[] = [["sachet en plastique", "plastic bag", 2], ["morceaux de verre", "bits of glass", 2, "le verre ne pourrit jamais et il coupe : un adulte le ramasse.", "glass never rots and it cuts: an adult picks it up."], ["piles usées", "used batteries", 2, "elles contiennent des produits qui empoisonnent le sol.", "they contain products that poison the soil."], ["boîte de conserve", "food tin", 2], ["bouteille en plastique", "plastic bottle", 2]];
@@ -316,7 +316,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Le marché se noie dans ses déchets", "The market is drowning in waste"],
     pitch: ["Chaque soir, le marché laisse une montagne d'ordures et le caniveau déborde. Peut-on jeter moitié moins sans rien brûler ?", "Every evening the market leaves a mountain of rubbish and the gutter overflows. Can it throw away half as much, without burning anything?"],
     notions: ["sv-dechets", "sv-degradation", "sv-pollution", "sv-dechets", "sv-dechets"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const u = r.pick([20, 24, 25, 26, 28, 30, 32, 35, 36, 40, 45, 50]), T = 10 * u, e = 5 * u, pl = 2 * u, ca = u, x = 2 * u, N = r.pick([80, 100, 120, 160, 200]), s = r.pick([2, 3]), days = r.pick([5, 6]), rest = 3 * u, cart = r.pick([40, 50]), before = Math.ceil(T / cart), after = Math.ceil(rest / cart);
       const story: Two[] = [["on jette des sachets dans le caniveau", "bags are thrown into the gutter"], ["les sachets bouchent le caniveau", "the bags block the gutter"], ["l'eau de pluie ne s'écoule plus", "rainwater can no longer flow away"], ["l'eau stagne pendant des jours", "the water stands for days"], ["des moustiques y pondent leurs œufs", "mosquitoes lay their eggs in it"], ["les larves deviennent des moustiques adultes", "the larvae become adult mosquitoes"], ["des habitants piqués attrapent le paludisme", "people who are bitten catch malaria"]];
@@ -346,7 +346,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Le vélo oublié sous la pluie", "The bike forgotten in the rain"],
     pitch: ["Le vélo de Paul est resté dehors toute la saison des pluies : la roue grince et la chaîne est rouge. Peut-on le sauver avant la rentrée ?", "Paul's bike was left outside all through the rainy season: the wheel squeaks and the chain is red. Can it be saved before school starts?"],
     notions: ["sv-oxydation", "sv-demarche", "sv-poulies", "sv-oxydation", "sv-oxydation"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const s0 = r.int(1, 5), k = r.int(2, 6), ys = [0, 1, 2, 3, 4, 5].map((i) => s0 + i * k), stop = [0, 1, 2, 3, 3, 3].map((i) => s0 + i * k), [P, p] = r.pick([[48, 16], [48, 12], [44, 11], [42, 14], [36, 12], [40, 10], [32, 16], [36, 18], [44, 22]] as const), q = P / p, n = r.pick([10, 20, 25, 30, 50]), dist = n * q * 2, sand = r.pick([200, 300, 400]), anti = r.pick([1200, 1500, 1800]), paint = r.pick([1500, 2000, 2500]), fix = sand + anti + paint, wheel = r.pick([9500, 10000, 11000, 12000]), y = 6;
       const rust: Two = ["Le fer rouille quand l'eau et l'air le touchent ensemble : c'est une oxydation lente.", "Iron rusts when water and air touch it together: this is slow oxidation."];
@@ -375,7 +375,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Une lampe pour réviser le soir", "A lamp for evening study"],
     pitch: ["Au village, on révise à la lampe à pétrole : elle fume, elle brûle et elle coûte cher. Une lampe solaire ferait-elle mieux ?", "In the village, pupils study by oil lamp: it smokes, it burns and it is expensive. Would a solar lamp do better?"],
     notions: ["sv-lampes", "sv-energies", "sv-energies", "sv-lampes", "sv-lampes"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const full = r.pick([5, 6, 7]), [rho, t] = r.pick([[0.5, 4], [0.5, 3], [1.5, 2], [2, 2], [1, 3], [1, 2], [2, 1]] as const), need = rho * t, hs = Array.from({ length: 10 }, (_, i) => i), light = hs.map((x) => rho * Math.min(x, full)), l = r.pick([2, 3, 4]), price = r.pick([500, 600, 700, 750]), P = l * price, m = r.pick([5, 7, 8, 9]), S = P * m, cost = [0, 1, 2, 3, 4, 5].map((i) => i * P), twice = [0, 1, 2, 4, 6, 8].map((i) => i * P), bat = r.pick([1000, 1500, 2000]);
       const pic: Shape[] = [path("M112 96L176 60L176 72L112 108z", "ink", { fill: "blue" }), line(128, 87, 128, 99, "white", 1.5), line(144, 78, 144, 90, "white", 1.5), line(160, 69, 160, 81, "white", 1.5), disc(66, 28, 14, "sun"), ...[[86, 36, 106, 52], [78, 44, 96, 66], [90, 24, 116, 32]].map(([a, b, x, y]) => arrow(a!, b!, x!, y!, "sun", 2)),
@@ -404,7 +404,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Panne de lumière dans la classe", "Lights out in the classroom"],
     pitch: ["À l'heure de l'étude du soir, clac : la classe est dans le noir. Trouve la panne et refais un éclairage qui ne lâche plus.", "At evening study time, click: the classroom goes dark. Find the fault and set up lighting that no longer lets you down."],
     notions: ["sv-circuit", "sv-securite-electrique", "sv-circuit", "sv-lampes", "sv-lampes"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const n = r.int(3, 8), old = r.pick([60, 100]), led = old === 60 ? 10 : 15, h = r.pick([2, 3, 4]), L = 1000 * r.pick([10, 12, 15, 20]), po = r.pick([300, 400, 500]), pl = r.pick([1500, 2000, 2500]), hm = r.pick([50, 100, 125]), U = r.pick([1.5, 3, 4.5, 6, 9]), k = L / 1000;
       const nom: Record<string, Two> = { lampe: ["lampe", "lamp"], inter: ["interrupteur fermé", "closed switch"], ouvert: ["interrupteur ouvert", "open switch"], fil: ["fil", "wire"] }, ids = r.shuffle(["a", "b", "c", "e"]);
@@ -440,7 +440,7 @@ export const QUETES_CEP_SCIENCES = {
     title: ["Le volcan gronde au-dessus du village", "The volcano rumbles above the village"],
     pitch: ["Le sol tremble, une odeur d'œuf pourri descend de la montagne. Les habitants auront-ils le temps de partir ? Aide l'équipe de surveillance.", "The ground shakes and a smell of rotten eggs comes down the mountain. Will the villagers have time to leave? Help the monitoring team."],
     notions: ["sv-volcans", "sv-volcans", "sv-seismes", "sv-volcans", "sv-phenomenes"],
-    classes: { "CM2:SCIENCES": 3 },
+    classes: { "CM2:SCIENCES": 3, "CLASS_6:SCIENCES": 3 },
     steps: (r, d, c) => {
       const q = r.int(2, 6), flat = r.int(0, 1) === 1, ys = flat ? [q, q, 2 * q, 4 * q, 8 * q] : [q, 2 * q, 4 * q, 8 * q, 8 * q], [km, v] = r.pick([[3, 60], [2, 50], [2.4, 80], [1.5, 50], [1.8, 60], [4, 100], [3, 100], [2.5, 50], [3.2, 80]] as const), T = (km * 1000) / v, seats = r.pick([20, 25, 30]), bus = r.pick([2, 3, 4]), trips = r.int(3, 5), N = seats * bus * trips, H = 2 * trips, wait = r.pick([4, 5, 6, 8]), al = r.int(6, 9), spike = r.int(2, al - 3), day = Array.from({ length: 11 }, (_, i) => (i === spike ? r.int(22, 28) : i < al - 1 ? r.int(2, 15) : 24 + 5 * (i - al + 1) + r.int(0, 4)));
       const pic: Shape[] = [path("M52 176L150 62L156 68L164 68L170 62L268 176z", "ink", { fill: "soft" }), path("M170 62L268 176L246 176L166 68z", "red", { fill: "red", w: 1 }), path("M156 66H164V196H156z", "ink", { fill: "red", w: 1.5 }), path("M122 204a38 18 0 1 0 76 0a38 18 0 1 0 -76 0", "ink", { fill: "red" }), path("M132 40a14 14 0 0 1 10 -22a18 16 0 0 1 32 -4a16 14 0 0 1 14 26a14 12 0 0 1 -22 8a16 12 0 0 1 -34 -8z", "ink", { fill: "mute" }), line(20, 176, 52, 176, "leaf", 3), line(268, 176, 320, 176, "leaf", 3),

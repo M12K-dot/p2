@@ -1,9 +1,11 @@
 /** Lecture des programmes de physique et de chimie, et des leçons du CM2 pour le CEP, écrits en texte : une leçon par ligne. */
 import { SCIENCES, type ScienceName } from "./index";
+import { FSLC } from "./cep/fslc";
 import { LETTRES } from "./cep/lettres";
 import { PROGRAMMES_CEP } from "./programmes-cep";
 import { PROGRAMMES_EN } from "./programmes-en";
 import { PROGRAMMES_FR } from "./programmes-fr";
+import { PROGRAMMES_FSLC } from "./programmes-fslc";
 import { PROGRAMMES_TECH } from "./programmes-tech";
 
 /** `id` : rang de la leçon dans la liste officielle, ou code Prépa CM ; plusieurs, séparés par +, quand un même jeu sert deux leçons. */
@@ -31,4 +33,4 @@ export function readProgrammes(text: string): SciClass[] {
   }
   return out;
 }
-export const PROGRAMMES: readonly SciClass[] = [PROGRAMMES_FR, PROGRAMMES_EN, PROGRAMMES_TECH, PROGRAMMES_CEP, ...LETTRES.map((x) => x.programme)].flatMap(readProgrammes);
+export const PROGRAMMES: readonly SciClass[] = [PROGRAMMES_FR, PROGRAMMES_EN, PROGRAMMES_TECH, PROGRAMMES_CEP, ...LETTRES.map((x) => x.programme), PROGRAMMES_FSLC, ...FSLC.map((x) => x.programme)].flatMap(readProgrammes);

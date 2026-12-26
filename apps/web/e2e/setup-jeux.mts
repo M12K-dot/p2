@@ -12,7 +12,7 @@ await publishJeux(db, rv.id);
 await db.appSetting.upsert({ where: { key: "billing.freeDailyActivities" }, create: { key: "billing.freeDailyActivities", value: 1000 }, update: { value: 1000 } });
 const prev = JSON.parse(readFileSync(file, "utf8")), tokens: Record<string, string> = {};
 const role = await db.role.findUniqueOrThrow({ where: { code: "STUDENT" } });
-for (const [name, code, curriculum, serie] of [["jeux.cm2", "CM2", "CM-FR"], ["jeux.form3", "FORM_3", "CM-EN"], ["jeux.cm2bis", "CM2", "CM-FR"], ["jeux.seconde", "SECONDE", "CM-FR"], ["jeux.lsixth", "LOWER_SIXTH", "CM-EN"], ["labo.4e", "QUATRIEME", "CM-FR"], ["labo.form2", "FORM_2", "CM-EN"], ["labo.tlec", "TERMINALE", "CM-FR", "C"], ["labo.usixth", "UPPER_SIXTH", "CM-EN"]] as const as readonly (readonly [string, string, string, string?])[]) {
+for (const [name, code, curriculum, serie] of [["jeux.cm2", "CM2", "CM-FR"], ["jeux.form3", "FORM_3", "CM-EN"], ["jeux.cm2bis", "CM2", "CM-FR"], ["jeux.class6", "CLASS_6", "CM-EN"], ["jeux.seconde", "SECONDE", "CM-FR"], ["jeux.lsixth", "LOWER_SIXTH", "CM-EN"], ["labo.4e", "QUATRIEME", "CM-FR"], ["labo.form2", "FORM_2", "CM-EN"], ["labo.tlec", "TERMINALE", "CM-FR", "C"], ["labo.usixth", "UPPER_SIXTH", "CM-EN"]] as const as readonly (readonly [string, string, string, string?])[]) {
   const level = await db.academicLevel.findFirstOrThrow({ where: { code, curriculum: { code: curriculum } } });
   const trackId = serie ? (await db.track.findFirstOrThrow({ where: { code: serie, curriculum: { code: curriculum } } })).id : null;
   const u = await db.user.create({

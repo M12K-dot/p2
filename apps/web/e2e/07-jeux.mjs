@@ -15,6 +15,9 @@ r = await get("/eleve/jeux?matiere=SCIENCES", "jeux.cm2"); check("sciences du CM
 check("vingt épreuves blanches du CEP", tuiles.filter((c) => /^jeux-cm2-(cep|sci)-blanche-\d+$/.test(c)).length === 20, String(tuiles.filter((c) => c.includes("-blanche-")).length));
 const matieres = { LANGUE_FRANCAISE: "fra", ANGLAIS: "ang", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul" };
 for (const [code, x] of Object.entries(matieres)) { r = await get(`/eleve/jeux?matiere=${code}`, "jeux.cm2"); check(`CM2, ${code} : ses chapitres et ses jeux`, r.status === 200 && r.html.includes(`id="lecon-jeux-${x}-`) && tuiles.some((c) => c.startsWith(`jeux-cm2-${x}-`)), String(r.status)); }
+const c6 = Object.keys((await gamePages("jeux.class6")).of);
+check("Class 6 : vingt épreuves blanches de maths et de sciences, aucun jeu d'une autre classe", c6.filter((c) => /^jeux-class-6-(cep|sci)-blanche-\d+$/.test(c)).length === 20 && c6.every((c) => c.startsWith("jeux-class-6-")), String(c6.length));
+for (const [code, x] of Object.entries({ MATH: "cep", SCIENCES: "sci", ENGLISH_LANGUAGE: "eng", FRENCH: "fre", HISTORY: "his", GEOGRAPHY: "geo", CITIZENSHIP: "civ", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul" })) { r = await get(`/eleve/jeux?matiere=${code}`, "jeux.class6"); check(`Class 6, ${code} : ses chapitres et ses jeux, en anglais`, r.status === 200 && r.html.includes(`id="lecon-jeux-${x}-`) && c6.some((c) => c.startsWith(`jeux-class-6-${x}-`)) && !r.html.includes("Choisis ta leçon"), String(r.status)); }
 const lecon = "/eleve/chapitre/jeux-problemes/jeux";
 check("aucun jeu d'une autre classe", tuiles.every((c) => c.startsWith("jeux-cm2-")));
 r = await get("/eleve", "jeux.cm2"); check("tableau de bord : arène et missions du jour", r.status === 200 && r.html.includes("Les jeux de ta classe") && r.html.includes("Missions du jour"));

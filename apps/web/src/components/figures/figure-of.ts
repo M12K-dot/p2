@@ -27,15 +27,17 @@ const CHEMISTRY: [RegExp, FigureName][] = [
   [/bonding|metals|cristal/, "cristal"], [/gas|air|thermo|energetic|heat|oxygen|hydrogen|nitrogen/, "gaz"], [/mixture|substances|matiere$|agric/, "filtration"],
   [/mole|equation|reaction|formula|bilans/, "reaction"], [/solution|water|aqueu|laborato/, "becher"],
 ];
-/** Leçons « CEP » du CM2 : maths, puis sciences et technologies. */
+/** Leçons du primaire, CM2 et Class 6 : maths, puis sciences et technologies. */
 const CEP: [RegExp, FigureName][] = [
-  [/boss|blanches/, "epreuve"], [/ensembles/, "ensembles"], [/fractions/, "fraction"], [/mesures/, "mesures"], [/geometrie/, "angle"], [/donnees/, "statistiques"],
-  [/corps/, "coeur"], [/sante/, "sante"], [/plantes/, "plante"], [/energie/, "circuit"], [/terre/, "volcan"], [/agriculture/, "semis"],
+  [/boss|blanches|mock/, "epreuve"], [/ensembles|sets/, "ensembles"], [/fractions/, "fraction"], [/mesures|measurement|everyday/, "mesures"], [/geometr/, "angle"], [/donnees|statistics/, "statistiques"],
+  [/corps|body/, "coeur"], [/sante|healthy|community/, "sante"], [/plant/, "plante"], [/energ/, "circuit"], [/terre/, "volcan"], [/agriculture/, "semis"],
 ];
 /** Autres matières du CM2 : la figure de la matière, sauf pour les chapitres qui en ont une plus juste. */
 const LETTRES: Record<string, [RegExp, FigureName][]> = {
   fra: [[/conjugaison/, "conjugaison"], [/lecture|vocabulaire|orthographe|expression/, "lecture"], [/./, "phrase"]],
   his: [[/./, "frise"]], geo: [[/./, "carte"]], ecm: [[/./, "vote"]], ang: [[/./, "dialogue"]], tic: [[/./, "ordinateur"]], art: [[/./, "couleurs"]], eps: [[/./, "piste"]], cul: [[/./, "lecture"]],
+  // Class 6
+  eng: [[/words/, "phrase"], [/./, "lecture"]], fre: [[/grammar/, "conjugaison"], [/./, "dialogue"]], civ: [[/./, "vote"]],
 };
 const BY_SCENE: Record<string, FigureName> = { cartes: "cartes", danse: "etapes", griot: "malin", boss: "epreuve" };
 
@@ -48,7 +50,7 @@ export function figureOf(slug: string, scene?: string): FigureName {
   if (s.startsWith("chi-")) return pick(CHEMISTRY, "molecule");
   if (s.startsWith("cep-") || s.startsWith("sci-")) return pick(CEP, "epreuve");
   const lettres = LETTRES[s.split("-")[0]!];
-  if (lettres) return /blanches|boss/.test(s) ? "epreuve" : pick(lettres, "epreuve");
+  if (lettres) return /blanches|mock|boss/.test(s) ? "epreuve" : pick(lettres, "epreuve");
   if (s.startsWith("memo")) return "cartes";
   return pick(MATH, "addition");
 }

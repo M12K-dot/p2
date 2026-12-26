@@ -3,11 +3,11 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS, SCIENCE_PROGRAMMES } from "../src/arcade-content";
 import { GameRules } from "../src";
-import { NOTION_NAMES, SCI_QUESTS, casOf, isCep, isLettres, type ScienceName } from "../src/arcade/sciences";
+import { NOTION_NAMES, SCI_QUESTS, casOf, isCep, isFslc, isLettres, type ScienceName } from "../src/arcade/sciences";
 import { competencesOuvertes } from "../src/epreuve/programmes";
 
 const BASES = ["MATH", "SCIENCES"], tout = SCIENCE_CHAPTERS.filter((c) => c.level === "CM2"), cm2 = tout.filter((c) => BASES.includes(c.subject)), lettres = tout.filter((c) => !BASES.includes(c.subject));
-const programmes = SCIENCE_PROGRAMMES.filter((c) => c.level === "CM2" && BASES.includes(c.subject)), notions = NOTION_NAMES.filter((n) => isCep(n) && !isLettres(n));
+const programmes = SCIENCE_PROGRAMMES.filter((c) => c.level === "CM2" && BASES.includes(c.subject)), notions = NOTION_NAMES.filter((n) => isCep(n) && !isLettres(n) && !isFslc(n));
 const notionOf = (g: string) => { const n = g.replace(/\.(fr|en)\.v1$/, ""); return /^cas-(.+)-\d+$/.exec(n)?.[1] ?? n; };
 
 describe("préparation au CEP", () => {
@@ -27,8 +27,8 @@ describe("préparation au CEP", () => {
     expect(cm2.filter((c) => c.kind === "boss").map((c) => c.title)).toEqual(["Le Jury du CEP", "La Gardienne de la forêt"]);
   });
   it("aucun mélange avec les autres classes", () => {
-    expect(SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2").flatMap((c) => c.games.flatMap((g) => g.rules.rounds)).filter((r) => isCep(r.generator.replace(/\.(fr|en)\.v1$/, "")))).toEqual([]);
-    expect(tout.flatMap((c) => c.games.flatMap((g) => g.rules.rounds)).filter((r) => !isCep(r.generator.replace(/\.(fr|en)\.v1$/, "")))).toEqual([]);
+    expect(SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2" && c.level !== "CLASS_6").flatMap((c) => c.games.flatMap((g) => g.rules.rounds)).filter((r) => isCep(r.generator.replace(/\.(fr|en)\.v1$/, "")))).toEqual([]);
+    expect(tout.flatMap((c) => c.games.flatMap((g) => g.rules.rounds)).filter((r) => { const n = r.generator.replace(/\.(fr|en)\.v1$/, ""); return !isCep(n) || isFslc(n); })).toEqual([]);
   });
   it.each(["cep", "sci"])("dix épreuves blanches (%s) : douze leçons différentes, dans l'ordre, jamais deux fois la même question", (s) => {
     const papers = cm2.flatMap((c) => c.games).filter((g) => new RegExp(`-${s}-blanche-\\d+$`).test(g.code)), order = programmes[s === "cep" ? 0 : 1]!.chapters.filter((h) => !h.late).flatMap((h) => h.lessons), seen = new Set<string>();

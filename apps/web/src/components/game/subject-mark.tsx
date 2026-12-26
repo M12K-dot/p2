@@ -41,6 +41,8 @@ const MARKS: Record<string, ReactNode> = {
   // l'ampoule d'un montage : physique, chimie et technologie
   PCT: <><circle {...sun} cx="24" cy="18" r="10" /><path {...chalk} d="m20 18 2.500 3 3-5 2.500 4M20 28v5h8v-5M22 38h4M7 33h9M32 33h9" /></>,
 };
+/** Class 6 reprend les emblèmes du CM2 : la langue de l'école, la deuxième langue, la citoyenneté. */
+Object.assign(MARKS, { ENGLISH_LANGUAGE: MARKS.LANGUE_FRANCAISE, FRENCH: MARKS.ANGLAIS, CITIZENSHIP: MARKS.ECM });
 /** Matière sans emblème : un cahier ouvert. */
 const OTHER = <><path {...chalk} d="M24 13c-4-3-9-4-16-4v27c7 0 12 1 16 4 4-3 9-4 16-4V9c-7 0-12 1-16 4Z" /><path {...sun} d="M24 13v27" /></>;
 

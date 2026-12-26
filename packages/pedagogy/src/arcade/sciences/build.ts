@@ -202,16 +202,16 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
   const papersOf = L ? MOCKS : BLANCHES;
   if (PRIMAIRE.has(c.level) && papersOf[c.subject]) {
     const subject = papersOf[c.subject]!, live = c.chapters.filter((ch) => !ch.late), last = chapters[live.flatMap(parts(L)).length - 1]!, all = live.flatMap((ch) => ch.lessons), pool = new Map<string, ArcadeExercise>(), used = new Map<string, number>();
-    // la dernière leçon, « Réussir l'épreuve », est dans le même chapitre : l'épreuve porte sur toutes les autres
-    const asked = c.subject === "ICT" ? all : all.slice(0, -1);
+    // la dernière leçon, « Réussir l'épreuve », quand la matière en a une, est dans le même chapitre : l'épreuve porte sur toutes les autres
+    const asked = (L ? !["MATH", "SCIENCES", "ENGLISH_LANGUAGE"].includes(c.subject) : c.subject === "ICT") ? all : all.slice(0, -1);
     // peu de leçons : toutes reviennent à chaque épreuve, et chacune a huit questions différentes
-    const papers = asked.length <= BLANCHE_ROUNDS ? 8 : BLANCHES_N;
+    const questions = Math.min(...asked.map((l) => l.gens.reduce((n, g) => n + 1 + casOf(g).length, 0))), papers = asked.length <= BLANCHE_ROUNDS ? 8 : Math.min(BLANCHES_N, Math.floor((questions * asked.length) / BLANCHE_ROUNDS));
     for (let n = 1; n <= papers; n++) {
       const at = [...new Set(Array.from({ length: BLANCHE_ROUNDS }, (_, j) => (Math.floor((j * asked.length) / BLANCHE_ROUNDS) + n - 1) % asked.length))].sort((a, b) => a - b);
       const picks = at.map((i) => {
         const l = asked[i]!, k = used.get(l.id) ?? 0, base = l.gens.map((g) => [g, g] as const), scenes = l.gens.flatMap((g) => casOf(g).map((x) => [x, g] as const)), list = [...base, ...scenes];
         used.set(l.id, k + 1);
-        return list[(i + 5 * k) % list.length]!; // cinq n'a de diviseur commun ni avec quatorze ni avec huit : tout passe avant de revenir
+        return list[(i + (list.length % 5 ? 5 : 3) * k) % list.length]!; // un pas sans diviseur commun avec la longueur : tout passe avant de revenir
       });
       for (const [g, notion] of picks) for (const e of usesAs([g], notion)) pool.set(`${e.generator}/${e.difficulty}`, e);
       last.games.push({

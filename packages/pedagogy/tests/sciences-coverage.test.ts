@@ -105,7 +105,7 @@ describe("chapitres de physique et de chimie", () => {
   });
   it("le deuxième envoi double le premier : scènes, quêtes et jeux", () => {
     // le CM2 (préparation au CEP) est venu après : il a son propre essai, cep.test.ts
-    const notions = NOTION_NAMES.filter((n) => !isCep(n)), games = SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2").flatMap((c) => c.games);
+    const notions = NOTION_NAMES.filter((n) => !isCep(n)), games = SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2" && c.level !== "CLASS_6").flatMap((c) => c.games);
     const first = notions.reduce((t, n) => t + premieresOf(n), 0), scenes = notions.reduce((t, n) => t + casOf(n).length, 0), quests = Object.keys(SCI_QUESTS).filter((q) => !q.startsWith("cep"));
     expect(first).toBe(1280); expect(scenes).toBeGreaterThanOrEqual(SUITE_ECRITE ? 2 * first : first);
     expect(quests.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 48 : 24);
@@ -113,7 +113,7 @@ describe("chapitres de physique et de chimie", () => {
     expect(games.filter((g) => kindOf(g.code) < 3).length).toBeGreaterThanOrEqual(2615); expect(games.length).toBeGreaterThanOrEqual(SUITE_ECRITE ? 5230 : 3900);
   });
   it("chaque classe et chaque matière ont au moins deux fois les jeux qu'elles avaient en ligne", () => {
-    const now = new Map<string, number>(); for (const c of SCIENCE_CHAPTERS) if (c.level !== "CM2") now.set(`${c.level} ${c.subject}`, (now.get(`${c.level} ${c.subject}`) ?? 0) + c.games.length);
+    const now = new Map<string, number>(); for (const c of SCIENCE_CHAPTERS) if (c.level !== "CM2" && c.level !== "CLASS_6") now.set(`${c.level} ${c.subject}`, (now.get(`${c.level} ${c.subject}`) ?? 0) + c.games.length);
     expect(Object.values(EN_LIGNE_AVANT).reduce((a, b) => a + b, 0)).toBe(2615);
     expect([...now].filter(([k, n]) => n < 2 * (EN_LIGNE_AVANT[k] ?? Infinity)).map(([k, n]) => `${k} : ${n} jeux pour ${EN_LIGNE_AVANT[k]}`)).toEqual([]);
   });
@@ -140,7 +140,7 @@ describe("chapitres de physique et de chimie", () => {
     const rows = SCIENCE_CHAPTERS.flatMap((c) => c.games.filter((g) => g.code.includes("-quete-")).map((g) => ({ c, g, name: g.code.split("-quete-")[1]! })));
     expect(Object.keys(SCI_QUESTS).filter((q) => !rows.some((r) => r.name === q))).toEqual([]);
     for (const { g } of rows) { expect(g.rules.thread, g.code).toBe(true); expect(g.rules.rounds.length).toBe(5); }
-    for (const p of SCIENCE_PROGRAMMES) if (!A_COMPLETER.has(p.level) && !(p.level === "CM2" && !["MATH", "SCIENCES"].includes(p.subject))) /* pas de quête à étapes en lettres */ for (const t of p.tracks.length ? p.tracks : [undefined]) {
+    for (const p of SCIENCE_PROGRAMMES) if (!A_COMPLETER.has(p.level) && !(["CM2", "CLASS_6"].includes(p.level) && !["MATH", "SCIENCES"].includes(p.subject))) /* pas de quête à étapes en lettres */ for (const t of p.tracks.length ? p.tracks : [undefined]) {
       const names = rows.filter((r) => r.c.level === p.level && r.c.subject === p.subject && (!t || r.c.tracks.includes(t))).map((r) => r.name);
       expect(names.length, `${p.level} ${p.subject} ${t ?? ""}`).toBeGreaterThanOrEqual(2); expect(twice(names)).toEqual([]);
     }

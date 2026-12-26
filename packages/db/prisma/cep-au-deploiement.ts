@@ -18,6 +18,8 @@ import { seedJeux } from "./seed-jeux";
 
 export const VIA_CEP = "deploiement-cep";
 export const COMMENT_CEP = "CM2 : préparation au CEP, toutes les matières, avec les épreuves blanches";
+/** Les classes du primaire que ce chargement connaît, et la source de leur programme. */
+const PRIMAIRE: Readonly<Record<string, { curriculum: string; ref: string }>> = { CM2: { curriculum: "CM-FR", ref: "cep-minedub-curriculum-primaire-2018" }, CLASS_6: { curriculum: "CM-EN", ref: "fslc-minedub-primary-curriculum-2018" } };
 const TIMEOUT = { timeout: 180_000, maxWait: 10_000 };
 type Report = { games: number; exercises: number; lessons: number; chapters: number; levels: string[] };
 
@@ -28,13 +30,14 @@ export async function loadCep(db: PrismaClient, all: readonly ArcadeChapter[] = 
   if (await db.auditLog.count({ where: { action: "games.publish", metadata: { path: ["via"], equals: via } } })) return "deja-fait";
 
   const levels = [...new Set(all.map((c) => c.level))];
-  if (levels.join() !== "CM2") throw new Error("CEP : seule la classe de CM2 est attendue, rien n'est chargé.");
-  const level = await db.academicLevel.findFirst({ where: { code: "CM2", curriculum: { code: "CM-FR" } }, select: { id: true } });
-  if (!level) throw new Error("CEP : la classe de CM2 est absente de la base, rien n'est chargé.");
-  for (const code of new Set(all.map((c) => c.subject))) {
-    const subject = await db.subject.findUnique({ where: { code }, select: { id: true } });
-    if (!subject) throw new Error(`CEP : la matière ${code} est absente de la base, rien n'est chargé.`);
-    if (!(await db.subjectOffering.count({ where: { academicLevelId: level.id, subjectId: subject.id } }))) await db.subjectOffering.create({ data: { academicLevelId: level.id, subjectId: subject.id, sourceRef: "cep-minedub-curriculum-primaire-2018" } });
+  const code = levels[0] ?? "", target = PRIMAIRE[code];
+  if (levels.length !== 1 || !target || all.some((c) => c.curriculum !== target.curriculum)) throw new Error("Primaire : une seule classe attendue, CM2 ou Class 6, rien n'est chargé.");
+  const level = await db.academicLevel.findFirst({ where: { code, curriculum: { code: target.curriculum } }, select: { id: true } });
+  if (!level) throw new Error(`Primaire : la classe ${code} est absente de la base, rien n'est chargé.`);
+  for (const matiere of new Set(all.map((c) => c.subject))) {
+    const subject = await db.subject.findUnique({ where: { code: matiere }, select: { id: true } });
+    if (!subject) throw new Error(`CEP : la matière ${matiere} est absente de la base, rien n'est chargé.`);
+    if (!(await db.subjectOffering.count({ where: { academicLevelId: level.id, subjectId: subject.id } }))) await db.subjectOffering.create({ data: { academicLevelId: level.id, subjectId: subject.id, sourceRef: target.ref } });
   }
   const ours = { academicLevelId: level.id, slug: { in: all.map((c) => c.slug) } };
   // Un chapitre de même adresse déjà publié ne vient pas de ce chargement : ce n'est pas la base attendue.

@@ -23,7 +23,7 @@ export const breathe = () => new Promise<void>((r) => setImmediate(r));
 /** Contrôle un type de jeu sur `n` tirages par niveau, dans les deux langues. */
 export function check(name: ScienceName, n: number) {
   // français, histoire… du CM2 : la langue de l'exercice ne change pas avec celle demandée
-  const lettres = isLettres(name);
+  const lettres = isLettres(name) || /^(cas-)?fre-/.test(name); // le cours de français de Class 6 a ses phrases en français
   expect(SCIENCES[name]!.fr).not.toBe(""); if (!lettres) expect(SCIENCES[name]!.en).not.toMatch(/[éèêàç]/);
   for (const d of D) {
     const seen = new Set<string>();

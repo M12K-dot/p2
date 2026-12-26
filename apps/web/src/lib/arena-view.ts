@@ -30,7 +30,7 @@ export const tally = (games: readonly GameCard[]) => ({ stars: games.reduce((n, 
 export const revisionTypeOf = (scene: string): RevisionType => { const t = typeOfScene(scene); return isRevisionType(t) ? t : "calcul"; };
 
 /** Au primaire, les matières vont dans l'ordre de l'école ; celles des autres classes gardent leur ordre. */
-const ECOLE = ["MATH", "LANGUE_FRANCAISE", "SCIENCES", "ANGLAIS", "HISTORY", "GEOGRAPHY", "ECM", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES"];
+const ECOLE = ["MATH", "LANGUE_FRANCAISE", "ENGLISH_LANGUAGE", "SCIENCES", "ANGLAIS", "FRENCH", "HISTORY", "GEOGRAPHY", "ECM", "CITIZENSHIP", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES"];
 const rang = (code: string) => Math.max(0, ECOLE.indexOf(code));
 
 export function subjectsOf(a: Pick<Arena, "chapters" | "bosses">): SubjectGames[] {

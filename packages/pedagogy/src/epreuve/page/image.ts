@@ -19,11 +19,11 @@ export const englobe = (bs: readonly Boite[]): Boite => ({ x0: Math.min(...bs.ma
 export const commun = (a0: number, a1: number, b0: number, b1: number) => (Math.min(a1, b1) - Math.max(a0, b0)) / Math.max(1, Math.min(a1 - a0, b1 - b0));
 
 /** 1 où il y a de l'encre : chaque point est comparé à la lumière autour de lui, une ombre sur la photo ne gêne pas. */
-export function binariser(g: Gris): Uint8Array {
+export function binariser(g: Gris, durete?: number): Uint8Array {
   const { w, h, d } = g, o = new Uint8Array(w * h), n = w * h;
   let nets = 0; for (let i = 0; i < n; i += 7) if (d[i]! < 40 || d[i]! > 215) nets++;
   if (nets > (0.97 * n) / 7) { for (let i = 0; i < n; i++) o[i] = d[i]! < 128 ? 1 : 0; return o; }
-  const r = Math.max(8, Math.round(Math.max(w, h) / 90)), col = new Float64Array(w), S = new Float64Array(w + 1), seuil = voile(g);
+  const r = Math.max(8, Math.round(Math.max(w, h) / 90)), col = new Float64Array(w), S = new Float64Array(w + 1), seuil = voile(g, durete);
   let y0 = 0, y1 = 0;
   for (let y = 0; y < h; y++) {
     const a = Math.max(0, y - r), b = Math.min(h, y + r + 1);
@@ -58,7 +58,7 @@ const pale = ({ w, h, d }: Gris) => { let b = 0, noir = 0, gris = 0; for (let i 
  * pâle que l'écriture d'à côté. Donne, pour une ligne, la valeur au-dessus de laquelle
  * un point n'est pas de l'encre, lissée d'une case à l'autre de la page.
  */
-function voile({ w, h, d }: Gris): (y: number) => readonly [Float64Array, Float64Array] {
+function voile({ w, h, d }: Gris, durete?: number): (y: number) => readonly [Float64Array, Float64Array] {
   const c = Math.max(24, Math.round(Math.max(w, h) / 40)), W = Math.ceil(w / c), H = Math.ceil(h / c), fond = new Float64Array(W * H), noir = new Float64Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const t = new Uint32Array(256); let n = 0;
@@ -77,7 +77,7 @@ function voile({ w, h, d }: Gris): (y: number) => readonly [Float64Array, Float6
   }
   const somme = (a: number, b: number) => { let n = 0; for (let u = Math.max(0, a); u < Math.min(256, b); u++) n += teinte[u]!; return n; };
   let ton = 0; for (let v = 0; v < 244; v++) { const n = somme(v, v + 12); if (n > 0.03 * encre && n > 2 * somme(v - 14, v - 2) && n > 1.5 * somme(v + 14, v + 26)) { ton = (clair - v) / page; break; } }
-  const part = ton > 0.2 ? 0.42 : 0.22, sol = ton > 0.08 ? 0.2 : 0.1;
+  const part = durete ?? (ton > 0.2 ? 0.42 : 0.22), sol = ton > 0.08 ? 0.2 : 0.1;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     let m = 0; for (let v = Math.max(0, j - 2); v <= Math.min(H - 1, j + 2); v++) for (let u = Math.max(0, i - 2); u <= Math.min(W - 1, i + 2); u++) m = Math.max(m, ecart[v * W + u]!);
     let p = 0; for (let v = Math.max(0, j - 1); v <= Math.min(H - 1, j + 1); v++) for (let u = Math.max(0, i - 1); u <= Math.min(W - 1, i + 1); u++) p = Math.max(p, ecart[v * W + u]!);
@@ -291,8 +291,9 @@ function flou({ w, h, d }: Gris): number {
 export const forces = (g: Gris): number[] => (flou(g) <= 1.5 ? [] : pale(g) ? [-1, -1, -1, -1, -1] : [1.5, 2.5, 1, 2, 1.5]);
 
 /** `force` : voir `forces`. */
-export function preparer(g0: Gris, force = 0): Encre & { gris: Gris } {
-  const encre = (x: Gris) => { const b = binariser(x); return force < 0 ? delies(x, b) : b; }, g = force > 0 ? accentuer(g0, Math.max(2, Math.round(Math.max(g0.w, g0.h) / 520)), force) : g0;
+/** `durete` : part du noir de l'encre voisine sous laquelle un gris est ignoré ; sans elle, la page décide. */
+export function preparer(g0: Gris, force = 0, durete?: number): Encre & { gris: Gris } {
+  const encre = (x: Gris) => { const b = binariser(x, durete); return force < 0 ? delies(x, b) : b; }, g = force > 0 ? accentuer(g0, Math.max(2, Math.round(Math.max(g0.w, g0.h) / 520)), force) : g0;
   let gris = g, ts = taches(encre(g), g.w, g.h), e = nettoyer(ts, g.w, g.h);
   const a = pente(e.taches, e.X);
   if (Math.abs(a) > 0.0035) { gris = tourner(g, a); ts = taches(encre(gris), g.w, g.h); e = nettoyer(ts, g.w, g.h); }

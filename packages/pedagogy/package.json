@@ -12,7 +12,8 @@
     "./epreuve": "./src/epreuve/index.ts",
     "./pdf-texte": "./src/epreuve/pdf-texte.ts",
     "./page": "./src/epreuve/page/index.ts",
-    "./signes.json": "./src/epreuve/page/signes.json"
+    "./signes.json": "./src/epreuve/page/signes.json",
+    "./suites.json": "./src/epreuve/page/suites.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

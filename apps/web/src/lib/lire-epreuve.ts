@@ -3,13 +3,13 @@
  * l'appareil : seul le texte obtenu, relu par l'élève, sera envoyé. Les lecteurs
  * ne sont chargés qu'au moment de servir, depuis P2 lui-même.
  */
-import type { Boite, Gris, Ligne, Modele, Mot } from "@p2/pedagogy/page";
+import type { Boite, Gris, Ligne, Modele, Mot, Suites } from "@p2/pedagogy/page";
 import { textePdf, type MorceauPdf } from "@p2/pedagogy/pdf-texte";
 import lecture from "./lecture.json";
 
 const BASE = `/lecture/${lecture.LECTURE}`;
 export const MAX_FILE = 20 * 1024 * 1024;
-const MAX_PAGES = 12, MAX_SCANNED = 6, SIDE = 3400, MAX_SIDE = 4600, MAX_DOUBTS = 40;
+const MAX_PAGES = 12, MAX_SCANNED = 6, MAX_DOUBTS = 40;
 export type ReadError = "size" | "kind" | "locked" | "failed" | "empty";
 export class ReadFailure extends Error { constructor(public why: ReadError) { super(why); } }
 export type Progress = { kind: "loading" } | { kind: "page"; page: number; pages: number };
@@ -22,8 +22,6 @@ export type Doubt = { line: string; picture: string };
 type Draw = (side: number) => Promise<HTMLCanvasElement>;
 /** `native` : plus grand côté de l'image d'origine, la taille où rien n'est déformé. */
 type Page = { text: string } | { draw: Draw; native: number };
-/** Tailles auxquelles les formules sont relues : une lecture qui change est à vérifier. */
-const SIZES = [0.88, 0.94, 1.06, 1.14];
 
 /** Page dessinée en niveaux de gris ; les couleurs d'une photo n'aident pas à lire. */
 function gray(c: HTMLCanvasElement): Gris {
@@ -50,24 +48,21 @@ async function fromPhoto(file: File): Promise<Page> {
 /** Relit des pages en image : nettoyage, mots, puis formules signe par signe. */
 async function readImages(pages: Page[], lang: "fr" | "en", tell: (p: Progress) => void): Promise<{ text: string; doubts: Doubt[] }> {
   tell({ kind: "loading" });
-  const [{ createWorker, OEM }, P, modele] = await Promise.all([import("tesseract.js"), import("@p2/pedagogy/page"), import("@p2/pedagogy/signes.json")]);
-  const lecteur = P.lecteur(P.signes(modele.default as unknown as Modele));
+  const [{ createWorker, OEM }, P, modele, suites] = await Promise.all([import("tesseract.js"), import("@p2/pedagogy/page"), import("@p2/pedagogy/signes.json"), import("@p2/pedagogy/suites.json")]);
+  const lecteur = P.lecteur(P.signes(modele.default as unknown as Modele)), score = P.vraisemblance(suites.default as unknown as Suites);
   const w = await createWorker(lang === "en" ? "eng" : "fra", OEM.LSTM_ONLY, { workerPath: `${BASE}/tesseract.worker.js`, corePath: BASE, langPath: BASE, workerBlobURL: false, gzip: true });
   try {
     const lues: Ligne[][] = [], grises: (Gris | null)[] = [];
     for (const [i, page] of pages.entries()) {
       tell({ kind: "page", page: i + 1, pages: pages.length });
       if ("text" in page) { lues.push(page.text.split("\n").map((texte) => ({ texte, doute: false, sur: 1, zone: { x0: 0, y0: 0, x1: 0, y1: 0 } }))); grises.push(null); continue; }
-      const side = page.native >= 2400 && page.native <= MAX_SIDE ? page.native : SIDE; let g = gray(await page.draw(side)); const force = P.forces(g);
-      if (force.length) g = gray(await page.draw(Math.min(MAX_SIDE, Math.round(1.5 * side))));
-      let e = P.preparer(g, force[0]);
-      // petites lettres : la page est redessinée plus grand, jusqu'à la taille où les signes se distinguent
-      if (e.X < 16 && e.taches.length > 50) { g = gray(await page.draw(Math.min(MAX_SIDE, Math.round((side * 22) / e.X)))); e = P.preparer(g, force[0]); }
-      const { data } = await w.recognize(canvas(P.dessiner(e)), {}, { text: true, blocks: true });
       const boite = (b: { bbox: Boite }) => ({ x0: b.bbox.x0, y0: b.bbox.y0, x1: b.bbox.x1, y1: b.bbox.y1 });
-      const mots: Mot[] = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.map((m) => ({ ...boite(m), t: m.text, c: m.confidence, s: m.symbols.map((s) => ({ ...boite(s), t: s.text, c: s.confidence })) })))));
-      const lectures = [{ k: 1, lignes: lecteur.lignes(e, mots) }, ...SIZES.map((k, j) => ({ k, lignes: lecteur.lignes(P.preparer(P.agrandir(g, k), force[j + 1]), P.motsA(mots, k)) }))];
-      lues.push(P.accorder(lectures)); grises.push(e.gris);
+      const mots = async (g: Gris): Promise<Mot[]> => {
+        const { data } = await w.recognize(canvas(g), {}, { text: true, blocks: true });
+        return (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.map((m) => ({ ...boite(m), t: m.text, c: m.confidence, s: m.symbols.map((s) => ({ ...boite(s), t: s.text, c: s.confidence })) })))));
+      };
+      const { lignes, gris } = await P.lirePage({ native: page.native, dessin: async (side) => gray(await page.draw(side)), mots }, lecteur, score);
+      lues.push(lignes); grises.push(gris);
     }
     const { texte, doutes } = P.texteImage(lues), doubts: Doubt[] = [];
     for (const d of doutes.slice(0, MAX_DOUBTS)) {

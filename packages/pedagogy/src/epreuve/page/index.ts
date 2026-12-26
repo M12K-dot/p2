@@ -4,3 +4,5 @@ export { type Ligne, type Mot, lecteur } from "./lecteur";
 export { type Modele, signes } from "./signes";
 export { type Couche, type Doute, aRelire, couche, texteImage } from "./couche";
 export { accorder, motsA } from "./accord";
+export { NETTOYAGES, type Suites, choisir, vraisemblance } from "./choix";
+export { type Source, lirePage } from "./lire";

@@ -7,13 +7,13 @@ let r = await get(`/admin/contenu/${b.id}`, "e2e.admin"); check("aperçu d'un bo
 r = await get("/"); check("accueil : classes et jeux réels", r.status === 200 && /\d+ jeux, 16 classes/.test(text(r.html)) && r.html.includes("Upper Sixth"), text(r.html).match(/\d+ jeux[^<]*/)?.[0]);
 r = await get("/eleve/jeux"); check("arène sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/jeux", "jeux.cm2");
-const cm2 = await gamePages("jeux.cm2"), tuiles = Object.keys(cm2.of), vrais = (l) => l.filter((c) => !/-(memo|defis|situ|cep|sci|fra|his|geo|ecm|ang|tic|art|eps)-/.test(c));
+const cm2 = await gamePages("jeux.cm2"), tuiles = Object.keys(cm2.of), vrais = (l) => l.filter((c) => !/-(memo|defis|situ|cep|sci|fra|his|geo|ecm|ang|tic|art|eps|cul)-/.test(c));
 check("arène de CM2 : les 16 jeux du programme, les jeux de mémo et de méthode, boss fermé", r.status === 200 && vrais(tuiles).length === 16 && tuiles.includes("jeux-cm2-memo-1") && tuiles.includes("jeux-cm2-defis-1") && r.html.includes("Le Sage du baobab") && /0 \/ \d+ jeux gagnés/.test(text(r.html)), `${r.status} ${vrais(tuiles).length}`);
 check("deux matières au CM2 : on choisit d'abord la matière, aucun exercice", cm2.pages[0].codes.length === 0 && r.html.includes("matiere=MATH") && r.html.includes("matiere=SCIENCES") && !r.html.includes('id="lecon-jeux-'));
 r = await get("/eleve/jeux?matiere=MATH", "jeux.cm2"); check("maths du CM2 : quatre leçons d'avant, puis six chapitres du CEP", r.html.includes("Choisis ta leçon") && (r.html.match(/id="lecon-jeux-/g) ?? []).length === 10 && (r.html.match(/id="lecon-jeux-cep-/g) ?? []).length === 6 && r.html.includes("Le Jury du CEP"));
 r = await get("/eleve/jeux?matiere=SCIENCES", "jeux.cm2"); check("sciences du CM2 : sept chapitres et leur combat", (r.html.match(/id="lecon-jeux-sci-/g) ?? []).length === 7 && r.html.includes("La Gardienne de la forêt"));
 check("vingt épreuves blanches du CEP", tuiles.filter((c) => /^jeux-cm2-(cep|sci)-blanche-\d+$/.test(c)).length === 20, String(tuiles.filter((c) => c.includes("-blanche-")).length));
-const matieres = { LANGUE_FRANCAISE: "fra", ANGLAIS: "ang", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps" };
+const matieres = { LANGUE_FRANCAISE: "fra", ANGLAIS: "ang", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul" };
 for (const [code, x] of Object.entries(matieres)) { r = await get(`/eleve/jeux?matiere=${code}`, "jeux.cm2"); check(`CM2, ${code} : ses chapitres et ses jeux`, r.status === 200 && r.html.includes(`id="lecon-jeux-${x}-`) && tuiles.some((c) => c.startsWith(`jeux-cm2-${x}-`)), String(r.status)); }
 const lecon = "/eleve/chapitre/jeux-problemes/jeux";
 check("aucun jeu d'une autre classe", tuiles.every((c) => c.startsWith("jeux-cm2-")));

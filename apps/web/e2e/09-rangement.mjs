@@ -11,7 +11,7 @@ for (const who of ["jeux.cm2", "jeux.seconde", "jeux.lsixth"]) {
   check(`${who} : ${lessons.length} leçons, chacune sans exercice d'une autre`, lessons.length > 3 && !mixed.length, mixed.map((p) => p.url).join());
   check(`${who} : ${types.length} pages de révision, chacune d'une seule matière`, types.length >= 3 && types.every((p) => p.codes.length && p.codes.every((c) => home.get(c).subject === new URL(p.url, "http://x").searchParams.get("matiere"))));
   check(`${who} : aucune page de choix ne contient d'exercice ouvert`, pages[0].codes.length === 0);
-  const science = (p) => /-(phy|chi|pct|cep|sci|fra|his|geo|ecm|ang|tic|art|eps)-/.test(p.codes[0] ?? "");
+  const science = (p) => /-(phy|chi|pct|cep|sci|fra|his|geo|ecm|ang|tic|art|eps|cul)-/.test(p.codes[0] ?? "");
   check(`${who} : ${Object.keys(of).length} jeux rangés, page la plus longue : ${Math.max(...lessons.map((p) => p.codes.length))} par leçon`, lessons.every((p) => p.codes.length <= (science(p) ? 48 : 15))); // sciences : huit fiches au plus, cinq jeux chacune, et les quêtes
   // Sciences : une fiche par volet, une seule dépliée, cinq jeux au plus dans chacune, et les étoiles visibles volet fermé.
   const labs = lessons.filter(science), sheets = labs.map((p) => [...p.html.matchAll(/<details([^>]*group\/volet[^>]*)>([\s\S]*?)<\/details>/g)].map((m) => ({ open: /\bopen\b/.test(m[1]), top: text(m[2].split("</summary>")[0]), codes: [...m[2].matchAll(/name="code" value="([a-z0-9-]+)"/g)].map((x) => x[1]) })));

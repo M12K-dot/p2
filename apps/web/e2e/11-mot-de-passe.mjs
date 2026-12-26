@@ -92,6 +92,16 @@ for (const [nom, path, f, values] of [["création", "/admin/utilisateurs/nouveau
 }
 check("rien créé ni supprimé par l'élève", (await q("select count(*)::int n from users"))[0].n === before && (await q("select status from users where id=$1", [temoin]))[0].status === "ACTIVE");
 
+// Changer la classe d'un élève.
+const classe = (f) => f.includes('name="levelId"') && f.includes('name="userId"'), fiche = `/admin/utilisateurs/${temoin}`, [c6] = await q("select l.id from academic_levels l join curricula c on c.id = l.curriculum_id where l.code = 'CLASS_6' and c.code = 'CM-EN'");
+r = await get(fiche, "e2e.admin"); check("fiche d'un élève : sa classe et le formulaire", text(r.html).includes("Classe actuelle : <strong>Seconde") && r.html.includes("Changer la classe"));
+r = await get("/admin/utilisateurs/" + (await uid("e2e.admin")), "e2e.admin"); check("pas de classe pour un compte d'adulte", !r.html.includes("Changer la classe"));
+const rejoue = await send(fiche, "oubli", (await get(fiche, "e2e.admin")).html.match(/<form[\s\S]*?<\/form>/g).find(classe), { levelId: c6.id });
+check("changement rejoué par un élève : refusé", rejoue.status === 303 && rejoue.loc.endsWith("/eleve") && (await q("select academic_level_id l from students where user_id=$1", [temoin]))[0].l === L.SECONDE.id, `${rejoue.status} ${rejoue.loc}`);
+r = await post(fiche, "e2e.admin", classe, { levelId: c6.id, trackId: "" }); check("classe changée, fiche à jour", text(r.html).includes("Classe changée.") && text(r.html).includes("Classe actuelle : <strong>Class 6"), String(r.status));
+r = await get("/eleve/jeux", "temoin"); check("l'élève, resté connecté, voit sa nouvelle classe en anglais", r.status === 200 && r.html.includes("Class 6"), String(r.status));
+r = await get("/admin/utilisateurs?q=e2e11.temoin", "e2e.admin"); check("la liste montre la classe", r.html.includes("Class 6"));
+
 // Suppression.
 r = await get(`/admin/utilisateurs/${temoin}`, "e2e.admin"); check("ce qui disparaît est annoncé", text(r.html).includes("La suppression est définitive") && text(r.html).includes("Tout son travail est effacé"));
 r = await post(`/admin/utilisateurs/${temoin}`, "e2e.admin", (f) => f.includes('name="confirmation"'), { confirmation: "autre" }); check("mauvaise confirmation refusée", text(r.html).includes("recopiez exactement"));

@@ -4,7 +4,7 @@
  * données personnelles derrière une suppression.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import type { PrismaClient } from "@p2/db";
 import { authenticate, registerUser, type AuthDeps } from "@/server/auth/service";
@@ -15,6 +15,7 @@ import * as classes from "@/server/accounts/classes";
 import * as family from "@/server/accounts/family";
 import * as schools from "@/server/accounts/schools";
 import { freshDb, levelId, TEST_DB } from "./helpers";
+import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 
 type R = "STUDENT" | "PARENT" | "TEACHER" | "SCHOOL_ADMIN" | "ADMIN" | "REVIEWER";
 let db: PrismaClient, d: AuthDeps, seconde: string;
@@ -29,6 +30,8 @@ const reg = async (k: string, kind: "STUDENT" | "PARENT" | "TEACHER") =>
 
 beforeAll(async () => {
   db = await freshDb();
+  await seedReferentiel(db);
+  await db.curriculum.updateMany({ data: { status: "PUBLISHED" } });
   d = { db, totpKey: randomBytes(32).toString("base64"), ipSalt: "sel-de-test-0123456789", sessionTtlDays: 30 };
   seconde = await levelId(db);
   const adminRole = await db.role.findUniqueOrThrow({ where: { code: "ADMIN" } });
@@ -48,6 +51,7 @@ describe("réservé aux administrateurs", () => {
       await expect(A.createPasswordLink(db, actor, ids.admin!)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(A.deletionPreview(db, actor, ids.temoin!)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(A.deleteAccount(db, actor, ids.temoin!, "temoin")).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(A.setStudentClass(db, actor, ids.temoin!, { levelId: await levelId(db, "TROISIEME") })).rejects.toBeInstanceOf(ForbiddenError);
       await expect(A.setHelpContact(db, actor, "x")).rejects.toBeInstanceOf(ForbiddenError);
     }
     expect([await db.user.findMany({ orderBy: { id: "asc" } }), await db.passwordResetToken.count()]).toEqual(before);
@@ -97,6 +101,41 @@ describe("lien de mot de passe depuis la fiche", () => {
     await A.setUserStatus(db, admin(), ids.papa!, "SUSPENDED");
     await expect(A.createPasswordLink(db, admin(), ids.papa!)).rejects.toMatchObject({ status: 409 });
     await A.setUserStatus(db, admin(), ids.papa!, "ACTIVE");
+  });
+});
+
+describe("changer la classe d'un élève", () => {
+  const classOfStudent = (id: string) => db.student.findUniqueOrThrow({ where: { userId: id } });
+  it("change de classe et de série, garde tout le reste, et sort des groupes d'une autre classe", async () => {
+    await reg("mobile", "STUDENT"); const id = ids.mobile!;
+    await db.student.update({ where: { userId: id }, data: { xpTotal: 420, level: 4 } });
+    const before = await classOfStudent(id), others = await db.student.findMany({ where: { userId: { not: id } }, orderBy: { userId: "asc" } });
+    const c = await classes.createClass(db, as("prof", "TEACHER"), { name: "Groupe du soir", levelId: seconde, schoolYear: "2026-2027" });
+    const code = await classes.createClassCode(db, as("prof", "TEACHER"), c.id); await classes.joinClass(db, as("mobile", "STUDENT"), code.code);
+
+    const terminale = await db.academicLevel.findFirstOrThrow({ where: { code: "TERMINALE", curriculum: { code: "CM-FR" } }, include: { tracks: { select: { trackId: true } } } }), serie = terminale.tracks[0]!.trackId;
+    await expect(A.setStudentClass(db, admin(), id, { levelId: terminale.id })).rejects.toThrow("série");
+    await expect(A.setStudentClass(db, admin(), id, { levelId: seconde, trackId: serie })).rejects.toThrow("Série inconnue");
+    await expect(A.setStudentClass(db, admin(), id, { levelId: seconde })).rejects.toThrow("déjà dans cette classe");
+    await expect(A.setStudentClass(db, admin(), id, { levelId: randomUUID() })).rejects.toThrow("Classe inconnue");
+    await expect(A.setStudentClass(db, admin(), id, { levelId: "x" })).rejects.toThrow();
+    expect(await classOfStudent(id)).toEqual(before);
+
+    expect(await A.setStudentClass(db, admin(), id, { levelId: terminale.id, trackId: serie })).toEqual({ left: ["Groupe du soir"] });
+    const { updatedAt: _, ...now } = await classOfStudent(id), { updatedAt: __, ...old } = before;
+    expect(now).toEqual({ ...old, academicLevelId: terminale.id, trackId: serie });
+    expect((await db.classMembership.findFirstOrThrow({ where: { studentId: id } })).status).toBe("REMOVED");
+    // vers l'autre sous-système, sans série : l'ancienne série disparaît
+    const class6 = await levelId(db, "CLASS_6", "CM-EN");
+    expect(await A.setStudentClass(db, admin(), id, { levelId: class6, trackId: "" })).toEqual({ left: [] });
+    expect(await classOfStudent(id)).toMatchObject({ academicLevelId: class6, trackId: null, xpTotal: 420 });
+    expect(await db.student.findMany({ where: { userId: { not: id } }, orderBy: { userId: "asc" } })).toEqual(others);
+    const log = await db.auditLog.findMany({ where: { action: "user.class_change", entityId: id } }); expect(log.map((l) => l.actorUserId)).toEqual([ids.admin, ids.admin]);
+    await db.class.delete({ where: { id: c.id } });
+  });
+  it("un compte d'adulte n'a pas de classe ; un compte inconnu est refusé", async () => {
+    await expect(A.setStudentClass(db, admin(), ids.prof!, { levelId: seconde })).rejects.toThrow("Seul un compte élève");
+    await expect(A.setStudentClass(db, admin(), randomUUID(), { levelId: seconde })).rejects.toThrow("Compte introuvable");
   });
 });
 

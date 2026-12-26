@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
 import { system } from "@/server/db";
-import { deleteAccountAction, passwordLinkAction, userRoleAction, userStatusAction } from "@/app/actions/accounts";
+import { deleteAccountAction, passwordLinkAction, studentClassAction, userRoleAction, userStatusAction } from "@/app/actions/accounts";
 import { accountAccess } from "@/server/billing/grants";
 import { AccountAccess } from "@/components/billing/account-access";
 import { confirmationOf, deletionPreview } from "@/server/accounts/admin-users";
+import { ClassFields } from "@/components/accounts/class-fields";
+import { openProgrammes } from "@/server/accounts/programmes-inscription";
 import { ActionForm } from "@/components/forms/action-form";
 import { Badge, Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
@@ -28,6 +30,12 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
       id: true, username: true, email: true, status: true, createdAt: true, lastLoginAt: true, deletedAt: true,
       profile: { select: { displayName: true } }, roles: { select: { role: { select: { code: true } } } }, totp: { select: { enabledAt: true } },
       _count: { select: { sessions: true, passkeys: true } },
+      student: {
+        select: {
+          academicLevelId: true, trackId: true, academicLevel: { select: { name: true } }, track: { select: { name: true } },
+          classes: { where: { status: "ACTIVE", class: { archivedAt: null } }, select: { class: { select: { name: true } } } },
+        },
+      },
     },
   });
   if (!u || u.deletedAt) notFound();
@@ -36,6 +44,8 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
   const self = u.id === s.user.id;
   const student = codes.includes("STUDENT");
   const del = self ? null : await deletionPreview(db, { id: s.user.id, roles: s.user.roles }, u.id);
+  const st = u.student;
+  const programmes = st ? await openProgrammes() : [];
   const access = await accountAccess(db, { id: s.user.id, roles: s.user.roles }, u.id);
   return (
     <div className="space-y-8">
@@ -71,6 +81,19 @@ export default async function CompteAdmin({ params }: { params: Promise<{ id: st
           </Card>
         </div>
       )}
+      {st ? (
+        <Card>
+          <h2 className="text-lg font-bold">Classe</h2>
+          <p className="mb-3 mt-1 text-encre-2">Classe actuelle : <strong>{st.academicLevel ? `${st.academicLevel.name}${st.track ? `, ${st.track.name}` : ""}` : "aucune"}</strong></p>
+          <ActionForm action={studentClassAction} hidden={{ userId: u.id }} submit="Changer la classe" pendingLabel="Changement…" className="max-w-xl space-y-4">
+            <ClassFields key={`${st.academicLevelId}/${st.trackId}`} programmes={programmes} current={{ levelId: st.academicLevelId, trackId: st.trackId }} />
+            <p className="text-sm text-encre-2">
+              L'élève voit tout de suite les leçons et les jeux de sa nouvelle classe. Ses XP, ses badges, ses réponses et son abonnement restent.
+              {st.classes.length ? ` Il quitte les groupes d'enseignants d'une autre classe ou d'une autre série (en ce moment : ${st.classes.map((m) => m.class.name).join(", ")}).` : ""}
+            </p>
+          </ActionForm>
+        </Card>
+      ) : null}
       <AccountAccess userId={u.id} access={access} />
       <Card>
         <h2 className="text-lg font-bold">Mot de passe</h2>

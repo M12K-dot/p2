@@ -1,7 +1,7 @@
 /**
  * Administration des comptes : créer un compte de n'importe quel rôle, le
  * supprimer, donner un lien pour choisir un mot de passe, suspendre ou
- * réactiver, donner ou retirer les rôles « Enseignant » et « Relecteur ».
+ * réactiver, changer la classe d'un élève, donner ou retirer les rôles « Enseignant » et « Relecteur ».
  * L'administrateur ne connaît jamais le mot de passe d'un autre : le titulaire
  * le choisit par un lien à usage unique. Tout est journalisé.
  */
@@ -11,7 +11,7 @@ import { assertRole, type Actor } from "@/server/authz";
 import { randomToken } from "@/server/auth/crypto";
 import { hashPassword } from "@/server/auth/password";
 import { HELP_CONTACT_KEY, issueResetToken } from "@/server/auth/reset";
-import { createStudentRow, usernameSchema } from "@/server/auth/service";
+import { classChoice, createStudentRow, usernameSchema } from "@/server/auth/service";
 import { AccountError } from "./codes";
 
 const Id = z.uuid();
@@ -51,6 +51,36 @@ export async function setUserRole(db: PrismaClient, actor: Actor, userId: string
       await tx.userRole.deleteMany({ where: { userId: u.id, roleId: role.id } });
     }
     await tx.auditLog.create({ data: { actorUserId: actor.id, action: grant ? "user.role_grant" : "user.role_revoke", entityType: "user", entityId: u.id, metadata: { role: code } } });
+  });
+}
+
+// ───────────────────────────── Classe d'un élève ─────────────────────────────
+
+const ClassChange = z.object({
+  levelId: z.uuid("Choisissez une classe"),
+  trackId: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.uuid("Série inconnue").optional()),
+});
+
+/**
+ * Change la classe (et la série) d'un élève. Son travail, ses XP et son
+ * abonnement restent. Il sort des groupes d'enseignants ouverts pour une autre
+ * classe ou une autre série : on ne peut y entrer qu'avec la bonne classe.
+ */
+export async function setStudentClass(db: PrismaClient, actor: Actor, userId: string, raw: unknown) {
+  assertRole(actor, "ADMIN");
+  const input = ClassChange.parse(raw);
+  const u = await target(db, userId);
+  return db.$transaction(async (tx) => {
+    const st = await tx.student.findUnique({ where: { userId: u.id }, select: { academicLevelId: true, trackId: true } });
+    if (!st) throw new AccountError(409, "Seul un compte élève a une classe.");
+    const to = await classChoice(tx, input);
+    if (to.academicLevelId === st.academicLevelId && to.trackId === st.trackId) throw new AccountError(409, "L'élève est déjà dans cette classe.");
+    await tx.student.update({ where: { userId: u.id }, data: to });
+    const groups = await tx.classMembership.findMany({ where: { studentId: u.id, status: "ACTIVE" }, select: { id: true, class: { select: { id: true, name: true, academicLevelId: true, trackId: true, archivedAt: true } } } });
+    const left = groups.filter(({ class: c }) => !c.archivedAt && (c.academicLevelId !== to.academicLevelId || (c.trackId !== null && c.trackId !== to.trackId)));
+    if (left.length) await tx.classMembership.updateMany({ where: { id: { in: left.map((m) => m.id) } }, data: { status: "REMOVED" } });
+    await tx.auditLog.create({ data: { actorUserId: actor.id, action: "user.class_change", entityType: "user", entityId: u.id, metadata: { from: st, to, leftClassIds: left.map((m) => m.class.id) } } });
+    return { left: left.map((m) => m.class.name) };
   });
 }
 

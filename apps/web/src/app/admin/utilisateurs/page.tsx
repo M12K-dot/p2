@@ -28,7 +28,7 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
       tx.user.count({ where }),
       tx.user.findMany({
         where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE, take: PAGE,
-        select: { id: true, username: true, email: true, status: true, createdAt: true, lastLoginAt: true, profile: { select: { displayName: true } }, roles: { select: { role: { select: { code: true } } } }, totp: { select: { enabledAt: true } }, _count: { select: { passkeys: true } } },
+        select: { id: true, username: true, email: true, status: true, createdAt: true, lastLoginAt: true, profile: { select: { displayName: true } }, roles: { select: { role: { select: { code: true } } } }, student: { select: { academicLevel: { select: { name: true } }, track: { select: { name: true } } } }, totp: { select: { enabledAt: true } }, _count: { select: { passkeys: true } } },
       }),
     ]),
   );
@@ -52,13 +52,14 @@ export default async function Utilisateurs({ searchParams }: { searchParams: Pro
       {sp.supprime === "1" ? <Alert tone="succes">Compte supprimé.</Alert> : null}
       <div className="overflow-x-auto rounded-[var(--radius-card)] border border-trait bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="bg-craie-2 text-encre-3"><tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Identifiant</th><th className="px-4 py-3">Rôles</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3">2FA</th><th className="px-4 py-3">Créé le</th></tr></thead>
+          <thead className="bg-craie-2 text-encre-3"><tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Identifiant</th><th className="px-4 py-3">Rôles</th><th className="px-4 py-3">Classe</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3">2FA</th><th className="px-4 py-3">Créé le</th></tr></thead>
           <tbody>
-            {users.length === 0 ? <tr><td colSpan={6} className="px-4 py-6 text-center text-encre-3">Aucun résultat.</td></tr> : users.map((u) => (
+            {users.length === 0 ? <tr><td colSpan={7} className="px-4 py-6 text-center text-encre-3">Aucun résultat.</td></tr> : users.map((u) => (
               <tr key={u.id} className="border-t border-trait">
                 <td className="px-4 py-3 font-semibold"><Link href={`/admin/utilisateurs/${u.id}`} className="hover:underline">{u.profile?.displayName ?? "—"}</Link></td>
                 <td className="px-4 py-3 font-mono">{u.username ?? u.email}</td>
                 <td className="px-4 py-3">{u.roles.map((r) => ROLE[r.role.code] ?? r.role.code).join(", ")}</td>
+                <td className="px-4 py-3">{u.student?.academicLevel ? `${u.student.academicLevel.name}${u.student.track ? ` · ${u.student.track.name}` : ""}` : "—"}</td>
                 <td className="px-4 py-3"><Badge tone={u.status === "ACTIVE" ? "kola" : "laterite"}>{u.status}</Badge></td>
                 <td className="px-4 py-3">{u.totp?.enabledAt || u._count.passkeys ? "Oui" : "Non"}</td>
                 <td className="px-4 py-3">{fmt.format(u.createdAt)}</td>

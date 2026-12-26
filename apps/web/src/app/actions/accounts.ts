@@ -150,6 +150,14 @@ export async function userRoleAction(_: ActionState, f: FormData): Promise<Actio
     return { ok: grant ? "Rôle ajouté." : "Rôle retiré." };
   } catch (e) { return fail(e); }
 }
+export async function studentClassAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const s = await requireUser({ roles: ["ADMIN"], requireTotp: true });
+  try {
+    const { left } = await adminUsers.setStudentClass(db(), actorOf(s), str(f, "userId"), { levelId: str(f, "levelId"), trackId: str(f, "trackId") });
+    revalidatePath("/admin/utilisateurs", "layout");
+    return { ok: `Classe changée.${left.length ? ` L'élève a quitté ${left.length > 1 ? "ces groupes" : "ce groupe"} : ${left.join(", ")}.` : ""}` };
+  } catch (e) { return fail(e); }
+}
 export async function createAccountAction(_: ActionState, f: FormData): Promise<ActionState> {
   const s = await requireUser({ roles: ["ADMIN"], requireTotp: true });
   try {

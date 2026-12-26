@@ -105,8 +105,8 @@ function pseudonymFrom(displayName: string): string {
   return `${first}#${randomToken(3).replace(/[^a-zA-Z0-9]/g, "").slice(0, 4).toUpperCase()}`;
 }
 
-/** Profil d'élève rattaché à sa classe et à sa série (inscription, ou création par l'administration). */
-export async function createStudentRow(tx: Tx, userId: string, input: { levelId: string; trackId?: string; displayName: string }) {
+/** Vérifie qu'une classe est ouverte et que la série va avec elle ; rend de quoi écrire la ligne de l'élève. */
+export async function classChoice(tx: Tx, input: { levelId: string; trackId?: string }) {
   // Recherche par identifiant, jamais par code : plusieurs programmes
   // (francophone, anglophone) peuvent partager un code de classe.
   const level = await tx.academicLevel.findFirst({
@@ -119,10 +119,16 @@ export async function createStudentRow(tx: Tx, userId: string, input: { levelId:
   const open = new Set(level.tracks.map((t) => t.trackId));
   if (open.size > 0 && !input.trackId) throw new AuthError("INVALID_INPUT", "Choisis ta série");
   if (input.trackId && !open.has(input.trackId)) throw new AuthError("INVALID_INPUT", "Série inconnue pour cette classe");
+  return { academicLevelId: level.id, trackId: input.trackId ?? null };
+}
+
+/** Profil d'élève rattaché à sa classe et à sa série (inscription, ou création par l'administration). */
+export async function createStudentRow(tx: Tx, userId: string, input: { levelId: string; trackId?: string; displayName: string }) {
+  const choice = await classChoice(tx, input);
   // Mineur par défaut : consentement parental en attente, aucun classement public.
   await tx.student.create({
     data: {
-      userId, academicLevelId: level.id, trackId: input.trackId ?? null,
+      userId, ...choice,
       pseudonym: pseudonymFrom(input.displayName), consentStatus: "PENDING",
     },
   });

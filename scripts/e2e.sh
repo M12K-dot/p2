@@ -59,7 +59,7 @@ run 13-face-id.mjs
 (cd "$ROOT/apps/web" && npx tsx e2e/setup-ouverture.mts)
 run 14-ouverture.mjs
 run 15-tournoi.mjs
-(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" npx tsx e2e/setup-univers.mts)
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-univers.mts)
 run 16-univers.mjs
 
 echo

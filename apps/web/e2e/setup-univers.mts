@@ -14,7 +14,7 @@ const profs = await Promise.all(["univers.prof", "univers.autre"].map((username)
 for (const p of profs) await session(p.username!, p.id);
 const pupils = await db.user.findMany({ where: { username: { in: ["jeux.cm2", "jeux.cm2bis"] } } }), one = pupils.find((u) => u.username === "jeux.cm2")!;
 const klass = await db.class.create({ data: { name: "CM2 Univers", teacherId: profs[0]!.id, academicLevelId: level.id, schoolYear: "2026-2027", members: { create: pupils.map((u) => ({ studentId: u.id, status: "ACTIVE" as const })) } } });
-const actor = { id: profs[0]!.id, roles: ["TEACHER" as const] }, base = { classId: klass.id, universe: "classe-furtive", basket: { subjects: [], chapters: [], difficulty: 1 }, config: { variant: "classique", short: true, seconds: 0, split: "libre" } };
+const actor = { id: profs[0]!.id, roles: ["TEACHER" as const] }, base = { classId: klass.id, universe: "classe-furtive", basket: { subjects: [], chapters: [], difficulty: 1 }, config: { short: true, seconds: 0, split: "libre" } };
 const open = await createClassMatch(actor, { ...base, mode: "la-cible" }), drop = await createClassMatch(actor, { ...base, mode: "infiltration" });
 const coded = await createMatch(one.id, { universe: "classe-furtive", mode: "les-deux-camps", access: "CODE", basket: {}, config: {} });
 writeFileSync(file, JSON.stringify({ ...prev, tokens: { ...prev.tokens, ...tokens }, univers: { open, drop, coded, code: (await db.match.findUniqueOrThrow({ where: { id: coded } })).code } }, null, 1));

@@ -23,7 +23,7 @@ export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerri
 export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
-export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty };
+export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean };
 export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number };
 /** Un fait à raconter et à animer. `to` : seuls ces sièges l'apprennent. */
 export type Ev = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string; to?: number[] };
@@ -37,6 +37,8 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   variants: readonly string[];
   /** Joueurs acceptés, puis nombre de places que les guerriers de l'arène complètent. */
   seats: { min: number; max: number; fill: number };
+  /** Équipes de cette taille, formées dans l'ordre des sièges : on complète jusqu'à un multiple. */
+  by?: number;
   teams: 0 | 2;
   setup(o: Setup<R>): S;
   /** Manche en cours (à partir de 1) et dernière manche. */

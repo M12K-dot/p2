@@ -5,6 +5,7 @@ import { classes } from "./classes";
 import { defenses } from "./defenses";
 import { infiltration } from "./infiltration";
 import { mission } from "./mission";
+import { TROIS_EPREUVES } from "./trois-epreuves";
 
 export * from "./moteur";
 export * from "./catalogue";
@@ -14,6 +15,7 @@ export type { ClassesView } from "./classes";
 export { DILEMMAS, type CampsView } from "./camps";
 export { DOORS, FLOOR, MISSIONS, ROOMS, type MissionKind, type MissionView, type Room } from "./mission";
 export type { InfiltrationView } from "./infiltration";
+export * from "./trois-epreuves";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -23,5 +25,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   "classe-furtive/les-deux-camps": camps as unknown as Engine,
   "classe-furtive/la-mission-secrete": mission as unknown as Engine,
   "classe-furtive/infiltration": infiltration as unknown as Engine,
+  ...TROIS_EPREUVES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

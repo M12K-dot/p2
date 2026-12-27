@@ -19,11 +19,12 @@ se publient avec `jeux:publish`, les programmes avec `programmes:publish`. BTS e
 
 | Dossier | Rôle |
 |---|---|
-| `packages/db` | Schéma Prisma (76 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
+| `packages/db` | Schéma Prisma (88 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
 | `packages/pedagogy` | Moteur mathématique exact (fractions, racines), correction avec diagnostic d'erreurs, générateurs d'exercices, moteur adaptatif, contenu du chapitre (sans dépendance à la base ni à une IA) |
 | `packages/game` | Tableau de partie en Phaser 3 (droite graduée des manches, vie du boss en bâtons, chargé à la demande) et son banc d'essai Vite |
 | `apps/web` | Application Next.js 15 (App Router, TypeScript strict, Tailwind 4) |
 | `scripts/` | Base PostgreSQL locale, copie vers le dossier partagé |
+| `apps/web/e2e` | Parcours de bout en bout, sur un vrai serveur et une base jetable (`bash scripts/e2e.sh`) |
 | `docs/` | Audit, décisions d'architecture (ADR), plan des lots |
 
 ## Démarrage local
@@ -96,6 +97,12 @@ Les tests vident la base `p2_test` : ne jamais faire pointer `TEST_DATABASE_URL`
 - Classements : opt-in de l'élève, pseudonyme seulement, classement de classe masqué si l'enseignant le met en privé ; recalcul côté serveur puis relecture sous RLS.
 - Règles modifiables sans code : `app_settings["gamification.rules"]`, et chaque jeu (`games.rules`, validé par Zod avant usage).
 - Banc d'essai des décors sans base ni Next : `npm run dev -w @p2/game` (http://127.0.0.1:5173).
+
+## Univers de jeu
+
+Quatorze univers et 210 modes, décrits dans `packages/pedagogy/src/univers/catalogue`. Un mode n'est visible des élèves que
+s'il est construit et ouvert. Le premier univers, La Classe Furtive, a six modes. Fonctionnement, ajout d'un mode et réglage
+des règles : [docs/04-univers.md](docs/04-univers.md).
 
 ## Comptes, offres et paiements (lots 5 et 6)
 

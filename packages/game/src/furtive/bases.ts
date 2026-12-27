@@ -27,15 +27,15 @@ export class BasesScene extends FurtiveScene {
     const mine = this.m.me === null ? 0 : this.m.seats[this.m.me]!.team, pick = this.m.pick as { act?: string } | null;
     this.crew = new Map();
     for (const t of [0, 1] as const) {
-      const g = this.geo(t), side = w.sides[t]!, left = Math.ceil((side.wall / w.wallMax) * WALL.n), team = this.m.seats.filter((s) => s.team === t);
-      for (const [i, c] of this.row(team, g.y + 74 * g.u, Math.min(74, H * 0.21), { from: g.x + 6, to: g.x + g.w - 6, max: W < 520 ? 4 : 7, pose: "face", team: true })) { c.img.setDepth(this.m.seats[i]!.me ? 210 : 200); this.crew.set(i, c); if (this.m.seats[i]!.me) this.tag(c.x, c.y - 34, this.m.words.you, { size: 11, bg: P.jaune }).setDepth(215); }
+      const g = this.geo(t), tall = Math.min(74 * Math.max(1, g.u * 0.95), H * 0.24), side = w.sides[t]!, left = Math.ceil((side.wall / w.wallMax) * WALL.n), team = this.m.seats.filter((s) => s.team === t);
+      for (const [i, c] of this.row(team, g.y + 74 * g.u, tall, { from: g.x + 6, to: g.x + g.w - 6, max: W < 520 ? 4 : 7, pose: "face", team: true })) { c.img.setDepth(this.m.seats[i]!.me ? 210 : 200); this.crew.set(i, c); if (this.m.seats[i]!.me) this.tag(c.x, c.y - tall * 0.5, this.m.words.you, { size: tall > 90 ? 15 : 11, bg: P.jaune }).setDepth(215); }
       this.walls[t] = wallPieces(t).map((p, i) => this.img(`mur-${t}-${i}`, g.x + (t ? WALL.w - p.x - 60 : p.x) * g.u, g.y + p.y * g.u, g.u, 0, 0).setDepth(300 + i).setVisible(i < left));
-      this.bar(g.x + 4, H * 0.9, g.w - 8, 13, side.wall / w.wallMax, t ? P.jade : P.rouge, P.nuit); this.text(g.x + g.w / 2, H * 0.955, String(side.wall), 15, P.blanc);
+      this.bar(g.x + 4, H * 0.9, g.w - 8, Math.max(13, H * 0.022), side.wall / w.wallMax, t ? P.jade : P.rouge, P.nuit); this.text(g.x + g.w / 2, H * 0.955, String(side.wall), W > 640 ? 22 : 15, P.blanc);
       const act = t === mine ? "protege" : "attaque"; if (!w.only || w.only === act) this.hot(g.x + g.w / 2, H * 0.6, g.w, H * 0.62, { act });
       if (pick?.act === act) this.aim(this.mid(t).x, this.mid(t).y, 104 * g.u + 20);
       this.m.picks.filter((x) => (x.choice as { act?: string }).act === act).slice(0, 5).forEach((x, i) => this.agent(this.m.seats[x.seat]!, this.mid(t).x - 34 + i * 18, H * 0.9, 28, "face", true).setDepth(420));
     }
-    const label = this.m.subjects[w.subject] ?? w.subject; this.tag(W / 2, H * 0.165, label, { size: W < 520 ? 13 : 16, bg: P.jaune, max: W * 0.34 }).setDepth(430);
+    const label = this.m.subjects[w.subject] ?? w.subject; this.tag(W / 2, H * 0.165, label, { size: W < 520 ? 13 : 22, bg: P.jaune, max: W * 0.34 }).setDepth(430);
   }
   protected async tell(ev: SceneEvent[], next: SceneModel) {
     const after = next.world as ClassesView;

@@ -25,6 +25,7 @@ export function complete(v: MatchView, d: Draft): boolean {
 }
 /** Choix imposé : rien à toucher, il reste à le lancer. */
 export function forced(v: MatchView): Draft {
+  if (!v.world) return null; // au salon, il n'y a pas encore de décor
   if (v.mode === "les-defenses" && (v.world as DefensesView).core) return { core: true };
   if (v.mode === "les-deux-camps" && (v.world as CampsView).phase === "final") return { act: "peser" };
   const only = v.mode === "classe-contre-classe" ? (v.world as ClassesView).only : null;
@@ -47,15 +48,15 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
   const none = <p className="min-h-[4.6rem] leading-snug">{t.play.tap}</p>;
   switch (v.mode) {
     case "la-cible": {
-      const w = v.world as CibleView, at = typeof d?.at === "number" ? w.points[d.at] : null;
+      const w = v.world as CibleView, full = v.me !== null && w.agents[v.me]!.full, at = typeof d?.at === "number" ? w.points[d.at] : null;
       return <>{at ? <Detail title={`${a.aim} ${a.parts[at.part]}`} sub={sub(at.subject, at.topic)}>{at.guarded ? a.guarded : a.powers[at.part]}</Detail> : d?.cover ? <Detail title={a.cover}>{a.coverHint}</Detail> : none}
-        <Chips label={t.play.list} set={set} list={[...w.points.map((p, i): Opt => ({ key: p.part, label: `${a.parts[p.part]}`, note: p.broken ? a.broken : p.locked ? a.locked.split(":")[0]!.trim() : brief(p.subject), on: d?.at === i, choice: { at: i }, off: p.broken || p.locked })), { key: "abri", label: a.cover, on: !!d?.cover, choice: { cover: true } }]} /></>;
+        <Chips label={t.play.list} set={set} list={[...w.points.map((p, i): Opt => ({ key: p.part, label: `${a.parts[p.part]}`, note: p.broken ? a.broken : p.locked ? a.locked.split(":")[0]!.trim() : brief(p.subject), on: d?.at === i, choice: { at: i }, off: p.broken || p.locked })), { key: "abri", label: a.cover, note: full ? a.full : undefined, on: !!d?.cover, choice: { cover: true }, off: full }]} /></>;
     }
     case "les-defenses": {
-      const w = v.world as DefensesView, at = typeof d?.at === "number" ? w.shields[d.at] : null;
+      const w = v.world as DefensesView, full = v.me !== null && w.agents[v.me]!.full, at = typeof d?.at === "number" ? w.shields[d.at] : null;
       if (w.core) return <Detail title={a.core}>{a.coreHint}</Detail>;
       return <>{at ? <Detail title={`${a.pierce}${t.colon}${at.shape ? a.shape[at.shape] : a.unseen}`} sub={sub(at.subject, at.topic)}>{at.mine ? a.mine(at.mine) : null}</Detail> : d?.study ? <Detail title={a.study}>{a.studyHint}</Detail> : none}
-        <Chips label={t.play.list} set={set} list={[...w.shields.map((s, i): Opt => ({ key: String(i), label: brief(s.subject), note: s.owner !== null ? a.broken : s.shape ? a.shape[s.shape] : a.unseen, icon: s.shape ? shapeSvg(s.shape, d?.at === i ? "#fff8e8" : "#1d1420", d?.at === i ? "#ffc61a" : "#e4361f") : undefined, on: d?.at === i, choice: { at: i }, off: s.owner !== null })), { key: "observer", label: a.study, on: !!d?.study, choice: { study: true } }]} /></>;
+        <Chips label={t.play.list} set={set} list={[...w.shields.map((s, i): Opt => ({ key: String(i), label: brief(s.subject), note: s.owner !== null ? a.broken : s.shape ? a.shape[s.shape] : a.unseen, icon: s.shape ? shapeSvg(s.shape, d?.at === i ? "#fff8e8" : "#1d1420", d?.at === i ? "#ffc61a" : "#e4361f") : undefined, on: d?.at === i, choice: { at: i }, off: s.owner !== null })), { key: "observer", label: a.study, note: full ? a.full : undefined, on: !!d?.study, choice: { study: true }, off: full }]} /></>;
     }
     case "classe-contre-classe": {
       const w = v.world as ClassesView, act = d?.act as string | undefined;

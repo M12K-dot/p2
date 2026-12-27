@@ -30,7 +30,7 @@ export type CibleChoice = { at: number } | { cover: true };
 export type CibleView = {
   kind: number; hp: number; max: number; angry: boolean; round: number; rounds: number; open: boolean;
   points: { part: Part; topic: string; subject: string; hp: number; max: number; broken: boolean; guarded: boolean | null; locked: boolean }[];
-  agents: { cover: number; down: boolean; aim: boolean; bounty: number }[];
+  agents: { cover: number; down: boolean; aim: boolean; bounty: number; full: boolean }[];
 };
 
 const HEART = 4;
@@ -122,7 +122,7 @@ export const cible: Engine<CibleState, CibleChoice, CibleView, R> = {
       kind: s.kind, hp: s.hp, max: s.max, angry: angry(s), round: s.round, rounds: s.rounds, open,
       // variante « nuit » : la garde ne se voit qu'une fois l'œil brisé
       points: s.points.map((p, i) => ({ part: PARTS[i]!, topic: p.topic.label, subject: p.topic.subject, hp: p.hp, max: p.max, broken: p.broken, locked: i === HEART && !open, guarded: s.variant === "nuit" && !s.points[0]!.broken ? null : s.guard.includes(i) })),
-      agents: s.agents.map((a) => ({ cover: a.cover, down: a.down, aim: a.aim, bounty: a.bounty })),
+      agents: s.agents.map((a) => ({ cover: a.cover, down: a.down, aim: a.aim, bounty: a.bounty, full: a.aim && a.cover >= s.r.cover })),
     };
   },
 };

@@ -40,7 +40,7 @@ export class TargetScene extends Range {
   protected art(): Art { return { ...dummyArt(this.w.kind), disque: TARGET_DISC, main: GUARD_HAND }; }
   protected override background() { return this.w.angry ? P.ocre : P.jaune; }
   protected draw() {
-    const w = this.w, h = this.H, agents = Math.min(96, h * 0.27), u = Math.min((h - agents * 0.62 - 34) / 330, (this.W * 0.72) / 300);
+    const w = this.w, h = this.H, agents = Math.min(this.W > 640 ? 140 : 96, h * 0.27), u = Math.min((h - agents * 0.62 - 34) / 330, (this.W * 0.72) / 300);
     this.room(u, this.W / 2, 34, 34 + 318 * u); this.dummy((i) => w.points[i]!.broken, w.open);
     if (w.angry) this.sway(this.parts.body, { angle: 0.7, ms: 90 });
     // vie de l'automate : une bande de papier au bord du mur
@@ -49,7 +49,7 @@ export class TargetScene extends Range {
     w.points.forEach((p, i) => {
       if (p.broken) return; const c = this.at(i), off = [[78, -22], [-6, 58], [6, 58], [74, -6], [0, 44]][i]!, tx = Math.max(44, Math.min(this.W - 44, c.x + off[0]! * u * 1.1)), ty = c.y + off[1]! * u * 1.05;
       if (p.guarded) { const g = this.img("main", c.x, c.y + 10 * u, 0.62 * u + 0.12).setDepth(300); this.sway(g, { angle: 5, ms: 800 }); }
-      if (!p.locked) { this.tag(tx, ty, this.m.subjects[p.subject] ?? p.subject, { size: tiny ? 11 : 13, max: tiny ? 82 : 120, bg: pick?.at === i ? P.rouge : P.blanc, fg: pick?.at === i ? P.blanc : P.encre }).setDepth(600); if (i !== 4) this.bar(tx - 24, ty + 11, 48, 7, p.hp / p.max, P.jaune); }
+      if (!p.locked) { this.tag(tx, ty, this.m.subjects[p.subject] ?? p.subject, { size: tiny ? 11 : this.W > 640 ? 17 : 13, max: tiny ? 82 : 170, bg: pick?.at === i ? P.rouge : P.blanc, fg: pick?.at === i ? P.blanc : P.encre }).setDepth(600); if (i !== 4) this.bar(tx - 24, ty + (this.W > 640 ? 15 : 11), 48, 7, p.hp / p.max, P.jaune); }
       if (pick?.at === i) this.aim(c.x, c.y, 84 * u + 12);
       const friends = this.m.picks.filter((x) => (x.choice as { at?: number } | null)?.at === i); friends.slice(0, 4).forEach((x, k) => { const s = this.m.seats[x.seat]; if (s) this.agent(s, tx - 30 + k * 17, ty - 8, 26, "face").setDepth(610); });
       if (!p.locked) this.hot(c.x, c.y, Math.max(62, 78 * u), Math.max(62, 82 * u), { at: i });
@@ -91,7 +91,7 @@ export class ShieldsScene extends Range {
     return { x: x0 + (inBack ? wide * (0.5 + (k - (c - 1) / 2) * 0.46) : wide * (0.5 + (k - (c - 1) / 2) * 0.325)), y: this.H * (inBack ? 0.33 : 0.6), back: inBack };
   }
   protected draw() {
-    const w = this.w, h = this.H, agents = Math.min(84, h * 0.22), u = Math.min((h * 0.86) / 330, 1.1); this.su = Math.min((h * 0.4) / SHIELD.h, (Math.min(this.W, 760) * 0.29) / SHIELD.w);
+    const w = this.w, h = this.H, agents = Math.min(this.W > 640 ? 124 : 84, h * 0.22), u = Math.min((h * 0.86) / 330, 1.1); this.su = Math.min((h * 0.4) / SHIELD.h, (Math.min(this.W, 760) * 0.29) / SHIELD.w);
     this.room(u, this.W / 2, 4, h * 0.82); this.dummy(() => false, w.core); if (!w.core) this.rect(0, 0, this.W, h * 0.8, P.jaune, 0.35);
     const pick = this.m.pick as { at?: number; core?: boolean } | null; this.plates = [];
     [...w.shields.keys()].sort((a, b) => Number(this.place(b).back) - Number(this.place(a).back)).forEach((i) => {
@@ -100,7 +100,7 @@ export class ShieldsScene extends Range {
       const plate = this.img(`bouclier-${i}`, p.x, p.y, U).setDepth(d); this.plates[i] = plate;
       if (s.shape) this.img(`forme-${s.shape}`, p.x, p.y - 26 * U, 0.86 * U).setDepth(d + 1); else this.text(p.x, p.y - 26 * U, "?", 44 * U, P.blanc).setDepth(d + 1);
       if (s.next) this.img(`forme-${s.next}`, p.x + 42 * U, p.y - 4 * U, 0.4 * U).setDepth(d + 2);
-      this.tag(p.x, p.y + 17 * U, this.m.subjects[s.subject] ?? s.subject, { size: this.W < 520 ? 11 : 13, max: 96 * U, bg: pick?.at === i ? P.jaune : P.blanc }).setDepth(d + 3); this.bar(p.x - 34 * U, p.y + 33 * U, 68 * U, 8, s.hp / s.max, P.jaune);
+      this.tag(p.x, p.y + 17 * U, this.m.subjects[s.subject] ?? s.subject, { size: this.W < 520 ? 11 : this.W > 640 ? 16 : 13, max: 96 * U, bg: pick?.at === i ? P.jaune : P.blanc }).setDepth(d + 3); this.bar(p.x - 34 * U, p.y + 33 * U, 68 * U, 8, s.hp / s.max, P.jaune);
       (this.children.list.slice(-2) as unknown as { setDepth(n: number): void }[]).forEach((x) => x.setDepth(d + 2));
       if (s.mine) this.pop2(p.x - 40 * U, p.y - 48 * U, String(s.mine), d + 3);
       if (pick?.at === i) this.aim(p.x, p.y - 26 * U, 92 * U);

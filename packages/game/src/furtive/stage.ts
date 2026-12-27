@@ -28,7 +28,7 @@ export abstract class FurtiveScene extends Phaser.Scene {
   protected readonly res: number;
   private up = false; private seen = ""; private queue: Promise<void> = Promise.resolve();
   protected spotsHit: Phaser.GameObjects.Zone[] = [];
-  constructor(protected m: SceneModel, protected o: FurtiveOptions, w: number, h: number, protected k: number) { super("furtive"); this.W = w; this.H = h; this.res = k * 1.25; }
+  constructor(protected m: SceneModel, protected o: FurtiveOptions, w: number, h: number, protected k: number) { super("furtive"); this.W = w; this.H = h; this.res = w > 640 ? Math.min(4, k * 2.2) : k * 1.25; }
 
   /** Dessins propres à la scène. */
   protected abstract art(): Art;

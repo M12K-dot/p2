@@ -27,7 +27,7 @@ export type DefensesChoice = { at: number } | { study: true } | { core: true };
 export type DefensesView = {
   kind: number; round: number; rounds: number; core: boolean;
   shields: { topic: string; subject: string; hp: number; max: number; shape: AnswerShape | null; next: AnswerShape | null; owner: number | null; mine: number }[];
-  agents: { points: number; shards: number; study: number }[];
+  agents: { points: number; shards: number; study: number; full: boolean }[];
 };
 const up = (s: DefensesState) => s.shields.map((_, i) => i).filter((i) => s.shields[i]!.owner === null);
 /** Une forme possible pour ce sujet, différente de la précédente dès qu'il y en a plusieurs. */
@@ -101,7 +101,7 @@ export const defenses: Engine<DefensesState, DefensesChoice, DefensesView, R> = 
     return {
       kind: s.kind, round: s.round, rounds: s.rounds, core: s.core,
       shields: s.shields.map((x) => ({ topic: x.topic.label, subject: x.topic.subject, hp: x.hp, max: x.max, owner: x.owner, mine: seat === null ? 0 : x.dealt[seat]!, shape: s.variant === "voile" && !sees ? null : x.shape, next: sees ? x.next : null })),
-      agents: s.agents.map((a) => ({ points: a.points, shards: a.shards, study: a.study })),
+      agents: s.agents.map((a) => ({ points: a.points, shards: a.shards, study: a.study, full: a.study >= s.r.studyMax })),
     };
   },
 };

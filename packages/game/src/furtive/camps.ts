@@ -28,13 +28,13 @@ export class CampsScene extends FurtiveScene {
       [0, 1].forEach((c) => { const x = W * (c ? 0.77 : 0.23), y = H * 0.73, on = pick?.camp === c, s = Math.min(1.5, (W * 0.34) / 82, (H * 0.4) / 86); const m = this.img(`masque-${c}`, x, y, s * (on ? 1.12 : 1)).setDepth(400); if (pick?.camp !== undefined && !on) m.setAlpha(0.5); this.sway(m, { angle: 3, ms: 1500 + c * 200 }); if (on) this.aim(x, y, 118 * s); this.hot(x, y, W * 0.44, H * 0.5, { camp: c }); });
     } else {
       this.hot(cx, cy + 60 * u, Math.min(W, 330 * u), 170 * u, { act: "peser" }); if (pick?.act === "peser") this.aim(cx, cy, 74 * u + 20);
-      const others = this.m.seats, n = others.length, per = Math.min(n, Math.floor(W / 56)), rows = Math.min(2, Math.ceil(n / per)), size = Math.min(76, (H * 0.36) / (rows === 2 ? 1.45 : 1), (W / per) * 1.25);
+      const others = this.m.seats, n = others.length, per = Math.min(n, Math.floor(W / 56)), rows = Math.min(2, Math.ceil(n / per)), size = Math.min(W > 640 ? 118 : 76, (H * 0.36) / (rows === 2 ? 1.45 : 1), (W / per) * 1.25);
       others.forEach((s, i) => {
         const r = Math.floor(i / per) % 2, inRow = Math.min(per, n - r * per), x = W / 2 + ((i % per) - (inRow - 1) / 2) * (W / per), y = H - 6 - (rows === 2 && r === 0 ? size * 0.62 : 0), a = w.agents[i]!, img = this.agent(s, x, y, size).setDepth(500 + r * 20), face = a.camp;
         const mask = s.me || a.shown ? null : this.img(`masque-${face ?? "n"}`, x, y - size * 0.62, size / 172).setDepth(505 + r * 20);
         if (s.me || a.shown) this.img(`masque-${face ?? "n"}`, x + size * 0.27, y - size * 0.24, size / 210).setDepth(506 + r * 20);
         this.seatAt.set(s.i, { x, y: y - size * 0.62, img, mask });
-        this.tag(x, y - 4, s.me ? this.m.words.you : s.short, { size: 10.5, max: W / per - 12, bg: s.me ? P.jaune : pick?.on === s.i ? P.rouge : P.blanc, fg: pick?.on === s.i ? P.blanc : P.encre }).setDepth(510 + r * 20);
+        this.tag(x, y - 4, s.me ? this.m.words.you : s.short, { size: W > 640 ? 14 : 10.5, max: W / per - 12, bg: s.me ? P.jaune : pick?.on === s.i ? P.rouge : P.blanc, fg: pick?.on === s.i ? P.blanc : P.encre }).setDepth(510 + r * 20);
         if (pick?.on === s.i) this.aim(x, y - size * 0.62, size * 0.95);
         if (!s.me && w.phase === "ombre") this.hot(x, y - size * 0.5, W / per - 2, size, { on: s.i });
       });

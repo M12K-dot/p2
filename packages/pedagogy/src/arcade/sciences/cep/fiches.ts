@@ -115,7 +115,7 @@ function plateau(kind: string, st: Two, q: Two, rows: string[], hints: Two[], at
       const spots = keep.map((e, i): Spot => [98, 8 + i * H, 256, 38, ev[e]![1], ev[e]![1]]), asked = spots.filter((_, i) => !given.has(i)), chips = r.shuffle(asked.map((s) => s[4]));
       const wrap = (t: string) => { if (t.length <= 38) return [t]; const k = t.lastIndexOf(" ", 38); return [t.slice(0, k), t.slice(k + 1)]; };
       for (const i of given) { const w = wrap(ev[keep[i]!]![1]), y = 8 + i * H + 19; w.forEach((t, k) => pic.push(txt(102, y + 4 + (w.length > 1 ? k * 14 - 7 : 0), t, 12, "start"))); }
-      return body(c, st, q, lab({ type: "PLACE", w: 360, h, pic, spots: asked.map((s, i) => ({ id: String(i + 1), x: s[0], y: s[1], w: s[2], h: s[3] })), chips: chips.map((label, i) => ({ id: String.fromCharCode(97 + i), label })), expected: Object.fromEntries(asked.map((s, i) => [String(i + 1), String.fromCharCode(97 + chips.indexOf(s[4]))])) }), keep.map((e) => two(`${ev[e]![0]} : ${ev[e]![1]}.`)), hints);
+      return body(c, st, q, lab({ type: "PLACE", w: 360, h, pic, spots: asked.map((s, i) => ({ id: String(i + 1), x: s[0], y: s[1], w: s[2], h: s[3] })), chips: chips.map((label, i) => ({ id: String.fromCharCode(97 + i), label })), expected: Object.fromEntries(asked.map((s, i) => [String(i + 1), String.fromCharCode(97 + chips.indexOf(s[4]))])) }), keep.map((e) => two(`${ev[e]![0]}${c.l === "en" ? ":" : " :"} ${ev[e]![1]}.`)), hints);
     };
   }
   if (kind === "G") {
@@ -123,14 +123,14 @@ function plateau(kind: string, st: Two, q: Two, rows: string[], hints: Two[], at
     if (qs.length < 5) throw new Error(`cinq réglages au moins : ${at}`);
     if (qs.some((x) => (x.max - x.min) / x.step > 200)) throw new Error(`réglage de plus de 200 crans : ${at}`);
     qs.forEach((x) => dial(x.ask, x.unit, x.v, { min: x.min, max: x.max, step: x.step, tol: x.tol }));
-    return () => (r, d, c) => { const pick = r.shuffle(qs).slice(0, d === 1 ? 2 : 3); return body(c, st, q, gauge(...pick.map((x) => dial(x.ask, x.unit, x.v, { min: x.min, max: x.max, step: x.step, tol: x.tol }))), pick.map((x) => two(`${x.ask} : ${String(x.v).replace(".", c.l === "en" ? "." : ",")}${x.unit ? ` ${x.unit}` : ""}.`)), hints); };
+    return () => (r, d, c) => { const pick = r.shuffle(qs).slice(0, d === 1 ? 2 : 3); return body(c, st, q, gauge(...pick.map((x) => dial(x.ask, x.unit, x.v, { min: x.min, max: x.max, step: x.step, tol: x.tol }))), pick.map((x) => two(`${x.ask}${c.l === "en" ? ":" : " :"} ${String(x.v).replace(".", c.l === "en" ? "." : ",")}${x.unit ? ` ${x.unit}` : ""}.`)), hints); };
   }
   if (kind === "B") {
     const v = rows.map((row) => { const [name, n] = cut(row, "=", at); if (!/^\d+$/.test(n)) throw new Error(`barre : un nombre entier attendu (${row})`); return [long(name, 14), Number(n)] as const; });
     if (v.length < 6 || v.length > 8) throw new Error(`six à huit barres : ${at}`);
     const pas = v.map((x) => x[1]).reduce((a, b) => { while (b) [a, b] = [b, a % b]; return a; }, 0), haut = Math.max(...v.map((x) => x[1]));
     if (haut > 9999 || haut / pas > 40) throw new Error(`barres : le plus grand nombre fait plus de 40 fois le pas commun (${pas}), arrondis ou change d'unité : ${at}`);
-    return () => (r, d, c) => { const hide = new Set(r.shuffle(v.map((_, i) => i)).slice(0, d + 1)); return { ...body(c, st, q, bars(c, v.map(([n, k], i) => [two(n), k, !hide.has(i)] as const)), v.map(([n, k]) => two(`${n} : ${k}.`)), hints) }; };
+    return () => (r, d, c) => { const hide = new Set(r.shuffle(v.map((_, i) => i)).slice(0, d + 1)); return { ...body(c, st, q, bars(c, v.map(([n, k], i) => [two(n), k, !hide.has(i)] as const)), v.map(([n, k]) => two(`${n}${c.l === "en" ? ":" : " :"} ${k}.`)), hints) }; };
   }
   throw new Error(`plateau inconnu : ${kind}`);
 }

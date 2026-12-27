@@ -1,3 +1,4 @@
+import "./bureau.css";
 import type { MatchView } from "@/server/univers/service";
 import { AmbianceProvider } from "./ambiance";
 import { Play } from "./play";

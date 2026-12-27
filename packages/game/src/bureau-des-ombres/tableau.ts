@@ -16,7 +16,7 @@ export class TableauScene extends OmbreScene {
     for (let t = 0; t < 5; t++) {
       const x = 6 + t * col, on = pick?.piste === t; if (on) this.rect(x + 2, 6, col - 4, base, I.lampe, 0.9); if (t) this.line(x, 10, x, base, I.ardoise, 1.5);
       this.plate(x + col / 2, 15, this.m.words.traits[t]!, { size: this.big ? 14 : 10, max: col - 4, bg: on ? I.noir : I.ardoise });
-      const cards = w.cards.filter((c) => c.t === t), h = Math.min(col * 0.86, this.big ? 92 : 58), step = Math.min(h + 5, (base - top - h - 4) / Math.max(1, cards.length - 1)), at: { x: number; y: number; v: number }[] = [];
+      const cards = w.cards.filter((c) => c.t === t), h = Math.min(col * 0.86, this.big ? 92 : 58), step = Math.min(h + 5, (base - top - h - 4 - (w.truth ? (this.big ? 48 : 30) : 0)) / Math.max(1, cards.length - 1)), at: { x: number; y: number; v: number }[] = [];
       cards.forEach((c, i) => { const cx = x + col / 2 + (i % 2 ? 3 : -3), cy = top + 4 + h / 2 + i * step, s = h; at.push({ x: cx, y: cy - h * 0.36, v: c.v }); this.slot.set(`${c.round}.${c.by}`, { x: cx, y: cy, s }); this.card(c, cx, cy, s, 100 + i * 3); });
       // deux fiches qui se contredisent : le fil les relie
       for (let i = 1; i < at.length; i++) { let j = i - 1; while (j >= 0 && at[j]!.v === at[i]!.v) j--; if (j >= 0) this.thread([at[j]!, at[i]!], 160); }

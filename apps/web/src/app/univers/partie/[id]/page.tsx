@@ -1,11 +1,10 @@
 import "@/components/univers/furtif/furtif.css";
-import "@/components/univers/bureau-des-ombres/bureau.css";
 import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Bureau } from "@/components/univers/bureau-des-ombres/porte";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
-import { Bureau } from "@/components/univers/bureau-des-ombres/entree";
 import { getU } from "@/i18n/univers-server";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";

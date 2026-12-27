@@ -100,7 +100,7 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
     }
     case "combat-des-fleaux": {
       const w = v.world as sceaux.CombatView, at = typeof d?.at === "number" ? d.at : null, foe = at === null ? null : w.foes[at]!, how = d?.how as string | undefined;
-      return <>{foe ? <Detail title={how === "barre" ? a.bar : a.jobs[foe.job]![0]} sub={sub(foe)}>{how === "barre" ? a.barHint(w.need) : a.jobs[foe.job]![1]}</Detail> : none}
+      return <>{foe ? <Detail title={how === "barre" ? a.bar : a.jobs[foe.job]![0]} sub={how === "barre" ? undefined : sub(foe)}>{how === "barre" ? a.barHint(w.need) : a.jobs[foe.job]![1]}</Detail> : none}
         <Lignes set={set} label={t.play.list} list={w.foes.flatMap((f, k): Opt[] => [{ key: `f${k}`, label: a.jobs[f.job]![0], note: f.down ? a.fell : `${brief(f.subject)}. ${a.jobs[f.job]![1]}`, on: at === k && how === "frappe", choice: { at: k, how: "frappe" }, off: f.down, tag: f.down ? undefined : `${f.hp}`, c: "#ef7fb8" }, ...(f.job === "belier" && !f.down ? [{ key: "barre", label: a.bar, note: a.barHint(w.need), on: at === k && how === "barre", choice: { at: k, how: "barre" }, c: LUMIERE[0] }] : [])])} /></>;
     }
     default: return null;

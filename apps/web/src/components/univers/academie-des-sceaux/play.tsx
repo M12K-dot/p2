@@ -41,13 +41,13 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
       {x.counting ? <Appel v={v} onDone={() => x.setCounting(false)} /> : null}
       <header className="flex min-h-[3.75rem] items-center gap-2 px-2 sm:px-4">
         <button type="button" onClick={() => setLeaving(true)} aria-label={p.leave} className="grid size-12 shrink-0 place-items-center rounded-full"><svg viewBox="0 0 32 32" className="size-8" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 5.500A12 12 0 1 0 21 26.500" stroke="#8fc0b2" /><path d="M14 16H28M23 11 28 16 23 21" stroke="#f6c9a0" /></svg></button>
-        <div className="min-w-0 flex-1 py-1.5"><h1 className="truncate text-[1.12rem] !font-medium sm:text-xl">{v.modeName}</h1><p className="doux mt-0.5 truncate text-[0.82rem] sm:text-sm">{[p.round(head.round, head.rounds), ...hud(head, t)].join(" · ")}</p></div>
+        <div className="min-w-0 flex-1 py-1.5"><h1 className="truncate text-[1.12rem] !font-medium sm:text-xl">{v.modeName}</h1><p className="doux mt-0.5 line-clamp-2 text-[0.82rem] leading-tight sm:text-sm">{[p.round(head.round, head.rounds), ...hud(head, t)].join(" · ")}</p></div>
         {v.until && !busy ? <p className="grid size-12 shrink-0 place-items-center rounded-full text-center shadow-[inset_0_0_0_2px_var(--aube)]"><span className="sr-only">{p.left}</span><span className="text-[0.95rem] font-semibold tabular-nums"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void x.poll(true), 4300)} /></span></p> : null}
         <Son className="max-sm:hidden" />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[1.5fr_1fr] lg:pb-3">
+      <div className="flex grow flex-col lg:grid lg:min-h-0 lg:grid-cols-[1.5fr_1fr] lg:pb-3">
         <Stage ref={x.stage} model={x.model} hold={x.hold} sound={a.play} onPick={(c) => x.setDraft((d) => merge(v, d, c))} className="h-[min(45dvh,25rem)] min-h-64 w-full shrink-0 overflow-hidden bg-[var(--nuit)] lg:h-auto lg:min-h-0 lg:rounded-r-[2.5rem]" />
-        <div className="relative z-10 -mt-6 min-h-0 flex-1 rounded-t-[1.75rem] bg-[linear-gradient(#12403f,#0b2a2c_16rem)] lg:mx-3 lg:mt-0 lg:overflow-y-auto lg:rounded-[1.75rem]">
+        <div className="relative z-10 -mt-6 grow rounded-t-[1.75rem] bg-[linear-gradient(#12403f,#0b2a2c_16rem)] lg:mx-3 lg:mt-0 lg:min-h-0 lg:overflow-y-auto lg:rounded-[1.75rem]">
           {busy ? (
             <div className="px-5 py-5 sm:px-7" aria-live="polite"><p className="ample text-2xl">{p.report}</p><ul className="mt-3 space-y-2">{x.report.map((l, i) => <li key={`${i}${l}`} className="leve leading-snug" style={{ animationDelay: `${Math.min(i, 8) * 160}ms` }}>{l}</li>)}</ul></div>
           ) : x.asking && question ? (

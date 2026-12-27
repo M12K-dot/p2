@@ -41,7 +41,8 @@ export const combat: Engine<CombatState, CombatChoice, CombatView, R> = {
     if (how === "barre" && s.foes[at]!.job !== "belier") throw new RuleError("rien-a-barrer");
     return { at, how };
   },
-  demand: (s, _i, c) => ({ topic: s.foes[c.at]!.topic.id, difficulty: levelOf(s.base - (c.how === "barre" ? 1 : 0)) }),
+  // se dresser demande n'importe quelle matière : qui garde le passage toute la partie ne répète pas la même leçon
+  demand: (s, _i, c) => (c.how === "barre" ? { topic: null, difficulty: levelOf(s.base - 1) } : { topic: s.foes[c.at]!.topic.id, difficulty: s.base }),
   bot(s, i, r) {
     const up = alive(s), ram = s.foes.findIndex((f) => f.job === "belier" && f.hp > 0), k = i % s.agents.length;
     if (ram >= 0 && k < Math.ceil(need(s) * 1.7) - (s.agents.length < 6 ? 1 : 0) && r.next() < 0.88) return { at: ram, how: "barre" };

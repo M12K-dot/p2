@@ -1,4 +1,5 @@
 import type { Engine } from "./moteur";
+import { ETINCELLE_ENGINES } from "./age-de-l-etincelle";
 import { camps } from "./camps";
 import { cible } from "./cible";
 import { classes } from "./classes";
@@ -8,6 +9,7 @@ import { mission } from "./mission";
 
 export * from "./moteur";
 export * from "./catalogue";
+export * from "./age-de-l-etincelle";
 export { CIBLES, PARTS, type CibleView, type Part } from "./cible";
 export type { DefensesView } from "./defenses";
 export type { ClassesView } from "./classes";
@@ -23,5 +25,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   "classe-furtive/les-deux-camps": camps as unknown as Engine,
   "classe-furtive/la-mission-secrete": mission as unknown as Engine,
   "classe-furtive/infiltration": infiltration as unknown as Engine,
+  ...ETINCELLE_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

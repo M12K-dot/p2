@@ -47,6 +47,7 @@ export const classes: Engine<ClassesState, ClassesChoice, ClassesView, R> = {
     const f = forced(s, s.team[i]!), me = s.sides[s.team[i]! as 0 | 1], foe = s.sides[(1 - s.team[i]!) as 0 | 1];
     return { act: f ?? (r.next() < clamp(0.62 + (me.wall - foe.wall) / 200, 0.35, 0.85) ? "attaque" : "protege") };
   },
+  shares: (s, a, b) => s.team[a] === s.team[b],
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], at = s.round - 1, topic = s.topics[at]!;
     const side = [0, 1].map((t) => {

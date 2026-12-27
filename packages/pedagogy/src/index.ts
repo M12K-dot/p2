@@ -24,3 +24,5 @@ export * as eq2Seconde from "./chapters/eq2-seconde";
 export { eq2Package } from "./chapters/eq2-package";
 export * from "./package";
 export * from "./syllabus";
+export * from "./univers";
+export * from "./univers/avancee";

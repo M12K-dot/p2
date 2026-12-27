@@ -68,6 +68,7 @@ export const cible: Engine<CibleState, CibleChoice, CibleView, R> = {
     const low = [...pool].sort((x, y) => s.points[x]!.hp - s.points[y]!.hp)[0]!;
     return { at: r.next() < 0.6 ? low : r.pick(pool) };
   },
+  shares: () => true,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], n = s.agents.length;
     s.agents.forEach((a, i) => { if (a.down) { a.down = false; a.cover = 2; ev.push({ k: "retour", s: i }); } });

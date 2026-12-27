@@ -14,3 +14,9 @@ export { VALENCE, parseMol, type Mol } from "./molecule";
 export type { LabView } from "./labo";
 export { fighterOf, shortName, type Fighter, type Look } from "./fighters";
 export { auraOf } from "./tournament";
+// Univers de jeu : les vues et les plans dessinés à l'écran. Les moteurs eux-mêmes restent sur le serveur.
+export { DOORS, FLOOR, MISSIONS, ROOMS } from "./univers/mission";
+export { PARTS } from "./univers/cible";
+export { SHAPES } from "./univers/moteur";
+export { FURTIF_RANKS, rankOf } from "./univers/avancee";
+export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";

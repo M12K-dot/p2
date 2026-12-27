@@ -36,6 +36,8 @@ export type AwardEvent =
   | { kind: "diagnostic"; testId: string }
   /** Fin d'un tournoi pour un élève : une seule fois par combattant. */
   | { kind: "tournament"; fighterId: string; rank: number; size: number; xp: number }
+  /** Fin d'une partie dans un univers : une seule fois par siège. */
+  | { kind: "match"; seatId: string; name: string; won: boolean; xp: number }
   | { kind: "game_finished"; sessionId: string; gameId: string; gameCode: string; gameName: string; won: boolean;
       /** Gagnée sans perdre de cœur. */
       flawless: boolean;
@@ -109,6 +111,10 @@ export async function award(tx: Tx, studentId: string, events: AwardEvent[], rul
       case "tournament":
         xps.push({ key: `tournament:${e.fighterId}`, amount: e.xp, reason: "GAME", sourceType: "arena_fighter", sourceId: e.fighterId, label: e.rank === 1 ? t("Tournoi gagné", "Tournament won") : t(`Tournoi : ${e.rank}e sur ${e.size}`, `Tournament: number ${e.rank} of ${e.size}`) });
         progress.push({ kind: "game_finished", won: e.rank === 1, boss: false });
+        break;
+      case "match":
+        xps.push({ key: `match:${e.seatId}`, amount: e.xp, reason: "GAME", sourceType: "match_seat", sourceId: e.seatId, label: e.won ? t(`Partie gagnée : ${e.name}`, `Game won: ${e.name}`) : t(`Partie jouée : ${e.name}`, `Game played: ${e.name}`) });
+        progress.push({ kind: "game_finished", won: e.won, boss: false });
         break;
       case "game_finished":
         xps.push({ key: `game:${e.sessionId}:played`, amount: rules.xp.gamePlayed, reason: "GAME", sourceType: "game_session", sourceId: e.sessionId, label: t(`Partie jouée : ${e.gameName}`, `Game played: ${e.gameName}`) });

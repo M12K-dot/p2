@@ -14,7 +14,7 @@ import { accessFor, consumeActivity, hasBenefit, quotaMessage, QuotaExceeded } f
 import { BENEFITS, SCIENCE_SUBJECTS, type BenefitKey } from "@/server/billing/benefits";
 
 export class LearningError extends Error {
-  constructor(public status: 402 | 403 | 404 | 409 | 422, message: string) { super(message); }
+  constructor(public status: 402 | 403 | 404 | 409 | 422 | 429, message: string) { super(message); }
 }
 
 /** Avantage réservé à un abonnement que l'élève n'a pas : 402, comme une offre gratuite épuisée. */

@@ -263,6 +263,8 @@ model User {
   invitationsSent  Invitation[]         @relation("InvitationCreator")
   dataRequests     DataRequest[]
   createdStudents  Student[]            @relation("StudentCreatedBy")
+  hostedMatches    Match[]
+  modeVersions     PlayModeVersion[]
   authoredChapters Chapter[]            @relation("ChapterAuthor")
   contentReviews   ContentReview[]      @relation("ContentReviewer")
   reviewedSyllabi  Syllabus[]           @relation("SyllabusReviewer")
@@ -484,6 +486,9 @@ model Student {
   leaderboard    LeaderboardEntry[]
   arenaFighters  ArenaFighter[]
   arenaAssaults  ArenaAssault[]
+  matchSeats     MatchSeat[]
+  matchTurns     MatchTurn[]
+  universes      UniverseProgress[]
   consents       ParentalConsent[]
   seats          SubscriptionSeat[]
   examPapers     ExamPaper[]
@@ -616,6 +621,8 @@ model Class {
   members       ClassMembership[]
   assignments   Assignment[]
   invitations   Invitation[]
+  matches       Match[]           @relation("MatchClass")
+  rivalMatches  Match[]           @relation("MatchRival")
 
   @@index([teacherId])
   @@index([schoolId])
@@ -734,6 +741,7 @@ model AcademicLevel {
   curriculum       Curriculum             @relation(fields: [curriculumId], references: [id], onDelete: Cascade)
   chapters         Chapter[]
   arenaTournaments ArenaTournament[]
+  matches          Match[]
   students         Student[]
   classes          Class[]
   tracks           LevelTrack[]
@@ -1562,25 +1570,25 @@ model ArenaTournament {
 }
 
 model ArenaFighter {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tournamentId String   @map("tournament_id") @db.Uuid
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tournamentId String    @map("tournament_id") @db.Uuid
   /// NULL pour un bot.
-  studentId    String?  @map("student_id") @db.Uuid
-  fighterSeed  Int      @map("fighter_seed")
-  botLevel     String?  @map("bot_level")
-  botSkill     Float?   @map("bot_skill")
+  studentId    String?   @map("student_id") @db.Uuid
+  fighterSeed  Int       @map("fighter_seed")
+  botLevel     String?   @map("bot_level")
+  botSkill     Float?    @map("bot_skill")
   /// Puissance totale, enchaînement en cours.
-  power        Int      @default(0)
-  combo        Int      @default(0)
+  power        Int       @default(0)
+  combo        Int       @default(0)
   /// Puissance de chaque assaut terminé.
-  roundPowers  Int[]    @default([]) @map("round_powers")
+  roundPowers  Int[]     @default([]) @map("round_powers")
   /// Assaut où il est tombé ; NULL tant qu'il est debout.
-  outRound     Int?     @map("out_round")
+  outRound     Int?      @map("out_round")
   rank         Int?
   /// XP et badges de fin de tournoi remis (élève seulement).
   rewardedAt   DateTime? @map("rewarded_at") @db.Timestamptz(6)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   tournament ArenaTournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
   student    Student?        @relation(fields: [studentId], references: [userId], onDelete: Cascade)
@@ -1982,4 +1990,216 @@ model ExamQuestionReport {
   @@index([questionId])
   @@index([resolvedAt, createdAt])
   @@map("exam_question_reports")
+}
+
+// ───────── Univers de jeu : fiches, parties, sièges ─────────
+
+/// Un des mondes de P2. Invisible des élèves tant qu'il n'est pas publié.
+model Universe {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String        @unique
+  name      String
+  nameEn    String?       @map("name_en")
+  order     Int
+  status    ContentStatus @default(DRAFT)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  modes    PlayMode[]
+  progress UniverseProgress[]
+
+  @@map("universes")
+}
+
+/// Fiche d'un mode de jeu. DRAFT : en construction, ou coupé par l'administration.
+model PlayMode {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  universeId String        @map("universe_id") @db.Uuid
+  code       String
+  name       String
+  nameEn     String?       @map("name_en")
+  /// Moteurs communs qu'il emploie (COMBAT, EXPLORATION…).
+  families   String[]
+  /// La règle qui le distingue des autres.
+  rule       String
+  order      Int
+  status     ContentStatus @default(DRAFT)
+  /// Version de règles servie aux nouvelles parties ; une partie garde celle de son départ.
+  version    Int           @default(1)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  universe Universe          @relation(fields: [universeId], references: [id], onDelete: Cascade)
+  versions PlayModeVersion[]
+  matches  Match[]
+
+  @@unique([universeId, code])
+  @@map("play_modes")
+}
+
+/// Réglages d'un mode. Jamais modifiés : un changement crée la version suivante.
+model PlayModeVersion {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  modeId          String   @map("mode_id") @db.Uuid
+  version         Int
+  rules           Json
+  /// XP de fin de partie : { base, win, star }.
+  rewards         Json     @default("{}")
+  note            String?
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  mode      PlayMode @relation(fields: [modeId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([modeId, version])
+  @@index([createdByUserId])
+  @@map("play_mode_versions")
+}
+
+enum MatchAccess {
+  SOLO // un élève et des guerriers de l'arène
+  LEVEL // ouverte aux élèves du même niveau
+  CODE // avec un code
+  CLASS // organisée par un enseignant pour sa classe
+}
+
+enum MatchStatus {
+  LOBBY
+  PLAYING
+  FINISHED
+  CANCELLED
+}
+
+model Match {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  modeId          String      @map("mode_id") @db.Uuid
+  modeVersion     Int         @map("mode_version")
+  hostUserId      String?     @map("host_user_id") @db.Uuid
+  access          MatchAccess
+  code            String?     @unique
+  /// Niveau des joueurs. Nul : plusieurs niveaux se rencontrent (classe contre classe).
+  academicLevelId String?     @map("academic_level_id") @db.Uuid
+  classId         String?     @map("class_id") @db.Uuid
+  rivalClassId    String?     @map("rival_class_id") @db.Uuid
+  status          MatchStatus @default(LOBBY)
+  /// Panier de questions : { subjects, chapters, difficulty }.
+  basket          Json
+  /// Réglages choisis : { variant, short, seconds, split }.
+  config          Json
+  seed            Int
+  /// Augmente à chaque changement visible : le navigateur ne relit que s'il a bougé.
+  version         Int         @default(1)
+  turn            Int         @default(0)
+  startsAt        DateTime?   @map("starts_at") @db.Timestamptz(6)
+  turnEndsAt      DateTime?   @map("turn_ends_at") @db.Timestamptz(6)
+  startedAt       DateTime?   @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime?   @map("finished_at") @db.Timestamptz(6)
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  mode          PlayMode       @relation(fields: [modeId], references: [id], onDelete: Restrict)
+  host          User?          @relation(fields: [hostUserId], references: [id], onDelete: SetNull)
+  academicLevel AcademicLevel? @relation(fields: [academicLevelId], references: [id], onDelete: Cascade)
+  class         Class?         @relation("MatchClass", fields: [classId], references: [id], onDelete: SetNull)
+  rivalClass    Class?         @relation("MatchRival", fields: [rivalClassId], references: [id], onDelete: SetNull)
+  secret        MatchState?
+  seats         MatchSeat[]
+  turns         MatchTurn[]
+
+  @@index([modeId])
+  @@index([hostUserId])
+  @@index([academicLevelId, status])
+  @@index([classId, status])
+  @@index([rivalClassId])
+  @@map("matches")
+}
+
+/// État complet d'une partie, rôles et missions compris. Lu par le serveur seul.
+model MatchState {
+  matchId   String   @id @map("match_id") @db.Uuid
+  state     Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@map("match_states")
+}
+
+/// Une place dans une partie. Sans élève : un guerrier de l'arène.
+model MatchSeat {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matchId     String    @map("match_id") @db.Uuid
+  position    Int
+  studentId   String?   @map("student_id") @db.Uuid
+  fighterSeed Int       @map("fighter_seed")
+  team        Int       @default(0)
+  lastSeenAt  DateTime? @map("last_seen_at") @db.Timestamptz(6)
+  leftAt      DateTime? @map("left_at") @db.Timestamptz(6)
+  won         Boolean?
+  rank        Int?
+  score       Int?
+  stars       Int?
+  rewardedAt  DateTime? @map("rewarded_at") @db.Timestamptz(6)
+  xp          Int?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  match   Match       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  student Student?    @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  turns   MatchTurn[]
+
+  @@unique([matchId, position])
+  @@unique([matchId, studentId])
+  @@index([studentId, createdAt])
+  @@map("match_seats")
+}
+
+/// Ce qu'un élève a choisi et répondu à une manche.
+model MatchTurn {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matchId    String    @map("match_id") @db.Uuid
+  seatId     String    @map("seat_id") @db.Uuid
+  studentId  String    @map("student_id") @db.Uuid
+  turn       Int
+  choice     Json
+  /// Exercice tiré : { generator, difficulty, seed, exerciseId, exerciseVersion, skillId, chapterId, subject }. Nul : choix sans question.
+  question   Json?
+  answeredAt DateTime? @map("answered_at") @db.Timestamptz(6)
+  score      Decimal?  @db.Decimal(5, 4)
+  strength   Decimal?  @db.Decimal(5, 4)
+  correct    Boolean?
+  hintsUsed  Int       @default(0) @map("hints_used")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  match   Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  seat    MatchSeat @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  student Student   @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+
+  @@unique([seatId, turn])
+  @@index([matchId, turn])
+  @@index([studentId])
+  @@map("match_turns")
+}
+
+/// Avancée d'un élève dans un univers : mérite, objets gagnés, meilleur résultat par mode.
+model UniverseProgress {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId  String   @map("student_id") @db.Uuid
+  universeId String   @map("universe_id") @db.Uuid
+  points     Int      @default(0)
+  items      String[] @default([])
+  best       Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  Student  @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  universe Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, universeId])
+  @@index([universeId])
+  @@map("universe_progress")
 }

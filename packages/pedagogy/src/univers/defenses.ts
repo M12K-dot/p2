@@ -9,7 +9,7 @@
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../rng";
-import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, levelOf, ranked, type Engine, type Ev, type Outcome, type Shape, type Topic } from "./moteur";
+import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, levelOf, ranked, type Engine, type Ev, type Outcome, type AnswerShape, type Topic } from "./moteur";
 
 export const DefensesRules = z.object({
   rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(10).default(6),
@@ -20,18 +20,18 @@ export const DefensesRules = z.object({
   shard: z.int().min(5).max(80).default(30), core: z.int().min(5).max(60).default(20),
 });
 type R = z.infer<typeof DefensesRules>;
-type Shield = { topic: Topic; hp: number; max: number; shape: Shape; next: Shape; dealt: number[]; owner: number | null };
+type Shield = { topic: Topic; hp: number; max: number; shape: AnswerShape; next: AnswerShape; dealt: number[]; owner: number | null };
 type Agent = { points: number; shards: number; study: number; sees: boolean };
 export type DefensesState = { r: R; variant: string; kind: number; base: Difficulty; round: number; rounds: number; core: boolean; shields: Shield[]; agents: Agent[] };
 export type DefensesChoice = { at: number } | { study: true } | { core: true };
 export type DefensesView = {
   kind: number; round: number; rounds: number; core: boolean;
-  shields: { topic: string; subject: string; hp: number; max: number; shape: Shape | null; next: Shape | null; owner: number | null; mine: number }[];
+  shields: { topic: string; subject: string; hp: number; max: number; shape: AnswerShape | null; next: AnswerShape | null; owner: number | null; mine: number }[];
   agents: { points: number; shards: number; study: number }[];
 };
 const up = (s: DefensesState) => s.shields.map((_, i) => i).filter((i) => s.shields[i]!.owner === null);
 /** Une forme possible pour ce sujet, différente de la précédente dès qu'il y en a plusieurs. */
-const roll = (t: Topic, last: Shape | null, r: Rng): Shape => { const p = t.shapes.filter((x) => x !== last); return r.pick(p.length ? p : t.shapes); };
+const roll = (t: Topic, last: AnswerShape | null, r: Rng): AnswerShape => { const p = t.shapes.filter((x) => x !== last); return r.pick(p.length ? p : t.shapes); };
 
 export const defenses: Engine<DefensesState, DefensesChoice, DefensesView, R> = {
   rules: DefensesRules, variants: ["classique", "voile"], seats: { min: 1, max: 40, fill: 4 }, teams: 0,

@@ -15,21 +15,21 @@ import { Rng, type Difficulty } from "../rng";
 
 /** Façon de répondre qu'impose une situation de jeu. Chaque type d'exercice appartient à une seule. */
 export const SHAPES = ["ranger", "ordonner", "regler", "calculer", "construire"] as const;
-export type Shape = (typeof SHAPES)[number];
+export type AnswerShape = (typeof SHAPES)[number];
 
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
-export type Topic = { id: string; subject: string; label: string; shapes: Shape[] };
+export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
 export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
-export type Demand = { topic: string | null; shape?: Shape; difficulty: Difficulty };
+export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty };
 export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number };
 /** Un fait à raconter et à animer. `to` : seuls ces sièges l'apprennent. */
 export type Ev = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string; to?: number[] };
-export type Result = { seat: number; won: boolean; rank: number; score: number; stars: 0 | 1 | 2 | 3 };
+export type SeatResult = { seat: number; won: boolean; rank: number; score: number; stars: 0 | 1 | 2 | 3 };
 /** `won` : la partie est gagnée par quelqu'un ; faux quand c'est la défaite de tous. `reason` : clé de la phrase de fin. */
-export type Outcome = { won: boolean; reason: string; results: Result[] };
+export type Outcome = { won: boolean; reason: string; results: SeatResult[] };
 
 export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   /** Réglages modifiables par l'administration, versionnés en base. */
@@ -48,6 +48,8 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   demand(s: S, seat: number, c: C): Demand | null;
   bot(s: S, seat: number, r: Rng): C;
   resolve(s: S, moves: Move<C>[], r: Rng): { state: S; events: Ev[]; outcome: Outcome | null };
+  /** Vrai si `viewer` voit, avant la fin de la manche, ce que `seat` a choisi : c'est ce qui permet de se coordonner. */
+  shares?(s: S, viewer: number, seat: number): boolean;
   /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
   view(s: S, seat: number | null): V;
 }

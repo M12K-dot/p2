@@ -94,6 +94,7 @@ export const infiltration: Engine<InfiltrationState, InfiltrationChoice, Infiltr
     if (next === undefined || hot.has(next)) { const safe = near(s, a.at).filter((x) => !hot.has(x)); return hot.has(a.at) && safe.length ? { to: r.pick(safe) } : s.alert > 0 || hot.has(a.at) ? { hide: true } : { to: safe[0] ?? near(s, a.at)[0]! }; }
     return { to: next };
   },
+  shares: () => true,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     const raise = (n: number) => { s.alert = clamp(s.alert + n, 0, s.alertMax); };

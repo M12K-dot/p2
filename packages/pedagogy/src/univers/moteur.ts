@@ -1,0 +1,98 @@
+/**
+ * Le contrat commun à tous les modes de jeu, dans tous les univers.
+ *
+ * Une partie avance par manches. À chaque manche, chaque joueur fait un CHOIX dans son
+ * monde (viser, se cacher, avancer…), reçoit la question que ce choix exige, puis y répond.
+ * Quand tout le monde a fini, `resolve` applique toutes les actions en même temps et raconte
+ * ce qui s'est passé (`Ev`). Le moteur ne connaît ni la matière, ni la question, ni l'élève :
+ * seulement des sièges, des sujets et une réussite de 0 à 1.
+ *
+ * Tout est pur et reproductible (même graine, mêmes coups → même partie), donc testable, et
+ * tout s'exécute sur le serveur. `view` décide de ce qu'un siège a le droit de savoir.
+ */
+import type { z } from "zod";
+import { Rng, type Difficulty } from "../rng";
+
+/** Façon de répondre qu'impose une situation de jeu. Chaque type d'exercice appartient à une seule. */
+export const SHAPES = ["ranger", "ordonner", "regler", "calculer", "construire"] as const;
+export type Shape = (typeof SHAPES)[number];
+
+/** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
+export type Topic = { id: string; subject: string; label: string; shapes: Shape[] };
+export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number };
+
+/** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
+export type Demand = { topic: string | null; shape?: Shape; difficulty: Difficulty };
+export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number };
+/** Un fait à raconter et à animer. `to` : seuls ces sièges l'apprennent. */
+export type Ev = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string; to?: number[] };
+export type Result = { seat: number; won: boolean; rank: number; score: number; stars: 0 | 1 | 2 | 3 };
+/** `won` : la partie est gagnée par quelqu'un ; faux quand c'est la défaite de tous. `reason` : clé de la phrase de fin. */
+export type Outcome = { won: boolean; reason: string; results: Result[] };
+
+export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
+  /** Réglages modifiables par l'administration, versionnés en base. */
+  rules: z.ZodType<R>;
+  variants: readonly string[];
+  /** Joueurs acceptés, puis nombre de places que les guerriers de l'arène complètent. */
+  seats: { min: number; max: number; fill: number };
+  teams: 0 | 2;
+  setup(o: Setup<R>): S;
+  /** Manche en cours (à partir de 1) et dernière manche. */
+  clock(s: S): { round: number; rounds: number };
+  /** Ce siège joue-t-il cette manche ? */
+  active(s: S, seat: number): boolean;
+  /** Vérifie et normalise un choix ; lève RuleError s'il est interdit. */
+  check(s: S, seat: number, raw: unknown): C;
+  demand(s: S, seat: number, c: C): Demand | null;
+  bot(s: S, seat: number, r: Rng): C;
+  resolve(s: S, moves: Move<C>[], r: Rng): { state: S; events: Ev[]; outcome: Outcome | null };
+  /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
+  view(s: S, seat: number | null): V;
+}
+
+export class RuleError extends Error { constructor(public code: string) { super(code); } }
+
+/** À partir de cette réussite, l'action passe. En dessous, elle rate. */
+export const PASS = 0.6;
+export const hit = (m: { score: number }) => m.score >= PASS;
+
+export const levelOf = (d: number): Difficulty => (d <= 1 ? 1 : d >= 3 ? 3 : 2);
+export const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+export const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+export const clone = <T>(x: T): T => structuredClone(x);
+
+export const asIndex = (raw: unknown, n: number): number => {
+  if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 0 || raw >= n) throw new RuleError("invalide");
+  return raw;
+};
+export const field = (raw: unknown, k: string): unknown => (typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>)[k] : undefined);
+
+/** `n` sujets, en alternant les matières pour qu'aucune ne prenne toute la place. Répète si le programme en a moins. */
+export function drawTopics(topics: readonly Topic[], n: number, r: Rng): Topic[] {
+  if (!topics.length) throw new RuleError("sans-sujet");
+  const by = new Map<string, Topic[]>();
+  for (const t of r.shuffle(topics)) by.set(t.subject, [...(by.get(t.subject) ?? []), t]);
+  const out: Topic[] = [], piles = r.shuffle([...by.values()]);
+  for (let i = 0; out.length < n; i++) {
+    const row = piles.map((p) => p[i % p.length]!).filter((t) => i === 0 || !out.includes(t) || out.length >= topics.length);
+    for (const t of row) if (out.length < n) out.push(t);
+    if (i > 200) break;
+  }
+  return out;
+}
+
+/** Classement par score : ex aequo au même rang. */
+export function ranked(scores: readonly number[]): number[] {
+  return scores.map((s) => 1 + scores.filter((x) => x > s).length);
+}
+
+/** Réussite tirée d'un guerrier de l'arène, avec quelques réponses à moitié justes. */
+export function botScore(skill: number, difficulty: Difficulty, r: Rng): number {
+  const p = clamp(skill - 0.05 * (difficulty - 1), 0.05, 0.97), x = r.next();
+  return x < p ? 1 : x < p + (1 - p) * 0.25 ? 0.5 : 0;
+}
+
+/** Niveau des guerriers de l'arène : de moyen à très fort, au hasard. */
+export function botSkill(r: Rng): number { return Math.round((0.45 + 0.47 * r.next() ** 1.25) * 1000) / 1000; }

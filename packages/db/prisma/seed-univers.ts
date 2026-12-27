@@ -3,7 +3,7 @@
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
-import { ENGINES, UNIVERSES } from "@p2/pedagogy";
+import { ENGINES, UNIVERSES, ombres } from "@p2/pedagogy";
 import type { createPrisma, Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -11,6 +11,7 @@ const EN: Record<string, string> = {
   "classe-furtive": "The Stealth Class",
   "classe-furtive/la-cible": "The Target", "classe-furtive/les-defenses": "The Shields", "classe-furtive/classe-contre-classe": "Class against Class",
   "classe-furtive/les-deux-camps": "The Two Camps", "classe-furtive/la-mission-secrete": "The Secret Mission", "classe-furtive/infiltration": "Break-in",
+  ...ombres.BUREAU_EN,
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 
@@ -27,6 +28,8 @@ export async function seedUnivers(db: Db) {
       modes++;
     }
   }
+  // un nom anglais écrit après coup complète une fiche qui n'en avait pas ; il n'en remplace jamais un
+  for (const [key, nameEn] of Object.entries(EN)) { const [code, mode] = key.split("/") as [string, string?]; await (mode ? db.playMode.updateMany({ where: { code: mode, nameEn: null, universe: { code } }, data: { nameEn } }) : db.universe.updateMany({ where: { code, nameEn: null }, data: { nameEn } })); }
   // un mode qui vient d'être construit reçoit sa première version de règles
   for (const [key, e] of Object.entries(ENGINES)) {
     const [u, code] = key.split("/") as [string, string], mode = await db.playMode.findFirstOrThrow({ where: { code, universe: { code: u } }, select: { id: true, _count: { select: { versions: true } } } });

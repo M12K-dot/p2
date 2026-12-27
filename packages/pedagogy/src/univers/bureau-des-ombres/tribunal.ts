@@ -13,7 +13,7 @@ import { CASES, EXHIBITS } from "./affaire";
 
 export const TribunalRules = z.object({
   rounds: z.int().min(3).max(10).default(6), shortRounds: z.int().min(3).max(8).default(4), pieces: z.int().min(6).max(12).default(10), shortPieces: z.int().min(6).max(12).default(8),
-  weight: z.int().min(0).max(20).default(4), study: z.int().min(0).max(20).default(3), verdict: z.int().min(0).max(100).default(30),
+  weight: z.int().min(0).max(20).default(4), read: z.int().min(0).max(20).default(3), verdict: z.int().min(0).max(100).default(30),
 });
 type R = z.infer<typeof TribunalRules>;
 export type Role = "accusation" | "defense" | "jury";
@@ -82,7 +82,7 @@ export const tribunal: Engine<TribunalState, TribunalChoice, TribunalView, R> = 
       if (!hit(m)) { ev.push(c.act === "plaider" ? { k: "objection", s: m.seat, t: c.on } : { k: "etude-ratee", s: m.seat, to: [m.seat] }); continue; }
       x.right++;
       if (c.act === "plaider") read.set(c.on, [...(read.get(c.on) ?? []), m.seat]);
-      else { x.knows.push(c.on); x.points += s.r.study; ev.push({ k: "etudie", s: m.seat, t: c.on, n: s.pieces[c.on]!.w, to: [m.seat] }); }
+      else { x.knows.push(c.on); x.points += s.r.read; ev.push({ k: "etudie", s: m.seat, t: c.on, n: s.pieces[c.on]!.w, to: [m.seat] }); }
     }
     for (const [on, who] of read) {
       const p = s.pieces[on]!; p.by = who[0]!;

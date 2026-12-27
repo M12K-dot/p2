@@ -12,6 +12,7 @@ export const BUREAU_ENGINES: Readonly<Record<string, Engine>> = Object.fromEntri
   "le-criminel-cache": criminel, "le-tribunal": tribunal, "la-liste-des-suspects": liste, "la-guerre-des-detectives": guerre, "le-temoin-mystere": temoin, "l-alibi-parfait": alibi,
 }).map(([k, e]) => [`${BUREAU}/${k}`, e as unknown as Engine]));
 
+export { BUREAU_EN } from "./noms";
 export type { Clue, Place, Suspect } from "./affaire";
 export type { AlibiView } from "./alibi";
 export type { Card, CriminelView } from "./criminel";

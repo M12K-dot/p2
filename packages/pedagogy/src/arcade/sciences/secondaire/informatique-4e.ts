@@ -44,7 +44,7 @@ T Sur un réseau, deux machines n'ont jamais la même adresse IP. Mais toutes le
 Adresse IP possible :: 192.168.1.10 ; 10.0.0.25 ; 172.16.4.200 ; 192.168.0.254 ; 41.202.7.9
 Adresse IP impossible :: 192.168.1 ~ Il manque un nombre. ; 192.168.1.300 ~ Aucun nombre ne dépasse 255. ; 10.0.0.0.5 ~ Il y a cinq nombres. ; 256.10.4.1 ~ Aucun nombre ne dépasse 255. ; 192,168,1,12 ~ On sépare les nombres par des points.
 O Un élève relie son ordinateur portable au Wi-Fi du collège. | Remets les étapes dans l'ordre.
-Activer le Wi-Fi de l'ordinateur > Lire la liste des réseaux trouvés > Choisir le réseau du collège > Saisir la clé de sécurité > Le point d'accès accepte l'ordinateur > Un serveur lui attribue une adresse IP > Ouvrir une page web pour vérifier la connexion
+Activer le Wi-Fi de l'ordinateur > Lire la liste des réseaux trouvés > Choisir le réseau du collège > Saisir la clé de sécurité > Le point d'accès accepte l'ordinateur > Un serveur attribue une adresse IP à l'ordinateur > Ouvrir une page web pour vérifier la connexion
 V Chaque élément du réseau a une mission précise. | Complète avec le bon terme.
 Dans la salle, tous les câbles des postes arrivent au [commutateur].
 Entre le réseau du collège et Internet, les données traversent le [routeur].
@@ -119,7 +119,7 @@ Une pièce jointe .exe inattendue => elle peut installer un programme nuisible
 i Le système gère le processeur, la mémoire, les fichiers, les périphériques (grâce aux pilotes), les utilisateurs et l'affichage.
 i Un raccourci est un simple lien vers un fichier ou un programme : l'effacer ne supprime pas l'original.
 O Entre le bouton et le bureau, il se passe beaucoup de choses en quelques secondes. | Remets les étapes du démarrage dans l'ordre.
-On appuie sur le bouton > Le courant alimente la carte mère > Le programme de la mémoire morte s'exécute > Il teste la mémoire et les périphériques > Il cherche le disque qui contient le système > Le système est copié en mémoire vive > L'écran de connexion s'affiche > L'utilisateur donne son mot de passe > Son bureau apparaît
+On appuie sur le bouton > Le courant alimente la carte mère > Le programme de la mémoire morte s'exécute > Le programme de démarrage teste la mémoire et les périphériques > Le programme de démarrage cherche le disque du système > Le système est copié en mémoire vive > L'écran de connexion s'affiche > L'utilisateur donne son mot de passe > Le bureau de l'utilisateur apparaît
 R Le système d'exploitation est à la fois gendarme, magasinier et interprète. | Relie chaque fonction à un exemple.
 Gérer le processeur => donner à chaque programme un temps de calcul
 Gérer la mémoire vive => réserver une place à chaque programme ouvert
@@ -163,7 +163,7 @@ S Chaque semaine, le responsable de la salle note ses travaux. | Touche le trava
 [Lundi : vérifier l'onduleur.] {Mardi : changer un écran noir.}
 {Mercredi : récupérer des fichiers perdus.} [Jeudi : contrôler les câbles.]
 [Vendredi : poser des housses.] {Samedi : remettre en marche un poste bloqué.}
-X Après un vol au secrétariat, un collège de Kousséri ne veut plus jamais perdre ses dossiers. | Complète sa règle, dite 3-2-1.
+X Après un vol au secrétariat, un collège de Kousseri ne veut plus jamais perdre ses dossiers. | Complète sa règle, dite 3-2-1.
 Le collège garde [trois] exemplaires de chaque dossier.
 Ils sont sur [deux] supports différents : un disque externe et un serveur, par exemple.
 Au moins [un] exemplaire se trouve loin du bâtiment.
@@ -184,7 +184,7 @@ La zone de texte => cadre que l'on pose où l'on veut dans la page
 La note de bas de page => explication appelée par un petit numéro dans le texte
 Le saut de page => fait commencer la suite sur une feuille nouvelle
 O Le logiciel fabrique lui-même la table des matières, si le texte est bien préparé. | Remets les étapes dans l'ordre.
-Écrire le texte de l'exposé > Repérer les titres des parties > Leur appliquer un style de titre > Placer le curseur au début du document > Choisir « Insérer une table des matières » > Ajouter une partie oubliée > Mettre la table à jour > Vérifier les nouveaux numéros de page
+Écrire le texte de l'exposé > Repérer les titres des parties > Appliquer un style de titre à chaque titre repéré > Placer le curseur au début du document > Choisir « Insérer une table des matières » > Ajouter une partie oubliée > Mettre à jour la table avec cette partie ajoutée > Vérifier les nouveaux numéros de page
 T Une même information peut être lisible ou illisible : tout dépend de sa présentation. | Range chaque contenu dans la forme qui lui convient.
 Liste à puces : l'ordre ne compte pas :: les fournitures à acheter ; les qualités d'un bon délégué ; les langues parlées dans la classe ; les ingrédients du gâteau
 Liste numérotée : l'ordre compte :: les étapes d'une recette ; le classement final du tournoi ; les gestes pour démarrer une machine
@@ -207,7 +207,7 @@ S Dans la lettre type, seuls quelques mots changent : ce sont les champs. Chaque
 {Il reste à payer} [7 500 F] {avant la fin du mois.}
 {Le professeur principal vous recevra à} [9 h 40] {en salle des professeurs.}
 O Le secrétaire du collège de Batouri doit inviter 300 familles, chacune par son nom. | Remets les étapes dans l'ordre.
-Taper les noms et les classes dans un tableau > Enregistrer ce tableau > Ouvrir la lettre type > La relier au tableau > Insérer les champs aux bons endroits > Afficher l'aperçu des lettres > Lancer la fusion > Imprimer les 300 lettres
+Taper les noms et les classes dans un tableau > Enregistrer ce tableau > Le tableau enregistré, ouvrir la lettre type > Relier la lettre type au tableau > Insérer les champs aux bons endroits > Afficher l'aperçu des lettres > Lancer la fusion > Imprimer les 300 lettres
 X Écrire trois cents fois la même lettre serait absurde. | Complète le texte avec les mots du publipostage.
 La lettre type, commune à tous, est le [document principal].
 Le tableau des familles est la [source de données].

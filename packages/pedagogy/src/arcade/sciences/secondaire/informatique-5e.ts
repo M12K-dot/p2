@@ -10,7 +10,7 @@ T Au collège de Sangmélima, seul le professeur a un compte administrateur. | R
 N'importe quel compte :: changer son propre mot de passe ; écrire une rédaction ; ranger ses propres dossiers ; choisir son fond d'écran ; verrouiller sa session
 Compte administrateur :: créer le compte d'un nouvel élève ; supprimer le compte d'un ancien élève ; installer un logiciel pour tous ; lire les dossiers de tous les comptes ; transformer un élève en administrateur
 O Une nouvelle élève arrive en 5e : le professeur lui prépare un compte. | Remets les étapes dans l'ordre.
-Le professeur ouvre sa session d'administrateur > Il va dans les paramètres > Il ouvre la rubrique des comptes > Il choisit « Ajouter un compte » > Il saisit le nom de l'élève et un mot de passe provisoire > Il ferme sa session > L'élève ouvre la sienne avec le mot de passe provisoire > Elle le remplace par un mot de passe secret
+Le professeur ouvre sa session d'administrateur > Le professeur va dans les paramètres > Le professeur ouvre la rubrique des comptes > Le professeur choisit « Ajouter un compte » > Le professeur saisit le nom de l'élève et un mot de passe provisoire > Le professeur ferme sa session d'administrateur > L'élève ouvre sa session avec le mot de passe provisoire > L'élève remplace le mot de passe provisoire par un secret
 G Plus un code a de combinaisons, plus il est difficile à deviner. | Règle le nombre de codes possibles.
 Un code d'un seul chiffre, de 0 à 9 => 10 codes | 0 100 1
 Un code de 2 chiffres, de 00 à 99 => 100 codes | 0 200 5
@@ -57,7 +57,7 @@ faire un clic droit sur le bureau > choisir Nouveau > choisir Dossier > taper so
 placer le pointeur sur le bord > appuyer sur le bouton gauche > tirer vers la droite > relâcher le bouton
 ouvrir la corbeille > choisir le fichier effacé > cliquer sur Restaurer > le retrouver dans son dossier d'origine
 brancher la clé > ouvrir son contenu > ouvrir la photo > fermer la photo > éjecter la clé
-ouvrir la calculatrice > la réduire > lire l'énoncé du problème > rouvrir la calculatrice > faire le calcul
+ouvrir la calculatrice > la réduire > lire l'énoncé caché derrière elle > rouvrir la calculatrice > faire le calcul
 @ i02 Connaître et protéger sa machine
 = i5-caracteristiques Les caractéristiques d'un ordinateur
 i Le processeur se mesure en gigahertz (GHz), la mémoire vive et le disque en gigaoctets (Go), l'écran en pouces.
@@ -114,12 +114,12 @@ Il reste 12 Go libres. Après une mise à jour de 5 Go, il reste => 7 Go | 0 20 
 = i5-dossiers L'arborescence et le chemin d'accès
 i Les dossiers s'emboîtent : un dossier peut contenir des fichiers et d'autres dossiers. Cette organisation s'appelle l'arborescence.
 i Le chemin d'accès donne tous les dossiers à ouvrir, du plus grand au plus petit, puis le nom du fichier.
-P Le chemin d'accès part du disque ou de la clé et finit au fichier. | Remets les morceaux du chemin dans l'ordre.
-Clé USB > Musique > Chorale > Chants de Noël > cantique.mp3
-Disque D > Collège > Cinquième > Anglais > leçon3.odt
-Disque D > Photos > Famille > Mariage de Tata > gâteau.jpg
+P Le chemin d'accès part du disque ou de la clé, va du dossier le plus large au plus précis et finit au fichier. | Remets les morceaux du chemin dans l'ordre.
+Clé USB > Musique > Musique de la chorale > Chants de Noël > cantique.mp3
+Disque D > Collège > Cours de 5e > Anglais de 5e > leçon3.odt
+Disque D > Photos > Photos de famille > Mariage de Tata > gâteau.jpg
 Documents > Courrier > Lettres à la mairie > demande.odt
-Carte mémoire > Vidéos > Sport > Football > finale.mp4
+Carte mémoire > Vidéos > Vidéos de sport > Matchs de football > finale.mp4
 Disque externe > Livres > Contes du Cameroun > la tortue.pdf
 V Documents contient les dossiers École et Maison. École contient les dossiers Maths et SVT. Dans Maths : devoir.odt et fractions.odt. Dans SVT : graine.jpg. Dans Maison : ndolé.odt. | Complète chaque phrase.
 La photo de la graine est rangée directement dans le dossier [SVT].
@@ -177,7 +177,7 @@ Taper Ctrl + A => tout le document
 Maintenir Maj et cliquer plus loin => tout ce qui va du curseur jusqu'au clic
 Maintenir Maj et taper la flèche droite => un seul caractère de plus
 O Dans son récit, Boris a écrit la fin avant le milieu. Il faut déplacer un paragraphe. | Remets les gestes dans l'ordre.
-Repérer le paragraphe mal placé > Le sélectionner > Choisir Couper > Placer le curseur au bon endroit > Choisir Coller > Relire l'ensemble du récit > Enregistrer la nouvelle version
+Repérer le paragraphe mal placé > Sélectionner le paragraphe mal placé > Choisir Couper > Placer le curseur au bon endroit > Choisir Coller > Relire l'ensemble du récit > Enregistrer la nouvelle version
 S Le correcteur laisse passer un mot qui existe, même s'il n'a rien à faire là. | Touche le mot à remplacer.
 Le [pécheur] rentre avec sa pirogue et ses filets.
 Elle boit un [vert] d'eau fraîche.
@@ -359,7 +359,7 @@ Objet : photos de la sortie > Bonjour à tous, > Vous trouverez les photos de Li
 Objet : question sur l'exercice 4 > Bonjour Madame, > Faut-il faire aussi la partie B ? > Merci d'avance. > Idriss, 5e A
 Objet : invitation à la fête > Chère Tante, > Nous fêtons samedi les 80 ans de Grand-père. > Peux-tu venir avec tes enfants ? > Je t'embrasse. > Chantal
 Objet : livre emprunté > Bonjour Ahmadou, > Je te rends ton livre vendredi. > Amicalement, > Steve
-Objet : réunion du club > Bonjour, > La réunion aura lieu mardi à 15 h, en salle 6. > Apportez un cahier. > Cordialement, > Le président du club
+Objet : réunion du club > Bonjour, > La réunion aura lieu mardi à 15 h, en salle 6. > Apportez un cahier ce jour-là. > Cordialement, > Le président du club
 T L'objet est la première chose que lit le destinataire. | Range chaque objet.
 Objet clair :: Absence de Nadège, 5e B, lundi ; Photos de la sortie à Limbé ; Question sur l'exercice 4 de maths ; Réunion du club mardi à 15 h ; Demande de certificat de scolarité
 Objet à revoir :: Salut ; URGENT !!!!!! ; Un truc à te dire ; Lis ça ; aaa ; Coucou, c'est moi

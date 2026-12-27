@@ -77,9 +77,9 @@ juin 1972 @ Constitution de la République unie
 février 1984 @ Le pays redevient « République du Cameroun »
 janvier 1996 @ Sénat, régions et Conseil constitutionnel sont prévus
 avril 2008 @ La limite du nombre de mandats du président disparaît
-avril 2026 @ Une révision crée le poste de vice-président
+avril 2026 @ Une révision rétablit un poste de vice-président
 O Le gouvernement veut modifier un article de la Constitution par la voie du Parlement. | Remets les étapes dans l'ordre.
-un projet de révision est rédigé > il est déposé au Parlement > les commissions étudient le texte > les députés et les sénateurs sont convoqués en Congrès > ils débattent ensemble du projet > ils votent, à la majorité absolue des membres au moins > le président de la République promulgue la révision > le texte paraît au Journal officiel
+un projet de révision est rédigé > le projet est déposé au Parlement > les députés et les sénateurs se réunissent en Congrès > une commission étudie le projet et remet son rapport > le Congrès débat du projet > le Congrès vote, à la majorité absolue de ses membres au moins > le président de la République promulgue la révision > le texte paraît au Journal officiel
 T Un texte vaut plus ou moins selon celui qui l'adopte. | Range chaque texte selon sa place dans la hiérarchie.
 Constitution :: la forme de l'État est la république ; le français et l'anglais sont langues officielles ; le peuple est souverain ; les pouvoirs sont organisés et limités
 Loi votée par le Parlement :: le Code pénal ; le Code du travail ; le budget annuel de l'État ; le Code électoral
@@ -93,14 +93,14 @@ Toute personne a droit à un [environnement] sain, que chacun a le devoir de pro
 + coupable ~ La présomption protège l'accusé tant qu'il n'est pas jugé. ; supérieur ; armée ; privilèges ~ L'égalité s'oppose aux privilèges.
 = e4-executif Le pouvoir exécutif
 i Le pouvoir exécutif fait appliquer les lois et conduit la politique de la nation.
-i Le président de la République, élu pour sept ans au suffrage universel direct, est le chef de l'État. Il nomme le Premier ministre et, sur sa proposition, les ministres.
+i Le président de la République, élu pour sept ans au suffrage universel direct, est le chef de l'État. Il nomme le Premier ministre et, sur sa proposition, les ministres. Depuis 2026, la Constitution prévoit aussi un vice-président, nommé par lui.
 i Le Premier ministre est le chef du gouvernement ; il dirige son action.
 T À chacun sa part dans le travail de l'exécutif. | Range chaque mission.
 Le président de la République :: promulguer les lois ; être le chef des forces armées ; accréditer les ambassadeurs ; exercer le droit de grâce ; nommer le Premier ministre
 Le Premier ministre :: diriger l'action du gouvernement ; proposer les membres du gouvernement ; veiller à l'exécution des lois
 Un ministre :: diriger un seul domaine, comme la santé ; conduire l'administration de son département ; répondre aux députés sur son secteur
 O Après une élection présidentielle, une nouvelle équipe se met en place. | Remets les étapes dans l'ordre.
-les citoyens votent > le Conseil constitutionnel proclame les résultats > le président élu prête serment > il nomme le Premier ministre > le Premier ministre propose une liste de ministres > un décret nomme les ministres > chaque ministre prend son service > le gouvernement présente son projet de budget au Parlement
+les citoyens votent > le Conseil constitutionnel proclame les résultats > le président élu prête serment > le président nomme le Premier ministre > le Premier ministre propose une liste de ministres > un décret nomme les ministres > chaque ministre prend son service > le gouvernement présente son projet de budget au Parlement
 S Un journal a mélangé les rôles. | Dans chaque phrase, touche ce qui est faux.
 Le président de la République est élu pour [trois ans] au suffrage universel.
 Le Premier ministre est [élu par les maires], puis il forme son équipe.
@@ -130,11 +130,11 @@ Nombre de sessions ordinaires du Parlement par an => 3 | 0 20 1
 Durée du mandat d'un député => 5 ans | 0 20 1
 Voix nécessaires pour dépasser la moitié des 180 députés => 91 voix | 0 200 1
 O Une loi sur la protection des forêts est en préparation. | Remets les étapes de son parcours dans l'ordre.
-le gouvernement rédige un projet de loi > le texte est déposé à l'Assemblée nationale > une commission spécialisée l'examine et propose des amendements > les députés en débattent en séance publique > ils votent le texte > les sénateurs l'examinent et l'adoptent à leur tour > le président de la République le promulgue > la loi est publiée au Journal officiel
+le gouvernement rédige un projet de loi > le texte est déposé à l'Assemblée nationale > une commission de députés examine le texte et propose des amendements > les députés débattent du texte en séance publique > les députés votent le texte > les sénateurs examinent et adoptent le texte à leur tour > le président de la République promulgue la loi > la loi est publiée au Journal officiel
 T Les deux chambres partagent le vote de la loi, mais pas tout. | Range chaque élément.
-L'Assemblée nationale :: ses membres sont élus directement par les citoyens ; elle compte 180 membres ; elle peut renverser le gouvernement ; on peut s'y présenter dès 23 ans
-Le Sénat :: il représente les collectivités décentralisées ; il compte dix membres par région ; une partie de ses membres est nommée ; il faut 40 ans pour y siéger
-Les deux chambres :: elles votent les lois ; leur mandat dure cinq ans ; elles posent des questions au gouvernement
+L'Assemblée nationale :: des membres tous élus directement par les citoyens ; 180 membres ; le pouvoir de renverser le gouvernement ; des candidats acceptés dès 23 ans
+Le Sénat :: la représentation des collectivités décentralisées ; dix membres pour chaque région ; des membres nommés à côté des élus ; un âge minimal de 40 ans
+Les deux chambres :: le vote des lois ; un mandat de cinq ans ; des questions posées au gouvernement
 V Assister à une séance du Parlement demande un peu de vocabulaire. | Complète chaque phrase.
 Un texte de loi préparé par le gouvernement est un [projet] de loi.
 Un texte de loi écrit par une députée est une [proposition] de loi.
@@ -157,7 +157,7 @@ le témoin => il raconte ce qu'il a vu, sous serment
 la partie civile => la victime qui demande réparation
 l'interprète => il traduit pour celui qui ne comprend pas la langue du procès
 O Un vol a été commis dans une boutique d'Ebolowa. L'affaire va jusqu'au tribunal. | Remets les étapes dans l'ordre.
-la commerçante porte plainte > la police recherche des preuves et entend des témoins > un suspect est interrogé avec son avocat > le procureur décide de le poursuivre > l'audience s'ouvre au tribunal > le procureur accuse, puis l'avocat plaide > le juge rend sa décision > le condamné fait appel devant la cour d'appel
+la commerçante porte plainte > la police recherche des preuves et entend des témoins > un suspect est interrogé avec son avocat > le procureur décide de poursuivre le suspect > l'audience s'ouvre au tribunal > le procureur accuse, puis l'avocat plaide > le juge rend sa décision > le condamné fait appel devant la cour d'appel
 T Un voisin fâché, un vol, une facture impayée : le tribunal ne traite pas tout de la même façon. | Range chaque affaire.
 Affaire civile : un conflit entre des personnes :: une locataire et son bailleur s'opposent sur le loyer ; deux frères réclament le même héritage ; un client exige le remboursement d'un meuble ; un couple demande le divorce
 Affaire pénale : la société punit une infraction :: un homme a volé une moto ; une bande a attaqué un car ; un fonctionnaire a détourné de l'argent ; un conducteur ivre a blessé un piéton ; une femme a reçu des menaces de mort
@@ -222,7 +222,7 @@ Peinture = 10
 Savon = 5
 Reste = 15
 O On demande à la mère de Loïc de payer « pour le café » afin d'obtenir un papier gratuit. | Remets ses démarches dans l'ordre.
-l'agent réclame de l'argent en cachette > elle demande poliment quel est le tarif officiel > il insiste sans vouloir donner de reçu > elle refuse de payer et note la date, l'heure et le bureau > elle va voir le chef du service > elle dépose une plainte écrite avec ces renseignements > une enquête interne est ouverte > l'agent est sanctionné et le papier est remis sans frais
+l'agent réclame de l'argent en cachette > la mère demande poliment quel est le tarif officiel > l'agent insiste sans vouloir donner de reçu > la mère refuse de payer et note la date, l'heure et le bureau > la mère va voir le chef du service, ses notes en main > la mère dépose une plainte écrite, sur le conseil du chef du service > une enquête interne est ouverte > l'agent est sanctionné et le papier est remis sans frais
 # Les déviances sociales
 @ e05 Protéger sa santé et celle des autres
 = e4-drogues La toxicomanie
@@ -230,7 +230,7 @@ i La toxicomanie est la dépendance à une drogue : le corps ou l'esprit la réc
 i Alcool, tabac, cannabis, comprimés détournés, colle respirée : toutes ces substances abîment un cerveau qui grandit encore.
 i La dépendance est une maladie. On peut en sortir avec de l'aide médicale et des proches.
 O Personne ne décide un matin de devenir dépendant. L'histoire de Hervé montre comment on y arrive, et comment on en sort. | Remets les étapes dans l'ordre.
-des amis proposent un comprimé à Hervé pour « tenir » > il accepte une première fois par curiosité > il en reprend chaque samedi > bientôt, il ne peut plus s'en passer un seul jour > il vend son téléphone pour en acheter > un matin, il s'écroule en classe > sa sœur le conduit à l'hôpital > un médecin et un psychologue le suivent plusieurs mois > il reprend le football et ses études
+des amis proposent un comprimé à Hervé pour « tenir » > Hervé accepte une première fois par curiosité > Hervé reprend un comprimé chaque samedi > bientôt, Hervé a besoin de comprimés tous les jours > Hervé vend son téléphone pour payer sa dose de chaque jour > un matin, Hervé s'écroule en classe > la sœur de Hervé le conduit à l'hôpital > un médecin et un psychologue suivent Hervé plusieurs mois > Hervé, guéri, reprend le football et ses études
 T Une drogue ne frappe pas seulement celui qui la prend. | Range chaque conséquence.
 Pour la santé :: des trous de mémoire ; une overdose qui peut tuer ; des poumons abîmés ; un sommeil détruit
 Pour la famille et les études :: des mensonges répétés aux parents ; des objets volés à la maison ; des absences en classe ; un anniversaire oublié et une mère en larmes
@@ -335,17 +335,17 @@ Plus tard, des responsables ont joué sur l'origine pour garder un poste ou gagn
 Le tribalisme n'est donc pas une fatalité : c'est un [comportement], et un comportement peut [changer].
 + immobiles ~ Les migrations montrent le contraire. ; pétrole ; pleuvoir ; maladie
 O Dans une classe de 4e à Bafia, deux groupes ne se parlent plus. Leur professeure propose un projet. | Remets les étapes dans l'ordre.
-la professeure constate que la classe s'est coupée en deux > elle fait écrire à chacun, sans nom, ce qui l'a blessé > elle lit les papiers à voix haute > la classe reconnaît que les mêmes blessures existent des deux côtés > on forme des équipes mélangées par tirage au sort > chaque équipe recueille un conte dans plusieurs langues > les contes sont traduits et illustrés ensemble > le livre est présenté aux parents réunis
+la professeure constate que la classe s'est coupée en deux > chaque élève écrit sur un papier sans nom ce qui l'a blessé > la professeure lit les papiers à voix haute > la classe reconnaît que les mêmes blessures existent des deux côtés > on forme des équipes mélangées par tirage au sort > chaque équipe recueille un conte dans plusieurs langues > les contes sont traduits et illustrés ensemble > le livre est présenté aux parents réunis
 @ e07 Le respect et le cadre de vie
 = e4-harcelement Le harcèlement à l'école
 i Le harcèlement est une violence répétée, sur une personne qui a du mal à se défendre : insultes, coups, mise à l'écart, messages.
 i Les témoins ont un grand pouvoir : leur rire encourage, leur parole arrête.
 i La victime n'est jamais coupable. Parler n'est pas trahir, c'est protéger.
 T Dans un harcèlement, il y a plus de deux personnes. | Range chaque attitude selon le rôle.
-Auteur :: il cherche à dominer ; il recommence chaque jour ; il dit « c'était pour rire »
-Victime :: elle invente des maux de ventre le matin ; elle mange seule ; elle se sent honteuse sans raison
-Témoin qui laisse faire :: il rit pour ne pas être visé ; il filme sans intervenir ; il se tait et baisse les yeux
-Témoin qui protège :: il s'assoit à côté de la victime ; il prévient la surveillante ; il dit au groupe d'arrêter
+Auteur :: chercher à dominer ; recommencer chaque jour ; dire « c'était pour rire »
+Victime :: inventer des maux de ventre le matin ; manger loin des autres ; avoir honte sans raison
+Témoin qui laisse faire :: rire pour ne pas être visé ; filmer sans intervenir ; se taire et baisser les yeux
+Témoin qui protège :: s'asseoir à côté de l'élève isolé ; prévenir la surveillante ; dire au groupe d'arrêter
 S Les parents d'Ingrid relisent son journal intime. | Dans chaque phrase, touche le signe de harcèlement.
 Lundi : {j'ai eu douze en anglais}, et [on a encore caché mon sac].
 Mardi : [encore une fois, personne ne veut de moi dans son équipe], {il faisait beau}.
@@ -354,7 +354,7 @@ Jeudi : [ils ont créé un groupe pour se moquer de mes dents], {j'ai aidé mama
 Vendredi : {le professeur était absent}, [on m'attendait à la sortie pour me pousser].
 Samedi : [quarante messages d'insultes avant midi], {puis je suis allée au marché}.
 O Au collège de Loum, une équipe s'occupe des cas de harcèlement. | Remets les étapes de son travail dans l'ordre.
-une élève témoin glisse un mot dans la boîte de signalement > la surveillante lit le mot et prévient l'équipe > l'équipe reçoit d'abord la victime, seule et au calme > elle met la victime à l'abri > elle entend séparément chaque auteur > elle convoque les parents des uns et des autres > une sanction et une réparation sont décidées > pendant plusieurs semaines, l'équipe vérifie que tout s'est arrêté
+une élève témoin glisse un mot dans la boîte de signalement > la surveillante lit le mot et prévient l'équipe > l'équipe reçoit d'abord la victime, seule et au calme > l'équipe met la victime à l'abri avant de voir les auteurs > l'équipe entend séparément chaque auteur > l'équipe raconte ces entretiens aux parents des uns et des autres > une sanction et une réparation sont décidées > pendant plusieurs semaines, l'équipe vérifie que tout s'est arrêté
 X Un ancien harceleur, devenu délégué, écrit dans le journal du collège. | Complète le texte avec les étiquettes.
 En 6e, je me moquais chaque jour d'un garçon qui [bégayait]. Je croyais être drôle, parce que les autres [riaient].
 Un matin, sa place est restée [vide]. Il ne voulait plus venir à l'école. J'ai compris que mes mots étaient des [coups].
@@ -385,5 +385,5 @@ Pollution de l'eau :: du savon et de la soude rejetés dans un ruisseau ; des la
 Pollution sonore :: des haut-parleurs jusqu'à l'aube ; des klaxons devant l'hôpital ; une scierie sans mur de protection
 Pollution du sol :: des piles jetées dans un champ ; un pesticide répandu en excès ; des sacs en plastique enfouis
 O Une menuiserie bruyante s'est installée à côté d'une école de Sangmélima. | Remets les étapes de l'action des élèves dans l'ordre.
-les élèves notent les heures où le bruit gêne les cours > ils font constater le problème à la directrice > ils rencontrent le menuisier et écoutent ses contraintes > ils lui proposent de scier pendant les récréations et le soir > il refuse > la directrice écrit à la commune > un agent vient mesurer le bruit > la commune impose un mur de protection et des horaires > les cours reprennent dans le calme
+les élèves notent les heures où le bruit gêne les cours > les élèves montrent leurs notes à la directrice > les élèves rencontrent le menuisier et écoutent ses contraintes > les élèves proposent au menuisier de scier pendant les récréations et le soir > le menuisier refuse > la directrice écrit à la commune > un agent vient mesurer le bruit > la commune impose un mur de protection et des horaires > les cours reprennent dans le calme
 `, { classe: { curriculum: "CM-FR", level: "QUATRIEME" } });

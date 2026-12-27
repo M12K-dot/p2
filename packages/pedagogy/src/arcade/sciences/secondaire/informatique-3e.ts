@@ -15,7 +15,7 @@ Le bus d'adresses => indique quelle case de la mémoire est visée
 Le bus de commande => porte les signaux « lire » et « écrire »
 La mémoire morte => garde les instructions du premier démarrage
 O Le programme demande d'additionner deux nombres rangés en mémoire. | Remets dans l'ordre le trajet de cette instruction.
-Le processeur demande l'instruction à la mémoire > L'instruction arrive par le bus de données > L'unité de commande la décode > Le processeur demande les deux nombres à la mémoire > Les deux nombres arrivent dans les registres > L'UAL les additionne > Le résultat est placé dans un registre > Le résultat est écrit en mémoire
+Le processeur demande l'instruction à la mémoire > L'instruction arrive par le bus de données > L'unité de commande décode l'instruction > Le processeur demande les deux nombres à la mémoire > Les deux nombres arrivent dans les registres > L'UAL additionne les deux nombres > Le résultat est placé dans un registre > Le résultat est écrit en mémoire
 T Toutes les mémoires ne se ressemblent pas : durée, taille et usage changent. | Range chaque description.
 Mémoire vive (RAM) :: elle se vide quand le courant s'arrête ; elle contient le texte que l'on est en train de taper ; on ajoute une barrette pour ouvrir plus de programmes ; elle reçoit une copie du système au démarrage
 Mémoire morte (ROM) :: elle contient les toutes premières instructions ; elle est lue avant même que le disque soit trouvé ; elle garde son contenu sans courant, mais on n'y range pas ses fichiers
@@ -228,7 +228,7 @@ B5 = 120
 B6 = 40
 B7 = 100
 O Le club de lecture veut présenter ses chiffres sous forme d'histogramme. | Remets les étapes dans l'ordre.
-Saisir les données avec leurs titres > Sélectionner la plage de données > Ouvrir l'onglet Insertion > Choisir l'histogramme > Le graphique apparaît dans la feuille > Lui donner un titre et nommer ses axes > Regarder l'aperçu avant impression > Imprimer la feuille
+Saisir les données avec leurs titres > Sélectionner la plage de données > Ouvrir l'onglet Insertion > Choisir l'histogramme > Le graphique apparaît dans la feuille > Donner un titre au graphique et nommer ses axes > Regarder l'aperçu avant impression > Imprimer la feuille
 S Règle de mise en forme : une note strictement inférieure à 10 passe en rouge. | Touche toutes les notes qui deviennent rouges.
 Awa : {12} [8] {15} {10}
 Blaise : [9,5] {11} [6] {14}
@@ -269,7 +269,7 @@ S Un faux est presque parfait… sauf un détail. | Touche le détail qui trahit
 {Un journal connu est cité}, mais [il n'a jamais publié cet article].
 = i3-cybercriminalite Cybercriminalité et données personnelles
 i Au Cameroun, la loi du 21 décembre 2010 punit la cybercriminalité ; celle du 23 décembre 2024 protège les données personnelles.
-i Une donnée personnelle permet de reconnaître quelqu'un. La santé, les croyances et les opinions demandent une protection renforcée.
+i Une donnée personnelle permet de reconnaître quelqu'un. Les données dites sensibles (santé, croyances, opinions) demandent encore plus de prudence.
 R Derrière un écran, un délit reste un délit. | Relie chaque délit à un exemple.
 L'usurpation d'identité => ouvrir un compte au nom et avec la photo d'un voisin
 L'accès frauduleux => entrer dans l'ordinateur d'une mairie sans autorisation
@@ -397,7 +397,7 @@ Parallélogramme :: Lire(prix) ; Écrire(total) ; Écrire("Merci") ; Lire(a, b)
 Rectangle :: total ← prix * 3 ; i ← i + 1 ; somme ← 0 ; moyenne ← somme / 5
 Losange :: note >= 10 ? ; stock = 0 ? ; a > b ? ; âge < 12 ?
 O Avant d'arriver sur ton téléphone, une application passe par plusieurs étapes. | Remets les étapes dans l'ordre.
-Analyser le besoin de l'utilisateur > Écrire le cahier des charges > Concevoir l'algorithme > Le traduire dans un langage de programmation > Tester le programme > Corriger les erreurs trouvées > Livrer le logiciel > Assurer sa maintenance
+Analyser le besoin de l'utilisateur > Écrire le cahier des charges > Concevoir l'algorithme > Traduire l'algorithme dans un langage de programmation > Tester le programme > Corriger les erreurs trouvées > Livrer le logiciel > Assurer sa maintenance
 X Une coopérative de cacao de Mbalmayo veut un logiciel pour suivre ses pesées. | Complète le récit avec les acteurs et les mots du métier.
 La coopérative commande et paie le logiciel : c'est le [client].
 L'[analyste] l'écoute et décrit le besoin.

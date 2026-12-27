@@ -41,7 +41,7 @@ const X = (lon: number) => Math.round((lon - 8.1) * 27 + 60), Y = (lat: number) 
 const CARTE: Shape[] = [path(`M${CONTOUR.map(([a, b]) => `${X(a)} ${Y(b)}`).join("L")}z`, "ink", { fill: "soft", w: 2 })];
 
 type Plateau = (nudge: number) => Scene;
-function plateau(kind: string, st: Two, q: Two, rows: string[], hints: Two[], at: string): Plateau {
+function plateau(kind: string, st: Two, q: Two, rows: string[], hints: Two[], at: string, sec = false): Plateau {
   const long = (s: string, n: number) => { if (s.length > n) throw new Error(`trop long (${s.length}) : ${s}`); return s; };
   if (kind === "T") {
     const bins: Two[] = [], items: Item[] = [];
@@ -63,6 +63,7 @@ function plateau(kind: string, st: Two, q: Two, rows: string[], hints: Two[], at
   if (kind === "C") {
     const places = rows.map((row) => { const [name, pos] = cut(row, "@", at), [a, b] = pos.split(" ").map(Number); return { name, x: X(a!), y: Y(b!) }; });
     const pic = [...CARTE, ...places.map((p) => disc(p.x, p.y, 3.5, "clay", "clay"))], extra: Two[] = [];
+    if (sec) { const cases = beside(places, 360, 312); return () => (r, d, c) => legende(r, d, c, st, q, pic, [360, 312], cases, extra, hints); }
     const spots = places.map((p): Spot => { const left = p.x > 160; return [left ? p.x + 6 : p.x - 88, p.y - 11, 82, 22, p.name, p.name]; });
     return () => (r, d, c) => legende(r, d, c, st, q, pic, [360, 312], spots, extra, hints);
   }
@@ -142,17 +143,24 @@ function tokens(row: string, at: string): (readonly [string, boolean])[] {
   // « mot ! » : la ponctuation séparée reste avec le mot d'avant
   return out.reduce<(readonly [string, boolean])[]>((a, w) => { const p = a.at(-1); if (p && /^[:;!?»…–]+$/.test(w[0])) a[a.length - 1] = [`${p[0]}\u00a0${w[0]}`, p[1]]; else if (p && /(^|\s)«$/.test(p[0])) a[a.length - 1] = [`${p[0]}\u00a0${w[0]}`, w[1]]; else a.push(w); return a; }, []).map((w) => { if (/[[\]{}]/.test(w[0])) throw new Error(`crochets mal placés : ${row} (${at})`); return w; });
 }
-/** Les étiquettes d'une carte, à côté de leur point, sans se chevaucher ni sortir du cadre. */
+/** Les étiquettes d'une carte, à côté de leur point, sans se chevaucher ni sortir du cadre. Un lieu sans place passe en premier, et on recommence. */
 function beside(places: readonly { name: string; x: number; y: number }[], w: number, h: number): Spot[] {
-  const W = 84, H = 26, taken: [number, number][] = [], out: Spot[] = [];
-  for (const p of places) {
-    const tries: [number, number][] = [];
-    for (const dy of [0, -14, 14, -26, 26, -40, 40]) for (const left of p.x > w / 2 ? [true, false] : [false, true]) tries.push([left ? p.x - W - 7 : p.x + 7, p.y - H / 2 + dy]);
-    const ok = tries.find(([x, y]) => x >= 0 && x + W <= w && y >= 0 && y + H <= h && taken.every(([a, b]) => x + W <= a || a + W <= x || y + H <= b || b + H <= y) && places.every((o) => o.x < x - 2 || o.x > x + W + 2 || o.y < y - 2 || o.y > y + H + 2));
-    if (!ok) throw new Error(`carte : pas de place pour « ${p.name} »`);
-    taken.push(ok); out.push([ok[0], ok[1], W, H, p.name, p.name]);
+  const W = 84, H = 26;
+  let turn = places.map((_, i) => i), stuck = -1;
+  for (let go = 0; go < 40; go++) {
+    const taken = new Map<number, [number, number]>(); stuck = -1;
+    for (const i of turn) {
+      const p = places[i]!, tries: [number, number][] = [];
+      for (const dy of [0, -14, 14, -26, 26, -40, 40]) for (const left of p.x > w / 2 ? [true, false] : [false, true]) tries.push([left ? p.x - W - 7 : p.x + 7, p.y - H / 2 + dy]);
+      tries.push([p.x - W / 2, p.y - H - 7], [p.x - W / 2, p.y + 7]);
+      const ok = tries.find(([x, y]) => x >= 0 && x + W <= w && y >= 0 && y + H <= h && [...taken.values()].every(([a, b]) => x + W <= a || a + W <= x || y + H <= b || b + H <= y) && places.every((o) => o.x < x - 2 || o.x > x + W + 2 || o.y < y - 2 || o.y > y + H + 2));
+      if (!ok) { stuck = i; break; }
+      taken.set(i, ok);
+    }
+    if (stuck < 0) return places.map((p, i): Spot => [taken.get(i)![0], taken.get(i)![1], W, H, p.name, p.name]);
+    turn = [stuck, ...turn.filter((x) => x !== stuck)];
   }
-  return out;
+  throw new Error(`carte : pas de place pour « ${places[stuck]!.name} »`);
 }
 
 export type Fiches = { defs: Record<string, SciDef>; scenes: Scenes; programme: string };
@@ -167,7 +175,7 @@ export function fiches(subject: string, text: string, o: { level?: "CM2" | "CLAS
   let lesson: { id: string; title: string; gens: string[]; sortes: Set<string> } | null = null, notion: { name: string; title: string; hints: Two[]; boards: { kind: string; head: string; rows: string[] }[] } | null = null;
   const closeNotion = () => {
     if (!notion) return;
-    const n = notion, b = n.boards.map((x) => { const [st, q] = cut(x.head, "|", n.name); return plateau(x.kind, two(st), two(q), x.rows, n.hints, n.name)(0); });
+    const n = notion, b = n.boards.map((x) => { const [st, q] = cut(x.head, "|", n.name); return plateau(x.kind, two(st), two(q), x.rows, n.hints, n.name, !!sec)(0); });
     if (b.length !== 4 || !n.hints.length) throw new Error(`${n.name} : quatre plateaux et une règle attendus, ${b.length} trouvés`);
     // « … ~ pourquoi ; suite » : un point-virgule de trop coupe l'explication et crée une fausse étiquette
     if (sec) for (const x of n.boards) for (const l of x.rows) if (l.includes(" :: ") || l.startsWith("+ ")) for (const w of l.replace(/^.*? :: /, "").split(" ; ")) if (/ ~ .*[^.!?…»)]$/.test(w) || w.split("«").length !== w.split("»").length) throw new Error(`${n.name} : étiquette coupée par un point-virgule, ou explication sans point : ${w}`);

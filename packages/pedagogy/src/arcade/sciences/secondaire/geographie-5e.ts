@@ -138,7 +138,7 @@ i Les milieux équatoriaux s'étendent près de l'équateur : Amazonie, bassin d
 i Activités anciennes : chasse, pêche, cueillette, agriculture itinérante sur brûlis. Activités récentes : plantations, exploitation du bois, mines.
 i Le sol de la forêt est fragile : sans arbres, la pluie emporte vite ce qui le nourrit.
 O Dans la forêt de Djoum, une famille ouvre un nouveau champ. Cette agriculture se déplace, d'où son nom : l'agriculture itinérante sur brûlis. | Remets les étapes dans l'ordre.
-on choisit une parcelle de forêt > on coupe les arbres et les lianes > on laisse sécher le bois plusieurs semaines > on y met le feu > on sème dans la cendre, qui nourrit le sol > on récolte pendant deux ou trois ans > le sol s'épuise et les récoltes baissent > on laisse la forêt repousser et on défriche plus loin
+on choisit une parcelle de forêt > on coupe les arbres et les lianes > on laisse sécher le bois plusieurs semaines > on met le feu au bois sec > on sème dans la cendre, qui nourrit le sol > on récolte pendant deux ou trois ans > le sol s'épuise et les récoltes baissent > on laisse la forêt repousser et on défriche plus loin
 W Trois grandes forêts chaudes entourent la Terre comme une ceinture verte, le long de la ligne pointillée de l'équateur. L'Amazonie est en Amérique du Sud, le bassin du Congo en Afrique ; en Asie du Sud-Est, il y a l'île de Bornéo, puis la Nouvelle-Guinée, plus à l'est. | Place chaque milieu équatorial.
 Amazonie @ -63 -4
 Congo @ 21 1
@@ -205,7 +205,7 @@ Ce voyage de chaque année s'appelle la [transhumance]. Le chemin suit des [pist
 Aux premières [pluies], tout le monde remonte.
 + neiges ; exode ~ L'exode est un départ sans retour prévu. ; océans ; gelée
 O À Yagoua, dans la plaine du Logone, un casier est une parcelle entourée de petites digues. | Remets les travaux du riziculteur dans l'ordre.
-il laboure le casier > il ouvre la vanne pour faire entrer l'eau > il aplanit la boue avec une planche > il repique les jeunes plants en lignes > il arrache les mauvaises herbes > les épis se remplissent et jaunissent > il vide l'eau du casier > il coupe les gerbes à la faucille > il bat les épis pour détacher les grains
+on laboure le casier encore sec > on ouvre la vanne pour faire entrer l'eau > on aplanit la boue avec une planche > on repique les jeunes plants en lignes > on arrache les mauvaises herbes > les épis se remplissent et jaunissent > on vide l'eau du casier > on coupe les gerbes à la faucille > on bat les épis pour détacher les grains
 T Éleveurs et cultivateurs partagent la même savane : ils peuvent s'aider ou se gêner. | Range chaque situation.
 Ils s'entraident :: les bœufs mangent les tiges de mil après la récolte ; le fumier enrichit le champ ; le lait s'échange contre du maïs ; un bœuf tire la charrue du voisin
 Ils se gênent :: un troupeau piétine des cotonniers ; un champ barre la piste du bétail ; le seul point d'eau est clôturé ; des bœufs passent avant la récolte
@@ -257,13 +257,13 @@ Arabie @ 49 21
 Atacama @ -69 -24
 Victoria @ 129 -28
 R Rien n'est laissé au hasard dans la vie d'un nomade ou d'un oasien. | Relie chaque chose à son utilité.
-le dromadaire => il marche plusieurs jours sans boire et porte les charges
-la tente en peau ou en toile => elle se démonte et suit la famille
-le turban => il protège la tête et la bouche du soleil et du sable
+le dromadaire => marche plusieurs jours sans boire et porte les charges
+la tente en peau ou en toile => se démonte et suit la famille
+le turban => protège la tête et la bouche du soleil et du sable
 le palmier dattier => ses fruits nourrissent et son ombre abrite les jardins
 la maison en terre à petites fenêtres => ses murs épais gardent la fraîcheur
-le puits => il donne accès à l'eau cachée sous le sol
-la plaque de sel => elle se vend au loin, transportée par la caravane
+le puits => donne accès à l'eau cachée sous le sol
+la plaque de sel => se vend au loin, transportée par la caravane
 T À Agadez, au Niger, trois façons de vivre au désert se croisent sur le même marché. | Range chaque activité.
 Le nomade :: il déplace son troupeau de chèvres ; il conduit une caravane de sel ; il dort sous la tente ; il suit la pluie et les pâturages
 L'oasien :: il cultive des légumes sous les palmiers ; il répare les rigoles d'irrigation ; il récolte les dattes ; il habite un village fixe près de la source
@@ -287,7 +287,7 @@ Boisson = 20
 Jardin = 90
 Animaux = 40
 O Un village proche de Kaélé attend son forage. Chaque étape compte, y compris après l'installation. | Remets les étapes dans l'ordre.
-les habitants forment un comité de l'eau > un technicien cherche où passe la nappe > une machine perce le sol > on descend un tube dans le trou > on installe la pompe > un laboratoire analyse l'eau > les familles commencent à puiser > chacune verse une petite somme pour les réparations
+les habitants forment un comité de l'eau > un technicien cherche où passe la nappe > une machine perce le sol > on descend un tube dans le trou > on installe la pompe > un laboratoire analyse l'eau tirée par la pompe > les familles commencent à puiser > chaque famille paie l'eau déjà puisée, pour les futures réparations
 S Le long du Logone et dans les villes, l'eau est source de vie, mais aussi de soucis. | Dans chaque phrase, touche la mauvaise habitude à corriger.
 {On nettoie le caniveau le samedi}, puis [on y jette les ordures le lundi].
 [Des latrines ont été creusées à cinq mètres du puits], {derrière l'école}.
@@ -326,7 +326,7 @@ S Une planteuse de la Lékié et un ingénieur agricole parlent du même village
 [L'exploitant emprunte à la banque], {comme un commerçant}.
 T Au village, les travaux et les constructions disent comment on vit. | Range chaque élément.
 Habitat :: une case ronde au toit de paille ; une maison en briques de terre ; une concession entourée d'un mur ; des maisons alignées le long de la route
-Travail de la terre :: un champ de mil et de niébé mélangés ; un grenier sur pilotis ; une jachère où pousse l'herbe ; un attelage de bœufs
+Travail de la terre :: un champ de mil et de niébé mélangés ; un canal creusé pour arroser le riz ; une jachère où pousse l'herbe ; un attelage de bœufs
 Services :: un dispensaire ; une école primaire ; un marché tous les huit jours ; un moulin à maïs payant
 X Ousmanou revient dans son village du Mayo-Danay après dix ans d'absence. | Complète le texte avec les étiquettes.
 Les greniers en [terre] sont toujours là, à côté des cases. Mais une [antenne] permet maintenant de téléphoner.
@@ -336,7 +336,7 @@ Le dimanche, le [marché] réunit tous les villages voisins. La campagne [change
 + métro ; disparaît ~ Le village est toujours là, et même plus peuplé. ; neige ; forêt ~ Le Mayo-Danay est une plaine d'herbes et de champs, pas une région de forêt.
 = g5-villes Les villes d'Afrique
 i La population des villes africaines augmente très vite, par les naissances et par l'arrivée de ruraux.
-i Les plus grandes agglomérations : Le Caire, Kinshasa et Lagos, avec plus de 15 millions d'habitants chacune vers 2024.
+i Les plus grandes agglomérations : Le Caire, Kinshasa et Lagos, avec plus de 15 millions d'habitants chacune vers 2024, d'après les projections de l'ONU de 2018.
 i Une ville africaine associe souvent un centre d'affaires, des quartiers aisés et de vastes quartiers bâtis sans plan.
 A Le Caire est près du delta du Nil, Lagos au bord du golfe de Guinée, Kinshasa sur le fleuve Congo, Nairobi sur les hauts plateaux de l'Est, Johannesburg au nord-est de l'Afrique du Sud, Dakar à la pointe ouest du continent. | Place chaque grande ville.
 Le Caire @ 31.2 30
@@ -345,7 +345,7 @@ Kinshasa @ 15.3 -4.3
 Nairobi @ 36.8 -1.3
 Johannesburg @ 28 -26.2
 Dakar @ -17.4 14.7
-B Agglomérations africaines vers 2024, en millions d'habitants, estimations arrondies de l'ONU : Le Caire, 23 ; Kinshasa et Lagos, 6 de moins que Le Caire ; Luanda, 10 ; Dar es Salaam, 2 de moins que Luanda ; Johannesburg et Abidjan, 6 chacune. | Règle la population de chaque ville.
+B Agglomérations africaines vers 2024, en millions d'habitants, projections de l'ONU de 2018, arrondies : Le Caire, 23 ; Kinshasa et Lagos, 6 de moins que Le Caire ; Luanda, 10 ; Dar es Salaam, 2 de moins que Luanda ; Johannesburg et Abidjan, 6 chacune. | Règle la population de chaque ville.
 Le Caire = 23
 Kinshasa = 17
 Lagos = 17
@@ -369,13 +369,13 @@ i Les petits métiers sont des activités exercées sans contrat ni grand capita
 i Ils nourrissent des millions de familles et rendent service, mais le revenu change chaque jour et la protection sociale manque.
 i S'enregistrer, se former et épargner ensemble permet de passer du petit métier à l'entreprise.
 R De Kousseri à Limbé, la rue est un grand atelier. | Relie chaque petit métier au service qu'il rend.
-le call-boxeur => il vend du crédit et fait des transferts d'argent
-le moto-taximan => il transporte un passager dans les rues étroites
-le pousseur => il livre des sacs lourds dans une charrette à bras
-la bayam-sellam => elle achète au village et revend au marché
-le vulcanisateur => il répare les pneus crevés
-le cordonnier => il recoud les chaussures
-la tresseuse => elle coiffe ses clientes sous un parasol
+le call-boxeur => vend du crédit et fait des transferts d'argent
+le moto-taximan => transporte un passager dans les rues étroites
+le pousseur => livre des sacs lourds dans une charrette à bras
+la bayam-sellam => achète au village et revend au marché
+le vulcanisateur => répare les pneus crevés
+le cordonnier => recoud les chaussures
+la tresseuse => coiffe ses clientes sous un parasol
 G Blandine vend des beignets et de la bouillie devant un lycée de Garoua. Un bon commerçant sépare toujours ses dépenses de son gain. | Calcule et règle la valeur.
 Dépense 4 000 FCFA, ventes 7 000 FCFA : gain du jour => 3000 FCFA | 0 10000 100
 60 beignets vendus 50 FCFA chacun : recette => 3000 FCFA | 0 10000 100
@@ -387,7 +387,7 @@ X Didier, 24 ans, répare des téléphones dans une petite guérite de Bafoussam
 Il a appris le métier chez un [patron], pendant deux ans, sans aller dans une école. Il n'a pas de [contrat] ni de salaire fixe : son gain dépend des [clients] du jour.
 Son activité appartient au secteur [informel]. S'il tombe malade, personne ne le paie, car il n'a pas d'[assurance].
 Avec dix collègues, il cotise à une [tontine]. Grâce à elle, il achètera un meilleur [outillage] et prendra à son tour un apprenti.
-+ avion ; retraite ~ Sans contrat ni cotisation, il n'aura justement pas de pension. ; public ~ Le secteur public, c'est l'État et ses fonctionnaires. ; diplômé
++ avion ; ministre ~ Un ministre dirige une administration, il ne forme pas d'apprentis. ; public ~ Le secteur public, c'est l'État et ses fonctionnaires. ; diplômé
 T Faut-il aider les petits métiers à grandir ? Pour en débattre, il faut des arguments clairs. | Range chaque argument.
 Un avantage :: ils donnent du travail aux jeunes ; ils vendent en petites quantités, à prix bas ; ils réparent au lieu de jeter ; on peut commencer avec peu d'argent
 Une difficulté :: le revenu change tous les jours ; des étals occupent le trottoir ; il n'y a pas de congé de maladie ; des enfants travaillent au lieu d'étudier
@@ -405,7 +405,7 @@ S Une classe de 5e enquête dans un quartier de Douala, carnet en main. | Dans c
 {Les élèves passent sur la planche}, car [l'eau sale stagne devant la porte].
 [Une odeur de brûlé vient d'un tas de pneus], {à cent mètres du dispensaire}.
 O L'inondation d'un quartier commence souvent loin de là, par un geste sans importance. | Remets l'enchaînement dans l'ordre.
-quelqu'un jette un sac plastique dans la rigole > d'autres sacs s'y accrochent > le drain se bouche > un gros orage éclate > l'eau ne peut plus s'écouler > elle entre dans les maisons > elle laisse des flaques pendant des jours > les moustiques s'y reproduisent > les cas de paludisme augmentent
+quelqu'un jette un sac plastique dans la rigole > des ordures s'entassent derrière le sac > le drain se bouche > un gros orage éclate > l'eau ne peut plus s'écouler > l'eau entre dans les maisons > l'inondation laisse des flaques pendant des jours > les moustiques se reproduisent dans les flaques > les cas de paludisme augmentent
 T Tout le monde a un rôle contre les nuisances. | Range chaque action selon celui qui doit la faire.
 L'habitant :: baisser le volume de sa radio ; mettre ses ordures dans le bac ; balayer devant sa porte ; ne pas brûler de pneus
 La mairie :: placer des bacs dans chaque quartier ; faire curer les drains ; organiser le marché ; ouvrir une ligne de bus
@@ -428,7 +428,7 @@ T Chaque car qui relie Bafia à Yaoundé transporte bien plus que des voyageurs.
 De la campagne vers la ville :: des régimes de plantain ; du poisson fumé du fleuve ; des sacs de charbon de bois ; du bétail sur pied ; un jeune qui cherche du travail
 De la ville vers la campagne :: des tôles et du ciment ; des médicaments ; l'argent envoyé par un oncle ; des cahiers neufs ; un réparateur de forage ; des engrais
 O Une tomate de Foumbot arrive à Douala en moins de deux jours, après être passée entre plusieurs mains. | Remets le trajet dans l'ordre.
-la cultivatrice cueille les tomates encore fermes > elle les range dans des paniers > un porteur les descend au bord de la route > une grossiste achète les paniers et négocie le prix > un camion roule toute la nuit > on décharge au grand marché de Douala > des détaillantes se partagent les paniers > une mère de famille en achète un petit tas
+la cultivatrice cueille les tomates encore fermes > la cultivatrice range les tomates dans des paniers > un porteur descend les paniers au bord de la route > une grossiste achète les paniers et négocie le prix > un camion chargé de paniers roule toute la nuit > on décharge le camion au grand marché de Douala > des détaillantes se partagent les paniers > une mère de famille achète un petit tas de tomates
 C Des villes moyennes servent de trait d'union : on y rassemble les récoltes. Foumbot, dans l'Ouest, pour les légumes ; Obala, au nord de Yaoundé, pour les fruits ; Bélabo, sur le chemin de fer, à l'est ; Ngaoundéré pour les bœufs ; Guider, au nord de Garoua, pour l'oignon et l'arachide. | Place chaque ville de collecte.
 Guider @ 13.95 9.93
 Ngaoundéré @ 13.58 7.33

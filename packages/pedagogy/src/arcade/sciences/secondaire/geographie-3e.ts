@@ -42,7 +42,7 @@ T Une bonne description range les informations par thème. | Range chaque note p
 Relief et sols :: des collines arrondies ; un horizon monotone vers 650 m ; une terre rouge et argileuse ; les sept collines de Yaoundé
 Climat :: quatre saisons ; environ 1 500 mm de pluie par an ; une température presque égale toute l'année
 Végétation et faune :: des arbres de cinquante mètres ; des gorilles dans la réserve du Dja ; des lianes et des fougères
-Activités humaines :: des cacaoyères de la Lékié ; des grumes chargées à l'est ; une piste rouge vers un village
+Activités humaines :: des cacaoyères de la Lékié ; des grumes chargées à l'est ; une scierie au bord de la route
 O La Sanaga, longue de plus de 900 km, éclaire une grande partie du pays. | Descends le fleuve, de l'amont vers l'océan.
 le barrage de Lom Pangar, sur le Lom > la rencontre du Lom et du Djerem > le pont ferroviaire de Goyoum > le barrage de Nachtigal, au nord de Yaoundé > la rencontre avec le Mbam > le barrage de Song Loulou > le barrage d'Édéa > l'embouchure, dans l'Atlantique
 R Entre la forêt et le fleuve, chaque localité a trouvé son rôle. | Relie chaque lieu à ce qui le distingue.
@@ -96,7 +96,7 @@ Des gaz s'accumulent au fond de lacs de cratère. => Une catastrophe a frappé N
 i C'est un vaste plateau de 900 à 1 500 m d'altitude, étiré d'est en ouest. Au nord, il se termine par une haute falaise.
 i On l'appelle le « château d'eau » du Cameroun : ses rivières partent vers quatre bassins (Atlantique, Congo, Niger, lac Tchad).
 i Climat tropical humide et frais, savanes, faible densité, grand élevage de bœufs. Le sous-sol contient de la bauxite.
-B Altitudes arrondies, en centaines de mètres : le mont Cameroun, 40 ; le mont Oku, 10 de moins ; le Tchabal Mbabo, sommet de l'Adamaoua, 25 ; Ngaoundéré, 12 ; Yaoundé, 4 de moins que Ngaoundéré ; Garoua, 2. | Règle chaque altitude, en centaines de mètres.
+B Altitudes arrondies, en centaines de mètres : le mont Cameroun, 40 (4 040 m d'après les mesures récentes) ; le mont Oku, 10 de moins ; le Tchabal Mbabo, sommet de l'Adamaoua, 25 ; Ngaoundéré, 12 ; Yaoundé, 4 de moins que Ngaoundéré ; Garoua, 2. | Règle chaque altitude, en centaines de mètres.
 Mt Cameroun = 40
 Mt Oku = 30
 Tchabal Mbabo = 25
@@ -107,9 +107,9 @@ T Une averse sur l'Adamaoua peut finir dans la mer, dans un lac ou au Nigeria. |
 Vers l'Atlantique, par la Sanaga :: le Djerem ; le Lom ; le Mbam
 Vers le fleuve Niger :: la Bénoué ; le Faro ; le Mayo Déo, affluent du Faro
 Vers le lac Tchad, par le Logone :: la Vina du Nord ; le Mbéré
-Vers le fleuve Congo :: la Kadéï ; la Sangha, que rejoint la Kadéï
-O Un train et un bus permettent de traverser le pays du nord au sud en moins de deux jours. | Range les étapes, de la plaine du nord à la capitale.
-Garoua, dans la plaine de la Bénoué > le village de Mbé, au pied de la falaise > la route en lacets de la falaise > Ngaoundéré, au bord du plateau > la gare de Ngaoundal > la gare de Bélabo, déjà en forêt > la gare de Nanga-Eboko > Yaoundé, entre ses collines
+Vers le fleuve Congo :: la Kadéï ; la Sangha, formée par la Kadéï et la Mambéré
+O Un car traverse le pays du nord au sud par la route de l'Est : il grimpe sur le plateau, le parcourt, puis descend vers la forêt. | Range les étapes, de la plaine du nord à la capitale.
+Garoua, dans la plaine de la Bénoué > le village de Mbé, au pied de la falaise > la route en lacets de la falaise > Ngaoundéré, au bord du plateau > Meiganga, encore sur le plateau > Garoua-Boulaï, à la frontière centrafricaine > Bertoua, chef-lieu de l'Est > Yaoundé, entre ses collines
 V Entre le nord sec et le sud forestier, l'Adamaoua est un trait d'union. | Complète chaque phrase.
 Le grand bœuf à bosse élevé par les Mbororo et les Foulbé est un [zébu].
 Le chef-lieu, [Ngaoundéré], est le terminus nord du chemin de fer.
@@ -130,8 +130,7 @@ Kousseri @ 15.03 12.08
 Mora @ 14.14 11.05
 Kaélé @ 14.45 10.1
 Garoua @ 13.4 9.3
-B À Maroua, la saison des pluies est courte. En mm, valeurs arrondies : 20 en mars, en avril et en octobre ; 60 en mai ; 40 de plus en juin ; 200 en juillet ; 240 en août ; en septembre, 100 de moins qu'en août. Les autres mois sont secs. | Règle la barre de chaque mois.
-mars = 20
+B À Maroua, la saison des pluies est courte. En mm, valeurs arrondies : 20 en avril et autant en octobre ; 60 en mai ; 40 de plus en juin ; 200 en juillet ; 240 en août ; en septembre, 100 de moins qu'en août. Les autres mois sont secs. | Règle la barre de chaque mois.
 avril = 20
 mai = 60
 juin = 100
@@ -148,7 +147,7 @@ Quatre pays se partagent ses rives : il faut s'entendre pour gérer l'[eau].
 T Le Grand Nord réunit deux mondes voisins : la montagne et la plaine. | Range chaque élément.
 Monts Mandara :: des terrasses de pierres sèches ; le pic de Rhumsiki ; des villages perchés, anciens refuges ; des pentes semées de mil entre les blocs
 Plaine du Diamaré et du Logone :: des rizières à Yagoua ; du muskuwaari repiqué sur l'argile ; de vastes champs de coton ; le parc de Waza et ses mares
-Problèmes communs :: des mayos à sec en mars ; le bois de feu introuvable ; un sol durci, le hardé
+Problèmes communs :: des mayos à sec en mars ; le bois de feu introuvable ; une récolte de mil perdue faute de pluie
 = g3-plaine-cotiere La Plaine côtière
 i C'est une bande basse le long de l'Atlantique, du Nigeria à la Guinée équatoriale. Elle est large vers Douala et étroite vers Kribi. Le mont Cameroun la domine.
 i Climat équatorial très arrosé : environ 3 600 mm par an à Douala, près de 10 m à Debundscha.
@@ -180,7 +179,7 @@ Sur le mont Cameroun :: des coulées de lave refroidie ; la ville fraîche de Bu
 # La population et les activités
 @ g04 Les Camerounais
 = g3-peuplement Le peuplement du Cameroun
-i Les Pygmées (Baka, Bakola, Bedzan) sont les plus anciens habitants des forêts du sud. Les autres groupes sont arrivés par vagues, au cours des siècles.
+i Les Pygmées (Baka, Bakola, Bedzang) sont les plus anciens habitants des forêts du sud. Les autres groupes sont arrivés par vagues, au cours des siècles.
 i Au nord : peuples soudanais, Foulbé et Arabes Choa. Au sud et à l'ouest : Bantous et peuples des Grassfields, que les manuels appellent aussi semi-bantous.
 i Plus de 240 langues sont parlées. Mariages, commerce, école et travail mélangent aujourd'hui les populations.
 T Les manuels classent les peuples du Cameroun d'après leur langue, leur histoire et leur milieu. | Range chaque peuple dans son groupe.
@@ -228,7 +227,7 @@ Sur 100 habitants, 42 ont moins de 15 ans : habitants de 15 ans et plus => 58 | 
 Ville de 100 000 habitants, 3 000 arrivées, 1 000 départs : solde migratoire => 2000 | 0 5000 100
 20 000 élèves, 50 élèves par salle : salles nécessaires => 400 salles | 0 1000 10
 O Presque tous les pays du monde passent, plus ou moins vite, par la transition démographique. | Remets les étapes dans l'ordre.
-les naissances et les décès sont très nombreux > les vaccins et l'hygiène arrivent > les décès diminuent > la population augmente très vite > les filles étudient plus longtemps et les couples ont moins d'enfants > les naissances diminuent à leur tour > la croissance ralentit > la part des personnes âgées augmente
+les naissances et les décès sont très nombreux > les vaccins et l'hygiène arrivent > les décès diminuent > la population augmente très vite > les filles étudient plus longtemps et les couples espacent les naissances > les naissances diminuent à leur tour > la croissance ralentit > la part des personnes âgées augmente
 R Un maire lit les chiffres de sa commune comme un médecin lit une analyse. | Relie chaque constat à la décision la plus utile.
 Une femme sur dix accouche sans aide. => former et loger des sages-femmes
 Les classes de 6e ont cent dix élèves. => bâtir un second collège
@@ -281,10 +280,10 @@ T Un conflit entre éleveurs et cultivateurs ne naît pas de rien, et il peut se
 Cause :: un champ de maïs ferme l'ancien passage des bœufs ; l'herbe manque après une année sèche ; deux troupeaux se pressent au même point d'eau
 Manifestation :: des bœufs blessés à la machette ; un champ piétiné la nuit ; des insultes entre villages voisins ; une case brûlée
 Solution :: borner un couloir de passage ; payer les dégâts constatés ; semer du fourrage pour la saison sèche ; réunir la commission avec le sous-préfet
-G Chaque année, le Cameroun mange plus de poisson qu'il n'en produit. Ces chiffres sont arrondis d'après le ministère chargé des pêches (2025). | Calcule et règle la valeur.
-Besoins 480, importations 220, en milliers de tonnes : part à produire au pays => 260 | 0 500 10
-Pêche 185 et pisciculture 13, en milliers de tonnes : total => 198 | 0 400 2
-Pisciculture : de 10 à 13 milliers de tonnes. Hausse => 30 % | 0 100 5
+G Chaque année, le Cameroun mange plus de poisson qu'il n'en produit. Les deux premières lignes utilisent des chiffres arrondis du ministère chargé des pêches (2025) ; les autres sont des exemples. | Calcule et règle la valeur.
+Besoins d'un an 480, importations 220, en milliers de tonnes : part à produire au pays => 260 | 0 500 10
+De janvier à septembre, pêche 185 et pisciculture 13, en milliers de tonnes : total => 198 | 0 400 2
+Une ferme piscicole passe de 10 à 13 tonnes par an. Hausse => 30 % | 0 100 5
 Un étang donne 200 kg, tilapia à 2 000 FCFA le kilo : recette, en milliers => 400 | 0 1000 10
 1 000 alevins, 100 meurent : poissons récoltés => 900 | 0 1000 10
 40 bœufs pour 80 hectares de pâturage : surface par bœuf => 2 ha | 0 10 0.5
@@ -366,7 +365,7 @@ Pays B : ventes 300, achats 400 : taux de couverture => 75 % | 0 200 5
 1 t de cacao vaut 40 sacs de ciment, puis 20 sacs : perte => 50 % | 0 100 5
 Pays C : ventes 500, achats 500 : taux de couverture => 100 % | 0 200 5
 T Au port de Douala, un douanier classe les marchandises et les mouvements d'argent. | Range chaque opération, vue du Cameroun.
-Le Cameroun exporte :: des fèves de cacao partent pour Amsterdam ; du coton est chargé pour le Bangladesh ; du plantain passe la frontière du Gabon ; un pétrolier quitte Kribi, plein de brut
+Le Cameroun exporte :: des fèves de cacao partent pour Amsterdam ; du coton est chargé pour le Bangladesh ; du plantain passe la frontière du Gabon ; un pétrolier charge du brut camerounais au large de Limbé
 Le Cameroun importe :: du blé arrive de France ; des téléphones viennent de Chine ; un navire livre du riz de Thaïlande ; des médicaments arrivent d'Inde
 Commerce intérieur :: des oignons de Maroua se vendent à Yaoundé ; une grossiste de Douala livre des boutiques de Kumba ; du bœuf de Ngaoundéré descend à Bertoua
 X Pourquoi un pays qui vend beaucoup de matières premières reste-t-il fragile ? | Complète le texte avec les étiquettes.
@@ -420,7 +419,7 @@ Facteur (origine) :: une économie organisée pour exporter des matières brutes
 Manifestation (signe) :: une espérance de vie courte ; des enfants qui souffrent de malnutrition ; beaucoup d'adultes ne savent pas lire ; des logements sans eau ni électricité
 Stratégie (remède) :: une école gratuite et de qualité ; de petits prêts pour les agricultrices ; des usines qui transforment le cacao
 O La pauvreté est souvent un cercle : chaque manque en entraîne un autre. Mais on peut le briser. | Remets l'histoire de la famille Yaya dans l'ordre.
-une mauvaise récolte vide le grenier > la famille n'a plus d'argent pour l'école > la fille aînée quitte la classe de 4e > sans formation, elle ne trouve que de petits travaux > une association lui propose un cours de couture > elle emprunte de quoi acheter une machine > ses premières robes se vendent au marché > elle paie l'école de ses petits frères
+une mauvaise récolte vide le grenier > la famille n'a plus d'argent pour l'école > la fille aînée, Hadidja, quitte la classe de 4e > Hadidja, sans formation, ne trouve que de petits travaux > une association propose un cours de couture à Hadidja > Hadidja, devenue couturière, emprunte pour acheter une machine > les premières robes de Hadidja se vendent au marché > Hadidja paie l'école de ses petits frères
 B Pour cent habitants, combien vivaient sous le seuil de pauvreté en 2022 ? L'enquête de l'Institut national de la statistique donne, en arrondissant à un nombre pair : campagnes, 56 ; ensemble du pays, 38 ; petites et moyennes villes, 30 ; toutes les villes réunies, 22 ; Yaoundé, 10 ; Douala, 2 de moins que Yaoundé. | Règle chaque barre, en %.
 Campagnes = 56
 Pays entier = 38
@@ -448,7 +447,7 @@ F Le marché mondial s'est construit par des accords, des institutions et des in
 1989 @ Invention du Web, au CERN, près de Genève
 1995 @ L'OMC commence ses travaux
 2001 @ La Chine entre à l'OMC
-2021 @ Une Nigériane, Ngozi Okonjo-Iweala, prend la tête de l'OMC
+2021 @ Une Africaine dirige l'OMC pour la première fois
 W Environ huit marchandises sur dix, en volume, voyagent par mer. Shanghai est en Chine, Singapour au bout de l'Asie du Sud-Est, Rotterdam aux Pays-Bas, Los Angeles sur la côte ouest des États-Unis, Santos au Brésil ; Douala est au fond du golfe de Guinée. | Place chaque port.
 Shanghai @ 121.8 31.2
 Singapour @ 103.8 1.3

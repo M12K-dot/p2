@@ -76,7 +76,7 @@ T L'agent d'ELECAM ouvre son registre. | Range chaque personne : peut-elle être
 Oui, elle remplit les conditions :: Salomé, 22 ans, Camerounaise, dans la commune depuis deux ans ; Ibrahim, 70 ans, Camerounais, né et installé ici ; Fidèle, 31 ans, Camerounais naturalisé, ici depuis un an ; Odette, 45 ans, Camerounaise, qui vit loin mais dont c'est la commune d'origine
 Non, il lui manque une condition :: Junior, 17 ans, Camerounais, élève en Première ~ Il n'a pas l'âge. ; Marc, 40 ans, commerçant de nationalité étrangère ~ Il faut être camerounais. ; Aïssa, 25 ans, arrivée d'une autre région le mois dernier ~ Il faut six mois de résidence, ou être originaire de la commune. ; Paulin, 50 ans, privé de ses droits civiques par un tribunal ; Léa, 19 ans, Camerounaise, étudiante ~ Il faut 20 ans.
 O Nadia fête ses vingt ans en février. Elle veut voter à la prochaine élection. | Remets ses démarches dans l'ordre.
-Nadia fait établir sa carte nationale d'identité > elle se rend à l'antenne communale d'ELECAM > un agent relève son identité et ses empreintes > elle reçoit un récépissé > elle vérifie son nom sur la liste provisoire affichée > elle signale une faute d'orthographe > la liste définitive est publiée > elle retire sa carte d'électeur > le jour du scrutin, elle trouve son bureau de vote
+Nadia fait établir sa carte nationale d'identité > Nadia se rend à l'antenne communale d'ELECAM > un agent relève l'identité et les empreintes de Nadia > Nadia reçoit un récépissé d'inscription > Nadia vérifie son nom sur la liste provisoire affichée > Nadia signale une faute d'orthographe sur la liste provisoire > la liste définitive, corrigée, est publiée > Nadia retire sa carte d'électeur > le jour du scrutin, Nadia trouve son bureau de vote
 S Le jour de l'inscription, chacun a une bonne excuse pour rester chez soi. | Dans chaque phrase, touche l'argument qui ne tient pas.
 {Il fait chaud}, et puis [« une seule voix ne change rien »].
 [« La politique, c'est l'affaire des vieux »], soupire Yvan, {vingt et un ans}.
@@ -93,15 +93,15 @@ Avant le vote :: la révision des listes ; le dépôt des candidatures ; la camp
 Le jour du vote :: le contrôle de l'urne vide ; le passage dans l'isoloir ; la signature de la liste d'émargement ; le comptage des bulletins dans la salle
 Après le dépouillement :: la transmission des procès-verbaux ; l'examen des recours ; la proclamation officielle ; l'installation des élus
 O À dix-huit heures, le président de la commission déclare le scrutin clos. | Remets les opérations du dépouillement dans l'ordre.
-le président annonce la fin du vote > l'urne est ouverte devant le public > on compte les enveloppes > on compare ce nombre à celui des signatures > un scrutateur ouvre chaque enveloppe et lit le nom à haute voix > un autre trace un trait sur la feuille de pointage > on additionne les voix de chaque candidat > les membres de la commission signent le procès-verbal > le résultat du bureau est affiché
+le président annonce la fin du vote > l'urne est ouverte devant le public > on compte les enveloppes > on compare le nombre d'enveloppes à celui des signatures > un scrutateur ouvre chaque enveloppe et lit le nom à haute voix > un second scrutateur note chaque nom lu sur la feuille de pointage > on additionne les voix de chaque candidat > les membres de la commission signent le procès-verbal > le résultat du bureau est affiché
 R Plusieurs acteurs garantissent un scrutin honnête. | Relie chacun à son rôle.
-ELECAM => il organise et gère toutes les opérations électorales
-le Conseil constitutionnel => il proclame les résultats de la présidentielle
-la commission locale de vote => elle dirige un bureau de vote
-le représentant d'un candidat => il surveille le vote pour son camp
-l'observateur => il assiste au scrutin sans y participer et rédige un rapport
-le scrutateur => il ouvre les enveloppes et lit les bulletins
-l'électeur => il choisit seul et en secret
+ELECAM => organise et gère toutes les opérations électorales
+le Conseil constitutionnel => proclame les résultats de la présidentielle
+la commission locale de vote => dirige un bureau de vote
+le représentant d'un candidat => surveille le vote pour son camp
+l'observateur => assiste au scrutin sans y participer et rédige un rapport
+le scrutateur => ouvre les enveloppes et lit les bulletins
+l'électeur => choisit seul et en secret
 S Un observateur a visité sept bureaux de vote d'un pays imaginaire. | Dans chaque phrase, touche l'irrégularité.
 {Le bureau ouvre à huit heures}, et [l'urne contient déjà cinquante enveloppes].
 [Un homme distribue des billets dans la file], {à trente mètres de l'école}.
@@ -190,7 +190,7 @@ des menuisiers copropriétaires de leur atelier => la coopérative de travail
 des familles qui bâtissent ensemble leurs logements => la coopérative d'habitat
 des élèves qui gèrent la papeterie du collège => la coopérative scolaire
 O À Bafia, douze femmes transforment le manioc chacune chez soi. Elles décident de s'unir. | Remets les étapes dans l'ordre.
-elles constatent que chacune vend trop bas > elles se réunissent et discutent d'un projet commun > elles rédigent les statuts > elles tiennent l'assemblée constitutive et élisent leurs dirigeantes > elles font enregistrer la coopérative > avec les parts versées, elles achètent une râpe à moteur > elles vendent leur bâton de manioc sous un même nom > en fin d'année, l'assemblée partage les résultats
+les femmes constatent que chacune vend trop bas > les femmes se réunissent et discutent d'un projet commun > un petit groupe rédige un projet de statuts > l'assemblée constitutive adopte les statuts et élit les dirigeantes > les dirigeantes font enregistrer la coopérative > la coopérative enregistrée achète une râpe à moteur > le manioc râpé au moteur se vend sous un même nom > en fin d'année, l'assemblée partage les résultats
 S La coopérative d'un village a oublié ses principes. | Dans chaque phrase, touche ce qui trahit l'esprit coopératif.
 {L'assemblée a lieu le dimanche}, et [le plus riche dispose de dix voix].
 [On force tous les habitants à adhérer], {sous la menace d'une amende}.
@@ -247,7 +247,7 @@ Une demande légitime :: des casques et des gants pour tous ; le paiement des he
 Une action légale :: élire des délégués du personnel ; écrire un cahier de revendications ; demander l'aide de l'inspecteur du travail ; faire grève après l'échec de la conciliation et de l'arbitrage
 Une action interdite :: brûler le stock de planches ; enfermer le directeur dans son bureau ; frapper un collègue qui travaille
 O Dans une usine de Bonabéri, les salaires ne sont plus versés depuis deux mois. | Remets les étapes du règlement du conflit dans l'ordre.
-les ouvriers se réunissent avec leur syndicat > ils écrivent leurs revendications > les délégués rencontrent la direction > la négociation échoue > l'inspecteur du travail tente une conciliation > la conciliation échoue à son tour > l'affaire passe à l'arbitrage, sans succès > les ouvriers votent la grève > un accord est signé et le travail reprend
+les ouvriers se réunissent avec leur syndicat > le syndicat écrit les revendications des ouvriers > les délégués rencontrent la direction > la négociation échoue > l'inspecteur du travail tente une conciliation > la conciliation échoue à son tour > l'affaire passe à l'arbitrage, sans succès > les ouvriers votent la grève > un accord est signé et le travail reprend
 X Une ouvrière raconte ses débuts comme déléguée. | Complète le texte avec les étiquettes.
 Au début, chacun se plaignait seul, et le [patron] n'écoutait personne. Nous avons compris que l'[union] fait la force.
 J'ai adhéré au [syndicat], librement : personne ne peut m'y obliger ni me l'interdire.
@@ -363,7 +363,7 @@ une arrestation sans motif ni avocat => un avocat et le procureur
 une commune refuse de publier ses comptes => le préfet, chargé du contrôle des communes
 des mauvais traitements répétés dans plusieurs prisons => la Commission des droits de l'homme du Cameroun
 O Un photographe a été frappé et son matériel confisqué pendant une cérémonie. Il demande justice. | Remets ses démarches dans l'ordre.
-il fait établir un certificat médical et note les noms des témoins > il dépose une plainte au commissariat > le procureur ouvre une enquête > l'affaire est jugée au tribunal de première instance > déçu par le jugement, il va devant la cour d'appel > il saisit enfin la Cour suprême > tous les recours nationaux épuisés, il s'adresse à la Commission africaine des droits de l'homme
+le photographe fait établir un certificat médical et note les noms des témoins > le photographe dépose une plainte au commissariat > le procureur ouvre une enquête > l'affaire est jugée au tribunal de première instance > le photographe, déçu par le jugement, va devant la cour d'appel > après la cour d'appel, le photographe saisit la Cour suprême > les recours nationaux épuisés, il reste la Commission africaine des droits de l'homme
 S Une liberté n'est limitée justement que par la loi et pour une bonne raison. | Dans chaque phrase, touche la restriction abusive.
 {Le port du casque est obligatoire}, mais [un agent interdit la rue aux gens mal habillés].
 [Un journal est fermé parce qu'il a publié un sondage], {le mois dernier}.

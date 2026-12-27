@@ -151,7 +151,7 @@ Le méridien de Greenwich {sert de repère pour l'heure} et passe [par Yaoundé]
 Deux villes du Cameroun, {même éloignées}, ont [une heure différente].
 = g6-revolution La révolution de la Terre et les saisons
 i La Terre fait le tour du Soleil en 365 jours et 6 heures environ : c'est la révolution. Tous les quatre ans, en général, une année compte 366 jours.
-i L'axe de la Terre est penché : chaque hémisphère reçoit tour à tour plus ou moins de lumière. C'est la cause des saisons.
+i L'axe de la Terre est penché : chaque hémisphère reçoit tour à tour plus ou moins de lumière. C'est la cause des saisons, et non la distance au Soleil : la Terre en est la plus proche au début de janvier.
 i Quand c'est l'été dans l'hémisphère Nord, c'est l'hiver dans l'hémisphère Sud.
 F Une année est un voyage autour du Soleil, avec ses étapes. Les dates peuvent varier d'un jour ou deux. | Place chaque étape en face de sa date.
 4 janvier @ La Terre est au plus près du Soleil
@@ -283,12 +283,12 @@ Banyo @ 11.82 6.75
 O Dans la plaine du Diamaré, le travail suit le ciel. Le mil muskuwaari a une particularité : il pousse après les pluies, avec l'eau gardée par le sol. | Remets l'année du paysan dans l'ordre, à partir de la fin de la saison sèche.
 on défriche le champ sous la forte chaleur d'avril > les premiers orages tombent en mai > on sème le mil rouge > on sarcle les mauvaises herbes sous les pluies d'août > on repique le muskuwaari quand les pluies finissent > l'harmattan souffle, les nuits deviennent fraîches > on récolte le muskuwaari en février
 R Sans pluie pendant des mois, les plantes et les animaux ont trouvé des solutions. | Relie chaque être vivant à sa façon de résister à la sécheresse.
-le baobab => il garde des réserves d'eau dans son énorme tronc
+le baobab => garde des réserves d'eau dans son énorme tronc
 l'acacia => ses feuilles minuscules et ses épines perdent peu d'eau
-les herbes de la steppe => elles sèchent, mais leurs graines attendent la pluie
-les cigognes blanches => elles repartent vers l'Europe avant les grandes chaleurs
-le crapaud => il s'enterre dans la boue jusqu'aux premières pluies
-les bœufs de l'éleveur => ils marchent vers les pâturages restés verts
+les herbes de la steppe => sèchent, mais leurs graines attendent la pluie
+les cigognes blanches => repartent vers l'Europe avant les grandes chaleurs
+le crapaud => s'enterre dans la boue jusqu'aux premières pluies
+les bœufs de l'éleveur => marchent vers les pâturages restés verts
 V Deux milieux tropicaux se partagent le nord du pays : l'un est humide, l'autre est sec. | Complète chaque phrase.
 À Ngaoundéré, il tombe environ 1 500 mm de pluie par an : le milieu tropical y est [humide].
 À Maroua, il tombe environ 800 mm : le milieu tropical y est [sec].
@@ -388,7 +388,7 @@ Bangladesh @ 90 24
 Caraïbes @ -72 18
 États-Unis @ -97 37
 O Un cyclone peut mesurer plusieurs centaines de kilomètres de large, avec un trou de calme en son centre : l'œil. | Remets la vie d'un cyclone dans l'ordre.
-le soleil chauffe la surface de la mer > de l'air chaud et humide s'élève > de gros nuages d'orage se forment > ils se regroupent et se mettent à tourner > un œil calme apparaît au centre > le cyclone s'approche de la côte > des vents violents et de hautes vagues frappent le rivage > privé d'eau chaude, il s'affaiblit au-dessus des terres
+le soleil chauffe la surface de la mer > de l'air chaud et humide s'élève > de gros nuages d'orage se forment > les nuages d'orage se regroupent et se mettent à tourner > un œil calme apparaît au centre > le cyclone s'approche de la côte > des vents violents et de hautes vagues frappent le rivage > le cyclone, privé d'eau chaude, s'affaiblit au-dessus des terres
 T En mars, à Douala, le ciel devient noir en quelques minutes et le vent se lève. | Range chaque réaction pendant l'orage.
 C'est prudent :: rentrer dans un bâtiment solide ; débrancher les appareils ; s'éloigner des fenêtres ; quitter la piscine ; rester assis dans une voiture fermée
 C'est dangereux :: s'abriter sous un arbre isolé ; traverser à pied une rue inondée ; toucher un câble tombé au sol ; jouer au football sur un terrain découvert ; se baigner en mer ; tenir une tôle à la main

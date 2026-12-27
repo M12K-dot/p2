@@ -103,7 +103,7 @@ la carte nationale d'identité => l'identité et la nationalité d'un citoyen
 le carnet de vaccination => les vaccins reçus par un enfant
 le bulletin scolaire => les notes et l'assiduité d'un élève
 O La petite Mado vient de naître à Batouri. Son papa veut faire les choses bien. | Remets les étapes dans l'ordre.
-Mado naît au centre de santé > une sage-femme remplit la déclaration de naissance > son père la reçoit et la range avec soin > avant 90 jours, il se rend au centre d'état civil > il remet la déclaration au secrétaire > l'acte est écrit dans le registre > l'officier d'état civil signe l'acte > le père repart avec le document > des années plus tard, Mado montre son acte pour s'inscrire à un examen
+Mado naît au centre de santé > une sage-femme remplit la déclaration de naissance > le père de Mado reçoit la déclaration et la range avec soin > avant 90 jours, le père se rend au centre d'état civil > le père remet la déclaration au secrétaire > l'acte est écrit dans le registre > l'officier d'état civil signe l'acte > le père repart avec l'acte de naissance signé > des années plus tard, Mado montre son acte pour s'inscrire à un examen
 X Dans un village de l'Est, une élève raconte ce qui est arrivé à son cousin. | Complète le texte avec les étiquettes.
 Mon cousin Eba n'avait pas d'acte de [naissance]. Personne ne l'avait déclaré à la [mairie].
 Au CM2, le directeur n'a pas pu l'inscrire à l'[examen]. Pour l'administration, c'était comme s'il n'existait pas.
@@ -140,7 +140,7 @@ S Dix kilomètres sur une moto-taxi, à six heures du matin : tout peut arriver.
 [Le chauffeur a bu de la bière avant de partir], alors que {ses papiers sont en règle}.
 {Le camion met son clignotant} et [la moto le double par la droite].
 T Conducteur, passager ou piéton : chacun a sa part dans la sécurité. | Range chaque conseil.
-Piéton :: marcher face aux véhicules quand il n'y a pas de trottoir ; attendre que le car soit reparti avant de traverser ; porter des vêtements clairs à la tombée de la nuit ; regarder des deux côtés avant d'avancer
+Piéton :: marcher face aux véhicules quand il n'y a pas de trottoir ; attendre que le car soit reparti avant de traverser ; porter des vêtements clairs à la tombée de la nuit ; regarder des deux côtés avant de descendre du trottoir
 Passager :: descendre du côté du trottoir ; refuser de monter si le véhicule est surchargé ; garder les bras à l'intérieur du car ; demander au chauffeur de ralentir
 Conducteur :: vérifier les freins avant de partir ; faire une pause quand la fatigue vient ; ralentir devant une école ; céder le passage au piéton engagé
 = e6-ecole L'élève dans son établissement
@@ -185,7 +185,7 @@ i Le divorce met fin au mariage. Seul un juge peut le prononcer.
 i Même séparés, les deux parents gardent des devoirs envers leurs enfants : nourrir, éduquer, protéger.
 i Un enfant n'est jamais responsable du divorce de ses parents.
 O Les parents de Junior ne s'entendent plus. Le divorce suit un chemin précis. | Remets les étapes dans l'ordre.
-les disputes deviennent fréquentes > la famille cherche une réconciliation, sans succès > l'un des époux dépose une demande au tribunal > le juge convoque les époux > il tente une dernière fois de les réconcilier > il écoute les arguments de chacun > il prononce le divorce > il décide chez qui les enfants vivront > le parent qui n'a pas la garde verse la pension
+les disputes deviennent fréquentes > la famille cherche une réconciliation, sans succès > l'un des époux dépose une demande au tribunal > le juge convoque les époux > le juge tente une dernière fois de réconcilier les époux > la réconciliation échoue et le juge écoute les arguments de chacun > le juge prononce le divorce > le juge décide chez qui les enfants vivront > le parent qui n'a pas la garde verse la pension
 S Des enfants de parents séparés se confient à la conseillère du collège. | Dans chaque phrase, touche l'idée fausse.
 [« C'est à cause de mes mauvaises notes qu'ils se séparent »], dit Aline, {assise près de la fenêtre}.
 {Papa habite Limbé}, donc [« il n'est plus mon père »].
@@ -216,7 +216,7 @@ l'administrateur des biens => celui qui gère l'héritage au nom de tous
 l'inventaire => la liste complète des biens et des dettes
 le conseil de famille => la réunion des proches qui propose une solution
 O Monsieur Fotso est mort sans testament. Sa famille veut éviter les disputes. | Remets les étapes dans l'ordre.
-la famille fait établir l'acte de décès > le conseil de famille se réunit > il dresse la liste des enfants et de l'épouse > il propose un administrateur des biens > la demande est déposée au tribunal > le juge vérifie les actes de naissance > il rend le jugement d'hérédité > l'administrateur fait l'inventaire et paie les dettes > les biens sont partagés entre les héritiers
+la famille fait établir l'acte de décès > le conseil de famille se réunit > le conseil dresse la liste des enfants et de l'épouse > le conseil propose un administrateur des biens > la demande est déposée au tribunal > le juge vérifie les actes de naissance > le juge rend le jugement d'hérédité > l'administrateur fait l'inventaire et paie les dettes > les biens sont partagés entre les héritiers
 S Un oncle, des cousins et des voisins donnent leur avis sous l'arbre à palabres. | Dans chaque phrase, touche ce qui est contraire au droit.
 {« Asseyons-nous et parlons »}, dit l'aîné, mais [« les filles n'auront rien »].
 [« La veuve doit quitter la maison ce soir »], affirme un cousin {venu de Douala}.
@@ -245,7 +245,7 @@ Explique-moi > ce qui s'est passé > avant de crier, > s'il te plaît.
 J'ai eu tort > de prendre ta place > et je te demande > pardon.
 Si tu veux, > nous pouvons > en parler ensemble > au professeur principal.
 O Deux élèves de 6e s'accusent d'avoir perdu un compas. Bintou est leur médiatrice. | Remets les étapes de la médiation dans l'ordre.
-Bintou s'assoit avec eux dans un endroit calme > elle rappelle les règles : ni cri, ni insulte > elle laisse le premier raconter > elle laisse le second raconter à son tour > elle redit les faits avec ses mots > chacun propose une solution > ils choisissent ensemble la plus juste > ils se serrent la main > une semaine après, elle vérifie que l'accord tient
+Bintou installe les deux élèves dans un endroit calme > Bintou rappelle les règles : ni cri, ni insulte > un premier élève raconte > le second élève raconte à son tour > Bintou redit les faits avec ses mots > chaque élève propose une solution > les deux élèves choisissent ensemble la solution la plus juste > les deux élèves se serrent la main > une semaine après, Bintou vérifie que l'accord tient
 T Devant une moquerie, trois routes sont possibles. | Range chaque réaction.
 Subir en silence :: pleurer en cachette et ne rien dire ; ne plus venir en classe ; donner son goûter pour avoir la paix ; faire semblant que tout va bien
 Répondre par la violence :: déchirer le cahier de l'autre ; insulter sa famille ; le bousculer dans l'escalier ; appeler les grands pour le frapper
@@ -255,7 +255,7 @@ Lundi, Steve a perdu son ballon. Il a aussitôt [accusé] Karim, sans aucune [pr
 Karim s'est mis en [colère] et le ton est monté. La déléguée leur a demandé de se [calmer].
 Chacun a parlé à son tour, sans être [interrompu]. On a alors compris que le ballon était resté au [stade].
 Steve a présenté ses [excuses]. Depuis, les deux garçons jouent dans la même [équipe].
-+ félicité ~ Félicité ne va pas avec un conflit. ; vengeance ; récompensé ; tribunal
++ félicité ~ On félicite quelqu'un pour une bonne action, pas pour une perte. ; vengeance ; récompensé ; tribunal
 = e6-voisins Les conflits entre voisins
 i Bruit, eaux sales, bornes déplacées, animaux échappés : ces conflits naissent souvent d'un petit manque d'attention.
 i On règle d'abord le problème en se parlant, puis avec le chef de quartier ou de village ; le juge vient en dernier recours.
@@ -269,7 +269,7 @@ des ordures brûlent sous les fenêtres => porter les déchets au bac de la comm
 un ballon a cassé une vitre => s'excuser et remplacer la vitre
 un mariage bloque la rue => prévenir les habitants et laisser un passage
 O À Maroua, deux voisins se disputent un manguier planté sur la limite. | Remets les démarches dans l'ordre, de la plus simple à la plus lourde.
-les voisins en parlent autour d'un thé > ils ne tombent pas d'accord > ils demandent l'avis d'un ancien respecté > le désaccord continue > ils saisissent le chef de quartier > il visite les lieux et propose un partage des fruits > l'un des deux refuse encore > l'affaire est portée au tribunal > le juge tranche et chacun obéit
+les voisins parlent du manguier autour d'un thé > la discussion à deux échoue > les voisins demandent l'avis d'un ancien respecté > le désaccord continue malgré l'avis de l'ancien > les voisins saisissent le chef de quartier > le chef visite les lieux et propose un partage des fruits > l'un des voisins refuse le partage du chef > l'affaire est portée au tribunal > le juge tranche et chacun obéit
 S Au conseil du quartier, chacun donne sa solution. | Dans chaque phrase, touche la proposition interdite ou injuste.
 {Le bruit dure depuis trois jours} ; [« coupons-leur l'électricité cette nuit »].
 [« Empoisonnons son chien »], propose Simon, {fatigué d'être réveillé}.
@@ -295,7 +295,7 @@ Protéger la personne :: n'être ni torturé ni réduit en esclavage ; être pr�
 Penser et participer :: choisir sa religion ; donner son opinion ; se réunir paisiblement ; prendre part aux élections
 Vivre dignement :: aller à l'école ; être soigné ; avoir un travail et un salaire juste ; se reposer
 F Il a fallu des siècles pour écrire que tous les humains sont égaux. | Place chaque événement en face de sa date.
-1222 @ Charte du Manden, transmise par la tradition du Mali
+XIIIe siècle @ Charte du Manden, transmise par la tradition du Mali
 1789 @ Déclaration des droits de l'homme en France
 1945 @ Création de l'Organisation des Nations unies
 1948 @ Déclaration universelle des droits de l'homme
@@ -364,7 +364,7 @@ S Sept enfants racontent leur vie. | Dans chaque phrase, touche le signal qui do
 [On m'a promis une école en ville et je lave le linge], raconte Ebai, {né dans un village}.
 {Le voisin répare des motos}, et [il cherche à me toucher quand je suis seule].
 O Rita est gênée par les gestes d'un adulte. Elle a raison d'en parler. | Remets les étapes dans l'ordre.
-Rita sent que quelque chose n'est pas normal > elle dit non et s'éloigne > elle rejoint un lieu où il y a du monde > elle choisit un adulte de confiance > elle raconte tout, même si on lui a demandé le secret > l'adulte la croit et la met à l'abri > il prévient l'assistante sociale ou la police > une enquête commence > Rita est soignée et accompagnée
+Rita sent que quelque chose n'est pas normal > Rita dit non et s'éloigne > Rita rejoint un lieu où il y a du monde > Rita choisit un adulte de confiance > Rita raconte tout, même si on lui a demandé le secret > l'adulte croit Rita et la met à l'abri > l'adulte prévient l'assistante sociale ou la police > une enquête commence > Rita est soignée et accompagnée
 V Se protéger, c'est aussi savoir quoi dire. | Complète chaque phrase.
 Un secret qui fait mal n'est pas un secret à [garder].
 Quand un geste me gêne, j'ai le droit de dire [non].
@@ -384,7 +384,7 @@ De 10 ans à cet âge, seules des mesures spéciales sont possibles => 14 ans | 
 Un frère a 16 ans : années restantes avant d'être jugé comme un adulte => 2 ans | 0 30 1
 Une fille a 9 ans : années restantes avant toute mesure pénale => 1 an | 0 30 1
 O Un glissement se fait souvent par petites marches. On peut s'arrêter à chacune. | Remets l'histoire de Teddy dans l'ordre.
-Teddy arrive en retard au premier cours > il sèche une journée entière > il traîne au carrefour avec des garçons plus âgés > ils lui offrent de l'alcool > pour en acheter, il vole l'argent de sa mère > ils lui demandent de voler un téléphone > il est arrêté par la police > le juge le confie à un centre d'éducation > il apprend la menuiserie et reprend contact avec les siens
+Teddy arrive en retard au premier cours > Teddy sèche une journée entière > Teddy traîne au carrefour avec des garçons plus âgés > les garçons du carrefour offrent de l'alcool à Teddy > Teddy vole l'argent de sa mère pour acheter de l'alcool > la bande demande à Teddy de voler aussi un téléphone > la police arrête Teddy > le juge confie Teddy à un centre d'éducation > Teddy apprend la menuiserie au centre et reprend contact avec les siens
 T Pour lutter contre la délinquance, il faut comprendre d'où elle vient. | Range chaque élément.
 Une cause possible :: l'abandon des études ; un groupe qui pousse à voler ; l'absence d'un adulte qui écoute ; la consommation de drogue
 Une conséquence :: une victime blessée ; un dossier devant le juge ; la honte et la rupture avec la famille ; la peur dans le quartier

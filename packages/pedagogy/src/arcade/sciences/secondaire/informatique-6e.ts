@@ -84,7 +84,7 @@ Tracer le plan d'une maison => un logiciel de dessin technique
 Regrouper dix fichiers en un seul, plus léger => un logiciel de compression
 Débarrasser la machine d'un programme nuisible => un antivirus
 O Le professeur installe un nouveau didacticiel au collège de Mbouda. | Remets les étapes dans l'ordre.
-Vérifier que l'ordinateur est assez puissant > Télécharger le programme sur le site de son auteur > L'analyser avec l'antivirus > Lancer l'installation > Lire la licence affichée > Accepter la licence > Attendre la fin de la copie des fichiers > Ouvrir le didacticiel pour l'essayer
+Vérifier que l'ordinateur est assez puissant > Télécharger le programme sur le site de son auteur > Analyser le fichier téléchargé avec l'antivirus > Lancer l'installation > Lire la licence affichée > Accepter la licence > Attendre la fin de la copie des fichiers > Ouvrir le didacticiel pour l'essayer
 = i6-droits Respecter les droits des auteurs
 i Un logiciel appartient à son auteur. La licence dit ce que l'on a le droit de faire : installer, copier, modifier ou partager.
 i Pirater, c'est copier ou utiliser un logiciel sans autorisation. Plagier, c'est présenter comme sien le travail d'un autre.
@@ -305,7 +305,7 @@ Choisir son nom sur l'écran d'accueil > Taper son mot de passe > Attendre que l
 i Avant de nettoyer, on éteint et on débranche. On utilise un pinceau sec et un chiffon à peine humide, jamais d'eau versée.
 i Le régulateur stabilise la tension du courant. L'onduleur contient une batterie : il laisse le temps d'enregistrer et d'éteindre.
 O La poussière de saison sèche bloque les touches et bouche les aérations. | Remets les gestes du nettoyage dans l'ordre.
-Enregistrer son travail > Fermer les logiciels > Éteindre l'ordinateur > Le débrancher > Retourner le clavier pour faire tomber la poussière > Passer un chiffon à peine humide > Laisser sécher > Rebrancher > Rallumer pour vérifier que tout marche
+Enregistrer son travail > Fermer les logiciels > Éteindre l'ordinateur > Débrancher l'ordinateur > Retourner le clavier pour faire tomber la poussière > Passer un chiffon à peine humide > Laisser sécher > Rebrancher > Rallumer pour vérifier que tout marche
 T Une salle informatique bien équipée se défend contre plusieurs ennemis. | Range chaque protection.
 Contre le courant instable :: le régulateur de tension ; l'onduleur ; la prise parafoudre
 Contre la poussière :: la housse posée le soir ; le pinceau sec ; la bombe d'air sec
@@ -330,12 +330,12 @@ S Nettoyer, oui, mais pas n'importe comment ! | Touche l'erreur dans chaque phra
 i On tape « au kilomètre » : le logiciel passe seul à la ligne. La touche Entrée sert à commencer un nouveau paragraphe.
 i Pas d'espace avant la virgule et le point, mais un espace après. Un espace avant et après les signes doubles : deux-points, point-virgule, ! et ?
 R La fenêtre du traitement de texte ressemble à une table de travail bien rangée. | Relie chaque élément à son utilité.
-La barre de titre => elle montre le nom du document ouvert
-Le ruban => il regroupe les boutons par onglets
-La règle => elle montre la largeur du texte sur la page
-La zone de saisie => c'est la page blanche où l'on écrit
-La barre d'état => elle indique, en bas, le numéro de la page
-La barre de défilement => elle fait monter ou descendre un long texte
+La barre de titre => montre le nom du document ouvert
+Le ruban => regroupe les boutons par onglets
+La règle => montre la largeur du texte sur la page
+La zone de saisie => page blanche où l'on écrit
+La barre d'état => indique, en bas, le numéro de la page
+La barre de défilement => fait monter ou descendre un long texte
 T Beaucoup de débutants appuient sur Entrée au bout de chaque ligne : c'est une erreur. | Range chaque moment.
 J'appuie sur Entrée :: après le titre ; à la fin d'un paragraphe ; après chaque vers d'un poème ; après chaque produit d'une liste de courses ; après « Chère Tante, » au début d'une lettre
 Je n'appuie pas :: quand la ligne arrive au bord de la page ; entre deux phrases du même paragraphe ; pour séparer deux mots ; au milieu d'un mot trop long ; après une virgule dans une phrase

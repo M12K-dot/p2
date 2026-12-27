@@ -30,7 +30,7 @@ L'Afrique {est traversée par l'équateur} ; c'est [un seul grand pays].
 {Elle touche l'Asie à Suez} et [l'Europe à Dakar].
 {Le Sahara occupe le nord} et recouvre [tout le continent].
 Les plus anciens ancêtres de l'homme {ont été trouvés en Afrique} ; ils ont [deux mille ans].
-{L'Afrique est le deuxième continent par la surface}, juste après [l'Europe].
+{L'Afrique est le deuxième continent par la population}, juste après [l'Océanie].
 {Madagascar est une grande île} de [l'océan Atlantique].
 {Sa population est jeune} et elle [diminue chaque année].
 = g4-relief Le relief et les sols de l'Afrique
@@ -48,7 +48,7 @@ Adamaoua @ 13.5 7
 Kilimandjaro @ 37.4 -3.1
 Drakensberg @ 29 -29.5
 X De la mer Rouge au Mozambique, un géant se déchire très lentement. | Complète le texte avec les étiquettes.
-Le [Rift] est un long fossé d'effondrement, large de dizaines de kilomètres. Il est né parce que la plaque africaine se sépare de celle des [Somalies].
+Le [Rift] est un long fossé d'effondrement, large de dizaines de kilomètres. Il est né parce que la plaque africaine se sépare de la plaque [somalienne].
 Au fond de ce fossé, l'eau a rempli de grands lacs allongés, comme le [Tanganyika], profond de plus de 1 400 mètres.
 Le magma est monté par les [fractures] : ainsi sont nés le Kilimandjaro et le mont [Kenya].
 Dans des millions d'années, la mer pourrait entrer dans le fossé et former un nouvel [océan].
@@ -65,15 +65,15 @@ le sol de mangrove => une vase salée, gorgée d'eau et sans air
 i Du centre vers le nord ou vers le sud, on passe de l'équatorial au tropical humide, au tropical sec, au désertique, puis au méditerranéen.
 i Plus on s'éloigne de l'équateur vers le désert, plus il pleut peu et plus la saison sèche s'allonge.
 i Le climat méditerranéen se reconnaît à ses étés secs et à ses pluies d'hiver. Dans l'hémisphère Sud, l'hiver est en juin, juillet et août.
-B Au Cap, les pluies tombent quand il fait frais, au contraire de presque toute l'Afrique. En mm, valeurs arrondies : 10 en janvier ; quatre fois plus en avril ; 60 en mai ; 90 en juin, le maximum ; 5 de moins en juillet ; 70 en août ; en septembre, la moitié de juin ; 25 en novembre. | Règle la barre de chaque mois.
+B Au Cap, les pluies tombent quand il fait frais, au contraire de presque toute l'Afrique. En mm, valeurs arrondies : 10 en janvier ; 45 en avril ; 85 en mai et autant en juillet, les deux maximums ; 5 de moins en juin ; 70 en août ; en septembre, autant qu'en avril ; en novembre, 5 de plus qu'en janvier. | Règle la barre de chaque mois.
 janvier = 10
-avril = 40
-mai = 60
-juin = 90
+avril = 45
+mai = 85
+juin = 80
 juillet = 85
 août = 70
 septembre = 45
-novembre = 25
+novembre = 15
 T Un météorologue reçoit les relevés de plusieurs stations sans le nom de la ville. | Range chaque observation dans le bon climat.
 Équatorial :: 1 800 mm de pluie, presque sans mois sec ; 25 °C toute l'année ; deux maximums de pluie par an
 Tropical :: six mois sans pluie, puis des orages ; 1 000 mm de pluie de mai à octobre ; l'harmattan en janvier
@@ -283,11 +283,11 @@ i La pêche industrielle emploie de grands bateaux équipés de chambres froides
 i La surpêche menace les poissons quand on en prend plus qu'il n'en naît. L'aquaculture élève des poissons en bassin.
 T Trois éleveurs exposent leurs méthodes au même salon agricole. | Range chaque détail.
 Élevage extensif :: quarante bœufs marchent d'un pâturage à l'autre ; le lait dépend de l'herbe et des pluies ; le berger dort près des bêtes ; le troupeau est aussi une épargne
-Ranch :: des clôtures entourent mille hectares ; chaque bête a un numéro à l'oreille ; un vétérinaire vaccine tout le troupeau le même jour ; la viande part vers les abattoirs de la capitale
+Ranch :: des clôtures entourent mille hectares ; chaque bête a un numéro à l'oreille ; un vétérinaire vaccine tout le troupeau le même jour ; des camions emmènent les bêtes à l'abattoir de la capitale
 Élevage intensif de volailles :: dix mille poulets dans un bâtiment ; des lampes chauffent les poussins ; des sacs d'aliment sont livrés chaque semaine
 O Un thon pêché au large du golfe de Guinée peut finir en boîte dans une cuisine du Tchad. | Remets les étapes dans l'ordre.
-le navire repère le banc de thons au radar > un immense filet encercle le banc > on hisse les poissons à bord > on les congèle dans la cale > on les débarque au port d'Abidjan > l'usine les cuit et les découpe > on remplit et on ferme les boîtes > un camion les livre dans les magasins > une famille ouvre la boîte
-A Les eaux froides ou les grands lacs font les bonnes pêches. Agadir est au Maroc, Nouadhibou en Mauritanie, Abidjan en Côte d'Ivoire, Walvis Bay en Namibie ; Mwanza est au bord du lac Victoria. | Place chaque port de pêche.
+le navire repère le banc de thons au radar > un immense filet encercle le banc > on hisse les poissons à bord > on congèle les thons dans la cale > on débarque les thons gelés au port d'Abidjan > l'usine cuit et découpe les thons > on remplit et on ferme les boîtes > un camion livre les boîtes dans les magasins > une famille ouvre la boîte
+A Les eaux froides des côtes du Maroc, de la Mauritanie et de la Namibie sont très poissonneuses, comme les grands lacs. Agadir est au Maroc, Nouadhibou en Mauritanie, Walvis Bay en Namibie ; Abidjan, en Côte d'Ivoire, reçoit surtout du thon ; Mwanza est au bord du lac Victoria. | Place chaque port de pêche.
 Agadir @ -9.6 30.4
 Nouadhibou @ -17 20.9
 Abidjan @ -4 5.3
@@ -312,7 +312,7 @@ pétrole @ 6 5
 cuivre @ 25.5 -10.7
 diamants @ 24.7 -24.6
 O D'une roche rouge à une marmite : l'aluminium demande beaucoup d'étapes, et énormément d'électricité. | Remets les étapes dans l'ordre.
-des géologues trouvent le gisement > on creuse la mine à ciel ouvert > des camions chargent la bauxite > le train l'emporte à l'usine d'alumine > on en tire une poudre blanche, l'alumine > de forts courants électriques la changent en métal > on coule l'aluminium en plaques > un atelier fabrique des marmites > une commerçante les vend au marché
+des géologues trouvent le gisement > on creuse la mine à ciel ouvert > des camions chargent la bauxite > le train emporte la bauxite à l'usine d'alumine > l'usine tire de la bauxite une poudre blanche, l'alumine > de forts courants électriques changent l'alumine en métal > on coule l'aluminium en plaques > un atelier fabrique des marmites > une commerçante vend les marmites au marché
 S Un entrepreneur d'Accra veut ouvrir une usine de jus d'ananas. | Dans chaque phrase, touche l'obstacle qu'il rencontre.
 {Les fruits sont excellents}, mais [le courant est coupé quatre heures par jour].
 {Le terrain est près du port}, pourtant [la banque refuse le prêt].
@@ -349,12 +349,12 @@ Train :: du manganèse, de la mine au port du même pays ; quinze wagons de cime
 Camion ou moto :: du lait livré dans vingt villages ; des tomates, du champ au marché voisin ; des cahiers pour une école de brousse
 R Les grands projets veulent relier les Africains entre eux. | Relie chaque élément à son rôle.
 Tanger Med => un très grand port à conteneurs, face à l'Espagne
-le canal de Suez => il évite aux navires le tour de l'Afrique
+le canal de Suez => évite aux navires le tour de l'Afrique
 un corridor => un axe de route ou de rail entre un port et un pays enclavé
 le Lagos-Dakar => une route côtière qui traverse l'Afrique de l'Ouest
 Addis-Abeba => un grand carrefour aérien de l'Afrique de l'Est
-le pont-bascule => il pèse les camions pour protéger la chaussée
-la pirogue motorisée => elle relie les villages du fleuve quand la piste manque
+le pont-bascule => pèse les camions pour protéger la chaussée
+la pirogue motorisée => relie les villages du fleuve quand la piste manque
 # Les échanges et la CEMAC
 @ g07 Les échanges et le tourisme en Afrique
 = g4-echanges Les échanges en Afrique
@@ -439,7 +439,7 @@ Guinée éq. = 2
 R Six pays, six profils : la communauté gagne à les rendre complémentaires. | Relie chaque pays à sa description.
 le Tchad => un pays enclavé, au grand cheptel de bœufs et de dromadaires
 le Gabon => un pays très boisé, grand producteur de manganèse
-la Guinée équatoriale => le plus petit État, partagé entre une île et le continent
+la Guinée équatoriale => le plus petit État, partagé entre des îles et le continent
 la Centrafrique => un pays sans accès à la mer, connu pour ses diamants
 le Congo => un pays pétrolier dont le grand port est Pointe-Noire
 le Cameroun => le pays le plus peuplé, dont le port sert deux voisins enclavés

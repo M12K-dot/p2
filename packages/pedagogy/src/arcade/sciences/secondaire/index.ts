@@ -28,6 +28,29 @@ import { INFORMATIQUE_6E } from "./informatique-6e";
 import { INFORMATIQUE_5E } from "./informatique-5e";
 import { INFORMATIQUE_4E } from "./informatique-4e";
 import { INFORMATIQUE_3E } from "./informatique-3e";
+import { FRANCAIS_2NDE } from "./francais-2nde";
+import { FRANCAIS_1RE } from "./francais-1re";
+import { FRANCAIS_TLE } from "./francais-tle";
+import { ANGLAIS_2NDE } from "./anglais-2nde";
+import { ANGLAIS_1RE } from "./anglais-1re";
+import { ANGLAIS_TLE } from "./anglais-tle";
+import { HISTOIRE_2NDE } from "./histoire-2nde";
+import { HISTOIRE_1RE } from "./histoire-1re";
+import { HISTOIRE_TLE } from "./histoire-tle";
+import { GEOGRAPHIE_2NDE } from "./geographie-2nde";
+import { GEOGRAPHIE_1RE } from "./geographie-1re";
+import { GEOGRAPHIE_TLE } from "./geographie-tle";
+import { ECM_2NDE } from "./ecm-2nde";
+import { ECM_1RE } from "./ecm-1re";
+import { ECM_TLE } from "./ecm-tle";
+import { SVT_2NDE } from "./svt-2nde";
+import { SVT_1RE } from "./svt-1re";
+import { SVT_1RE_A } from "./svt-1re-a";
+import { SVT_TLE } from "./svt-tle";
+import { INFORMATIQUE_2NDE } from "./informatique-2nde";
+import { INFORMATIQUE_1RE } from "./informatique-1re";
+import { INFORMATIQUE_TLE } from "./informatique-tle";
+import { PHILOSOPHIE_TLE } from "./philosophie-tle";
 
 export const SECONDAIRE: readonly Fiches[] = [
   FRANCAIS_6E, FRANCAIS_5E, FRANCAIS_4E, FRANCAIS_3E,
@@ -37,4 +60,12 @@ export const SECONDAIRE: readonly Fiches[] = [
   ECM_6E, ECM_5E, ECM_4E, ECM_3E,
   SVT_6E, SVT_5E, SVT_4E, SVT_3E,
   INFORMATIQUE_6E, INFORMATIQUE_5E, INFORMATIQUE_4E, INFORMATIQUE_3E,
+  FRANCAIS_2NDE, FRANCAIS_1RE, FRANCAIS_TLE,
+  ANGLAIS_2NDE, ANGLAIS_1RE, ANGLAIS_TLE,
+  HISTOIRE_2NDE, HISTOIRE_1RE, HISTOIRE_TLE,
+  GEOGRAPHIE_2NDE, GEOGRAPHIE_1RE, GEOGRAPHIE_TLE,
+  ECM_2NDE, ECM_1RE, ECM_TLE,
+  SVT_2NDE, SVT_1RE, SVT_1RE_A, SVT_TLE,
+  INFORMATIQUE_2NDE, INFORMATIQUE_1RE, INFORMATIQUE_TLE,
+  PHILOSOPHIE_TLE,
 ].filter((x) => Object.keys(x.defs).length);

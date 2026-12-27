@@ -55,7 +55,7 @@ O Une rumeur peut mettre un quartier en feu. Voici comment la haine grandit, pui
 un vol a lieu au marché > quelqu'un accuse sans preuve les gens d'une ethnie > l'accusation circule de téléphone en téléphone > des insultes sont écrites sur une boutique > un groupe menace de brûler la maison d'un innocent > le chef de quartier appelle au calme et prévient la police > l'enquête trouve le vrai coupable, seul > les habitants présentent leurs excuses à la famille insultée
 V L'unité tient souvent à des mots précis. | Complète chaque phrase.
 Juger quelqu'un avant de le connaître, c'est avoir un [préjugé].
-Préférer les gens de sa tribu dans un concours, c'est du [tribalisme].
+Croire sa tribu supérieure et mépriser les autres, c'est du [tribalisme].
 Accorder un avantage à un ami au lieu du plus compétent, c'est du [favoritisme].
 Accepter qu'un autre pense ou prie autrement, c'est de la [tolérance].
 Traiter une personne moins bien à cause de son origine, c'est une [discrimination].
@@ -104,7 +104,7 @@ S Une journaliste visite trois villages de l'Est et de l'Adamaoua. | Dans chaque
 {La consultation est gratuite}, pourtant [l'infirmier fait passer les Mbororos en dernier].
 [Beaucoup d'enfants n'ont pas d'acte de naissance], {dans ce campement près de Lomié}.
 O À Mindourou, une école veut accueillir les enfants d'un campement baka. | Remets les étapes dans l'ordre.
-les enseignants visitent le campement > ils écoutent les parents et leurs craintes > ils apprennent que les enfants partent en forêt à la saison du miel > ils proposent un calendrier qui tient compte de cette saison > les parents donnent leur accord > la mairie établit les actes de naissance > les enfants sont inscrits > un conteur baka vient parler de la forêt à toute la classe > en fin d'année, les nouveaux élèves passent leurs examens
+les enseignants visitent le campement > les parents baka disent leurs craintes aux enseignants > les parents expliquent que les enfants partent en forêt à la saison du miel > les enseignants proposent un calendrier adapté à la saison du miel > les parents acceptent le calendrier > la mairie établit les actes de naissance > les enfants sont inscrits > un conteur baka vient parler de la forêt à toute la classe > en fin d'année, les nouveaux élèves passent leurs examens
 X La protection ne consiste pas à décider à la place des autres. | Complète le texte avec les étiquettes.
 Protéger une [minorité], ce n'est pas l'enfermer dans un musée. C'est lui garantir les mêmes [droits] qu'à tous.
 Les Baka demandent un accès à la [forêt], qui les nourrit. Les éleveurs demandent des [pistes] pour leur bétail.
@@ -129,7 +129,7 @@ T Le chef traditionnel est respecté, mais il ne peut pas tout faire. | Range ch
 Il peut le faire :: réconcilier deux familles ; faire connaître une décision du sous-préfet ; protéger les objets sacrés du village ; lancer un travail collectif sur la piste ; accueillir un nouvel habitant
 Il n'en a pas le droit :: garder un voleur dans une prison à lui ; marier une fille contre son gré ; chasser une famille à cause de son origine ; faire battre un accusé ; créer un impôt pour son compte
 O À Bandjoun, la piste du marché est coupée par les pluies. Le village se mobilise. | Remets les étapes dans l'ordre.
-une camionnette reste bloquée dans la boue > les commerçants préviennent le chef > le chef réunit ses notables > ils fixent un jour de travail collectif > le crieur passe annoncer la date > le jour venu, chacun apporte pelle ou panier > on comble les trous et on creuse un fossé pour l'eau > la première camionnette passe sous les applaudissements
+une camionnette reste bloquée dans la boue > les commerçants préviennent le chef > le chef réunit ses notables > les notables et le chef fixent un jour de travail collectif > le crieur passe annoncer la date > le jour venu, chacun apporte pelle ou panier > on comble les trous et on creuse un fossé pour l'eau > la première camionnette passe sous les applaudissements
 S Le village peut être un lieu d'accueil ou un lieu fermé. | Dans chaque phrase, touche ce qui empêche l'intégration.
 {La fête commence ce soir}, mais [les étrangers au clan n'ont pas le droit d'y venir].
 [On refuse un lopin de terre à l'infirmière], {arrivée d'une autre région}.
@@ -153,7 +153,7 @@ Propreté = 20
 Santé = 20
 Personnel = 20
 O Un quartier de Nkongsamba réclame une borne-fontaine. | Remets les étapes dans l'ordre, de l'idée au robinet.
-des femmes du quartier marchent deux kilomètres pour trouver de l'eau > le comité de quartier écrit à la mairie > le maire inscrit la demande à l'ordre du jour > les conseillers en discutent en séance > ils votent la dépense au budget > la commune choisit une entreprise après un appel d'offres > l'entreprise pose les tuyaux > un technicien contrôle la qualité de l'eau > le robinet est ouvert aux habitants
+des femmes du quartier marchent deux kilomètres pour trouver de l'eau > le comité de quartier écrit à la mairie > le maire inscrit la demande à l'ordre du jour > les conseillers discutent de la borne-fontaine en séance > le conseil vote la dépense au budget > la commune choisit une entreprise après un appel d'offres > l'entreprise pose les tuyaux > un technicien contrôle la qualité de l'eau > le robinet est ouvert aux habitants
 X Voici le compte rendu d'une séance du conseil municipal, écrit par une élève venue y assister. | Complète le texte avec les étiquettes.
 Le public s'assoit au fond : la [séance] est ouverte à tous. Le maire présente un projet de [marché] couvert.
 Une conseillère demande combien il va [coûter]. Un autre craint que les petites [vendeuses] ne puissent pas payer leur place.
@@ -182,8 +182,8 @@ F Le découpage du pays et son nom ont changé plusieurs fois. | Place chaque é
 2019 @ Vote du Code des collectivités territoriales
 2020 @ Première élection des conseils régionaux
 T Dans la région, deux autorités travaillent côte à côte sans se confondre. | Range chaque élément.
-Le gouverneur :: il est nommé par le président de la République ; il représente l'État ; il veille à l'ordre public ; il coordonne l'action des préfets ; il contrôle la légalité des décisions de la région
-Le conseil régional et son président :: ils sont élus pour cinq ans ; ils votent le budget de la région ; ils réunissent délégués des départements et chefs traditionnels ; ils préparent le développement de la région ; ils décident de construire un lycée régional
+Le gouverneur :: être nommé par le président de la République ; représenter l'État ; veiller à l'ordre public ; coordonner l'action des préfets ; contrôler la légalité des décisions de la région
+Le conseil régional et son président :: être élu pour cinq ans ; voter le budget de la région ; réunir des délégués des départements et des chefs traditionnels ; préparer le développement de la région ; décider de construire un lycée régional
 S Un camarade a rendu un devoir rempli d'erreurs sur les régions. | Dans chaque phrase, touche l'erreur.
 Le Cameroun compte [douze] régions depuis longtemps.
 Garoua est le chef-lieu de l'[Adamaoua], au bord de la Bénoué.
@@ -215,7 +215,7 @@ Départements des régions du Centre et de l'Ouest réunies (10 et 8) => 18 | 0 
 Nombre d'arrondissements => 360 | 200 500 5 | 1
 Départements qu'il reste au pays si l'on retire les 10 du Centre => 48 | 0 100 1 | 1
 O Le ministre de la Santé lance une campagne de vaccination. L'instruction descend jusqu'aux familles. | Remets les étapes dans l'ordre.
-le ministre signe l'instruction à Yaoundé > le gouverneur la reçoit pour sa région > il réunit les préfets > chaque préfet convoque ses sous-préfets > le sous-préfet informe les chefs de village > le chef fait annoncer la date aux habitants > les parents amènent leurs enfants au centre de santé > l'infirmière inscrit le vaccin sur le carnet
+le ministre signe l'instruction à Yaoundé > le gouverneur reçoit l'instruction pour sa région > le gouverneur réunit les préfets > chaque préfet convoque ses sous-préfets > le sous-préfet informe les chefs de village > le chef fait annoncer la date aux habitants > les parents amènent leurs enfants au centre de santé > l'infirmière inscrit le vaccin sur le carnet
 @ e05 Ce qui appartient à tous
 = e5-bien-public Le bien public et le patrimoine
 i Un bien public appartient à toute la population : route, hôpital, école, lampadaire. L'État ou la commune le gère.
@@ -257,7 +257,7 @@ Papier et carton à recycler :: vieux cahiers ; journaux ; boîte de craies vide
 Plastique et métal à recycler :: bouteille d'eau ; boîte de conserve rincée ; canette
 Déchets dangereux à confier à un adulte :: piles usées ; seringue trouvée dans l'herbe ; bidon de pesticide
 O La classe fabrique du compost pour nourrir le potager. | Remets les étapes dans l'ordre.
-choisir un coin à l'ombre > creuser une fosse peu profonde > y mettre une couche de feuilles sèches > ajouter les épluchures de la cantine > arroser pour garder l'ensemble humide > retourner le tas chaque semaine > attendre plusieurs mois que tout devienne brun et léger > mélanger ce compost à la terre du potager
+choisir un coin à l'ombre > creuser une fosse peu profonde > mettre des feuilles sèches au fond de la fosse > ajouter les épluchures de la cantine > arroser pour garder l'ensemble humide > retourner le tas chaque semaine > attendre plusieurs mois que tout devienne brun et léger > mélanger ce compost à la terre du potager
 B Pendant une semaine, une classe pèse les déchets de la cour. Il y a 24 kg d'épluchures ; les papiers pèsent la moitié des épluchures ; les bouteilles, 6 kg de moins que les papiers ; les sachets, 3 kg de plus que les bouteilles ; les boîtes de métal, 3 kg ; les feuilles mortes, 6 kg de moins que les épluchures. | Règle chaque barre, en kilogrammes.
 Épluchures = 24
 Papiers = 12
@@ -297,7 +297,7 @@ Sources traditionnelles :: le crieur du village ; le tam-tam d'appel ; le conteu
 Presse, radio et télévision :: le journal imprimé ; le bulletin de la radio communautaire ; le reportage télévisé ; l'affiche du kiosque à journaux
 Internet et téléphone :: un site d'information ; une vidéo partagée dans un groupe ; un message envoyé à tous ses contacts ; un courriel avec une pièce jointe
 O Un pont s'est effondré près de Monatélé. Une journaliste prépare son article. | Remets les étapes de son travail dans l'ordre.
-un habitant appelle la rédaction > la journaliste se rend sur place > elle interroge les témoins > elle demande leur version aux autorités > elle compare les réponses et élimine les erreurs > elle écrit son article > le rédacteur en chef le relit > l'article est publié > le lendemain, le journal corrige un chiffre inexact
+un habitant appelle la rédaction > la journaliste se rend sur place > la journaliste interroge les témoins > la journaliste demande aux autorités de répondre aux témoins > la journaliste compare les réponses et élimine les erreurs > la journaliste écrit son article > le rédacteur en chef relit l'article > l'article est publié > le lendemain, le journal corrige un chiffre inexact
 = e5-medias À quoi servent les médias ?
 i Les médias informent, éduquent, divertissent et donnent la parole aux citoyens.
 i Ils surveillent aussi ceux qui décident : une presse libre aide la démocratie.
@@ -307,12 +307,12 @@ Informer :: le journal de midi ; l'annonce d'une coupure d'eau ; les résultats 
 Éduquer :: une leçon de grammaire à la radio ; les conseils d'une sage-femme ; une émission sur l'histoire du pays ; l'explication d'un article de loi
 Divertir :: un feuilleton ; un concours de blagues ; une heure de makossa ; un jeu avec des auditeurs
 R Beaucoup de métiers se cachent derrière le journal du soir. | Relie chaque métier à sa tâche.
-le reporter => il va sur le terrain chercher les faits
-la rédactrice en chef => elle choisit et relit les sujets du jour
-le caméraman => il filme les images du reportage
-la présentatrice => elle lit les nouvelles devant les téléspectateurs
-la correspondante => elle envoie des nouvelles d'une autre ville
-l'ingénieur du son => il règle les voix et la musique
+le reporter => va sur le terrain chercher les faits
+la rédactrice en chef => choisit et relit les sujets du jour
+le caméraman => filme les images du reportage
+la présentatrice => lit les nouvelles devant les téléspectateurs
+la correspondante => envoie des nouvelles d'une autre ville
+l'ingénieur du son => règle les voix et la musique
 B On demande à 100 habitants d'une petite ville inventée leur première source d'information. La radio arrive en tête avec 30 réponses. Le téléphone en obtient 5 de moins ; la télévision, 10 de moins que la radio ; les proches, 15 ; les journaux, le tiers des proches ; les affiches, autant que les journaux. | Règle chaque barre selon le nombre de réponses.
 Radio = 30
 Téléphone = 25
@@ -340,7 +340,7 @@ S Ce matin, le téléphone de Kevin déborde de messages. | Dans chaque message,
 [« Les médias cachent la vérité, moi seul je la connais »], dit une voix {sur un fond de musique}.
 {« Le ministre a parlé »} : [aucun nom, aucune date, aucun lieu].
 O Une image circule : « Un éléphant dans les rues de Kumba ! ». Ornella enquête avant de la partager. | Remets les étapes de sa vérification dans l'ordre.
-Ornella reçoit l'image et se retient de la partager > elle regarde les détails : panneaux, plaques, végétation > elle remarque des panneaux écrits dans une langue étrangère > elle cherche la même image sur Internet > elle découvre qu'elle a été prise il y a des années, dans un autre pays > elle répond au groupe avec la source de l'image > celui qui l'avait envoyée supprime son message
+Ornella reçoit l'image et se retient de la partager > Ornella regarde les détails : panneaux, plaques, végétation > Ornella remarque des panneaux en langue étrangère > Ornella, intriguée par les panneaux, cherche la même image sur Internet > Ornella découvre une image vieille de dix ans, prise dans un autre pays > Ornella répond au groupe avec la source de l'image > l'auteur du message le supprime
 R Chaque danger des médias a son nom. | Relie chaque mot à la situation.
 la désinformation => un faux document est fabriqué pour salir un candidat
 la rumeur => tout le quartier répète une histoire que personne n'a vérifiée
@@ -364,7 +364,7 @@ Je peux publier :: mon dessin d'un caméléon ; l'annonce de la fête du collèg
 Je demande d'abord l'accord :: une photo de groupe prise en classe ; la voix d'un ami enregistrée ; le poème écrit par ma cousine
 Je ne publie pas :: le numéro de téléphone d'une camarade ; une vidéo de bagarre pour rire ; mon adresse et mes heures de sortie ; une moquerie sur un professeur ; la photo d'un blessé
 O Des camarades envoient chaque soir des insultes à Danielle. Elle ne reste pas seule. | Remets les étapes dans l'ordre.
-Danielle reçoit une première insulte > elle ne répond pas > elle fait une capture d'écran des messages > elle bloque les comptes qui l'insultent > elle montre les captures à sa mère > sa mère prend rendez-vous au collège > le principal convoque les auteurs avec leurs parents > les messages sont retirés et les auteurs sanctionnés > Danielle retrouve ses amies au club de danse
+Danielle reçoit une première insulte > Danielle choisit de ne pas répondre > Danielle fait une capture d'écran des messages > Danielle bloque les comptes qui l'insultent > Danielle montre les captures à sa mère > la mère de Danielle prend rendez-vous au collège > le principal convoque les auteurs avec leurs parents > les messages sont retirés et les auteurs sanctionnés > Danielle retrouve ses amies au club de danse
 V Les mots du numérique servent aussi à se défendre. | Complète chaque phrase.
 Un code long et secret protège ton compte : c'est le [mot de passe].
 Les traces que tu laisses en ligne forment ton [empreinte] numérique.
@@ -378,6 +378,6 @@ Je réfléchis > une minute > avant de partager > une nouvelle.
 Je ne donne > jamais > mon mot de passe, > même à mon meilleur ami.
 Si un inconnu > me demande > une photo, > je refuse > et j'en parle.
 Derrière l'écran, > il y a toujours > une personne > qui peut souffrir.
-Je pose > mon téléphone > une heure > avant de dormir.
+Chaque soir, > j'éteins > mon téléphone > une heure avant de dormir.
 Quand je cite > un texte, > j'indique > le nom de son auteur.
 `, { classe: { curriculum: "CM-FR", level: "CINQUIEME" } });

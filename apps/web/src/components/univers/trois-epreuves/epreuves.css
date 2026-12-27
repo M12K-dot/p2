@@ -1,0 +1,66 @@
+/*
+ * Les Trois Épreuves : estampe et rouleau peint. Les composants de réponse du site gardent leur
+ * code et prennent ici d'autres encres : seules les variables changent.
+ */
+@font-face { font-family: "P2 Pinceau"; src: url("./pinceau.ttf") format("truetype"); font-display: swap; }
+.epreuves {
+  --encre: #1b2a2f; --nuit: #22304a; --indigo: #33466b; --pin: #1f4a45; --mousse: #4f8560; --celadon: #a8cbbb; --brume: #dfeadb; --papier: #f7eed6; --lin: #e8d6ab; --bois: #8a5a34; --kaki: #f08a33; --braise: #cf5526;
+  --color-white: #fffaf0; --color-craie: #f7eed6; --color-craie-2: #ecdfbd; --color-encre: #1b2a2f; --color-encre-2: #3a4a4d; --color-encre-3: #55625f; --color-trait: #cdbb8f; --color-carreau: #e8d6ab; --color-marge: #cf5526;
+  --color-ndop-50: #eef4e8; --color-ndop-100: #dfeadb; --color-ndop-200: #a8cbbb; --color-ndop-300: #7fae9f; --color-ndop-400: #4f8560; --color-ndop-500: #2f6552; --color-ndop-600: #1f4a45; --color-ndop-700: #1f4a45;
+  --color-ndop-800: #173a37; --color-ndop-900: #1b2a2f; --color-ndop-950: #131e22; --color-tableau: #22304a; --color-tableau-2: #33466b; --color-craie-blanche: #fffaf0; --color-craie-jaune: #ffd277; --color-craie-bleue: #a8cbbb; --color-craie-rose: #f7bd93;
+  --color-laterite-50: #fbeadd; --color-laterite-100: #f6d3bd; --color-laterite-300: #e39a78; --color-laterite-500: #cf5526; --color-laterite-600: #ab3f16; --color-laterite-700: #8a2f0d;
+  --color-soleil-100: #fdebcb; --color-soleil-300: #fbc98c; --color-soleil-400: #f08a33; --color-soleil-500: #c4660f; --color-soleil-700: #7a3f08;
+  --color-kola-50: #e8f1df; --color-kola-100: #cfe1bb; --color-kola-500: #3f7a4f; --color-kola-600: #32663f; --color-kola-700: #275233; --color-piment-50: #fbeadd; --color-piment-500: #c04a1c; --color-piment-700: #8a2f0d;
+  --radius-md: 0.55rem 0.4rem 0.6rem 0.45rem; --radius-lg: 0.7rem 0.5rem 0.8rem 0.55rem; --radius-xl: 0.9rem 0.65rem 1rem 0.7rem; --radius-2xl: 1.1rem 0.8rem 1.2rem 0.85rem; --radius-3xl: 1.3rem 1rem 1.4rem 1rem; --radius-card: 1.1rem 0.8rem 1.2rem 0.85rem; --radius-pill: 1.4rem 1rem 1.5rem 1.1rem;
+  background: var(--papier); color: var(--encre); min-height: 100dvh; overflow-x: clip;
+}
+.epreuves :is(h1, h2, h3, .pinceau) { font-family: "P2 Pinceau", "Andika", serif; font-weight: 400; font-stretch: normal; letter-spacing: 0.01em; line-height: 1.02; }
+.epreuves :focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; border-radius: 0.6rem; }
+.epreuves .sombre :focus-visible { outline-color: #ffd277; }
+
+/* Rouleau suspendu : deux baguettes de bois, du papier entre elles. */
+.rouleau { position: relative; isolation: isolate; margin-block: 0.75rem; padding: 1.35rem 1.25rem; background: var(--fond, var(--papier)); border-inline: 2.5px solid var(--encre); box-shadow: 0.3rem 0.4rem 0 rgb(27 42 47 / 0.22); }
+.rouleau::before, .rouleau::after { content: ""; position: absolute; inset-inline: -0.7rem; height: 0.85rem; background: linear-gradient(#a87446, var(--bois) 45%, #6d4526); border: 2.5px solid var(--encre); border-radius: 0.5rem 0.4rem 0.5rem 0.35rem; }
+.rouleau::before { top: -0.75rem; } .rouleau::after { bottom: -0.75rem; }
+@media (min-width: 40rem) { .rouleau { padding: 1.8rem 1.9rem; } }
+/* Tablette : une planchette de papier posée sur le paysage. */
+.tablette { background: var(--fond, var(--papier)); border: 2.5px solid var(--encre); border-radius: 0.9rem 0.5rem 1.1rem 0.6rem / 0.6rem 0.9rem 0.55rem 1rem; box-shadow: 0.2rem 0.28rem 0 rgb(27 42 47 / 0.25); }
+
+/* Bouton : un galet peint, qui s'enfonce. L'encre reste sombre sur le kaki : on doit pouvoir la lire. */
+.galet { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.35rem 1.5rem 0.45rem; font-family: "P2 Pinceau", "Andika", serif; font-size: 1.35rem; line-height: 1.05; text-align: center; color: var(--encre); background: var(--fond, var(--kaki)); border: 2.5px solid var(--encre); border-radius: 1.9rem 1.3rem 2.1rem 1.4rem / 1.5rem 2rem 1.35rem 1.9rem; box-shadow: 0 0.28rem 0 var(--encre); transition: transform 0.12s, box-shadow 0.12s; }
+.galet:hover { transform: translateY(-0.08rem); box-shadow: 0 0.36rem 0 var(--encre); }
+.galet:active { transform: translateY(0.22rem); box-shadow: 0 0.06rem 0 var(--encre); }
+.galet:disabled { opacity: 0.55; pointer-events: none; }
+.galet.nuit { --fond: var(--nuit); color: #fffaf0; } .galet.clair { --fond: var(--papier); } .galet.vert { --fond: #9fbd6e; }
+.galet.petit { min-height: 2.75rem; font-size: 1.1rem; padding: 0.2rem 1.1rem 0.3rem; }
+.lien { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* Choix : jetons du panneau, et options de l'invitation. */
+.jeton { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.85rem; padding: 0.3rem 0.85rem; text-align: left; line-height: 1.15; font-weight: 700; background: #fffaf0; border: 2px solid var(--encre); border-radius: 1.1rem 0.7rem 1.25rem 0.8rem / 0.8rem 1.15rem 0.75rem 1.1rem; }
+.jeton[aria-pressed="true"] { background: var(--kaki); box-shadow: inset 0 0 0 2px var(--encre); }
+.jeton:disabled { opacity: 0.42; }
+.option { position: relative; display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.7rem 0.85rem; min-height: 3rem; cursor: pointer; background: #fffaf0; border: 2px solid var(--color-trait); border-radius: 0.9rem 0.6rem 1rem 0.65rem / 0.65rem 0.95rem 0.6rem 0.9rem; }
+.option:has(:checked) { border-color: var(--encre); background: var(--color-soleil-100); }
+.option:has(:focus-visible) { outline: 3px solid var(--encre); outline-offset: 2px; }
+.option input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.option .goutte { flex: none; width: 1.3rem; height: 1.3rem; margin-top: 0.1rem; border: 2.5px solid var(--encre); border-radius: 55% 45% 58% 42% / 48% 56% 44% 52%; background: #fffaf0; }
+.option :checked ~ .goutte { background: radial-gradient(circle at 48% 52%, var(--braise) 0 46%, transparent 50%), #fffaf0; }
+
+/* Médaillon d'une étape : le bord n'est jamais tout à fait rond. */
+.medaillon { display: block; overflow: hidden; aspect-ratio: 1; border: 4px solid var(--encre); border-radius: 52% 48% 55% 45% / 47% 54% 46% 53%; background: var(--celadon); box-shadow: 0 0.35rem 0 rgb(27 42 47 / 0.35); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.medaillon img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.etape:is(:hover, :focus-visible) .medaillon { transform: translateY(-0.2rem) rotate(-1.5deg); } .etape:is(:hover, :focus-visible) .medaillon img { transform: scale(1.07); }
+
+@keyframes derouler { from { clip-path: inset(0 -1.2rem 100% -1.2rem); } to { clip-path: inset(-1.2rem -1.2rem -1.6rem -1.2rem); } }
+@keyframes lever { from { transform: translateY(1.6rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sceller { 0% { transform: scale(2.4) rotate(10deg); opacity: 0; } 65% { transform: scale(0.93) rotate(-7deg); opacity: 1; } 100% { transform: scale(1) rotate(-6deg); } }
+@keyframes derive { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+@keyframes balance { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+.deroule { animation: derouler 0.55s cubic-bezier(0.3, 0.8, 0.2, 1) both; }
+.leve { animation: lever 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.scelle { animation: sceller 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.derive { animation: derive 14s ease-in-out infinite alternate; }
+.balance { animation: balance 3.4s ease-in-out infinite; transform-origin: 50% 0; }
+.apparait { animation: apparait 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .epreuves *, .epreuves *::before, .epreuves *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }

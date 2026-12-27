@@ -12,7 +12,7 @@ export type SceneModel = {
   /** Noms courts des matières, par code. */ subjects: Record<string, string>; words: Mots;
 };
 /** Les seuls mots écrits dans l'image. */
-export type Mots = { you: string; team: (n: number) => string; wardens: string; safe: string; maps: string; exit: string };
+export type Mots = { you: string; team: (n: number) => string; wardens: string; safe: string; maps: string; exit: string; /** Séparateur décimal. */ virgule: string; /** Porter, ouvrir, caler. */ roles: readonly string[]; /** Sûre, audacieuse, entraide. */ voies: readonly string[] };
 export type SoundName = "pose" | "juste" | "rate" | "tambour" | "gong" | "souffle" | "coup" | "parade" | "bois" | "pas" | "corne" | "tache" | "sceau" | "fele" | "voile" | "clochette" | "victoire" | "defaite";
 export type EpreuveOptions = { reduced: boolean; onPick(choice: unknown): void; sound(name: SoundName): void; /** Le navigateur ne le remplit jamais : sert au banc d'essai. */ canvas?: boolean };
 export type EpreuveHandle = { set(m: SceneModel): void; /** Joue les faits de la manche, puis montre `next`. */ play(events: SceneEvent[], next: SceneModel): Promise<void>; resize(w: number, h: number): void; destroy(): void };

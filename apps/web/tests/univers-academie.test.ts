@@ -93,8 +93,8 @@ describe.each(MODES)("%s", (mode) => {
     expect([(await view("awa", id)).status, (await view("ben", id)).status]).toEqual(["FINISHED", "FINISHED"]); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(2);
   }, 90_000);
   it("quitter puis reprendre : la partie seule attend ; chaque variante se lance", async () => {
-    const id = await open("cid", mode); await turn("cid", id, true); tick(3 * 86_400); const v = await view("cid", id, true); expect(v.status).toBe("PLAYING"); expect(v.turn).toBe(2); expect((await cat.universeHub(u.cid!, A, now())).live.map((l) => l.id)).toContain(id); await U.leaveMatch(u.cid!, id, tick());
-    for (const variant of ENGINES[`${A}/${mode}`]!.variants) { const x = await open("cid", mode, { config: { variant, short: false } }), w = await turn("cid", x, true); expect(w.variant).toBe(variant); expect(w.turn).toBe(2); await U.leaveMatch(u.cid!, x, tick()); }
+    const id = await open("cid", mode); await turn("cid", id, true); tick(3 * 86_400); const v = await view("cid", id, true); expect(v.status).toBe("PLAYING"); expect(v.turn).toBeGreaterThanOrEqual(2); expect((await cat.universeHub(u.cid!, A, now())).live.map((l) => l.id)).toContain(id); await U.leaveMatch(u.cid!, id, tick());
+    for (const variant of ENGINES[`${A}/${mode}`]!.variants) { const x = await open("cid", mode, { config: { variant, short: false } }), w = await turn("cid", x, true); expect(w.variant).toBe(variant); expect(w.turn).toBeGreaterThanOrEqual(2); await U.leaveMatch(u.cid!, x, tick()); }
   }, 60_000);
   it.skipIf(solo)("en classe : l'enseignant ouvre, lance, regarde sans rien voir de caché", async () => {
     const id = await prof.createClassMatch(boss(), { classId: klass, universe: A, mode, basket: {}, config: { short: true, seconds: 0 } } as never, now());

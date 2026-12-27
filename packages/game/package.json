@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@p2/pedagogy": "*",
     "phaser": "3.90.0"
   },
   "devDependencies": {

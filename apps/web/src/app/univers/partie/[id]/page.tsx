@@ -1,7 +1,10 @@
 import "@/components/univers/furtif/furtif.css";
+import "@/components/univers/academie-des-sceaux/academie.css";
 import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { AmbianceProvider as AcademieAmbiance } from "@/components/univers/academie-des-sceaux/ambiance";
+import { Play as AcademiePlay } from "@/components/univers/academie-des-sceaux/play";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
 import { getU } from "@/i18n/univers-server";
@@ -19,5 +22,6 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   const s = await requireUser({ roles: ["STUDENT", "TEACHER"] }), { locale } = await getU();
   // la partie d'un autre est traitée comme introuvable : on ne confirme pas qu'elle existe
   const v = await matchView(s.user.id, id, { lang: locale, open: true }).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
+  if (v!.universe === "academie-des-sceaux") return <AcademieAmbiance><div className="sceaux"><AcademiePlay key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/academie-des-sceaux"} /></div></AcademieAmbiance>;
   return <AmbianceProvider><div className="furtif">{<Play key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/classe-furtive"} />}</div></AmbianceProvider>;
 }

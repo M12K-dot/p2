@@ -1,0 +1,64 @@
+import type { CSSProperties, ReactNode } from "react";
+import type { Look } from "@p2/pedagogy/client";
+import { TEINTE_LOI, caseHaute, ciel, colline, cour, fromager, stade, terrain, ville } from "@p2/game/src/academie-des-sceaux/decor";
+import { ECOLE, directeur, eleve, eleveSvg } from "@p2/game/src/academie-des-sceaux/eleves";
+import { fleau } from "@p2/game/src/academie-des-sceaux/fleaux";
+import { GESTE, LOI, fleurSvg, glypheSvg, lignes, medaillon, sceau, sceauSvg, traceSvg } from "@p2/game/src/academie-des-sceaux/signes";
+import { LUMIERE, TEINTE as T, fill, lueur, pose, rond, svg, trait } from "@p2/game/src/academie-des-sceaux/trait";
+import { cn } from "@/lib/cn";
+
+/** Dessins de l'univers, en SVG dans la page. Toutes les chaînes viennent de notre code, jamais d'un joueur. */
+export function Art({ svg: s, className, style }: { svg: string; className?: string; style?: CSSProperties }) {
+  return <span aria-hidden className={cn("block [&>svg]:block [&>svg]:h-auto [&>svg]:w-full", className)} style={style} dangerouslySetInnerHTML={{ __html: s }} />;
+}
+/** Remplit son cadre, quitte à rogner. */
+export const plein = (s: string, x = "xMidYMid") => s.replace("<svg ", `<svg preserveAspectRatio="${x} slice" `);
+export const Eleve = ({ look, vu = "face", team, className }: { look: Look; vu?: "face" | "dos"; team?: number; className?: string }) => <Art svg={eleveSvg(look, vu, team === undefined ? undefined : ECOLE[team as 0 | 1])} className={className} />;
+export const Maitre = ({ className }: { className?: string }) => <Art svg={directeur} className={className} />;
+export const Fleur = ({ on, className }: { on: boolean; className?: string }) => <Art svg={fleurSvg(on)} className={className} />;
+export { ECOLE, GESTE, LOI, LUMIERE, T, glypheSvg, lignes, medaillon, sceauSvg, traceSvg };
+
+/** Nom d'un mode ou d'un lieu, posé dans un titre large. */
+export const Fleurs = ({ n, label, className }: { n: number; label: string; className?: string }) => <span className={cn("inline-flex items-center", className)}><span className="sr-only">{label}</span>{[1, 2, 3].map((k) => <Fleur key={k} on={n >= k} className="w-5" />)}</span>;
+
+const S = 200, L = (hair: number, hairColor: number, skin: number, outfit: number, eyes = 0, mark = 0): Look => ({ hair, hairColor, skin, outfit, eyes, mark });
+const seul = (s: string) => s.replace(/^<svg[^>]*>|<\/svg>$/g, "");
+const foe = (o: Parameters<typeof fleau>[0], x: number, y: number, k: number) => pose(x, y, fleau(o), { s: k });
+const who = (l: Look, x: number, y: number, k: number, vu: "face" | "dos" = "face", camp?: string) => pose(x, y, eleve(l, vu, camp), { s: k });
+const coupe = (s: string, x: number, y: number, k = 1) => pose(x, y, seul(s), { s: k });
+/** Une vue ronde par mode : ce qu'on voit par le portail. */
+export const VUE: Record<string, string> = {
+  exorcisme: svg(S, S, coupe(cour(S, S, 128, "orage"), 0, 0) + foe({ forme: "gueule", nature: 4, seed: 5 }, 43, 14, 0.48) + who(L(3, 2, 1, 2), 26, 122, 0.62, "dos") + who(L(5, 1, 0, 1), 100, 122, 0.62, "dos")),
+  "tournoi-des-ecoles": svg(S, S, coupe(stade(S, S, 104, ECOLE), 0, 0) + who(L(0, 0, 3, 0, 0, 1), 6, 78, 0.92, "face", ECOLE[0]) + who(L(6, 4, 0, 0, 1, 3), 86, 78, 0.92, "face", ECOLE[1])),
+  "missions-d-exorcisme": svg(S, S, coupe(ville(S, S), 0, 0) + [[0.4, 0.5, 2], [0.72, 0.68, 1], [0.3, 0.24, 0], [0.76, 0.3, 4]].map(([x, y, k]) => fill(rond(x! * S, y! * S, 25), LUMIERE[k!]!, 0.18) + pose(x! * S - 17, y! * S - 17, sceau(k!, { on: k === 2 }), { s: 0.285 })).join("")),
+  "techniques-maudites": svg(S, S, `<rect width="${S}" height="${S}" fill="#2a1038"/>` + [96, 74, 52].map((r, i) => trait(rond(100, 96, r), T.orchidee, 1.4, 0.35 + i * 0.15)).join("") + pose(38, 34, lueur(GESTE["brule-vie"]!, T.orchidee, 4), { s: 1.24 }) + who(L(4, 3, 2, 1, 3, 2), 50, 112, 0.84)),
+  "domaine-absolu": svg(S, S, coupe(terrain(S, S, 132, "unique", LOI.unique!), 0, 0) + who(L(5, 1, 1, 3, 1, 4), 45, 78, 0.92)),
+  "combat-des-fleaux": svg(S, S, coupe(cour(S, S, 120, "nuit"), 0, 0) + foe({ forme: "ecran", nature: 4 }, 58, 8, 0.36) + foe({ forme: "ravaudeur", nature: 2 }, -14, 40, 0.42) + foe({ forme: "belier", nature: 1 }, 88, 44, 0.46) + who(L(1, 5, 1, 0), 66, 134, 0.56, "dos")),
+};
+/** Ce qu'on rapporte d'un mode gagné. */
+const RELIQUE: Record<string, readonly [string, string]> = {
+  exorcisme: ["M12 46C28 66 72 66 88 46M26 58 20 70M42 63 39 77M58 63 61 77M74 58 80 70", LUMIERE[4]], "tournoi-des-ecoles": ["M24 14V90M24 18H80L68 36 80 54H24M34 28H58M34 42H52", T.citron], "missions-d-exorcisme": ["M36 34C36 10 64 10 64 34M28 34H72L66 82H34ZM50 46C58 56 58 68 50 70 42 68 42 56 50 46Z", LUMIERE[1]],
+  "techniques-maudites": ["M34 88C30 70 18 60 18 48 24 44 30 50 34 56V24C34 16 44 16 44 24V46M44 22C44 12 54 12 54 22V46M54 24C54 16 64 16 64 26V50M64 34C64 26 74 28 74 36V60C74 74 68 80 66 88", T.orchidee], "domaine-absolu": ["M24 90V34C24 6 76 6 76 34V90ZM38 38C44 34 56 42 62 38M38 54C44 50 56 58 62 54M38 70C44 66 50 72 56 70", LUMIERE[3]], "combat-des-fleaux": ["M20 84C60 84 86 62 82 34 79 16 56 14 54 32 53 44 68 46 68 36M30 80 28 68M46 76 42 64M60 67 53 57M71 53 62 47", LUMIERE[0]],
+};
+export const relique = (k: string) => { const r = RELIQUE[k]; return medaillon(r?.[0] ?? "", r?.[1] ?? T.aube, true); };
+
+/** Les arcs d'un portail : trois segments, allumés avec les étoiles. */
+export const arcs = (n: number, c: string = T.citron) => svg(S, S, [0, 1, 2].map((k) => { const a = (-90 + k * 120 + 8) * (Math.PI / 180), b = (-90 + (k + 1) * 120 - 8) * (Math.PI / 180), p = (t: number, r: number) => `${(100 + Math.cos(t) * r).toFixed(1)} ${(100 + Math.sin(t) * r).toFixed(1)}`, d = `M${p(a, 93)}A93 93 0 0 1 ${p(b, 93)}`; return n > k ? lueur(d, c, 3) : trait(d, T.brume, 1.6, 0.6); }).join("") + trait(rond(100, 100, 85), T.aube, 1.4, 0.8));
+export function Portail({ mode, stars, children, className }: { mode: string; stars: number; children?: ReactNode; className?: string }) {
+  return <span className={cn("oeil", className)}><Art svg={VUE[mode] ?? sceauSvg(0)} className="vue" /><Art svg={arcs(stars)} className="arcs" />{children}</span>;
+}
+
+/** Le paysage d'accueil : la concession au crépuscule, le grand fromager, la brume entre les collines. */
+export const paysage = (w: number, h: number) => { const sol = h * 0.76, u = h * 0.3; return svg(w, h, ciel(w, h, sol, "soir") + colline(w, sol, h * 0.3, h, "#2b6d66", 3) + colline(w, sol + 6, h * 0.17, h, "#1d5a55", 8) + caseHaute(w * 0.6, sol + 8, u * 0.62, { c: "#143f3e" }) + caseHaute(w * 0.71, sol + 12, u * 0.92, { c: "#0f3433" }) + caseHaute(w * 0.84, sol + 9, u * 0.7, { c: "#143f3e" }) + fromager(w * 0.17, sol + 26, h * 0.62, "#0a2a2b") + colline(w, sol + 22, h * 0.05, h, "#0b2a2c", 11, "#2c7a72") + `<rect y="${sol + 18}" width="${w}" height="${h}" fill="#061a1d" opacity="0"/>`); };
+/** La roue : cinq sceaux, et la flèche de celui qui l'emporte. */
+export const roue = svg(300, 300, Array.from({ length: 5 }, (_, k) => { const at = (i: number, r: number, off = 0) => { const a = (-90 + i * 72 + off) * (Math.PI / 180); return [150 + Math.cos(a) * r, 150 + Math.sin(a) * r] as const; }, [x, y] = at(k, 108), [ax, ay] = at(k, 108, 25), [bx, by] = at(k, 108, 45), [cx, cy] = at(k, 101, 41), [dx, dy] = at(k, 116, 41); return trait(`M${ax.toFixed(1)} ${ay.toFixed(1)}A108 108 0 0 1 ${bx.toFixed(1)} ${by.toFixed(1)}M${cx.toFixed(1)} ${cy.toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}L${dx.toFixed(1)} ${dy.toFixed(1)}`, LUMIERE[k]!, 3) + pose(x - 36, y - 36, sceau(k, { on: true }), { s: 0.6 }); }).join(""));
+
+/** Les quatre images de l'histoire. */
+export function histoire(i: number, look: Look): string {
+  const w = 420, h = 320;
+  if (i === 0) return paysage(w, h);
+  if (i === 1) return svg(w, h, seul(cour(w, h, 214, "orage")) + foe({ forme: "echasse", nature: null, seed: 4 }, -10, 60, 0.7) + foe({ forme: "bosse", nature: null, seed: 8 }, 246, 78, 0.66) + foe({ forme: "gueule", nature: 1, seed: 2 }, 112, 40, 0.86));
+  if (i === 2) return svg(w, h, `<rect width="${w}" height="${h}" fill="${T.nuit}"/>` + [230, 186, 142].map((r) => trait(rond(210, 160, r), T.brume, 1, 0.25)).join("") + pose(75, 25, seul(roue), { s: 0.9 }));
+  return svg(w, h, seul(cour(w, h, 200, "soir")) + pose(262, 42, seul(directeur), { s: 0.92 }) + trait(rond(140, 292, 122, 26), T.citron, 3, 0.9) + who(look, 42, 96, 1.62));
+}
+export { TEINTE_LOI, colline, svg as cadre };

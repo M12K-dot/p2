@@ -1,10 +1,12 @@
 import "@/components/univers/furtif/furtif.css";
+import "@/components/univers/academie-des-sceaux/academie.css";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { studentNav } from "@/components/student-nav";
 import { Alert } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
 import { Art, Lettres, introArt } from "@/components/univers/furtif/art";
+import { Affiche as AfficheAcademie } from "@/components/univers/academie-des-sceaux/affiche";
 import { joinCodeAction } from "@/app/actions/univers";
 import { getT } from "@/i18n/server";
 import { getU } from "@/i18n/univers-server";
@@ -36,6 +38,7 @@ export default async function Univers({ searchParams }: { searchParams: Promise<
             </Link>
           </li>
         ))}
+        {list.filter((w) => w.code === "academie-des-sceaux").map((w) => <li key={w.code}><AfficheAcademie w={w} /></li>)}
       </ul>
       <form action={joinCodeAction} className="mt-8 flex flex-wrap items-end gap-3"><input type="hidden" name="retour" value="/univers" />
         <label className="font-semibold">{u.portal.code}<input name="code" required maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} aria-label={u.portal.codeLabel} className="mt-1 block h-11 w-44 border-2 border-ndop-700 bg-white px-3 text-xl uppercase" /></label>

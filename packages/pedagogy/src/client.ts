@@ -20,3 +20,5 @@ export { PARTS } from "./univers/cible";
 export { SHAPES } from "./univers/moteur";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
 export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";
+// Le Bureau des Ombres : listes, carte et vues, rangées sous un seul nom.
+export * as ombres from "./univers/bureau-des-ombres/client";

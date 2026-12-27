@@ -16,6 +16,7 @@ export { DILEMMAS, type CampsView } from "./camps";
 export { DOORS, FLOOR, MISSIONS, ROOMS, type MissionKind, type MissionView, type Room } from "./mission";
 export type { InfiltrationView } from "./infiltration";
 export * from "./trois-epreuves";
+export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {

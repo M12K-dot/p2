@@ -241,7 +241,8 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   if (!version) throw new Error(`règles absentes : ${m.mode.code} v${m.modeVersion}`);
   const people = m.seats, seats = people.map((s, position) => ({ id: s.id, position, team: s.team }));
   // seul, on joue aux modes qui le permettent sans compagnon ; à plusieurs, on complète jusqu'au nombre conseillé
-  let free = Math.max(0, Math.min(e.seats.max, Math.max(e.seats.min, e.seats.fill)) - people.length);
+  // un mode peut demander un nombre de places précis (par paires, par huit) : c'est alors lui qui compte
+  let free = Math.max(0, Math.min(e.seats.max, e.room?.(people.length) ?? Math.max(e.seats.min, e.seats.fill)) - people.length);
   const size = (t: number) => seats.filter((s) => s.team === t).length;
   if (e.teams) free = Math.max(free, Math.abs(size(0) - size(1)) + (people.length === 1 ? 1 : 0));
   const faces = drawFighters(arenaSeed(m.seed, "visages"), free, people.map((p) => p.fighterSeed)), extra: { position: number; team: number; fighterSeed: number }[] = [];
@@ -334,6 +335,10 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "ressort-ferme": ["Le ressort est encore protégé : brise d'abord deux points.", "The mainspring is still covered: break two points first."], "deja-brise": ["Celui-là est déjà brisé.", "That one is already broken."],
   "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cette salle n'est pas voisine.", "That room isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
   "rien-a-fuir": ["Personne ne te cherche : avance.", "Nobody is looking for you: move on."], "soi-meme": ["Choisis quelqu'un d'autre que toi.", "Pick someone other than yourself."], "deja-connu": ["Tu connais déjà son camp.", "You already know their camp."],
+  "hors-de-portee": ["Cette personne s'est éloignée : vise quelqu'un d'autre.", "That player stepped back: aim at someone else."], "deja-sorti": ["Cette personne est déjà sortie.", "That player is already out."],
+  "action-pas-prete": ["Toute ton équipe doit toucher le ballon avant de tirer.", "Your whole team must touch the ball before shooting."], "pas-un-partenaire": ["Passe à quelqu'un de ton équipe.", "Pass to someone on your team."], "pas-un-adversaire": ["Marque quelqu'un de l'autre équipe.", "Mark someone on the other team."],
+  "pas-battu": ["Choisis quelqu'un que ton équipe vient de battre.", "Pick someone your team has just beaten."], "carte-usee": ["Tu as déjà trop imposé cette matière.", "You have used that subject too many times."], "plus-de-nerf": ["Il te reste trop peu de cran pour miser autant.", "You don't have enough nerve left for that stake."],
+  "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
 };
 
 type Ctx = { m: MatchRow; s: Secret; e: Engine; seat: number };

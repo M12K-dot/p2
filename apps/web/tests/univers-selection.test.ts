@@ -1,0 +1,129 @@
+/** La Sélection, jouée par le vrai service : seul, en se trompant, à deux avec coupure et retour, chaque variante, en classe, en anglais. */
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { randomBytes } from "node:crypto";
+import type { PrismaClient } from "@p2/db";
+import { ENGINES, type generate, type CentView, type ClassementView, type DeuxView, type EgosView, type PremiereView, type TroisView } from "@p2/pedagogy";
+import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
+import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
+import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
+import { publishJeux, seedCep } from "../../../packages/db/prisma/seed-jeux";
+import { publishUnivers, seedUnivers } from "../../../packages/db/prisma/seed-univers";
+import { answerTo } from "../../../packages/pedagogy/tests/any-answer";
+import { hud, narrate } from "@/components/univers/selection/narration";
+import { GROUPS } from "@/components/univers/selection/groups";
+import { selEn, selFr } from "@/i18n/univers-selection";
+
+process.env.DATABASE_URL = TEST_DB;
+process.env.TOTP_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+process.env.IP_HASH_SALT = "sel-de-test-0123456789";
+const { registerUser } = await import("@/server/auth/service");
+const U = await import("@/server/univers/service");
+const cat = await import("@/server/univers/catalog");
+const prof = await import("@/server/univers/teacher");
+const { forgetPools } = await import("@/server/univers/basket");
+
+const S = "selection", MODES = Object.keys(ENGINES).filter((k) => k.startsWith(`${S}/`)).map((k) => k.split("/")[1]!);
+let db: PrismaClient, clock = Date.now();
+const u: Record<string, string> = {};
+const now = () => new Date(clock), tick = (s = 1) => new Date((clock += s * 1000));
+
+beforeAll(async () => {
+  db = await freshDb(); await seedReferentiel(db); const reviewer = await makeReviewer(db); await seedProgrammes(db);
+  await db.appSetting.create({ data: { key: "billing.freeDailyActivities", value: 1000 } });
+  await seedCep(db); await publishJeux(db, reviewer); await db.curriculum.updateMany({ data: { status: "PUBLISHED" } });
+  await seedUnivers(db); await publishUnivers(db, S);
+  const d = { db, totpKey: process.env.TOTP_ENCRYPTION_KEY!, ipSalt: process.env.IP_HASH_SALT!, sessionTtlDays: 30, now: () => new Date() };
+  for (const k of ["awa", "ben", "dia", "eve", "kim"]) {
+    u[k] = (await registerUser(d, { kind: "STUDENT", username: `selection.${k}`, password: "maths2026a", displayName: `Vrainom ${k}`, levelId: await levelId(db) })).userId;
+    await db.student.update({ where: { userId: u[k]! }, data: { academicLevelId: await levelId(db, ...(k === "kim" ? (["CLASS_6", "CM-EN"] as const) : (["CM2", "CM-FR"] as const))) } });
+  }
+  u.prof = (await registerUser(d, { kind: "TEACHER", email: "sirocco@ex.cm", password: "maths2026t", displayName: "Prof" })).userId;
+}, 600_000);
+afterAll(() => db?.$disconnect());
+beforeEach(() => { tick(7200); forgetPools(); });
+
+const view = async (who: string, id: string, open = false) => (await U.matchView(u[who]!, id, { now: now(), open }))!;
+type V = Awaited<ReturnType<typeof view>>;
+/** Un geste raisonnable, à partir de la seule vue du joueur. */
+const PICK: Record<string, (v: V) => unknown> = {
+  "premiere-selection": (v) => { const w = v.world as PremiereView; return w.targets.length ? { on: w.targets[0] } : { act: "parer" }; },
+  "selection-des-100": (v) => { const w = (v.world as CentView).wall!, up = [...w].flatMap((c, i) => (c === "0" ? [] : [i])); return { at: up[Math.floor(up.length / 2)] ?? 55, tir: 2 }; },
+  "match-3-contre-3": (v) => { const w = v.world as TroisView; return w.role === "porteur" ? (w.ready ? { shoot: true } : { pass: (v.seats.find((s) => s.team === w.side && s.i !== v.me && !w.chain.includes(s.i)) ?? v.seats.find((s) => s.team === w.side && s.i !== v.me))!.i }) : w.role === "appui" ? { act: "appel" } : { guard: true }; },
+  "duel-2-contre-2": (v) => { const w = v.world as DeuxView; return w.offers.length ? { recrue: w.offers[0] } : { act: "attaque" }; },
+  "duel-des-egos": (v) => { const w = v.world as EgosView; return w.phase === "forte" ? { forte: 0 } : w.phase === "dernier" ? { dernier: true } : { impose: w.hand.findIndex((c) => c.uses > 0), mise: 1 }; },
+  "classement-des-egos": (v) => { const w = v.world as ClassementView; return w.mine! < w.cut ? { garde: true } : { defi: 1 }; },
+};
+async function reply(who: string, id: string, good: boolean): Promise<unknown> {
+  const t = await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } }), q = t.question as { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3 };
+  return answerTo(q.generator, q.seed, q.difficulty, good);
+}
+/** Regarder, choisir, répondre ; et vérifier au passage que rien de secret n'arrive et que tout se raconte. */
+async function turn(who: string, id: string, good: boolean): Promise<V> {
+  let v = await view(who, id);
+  if (v.step === "choose") { await U.choose(u[who]!, id, v.turn, PICK[v.mode]!(v), tick()); v = await view(who, id); }
+  if (v.step === "answer") {
+    expect(JSON.stringify(v)).not.toMatch(/Vrainom|"skill"|"expected"|"seed"|studentId|"bot"|"solution"/i);
+    const out = await U.answer(u[who]!, id, v.turn, await reply(who, id, good), 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(good); v = await view(who, id);
+  }
+  for (const t of [selFr, selEn]) { hud(v, t); for (const l of v.log) { for (const e of l.events) expect(Object.keys(t.ev[v.mode]!), `${v.mode} : ${e.k}`).toContain(e.k); for (const line of narrate(v, l.events, t)) { expect(line).not.toMatch(/undefined|NaN|\bnull\b/); expect(line.trim()).not.toBe(""); } } }
+  return v;
+}
+const open = (who: string, mode: string, o: { access?: "SOLO" | "LEVEL" | "CODE"; config?: object } = {}) => U.createMatch(u[who]!, { universe: S, mode, access: o.access ?? "SOLO", basket: {}, config: { short: true, ...o.config } }, now());
+/** Avancer jusqu'à la fin ; un tour passé sans soi se laisse passer. */
+async function finish(who: string, id: string, good: (i: number) => boolean): Promise<V> { let v = await view(who, id); for (let i = 0; i < 80 && v.status === "PLAYING"; i++) { tick(30); v = await turn(who, id, good(i)); } return v; }
+
+describe("textes", () => {
+  it("chaque mode construit a sa règle, sa médaille et son couloir, dans les deux langues", () => {
+    const lanes = GROUPS.flatMap(([, c]) => [...c]); expect(new Set(lanes).size).toBe(18);
+    for (const m of MODES) { expect(lanes).toContain(m); for (const t of [selFr, selEn]) { expect(t.modes[m]!.steps).toHaveLength(3); expect(t.items[m]).toBeTruthy(); expect(t.ev[m]).toBeTruthy(); for (const v of ENGINES[`${S}/${m}`]!.variants) expect(t.variants[v], `${m}/${v}`).toHaveLength(2); } }
+    // une ligne des règles le dit, et une seule : des guerriers complètent
+    expect(selFr.prep.fill).toBe("Des guerriers de l'arène prennent les places libres."); expect(JSON.stringify([selFr, selEn])).not.toMatch(/\bbots?\b|blue ?lock|—|–/i);
+  });
+  it("élision et accord : « d'Ashinda », « Tu rates »", () => {
+    const e = { a: "Ashinda", me: false, b: "Kaëda", bme: false, n: 1, t: 0, c: "" }; expect(selFr.ev["premiere-selection"]!.paree!(e)).toBe("Kaëda pare la balle d'Ashinda"); expect(selFr.ev["premiere-selection"]!.rate!({ ...e, me: true })).toMatch(/^Tu rates ta passe/);
+  });
+});
+
+describe.each(MODES)("%s", (mode) => {
+  it("seul : se lance avec toutes ses places, avance, se termine et paie une fois", async () => {
+    const e = ENGINES[`${S}/${mode}`]!, id = await open("dia", mode), before = (await db.universeProgress.findFirst({ where: { studentId: u.dia! } }))?.points ?? 0; let v = await view("dia", id);
+    expect(v.status).toBe("PLAYING"); expect(v.until).toBeNull(); expect(v.seats).toHaveLength(e.room?.(1) ?? Math.max(e.seats.min, e.seats.fill));
+    v = await finish("dia", id, () => true); expect(v.status).toBe("FINISHED"); expect(v.end!.results).toHaveLength(v.seats.length); expect(v.end!.review.length).toBeGreaterThan(0); expect(v.end!.xp).toBeGreaterThan(0);
+    for (const t of [selFr, selEn]) expect(t.end.reasons[v.end!.reason], v.end!.reason).toBeTruthy();
+    const turns = await db.matchTurn.count({ where: { matchId: id, answeredAt: { not: null }, question: { not: { equals: null } } as never } }); expect(turns).toBeGreaterThanOrEqual(3); expect(await db.exerciseAttempt.count({ where: { contextId: id, studentId: u.dia! } })).toBe(turns);
+    const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }); expect(p.points).toBe(before + v.end!.merit.gained);
+    const paid = await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } }); await view("dia", id); await U.sync(id, tick(999)); expect(await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } })).toBe(paid);
+  }, 60_000);
+  it("en se trompant à chaque fois : la partie finit, sans exploit", async () => { const v = await finish("eve", await open("eve", mode), () => false); expect(v.status).toBe("FINISHED"); expect(v.end!.stars).toBeLessThan(3); }, 60_000);
+  it("à deux élèves : même partie, coupure d'un joueur, un guerrier tient sa place, il revient, les deux finissent", async () => {
+    const id = await open("awa", mode, { access: "CODE", config: { seconds: 90, short: false } }), code = (await view("awa", id)).code!; expect(await U.joinByCode(u.ben!, code.toLowerCase(), now())).toBe(id);
+    await expect(U.startMatch(u.ben!, id, now())).rejects.toMatchObject({ status: 403 }); await U.startMatch(u.awa!, id, now());
+    let a = await view("awa", id); expect(a.status).toBe("PLAYING"); expect(a.until).not.toBeNull(); const e = ENGINES[`${S}/${mode}`]!; expect(a.seats).toHaveLength(e.room?.(2) ?? Math.max(e.seats.min, e.seats.fill, 2));
+    a = await turn("awa", id, true); expect(a.step).toBe("wait"); await turn("ben", id, true); expect((await view("awa", id)).turn).toBe(2);
+    // ben disparaît : son temps passe, puis quelqu'un joue à sa place
+    for (let i = 0; i < 3 && a.status === "PLAYING"; i++) { await turn("awa", id, true); tick(100); a = await view("awa", id); }
+    if (a.status !== "PLAYING") return; expect((await view("ben", id)).relayed).toBe(true); expect((await view("ben", id, true)).relayed).toBe(false);
+    for (let i = 0; i < 80; i++) { tick(20); const x = await turn("awa", id, i % 3 !== 0); if (x.status !== "PLAYING") break; const y = await turn("ben", id, true); if (y.status !== "PLAYING") break; if (x.step === "out" && y.step === "out") tick(100); }
+    expect([(await view("awa", id)).status, (await view("ben", id)).status]).toEqual(["FINISHED", "FINISHED"]); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(2);
+  }, 90_000);
+  it("chaque variante se joue ; quitter puis rouvrir garde la partie", async () => {
+    for (const variant of ENGINES[`${S}/${mode}`]!.variants) { const id = await open("dia", mode, { config: { variant, short: false } }), v = await turn("dia", id, true); expect(v.variant).toBe(variant); expect(v.turn).toBe(2); tick(86_400); const back = await view("dia", id, true); expect([back.status, back.turn]).toEqual(["PLAYING", 2]); expect((await cat.universeHub(u.dia!, S, now())).live.map((l) => l.id)).toContain(id); await U.leaveMatch(u.dia!, id, now()); }
+  }, 60_000);
+});
+
+describe("autour des parties", () => {
+  it("portail, nom anglais, partie de classe ouverte par un enseignant et regardée depuis les gradins", async () => {
+    expect((await cat.portals(u.awa!)).map((p) => [p.code, p.modes])).toEqual([[S, MODES.length]]); expect((await cat.universeHub(u.kim!, S, now(), "en")).modes.map((m) => m.name)).toContain("Three on Three");
+    const klass = await db.class.create({ data: { name: "CM2 a", teacherId: u.prof!, academicLevelId: await levelId(db, "CM2"), schoolYear: "2026-2027", members: { create: ["awa", "ben"].map((w) => ({ studentId: u[w]!, status: "ACTIVE" as const })) } } }), boss = { id: u.prof!, roles: ["TEACHER"] } as never;
+    const id = await prof.createClassMatch(boss, { classId: klass.id, universe: S, mode: "classement-des-egos", basket: {}, config: { short: true } }, now());
+    for (const k of ["awa", "ben"]) await U.joinClassMatch(u[k]!, id, now()); await U.startMatch(u.prof!, id, now());
+    const seen = await view("prof", id); expect([seen.step, seen.me, seen.seats.length]).toEqual(["watch", null, 10]); await turn("awa", id, true); await turn("ben", id, false);
+    expect((await prof.matchReport(boss, id)).players.map((p) => [p.name, p.right])).toEqual([["Vrainom awa", 1], ["Vrainom ben", 0]]);
+  }, 60_000);
+  it("un geste interdit est refusé avec une phrase, et rien ne bouge", async () => {
+    const id = await open("awa", "classement-des-egos"), v = await view("awa", id); await expect(U.choose(u.awa!, id, 1, { defi: 7 }, now())).rejects.toMatchObject({ status: 409 });
+    const m = await open("awa", "match-3-contre-3"), w = (await view("awa", m)).world as TroisView; if (w.role === "porteur") await expect(U.choose(u.awa!, m, 1, { shoot: true }, now())).rejects.toThrow(/toucher le ballon/);
+    expect(await db.matchTurn.count({ where: { matchId: { in: [id, m] } } })).toBe(0); expect(v.turn).toBe(1);
+    await expect(view("ben", id)).rejects.toMatchObject({ status: 404 });
+  });
+});

@@ -91,7 +91,7 @@ export const classementScene: Scene = {
       const q = at(place), i = w.order[place]!, s = p.m.seats[i]!, open = w.mine !== null && w.reach.includes(w.mine - place), sel = pick?.defi !== undefined && w.mine !== null && w.mine - pick.defi === place, hold = !!pick?.garde && s.me, tw = Math.ceil(sw);
       p.img(`marche${place}`, `marche:${place}:${tw}:${sh}:${place < w.cut}:${s.me}`, stepArt(place, tw, sh, place < w.cut, s.me), q.x, q.y, { w: tw, oy: 0, z: 120 + (from + fit - place) });
       p.body(s, q.x, q.y + 3, h * (s.me ? 1.12 : 1), { pose: hold ? "garde" : s.me ? (pick?.defi ? "course" : "pret") : place === 0 ? "bras" : "pret", n: place + 1, bib: s.me ? BIB[0] : BIB[1], aura: sel ? 3 : hold ? 2 : Math.min(2, w.press[i]!), glow: sel ? C.braise : BIB[0], z: 300 + (fit - (place - from)) });
-      if (open) { p.tag(`th${place}`, p.subject(w.places[place]!.subject), q.x, q.y + 22 + numK(tw, 60) * 100 + (p.small ? 13 : 20), p.small ? 9.5 : 12.5, { max: tw - 4, bg: sel ? C.braise : C.chaux, z: 470 }); p.hot(q.x, q.y - h * 0.2, sw, h * 1.5, { defi: w.mine! - place }); }
+      if (open) { p.tag(`th${place}`, p.subject(w.places[place]!.subject), q.x, Math.min(p.H - (p.small ? 9 : 12), q.y + 22 + numK(tw, 60) * 100 + (p.small ? 13 : 20)), p.small ? 9.5 : 12.5, { max: tw - 4, bg: sel ? C.braise : C.chaux, z: 470 }); p.hot(q.x, q.y - h * 0.2, sw, h * 1.5, { defi: w.mine! - place }); }
       else if (s.me) p.hot(q.x, q.y - h * 0.2, sw, h * 1.5, { garde: true });
       p.name1(s, q.x, q.y - h * 0.99 - (p.small ? 7 : 11), p.small ? 9.5 : 12.5, { max: tw - 3 });
     }

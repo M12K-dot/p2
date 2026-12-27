@@ -30,14 +30,14 @@ export async function createMatchAction(input: z.input<typeof Create>): Promise<
 }
 /** Rejoindre par code, depuis un simple formulaire : marche sans JavaScript. */
 export async function joinCodeAction(formData: FormData) {
-  const user = await me(), lang = await getLocale(), back = z.enum(["/univers", "/univers/classe-furtive"]).catch("/univers").parse(formData.get("retour"));
+  const user = await me(), lang = await getLocale(), back = z.enum(["/univers", "/univers/classe-furtive", "/univers/selection"]).catch("/univers").parse(formData.get("retour"));
   let id: string;
   try { id = await joinByCode(user, String(formData.get("code") ?? "").slice(0, 20), new Date(), lang); }
   catch (e) { if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`); throw e; }
   redirect(`/univers/partie/${id}`);
 }
 export async function joinWaitingAction(formData: FormData) {
-  const user = await me(), lang = await getLocale(), id = ID.safeParse(formData.get("id")), back = "/univers/classe-furtive";
+  const user = await me(), lang = await getLocale(), id = ID.safeParse(formData.get("id")), back = z.enum(["/univers/classe-furtive", "/univers/selection"]).catch("/univers/classe-furtive").parse(formData.get("retour"));
   if (!id.success) redirect(back);
   try { await (formData.get("kind") === "CLASS" ? joinClassMatch : joinLevelMatch)(user, id.data, new Date(), lang); }
   catch (e) { if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`); throw e; }

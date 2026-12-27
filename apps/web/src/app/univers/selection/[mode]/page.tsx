@@ -17,7 +17,7 @@ export default async function FeuilleDeMatch({ params }: { params: Promise<{ mod
   const [sheet, subjects, st] = await Promise.all([modeSheet(s.user.id, "selection", mode, locale), choicesFor(s.user.id, locale), studentOf(s.user.id)]).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
   return (
     <main className="pb-16">
-      <div className="relative border-b-4 border-craie-blanche bg-[var(--terre)]">
+      <div className="relative border-b-4 border-craie-blanche bg-[var(--terre)] max-sm:pt-15">
         <Art svg={bannerArt(mode, fighterOf(st.fighterSeed, locale).look).replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ')} className="allume h-64 overflow-hidden sm:h-96 [&>svg]:h-full" />
         <div className="absolute inset-x-0 top-0 mx-auto flex max-w-5xl items-center px-4 pt-3"><Link href="/univers/selection" className="depart nuit petit ml-1.5 [--fond:var(--terre)]">{t.name}</Link><span className="ml-auto rounded-full bg-[var(--nuit)]"><SoundSwitch /></span></div>
       </div>

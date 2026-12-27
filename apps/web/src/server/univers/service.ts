@@ -2,8 +2,8 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import {
-  FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, drawFighters, engineOf, fighterOf, generate, grade, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
-  type Engine, type Ev, type Look, type Move, type Outcome, type Topic, type Verdict,
+  FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, copieDe, drawFighters, engineOf, fighterOf, generate, grade, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
+  type Engine, type Ev, type Ligne, type Look, type Move, type Outcome, type Topic, type Verdict,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
@@ -15,6 +15,7 @@ import { hintsOf, reviewOf, type Review } from "../learning/review";
 import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
 import { stableUuid } from "../learning/token";
 import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
+import { REFUS_EPREUVES } from "./refus-epreuves";
 
 /**
  * Les parties de tous les univers : salon, départ, manches, coupures, fin.
@@ -243,6 +244,8 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   // seul, on joue aux modes qui le permettent sans compagnon ; à plusieurs, on complète jusqu'au nombre conseillé
   let free = Math.max(0, Math.min(e.seats.max, Math.max(e.seats.min, e.seats.fill)) - people.length);
   const size = (t: number) => seats.filter((s) => s.team === t).length;
+  // des équipes de `by`, par ordre des sièges : la dernière se complète aussi
+  if (e.by) free = Math.min(e.seats.max, Math.ceil((people.length + free) / e.by) * e.by) - people.length;
   if (e.teams) free = Math.max(free, Math.abs(size(0) - size(1)) + (people.length === 1 ? 1 : 0));
   const faces = drawFighters(arenaSeed(m.seed, "visages"), free, people.map((p) => p.fighterSeed)), extra: { position: number; team: number; fighterSeed: number }[] = [];
   for (let i = 0; i < free; i++) { const team = e.teams ? (size(1) < size(0) ? 1 : 0) : 0; extra.push({ position: people.length + i, team, fighterSeed: faces[i]! }); seats.push({ id: "", position: people.length + i, team }); }
@@ -334,7 +337,21 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "ressort-ferme": ["Le ressort est encore protégé : brise d'abord deux points.", "The mainspring is still covered: break two points first."], "deja-brise": ["Celui-là est déjà brisé.", "That one is already broken."],
   "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cette salle n'est pas voisine.", "That room isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
   "rien-a-fuir": ["Personne ne te cherche : avance.", "Nobody is looking for you: move on."], "soi-meme": ["Choisis quelqu'un d'autre que toi.", "Pick someone other than yourself."], "deja-connu": ["Tu connais déjà son camp.", "You already know their camp."],
+  ...REFUS_EPREUVES,
 };
+
+/** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */
+function withCopy(q: Question, fair: boolean, lang: Lang): Question {
+  for (let k = 0; k < 6; k++) { const seed = k ? arenaSeed(q.seed, "autre", k) : q.seed, copy = copieDe(generate(q.generator, seed, q.difficulty), fair, new Rng(arenaSeed(seed, "copie")), localeOfGenerator(q.generator) === "en" || lang === "en"); if (copy) return { ...q, seed, copy }; }
+  return q;
+}
+const Judged = z.object({ fair: z.boolean() });
+function judge(q: Question, value: unknown, en: boolean): Verdict | { status: "unreadable"; message: string } {
+  const c = q.copy!, v = Judged.safeParse(value), said = (f: boolean) => (f ? (en ? "Right copy" : "Copie juste") : en ? "Wrong copy" : "Copie fausse");
+  if (!v.success) return { status: "unreadable", message: en ? "Say whether the copy is right or wrong." : "Dis si la copie est juste ou fausse." };
+  const ok = v.data.fair === c.fair, at = c.faux.map((i) => (c.lignes[i]!.gauche ? `« ${c.lignes[i]!.gauche} : ${c.lignes[i]!.droite} »` : `« ${c.lignes[i]!.droite} »`)).join(en ? " and " : " et ");
+  return { status: "graded", correct: ok, score: ok ? 1 : 0, errorType: null, given: said(v.data.fair), expected: said(c.fair), feedback: c.fair ? (en ? "Everything on this copy was right." : "Tout était juste sur cette copie.") : en ? `The mistake was here: ${at}.` : `L'erreur était ici : ${at}.`, method: null };
+}
 
 type Ctx = { m: MatchRow; s: Secret; e: Engine; seat: number };
 async function playing(tx: Tx, userId: string, id: string, turn: number, lang: Lang): Promise<Ctx> {
@@ -355,8 +372,10 @@ export async function choose(userId: string, id: string, turn: number, raw: unkn
     let choice: unknown, demand; try { choice = e.check(s.engine, seat, raw); demand = e.demand(s.engine, seat, choice); } catch (x) { return refuse(x, lang); }
     let question: Question | null = null;
     if (demand) {
-      const used = (await tx.matchTurn.findMany({ where: { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
-      question = drawQuestion(await poolFor(tx, userId, st), Basket.parse(m.basket), demand, s.topics, arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
+      // une question commune à l'équipe : même graine, et ce que toute la partie a déjà vu
+      const common = demand.shared, used = (await tx.matchTurn.findMany({ where: common ? { matchId: id, turn: { lt: turn } } : { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
+      question = drawQuestion(await poolFor(tx, userId, st), Basket.parse(m.basket), demand, s.topics, common ? arenaSeed(m.seed, "question", turn, common) : arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
+      if (demand.copy !== undefined) question = withCopy(question, demand.copy, lang);
     }
     await tx.matchTurn.create({ data: { matchId: id, seatId: m.seats[seat]!.id, studentId: userId, turn, choice: choice as Json, ...(question ? { question: question as unknown as Json } : { answeredAt: now }), createdAt: now } });
     s.away[seat] = false; s.misses[seat] = 0;
@@ -372,9 +391,9 @@ export async function answer(userId: string, id: string, turn: number, value: un
   const seat = await seatOf(userId, id, lang);
   const row = await asUser(userId, (tx) => tx.matchTurn.findUnique({ where: { seatId_turn: { seatId: seat.id, turn } } }));
   if (!row?.question || row.answeredAt) throw new LearningError(409, T(lang)("Il n'y a plus de réponse à donner.", "There is no answer left to give."));
-  const q = row.question as unknown as Question, inst = generate(q.generator, q.seed, q.difficulty), ql = localeOfGenerator(q.generator), result = grade(inst.spec, value, ql);
+  const q = row.question as unknown as Question, inst = generate(q.generator, q.seed, q.difficulty), ql = localeOfGenerator(q.generator), result = q.copy ? judge(q, value, ql === "en" || lang === "en") : grade(inst.spec, value, ql);
   if (result.status === "unreadable") return { unreadable: result.message };
-  const hints = Math.max(0, Math.min(hintsOf({ ...inst, lang: ql }).length, Math.floor(Number(hintsUsed) || 0))), strength = result.score * Math.max(0.25, 1 - 0.25 * hints);
+  const hints = Math.max(0, Math.min(q.copy ? inst.hints.length : hintsOf({ ...inst, lang: ql }).length, Math.floor(Number(hintsUsed) || 0))), strength = result.score * Math.max(0.25, 1 - 0.25 * hints);
   const [adaptive, rules] = await Promise.all([loadRules(), loadRewardRules()]);
   const rewards = await system("réponse de partie corrigée par le serveur").$transaction(async (tx) => {
     const { s } = await playing(tx, userId, id, turn, lang);
@@ -390,7 +409,7 @@ export async function answer(userId: string, id: string, turn: number, value: un
     return got;
   });
   await sync(id, now);
-  return { verdict: result, solution: inst.solution, review: reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), rewards };
+  return { verdict: result, solution: inst.solution, review: q.copy ? { ...reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), options: null } : reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), rewards };
 }
 
 /** Signaux tout prêts, à la place d'une messagerie : rien à modérer. */
@@ -447,7 +466,7 @@ export type MatchView = {
   variant: string; short: boolean; difficulty: number; seconds: number; teams: 0 | 2; split: "libre" | "classes"; max: number; fill: number;
   me: number | null; seats: SeatView[]; turn: number; round: number; rounds: number; until: string | null; now: string;
   /** Ce siège joue-t-il cette manche ; a-t-il choisi ; a-t-il fini ? */
-  step: "choose" | "answer" | "wait" | "out" | "watch"; choice: unknown; question: ExerciseView | null; picks: { seat: number; choice: unknown }[];
+  step: "choose" | "answer" | "wait" | "out" | "watch"; choice: unknown; question: ExerciseView | null; /** Copie à juger, à la place des champs de réponse. */ copy: Ligne[] | null; picks: { seat: number; choice: unknown }[];
   signals: { seat: number; key: number }[]; relayed: boolean; world: unknown; log: Log[]; subjects: Record<string, string>; end: EndView | null;
 };
 
@@ -478,13 +497,19 @@ export async function matchView(userId: string, id: string, o: { since?: number;
     variant: c.variant || e.variants[0]!, short: c.short, difficulty: Basket.parse(m.basket).difficulty, seconds: c.seconds, teams: e.teams, split: c.split, max: e.seats.max, fill: Math.max(e.seats.min, e.seats.fill),
     me, seats, turn: m.turn, round: clock.round, rounds: clock.rounds, until: (m.status === "LOBBY" ? m.startsAt : live ? m.turnEndsAt : null)?.toISOString() ?? null, now: now.toISOString(),
     step: me === null ? "watch" : !live ? "wait" : !e.active(s.engine, me) ? "out" : !mine ? "choose" : mine.answeredAt ? "wait" : "answer", choice: mine?.choice ?? null,
-    question: live && q && !mine!.answeredAt ? viewOf("", { ...generate(q.generator, q.seed, q.difficulty), lang: localeOfGenerator(q.generator) }) : null,
+    question: live && q && !mine!.answeredAt ? askView(q) : null, copy: live && q?.copy && !mine!.answeredAt ? q.copy.lignes : null,
     picks: live && me !== null && e.shares ? m.seats.flatMap((_, i) => { if (i === me || !e.shares!(s.engine, me, i)) return []; const ch = chosen(i); return ch === undefined ? [] : [{ seat: i, choice: ch }]; }) : [],
     signals: s && live ? s.signals.filter((x) => x.turn === m.turn && (me === null || !e.teams || m.seats[x.seat]!.team === m.seats[me]!.team)).map(({ seat, key }) => ({ seat, key })) : [],
     relayed: me !== null && !!s?.away[me], world: s ? e.view(s.engine, me) : null, log: s ? s.log.slice(-PUBLIC_LOG).map((l) => ({ turn: l.turn, events: l.events.filter(mayHear).map(({ to: _to, ...v }) => v) })) : [],
     subjects: Object.fromEntries(names.map((n) => [n.code, subjectName(n, lang)])),
     end: m.status === "FINISHED" && s?.outcome ? await endView(m, s.outcome, me, userId, lang) : null,
   };
+}
+function askView(q: Question): ExerciseView {
+  const inst = generate(q.generator, q.seed, q.difficulty), v = viewOf("", { ...inst, lang: localeOfGenerator(q.generator) });
+  if (!q.copy) return v;
+  // devant une copie, on ne montre ni les choix ni les cases : seulement l'énoncé et ce qui a été écrit
+  const { choices: _c, parts: _p, layout: _l, ...rest } = v; return { ...rest, input: "copie", hints: inst.hints };
 }
 async function comeBack(userId: string, id: string, now: Date): Promise<void> {
   const db = system("retour de l'élève à sa place"), seat = await db.matchSeat.findUnique({ where: { matchId_studentId: { matchId: id, studentId: userId } }, select: { id: true, match: { select: { status: true } } } });

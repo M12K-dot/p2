@@ -102,5 +102,5 @@ export const parchemins: Engine<ParcheminsState, ParcheminsChoice, ParcheminsVie
 function end(s: ParcheminsState): Outcome {
   const done = s.teams.filter((t) => t.order !== null).length, rest = s.teams.map((t) => total(t.has));
   const rank = s.teams.map((t, k) => t.order ?? done + 1 + s.teams.filter((x, j) => x.order === null && rest[j]! > rest[k]!).length);
-  return { won: done > 0, reason: done ? "paires-reunies" : "aucune-paire", results: s.agents.map((a, i) => { const t = s.teams[equipe(i)]!, ok = t.order !== null; return { seat: i, won: ok, rank: rank[equipe(i)]!, score: a.points + (ok ? 40 - 4 * t.order! : total(t.has) * 5), stars: etoiles(ok, t.order === 1, t.lost === 0) }; }) };
+  return { won: done > 0, reason: done ? "paires-reunies" : "aucune-paire", results: s.agents.map((a, i) => { const t = s.teams[equipe(i)]!, ok = t.order !== null && a.right > 0; return { seat: i, won: ok, rank: rank[equipe(i)]!, score: a.points + (t.order !== null ? 40 - 4 * t.order : total(t.has) * 5), stars: etoiles(ok, t.order === 1, t.lost === 0) }; }) };
 }

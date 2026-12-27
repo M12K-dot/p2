@@ -85,5 +85,5 @@ export const relais: Engine<RelaisState, RelaisChoice, RelaisView, R> = {
 
 function end(s: RelaisState): Outcome {
   const best = Math.max(...s.teams.map((t) => t.dist)), par = s.legs * s.r.par, rank = rangs(s.teams.map((t) => t.dist)), ok = s.teams.map((t) => t.dist === best && t.dist > 0 && (s.teams.length > 1 || t.dist >= par));
-  return { won: ok.some(Boolean), reason: ok.some(Boolean) ? "crete-atteinte" : "elan-perdu", results: s.agents.map((a, i) => { const k = equipe(i), t = s.teams[k]!; return { seat: i, won: ok[k]!, rank: rank[k]!, score: t.dist * 2 + a.points, stars: etoiles(ok[k]!, t.triples > 0, t.dist >= par * 2) }; }) };
+  return { won: ok.some(Boolean), reason: ok.some(Boolean) ? "crete-atteinte" : "elan-perdu", results: s.agents.map((a, i) => { const k = equipe(i), t = s.teams[k]!; const won = ok[k]! && a.right > 0; return { seat: i, won, rank: rank[k]!, score: t.dist * 2 + a.points, stars: etoiles(won, t.triples > 0, t.dist >= par * 2) }; }) };
 }

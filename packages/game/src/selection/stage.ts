@@ -38,7 +38,7 @@ export class SelectionScene extends Phaser.Scene {
     this.queue = this.queue.then(async () => {
       // le choix est derrière nous : plus rien à toucher pendant le récit
       this.m = { ...this.m, can: false, picks: [], pick: null };
-      if (this.up && this.sys?.isActive()) { const p = this.plan(); await this.show(p, 120); await this.tell(SCENES[this.m.mode].tell(p, events, next)); }
+      if (this.up && this.sys?.isActive()) { const p = this.plan(); await this.show(p, 120); await this.wait(140); await this.tell(SCENES[this.m.mode].tell(p, events, next)); }
       this.m = next; if (this.up) await this.show(this.plan(), 420);
     }).catch((e) => { console.error(e); this.m = next; });
     return this.queue;
@@ -79,9 +79,10 @@ export class SelectionScene extends Phaser.Scene {
     const was = this.pieces.get(i.id), to: Record<string, unknown> = { x: i.x, y: i.y, alpha: i.a };
     let o: Piece;
     if (i.k === "img") {
-      const im = (was?.o as Phaser.GameObjects.Image | undefined) ?? this.add.image(i.x, i.y, i.key); if (was && (was.item as Img).key !== i.key) im.setTexture(i.key);
+      const im = (was?.o as Phaser.GameObjects.Image | undefined) ?? this.add.image(i.x, i.y, i.key); if (im.texture.key !== i.key) im.setTexture(i.key);
       im.setOrigin(i.ox, i.oy); const from = { w: im.displayWidth, h: im.displayHeight }, sx = i.w / im.width, sy = i.h / im.height; to.scaleX = sx; to.scaleY = sy; to.angle = i.r;
-      if (was && from.w) { /* la texture a pu changer de taille : on repart de la taille affichée */ } if (!was || (was.item as Img).key !== i.key) im.setScale(sx, sy); o = im;
+      // la texture a pu changer pendant le récit : on repart de la taille affichée
+      if (was && from.w) im.setScale(from.w / im.width, from.h / im.height); else im.setScale(sx, sy); o = im;
     } else if (i.k === "txt") {
       const x = (was?.o as Phaser.GameObjects.Text | undefined) ?? this.add.text(i.x, i.y, i.t, { fontFamily: FONT, fontSize: `${i.size}px`, fontStyle: String(i.weight), color: i.c, resolution: this.k });
       x.setText(i.t).setColor(i.c).setOrigin(i.ox, i.oy); let f = i.size; x.setFontSize(`${f}px`);
@@ -133,6 +134,8 @@ export class SelectionScene extends Phaser.Scene {
     }
   }
   private async fly(a: Spot, z: Spot, o: { hot?: boolean; high?: number; ms?: number; size?: number }) {
+    // le ballon qui part n'est plus aux pieds de celui qui tire
+    for (const [id, x] of this.pieces) if (id.startsWith("ball") && Math.hypot(x.o.x - a.x, x.o.y - a.y) < 60) x.o.setAlpha(0);
     const im = this.add.image(a.x, a.y, o.hot ? "ballon-feu" : "ballon").setDepth(700), size = o.size ?? 26; im.setScale((o.hot ? size * 1.5 : size) / im.height); const cy = Math.min(a.y, z.y) - (o.high ?? 34), s = { t: 0 };
     await new Promise<void>((r) => { this.tweens.add({ targets: s, t: 1, duration: this.o.reduced ? 1 : o.ms ?? 340, ease: "Sine.easeInOut", onUpdate: () => { const t = s.t, u = 1 - t; im.setPosition(u * u * a.x + 2 * u * t * ((a.x + z.x) / 2) + t * t * z.x, u * u * a.y + 2 * u * t * cy + t * t * z.y); if (!o.hot) im.setAngle(t * 540); }, onComplete: () => r() }); });
     im.destroy();

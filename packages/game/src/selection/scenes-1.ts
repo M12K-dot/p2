@@ -94,7 +94,7 @@ function pitch(p: Plan) {
   const spread = (i: number, n: number) => (n === 1 ? 0 : (i / (n - 1)) * 2 - 1), depth = (t: number) => ({ y: y0 + (p.H - y0) * t, k: 0.62 + 0.5 * t });
   // chaque joueur garde son couloir, le porteur est le plus avancé
   atk.forEach((s, i) => { const t = (s.i === w.ball ? 0.7 : 0.84) - up * 0.26, d = depth(t); at.set(s.i, { x: p.W * (0.5 + spread(i, atk.length) * (0.32 + 0.06 * (1 - up))), y: d.y + (i % 2 ? 0 : p.H * 0.03), k: d.k }); });
-  def.forEach((s, i) => { const d = depth(0.2 - (w.ready ? 0.07 : 0) + (i % 2 ? 0.05 : 0)); at.set(s.i, { x: p.W * (0.5 + spread(i, def.length) * (w.ready ? 0.17 : 0.24)), y: d.y, k: d.k }); });
+  def.forEach((s, i) => { const d = depth(0.2 - (w.ready ? 0.07 : 0) + (i % 2 ? 0.05 : 0)); at.set(s.i, { x: p.W * (0.5 + spread(i, def.length) * (w.ready ? 0.17 : 0.24) + (def.length === 3 && i === 1 ? 0.09 : 0)), y: d.y, k: d.k }); });
   return { w, y0, size, at, atk, def };
 }
 export const troisScene: Scene = {

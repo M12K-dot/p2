@@ -20,3 +20,5 @@ export { PARTS } from "./univers/cible";
 export { SHAPES } from "./univers/moteur";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
 export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";
+// L'Âge de l'Étincelle : les vues seulement, les règles restent sur le serveur.
+export type { EnergieView, EtincelleMode, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "./univers";

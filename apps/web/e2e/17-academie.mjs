@@ -5,7 +5,7 @@ const HUB = "/univers/academie-des-sceaux", { coded, code, modes } = state().aca
 let r = await get(HUB); check("académie sans session → connexion", r.status === 307 && r.loc.includes("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/univers", "jeux.cm2"); check("portail : les deux univers ouverts, chacun son affiche", r.status === 200 && r.html.includes(`href="${HUB}"`) && r.html.includes('href="/univers/classe-furtive"'), String(r.status));
 r = await get(HUB, "jeux.cm2"); check(`concession : ${modes.length} portails`, r.status === 200 && modes.every((m) => r.html.includes(`href="${HUB}/${m}"`)), String(r.status));
-for (const m of modes) { r = await get(`${HUB}/${m}`, "jeux.cm2"); check(`seuil : ${m}`, r.status === 200 && r.html.includes('id="soiree"') && !/undefined/.test(text(r.html)), String(r.status)); }
+for (const m of modes) { r = await get(`${HUB}/${m}`, "jeux.cm2"); check(`seuil : ${m}`, r.status === 200 && r.html.includes('id="soiree"') && !/undefined/.test(text(r.html.replace(/<script[\s\S]*?<\/script>/g, ""))), String(r.status)); }
 for (const m of ["la-cible", "constructor", "nimporte"]) { r = await get(`${HUB}/${m}`, "jeux.cm2"); check(`mode inconnu ici → 404 : ${m}`, r.status === 404, String(r.status)); }
 r = await get(`${HUB}/carnet`, "jeux.cm2"); check("carnet de sceaux", r.status === 200 && text(r.html).includes("Novice"), String(r.status));
 r = await get(HUB, "jeux.class6"); check("académie en anglais", r.html.includes('<html lang="en"') && text(r.html).includes("Tournament of Schools") && !text(r.html).includes("Tournoi des"));

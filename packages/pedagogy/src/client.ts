@@ -12,3 +12,5 @@ export { ARCADE_PREFIX, isExtraChapter } from "./arcade/prefix";
 export { GATES, solveCircuit, type CompKind, type Gate, type Placed } from "./circuit";
 export { VALENCE, parseMol, type Mol } from "./molecule";
 export type { LabView } from "./labo";
+export { fighterOf, shortName, type Fighter, type Look } from "./fighters";
+export { auraOf } from "./tournament";

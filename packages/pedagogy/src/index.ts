@@ -18,6 +18,8 @@ export * from "./adaptive";
 export * from "./content";
 export * from "./games";
 export * from "./rewards";
+export * from "./tournament";
+export * from "./fighters";
 export * as eq2Seconde from "./chapters/eq2-seconde";
 export { eq2Package } from "./chapters/eq2-package";
 export * from "./package";

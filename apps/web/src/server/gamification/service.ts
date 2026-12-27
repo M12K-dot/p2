@@ -34,6 +34,8 @@ export type AwardEvent =
   | { kind: "answer"; attemptId: string; skillId: string; difficulty: Difficulty; score: number; correct: boolean; hintsUsed: number }
   | { kind: "lesson_completed"; lessonId: string; title: string }
   | { kind: "diagnostic"; testId: string }
+  /** Fin d'un tournoi pour un élève : une seule fois par combattant. */
+  | { kind: "tournament"; fighterId: string; rank: number; size: number; xp: number }
   | { kind: "game_finished"; sessionId: string; gameId: string; gameCode: string; gameName: string; won: boolean;
       /** Gagnée sans perdre de cœur. */
       flawless: boolean;
@@ -103,6 +105,10 @@ export async function award(tx: Tx, studentId: string, events: AwardEvent[], rul
       case "diagnostic":
         activity = true;
         xps.push({ key: `diagnostic:${studentId}:${e.testId}`, amount: rules.xp.diagnosticCompleted, reason: "DIAGNOSTIC", sourceType: "diagnostic_test", sourceId: e.testId, label: t("Diagnostic terminé", "Diagnostic test finished") });
+        break;
+      case "tournament":
+        xps.push({ key: `tournament:${e.fighterId}`, amount: e.xp, reason: "GAME", sourceType: "arena_fighter", sourceId: e.fighterId, label: e.rank === 1 ? t("Tournoi gagné", "Tournament won") : t(`Tournoi : ${e.rank}e sur ${e.size}`, `Tournament: number ${e.rank} of ${e.size}`) });
+        progress.push({ kind: "game_finished", won: e.rank === 1, boss: false });
         break;
       case "game_finished":
         xps.push({ key: `game:${e.sessionId}:played`, amount: rules.xp.gamePlayed, reason: "GAME", sourceType: "game_session", sourceId: e.sessionId, label: t(`Partie jouée : ${e.gameName}`, `Game played: ${e.gameName}`) });
@@ -214,7 +220,7 @@ async function currentMissionDefs(tx: Tx, rules: RewardRules, now: Date): Promis
 // ───────── badges ─────────
 
 async function badgeStats(tx: Tx, studentId: string, level: number): Promise<BadgeStats> {
-  const [row] = await tx.$queryRaw<{ lessons: number; mastered: number; longest: number; nohint: number; won: number; diag: number; comebacks: number }[]>`
+  const [row] = await tx.$queryRaw<{ lessons: number; mastered: number; longest: number; nohint: number; won: number; diag: number; comebacks: number; arena: number; weekly: number }[]>`
     SELECT
       (SELECT count(*)::int FROM lesson_progress WHERE student_id = ${studentId}::uuid AND status = 'COMPLETED') AS lessons,
       (SELECT count(*)::int FROM learning_progress WHERE student_id = ${studentId}::uuid AND status = 'MASTERED') AS mastered,
@@ -222,6 +228,8 @@ async function badgeStats(tx: Tx, studentId: string, level: number): Promise<Bad
       (SELECT count(*)::int FROM exercise_attempts WHERE student_id = ${studentId}::uuid AND is_correct AND hints_used = 0 AND context <> 'DIAGNOSTIC') AS nohint,
       (SELECT count(*)::int FROM game_sessions WHERE student_id = ${studentId}::uuid AND status = 'WON') AS won,
       (SELECT count(*)::int FROM diagnostic_results WHERE student_id = ${studentId}::uuid) AS diag,
+      (SELECT count(*)::int FROM arena_fighters WHERE student_id = ${studentId}::uuid AND rank = 1) AS arena,
+      (SELECT count(*)::int FROM arena_fighters f JOIN arena_tournaments a ON a.id = f.tournament_id WHERE f.student_id = ${studentId}::uuid AND f.rank = 1 AND a.kind = 'WEEKLY') AS weekly,
       (SELECT count(*)::int FROM (
          SELECT a.is_correct, lag(a.is_correct) OVER (PARTITION BY x.skill_id ORDER BY a.created_at, a.id) AS prev
          FROM exercise_attempts a JOIN exercises x ON x.id = a.exercise_id
@@ -246,6 +254,7 @@ async function badgeStats(tx: Tx, studentId: string, level: number): Promise<Bad
     lessonsCompleted: row!.lessons, skillsMastered: row!.mastered, longestStreak: row!.longest, noHintCorrect: row!.nohint,
     gamesWon: row!.won, bossesWon: bosses.map((b) => b.game.code), diagnosticDone: row!.diag > 0, comebacks: row!.comebacks, level,
     stars, flawlessWins: wins.reduce((n, w) => n + w.flawless, 0), lessonsByChapter: byChapter(lessons), masteredByChapter: byChapter(mastered),
+    tournamentsWon: row!.arena, weeklyWon: row!.weekly,
   };
 }
 

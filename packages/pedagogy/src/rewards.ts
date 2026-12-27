@@ -167,6 +167,8 @@ export const BadgeCriteria = z.discriminatedUnion("type", [
   /** Réussir une compétence sur laquelle on s'était trompé (persévérance). */
   z.object({ type: z.literal("comebacks"), count: z.number().int().min(1) }),
   z.object({ type: z.literal("level"), level: z.number().int().min(2) }),
+  /** Tournois gagnés ; `weekly` : seulement le grand tournoi de la semaine. */
+  z.object({ type: z.literal("tournaments_won"), count: z.number().int().min(1), weekly: z.literal(true).optional() }),
 ]);
 export type BadgeCriteria = z.infer<typeof BadgeCriteria>;
 
@@ -174,12 +176,16 @@ export type BadgeStats = {
   lessonsCompleted: number; skillsMastered: number; longestStreak: number; noHintCorrect: number;
   gamesWon: number; bossesWon: string[]; diagnosticDone: boolean; comebacks: number; level: number;
   stars: number; flawlessWins: number;
+  /** Tournois gagnés, en tout et parmi les grands tournois de la semaine. */
+  tournamentsWon?: number; weeklyWon?: number;
   /** Mêmes faits, comptés par chapitre (clé : slug). */
   lessonsByChapter: Record<string, number>; masteredByChapter: Record<string, number>;
 };
 
 const lessonsOf = (c: { chapter?: string | undefined }, s: BadgeStats) => (c.chapter ? s.lessonsByChapter[c.chapter] ?? 0 : s.lessonsCompleted);
 const masteredOf = (c: { chapter?: string | undefined }, s: BadgeStats) => (c.chapter ? s.masteredByChapter[c.chapter] ?? 0 : s.skillsMastered);
+
+const tournamentsOf = (c: { weekly?: true | undefined }, s: BadgeStats) => (c.weekly ? s.weeklyWon : s.tournamentsWon) ?? 0;
 
 export function badgeEarned(c: BadgeCriteria, s: BadgeStats): boolean {
   switch (c.type) {
@@ -194,6 +200,7 @@ export function badgeEarned(c: BadgeCriteria, s: BadgeStats): boolean {
     case "diagnostic_done": return s.diagnosticDone;
     case "comebacks": return s.comebacks >= c.count;
     case "level": return s.level >= c.level;
+    case "tournaments_won": return tournamentsOf(c, s) >= c.count;
   }
 }
 
@@ -211,6 +218,7 @@ export function badgeProgress(c: BadgeCriteria, s: BadgeStats): { done: number; 
     case "diagnostic_done": return { done: s.diagnosticDone ? 1 : 0, target: 1 };
     case "comebacks": return { done: Math.min(s.comebacks, c.count), target: c.count };
     case "level": return { done: Math.min(s.level, c.level), target: c.level };
+    case "tournaments_won": return { done: Math.min(tournamentsOf(c, s), c.count), target: c.count };
   }
 }
 

@@ -15,6 +15,9 @@ export const ARCADE_BADGES: BadgeDef[] = [
   { code: "JOUEUR_15", name: "Grand stratège", description: "Gagne 15 parties.", iconKey: "damier", isTrophy: false, tier: 2, criteria: { type: "games_won", count: 15 } },
   { code: "NIVEAU_10", name: "Niveau 10", description: "Atteins le niveau 10.", iconKey: "echelle", isTrophy: false, tier: 2, criteria: { type: "level", level: 10 } },
   { code: "TROPHEE_BOSS_CLASSE", name: "Champion de la classe", description: "Bats le boss de ta classe.", iconKey: "masque", isTrophy: true, tier: 3, criteria: { type: "boss_won", prefix: ARCADE_PREFIX } },
+  { code: "TOURNOI_1", name: "Dernier debout", description: "Gagne un tournoi dans l'arène.", iconKey: "arene", isTrophy: false, tier: 1, criteria: { type: "tournaments_won", count: 1 } },
+  { code: "TOURNOI_10", name: "Légende de l'arène", description: "Gagne 10 tournois.", iconKey: "arene", isTrophy: true, tier: 3, criteria: { type: "tournaments_won", count: 10 } },
+  { code: "TROPHEE_SUPREME", name: "Champion suprême", description: "Gagne le grand tournoi de la semaine de ta classe.", iconKey: "arene", isTrophy: true, tier: 3, criteria: { type: "tournaments_won", count: 1, weekly: true } },
 ];
 
 export const ARCADE_MISSIONS: MissionDef[] = [
@@ -47,6 +50,9 @@ export const REWARD_TEXT_EN: Record<string, readonly [name: string, description?
   JOUEUR_15: ["Great strategist", "Win 15 games."],
   NIVEAU_10: ["Level 10", "Reach level 10."],
   TROPHEE_BOSS_CLASSE: ["Class champion", "Beat the boss of your class."],
+  TOURNOI_1: ["Last one standing", "Win a tournament in the arena."],
+  TOURNOI_10: ["Arena legend", "Win 10 tournaments."],
+  TROPHEE_SUPREME: ["Supreme champion", "Win your class's big weekly tournament."],
   "jour-5-justes": ["Get 5 exercises right"],
   "jour-3-sans-indice": ["Get 3 exercises right without a hint"],
   "jour-1-lecon": ["Complete a lesson"],

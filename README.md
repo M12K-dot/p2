@@ -19,7 +19,7 @@ se publient avec `jeux:publish`, les programmes avec `programmes:publish`. BTS e
 
 | Dossier | Rôle |
 |---|---|
-| `packages/db` | Schéma Prisma (73 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
+| `packages/db` | Schéma Prisma (76 tables), migrations SQL, RLS, seed, client `asUser()` / `system()` |
 | `packages/pedagogy` | Moteur mathématique exact (fractions, racines), correction avec diagnostic d'erreurs, générateurs d'exercices, moteur adaptatif, contenu du chapitre (sans dépendance à la base ni à une IA) |
 | `packages/game` | Tableau de partie en Phaser 3 (droite graduée des manches, vie du boss en bâtons, chargé à la demande) et son banc d'essai Vite |
 | `apps/web` | Application Next.js 15 (App Router, TypeScript strict, Tailwind 4) |

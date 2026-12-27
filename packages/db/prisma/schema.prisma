@@ -456,6 +456,8 @@ model Student {
   isMinor          Boolean       @default(true) @map("is_minor")
   consentStatus    ConsentStatus @default(PENDING) @map("consent_status")
   leaderboardOptIn Boolean       @default(false) @map("leaderboard_opt_in")
+  /// Graine du combattant : le nom inventé et le visage montrés aux autres élèves.
+  fighterSeed      Int           @default(dbgenerated("((floor((random() * (2147483645)::double precision)) + (1)::double precision))::integer")) @map("fighter_seed")
   xpTotal          Int           @default(0) @map("xp_total")
   level            Int           @default(1)
   currentStreak    Int           @default(0) @map("current_streak")
@@ -465,10 +467,10 @@ model Student {
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdBy      User?               @relation("StudentCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
-  academicLevel  AcademicLevel?      @relation(fields: [academicLevelId], references: [id], onDelete: SetNull)
-  track          Track?              @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdBy      User?                @relation("StudentCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  academicLevel  AcademicLevel?       @relation(fields: [academicLevelId], references: [id], onDelete: SetNull)
+  track          Track?               @relation(fields: [trackId], references: [id], onDelete: SetNull)
   parentLinks    ParentStudentLink[]
   classes        ClassMembership[]
   attempts       ExerciseAttempt[]
@@ -480,6 +482,8 @@ model Student {
   missions       StudentMission[]
   assignments    StudentAssignment[]
   leaderboard    LeaderboardEntry[]
+  arenaFighters  ArenaFighter[]
+  arenaAssaults  ArenaAssault[]
   consents       ParentalConsent[]
   seats          SubscriptionSeat[]
   examPapers     ExamPaper[]
@@ -727,13 +731,14 @@ model AcademicLevel {
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  curriculum     Curriculum             @relation(fields: [curriculumId], references: [id], onDelete: Cascade)
-  chapters       Chapter[]
-  students       Student[]
-  classes        Class[]
-  tracks         LevelTrack[]
-  offerings      SubjectOffering[]
-  syllabusScopes SyllabusChapterScope[]
+  curriculum       Curriculum             @relation(fields: [curriculumId], references: [id], onDelete: Cascade)
+  chapters         Chapter[]
+  arenaTournaments ArenaTournament[]
+  students         Student[]
+  classes          Class[]
+  tracks           LevelTrack[]
+  offerings        SubjectOffering[]
+  syllabusScopes   SyllabusChapterScope[]
 
   @@unique([curriculumId, code])
   @@map("academic_levels")
@@ -1512,6 +1517,99 @@ model LeaderboardEntry {
   @@unique([leaderboardId, studentId])
   @@index([leaderboardId, rank])
   @@map("leaderboard_entries")
+}
+
+// ───────────────────────────── Tournois ─────────────────────────────
+
+enum TournamentKind {
+  QUICK
+  WEEKLY
+}
+
+enum TournamentStatus {
+  ENROLLING
+  FIGHTING
+  FINISHED
+  CANCELLED
+}
+
+/// Un tournoi oppose les élèves d'une même classe (niveau scolaire).
+model ArenaTournament {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  academicLevelId String           @map("academic_level_id") @db.Uuid
+  kind            TournamentKind
+  /// Semaine du grand tournoi (« 2026-W53 ») ; NULL pour un combat immédiat.
+  periodKey       String?          @map("period_key")
+  status          TournamentStatus @default(ENROLLING)
+  seed            Int
+  startsAt        DateTime         @map("starts_at") @db.Timestamptz(6)
+  rounds          Int
+  /// Assaut en cours (1 à rounds) ; 0 avant le début.
+  round           Int              @default(0)
+  roundEndsAt     DateTime?        @map("round_ends_at") @db.Timestamptz(6)
+  /// Combattants au départ, bots compris.
+  size            Int              @default(0)
+  finishedAt      DateTime?        @map("finished_at") @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  academicLevel AcademicLevel  @relation(fields: [academicLevelId], references: [id], onDelete: Cascade)
+  fighters      ArenaFighter[]
+
+  @@unique([academicLevelId, kind, periodKey])
+  @@index([academicLevelId, status])
+  @@map("arena_tournaments")
+}
+
+model ArenaFighter {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tournamentId String   @map("tournament_id") @db.Uuid
+  /// NULL pour un bot.
+  studentId    String?  @map("student_id") @db.Uuid
+  fighterSeed  Int      @map("fighter_seed")
+  botLevel     String?  @map("bot_level")
+  botSkill     Float?   @map("bot_skill")
+  /// Puissance totale, enchaînement en cours.
+  power        Int      @default(0)
+  combo        Int      @default(0)
+  /// Puissance de chaque assaut terminé.
+  roundPowers  Int[]    @default([]) @map("round_powers")
+  /// Assaut où il est tombé ; NULL tant qu'il est debout.
+  outRound     Int?     @map("out_round")
+  rank         Int?
+  /// XP et badges de fin de tournoi remis (élève seulement).
+  rewardedAt   DateTime? @map("rewarded_at") @db.Timestamptz(6)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tournament ArenaTournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  student    Student?        @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  assaults   ArenaAssault[]
+
+  @@unique([tournamentId, studentId])
+  @@index([studentId, rank])
+  @@map("arena_fighters")
+}
+
+/// L'assaut d'un élève : ses questions et ses réponses corrigées. Lui seul le lit.
+model ArenaAssault {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fighterId String    @map("fighter_id") @db.Uuid
+  studentId String    @map("student_id") @db.Uuid
+  round     Int
+  /// Questions tirées par le serveur, réponses corrigées, puissance de chaque coup.
+  state     Json
+  power     Int       @default(0)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  fighter ArenaFighter @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  student Student      @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+
+  @@unique([fighterId, round])
+  @@index([studentId])
+  @@map("arena_assaults")
 }
 
 // ───────────────────────────── Commercial ─────────────────────────────

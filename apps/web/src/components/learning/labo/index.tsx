@@ -7,6 +7,7 @@ import { AngleBoard, CellsBoard, LeverBoard, LevelsBoard, OpticBoard, PlotBoard,
 import { BalanceBoard, CountBoard, MoleculeBoard, TableBoard } from "./matter";
 import type { LabProps, Lang } from "./parts";
 import { PlaceBoard } from "./place";
+import { ToucheBoard } from "./texte";
 
 /**
  * Plateaux de physique et de chimie. Chacun écrit exactement la chaîne que le
@@ -34,6 +35,7 @@ export function LabAnswer({ board: b, ...p }: Rest & { board: LabView; lang: Lan
     case "lab": return <LabBoard board={b} {...p} />;
     case "ptable": return <TableBoard board={b} {...p} />;
     case "cells": return <CellsBoard board={b} {...p} />;
+    case "touche": return <ToucheBoard board={b} {...p} />;
   }
 }
 export { labReady, labStart } from "@/lib/lab-board";

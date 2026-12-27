@@ -36,7 +36,7 @@ const GOAL: Record<string, readonly [fr: string, en: string]> = {
   ANGLE: ["tourne le rayon jusqu'au bon angle", "turn the ray to the right angle"], WAVE: ["règle l'onde sur l'écran", "shape the wave on the screen"], LEVELS: ["fais sauter l'électron d'un niveau à l'autre", "make the electron jump between levels"],
   LOGIC: ["choisis les portes qui donnent la bonne sortie", "choose the gates that give the right output"], MOVES: ["avance étape par étape jusqu'au but", "move step by step to the target"],
   LAB: ["fais l'expérience et arrête-toi au bon moment", "run the experiment and stop at the right moment"], PTABLE: ["touche les bonnes cases du tableau périodique", "tap the right boxes of the periodic table"],
-  INTERVAL: ["place les deux bornes sur la droite", "set the two ends on the line"], CELLS: ["remplis les bonnes cases", "fill in the right cells"], BARS: ["monte les barres à la bonne hauteur", "raise the bars to the right height"], ORDER: ["remets les étapes dans l'ordre", "put the steps back in order"],
+  INTERVAL: ["place les deux bornes sur la droite", "set the two ends on the line"], CELLS: ["remplis les bonnes cases", "fill in the right cells"], TOUCHE: ["touche les bons mots dans le texte", "tap the right words in the text"], BARS: ["monte les barres à la bonne hauteur", "raise the bars to the right height"], ORDER: ["remets les étapes dans l'ordre", "put the steps back in order"],
 };
 /** Un sigle, un symbole ou un nom propre garde sa majuscule au milieu d'une phrase. */
 const PROPER = /^(\p{Lu}{2}|\p{Lu}[₀-₉0-9]|pH|pKa|Archim|Kepler|Newton|Doppler|Compton|Young|Kirchhoff|Boyle|Charles|Hess|Faraday|Lewis|Le Chatelier|Venturi|v =|.Raoult)/u;

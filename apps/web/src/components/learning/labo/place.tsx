@@ -47,8 +47,26 @@ function Placing({ board: b, value, onChange, disabled, review, bare }: LabProps
   const tray = b.chips.filter((c) => b.reuse || !used.has(c.id));
 
   return (
-    <Board help={t.placeHelp} disabled={disabled} name="etiquettes" review={review} bare={bare}>
-      {zones ? (
+    <Board help={b.text ? t.trousHelp : t.placeHelp} disabled={disabled} name="etiquettes" review={review} bare={bare}>
+      {b.text !== undefined ? (
+        <div className="space-y-2 rounded-2xl border-2 border-ndop-200 bg-white px-3 py-3 text-[1.02rem] leading-[2.9rem] text-encre sm:px-4">
+          {b.text.split("\n").map((row, k) => <p key={k}>{row.split(/(\{\d\})/).map((part, j) => {
+            const id = /^\{(\d)\}$/.exec(part)?.[1], n = id ? b.spots.findIndex((s) => s.id === id) + 1 : 0;
+            if (!id) return <MathText key={j}>{part}</MathText>;
+            const got = placed.get(id)?.[0], good = want?.get(id)?.[0], wrong = good !== undefined && good !== got, name = t.hole(n);
+            return (
+              <span key={j} className="whitespace-nowrap">
+                <button type="button" data-zone={id} disabled={disabled} onClick={() => (held ? put(held, id) : got ? clear(id, got) : undefined)}
+                  aria-label={held ? t.putIn(chipOf(held).label, name) : got ? `${name}, ${chipOf(got).label}` : name}
+                  className={cn("mx-0.5 inline-flex min-h-10 max-w-full items-center justify-center whitespace-normal rounded-xl border-2 px-2.5 align-middle text-[0.98rem] font-bold leading-tight", got ? "" : "min-w-20", lit(id) ? "border-soleil-500 bg-soleil-100" : !got ? "border-dashed border-ndop-400 bg-ndop-50 text-ndop-700" : wrong ? "border-laterite-500 text-laterite-700 line-through decoration-2" : review ? "border-kola-500 bg-kola-50 text-kola-700" : "border-ndop-500 bg-ndop-50 text-ndop-800")}>
+                  {got ? <MathText>{chipOf(got).label}</MathText> : <span aria-hidden className="text-sm">{n}</span>}
+                </button>
+                {wrong && good ? <span data-bonne className="mx-0.5 inline-flex min-h-10 items-center rounded-xl border-2 border-kola-500 bg-kola-500 px-2.5 align-middle text-[0.98rem] font-bold leading-tight text-white"><span className="sr-only">{tb.right} </span><MathText>{chipOf(good).label}</MathText></span> : null}
+              </span>
+            );
+          })}</p>)}
+        </div>
+      ) : zones ? (
         <div className={cn("grid gap-2", b.spots.length > 1 && (b.spots[0]!.many ? "sm:grid-cols-2" : ""))}>
           {b.spots.map((s) => {
             const inside = placed.get(s.id) ?? [], should = want?.get(s.id) ?? [], missing = want ? should.filter((id) => !inside.includes(id)) : [], ok = (id: string) => (review ? review.correct || should.includes(id) : null);

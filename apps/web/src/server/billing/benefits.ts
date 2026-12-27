@@ -29,7 +29,7 @@ export const BENEFITS = {
   },
   sciences: {
     label: "Exercices et jeux de physique et de chimie", labelEn: "Physics and chemistry exercises and games", hint: "S'exercer et jouer dans ces deux matières.",
-    free: true, live: true, enforcedIn: "learning/service.ts startLessonExercise, games/service.ts startGame, memo/ways.ts startMix",
+    free: true, live: true, enforcedIn: "learning/service.ts startLessonExercise, games/service.ts startGame, memo/ways.ts startMix, univers/service.ts poolFor",
   },
   epreuve: {
     label: "S'entraîner à partir de sa propre épreuve", labelEn: "Training from your own exam paper", hint: "L'élève ajoute une épreuve et P2 le prépare dessus.",

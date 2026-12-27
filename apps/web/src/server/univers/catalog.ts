@@ -5,11 +5,18 @@ import type { Prisma } from "@p2/db";
 import { asUser, system } from "../db";
 import { LearningError } from "../learning/service";
 import { topicsOf } from "./basket";
-import { poolFor, studentOf, sync, type Best } from "./service";
+import { poolFor, studentOf, subjectName, sync, type Best } from "./service";
 
 /** Ce qu'un élève voit d'un univers avant de jouer, et ce que l'administration règle. */
 type Lang = "fr" | "en";
 const label = (x: { name: string; nameEn: string | null }, lang: Lang) => (lang === "en" ? x.nameEn ?? x.name : x.name);
+
+let doors = { at: 0, open: false };
+/** Y a-t-il un univers ouvert ? Regardé au plus une fois par minute : c'est dans le menu de chaque page. */
+export async function worldsOpen(now = Date.now()): Promise<boolean> {
+  if (now - doors.at > 60_000) doors = { at: now, open: (await system("menu de l'élève : un univers est-il ouvert").universe.count({ where: { status: "PUBLISHED", modes: { some: { status: "PUBLISHED" } } } })) > 0 };
+  return doors.open;
+}
 
 export type Portal = { code: string; name: string; order: number; modes: number; points: number; rank: number };
 /** Les mondes ouverts. */
@@ -57,7 +64,7 @@ export async function choicesFor(userId: string, lang: Lang = "fr"): Promise<Sub
   return asUser(userId, async (tx) => subjectsOf(tx, topicsOf(await poolFor(tx, userId, st), { subjects: [], chapters: [], difficulty: 1 }, { whole: false, withShapes: false }), lang));
 }
 export async function subjectsOf(tx: Prisma.TransactionClient, topics: { id: string; subject: string; label: string }[], lang: Lang): Promise<SubjectChoice[]> {
-  const codes = [...new Set(topics.map((t) => t.subject))], names = new Map((await tx.subject.findMany({ where: { code: { in: codes } }, select: { code: true, name: true, nameEn: true } })).map((s) => [s.code, label(s, lang)]));
+  const codes = [...new Set(topics.map((t) => t.subject))], names = new Map((await tx.subject.findMany({ where: { code: { in: codes } }, select: { code: true, name: true, nameEn: true } })).map((s) => [s.code, subjectName(s, lang)]));
   return codes.map((code) => ({ code, name: names.get(code) ?? code, chapters: topics.filter((t) => t.subject === code).map((t) => ({ id: t.id.slice(2), title: t.label })) }));
 }
 /** Un mode publié et ses variantes, pour l'écran de préparation. */

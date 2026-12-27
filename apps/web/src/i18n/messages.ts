@@ -26,7 +26,7 @@ const fr = {
     roles: { STUDENT: "Élève", PARENT: "Parent", TEACHER: "Enseignant", SCHOOL_ADMIN: "Établissement", ADMIN: "Administration", REVIEWER: "Relecture" },
   },
   epreuve: epreuveFr,
-  studentNav: { home: "Accueil", games: "Jeux", memo: "Mémo", epreuve: "Mon épreuve", classes: "Mes classes", rewards: "Récompenses", leaderboard: "Classement", tournament: "Tournoi", family: "Ma famille", account: "Mon compte" },
+  studentNav: { home: "Accueil", games: "Jeux", worlds: "Univers", memo: "Mémo", epreuve: "Mon épreuve", classes: "Mes classes", rewards: "Récompenses", leaderboard: "Classement", tournament: "Tournoi", family: "Ma famille", account: "Mon compte" },
   classes: {
     title: "Mes classes",
     intro: "Rejoins la classe de ton enseignant avec le code qu'il te donne, et retrouve ici tes devoirs.",
@@ -376,7 +376,7 @@ const en: Messages = {
     roles: { STUDENT: "Student", PARENT: "Parent", TEACHER: "Teacher", SCHOOL_ADMIN: "School", ADMIN: "Administration", REVIEWER: "Review" },
   },
   epreuve: epreuveEn,
-  studentNav: { home: "Home", games: "Games", memo: "Memo", epreuve: "My exam paper", classes: "My classes", rewards: "Rewards", leaderboard: "Leaderboard", tournament: "Tournament", family: "My family", account: "My account" },
+  studentNav: { home: "Home", games: "Games", worlds: "Worlds", memo: "Memo", epreuve: "My exam paper", classes: "My classes", rewards: "Rewards", leaderboard: "Leaderboard", tournament: "Tournament", family: "My family", account: "My account" },
   classes: {
     title: "My classes",
     intro: "Join your teacher's class with the code they give you, and find your homework here.",

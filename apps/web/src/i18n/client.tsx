@@ -12,3 +12,5 @@ export function LocaleProvider({ locale, children }: { locale: Locale; children:
 export function useT() {
   return MESSAGES[useContext(Ctx)];
 }
+
+export const useLocale = () => useContext(Ctx);

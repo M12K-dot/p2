@@ -1,0 +1,58 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireUser } from "@/server/auth/session";
+import { LearningError } from "@/server/learning/service";
+import { answer, choose, createMatch, joinByCode, joinClassMatch, joinLevelMatch, leaveMatch, matchView, signal, startMatch, switchTeam, type Answered, type MatchView } from "@/server/univers/service";
+import { getLocale } from "@/i18n/server";
+
+type Fail = { ok: false; error: string; reload?: boolean };
+type Seen = { ok: true; view: MatchView } | Fail;
+const ID = z.uuid(), TURN = z.number().int().min(1).max(500);
+const me = async () => (await requireUser({ roles: ["STUDENT"] })).user.id;
+const fail = (e: unknown): Fail => {
+  if (e instanceof LearningError) return { ok: false, error: e.message, reload: e.status === 409 };
+  if (e instanceof z.ZodError) return { ok: false, error: "Requête invalide." };
+  console.error(e);
+  return { ok: false, error: "Une erreur inattendue s'est produite. Réessaie." };
+};
+/** Une action, puis la partie telle qu'elle est devenue. */
+const act = async (id: string, change: (user: string, id: string, lang: "fr" | "en") => Promise<unknown>): Promise<Seen> => {
+  const user = await me(), lang = await getLocale();
+  try { const m = ID.parse(id); await change(user, m, lang); return { ok: true, view: (await matchView(user, m, { lang }))! }; } catch (e) { return fail(e); }
+};
+
+const Create = z.object({ universe: z.string().max(40), mode: z.string().max(60), access: z.enum(["SOLO", "LEVEL", "CODE"]), basket: z.unknown(), config: z.unknown() });
+export async function createMatchAction(input: z.input<typeof Create>): Promise<{ ok: true; id: string } | Fail> {
+  const user = await me(), lang = await getLocale();
+  try { const o = Create.parse(input); return { ok: true, id: await createMatch(user, { ...o, basket: o.basket ?? {}, config: o.config ?? {} }, new Date(), lang) }; } catch (e) { return fail(e); }
+}
+/** Rejoindre par code, depuis un simple formulaire : marche sans JavaScript. */
+export async function joinCodeAction(formData: FormData) {
+  const user = await me(), lang = await getLocale(), back = z.enum(["/univers", "/univers/classe-furtive"]).catch("/univers").parse(formData.get("retour"));
+  let id: string;
+  try { id = await joinByCode(user, String(formData.get("code") ?? "").slice(0, 20), new Date(), lang); }
+  catch (e) { if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`); throw e; }
+  redirect(`/univers/partie/${id}`);
+}
+export async function joinWaitingAction(formData: FormData) {
+  const user = await me(), lang = await getLocale(), id = ID.safeParse(formData.get("id")), back = "/univers/classe-furtive";
+  if (!id.success) redirect(back);
+  try { await (formData.get("kind") === "CLASS" ? joinClassMatch : joinLevelMatch)(user, id.data, new Date(), lang); }
+  catch (e) { if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`); throw e; }
+  redirect(`/univers/partie/${id.data}`);
+}
+export async function startMatchAction(id: string): Promise<Seen> { return act(id, (u, m, l) => startMatch(u, m, new Date(), l)); }
+export async function switchTeamAction(id: string): Promise<Seen> { return act(id, (u, m, l) => switchTeam(u, m, l)); }
+export async function signalAction(id: string, turn: number, key: number): Promise<Seen> { return act(id, (u, m, l) => signal(u, m, TURN.parse(turn), key, l)); }
+export async function chooseAction(id: string, turn: number, choice: unknown): Promise<Seen> { return act(id, (u, m, l) => choose(u, m, TURN.parse(turn), choice, new Date(), l)); }
+export async function leaveMatchAction(id: string): Promise<{ ok: true } | Fail> {
+  const user = await me(), lang = await getLocale();
+  try { await leaveMatch(user, ID.parse(id), new Date(), lang); return { ok: true }; } catch (e) { return fail(e); }
+}
+const Reply = z.object({ id: ID, turn: TURN, answer: z.unknown(), hintsUsed: z.number().int().min(0).max(20) });
+export async function answerAction(input: z.input<typeof Reply>): Promise<({ ok: true; view: MatchView | null } & Answered) | Fail> {
+  const user = await me(), lang = await getLocale();
+  try { const i = Reply.parse(input), r = await answer(user, i.id, i.turn, i.answer, i.hintsUsed, new Date(), lang); return { ok: true, ...r, view: "unreadable" in r ? null : await matchView(user, i.id, { lang }) }; } catch (e) { return fail(e); }
+}

@@ -13,6 +13,8 @@ const PATHS = {
   accueil: <><path d="M9 6V4h6v2M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12.500H4Z" /><path d="M4 11.500c0 1.3.7 2 2 2h12c1.3 0 2-.7 2-2" /><path d="M8.5 12v3.800M15.5 12v3.8" strokeWidth={2.9} strokeLinecap="butt" /></>,
   /** dé */
   jeux: <><path d="M4.5 4.500h15v15h-15Z" /><g {...plein}><circle cx="8.7" cy="8.7" r="1.5" /><circle cx="15.3" cy="8.7" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="8.7" cy="15.3" r="1.5" /><circle cx="15.3" cy="15.3" r="1.5" /></g></>,
+  /** porte entrouverte sur un autre monde */
+  univers: <><path d="M4.500 21V3h15v18M2.500 21h19" /><path d="M9 21V6l8-2v17" /><circle {...plein} cx="11.400" cy="13" r="1.200" /></>,
   /** deux fiches de révision, une racine carrée dessus */
   memo: <><path d="M7.5 5V3.500H21V16h-1.5" /><path d="M3 8h13.500v12.500H3Z" /><path d="m5.5 14.8 1.3-.6 1.9 3.3 2.3-6.500h3" /></>,
   /** médaille de remise des prix */

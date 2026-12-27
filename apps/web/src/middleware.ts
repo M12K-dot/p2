@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Filtre rapide (présence du cookie). La vérification réelle de la session,
 // du second facteur et des rôles se fait côté serveur dans chaque layout/route.
-const PROTECTED = ["/eleve", "/parent", "/enseignant", "/etablissement", "/relecture", "/paiement", "/admin", "/compte", "/tableau-de-bord"];
+const PROTECTED = ["/eleve", "/parent", "/enseignant", "/etablissement", "/relecture", "/paiement", "/admin", "/compte", "/tableau-de-bord", "/univers"];
 
 /**
  * Politique de sécurité du contenu : seuls les scripts du site portant le nonce

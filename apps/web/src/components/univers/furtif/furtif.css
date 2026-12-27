@@ -1,0 +1,70 @@
+/*
+ * La Classe Furtive : affiche de papier découpé. Les composants de réponse du site gardent leur
+ * code et prennent ici d'autres papiers : seules les variables changent.
+ */
+.furtif {
+  --jaune: #ffc61a; --ocre: #e9a700; --nuit: #120b16; --prune: #3b2542; --rouge: #e4361f; --jade: #0f7f68; --blanc: #fff8e8; --kraft: #d9b987;
+  --color-white: #fffdf6; --color-craie: #fff8e8; --color-craie-2: #f8e9c4; --color-encre: #1d1420; --color-encre-2: #47374d; --color-encre-3: #6a5870; --color-trait: #dcc49a; --color-carreau: #ecd9b3; --color-marge: #e4361f;
+  --color-ndop-50: #fff1c4; --color-ndop-100: #ffe59a; --color-ndop-200: #f0cf74; --color-ndop-300: #b795c0; --color-ndop-400: #82608c; --color-ndop-500: #5b3a66; --color-ndop-600: #3b2542; --color-ndop-700: #1d1420;
+  --color-ndop-800: #1d1420; --color-ndop-900: #180f1b; --color-ndop-950: #120b16; --color-tableau: #1d1420; --color-tableau-2: #3b2542; --color-craie-blanche: #fff8e8; --color-craie-jaune: #ffc61a; --color-craie-bleue: #8fd6c4; --color-craie-rose: #ff9a86;
+  --color-laterite-50: #fdeae4; --color-laterite-100: #fbd3c8; --color-laterite-300: #f08e7c; --color-laterite-500: #e4361f; --color-laterite-600: #c42a15; --color-laterite-700: #8f1d0d;
+  --color-soleil-100: #fff0bd; --color-soleil-300: #ffd95e; --color-soleil-400: #ffc61a; --color-soleil-500: #e9a700; --color-soleil-700: #7a5600;
+  --color-kola-50: #e3f4ee; --color-kola-100: #c0e6da; --color-kola-500: #0f7f68; --color-kola-600: #0c6b57; --color-kola-700: #0a5748; --color-piment-50: #fdeae4; --color-piment-500: #d42f19; --color-piment-700: #8f1d0d;
+  --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-2xl: 0px; --radius-3xl: 0px; --radius-card: 0px; --radius-pill: 0px;
+  background: var(--jaune); color: var(--color-encre); min-height: 100dvh; overflow-x: clip;
+}
+.furtif :is(h1, h2, h3, .affiche) { font-family: var(--font-display); font-stretch: 68%; font-weight: 900; letter-spacing: 0; word-spacing: 0.1em; line-height: 0.98; }
+.furtif :focus-visible { outline: 3px solid var(--color-encre); outline-offset: 3px; }
+.furtif .nuit :focus-visible { outline-color: var(--jaune); }
+.furtif .machine { font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; letter-spacing: -0.02em; }
+
+/* Une feuille coupée à la main, avec son ombre courte. */
+.feuille { position: relative; isolation: isolate; }
+.feuille::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--papier, var(--blanc)); clip-path: polygon(0 0.35rem, 38% 0.1rem, 100% 0, calc(100% - 0.2rem) 55%, 100% calc(100% - 0.3rem), 52% 100%, 0.25rem calc(100% - 0.15rem)); }
+.feuille::after { content: ""; position: absolute; inset: 0.3rem -0.25rem -0.35rem 0.25rem; z-index: -2; background: rgb(29 20 32 / 0.25); clip-path: polygon(0 0.35rem, 38% 0.1rem, 100% 0, calc(100% - 0.2rem) 55%, 100% calc(100% - 0.3rem), 52% 100%, 0.25rem calc(100% - 0.15rem)); }
+/* Bouton : un ticket découpé, qui s'enfonce. */
+.ticket { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.4rem 1.4rem; font-family: var(--font-display); font-stretch: 74%; font-weight: 850; font-size: 1.2rem; line-height: 1.05; color: var(--encre-ticket, #fff8e8); transition: transform 0.12s; }
+.ticket::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--papier, var(--rouge)); clip-path: polygon(0.5rem 0, 100% 0.15rem, calc(100% - 0.45rem) 50%, 100% calc(100% - 0.1rem), 0.35rem 100%, 0 45%); }
+.ticket::after { content: ""; position: absolute; inset: 0; z-index: -2; background: rgb(29 20 32 / 0.35); transform: translate(0.2rem, 0.28rem); clip-path: polygon(0.5rem 0, 100% 0.15rem, calc(100% - 0.45rem) 50%, 100% calc(100% - 0.1rem), 0.35rem 100%, 0 45%); transition: transform 0.12s; }
+.ticket:hover { transform: translate(-0.05rem, -0.08rem) rotate(-0.5deg); }
+.ticket:active { transform: translate(0.14rem, 0.2rem); } .ticket:active::after { transform: translate(0.05rem, 0.06rem); }
+.ticket:disabled { opacity: 0.55; pointer-events: none; }
+.ticket.encre { --papier: #1d1420; } .ticket.papier { --papier: var(--blanc); --encre-ticket: #1d1420; } .ticket.jaune { --papier: var(--jaune); --encre-ticket: #1d1420; } .ticket.jade { --papier: var(--jade); }
+.ticket.petit { min-height: 2.75rem; font-size: 1rem; padding: 0.25rem 1rem; }
+
+/* Lettres d'affiche : chacune sa feuille. */
+.lettres { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1em 0.32em; font-family: var(--font-display); font-stretch: 62%; font-weight: 900; line-height: 0.95; }
+.lettres > span { display: inline-flex; white-space: nowrap; }
+.lettres i { font-style: normal; display: inline-block; padding: 0.06em 0.09em 0.03em; margin-inline: -0.012em; box-shadow: 0.05em 0.07em 0 rgb(29 20 32 / 0.3); }
+
+/* Choix : cases d'un formulaire de mission, cochées à l'encre. */
+.case { position: relative; display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.7rem 0.8rem; min-height: 3rem; cursor: pointer; background: #fffdf6; box-shadow: inset 0 0 0 2px var(--color-trait); }
+.case:has(:checked) { box-shadow: inset 0 0 0 3px var(--color-encre); background: var(--color-soleil-100); }
+.case:has(:focus-visible) { outline: 3px solid var(--rouge); outline-offset: 2px; }
+.case input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.case .croix { flex: none; width: 1.4rem; height: 1.4rem; margin-top: 0.05rem; border: 2.5px solid var(--color-encre); background: #fffdf6; }
+.case :checked ~ .croix { background: linear-gradient(45deg, transparent 42%, var(--rouge) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--rouge) 42% 58%, transparent 58%), #fffdf6; }
+.case:has(:disabled) { opacity: 0.45; cursor: default; }
+
+/* Fenêtres de l'annexe */
+.fenetre { position: relative; display: block; color: var(--blanc); }
+.fenetre .vitre { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; background: var(--jaune); }
+.fenetre .volet { position: absolute; inset-block: 0; width: 50%; background: var(--prune); transition: transform 0.45s cubic-bezier(0.5, 0, 0.2, 1); }
+.fenetre .volet:first-of-type { left: 0; transform: translateX(-84%); } .fenetre .volet:last-of-type { right: 0; transform: translateX(84%); }
+.fenetre:is(:hover, :focus-visible) .volet:first-of-type { transform: translateX(-100%); } .fenetre:is(:hover, :focus-visible) .volet:last-of-type { transform: translateX(100%); }
+.fenetre .vitre svg { width: 100%; height: 100%; display: block; }
+
+@keyframes iris-ouvre { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(120% at 50% 50%); } }
+@keyframes papier-tombe { from { opacity: 0; transform: translateY(-1.6rem) rotate(-4deg); } to { opacity: 1; transform: none; } }
+@keyframes papier-monte { from { transform: translateY(2.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tampon-furtif { 0% { transform: scale(2.6) rotate(-14deg); opacity: 0; } 60% { transform: scale(0.92) rotate(-6deg); opacity: 1; } 100% { transform: scale(1) rotate(-6deg); } }
+@keyframes rayons { to { transform: rotate(360deg); } }
+@keyframes tremble { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes ferme { from { clip-path: circle(120% at 50% 45%); } to { clip-path: circle(0% at 50% 45%); } }
+.iris { animation: iris-ouvre 0.7s cubic-bezier(0.6, 0, 0.2, 1) both; }
+.iris-ferme { animation: ferme 0.42s cubic-bezier(0.6, 0, 0.4, 1) both; }
+.tombe { animation: papier-tombe 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.monte { animation: papier-monte 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.frappe { animation: tampon-furtif 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.oscille { animation: tremble 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.tourne { animation: rayons 80s linear infinite; }

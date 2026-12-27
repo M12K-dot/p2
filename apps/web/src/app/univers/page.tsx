@@ -1,0 +1,45 @@
+import "@/components/univers/furtif/furtif.css";
+import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
+import { studentNav } from "@/components/student-nav";
+import { Alert } from "@/components/ui/card";
+import { buttonClass } from "@/components/ui/button";
+import { Art, Lettres, introArt } from "@/components/univers/furtif/art";
+import { joinCodeAction } from "@/app/actions/univers";
+import { getT } from "@/i18n/server";
+import { getU } from "@/i18n/univers-server";
+import { requireUser } from "@/server/auth/session";
+import { portals } from "@/server/univers/catalog";
+
+export async function generateMetadata() { const { u } = await getU(); return { title: u.portal.title }; }
+
+/** Le seuil : une affiche par univers, chacune dans son propre style. */
+export default async function Univers({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+  const s = await requireUser({ roles: ["STUDENT"] }), { t } = await getT(), { locale, u } = await getU(), { erreur } = await searchParams, list = await portals(s.user.id, locale);
+  return (
+    <AppShell tone="eleve" user={s.user} nav={studentNav(t, list.length > 0)}>
+      <h1 className="souligne text-3xl font-extrabold">{u.portal.title}</h1>
+      <p className="mt-3 max-w-prose text-encre-2">{u.portal.intro}</p>
+      {erreur ? <div className="mt-4 max-w-xl"><Alert tone="erreur">{erreur.slice(0, 200)}</Alert></div> : null}
+      {list.length ? null : <div className="mt-6 max-w-xl"><Alert tone="info">{u.portal.empty}</Alert></div>}
+      <ul className="mt-6 space-y-6">
+        {list.filter((w) => w.code === "classe-furtive").map((w) => (
+          <li key={w.code}>
+            <Link href="/univers/classe-furtive" className="furtif group relative grid !min-h-0 overflow-hidden sm:grid-cols-[1fr_1.1fr]">
+              <span className="z-10 flex flex-col justify-end p-5 sm:p-8">
+                <span className="text-[clamp(2.3rem,10vw,4.2rem)]"><Lettres>{w.name}</Lettres></span>
+                <span className="mt-4 max-w-sm text-lg leading-snug font-bold">{u.f.tag}</span>
+                <span className="mt-1 text-sm">{u.portal.modes(w.modes)}. {u.portal.rank}{u.f.colon}{u.f.ranks[w.rank]}.</span>
+                <span className="ticket mt-5 self-start">{u.portal.enter}</span>
+              </span>
+              <Art svg={introArt(2, { hair: 0, hairColor: 0, skin: 0, eyes: 0, mark: 0, outfit: 0 }).replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ')} className="max-sm:order-first max-sm:max-h-60 max-sm:overflow-hidden [&>svg]:transition-transform [&>svg]:duration-500 group-hover:[&>svg]:scale-105 motion-reduce:[&>svg]:transform-none" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <form action={joinCodeAction} className="mt-8 flex flex-wrap items-end gap-3"><input type="hidden" name="retour" value="/univers" />
+        <label className="font-semibold">{u.portal.code}<input name="code" required maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} aria-label={u.portal.codeLabel} className="mt-1 block h-11 w-44 border-2 border-ndop-700 bg-white px-3 text-xl uppercase" /></label>
+        <button className={buttonClass("primaire", "md")}>{u.portal.join}</button></form>
+    </AppShell>
+  );
+}

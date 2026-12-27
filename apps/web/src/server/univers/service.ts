@@ -31,6 +31,8 @@ import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } fro
 type Lang = "fr" | "en";
 type Json = Prisma.InputJsonValue;
 const T = (lang: Lang) => (fr: string, en: string) => (lang === "en" ? en : fr);
+/** Nom de matière tel qu'un élève le dit : sans la précision entre parenthèses du programme. */
+export const subjectName = (s: { name: string; nameEn: string | null }, lang: Lang) => (lang === "en" ? s.nameEn ?? s.name : s.name).replace(/\s*\(.*\)$/, "");
 const GRACE = 4_000, AWAY_TURNS = 2, OPEN_SECONDS = 40;
 const lock = (tx: Tx, id: string) => tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`match:${id}`}))::text`;
 const newSeed = () => randomInt(1, FIGHTER_SEED_MAX);
@@ -227,10 +229,10 @@ export async function startMatch(userId: string, id: string, now = new Date(), l
   }, { timeout: 30_000, maxWait: 10_000 });
 }
 
-const save = (tx: Tx, id: string, s: Secret, data: Prisma.MatchUpdateInput) => Promise.all([
-  tx.matchState.upsert({ where: { matchId: id }, create: { matchId: id, state: s as unknown as Json }, update: { state: s as unknown as Json } }),
-  tx.match.update({ where: { id }, data: { ...data, version: { increment: 1 } } }),
-]);
+async function save(tx: Tx, id: string, s: Secret, data: Prisma.MatchUpdateInput) {
+  await tx.matchState.upsert({ where: { matchId: id }, create: { matchId: id, state: s as unknown as Json }, update: { state: s as unknown as Json } });
+  await tx.match.update({ where: { id }, data: { ...data, version: { increment: 1 } } });
+}
 
 /** Le départ : les guerriers prennent les places libres, le moteur distribue rôles, plan et sujets. */
 async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
@@ -480,7 +482,7 @@ export async function matchView(userId: string, id: string, o: { since?: number;
     picks: live && me !== null && e.shares ? m.seats.flatMap((_, i) => { if (i === me || !e.shares!(s.engine, me, i)) return []; const ch = chosen(i); return ch === undefined ? [] : [{ seat: i, choice: ch }]; }) : [],
     signals: s && live ? s.signals.filter((x) => x.turn === m.turn && (me === null || !e.teams || m.seats[x.seat]!.team === m.seats[me]!.team)).map(({ seat, key }) => ({ seat, key })) : [],
     relayed: me !== null && !!s?.away[me], world: s ? e.view(s.engine, me) : null, log: s ? s.log.slice(-PUBLIC_LOG).map((l) => ({ turn: l.turn, events: l.events.filter(mayHear).map(({ to: _to, ...v }) => v) })) : [],
-    subjects: Object.fromEntries(names.map((n) => [n.code, lang === "en" ? n.nameEn ?? n.name : n.name])),
+    subjects: Object.fromEntries(names.map((n) => [n.code, subjectName(n, lang)])),
     end: m.status === "FINISHED" && s?.outcome ? await endView(m, s.outcome, me, userId, lang) : null,
   };
 }
@@ -504,7 +506,7 @@ async function endView(m: MatchRow, o: Outcome, me: number | null, userId: strin
   const turns = me === null ? [] : await db.matchTurn.findMany({ where: { seatId: m.seats[me]!.id, answeredAt: { not: null } }, select: { question: true, correct: true } }), asked = turns.filter((t) => t.question).map((t) => ({ q: t.question as unknown as Question, ok: t.correct === true }));
   const skills = asked.length ? await db.skill.findMany({ where: { id: { in: asked.map((a) => a.q.skillId) } }, select: { id: true, name: true, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, take: 1, select: { slug: true, chapter: { select: { slug: true } } } } } }) : [];
   const subjects = asked.length ? await db.subject.findMany({ where: { code: { in: asked.map((a) => a.q.subject) } }, select: { code: true, name: true, nameEn: true } }) : [];
-  const review = skills.map((k): ReviewLine => { const a = asked.filter((x) => x.q.skillId === k.id), l = k.lessons[0], sub = subjects.find((x) => x.code === a[0]!.q.subject); return { skill: k.name, subject: (lang === "en" ? sub?.nameEn : null) ?? sub?.name ?? "", right: a.filter((x) => x.ok).length, asked: a.length, href: l && !isExtraChapter(l.chapter.slug) ? `/eleve/chapitre/${l.chapter.slug}/lecon/${l.slug}` : null }; });
+  const review = skills.map((k): ReviewLine => { const a = asked.filter((x) => x.q.skillId === k.id), l = k.lessons[0], sub = subjects.find((x) => x.code === a[0]!.q.subject); return { skill: k.name, subject: sub ? subjectName(sub, lang) : "", right: a.filter((x) => x.ok).length, asked: a.length, href: l && !isExtraChapter(l.chapter.slug) ? `/eleve/chapitre/${l.chapter.slug}/lecon/${l.slug}` : null }; });
   const p = me === null ? null : await db.universeProgress.findUnique({ where: { studentId_universeId: { studentId: userId, universeId: m.mode.universeId } }, select: { points: true } }), seat = me === null ? null : await db.matchSeat.findUniqueOrThrow({ where: { id: m.seats[me]!.id }, select: { xp: true } });
   const played = { answered: asked.length, correct: asked.filter((a) => a.ok).length, turns: Math.max(1, m.turn), won: mine?.won ?? false, stars: mine?.stars ?? 0, together: m.seats.filter((s) => s.studentId).length > 1 };
   return {

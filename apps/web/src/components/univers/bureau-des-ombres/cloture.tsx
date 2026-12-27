@@ -18,14 +18,14 @@ function truth(v: MatchView, b: B): { text: string; face?: ombres.Suspect } | nu
     case "la-liste-des-suspects": case "la-guerre-des-detectives": { const w = v.world as ombres.ListeView | ombres.GuerreView; if (w.culprit === null) return null; const f = w.suspects[w.culprit]!; return { text: t.person(b.names[f.who]!), face: f }; }
     case "le-criminel-cache": { const w = v.world as ombres.CriminelView; return w.liar === null ? null : { text: t.criminal(w.liar === v.me ? b.play.you : v.seats[w.liar]!.short) }; }
     case "le-tribunal": { const w = v.world as ombres.TribunalView; return w.truth === null ? null : { text: t.trial(w.truth > 0, Math.abs(w.truth)) }; }
-    case "le-temoin-mystere": { const w = v.world as ombres.TemoinView; return w.truth === null ? null : { text: t.witness(w.dims.map((d) => [b.places, b.hours, b.things][d]![w.truth![d]!]!).join(", ")) }; }
+    case "le-temoin-mystere": { const w = v.world as ombres.TemoinView; return w.truth === null ? null : { text: t.witness(w.dims.map((d, k) => [b.places, b.hours, b.things][d]![w.truth![k]!]!).join(", ")) }; }
     case "l-alibi-parfait": { const w = v.world as ombres.AlibiView; if (!w.liar) return null; const p = w.people[w.liar.who]!, x = p.lines[w.liar.leg], y = p.lines[w.liar.leg + 1]; if (!x || !y) return null; const real = (l: { at: number; time: number }) => l.time - (w.clock?.at === l.at ? w.clock.late : 0); return { text: t.alibi(b.names[p.who]!, b.places[x.at]!, b.places[y.at]!, real(y) - real(x), ombres.walk(x.at, y.at)) }; }
     default: return null;
   }
 }
 /** La clôture : l'aube si l'affaire est résolue, une silhouette qui s'éloigne sous la pluie sinon. */
 export function Cloture({ v }: { v: MatchView }) {
-  const b = useB(), e = b.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = end.reason === "egalite", won = me ? end.mine : end.won, [rest, setRest] = useState(false), what = truth(v, b);
+  const b = useB(), e = b.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = end.reason === "egalite", won = me ? end.mine : end.won, [rest, setRest] = useState(false), what = truth(v, b), role = v.mode === "le-tribunal" && me && (v.world as ombres.TribunalView).mine !== "jury";
   const old = rankOf(end.merit.points - end.merit.gained), now = rankOf(end.merit.points), up = !!me && now.rank > old.rank, pct = (x: number) => (now.to ? Math.max(0, Math.min(100, ((x - now.from) / (now.to - now.from)) * 100)) : 100), star = me && (won || !end.results.length) ? me : v.seats[(end.results.find((r) => r.won) ?? end.results[0])?.seat ?? 0]!;
   useEffect(() => {
     a.play(won ? "victoire" : "defaite");
@@ -39,7 +39,7 @@ export function Cloture({ v }: { v: MatchView }) {
         <div className="mx-auto grid max-w-5xl gap-x-8 px-4 pt-8 sm:grid-cols-[1.25fr_1fr] sm:items-end sm:pt-14">
           <div className="pb-6 sm:pb-12">
             <h1 className="text-[clamp(2.5rem,10vw,5rem)]">{won ? <span className="store noir">{title}</span> : <span className="store">{title}</span>}</h1>
-            <p className="mt-3 text-xl leading-snug font-bold">{e.reasons[end.reason] ?? ""}</p>
+            <p className="mt-3 text-xl leading-snug font-bold">{e.reasons[role ? `avocat-${won ? "suivi" : "perdu"}` : end.reason] ?? ""}</p>
             {me ? <p className="mt-5 flex items-end gap-2"><span className="sr-only">{b.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="pose" style={{ animationDelay: `${250 + k * 200}ms` }}><Medal on={end.stars >= k} className={k === 2 ? "w-20" : "w-16"} /></span>)}</p> : null}
           </div>
           <div className={cn("relative mx-auto w-56 sm:w-80", won ? "pose" : draw ? "" : "part")}>

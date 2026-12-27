@@ -29,7 +29,8 @@ export const VIEW: Record<string, string> = {
 /** Port-Brume depuis la fenêtre, avec Madame Minuit et le chat. */
 export function introArt(i: number, look: Look): string {
   const w = 400, h = 300, room = p("M0 0H400V300H0Z", I.petrole) + slats(0, -20, 400, 330, 9, I.brouillard, 0.12, 0.2);
-  if (i === 0) return svg(w, h, at(-60, -10, inner(CITY), { s: 0.72 }) + at(30, 206, virguleBody, { s: 1 }) + p("M0 290H400V300H0Z", I.noir));
+  // Port-Brume : la lune, le faisceau du phare, et une seule fenêtre où quelqu'un veille
+  if (i === 0) return svg(w, h, at(-62, -6, inner(CITY), { s: 0.62 }) + p("M400 118 214 96 214 88 400 40Z", I.lampe, 0.16) + p("M142 300V88H160V66H226V88H244V300Z", I.noir) + p("M136 88H250V97H136Z", I.ardoise) + `<svg x="154" y="112" width="78" height="92" viewBox="0 0 78 92">${p("M0 0H78V92H0Z", I.lampe)}<g transform="translate(4 6) scale(0.62)">${minuitBody}</g>${p("M0 0H78V3H0ZM0 89H78V92H0Z", I.noir)}</svg>` + at(256, 218, virguleBody, { s: 0.72 }) + p("M0 288H400V300H0Z", I.noir));
   if (i === 1) return svg(w, h, room + dot(210, 120, 96, I.lampe) + at(116, 36, minuitBody, { s: 1.22 }) + at(296, 196, inner(LAMP), { s: 1.15 }) + p("M0 284H400V300H0Z", I.noir));
   if (i === 2) return svg(w, h, room + [[30, 40, 0], [150, 22, 5], [272, 48, 1]].map(([x, y, k]) => p(`M${x} ${y}H${x! + 96}V${y! + 104}H${x}Z`, I.pale) + at(x! + 12, y! + 12, k === 0 ? inner(ENVELOPE) : EXHIBIT_ART[k!]!, { s: k === 0 ? 1.1 : 1.2 })).join("") + cutline("M78 42 198 24 320 50", 3, I.rouge) + dot(78, 42, 6, I.rouge) + dot(198, 24, 6, I.rouge) + dot(320, 50, 6, I.rouge) + at(150, 176, THING_ART[2]!, { s: 1.8 }));
   return svg(w, h, room + dot(200, 156, 132, I.lampe) + at(76, 24, detectiveBody(look), { s: 2.48 }));

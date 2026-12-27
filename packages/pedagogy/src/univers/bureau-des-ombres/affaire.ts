@@ -60,3 +60,5 @@ export const possible = (heard: readonly Heard[], d: number, lies = 0): number[]
 export const LINES = 3;
 /** Le Tribunal : pièces et affaires possibles ; leurs noms sont dans l'interface. */
 export const EXHIBITS = 14, CASES = 5;
+/** Étapes d'un rapport et genres d'erreur, dans Le Faux coupable. */
+export const STEPS = 6, FALLACIES = 5;

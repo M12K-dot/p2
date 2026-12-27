@@ -27,7 +27,7 @@
 /* Le bouton : un faisceau de lampe, coupé en biais. */
 .faisceau { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.45rem 1.9rem 0.45rem 1.25rem; font-family: var(--font-display); font-stretch: 116%; font-weight: 750; font-size: 1.05rem; line-height: 1.1; color: var(--noir); background: var(--lampe); clip-path: polygon(0 0, 100% 0, calc(100% - 0.85rem) 100%, 0 100%); transition: background-color 0.15s, padding 0.15s; }
 .faisceau:hover { background: #eefbb2; } .faisceau:active { background: var(--pale); }
-.faisceau:disabled { background: var(--ardoise); color: var(--brouillard); pointer-events: none; }
+.faisceau:disabled, .faisceau.fil:disabled, .faisceau.encre:disabled { background: var(--ardoise); color: var(--brouillard); pointer-events: none; }
 .faisceau.encre { background: var(--noir); color: var(--pale); } .faisceau.encre:hover { background: var(--ardoise); }
 .faisceau.fil { background: var(--rouge); color: #fff; } .faisceau.fil:hover { background: var(--sang); }
 .faisceau.petit { min-height: 2.75rem; font-size: 0.95rem; padding: 0.3rem 1.5rem 0.3rem 1rem; }

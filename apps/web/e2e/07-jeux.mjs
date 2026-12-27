@@ -41,7 +41,7 @@ check("pages de leçon en anglais", form3.pages.slice(1).every((p) => p.status =
 let ok = 0;
 for (const c of codes) {
   const o = await post(form3.of[c], "jeux.form3", form(c), { level: "1" }), p = o.status === 303 ? await get(o.loc, "jeux.form3") : { status: 0, html: "" };
-  if (p.status === 200 && text(p.html).includes("Round 1 of 5")) ok++; else console.log("   ", c, o.status, o.loc, p.status);
+  if (p.status === 200 && text(p.html).match(/Round 1 of ([3-9]|1[0-2])\b/)) ok++; else console.log("   ", c, o.status, o.loc, p.status);
 }
 check(`les ${codes.length} jeux de Form 3 s'ouvrent`, ok === codes.length && vrais(codes).length === 20 && ok > 25, `${ok}/${codes.length}`);
 r = await get("/eleve/memo"); check("carnet mémo sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);

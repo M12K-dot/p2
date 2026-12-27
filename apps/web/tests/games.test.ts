@@ -232,7 +232,7 @@ describe("classements", () => {
     await gam.setLeaderboardOptIn(ids.a!, true);
     const cls = await db.class.create({ data: { teacherId: ids.t!, academicLevelId: (await db.academicLevel.findFirstOrThrow()).id, name: "2nde C", schoolYear: "2026-2027" } });
     await db.classMembership.create({ data: { classId: cls.id, studentId: ids.a!, status: "ACTIVE" } });
-    const later = new Date(Date.now() + 2 * 3600_000);
+    const later = new Date(Date.now() + 20 * 60_000); // vingt minutes : le classement est recalculé, sans changer de semaine un dimanche soir
     const a = await lb.leaderboards(ids.a!, "WEEKLY", later);
     const classBoard = a.boards.find((b) => b.scope === "CLASS")!;
     expect(classBoard.title).toBe("Classe 2nde C");
@@ -248,7 +248,7 @@ describe("classements", () => {
   it("classe mise en privé par l'enseignant : pas de classement de classe", async () => {
     const cls = await db.class.findFirstOrThrow({ where: { name: "2nde C" } });
     await db.class.update({ where: { id: cls.id }, data: { leaderboardVisibility: "PRIVATE" } });
-    const a = await lb.leaderboards(ids.a!, "WEEKLY", new Date(Date.now() + 3 * 3600_000));
+    const a = await lb.leaderboards(ids.a!, "WEEKLY", new Date(Date.now() + 40 * 60_000));
     expect(a.boards.some((x) => x.scope === "CLASS")).toBe(false);
   });
 });

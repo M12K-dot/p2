@@ -42,7 +42,15 @@ const MARKS: Record<string, ReactNode> = {
   PCT: <><circle {...sun} cx="24" cy="18" r="10" /><path {...chalk} d="m20 18 2.500 3 3-5 2.500 4M20 28v5h8v-5M22 38h4M7 33h9M32 33h9" /></>,
 };
 /** Class 6 reprend les emblèmes du CM2 : la langue de l'école, la deuxième langue, la citoyenneté. */
-Object.assign(MARKS, { ENGLISH_LANGUAGE: MARKS.LANGUE_FRANCAISE, FRENCH: MARKS.ANGLAIS, CITIZENSHIP: MARKS.ECM });
+Object.assign(MARKS, { ENGLISH_LANGUAGE: MARKS.LANGUE_FRANCAISE, FRENCH: MARKS.ANGLAIS, CITIZENSHIP: MARKS.ECM, COMPUTER_SCIENCE: MARKS.ICT });
+/** Secondaire : le vivant sous la loupe, la chouette du philosophe, un livre ouvert, un marché qui monte. */
+const VIVANT = <><circle {...chalk} cx="21" cy="21" r="13" /><path {...chalk} d="m31 31 10 10" /><path {...sun} d="M21 28V17M21 22c-4 0-6-2-6-5 4 0 6 2 6 5ZM21 20c0-4 2-5 5-5 0 3-1 5-5 5Z" /></>;
+const LIVRE = <><path {...chalk} d="M24 13c-4-3-9-4-16-4v27c7 0 12 1 16 4 4-3 9-4 16-4V9c-7 0-12 1-16 4Z" /><path {...sun} d="M13 17c2 0 4 .3 6 1M13 24c2 0 4 .3 6 1M29 18c2-.7 4-1 6-1M29 25c2-.7 4-1 6-1" /></>;
+const MARCHE = <><path {...chalk} d="M8 8v32h33" /><path {...sun} d="m13 31 8-8 6 5 12-14M32 14h7v7" /></>;
+Object.assign(MARKS, {
+  SVTEEHB: VIVANT, BIOLOGY: VIVANT, HUMAN_BIOLOGY: VIVANT, LITTERATURE: LIVRE, LITERATURE_ENGLISH: LIVRE, ECONOMICS: MARCHE, COMMERCE: MARCHE, ACCOUNTING: MARCHE,
+  PHILOSOPHY: <><path {...chalk} d="M12 11c4 3 20 3 24 0 2 6 2 12 0 18-2 7-7 11-12 11s-10-4-12-11c-2-6-2-12 0-18Z" /><g {...sun}><circle cx="18.500" cy="21" r="4.200" /><circle cx="29.500" cy="21" r="4.200" /></g><path {...chalk} d="m24 25-2 4h4Z" /></>,
+});
 /** Matière sans emblème : un cahier ouvert. */
 const OTHER = <><path {...chalk} d="M24 13c-4-3-9-4-16-4v27c7 0 12 1 16 4 4-3 9-4 16-4V9c-7 0-12 1-16 4Z" /><path {...sun} d="M24 13v27" /></>;
 

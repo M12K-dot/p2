@@ -16,7 +16,7 @@ Il [prit] son arc, [visa] la cible et [tira].
 Ils [partent] {sans dire} au revoir.
 T Une phrase longue peut être simple ; une phrase courte peut être complexe. | Range chaque phrase.
 Phrase simple :: Ce matin, au bord du lac, un vieux pêcheur réparait ses filets. ; Il faut partir avant la nuit. ; Mes deux cousins de Garoua viendront en août. ; Les élèves de cinquième balaient la cour.
-Propositions juxtaposées ou coordonnées :: Il pleut, je rentre. ; Tu cours vite, mais il te rattrape. ; Elle a de la fièvre, donc elle reste au lit. ; La nuit tombe ; les chauves-souris sortent.
+Propositions juxtaposées ou coordonnées :: Il pleut, je rentre. ; Tu cours vite, mais il te rattrape. ; Elle a de la fièvre, donc elle reste au lit. ; La nuit tombe : les chauves-souris sortent.
 Une proposition subordonnée :: Je crois qu'il ment. ; Quand il pleut, je rentre. ; Voici le livre que je lis. ; Il reste ici parce qu'il est fatigué.
 V Le mot de liaison dit le lien entre les deux idées. | Complète avec le mot de liaison qui convient.
 Ce n'est pas un chien, [mais] un chacal.
@@ -26,7 +26,7 @@ Le pont est cassé, [donc] nous ferons un détour.
 Décide-toi : tu restes [ou] tu pars ?
 Tous les hommes sont mortels ; [or] Socrate est un homme ; il est donc mortel.
 Mon père [et] ma mère sont venus ensemble.
-+ hors ~ « Hors » veut dire « en dehors ». ; où ~ « Où » indique un lieu ; pour choisir, on écrit « ou ». ; est ~ « Est » est un verbe ; pour ajouter, on écrit « et ».
++ hors ~ « Hors » veut dire « en dehors ». ; où ~ « Où » indique un lieu. Pour choisir, on écrit « ou ». ; est ~ « Est » est un verbe. Pour ajouter, on écrit « et ».
 P Deux propositions se cachent dans chaque phrase. | Remets les groupes dans l'ordre.
 Dès que > le soleil > se lève, > les oiseaux > chantent.
 Le gardien > dort, > mais > son chien > veille.
@@ -56,18 +56,18 @@ Ma tante m'a offert une [montre] qui brille la nuit.
 Les élèves saluent le [médecin] que le directeur a invité.
 Au marché, j'ai croisé une [femme] dont le visage m'était connu.
 R Une seule suite convient au sens et à la construction de chaque début. | Relie les deux moitiés de la phrase.
-Je connais la femme dont => la fille joue avec toi.
+Je connais la femme dont => le mari est maçon.
 Je connais la femme qui => vend ces beignets.
 Je connais la femme que => tu as saluée.
 Je connais le quartier où => se tient la grande foire.
 Je connais les pêcheurs qui => partent avant l'aube.
-Je connais l'outil avec lequel => il a réparé la serrure.
+Je connais l'outil avec lequel => on arrache les clous.
 T « Que » et « qui » n'introduisent pas toujours une relative : la relative complète un nom. | Range chaque phrase selon la nature de la subordonnée.
 Relative (elle complète un nom) :: Le bruit qui m'a réveillé venait du toit. ; J'aime les histoires que tu racontes. ; Montre-moi le sac dont tu parles. ; La maison où il vit est en terre. ; Il soigne un oiseau qui boite.
 Complétive (elle complète un verbe) :: Je pense que tu as raison. ; Elle veut que nous partions. ; Le guide dit que la piste est coupée. ; Nous espérons que tu guériras. ; Il sait que tu mens.
 @ f02 Les pronoms
 = f5-pronoms-complements Les pronoms personnels compléments
-i Le, la, les, l' remplacent un COD. Lui et leur remplacent un COI avec « à » quand il s'agit de personnes.
+i Le, la, les, l' remplacent un COD. Lui et leur remplacent un COI avec « à » quand il s'agit de personnes ou d'animaux.
 i « En » remplace un groupe avec « de » ou une quantité ; « y » remplace un lieu ou une chose introduite par « à ».
 i Devant un verbe, « leur » ne prend jamais de s.
 V Trouve d'abord ce que le pronom remplace. | Complète avec le pronom qui convient.
@@ -258,7 +258,7 @@ il vit => passé simple
 il verra => futur simple
 @ f05 Ordonner, souhaiter, supposer
 = f5-imperatif L'impératif présent
-i L'impératif a trois personnes et pas de sujet : range, rangeons, rangez. Les verbes en -er n'ont pas de s avec « tu » : mange, va ; sauf devant « en » et « y » : manges-en, vas-y.
+i L'impératif a trois personnes et pas de sujet : range, rangeons, rangez. Avec « tu », les verbes en -er et ceux comme « ouvrir » n'ont pas de s : mange, va, ouvre ; sauf devant « en » et « y » : manges-en, vas-y.
 i À retenir : sois, soyons, soyez ; aie, ayons, ayez ; sache, sachons, sachez ; veuillez.
 V Celui à qui l'on parle est nommé dans la phrase. | Complète avec le verbe à l'impératif présent.
 Aminata, [range] tes affaires. (ranger)
@@ -287,7 +287,7 @@ O Une recette emploie souvent l'impératif : voici celle des beignets de haricot
 Faites tremper les haricots toute la nuit. > Le matin, retirez leur peau en les frottant. > Écrasez les haricots sans peau pour obtenir une pâte. > Ajoutez l'oignon et le sel à cette pâte. > Quand la pâte est prête, faites chauffer l'huile. > Versez la pâte par cuillerées dans l'huile chaude. > Retournez les beignets dès que le dessous est doré. > Égouttez les beignets et servez-les chauds.
 = f5-conditionnel Le conditionnel présent
 i On forme le conditionnel présent avec le radical du futur et les terminaisons de l'imparfait : je chanterais, nous chanterions.
-i Il sert à demander poliment, à souhaiter, à dire ce qui dépend d'une condition, à donner une nouvelle non confirmée.
+i Il sert à demander poliment, à souhaiter, à dire ce qui dépend d'une condition, à donner une nouvelle non confirmée. Dans un récit au passé, il exprime aussi un fait à venir : il promit qu'il viendrait.
 i Avec « si » : si + présent, futur ; si + imparfait, conditionnel.
 V Regarde le verbe qui suit « si » : son temps commande l'autre. | Complète avec le futur ou le conditionnel présent.
 Si j'avais une pirogue, je [traverserais] le fleuve. (traverser)
@@ -394,11 +394,11 @@ Un [frisson] courut sur sa nuque.
 [Terrifié], il s'arrêta près du manguier.
 Une [angoisse] le tenait éveillé.
 Il [redoutait] le retour de la panthère.
-Le chien lui-même gémissait de [peur].
+Le chien lui-même avait [peur].
 Soudain, la [panique] gagna toute la cour.
 T Trois sujets se mélangent. | Range chaque mot dans son champ lexical.
 La justice :: juge ; procès ; avocat ; verdict ; témoin
-La santé :: ordonnance ; vaccin ; fièvre ; infirmier
+La santé :: pansement ; vaccin ; fièvre ; infirmier
 La musique :: refrain ; balafon ; mélodie ; choriste
 R Le mot « feu » a un champ sémantique très riche. | Relie chaque emploi de « feu » à son sens.
 Le feu crépite sous la marmite. => des flammes
@@ -467,7 +467,7 @@ Nous rangeâmes nos filets. Ils rangèrent [leurs] filets.
 Je me levai sans bruit. Il [se] leva sans bruit.
 Le soir, ma mère chantait. Le soir, [sa] mère chantait.
 Je pris mon bâton. Il prit [son] bâton.
-+ ces ~ « Ces » montre ; ici, il faut un possessif. ; mon ; ce ; moi
++ ces ~ « Ces » montre. Ici, il faut un possessif. ; mon ; ce ; moi
 R Le récit a son vocabulaire. | Relie chaque mot à sa définition.
 auteur => la personne réelle qui a écrit le livre
 narrateur => la voix qui raconte l'histoire dans le texte
@@ -577,8 +577,8 @@ T Avant d'écrire un portrait, on trie ses notes. | Range chaque détail.
 Portrait physique :: un front large ; des épaules solides ; un visage ridé ; des mains calleuses ; une barbe grise ; de longs cils
 Portrait moral :: une grande franchise ; un caractère têtu ; une patience d'ange ; un courage discret ; une curiosité sans fin ; une vraie bonté
 X Une élève décrit son grand-père, planteur à Bafia. | Complète le portrait avec le nom qui convient.
-Mon grand-père a le [visage] couvert de rides.
-Ses [yeux] vifs brillent sous des [sourcils] épais. Une [barbe] blanche cache son [menton].
+Des rides creusent le [visage] de mon grand-père, du front jusqu'au cou.
+Ses [yeux] vifs brillent sous des [sourcils] épais. Une [barbe] blanche pend à son [menton].
 Ses [mains] calleuses serrent un vieux bâton.
 Quand il éclate de rire, on voit qu'il lui manque deux [dents].
 + genoux ; nuque ; coude
@@ -596,13 +596,13 @@ C'était un vieillard ridé, mais [plein de malice].
 Grande et mince, ma tante était aussi [très obstinée].
 [Généreux], ce colosse barbu ne possédait qu'une chemise.
 Sous son chapeau troué, Bello cachait [une âme de poète].
-Le boiteux du village était [l'homme le plus honnête].
+Le géant du village était [l'homme le plus honnête].
 Cette petite fille aux tresses fines [n'avait peur de rien].
 = f5-compte-rendu Écrire un compte rendu
 i Le compte rendu rapporte fidèlement un événement ou une visite : qui, quoi, où, quand, comment, dans l'ordre des faits.
 i Il est clair et neutre : ni invention, ni moquerie, ni détail inutile.
 O La 5e B rend compte de sa visite d'une laiterie. | Remets les parties du compte rendu dans l'ordre.
-Compte rendu de la visite de la laiterie > Le mercredi 11 mars 2026, la 5e B a visité la laiterie de la ville. > À notre arrivée, le directeur nous a accueillis et présenté les lieux. > Nous avons d'abord vu la salle où l'on reçoit le lait. > Nous sommes passés ensuite dans la salle où il est chauffé. > La visite s'est terminée par la mise en bouteilles. > Avant de repartir, chacun a bu un verre de lait. > En conclusion, nous savons mieux d'où vient le lait des magasins.
+Compte rendu de la visite de la laiterie > Le mercredi 11 mars 2026, la 5e B a visité la laiterie de la ville. > À notre arrivée, le directeur nous a accueillis et nous a présenté les lieux. > Nous avons d'abord vu la salle où l'on reçoit le lait. > Nous sommes passés ensuite dans la salle où il est chauffé. > La visite s'est terminée par la mise en bouteilles. > Avant de repartir, chacun a bu un verre de lait. > En conclusion, nous savons mieux d'où vient le lait des magasins.
 S Notes de Fadi : « Mardi 3 mars, 14 h, 42 élèves, musée de Foumban, trois salles, masques et tambours, retour à 17 h. » Son compte rendu contient une erreur par phrase. | Touche l'information fausse.
 La visite a eu lieu le [jeudi] 3 mars.
 Les élèves sont arrivés à [16 h].

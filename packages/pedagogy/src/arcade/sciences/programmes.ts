@@ -1,6 +1,7 @@
 /** Lecture des programmes de physique et de chimie, et des leçons du CM2 pour le CEP, écrits en texte : une leçon par ligne. */
 import { SCIENCES, type ScienceName } from "./index";
 import { FSLC } from "./cep/fslc";
+import { SECONDAIRE } from "./secondaire";
 import { LETTRES } from "./cep/lettres";
 import { PROGRAMMES_CEP } from "./programmes-cep";
 import { PROGRAMMES_EN } from "./programmes-en";
@@ -33,4 +34,4 @@ export function readProgrammes(text: string): SciClass[] {
   }
   return out;
 }
-export const PROGRAMMES: readonly SciClass[] = [PROGRAMMES_FR, PROGRAMMES_EN, PROGRAMMES_TECH, PROGRAMMES_CEP, ...LETTRES.map((x) => x.programme), PROGRAMMES_FSLC, ...FSLC.map((x) => x.programme)].flatMap(readProgrammes);
+export const PROGRAMMES: readonly SciClass[] = [PROGRAMMES_FR, PROGRAMMES_EN, PROGRAMMES_TECH, PROGRAMMES_CEP, ...LETTRES.map((x) => x.programme), PROGRAMMES_FSLC, ...FSLC.map((x) => x.programme), ...SECONDAIRE.map((x) => x.programme)].flatMap(readProgrammes);

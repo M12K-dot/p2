@@ -77,7 +77,7 @@ F Deux États africains traversent la période coloniale sans devenir des coloni
 1935 @ L'armée de Mussolini envahit l'Éthiopie
 1941 @ L'Éthiopie est libérée
 O Tout part d'un traité rédigé en deux langues, qui ne disaient pas la même chose. | Remets les faits dans l'ordre.
-Ménélik signe un traité en amharique et en italien > l'Italie en tire un protectorat sur l'Éthiopie > Ménélik refuse et dénonce le traité > il achète des armes et rassemble les princes > l'armée italienne avance depuis l'Érythrée > elle est écrasée à Adoua > l'Italie reconnaît l'indépendance de l'Éthiopie
+Ménélik signe un traité en amharique et en italien > l'Italie tire de ce traité un protectorat sur l'Éthiopie > Ménélik refuse et dénonce le traité > Ménélik achète des armes et rassemble les princes > l'armée italienne avance depuis l'Érythrée > les Italiens sont écrasés à Adoua > l'Italie reconnaît l'indépendance de l'Éthiopie
 T Les deux pays sont restés libres, mais par des chemins opposés. | Range chaque élément.
 Éthiopie :: une monarchie très ancienne ; une victoire militaire en 1896 ; Addis-Abeba, la capitale ; une Église chrétienne établie depuis le IVe siècle ; un empereur en exil devant la SDN en 1936
 Libéria :: une république depuis 1847 ; Monrovia, qui porte le nom d'un président américain ; un drapeau inspiré de celui des États-Unis ; une élite descendant d'anciens esclaves ; de grandes plantations louées à une firme de pneus
@@ -101,9 +101,9 @@ l'assimilation => l'idée de transformer le colonisé en Français
 le pacte colonial => la colonie vend ses produits bruts et achète à la métropole
 T Les deux principales puissances n'ont pas toujours gouverné de la même manière. | Range chaque trait.
 Administration directe :: un commandant de cercle décide de tout ; un chef nommé et révoqué comme un employé ; des lois pensées à Paris ; la langue française dès la première année d'école ; de grandes fédérations : AOF et AEF
-Administration indirecte :: un émir garde sa cour et ses tribunaux ; le gouverneur conseille le chef local ; la théorie de Lord Lugard ; les langues locales au début de l'école ; un impôt levé par l'autorité traditionnelle
+Administration indirecte :: un émir garde sa cour et ses tribunaux ; le gouverneur conseille le chef local ; la théorie de Lord Lugard ; les langues locales au début de l'école ; une trésorerie locale tenue par l'autorité traditionnelle
 S Un même changement touche l'économie, la société et la culture. | Dans chaque phrase, touche la conséquence sur la culture ou les croyances.
-{Le cacao remplace le mil}, et [des rites agricoles disparaissent].
+{Le cacao prend la place des vivres}, et [des rites agricoles disparaissent].
 [Les masques sont brûlés ou emportés dans des musées], {tandis que l'impôt augmente}.
 {Le rail traverse le village} ; [l'école enseigne l'histoire d'un autre pays].
 [Les prénoms chrétiens remplacent des noms anciens], {là où s'ouvre une mission}.
@@ -123,7 +123,7 @@ i Causes : rivalités économiques et coloniales, nationalismes, course aux arme
 i Trois phases : guerre de mouvement (1914), guerre de position dans les tranchées (1915-1917), retour du mouvement (1918). L'armistice est signé le 11 novembre 1918.
 i C'est une guerre totale : elle mobilise soldats, usines, colonies et propagande. Elle fait environ dix millions de morts militaires.
 O En cinq semaines, un attentat devient une guerre européenne. | Remets l'engrenage de l'été 1914 dans l'ordre.
-l'archiduc François-Ferdinand est assassiné à Sarajevo > l'Autriche-Hongrie envoie un ultimatum à la Serbie > elle déclare la guerre à la Serbie > la Russie mobilise pour soutenir les Serbes > l'Allemagne déclare la guerre à la Russie > l'Allemagne déclare la guerre à la France > ses troupes entrent en Belgique > le Royaume-Uni entre en guerre
+l'archiduc François-Ferdinand est assassiné à Sarajevo > l'Autriche-Hongrie envoie un ultimatum à la Serbie > l'Autriche-Hongrie déclare la guerre à la Serbie > la Russie mobilise pour soutenir les Serbes > l'Allemagne déclare la guerre à la Russie > l'Allemagne déclare la guerre à la France > les troupes allemandes entrent en Belgique > le Royaume-Uni entre en guerre
 F Quatre années de guerre, quelques tournants décisifs. | Place chaque événement en face de sa date.
 juin 1914 @ Attentat de Sarajevo
 sept. 1914 @ La bataille de la Marne arrête l'avance allemande
@@ -133,12 +133,12 @@ nov. 1917 @ Les bolcheviks prennent le pouvoir en Russie
 mars 1918 @ La Russie signe la paix de Brest-Litovsk
 nov. 1918 @ L'armistice est signé à Rethondes
 juin 1919 @ Signature du traité de Versailles
-B Les pertes militaires se comptent en centaines de milliers de morts, en ordre de grandeur : Allemagne, 20 ; Russie, 2 de moins ; France, 14 ; Autriche-Hongrie, 2 de moins que la France ; Royaume-Uni, 8 ; Italie, 2 de moins que le Royaume-Uni. | Règle chaque barre, en centaines de milliers de morts.
+B Les pertes militaires se comptent en centaines de milliers de morts, en ordre de grandeur : Allemagne, 20 ; Russie, 2 de moins ; France, 14 ; Autriche-Hongrie, 2 de moins que la France ; Royaume-Uni et ses colonies, 9 ; Italie, 3 de moins que le Royaume-Uni. | Règle chaque barre, en centaines de milliers de morts.
 Allemagne = 20
 Russie = 18
 France = 14
 Autriche-Hong. = 12
-Royaume-Uni = 8
+Royaume-Uni = 9
 Italie = 6
 T Expliquer une guerre, c'est distinguer ce qui la prépare, ce qui la caractérise et ce qui en résulte. | Range chaque fait.
 Cause :: la Triplice contre la Triple-Entente ; les crises du Maroc en 1905 et 1911 ; la course aux navires de guerre ; l'agitation des Slaves en Autriche-Hongrie
@@ -163,9 +163,9 @@ B Le chômage aux États-Unis, en millions de personnes, à peu près : 2 en 192
 1933 = 13
 1934 = 11
 T Une crise née à la Bourse finit par toucher tous les domaines de la vie. | Range chaque conséquence.
-Économique :: des milliers de banques font faillite ; les prix agricoles s'effondrent ; le commerce mondial recule fortement ; les États taxent les produits étrangers
+Économique :: des milliers de banques font faillite ; les prix agricoles s'effondrent ; le commerce mondial recule fortement ; les usines tournent au ralenti
 Sociale :: des files d'attente devant les soupes populaires ; des familles dans des cabanes de tôle ; des millions d'ouvriers sans emploi ; des paysans chassés de leur ferme
-Politique :: Hitler devient chancelier en 1933 ; Roosevelt lance le New Deal ; des partis extrémistes gagnent des voix ; l'État intervient dans l'économie
+Politique :: Hitler devient chancelier en 1933 ; Roosevelt lance le New Deal ; des partis extrémistes gagnent des voix ; des dictatures remplacent des démocraties
 S Les colonies d'Afrique subissent une crise qu'elles n'ont pas provoquée. | Dans chaque phrase, touche l'effet de la crise.
 {Au port de Douala}, [les bateaux emportent moins de cacao].
 [Le prix payé au planteur est divisé par deux ou trois], {alors que l'impôt reste le même}.
@@ -274,7 +274,7 @@ X En février 1945, trois hommes décident d'une partie du sort du monde. | Comp
 Ils décident de diviser l'[Allemagne] vaincue en zones d'occupation et d'y supprimer le [nazisme].
 Staline accepte d'entrer en guerre contre le [Japon] après la fin des combats en Europe.
 Ils s'entendent aussi sur la future [ONU] et sur le droit de [veto] des grandes puissances. Mais la méfiance grandit déjà entre l'Ouest et l'Union soviétique.
-+ SDN ~ La SDN est l'organisation qui a échoué ; la nouvelle doit la remplacer. ; Hitler ~ Hitler est leur ennemi. ; Berlin ; Afrique
++ SDN ~ La SDN est l'organisation qui a échoué, et la nouvelle doit la remplacer. ; Hitler ~ Hitler est leur ennemi. ; Berlin ; Afrique
 = h3-decolonisation La décolonisation de l'Afrique
 i La décolonisation est l'accès des colonies à l'indépendance, par la négociation ou par la guerre.
 i Facteurs externes : affaiblissement de l'Europe, rôle de l'ONU, des États-Unis et de l'URSS, exemple de l'Asie, conférence de Bandung (1955). Facteurs internes : élites, partis, syndicats, anciens combattants, refus du travail forcé.
@@ -322,7 +322,7 @@ F La période allemande dure à peine plus de trente ans. | Place chaque événe
 juil. 1884 @ Des chefs douala signent un traité avec des Allemands
 1891 @ Kuva Likenye repousse une expédition à Buea
 1901 @ Buea devient la capitale du Kamerun
-1909 @ Yaoundé remplace Buea comme capitale
+1910 @ Un plan prévoit d'éloigner les Douala du fleuve
 1911 @ Un accord avec la France agrandit le Kamerun
 août 1914 @ Manga Bell et Samba sont exécutés
 févr. 1916 @ La garnison allemande de Mora se rend
@@ -345,7 +345,7 @@ i Les Alliés prennent Douala en septembre 1914 ; les Allemands se replient sur 
 i La France reçoit environ quatre cinquièmes du territoire, la Grande-Bretagne un cinquième. La SDN confie les mandats en 1922.
 i Le Cameroun français est administré à part, sous le régime de l'indigénat ; le Cameroun britannique est rattaché au Nigeria.
 O La guerre au Cameroun dure un an et demi. | Remets les faits dans l'ordre.
-la guerre éclate en Europe > des navires alliés prennent Douala > les Allemands installent leur commandement à Yaoundé > les colonnes alliées avancent de plusieurs côtés à la fois > les Allemands abandonnent Yaoundé > leurs troupes passent en Guinée espagnole > la garnison de Mora se rend > Français et Britanniques se partagent le pays
+la guerre éclate en Europe > des navires alliés prennent Douala > les Allemands installent leur commandement à Yaoundé > les colonnes alliées avancent de plusieurs côtés à la fois > les Allemands abandonnent Yaoundé > les troupes allemandes passent en Guinée espagnole > la garnison de Mora se rend > Français et Britanniques se partagent le pays
 T Après 1922, deux administrations gouvernent les deux parties de l'ancien Kamerun. | Range chaque élément.
 Mandat français :: un commissaire de la République à Yaoundé ; le code de l'indigénat ; les prestations, des journées de travail obligatoires ; le chemin de fer poussé jusqu'à Yaoundé ; la Jeunesse camerounaise française, créée en 1938
 Mandat britannique :: un territoire rattaché au Nigeria ; l'administration indirecte par les chefs ; des plantations revendues à leurs anciens propriétaires allemands ; Buea, siège du résident ; un nord géré avec les provinces nigérianes
@@ -407,7 +407,7 @@ Buea => le siège du gouvernement du Southern Cameroons
 le parti One Kamerun => le parti frère de l'UPC, pour la réunification
 un plébiscite => un vote par lequel un peuple décide de son avenir
 O En quinze ans, le Southern Cameroons passe d'une simple annexe du Nigeria à un territoire qui choisit son destin. | Remets les faits dans l'ordre.
-l'ONU confie la tutelle à la Grande-Bretagne en 1946 > des élus du Sud siègent à l'assemblée d'Enugu, au Nigeria > le Southern Cameroons obtient sa propre assemblée en 1954 > Endeley en devient le premier Premier ministre en 1958 > Foncha gagne les élections de janvier 1959 > le Nigeria devient indépendant en octobre 1960 > le plébiscite a lieu en février 1961 > la réunification est célébrée le 1er octobre 1961
+l'ONU confie la tutelle à la Grande-Bretagne en 1946 > des élus du Sud siègent à l'assemblée d'Enugu, au Nigeria > le Southern Cameroons obtient sa propre assemblée en 1954 > Endeley devient Premier ministre du territoire en 1958 > Foncha gagne les élections de janvier 1959 > le Nigeria devient indépendant en octobre 1960 > le plébiscite a lieu en février 1961 > la réunification est célébrée le 1er octobre 1961
 G Résultats du 11 février 1961 : au Sud, environ 234 000 voix pour le Cameroun et 98 000 pour le Nigeria ; au Nord, environ 146 000 pour le Nigeria et 98 000 pour le Cameroun. | Règle chaque compteur, en valeur arrondie.
 Au Sud, part des voix pour le Cameroun (sept voix sur dix) => 70 % | 0 100 5
 Au Sud, part des voix pour le Nigeria => 30 % | 0 100 5
@@ -419,15 +419,15 @@ X Le plébiscite de 1961 règle une question restée ouverte depuis 1916. | Comp
 Les électeurs reçoivent deux questions : devenir indépendants en rejoignant la Fédération du [Nigeria] ou la République du [Cameroun].
 Une troisième possibilité, l'indépendance [séparée], n'est pas proposée, malgré la demande de certains responsables.
 [Endeley] fait campagne pour le premier choix, [Foncha] pour le second.
-Le vote du [Sud] conduit à la réunification. Celui du [Nord] rattache cette région à sa voisine.
+Le vote du [Sud] conduit à la réunification. Celui du [Nord] rattache cette région au grand pays voisin.
 Yaoundé conteste ce dernier résultat devant la Cour internationale de [justice], sans succès.
-+ Um Nyobè ~ Um Nyobè a été tué en 1958, avant le plébiscite. ; France ~ La France n'est pas un des deux choix proposés. ; immédiate ; coton
++ Um Nyobè ~ Um Nyobè a été tué en 1958, avant le plébiscite. ; France ~ La France n'est pas un des deux choix proposés. ; interdite ; coton
 @ h08 De l'État fédéral à l'État unitaire
 = h3-federation La réunification et la fédération (1961-1972)
 i La conférence de Foumban (17-21 juillet 1961) prépare la Constitution fédérale. La fédération naît le 1er octobre 1961.
 i Elle compte deux États fédérés : le Cameroun oriental (capitale Yaoundé) et le Cameroun occidental (capitale Buea). Yaoundé est aussi la capitale fédérale.
 i Ahmadou Ahidjo est président, John Ngu Foncha vice-président. Le français et l'anglais sont les deux langues officielles.
-O De la tutelle à la fédération, dix-huit mois suffisent. | Remets les faits dans l'ordre.
+O De l'indépendance à la fédération, il s'écoule vingt et un mois. | Remets les faits dans l'ordre.
 le Cameroun français devient indépendant en janvier 1960 > la République adopte une Constitution en février 1960 > Ahidjo est élu président en mai 1960 > le Southern Cameroons vote pour la réunification > la conférence de Foumban réunit les deux délégations > la Constitution fédérale est promulguée en septembre 1961 > la fédération naît le 1er octobre 1961
 T Dans une fédération, le pouvoir se partage entre l'État fédéral et les États fédérés. | Range chaque compétence ou institution, d'après la Constitution de 1961.
 État fédéral :: la défense du pays ; la nationalité ; les relations avec l'étranger ; la monnaie ; l'enseignement supérieur ; le président et le vice-président
@@ -462,8 +462,8 @@ mars 1985 @ L'UNC devient le RDPC à Bamenda
 déc. 1990 @ La loi autorise plusieurs partis politiques
 T Trois périodes, trois façons d'organiser le pouvoir. | Range chaque élément dans sa période.
 Fédération (1961-1972) :: deux États fédérés ; un vice-président de la République ; une Assemblée des chefs à Buea ; deux Premiers ministres, un par État ~ Chaque État fédéré avait son Premier ministre.
-République unie (1972-1984) :: une seule Assemblée nationale pour tout le pays ; sept provinces ; un nouveau drapeau, avec une seule étoile ; un seul Premier ministre, nommé en 1975
-République du Cameroun (à partir de 1984) :: dix provinces ; le RDPC, héritier de l'UNC ; le retour du multipartisme ; les lois de 1990 sur les libertés
+République unie (1972-1984) :: une Constitution approuvée par référendum le 20 mai 1972 ; sept provinces ; un nouveau drapeau, avec une seule étoile ; un seul Premier ministre, nommé en 1975
+République du Cameroun (à partir de 1984) :: des provinces rebaptisées régions en 2008 ; le RDPC, héritier de l'UNC ; le retour du multipartisme ; les lois de 1990 sur les libertés
 S En mai 1972, les partisans et les adversaires de l'État unitaire n'ont pas les mêmes raisons. | Dans chaque phrase, touche l'argument en faveur de l'État unitaire.
 [Quatre assemblées coûtent trop cher], disent les uns ; {chaque État doit garder la sienne}, disent les autres.
 {Une région risque de perdre ses usages}, mais [les mêmes lois s'appliqueront à tous].

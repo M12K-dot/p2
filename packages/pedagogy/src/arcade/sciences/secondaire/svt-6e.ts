@@ -22,7 +22,7 @@ X Oumarou a semé le même maïs le même jour dans tout son champ. Un grand man
 Sous le manguier, les tiges sont si [fines] qu'elles plient au moindre souffle.
 Les feuilles y ont perdu leur couleur normale : elles sont devenues [jaunes].
 En plein soleil, au contraire, les tiges sont [solides] et les feuilles bien [vertes].
-Le sol est le même partout ; sous l'arbre, c'est la [lumière] qui manque.
+Le sol est le même partout et tout le champ a été arrosé ; sous l'arbre, c'est la [lumière] qui manque.
 L'an prochain, Oumarou sèmera loin de l'[ombre] du manguier.
 + eau ~ Les deux parties du champ ont reçu la même eau. ; pluie ; mouillées
 S Des cultivateurs expliquent leurs pertes. Dans chaque phrase, une seule cause vient du climat. | Touche la cause qui vient du climat.
@@ -219,7 +219,7 @@ L'ananas => la couronne de feuilles posée sur le fruit
 L'igname => un morceau de tubercule
 L'ail => une gousse de la tête
 O Le marcottage convient aux plantes dont les branches sont basses et souples. | Remets dans l'ordre les étapes du marcottage.
-Choisir une branche basse et souple > Creuser un sillon sous la branche > Courber la branche jusque dans le sillon > La maintenir avec un crochet > Recouvrir de terre la partie courbée > Arroser pendant plusieurs semaines > Vérifier que des racines sont sorties > Couper le lien avec la plante mère > Repiquer le nouveau plant
+Choisir une branche basse et souple > Creuser un sillon sous la branche > Courber la branche jusque dans le sillon > Maintenir la branche avec un crochet > Recouvrir de terre la partie courbée > Arroser pendant plusieurs semaines > Vérifier que des racines sont sorties > Couper le lien avec la plante mère > Repiquer le nouveau plant
 T Multiplier sans graine rend de grands services, mais cette méthode a aussi ses limites. | Range chaque remarque.
 Avantage :: la récolte arrive plus tôt ; on garde une variété au bon goût ; on n'a pas besoin d'attendre des graines ; une seule tige donne plusieurs plants ; tous les plants gardent les qualités choisies
 Limite :: une maladie de la plante mère passe à tous les plants ; aucune variété nouvelle n'apparaît ; un même parasite peut détruire tout le champ ~ Des plants identiques ont les mêmes faiblesses. ; les morceaux de tige se conservent mal ; les plants sont lourds à transporter
@@ -227,7 +227,7 @@ G Avant de planter, le cultivateur calcule ce dont il a besoin. | Règle la bonn
 Une tige de manioc de 100 cm donne des boutures de 20 cm : combien ? => 5 boutures | 0 20 1
 Chaque bananier donne 3 rejets. Rejets fournis par 12 bananiers => 36 rejets | 0 100 1
 Sur 50 boutures plantées, 40 reprennent. Pourcentage de reprise => 80 % | 0 100 5
-On plante une bouture par mètre sur 4 lignes de 20 mètres => 80 boutures | 0 200 5
+On plante 4 lignes de 20 boutures chacune. En tout => 80 boutures | 0 200 5
 Plantées le 4 mars, les boutures ont des racines 14 jours après, en mars, le => 18 | 1 31 1
 On perd 1 plant sur 10. Plants vivants sur 60 => 54 plants | 0 60 1
 = s6-greffe Le greffage
@@ -241,7 +241,7 @@ En quelques semaines, les deux tiges se [soudent].
 L'arbre obtenu a les [racines] du manguier sauvage et les [fruits] du manguier de la voisine.
 + tuteur ~ Un tuteur soutient une plante, il ne serre pas la greffe. ; pollen ; séparent
 T Dans un arbre greffé, deux plantes vivent ensemble et chacune joue son rôle. | Range chaque élément selon la plante dont il dépend.
-Le greffon, en haut :: le goût des fruits ; la couleur des fruits ; la taille des fruits ; les fleurs ; les nouvelles branches
+Le greffon, en haut :: le goût des fruits ; la couleur des fruits ; la forme des fruits ; les fleurs ; les nouvelles branches
 Le porte-greffe, en bas :: les racines ; la résistance aux maladies du sol ; l'absorption de l'eau du sol ; la fixation dans la terre ; la base du tronc
 R Chaque technique de culture a son nom. | Relie chaque technique à sa définition.
 Le semis => mettre des graines en terre
@@ -278,15 +278,15 @@ Sol riche en humus :: il est presque noir ; il sent la forêt ; il est plein de 
 S Une pelletée de terre de forêt cache tout un monde. | Touche ce qui est vivant dans chaque phrase.
 Sous la litière, [un mille-pattes] longe {un caillou}.
 [Un ver de terre] avale {de l'argile humide}.
-{L'eau de pluie} glisse le long [des racines] du fromager.
+{L'eau de pluie} glisse le long [des racines du fromager].
 [Des champignons] blancs couvrent {une branche morte}.
-[Une larve] de hanneton dort dans {le sable}.
+[Une larve de hanneton] dort dans {le sable}.
 Invisibles, [des bactéries] transforment {les débris} en humus.
 = s6-compost Rendre au sol ce que la récolte emporte
 i Chaque récolte emporte des sels minéraux. On les rend au sol avec du fumier, du compost ou de l'engrais.
 i Dans le compost, des vers, des champignons et des bactéries décomposent les déchets végétaux. Ils ont besoin d'eau et d'air. Le plastique, le verre et le métal n'y ont pas leur place.
 O Le club environnement prépare du compost pour le jardin du collège. | Remets les étapes dans l'ordre.
-Choisir un coin ombragé > Creuser une fosse peu profonde > Étaler au fond une couche de brindilles > Empiler déchets verts et feuilles sèches > Arroser le tas > Le couvrir de feuilles de bananier > Le retourner après quelques semaines > Attendre qu'il devienne brun et sente la terre > L'étaler dans le jardin
+Choisir un coin ombragé > Creuser une fosse peu profonde > Étaler au fond une couche de brindilles > Empiler déchets verts et feuilles sèches > Arroser le tas > Couvrir le tas de feuilles de bananier > Retourner le tas après quelques semaines > Attendre que le tas devienne brun et sente la terre > Étaler le compost mûr dans le jardin
 X En forêt, personne n'apporte d'engrais, et pourtant les arbres sont immenses. | Complète l'explication.
 Les feuilles mortes tombent et forment la [litière].
 Des vers, des champignons et des [bactéries] les décomposent.
@@ -371,10 +371,10 @@ Pour que la saleté ne s'y cache pas, on garde ses [ongles] courts.
 i Une eau potable ne contient ni microbes dangereux ni produits toxiques. Une eau claire n'est pas toujours potable.
 i À la maison, on laisse reposer l'eau, on la filtre, puis on la fait bouillir ou on la désinfecte avec un produit prévu pour cela, en suivant la notice. On la garde dans un récipient propre et fermé.
 O À Mora, en saison sèche, la famille de Falmata prépare elle-même son eau de boisson. | Remets les étapes dans l'ordre.
-Puiser l'eau au forage > Laisser la boue se déposer au fond > Verser doucement l'eau claire dans un autre seau > La filtrer à travers un linge propre > La porter à gros bouillons > La laisser refroidir sous un couvercle > La verser dans un bidon propre et le fermer > Remplir les gobelets au moment de boire
+Puiser l'eau au forage > Laisser la boue se déposer au fond > Verser doucement l'eau claire dans un autre seau > Filtrer l'eau à travers un linge propre > Porter l'eau filtrée à gros bouillons > Laisser refroidir l'eau sous un couvercle > Verser l'eau froide dans un bidon propre et le fermer > Remplir les gobelets au moment de boire
 T Rendre une eau plus claire et la débarrasser de ses microbes sont deux choses différentes. | Range chaque action selon son effet principal.
 Retire surtout les saletés visibles :: laisser reposer l'eau ; la passer dans un linge ; la faire couler à travers du gravier ; enlever les feuilles avec une grille
-Détruit les microbes :: la faire bouillir à gros bouillons ; mettre un comprimé désinfectant en suivant la notice ; la traiter au chlore à l'usine ; l'exposer aux rayons ultraviolets de l'usine
+Détruit les microbes :: la faire bouillir à gros bouillons ; mettre un comprimé désinfectant en suivant la notice ; la traiter au chlore à l'usine ; la traiter aux rayons ultraviolets dans une usine
 Ne nettoie pas l'eau :: ajouter des glaçons ~ Le froid endort les microbes, il ne les tue pas. ; ajouter du sirop ; la verser dans une jolie carafe ; la remuer longtemps
 B La famille de Mirabelle compte l'eau qu'elle utilise en un jour. Pour boire, 10 L. Pour la cuisine, deux fois plus. Pour la vaisselle, 10 L de plus que pour la cuisine. Pour la lessive, deux fois plus que pour la vaisselle. Pour la toilette, 20 L de plus que pour la lessive. Pour le ménage, autant que pour la cuisine. | Monte chaque barre au volume d'eau, en litres.
 Boisson = 10
@@ -394,7 +394,7 @@ S Un puits mal protégé peut rendre malade tout un quartier. | Touche ce qui sa
 i Le choléra, la fièvre typhoïde et l'amibiase s'attrapent par l'eau ou les aliments souillés par des selles. La bilharziose s'attrape par la peau, dans l'eau douce.
 i La diarrhée fait perdre beaucoup d'eau et de sels : le malade doit boire une solution de réhydratation et aller vite au centre de santé.
 O Le choléra passe d'une personne à l'autre par un chemin que l'on peut couper à chaque étape. | Remets dans l'ordre le trajet du microbe.
-Un malade a une forte diarrhée > Ses selles sont laissées près du ruisseau > La pluie entraîne ces selles dans l'eau > Une voisine puise cette eau > Sa famille la boit sans la traiter > Les microbes arrivent dans l'intestin > Une nouvelle personne a la diarrhée > On la conduit au centre de santé
+Un malade a une forte diarrhée > Les selles du malade sont laissées près du ruisseau > La pluie entraîne les selles dans le ruisseau > Une voisine puise l'eau du ruisseau > La famille de la voisine boit cette eau sans la traiter > Les microbes arrivent dans l'intestin > Une nouvelle personne a la diarrhée > Le nouveau malade est conduit au centre de santé
 T L'eau peut rendre malade de plusieurs façons. | Range chaque situation selon le chemin suivi par la maladie.
 Par la bouche :: boire l'eau d'une mare ; manger une salade mal lavée ; porter à la bouche des mains sales ; sucer des glaçons faits d'eau douteuse ; manger des beignets couverts de mouches
 À travers la peau mouillée :: pêcher jambes nues dans une mare à escargots ~ Les larves de la bilharziose sortent de petits escargots d'eau douce. ; se baigner dans un lac touché par la bilharziose ; repiquer le riz pieds nus dans l'eau
@@ -423,7 +423,7 @@ L Une même goutte d'eau peut passer de la mer au nuage, puis à la montagne et 
 cycle-eau
 + fusion ; pollution ; germination
 O Suis une goutte d'eau partie du golfe de Guinée. | Remets les étapes de son voyage dans l'ordre.
-Le Soleil chauffe la surface de la mer > L'eau devient vapeur > La vapeur monte et se refroidit > La vapeur se change en gouttelettes : un nuage se forme > Le vent pousse le nuage vers les terres > Les gouttes grossissent et la pluie tombe > L'eau court sur la pente jusqu'à la rivière > Le fleuve la ramène à la mer
+Le Soleil chauffe la surface de la mer > L'eau devient vapeur > La vapeur monte et se refroidit > La vapeur se change en gouttelettes : un nuage se forme > Le vent pousse le nuage vers les terres > Les gouttes grossissent et la pluie tombe > L'eau court sur la pente jusqu'à la rivière > Le fleuve ramène l'eau à la mer
 B Il tombe 100 L de pluie sur six terrains en pente. On mesure l'eau qui file à la surface. En forêt, 5 L. En savane, trois fois plus. Dans un champ paillé, 5 L de plus qu'en savane. Dans un champ nu, 50 L. Sur une piste, 20 L de plus que dans le champ nu. Dans une cour cimentée, 20 L de plus que sur la piste. | Monte chaque barre au volume d'eau qui ruisselle, en litres.
 Forêt = 5
 Savane = 15

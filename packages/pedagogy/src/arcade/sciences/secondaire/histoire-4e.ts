@@ -25,9 +25,9 @@ Beaucoup sont des prisonniers de [guerre]. D'autres ont été enlevés pendant u
 Certains sont remis à un créancier pour garantir une [dette].
 Dans un lamidat, un captif peut devenir garde, cultivateur ou même [conseiller] du souverain, sans être libre pour autant.
 Celui que son maître libère est un [affranchi].
-+ salaire ~ Un esclave ne reçoit pas de salaire. ; citoyen ~ Le citoyen est libre et a des droits. ; prière ; récolte
++ diplôme ; citoyen ~ Le citoyen est libre et a des droits. ; prière ; récolte
 O Le chemin d'un captif, du village attaqué à la cour d'un chef, peut durer des mois. | Remets les étapes dans l'ordre.
-des guerriers encerclent le village avant l'aube > les habitants capturés sont attachés > on les conduit à pied jusqu'à un marché > un marchand les achète > il les revend dans une chefferie éloignée > ils travaillent les terres de leur maître > quelques-uns fondent une famille sur place > leurs enfants naissent dans la dépendance
+des guerriers encerclent le village avant l'aube > les habitants capturés sont attachés > on conduit les captifs à pied jusqu'à un marché > un marchand achète des captifs sur ce marché > le marchand les revend dans une chefferie éloignée > les captifs travaillent les terres de leur maître > quelques captifs fondent une famille sur place > leurs enfants naissent dans la dépendance
 = h4-traite-arabe La traite arabe
 i La traite arabe, dite aussi orientale, commence au VIIe siècle et dure jusqu'au XIXe, parfois au-delà.
 i Elle emprunte trois voies : le Sahara, la mer Rouge et l'océan Indien. Les captifs deviennent domestiques, soldats, concubines, eunuques ou ouvriers agricoles.
@@ -68,11 +68,11 @@ Salvador @ -38.5 -13
 Ouidah @ 2.1 6.3
 Saint-Domingue @ -72.3 19
 Charleston @ -79.9 32.8
-B Où les captifs ont-ils été débarqués ? En centaines de milliers, d'après les estimations des historiens : le Brésil en reçoit 49 ; les Antilles anglaises, 26 de moins que le Brésil ; les colonies espagnoles, 10 de moins que les Antilles anglaises ; les Antilles françaises, 2 de moins que les colonies espagnoles ; les colonies hollandaises et l'Amérique du Nord, 4 chacune. | Règle chaque barre, en centaines de milliers de captifs.
-Brésil = 49
-Antilles angl. = 23
-Colonies esp. = 13
-Antilles fr. = 11
+B Où les captifs ont-ils été débarqués ? En centaines de milliers, d'après les estimations arrondies des historiens : le Brésil en reçoit 48 ; les Antilles anglaises, la moitié du Brésil ; les colonies espagnoles, la moitié des Antilles anglaises ; les Antilles françaises, autant que les colonies espagnoles ; les colonies hollandaises et l'Amérique du Nord, 4 chacune. | Règle chaque barre, en centaines de milliers de captifs.
+Brésil = 48
+Antilles angl. = 24
+Colonies esp. = 12
+Antilles fr. = 12
 Colonies hol. = 4
 Amérique du N. = 4
 X L'Amérique des plantations a bâti sa richesse sur le travail forcé. | Complète le texte avec les étiquettes.
@@ -130,7 +130,7 @@ En Afrique :: la perte de millions de jeunes adultes ; des guerres pour faire de
 En Amérique :: la richesse des planteurs de canne ; la naissance de peuples métissés ; de nouvelles musiques et religions d'origine africaine ; des lois séparant Noirs et Blancs
 En Europe :: l'enrichissement de Nantes, Bordeaux et Liverpool ; des raffineries de sucre dans les ports ; de beaux hôtels d'armateurs ; la mode du café, du chocolat et du tabac
 O Les effets de la traite se renforcent les uns les autres. | Remets l'enchaînement dans l'ordre.
-des négriers offrent des fusils contre des captifs > des chefs armés attaquent leurs voisins > des villages entiers sont capturés ou brûlés > les survivants fuient vers des lieux sûrs > les bonnes terres ne sont plus cultivées > la population et les échanges diminuent > le royaume s'affaiblit > il résiste mal à la conquête coloniale du XIXe siècle
+des négriers offrent des fusils contre des captifs > des chefs armés attaquent leurs voisins > des villages entiers sont capturés ou brûlés > les survivants fuient vers des lieux sûrs > les bonnes terres ne sont plus cultivées > la population et les échanges diminuent > le royaume s'affaiblit > affaibli, le royaume résiste mal à la conquête coloniale du XIXe siècle
 S Les captifs n'ont rien pu emporter, sauf leurs langues, leurs savoirs, leurs rythmes et leurs croyances. | Dans chaque phrase, touche l'apport venu d'Afrique.
 Au Brésil, des jeunes s'affrontent en rythme : c'est [la capoeira], {sur une plage de Salvador}.
 En Louisiane, {près du Mississippi}, on mange une soupe épaisse au [gombo].
@@ -166,7 +166,7 @@ Abraham Lincoln => président des États-Unis pendant la guerre de Sécession
 les quakers => des chrétiens qui refusent très tôt de posséder des esclaves
 la Royal Navy => la flotte qui arrête les navires négriers après 1807
 T Les adversaires de l'esclavage n'avaient pas tous les mêmes raisons. | Range chaque argument.
-Argument religieux ou moral :: « Nous sommes tous enfants d'un même Dieu. » ; « Vendre un homme est un crime. » ; « Ces souffrances font honte à notre conscience. »
+Argument religieux ou moral :: « Nous sommes tous enfants d'un même Dieu. » ; « Vendre son prochain est un péché. » ; « Ces souffrances font honte à notre conscience. »
 Argument politique :: « Les hommes naissent libres et égaux en droits. » ; « Aucune loi ne peut rendre un homme propriétaire d'un autre. » ; « Une république ne peut pas avoir d'esclaves. »
 Argument économique :: « Un ouvrier payé travaille mieux qu'un esclave. » ; « Les machines remplacent ces bras. » ; « L'Afrique peut nous vendre de l'huile et acheter nos tissus. »
 X Interdit partout, l'esclavage n'a pas disparu : il a changé de visage. | Complète le texte avec les étiquettes.
@@ -175,7 +175,7 @@ Des enfants confiés à une famille de la ville travaillent sans [salaire] et ne
 Parfois, des descendants de captifs sont encore [méprisés] ou écartés d'un mariage ou d'une chefferie.
 Au Cameroun, une [loi] de 2011 punit le trafic et la traite des personnes.
 Un témoin doit prévenir un adulte de confiance, la police ou la [gendarmerie].
-+ diplôme ; respectés ~ Le mot « encore » annonce ici une injustice. ; vacances ; roi
++ plantation ; respectés ~ Le mot « encore » annonce ici une injustice. ; navire ; roi
 # L'Afrique du XVIIe au XIXe siècle
 @ h04 Migrations et nouveaux royaumes
 = h4-migrations Les grandes migrations (XVIIe-XVIIIe siècle)
@@ -183,7 +183,7 @@ i Aux XVIIe et XVIIIe siècles, des peuples entiers se déplacent : Peuls et Aka
 i Causes : guerres, querelles de succession, traite, recherche de pâturages ou de terres.
 i Conséquences : conflits, métissages, naissance de nouveaux peuples et de nouveaux royaumes.
 O Les Baoulé de Côte d'Ivoire tiennent leur nom d'un récit qui se transmet depuis le XVIIIe siècle. | Remets les épisodes de la tradition dans l'ordre.
-le souverain ashanti meurt à Kumasi > des princes se disputent sa succession > la reine Abla Pokou s'enfuit avec les siens > poursuivis, ils atteignent le fleuve Comoé en crue > le devin réclame ce qu'ils ont de plus cher > la reine sacrifie son fils au fleuve > le peuple passe sur l'autre rive > elle murmure « Ba ou li », l'enfant est mort > le groupe prend le nom de Baoulé
+le souverain ashanti meurt à Kumasi > des princes se disputent sa succession > la reine Abla Pokou s'enfuit avec les siens > poursuivis, les fuyards atteignent le fleuve Comoé en crue > le devin réclame ce qu'ils ont de plus cher > la reine sacrifie son fils au fleuve > le peuple passe sur l'autre rive > la reine murmure « Ba ou li », l'enfant est mort > le groupe prend le nom de Baoulé
 S Chaque départ a ses raisons, que les traditions orales rapportent souvent avec précision. | Dans chaque phrase, touche la cause de la migration.
 Des Peuls entrent {dans le Fouta-Djalon}, car [leurs troupeaux manquent d'herbe].
 [Une dispute pour le trône] pousse {la reine Pokou vers l'ouest}.
@@ -195,7 +195,7 @@ V Une migration change la carte des peuples et parfois leur nom. | Complète cha
 Les [Peuls], éleveurs de bœufs, se dispersent du Sénégal au Cameroun.
 Les [Boers], descendants de colons hollandais, s'éloignent du Cap avec leurs chariots.
 Les [Massaï], guerriers et éleveurs, dominent les plaines du Kenya et de la Tanzanie.
-Les [Luo] descendent la vallée du Nil jusqu'au lac Victoria.
+Les [Luo] remontent la vallée du Nil, vers le sud, jusqu'au lac Victoria.
 Les [Baoulé] s'installent en Côte d'Ivoire après avoir passé la Comoé.
 Au sud du Cameroun, au Gabon et en Guinée équatoriale, on rencontre les [Fang].
 + Zoulous ~ Les Zoulous vivent en Afrique du Sud et leur expansion date du XIXe siècle. ; Berbères ; Romains
@@ -203,7 +203,7 @@ R Une même migration a une cause et un résultat. | Relie chaque mouvement à s
 l'arrivée des Peuls au Fouta-Djalon => un État musulman naît dans les montagnes de Guinée
 le départ de la reine Pokou => un nouveau peuple akan se forme en Côte d'Ivoire
 l'avancée des Boers => des conflits éclatent avec les Khoï et les Xhosa
-la descente des Luo => ils se mêlent aux peuples des rives du lac Victoria
+la marche des Luo vers le sud => ils se mêlent aux peuples des rives du lac Victoria
 l'expansion des Massaï => de vastes plaines d'Afrique orientale deviennent des pâturages
 la marche des Fang => ils peuplent les forêts entre le sud du Cameroun et le Gabon
 = h4-royaumes De nouveaux royaumes
@@ -253,7 +253,7 @@ Armée :: recruter des paysans comme soldats ; ouvrir une école d'officiers ; c
 Économie :: étendre la culture du coton ; creuser des canaux d'irrigation ; ouvrir des filatures d'État ; bâtir une ligne de chemin de fer
 Savoir et lois :: envoyer des étudiants à Paris ; imprimer un journal officiel ; fonder une école de médecine ; écrire une Constitution
 O Un pays peut perdre son indépendance sans perdre de bataille : la dette suffit à l'affaiblir. | Remets les étapes de cette spirale dans l'ordre.
-le souverain veut moderniser vite > il emprunte à des banques européennes > une partie de l'argent paie des palais et des fêtes > les intérêts à payer grossissent chaque année > il augmente les impôts et vend ses actions de Suez > l'État ne peut plus rembourser > des Européens contrôlent ses finances > une révolte éclate contre eux > une armée étrangère occupe le pays
+le souverain veut moderniser vite > le souverain emprunte à des banques européennes > une partie de l'argent paie des palais et des fêtes > les intérêts à payer grossissent chaque année > le souverain augmente les impôts et vend ses actions de Suez > l'État ne peut plus rembourser > des Européens contrôlent les finances du pays > une révolte éclate contre les étrangers > une armée étrangère occupe le pays
 X Un officier venu d'Albanie transforme l'Égypte au début du XIXe siècle. | Complète le texte avec les étiquettes.
 [Méhémet Ali] gouverne l'Égypte au nom du sultan [ottoman], mais il agit presque en souverain indépendant.
 En 1811, il fait massacrer les [mamelouks], les anciens maîtres du pays.
@@ -318,7 +318,7 @@ Le 22 avril [1900], la bataille s'engage à [Kousseri], sur le Logone. Rabah y e
 S Samory a tenu seize ans face à une armée mieux équipée. | Dans chaque phrase, touche le moyen qui explique sa longue résistance.
 [Ses forgerons réparent et copient les fusils], {dans des ateliers cachés}.
 {Les Français avancent}, mais [il brûle les récoltes sur leur passage].
-[Il achète des chevaux et des armes], {grâce à l'or du Bouré}.
+[Il achète des chevaux et des armes], {jusque dans les pays voisins}.
 {Quand le danger approche}, [il déplace tout son empire vers l'est].
 [Ses soldats sont entraînés et disciplinés], {même loin du champ de bataille}.
 {Entre deux campagnes}, [il négocie des traités pour gagner du temps].
@@ -361,7 +361,7 @@ F Une invention en appelle une autre : filer plus vite oblige à tisser plus vit
 1807 @ Le bateau à vapeur de Fulton navigue sur l'Hudson
 1830 @ Ouverture de la ligne de train Liverpool-Manchester
 O La machine à vapeur transforme la chaleur en mouvement. | Remets les étapes de son fonctionnement dans l'ordre.
-on brûle du charbon dans le foyer > l'eau de la chaudière bout > la vapeur monte sous pression > elle entre dans le cylindre > elle pousse le piston > le piston entraîne une bielle > la bielle fait tourner la grande roue > la roue met en marche les métiers à tisser
+on brûle du charbon dans le foyer > l'eau de la chaudière bout > la vapeur monte sous pression > la vapeur entre dans le cylindre > la vapeur pousse le piston > le piston entraîne une bielle > la bielle fait tourner la grande roue > la roue met en marche les métiers à tisser
 B La Grande-Bretagne se couvre de rails. En milliers de kilomètres, à peu près : 2 en 1840 ; cinq fois plus en 1850 ; 5 de plus en 1860 ; 7 de plus encore en 1870 ; 25 en 1880 ; 3 de plus en 1890 ; 30 en 1900. | Règle chaque barre, en milliers de kilomètres de voies.
 1840 = 2
 1850 = 10
@@ -414,13 +414,13 @@ S Un progrès technique n'a pas que des avantages. | Dans chaque phrase, touche 
 i L'industrie attire les paysans vers les villes : c'est l'urbanisation. Deux groupes grandissent : la bourgeoisie, qui possède les entreprises, et les ouvriers, le prolétariat.
 i Au début du XIXe siècle, on travaille douze à quinze heures par jour ; femmes et enfants sont moins payés.
 i Peu à peu, des lois limitent le travail des enfants et la durée du travail.
-B Londres devient la plus grande ville du monde. Population, en centaines de milliers d'habitants : 10 en 1801 ; 4 de plus en 1821 ; 19 en 1841 ; deux fois la valeur de 1821 en 1861 ; deux fois celle de 1841 en 1881 ; 45 en 1901. | Règle chaque barre, en centaines de milliers d'habitants.
+B Londres devient la plus grande ville du monde. Population dans les limites du comté de Londres, en centaines de milliers d'habitants, valeurs arrondies : 10 en 1801 ; 4 de plus en 1821 ; le double de 1801 en 1841 ; le double de 1821 en 1861 ; 10 de plus qu'en 1861 en 1881 ; 46 en 1901. | Règle chaque barre, en centaines de milliers d'habitants.
 1801 = 10
 1821 = 14
-1841 = 19
+1841 = 20
 1861 = 28
 1881 = 38
-1901 = 45
+1901 = 46
 T Dans la même ville, deux mondes se croisent sans se mélanger. | Range chaque détail selon le milieu social.
 Famille bourgeoise :: un salon avec un piano ; des actions d'une compagnie de chemin de fer ; des domestiques logés sous les toits ; un fils envoyé au lycée ; des vacances au bord de la mer
 Famille ouvrière :: une seule pièce pour six personnes ; le salaire remis chaque samedi ; un enfant employé à la filature ; la peur du chômage et de la maladie ; un repas de pain et de pommes de terre
@@ -437,7 +437,7 @@ Tout le jour, il rampe sous les [machines] pour rattacher les fils cassés.
 La poussière de [coton] le fait tousser ; un moment d'inattention, et c'est l'[accident].
 Il rentre à la nuit et donne son maigre [salaire] à ses parents.
 En 1833, une [loi] britannique interdit d'employer dans le textile les enfants de moins de neuf ans.
-+ récréation ; retraite ~ Un enfant ne prend pas sa retraite, et elle n'existe pas encore. ; prime ~ Une prime récompense ; ici, on punit. ; ordinateurs
++ récréation ; retraite ~ Un enfant ne prend pas sa retraite, et elle n'existe pas encore. ; prime ~ Une prime récompense : ici, on punit. ; ordinateurs
 = h4-idees Capitalisme, socialisme et luttes ouvrières
 i Dans le capitalisme, les entreprises appartiennent à des propriétaires privés qui cherchent le profit et se font concurrence.
 i Les libéraux, comme Adam Smith, défendent la liberté d'entreprendre. Les socialistes, comme Karl Marx, veulent que les moyens de production appartiennent à la collectivité.
@@ -463,5 +463,5 @@ F Les droits des travailleurs ont été obtenus un par un. | Place chaque évén
 1906 @ Le dimanche devient jour de repos en France
 1919 @ Création de l'Organisation internationale du travail
 O Un conflit social suit souvent le même chemin. | Remets les étapes dans l'ordre.
-les commandes de l'usine diminuent > le patron annonce une baisse des salaires > les ouvriers se réunissent > ils votent la grève > les machines s'arrêtent > patrons et délégués négocient > un accord écrit est signé > le travail reprend
+les commandes de l'usine diminuent > le patron annonce une baisse des salaires > les ouvriers se réunissent > les ouvriers votent la grève > les machines s'arrêtent > patrons et délégués négocient > un accord écrit est signé > le travail reprend
 `, { classe: { curriculum: "CM-FR", level: "QUATRIEME" } });

@@ -10,7 +10,7 @@ L Une feuille mince cache plusieurs couches de cellules : l'air y entre par le b
 feuille-coupe
 + poil absorbant ; pollen ; cartilage
 O On veut prouver que la lumière est nécessaire à la fabrication de l'amidon. L'eau iodée devient bleu-noir en présence d'amidon. | Remets les étapes de l'expérience dans l'ordre.
-Garder la plante deux jours à l'obscurité > Cacher une partie d'une feuille avec du papier noir > Exposer la plante au soleil quelques heures > Cueillir la feuille et retirer le cache > La plonger dans l'eau bouillante > La décolorer dans l'alcool chaud, au bain-marie > La rincer et l'étaler > Verser de l'eau iodée > Voir bleuir la seule partie éclairée
+Garder la plante deux jours à l'obscurité > Cacher une partie d'une feuille avec du papier noir > Exposer la plante au soleil quelques heures > Cueillir la feuille et retirer le cache > Plonger la feuille dans l'eau bouillante > Décolorer la feuille dans l'alcool chaud, au bain-marie > Rincer et étaler la feuille décolorée > Verser de l'eau iodée > Voir bleuir la seule partie éclairée
 T Deux sèves circulent dans la plante, dans des tubes différents. | Range chaque caractère selon la sève.
 Sève brute :: elle vient directement du sol ; elle contient surtout de l'eau et des sels minéraux ; elle monte des racines vers les feuilles ; elle circule dans les vaisseaux du bois ; la transpiration des feuilles l'attire vers le haut
 Sève élaborée :: elle se forme dans les feuilles ; elle est riche en sucres ; elle circule dans le liber, sous l'écorce ; elle nourrit les fruits en croissance ; elle remplit de réserves le tubercule d'igname
@@ -32,10 +32,10 @@ Canines modestes, molaires à bosses arrondies => omnivore : il mâche un peu de
 Petites dents hérissées de fines pointes => insectivore : il perce des carapaces
 Nombreuses dents coniques, toutes pareilles => mangeur de poissons : il retient une proie glissante
 O La vache ne digère pas seule l'herbe : elle héberge des milliards de microbes utiles. | Remets dans l'ordre le trajet d'une bouchée d'herbe.
-La langue arrache une touffe d'herbe > L'herbe est avalée presque sans être mâchée > Elle s'accumule dans la panse > Des microbes commencent à la transformer > Une boule remonte dans la bouche > La vache la mâche longuement > La bouillie est avalée une seconde fois > La caillette, le véritable estomac, la digère > L'intestin absorbe les nutriments
+La langue arrache une touffe d'herbe > L'herbe est avalée presque sans être mâchée > L'herbe s'accumule dans la panse > Des microbes commencent à transformer l'herbe > Une boule remonte dans la bouche > La vache mâche longuement cette boule > La bouillie est avalée une seconde fois > La caillette, le véritable estomac, digère la bouillie > L'intestin absorbe les nutriments
 S Dans tout repas, on finit par trouver un être vivant qui fabrique lui-même sa matière. | Touche l'être vivant autotrophe.
 {La chenille} dévore les feuilles [du macabo].
-{Un champignon} pousse sur le tronc couché [d'un fromager].
+{Un champignon} pousse au pied [d'un fromager].
 {Le zébu} broute [l'herbe] près du marigot.
 Dans le lac, {le tilapia} avale [des algues vertes].
 [Un palmier] porte {un nid de tisserins}.
@@ -51,14 +51,14 @@ Nombre d'incisives chez l'homme => 8 | 0 20 1
 i Grandir, c'est produire sa propre matière à partir de ce que l'on absorbe. Une partie des aliments sert à cela ; le reste est dépensé en énergie ou rejeté.
 i Indice de consommation = masse d'aliment mangée ÷ masse gagnée. Plus il est petit, plus l'élevage est rentable.
 i D'un maillon à l'autre d'une chaîne alimentaire, environ 10 % seulement de la matière est conservée.
-B Une éleveuse pèse un poulet de chair chaque semaine. La première, il pèse 150 g. La deuxième, 250 g de plus. La troisième, le double de la deuxième. La quatrième, 500 g de plus. La cinquième, encore 500 g de plus. La sixième, 400 g de plus. | Monte chaque barre à la masse du poulet, en grammes.
-Semaine 1 = 150
+B Une éleveuse pèse un poulet de chair chaque semaine. La première, il pèse 200 g. La deuxième, 200 g de plus. La troisième, le double de la deuxième. La quatrième, 500 g de plus. La cinquième, encore 500 g de plus. La sixième, 400 g de plus. | Monte chaque barre à la masse du poulet, en grammes.
+Semaine 1 = 200
 Semaine 2 = 400
 Semaine 3 = 800
 Semaine 4 = 1300
 Semaine 5 = 1800
 Semaine 6 = 2200
-X Au 17e siècle, le savant Van Helmont voulut savoir d'où vient la matière d'un arbre. | Complète le récit de son expérience.
+X Au XVIIe siècle, le savant Van Helmont voulut savoir d'où vient la matière d'un arbre. | Complète le récit de son expérience.
 Il planta un jeune saule dans un grand pot de [terre] sèche, pesée avec soin.
 Pendant cinq ans, il ne lui donna que de l'[eau] de pluie.
 L'arbre gagna plus de soixante-dix [kilogrammes], alors que le pot n'avait perdu que quelques dizaines de [grammes].
@@ -96,7 +96,7 @@ Les [producteurs] fabriquent leur matière avec la lumière.
 Un criquet mange des feuilles : c'est un consommateur [primaire].
 Le lézard mange le criquet : c'est un consommateur [secondaire].
 Les [décomposeurs] transforment les cadavres et les feuilles mortes en sels minéraux.
-+ prédateurs ; tertiaire ; paysage
++ prédateurs ; tertiaire ; terrier
 S Le recul de la biodiversité a des causes que l'on peut nommer. | Touche la cause du recul dans chaque phrase.
 {Les tortues} pondent moins depuis que [l'on éclaire la plage].
 [Le filet à mailles trop fines] capture jusqu'aux {alevins}.
@@ -137,7 +137,7 @@ Articulation mobile :: l'épaule ; le coude ; le genou ; la hanche ; les doigts
 Articulation peu mobile :: entre deux vertèbres du dos ; entre les côtes et le sternum ; entre les deux os du pubis
 Articulation immobile :: entre les os de la voûte du crâne ; entre les os fixes du visage ; entre les pièces soudées du sacrum
 O Tu prends un verre d'eau et tu le portes à ta bouche. | Remets les événements dans l'ordre.
-Le cerveau décide du mouvement > Un ordre descend dans la moelle épinière > Il suit le nerf du bras > Le biceps se contracte et se raccourcit > Son tendon tire sur l'os de l'avant-bras > Le coude se plie > Le verre arrive aux lèvres
+Le cerveau décide du mouvement > Un ordre descend dans la moelle épinière > L'ordre suit le nerf du bras > Le biceps se contracte et se raccourcit > Le tendon du biceps tire sur l'os de l'avant-bras > Le coude se plie > Le verre arrive aux lèvres
 R Autour d'une articulation, chaque élément a sa fonction. | Relie chaque élément à son rôle.
 Le tendon => attache un muscle à un os
 Le ligament => relie deux os entre eux
@@ -166,7 +166,7 @@ Crampe => le muscle se durcit d'un coup, puis se relâche
 Déchirure => des fibres du muscle se sont rompues pendant l'effort
 Tendinite => un tendon est irrité par des gestes répétés
 O Pendant un match à Bafia, Junior tombe et sa jambe se déforme. Son camarade connaît l'ordre des secours : protéger, alerter, secourir. | Remets ses gestes dans l'ordre.
-Arrêter le jeu et éloigner les joueurs > Demander au blessé où il a mal > Faire appeler les secours > Caler la jambe sans la déplacer > Le couvrir pour qu'il n'ait pas froid > Lui parler jusqu'à l'arrivée de l'ambulance > Raconter l'accident aux soignants
+Arrêter le jeu et éloigner les joueurs > Demander au blessé où il a mal > Faire appeler les secours > Caler la jambe sans la déplacer > Une fois la jambe calée, couvrir le blessé > Lui parler jusqu'à l'arrivée de l'ambulance > Raconter l'accident aux soignants
 T Un geste maladroit peut aggraver une fracture. | Range chaque geste.
 À faire :: caler le membre avec des vêtements roulés ; rassurer le blessé ; poser un linge propre sur une plaie ; appeler un adulte et les secours ; noter l'heure de l'accident
 À ne pas faire :: tirer sur la jambe pour la redresser ; faire marcher le blessé pour voir ; lui donner à manger ~ S'il doit être opéré, il faut qu'il soit à jeun. ; masser l'endroit cassé ; repousser l'os sous la peau ; l'emmener plié sur une moto
@@ -236,8 +236,8 @@ La colle inhalée => ses vapeurs asphyxient et détruisent des cellules du cerve
 Un antidouleur puissant pris sans ordonnance => convulsions, puis arrêt possible de la respiration
 L'abus de boissons énergisantes => le cœur s'emballe et le sommeil disparaît
 O Personne ne décide de devenir dépendant : c'est un engrenage. | Remets l'histoire de Cyrille dans l'ordre.
-Un camarade lui propose un comprimé « pour tenir » > Il l'avale par curiosité > Il en reprend les jours suivants > Son corps s'habitue : il augmente la dose > Sans comprimé, il tremble et souffre > Il vend ses livres pour en acheter > Sa sœur s'inquiète et lui parle > Elle l'accompagne au centre de santé > Un suivi de plusieurs mois l'aide à arrêter
-B Un moniteur compare la distance parcourue par une voiture avant que le conducteur freine, en valeurs simplifiées. Reposé : 10 m. Fatigué : 5 m de plus. Après avoir bu de l'alcool : le double du conducteur reposé. Au téléphone : 5 m de plus qu'après l'alcool. Après du cannabis : 30 m. Fatigué et ivre : la somme de « fatigué » et de « alcool ». | Monte chaque barre à la distance parcourue, en mètres.
+Un camarade lui propose un comprimé « pour tenir » > Il l'avale par curiosité > Il reprend des comprimés les jours suivants > Son corps s'habitue : il augmente la dose > Sans comprimé, il tremble et souffre > Il vend ses livres pour acheter des comprimés > Sa sœur s'inquiète et lui parle > Elle l'accompagne au centre de santé > Un suivi de plusieurs mois l'aide à arrêter
+B Un moniteur compare la distance parcourue par une voiture avant que le conducteur freine. Les valeurs sont inventées pour l'exercice. Reposé : 10 m. Fatigué : 5 m de plus. Après avoir bu de l'alcool : le double du conducteur reposé. Au téléphone : 5 m de plus qu'après l'alcool. Après du cannabis : 30 m. Fatigué et ivre : la somme de « fatigué » et de « alcool ». | Monte chaque barre à la distance parcourue, en mètres.
 Reposé = 10
 Fatigué = 15
 Alcool = 20
@@ -260,11 +260,11 @@ L Le tube digestif va de la bouche à l'anus ; des glandes, comme le foie, y ver
 tube-digestif
 + trachée ; rein ; vessie
 O Suis une bouchée de couscous à la sauce d'arachide. | Remets les étapes de son voyage dans l'ordre.
-Les dents la broient avec la salive > Elle descend dans l'œsophage > L'estomac la brasse avec le suc gastrique > Elle passe, liquide, dans l'intestin grêle > La bile et le suc du pancréas s'y mélangent > Les nutriments traversent la paroi des villosités > Le gros intestin récupère l'eau des restes > Les selles sont évacuées
+Les dents broient la bouchée avec la salive > La bouchée descend dans l'œsophage > L'estomac brasse les aliments avec le suc gastrique > La bouillie liquide passe dans l'intestin grêle > La bile et le suc du pancréas s'y mélangent > Les nutriments traversent la paroi des villosités > Le gros intestin récupère l'eau des restes > Les selles sont évacuées
 X Deux tubes contiennent la même bouillie d'amidon, à 37 °C. L'eau iodée bleuit en présence d'amidon. | Complète le compte rendu.
 Dans le premier tube, l'élève ajoute de la [salive] ; dans le second, la même quantité d'[eau] pure.
 Vingt minutes plus tard, l'eau iodée ne bleuit que le second tube : lui seul contient encore de l'[amidon].
-Dans le premier, un autre test révèle un [sucre] simple.
+Dans le premier, un autre test révèle un [sucre], le maltose.
 La salive contient donc une substance active, l'[amylase] : c'est une [enzyme].
 Si l'on fait bouillir la salive avant l'essai, rien ne se passe : la forte [chaleur] l'a détruite.
 + graisse ; vitamine ; lumière
@@ -315,7 +315,7 @@ Bactérie :: la gonococcie ; la syphilis ; la chlamydiose ; le chancre mou
 Virus :: l'herpès génital ; l'hépatite B ; l'infection par le VIH ; les verrues génitales ~ Elles sont dues à des papillomavirus.
 Parasite ou champignon :: la trichomonase ; la candidose ; les poux du pubis
 O Sans traitement, l'infection par le VIH évolue pendant des années. | Remets les étapes dans l'ordre.
-Le virus entre dans le sang > Le virus pénètre dans certains globules blancs > Le virus s'y multiplie > Le corps fabrique des anticorps > Le test de dépistage devient positif > Les globules blancs diminuent d'année en année > Des maladies profitent de cette faiblesse > La personne est au stade sida
+Le virus entre dans le sang > Le virus pénètre dans certains globules blancs > Le virus se multiplie dans ces globules > Le corps fabrique des anticorps > Le test de dépistage devient positif > Les globules blancs diminuent d'année en année > Des maladies profitent de cette faiblesse > La personne est au stade sida
 V Le médecin répond aux questions d'un jeune couple. | Complète ses réponses.
 Une IST due à une bactérie se soigne avec un [antibiotique] prescrit.
 Le [partenaire] doit être soigné en même temps, sinon l'infection revient.
@@ -401,7 +401,7 @@ S Au pied du volcan, une imprudence peut coûter la vie. | Touche l'imprudence d
 i Le pétrole, le gaz naturel et le charbon viennent d'êtres vivants enfouis pendant des millions d'années. Ces ressources s'épuisent : elles ne sont pas renouvelables.
 i Leur combustion rejette du dioxyde de carbone, qui renforce l'effet de serre. L'eau, le vent, le Soleil et la biomasse bien gérée se renouvellent.
 O Le pétrole pompé au large du Rio del Rey a commencé son histoire au fond de la mer. | Remets les étapes dans l'ordre.
-De minuscules êtres vivants meurent dans la mer > Leurs restes tombent au fond > La boue les recouvre, à l'abri de l'air > Les couches s'empilent et s'enfoncent > La chaleur les transforme en pétrole > Le pétrole, léger, remonte entre les grains > Une roche imperméable l'arrête > Un forage atteint le gisement
+De minuscules êtres vivants meurent dans la mer > Leurs restes tombent au fond > La boue recouvre ces restes, à l'abri de l'air > Les couches s'empilent et s'enfoncent > La chaleur transforme les restes enfouis en pétrole > Le pétrole, léger, remonte entre les grains > Une roche imperméable arrête le pétrole > Un forage atteint le gisement
 T Une source d'énergie est renouvelable si la nature la reconstitue à l'échelle d'une vie humaine. | Range chaque source d'énergie.
 Fossile, non renouvelable :: le gazole d'un groupe électrogène ; le gaz naturel de Logbaba ; le charbon ; le kérosène d'un avion ; l'essence d'une moto
 Renouvelable :: l'eau du barrage de Lom Pangar ; l'eau du barrage de Songloulou ; le Soleil sur des panneaux ; le vent d'une éolienne ; le biogaz tiré de la bouse ; le bois d'une plantation que l'on replante
@@ -422,7 +422,7 @@ La consommation tombe de 80 L à la moitié. Elle est de => 40 L | 0 100 5
 i Un minerai est une roche dont on tire une matière utile. Un gisement est un endroit où il est assez abondant pour être exploité.
 i Bauxite dans l'Adamaoua, marbre dans le Nord, or, cobalt et fer dans l'Est, pétrole au large de la côte : le sous-sol est riche, mais il s'épuise. Il faut l'exploiter sans détruire le milieu.
 C La bauxite se trouve vers Minim-Martap, sur le plateau de l'Adamaoua ; le marbre, à Bidzar, dans le Nord ; l'or, vers Bétaré-Oya ; le cobalt, près de Lomié ; le fer, à Mbalam, tout au sud-est ; le pétrole, au large du Rio del Rey. | Place chaque ressource sur la carte.
-bauxite @ 13 6.8
+bauxite @ 12.9 6.9
 marbre @ 14.1 9.9
 or @ 14.1 5.6
 cobalt @ 13.7 3.2

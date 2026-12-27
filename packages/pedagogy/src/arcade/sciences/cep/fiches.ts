@@ -127,6 +127,8 @@ function plateau(kind: string, st: Two, q: Two, rows: string[], hints: Two[], at
   if (kind === "B") {
     const v = rows.map((row) => { const [name, n] = cut(row, "=", at); if (!/^\d+$/.test(n)) throw new Error(`barre : un nombre entier attendu (${row})`); return [long(name, 14), Number(n)] as const; });
     if (v.length < 6 || v.length > 8) throw new Error(`six à huit barres : ${at}`);
+    const pas = v.map((x) => x[1]).reduce((a, b) => { while (b) [a, b] = [b, a % b]; return a; }, 0), haut = Math.max(...v.map((x) => x[1]));
+    if (haut > 9999 || haut / pas > 40) throw new Error(`barres : le plus grand nombre fait plus de 40 fois le pas commun (${pas}), arrondis ou change d'unité : ${at}`);
     return () => (r, d, c) => { const hide = new Set(r.shuffle(v.map((_, i) => i)).slice(0, d + 1)); return { ...body(c, st, q, bars(c, v.map(([n, k], i) => [two(n), k, !hide.has(i)] as const)), v.map(([n, k]) => two(`${n} : ${k}.`)), hints) }; };
   }
   throw new Error(`plateau inconnu : ${kind}`);
@@ -167,6 +169,8 @@ export function fiches(subject: string, text: string, o: { level?: "CM2" | "CLAS
     if (!notion) return;
     const n = notion, b = n.boards.map((x) => { const [st, q] = cut(x.head, "|", n.name); return plateau(x.kind, two(st), two(q), x.rows, n.hints, n.name)(0); });
     if (b.length !== 4 || !n.hints.length) throw new Error(`${n.name} : quatre plateaux et une règle attendus, ${b.length} trouvés`);
+    // « … ~ pourquoi ; suite » : un point-virgule de trop coupe l'explication et crée une fausse étiquette
+    if (sec) for (const x of n.boards) for (const l of x.rows) if (l.includes(" :: ") || l.startsWith("+ ")) for (const w of l.replace(/^.*? :: /, "").split(" ; ")) if (/ ~ .*[^.!?…»)]$/.test(w) || w.split("«").length !== w.split("»").length) throw new Error(`${n.name} : étiquette coupée par un point-virgule, ou explication sans point : ${w}`);
     if (sec) { const k = new Set(n.boards.map((x) => sorte(x.kind))); if (k.size < 3) throw new Error(`${n.name} : trois sortes de plateaux au moins, ${[...k].join("")} trouvées`); k.forEach((x) => lesson!.sortes.add(x)); }
     if (Object.hasOwn(defs, n.name)) throw new Error(`notion en double : ${n.name}`);
     const turn = (k: number): Scene => (r, d, c) => b[(k + d - 1) % 4]!(r, d, c);

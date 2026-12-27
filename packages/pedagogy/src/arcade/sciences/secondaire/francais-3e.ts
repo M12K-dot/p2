@@ -61,7 +61,7 @@ Relative :: Voici l'homme dont je t'ai parlé. ; Il a perdu la clé que tu cherc
 P Une phrase complexe emboîte plusieurs propositions. | Remets les groupes dans l'ordre.
 Le vieux pont > que > l'on croyait > solide > s'est écroulé > hier.
 Ceux > qui > ont soif > savent > où > trouver l'eau.
-Il > partit > sans que > personne > ne s'en > aperçût.
+Il > partit > sans que > personne > s'en > aperçût.
 La pluie > ayant > cessé, > les marchands > rouvrirent > leurs étals.
 J'ignore > si > la lettre > que > j'ai écrite > est arrivée.
 Plus > il > vieillit, > plus > son regard > s'adoucit.
@@ -69,7 +69,7 @@ Plus > il > vieillit, > plus > son regard > s'adoucit.
 = f3-logique Concession, opposition, condition
 i La concession nie une conséquence attendue : il pleut, et pourtant il sort (bien que, malgré, quoique, avoir beau). L'opposition met face à face deux faits différents (alors que, tandis que).
 i Condition : si, pourvu que, à condition que, à moins que, en cas de.
-i Bien que, quoique, pourvu que, à moins que demandent le subjonctif ; même si et alors que, l'indicatif ; au cas où, le conditionnel.
+i Bien que, quoique, pourvu que, à condition que, à moins que demandent le subjonctif ; même si et alors que, l'indicatif ; au cas où, le conditionnel.
 T Pour reconnaître la concession, demande-toi si l'on attendait le résultat contraire. | Range chaque phrase selon le rapport exprimé.
 Concession :: Bien qu'il pleuve, il sort. ; Malgré sa blessure, elle a gagné. ; Il a beau crier, nul ne l'entend. ; Quoiqu'il soit riche, il vit simplement.
 Opposition :: Son frère est bavard, alors que lui se tait. ; L'un sème, tandis que l'autre dort. ; Au lieu de pleurer, agis.
@@ -214,7 +214,7 @@ V La valeur à exprimer est donnée entre parenthèses. | Complète avec le verb
 Demain matin, tu me [rendras] ce livre, sans faute. (rendre, ordre)
 Bonjour, je [voulais] vous demander un service. (vouloir, politesse)
 Une minute de plus, et le train [partait] sans nous. (partir, fait évité de peu)
-Selon nos informations, le bac [reprendrait] lundi. (reprendre, nouvelle non confirmée)
+Selon nos informations, le service du train [reprendrait] lundi. (reprendre, nouvelle non confirmée)
 Ils [avançaient] à tâtons depuis une heure. (avancer, action qui dure)
 En 1960, la foule [danse] dans les rues. (danser, présent de narration)
 + avancèrent ~ Le passé simple ne montre pas une action en train de durer. ; rendait ; reprit ~ Cette forme présente le fait comme sûr. ; partira
@@ -327,7 +327,7 @@ i Oxymore : deux mots contraires réunis (un silence bruyant). Litote : dire moi
 i Au BEPC, nommer la figure ne suffit pas : cite les mots, puis dis l'effet produit.
 T Quatre figures à ne pas confondre. | Range chaque expression selon la figure employée.
 Oxymore :: un silence assourdissant ; une douce violence ; une joie triste
-Litote :: Ce n'est pas mauvais du tout ! ; Il n'est pas bête, ton frère. ; Je ne te déteste point.
+Litote :: Ce chanteur n'est pas sans talent. ; Il n'est pas bête, ton frère. ; Je ne te déteste point.
 Métonymie :: Toute la classe a ri. ; Le stade s'est levé d'un bond. ; Il a lu tout Mongo Beti.
 Allégorie :: La Mort, une faux à la main, frappa chez lui. ; La Justice, yeux bandés, tient sa balance. ; La Faim, vieille femme maigre, parcourait la plaine.
 R Une figure produit un effet sur le lecteur. | Relie chaque phrase à l'effet recherché.
@@ -366,7 +366,7 @@ T Repérer les champs lexicaux révèle le sujet profond d'un texte. | Range cha
 L'oppression :: chaînes ; fouet ; joug ; corvée ; tyran
 La liberté :: s'affranchir ; indépendance ; s'évader ; émanciper
 La misère :: haillons ; famine ; mendier ; dénuement
-V Le préfixe « in- » (ou ir-, im-, il-) signifie « que l'on ne peut pas ». | Complète chaque explication avec le bon infinitif.
+V Dans un adjectif en -ible ou en -able, le préfixe in- (ou il-, im-, ir-) donne souvent le sens « que l'on ne peut pas ». | Complète chaque explication avec le bon infinitif.
 « Invincible » : que l'on ne peut pas [vaincre].
 « Insatiable » : que l'on ne peut pas [rassasier].
 « Inaudible » : que l'on ne peut pas [entendre].
@@ -405,7 +405,7 @@ S Le texte injonctif dit ce qu'il faut faire ou ne pas faire, et pas seulement �
 [Ne jamais laisser] un enfant seul près du puits.
 Vous [devez] signaler toute absence.
 [Défense de] stationner devant l'entrée.
-[Il est interdit] de pêcher ici.
+[Il est interdit de] pêcher ici.
 Tu [fermeras] la porte en sortant.
 V Chaque genre a sa définition. | Complète avec le nom du genre.
 Le récit que l'auteur fait de sa propre vie est une [autobiographie].
@@ -457,7 +457,7 @@ R Dans un récit, les bornes-fontaines remplacent le vieux puits où tout un qua
 « Peu à peu, la place se vida. » => La vie commune disparaît.
 « On avait gagné du temps. » => Le narrateur reconnaît un avantage au progrès.
 « Mieux que le chef lui-même » => Les femmes avaient une vraie autorité.
-« Ma grand-mère n'avait pas besoin d'eau. » => Elle cherche de la compagnie.
+De retour au puits, « elle n'avait pas besoin d'eau ». => Elle cherche de la compagnie.
 S Un paragraphe bien construit développe une seule idée principale ; le reste l'illustre. | Touche la phrase qui donne l'idée principale.
 [Le sport éduque.] {On y apprend à perdre sans tricher.} {On y apprend à jouer pour les autres.}
 {Il donne de l'ombre.} {Il retient le sol.} [Bref, l'arbre nous protège.]
@@ -543,7 +543,7 @@ Introduction :: amener le sujet ; poser la question à traiter ; annoncer le pla
 Développement :: donner un argument par paragraphe ; illustrer par un exemple ; répondre à une objection ; citer un fait précis
 Conclusion :: dresser le bilan ; donner sa réponse finale ; ouvrir sur une autre question
 X Une candidate répond au sujet : « Le sport est-il utile à la jeunesse ? » | Complète son texte avec le mot de liaison qui convient.
-[Tout d'abord], le sport entretient la santé, [parce qu'] il fortifie le cœur.
+[Tout d'abord], le sport entretient la santé, [parce qu']il fortifie le cœur.
 [Par exemple], mon oncle, qui marche chaque matin, ne s'essouffle plus.
 [En outre], il a une deuxième vertu : il rapproche les gens, qui oublient leurs querelles.
 [Toutefois], tout excès est dangereux : il faut s'arrêter à temps, [sous peine de] se blesser.

@@ -36,7 +36,7 @@ Why are you out of breath? => I have been running to catch the bus.
 Why are your hands so oily? => I have been repairing my bicycle.
 Why are you crying? => I have been peeling onions.
 Why is the ground so muddy? => It has been raining all night.
-Why is she so sleepy? => She has been revising until dawn.
+Why is she so sleepy? => She has been revising since three in the morning.
 Why are they covered in flour? => They have been making bread.
 Why is he so angry with us? => He has been waiting for two hours.
 S When two actions are in the past, the past perfect shows which one came first. | Tap the action that happened first.
@@ -472,7 +472,7 @@ This website is [dangerous]: it steals passwords. (safe)
 My first phone was so [heavy] that my pocket tore. (light)
 Phone prices went up, then they [fell] a little. (rose)
 Never [accept] an invitation from an online stranger. (refuse)
-The letters on this small screen are too [narrow]. (wide)
+The street of the internet café is too [narrow] for cars. (wide)
 In the town centre, the network is [strong]. (weak)
 + thick ; falled ~ Fall is irregular: fell. ; strength
 X How a joke frightened a whole town. | Complete the article.

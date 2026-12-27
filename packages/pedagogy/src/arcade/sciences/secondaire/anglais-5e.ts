@@ -136,7 +136,7 @@ Wake [up]! It is half past seven.
 + of ; with ; from
 R En anglais aussi, certains verbes vont avec certains noms. | Relie chaque verbe à la suite qui convient.
 to make => your bed
-to iron => a shirt
+to iron => a crumpled shirt
 to sweep => the floor with a broom
 to fetch => water from the well
 to feed => the hens
@@ -149,7 +149,7 @@ i Beaucoup de métiers finissent par -er, -or, -ist ou -ian : painter, tailor, d
 i Atelier : workshop. Usine : factory. Bureau : office. Outil : tool. Salaire : salary ou wages.
 T Une personne, un outil, un lieu : ne confonds pas. | Range chaque mot.
 A person :: accountant ; tailor ; cook ; electrician ; driver
-A tool or a machine :: hammer ; needle ; cooker ~ La personne est a cook ; a cooker est l'appareil. ; saw ; spanner
+A tool or a machine :: hammer ; needle ; cooker ~ La personne est a cook, l'appareil est a cooker. ; saw ; spanner
 A workplace :: workshop ; office ; factory ; bakery
 R Chaque métier a ses outils. | Relie chaque professionnel à ce qu'il utilise.
 a carpenter => a hammer, a saw and nails
@@ -173,7 +173,7 @@ You must speak English and French and be [polite] with customers.
 Working [hours]: 8 a.m. to 4 p.m., five days a [week]. The [salary] is 70,000 francs a month.
 Please bring your [application] letter before 30 June.
 No [experience]? No problem: we will [train] you!
-+ salty ; learn ~ Learn, c'est apprendre soi-même. ; boss ; weeks
++ salty ; learn ~ Learn, c'est apprendre soi-même. ; tray ; weeks
 = a5-adjectives The order of adjectives
 i L'adjectif se place avant le nom et ne prend jamais de -s : two red buses.
 i Ordre habituel : opinion, taille, âge, couleur, origine, matière, puis le nom. A beautiful big old brown Cameroonian wooden mask.
@@ -264,7 +264,7 @@ Would you like tea [or] coffee?
 Bread [and] butter are on the table.
 If he [comes], I will tell him the news.
 If they win tonight, we [will] dance until midnight.
-+ come ; will come ~ Pas de will juste après if. ; then
++ come ; will come ~ Pas de will juste après if. ; than
 O Un rêve se construit marche après marche : chaque résultat devient la condition suivante. | Remets les phrases dans l'ordre.
 If I work hard, I will pass my exam. > If I pass my exam, I will go to the lycée. > If I go to the lycée, I will choose science. > If I choose science, I will study medicine. > If I study medicine, I will become a doctor. > If I become a doctor, I will open a clinic. > If I open a clinic, I will treat the people of my village.
 # Environment, well-being and health
@@ -449,7 +449,7 @@ R Ces Africains ont marqué leur époque. | Relie chaque personne à ce qui l'a 
 Wangari Maathai => the Kenyan who fought for trees and won a Nobel Prize
 Kwame Nkrumah => the leader who took Ghana to independence in 1957
 Léopold Sédar Senghor => the poet who was the first President of Senegal
-Chinua Achebe => the Nigerian who wrote « Things Fall Apart »
+Chinua Achebe => the Nigerian who wrote “Things Fall Apart”
 Miriam Makeba => the South African singer whom people called Mama Africa
 Patrice Lumumba => the first Prime Minister of Congo-Kinshasa in 1960
 Haile Selassie => the last Emperor of Ethiopia
@@ -492,7 +492,7 @@ The pupils repaired the radio [themselves].
 Paul, did you hurt [yourself]?
 + hisself ~ On dit himself. ; theirselves ~ On dit themselves. ; me
 O Ta tante veut envoyer sa première photo avec un téléphone. | Remets les étapes dans l'ordre.
-Switch on the phone. > Open the camera. > Point the phone at your friend. > Press the button to take the photo. > Look at the photo you have taken. > Choose the person who will receive it. > Press « Send ». > Wait for an answer.
+Switch on the phone. > Open the camera. > Point the camera at your friend. > Press the button to take the photo. > Look at the photo you have taken. > Choose the person who will receive it. > Press “Send”. > Wait for an answer.
 S Un verbe en -ing peut devenir le sujet de la phrase, comme un nom. | Touche les mots en -ing employés comme noms.
 [Sending] a text message is cheap.
 He is {playing} a game, but [playing] all night is bad.
@@ -516,7 +516,7 @@ Wait! => Just a moment, please.
 I don't want to come. => I'm afraid I can't come, but thank you.
 Who are you? => May I ask who is writing?
 X Eric répond à Fanta après la sortie scolaire. | Complète son courriel.
-Subject: Our school trip. Hi Fanta, thanks for your [email]. I have [attached] three photos to this message. The other files were too [big].
+Subject: Our school trip. Hi Fanta, thanks for your kind [email]. I have [attached] three photos to this message. The other files were too [big].
 Sorry for the late answer: there was no [network] here yesterday.
 Can you [forward] the photos to Ada? I have lost her [address].
 Talk to you [soon], Eric
@@ -537,7 +537,7 @@ Spider learns that two villages are giving a feast on the same day. > He wants t
 X Le lièvre ne veut pas travailler, mais il a soif. | Complète le conte.
 [Once] upon a time, there was no rain, and the animals decided to dig a well.
 Everybody dug, [except] the hare, who was lazy.
-[When] the well was ready, the lion said: « No work, no water! »
+[When] the well was ready, the lion said: “No work, no water!”
 [But] the hare came every night and drank in secret.
 One night, the tortoise put glue on her shell and hid in the well. The hare stepped on her back [and] could not move his feet.
 At [last], he promised to work hard, [like] everybody else.

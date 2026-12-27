@@ -4,12 +4,12 @@ export const FRANCAIS_4E = fiches("LANGUE_FRANCAISE", String.raw`
 # Grammaire de la phrase et du texte
 @ f01 Les propositions subordonnées
 = f4-subordonnees Reconnaître les subordonnées
-i La relative complète un nom, son antécédent. La complétive complète un verbe et s'ouvre par « que ». L'interrogative indirecte dépend d'un verbe comme demander, ignorer, savoir.
+i La relative complète un nom, son antécédent. La complétive, ouverte par « que », joue le rôle d'un nom : COD le plus souvent, parfois sujet ou attribut. L'interrogative indirecte dépend d'un verbe comme demander, ignorer, savoir.
 i La circonstancielle dit quand, pourquoi, dans quel but, avec quel résultat. Elle s'ouvre par une conjonction : quand, parce que, pour que, si bien que…
 T Le mot qui ouvre la subordonnée ne suffit pas : cherche aussi ce qu'elle complète. | Range chaque phrase selon sa subordonnée.
 Relative :: Le car qui vient de Tibati est en retard. ; Voici la raison pour laquelle je t'écris. ; Il évite les gens dont il se méfie.
 Complétive :: Je crains que la pluie ne gâte la récolte. ; On raconte que ce lac est sacré. ; Il est évident que tu progresses.
-Interrogative indirecte :: Dis-moi qui a gagné la course. ; J'ignore pourquoi il pleure. ; Elle demande si tu viens. ~ Ce « si » pose une question ; il n'exprime pas une condition.
+Interrogative indirecte :: Dis-moi qui a gagné la course. ; J'ignore pourquoi il pleure. ; Elle demande si tu viens. ~ Ce « si » pose une question, il n'exprime pas une condition.
 Circonstancielle :: Dès qu'il fait jour, elle part au champ. ; Il se tait parce qu'il a honte. ; Il court si vite qu'on ne le voit plus.
 S Supprime la subordonnée en pensée : la principale reste debout. | Touche la proposition subordonnée.
 [Quand l'harmattan souffle], les lèvres gercent.
@@ -19,10 +19,10 @@ Le berger, [dont le troupeau s'égare], appelle à l'aide.
 [Bien qu'il pleuve], le match continue.
 Demande-lui [où il a trouvé ce masque].
 R Une subordonnée remplit une fonction, comme un simple groupe nominal. | Relie chaque phrase à la fonction de la subordonnée.
-J'attends « que tu reviennes ». => COD du verbe « attends »
-« Qu'il mente » me surprend. => sujet du verbe « surprend »
-Mon souhait est « que tu guérisses ». => attribut du sujet « mon souhait »
-Il revoit le jour « où elle partit ». => complément de l'antécédent « jour »
+J'attends « que tu reviennes ». => COD du verbe principal
+« Qu'il mente » me surprend. => sujet du verbe principal
+Mon souhait est « que tu guérisses ». => attribut du sujet
+Il revoit le jour « où elle partit ». => complément de l'antécédent
 Il se tait « parce qu'il a tort ». => complément circonstanciel de cause
 Il chante « dès qu'il se lève ». => complément circonstanciel de temps
 V Le mot subordonnant dépend du verbe, de l'antécédent et de la préposition. | Complète avec le mot subordonnant qui convient.
@@ -50,7 +50,7 @@ Temps :: À peine fut-il couché qu'il s'endormit. ; Depuis que le puits est tar
 Cause :: Comme il n'avait pas de pirogue, il fit le tour du lac. ; On l'aime parce qu'il est juste. ; Puisque tu connais la route, guide-nous.
 Conséquence :: Il a tant crié qu'il n'a plus de voix. ; La route est bloquée, si bien que nous dormirons ici. ; Le vent fut si fort que le toit s'envola.
 But :: Parle fort pour que tous t'entendent. ; Il cacha la lettre de peur qu'on ne la lise. ; Il note tout afin que rien ne se perde.
-S Une locution conjonctive compte plusieurs mots. | Touche la conjonction qui ouvre la subordonnée.
+S Une conjonction tient parfois en un seul mot ; quand elle en compte plusieurs, on parle de locution conjonctive. | Touche la conjonction qui ouvre la subordonnée.
 [Comme] le car tardait, nous partîmes à pied.
 Le vent souffla [si bien que] les toits s'envolèrent.
 Elle répète [pour que] chacun comprenne.
@@ -78,7 +78,7 @@ S Dans chaque série, une phrase laisse entendre la pensée du personnage : c'es
 {Le vieux regarda le ciel.} [Ah, s'il pouvait enfin pleuvoir…] {Il rentra ses nattes.}
 {Ali lut la lettre.} [Oui, la chance lui souriait enfin.] {Il courut chez lui.}
 {Elle compta ses pièces.} [Hélas, il en manquait encore deux.] {Le vendeur attendait.}
-{Le gardien entendit un pas.} [Qui donc osait venir à cette heure…] {Il se leva.}
+{Le gardien entendit un pas.} [Non, personne ne venait jamais si tard…] {Il se leva.}
 {Nina cueillit le fruit.} [Bah, personne ne le saurait.] {Un oiseau s'envola.}
 R Le verbe introducteur nous dit déjà ce que le narrateur pense des paroles. | Relie chaque verbe à son sens.
 avouer => reconnaître une faute
@@ -134,7 +134,7 @@ ce que, ce qui :: « Que lis-tu ? » ; « Qu'est-ce qui brille ? » ; « Qu'est-
 i Les connecteurs marquent les liens entre les idées : addition (de plus), opposition (cependant), cause (car), conséquence (donc), exemple (notamment).
 i « Certes… mais… » accorde d'abord un point à l'adversaire, puis répond : c'est une concession.
 T Le connecteur annonce ce que la phrase suivante va faire. | Range chaque connecteur selon le lien qu'il marque.
-Addition :: de plus ; en outre ; de même
+Addition :: de plus ; en outre ; également
 Opposition :: cependant ; en revanche ; néanmoins ; pourtant
 Conséquence :: par conséquent ; c'est pourquoi ; donc
 Exemple :: par exemple ; notamment ; c'est le cas de
@@ -147,7 +147,7 @@ Il a triché ; [par conséquent], sa copie est annulée.
 Le nord est sec, [tandis que] le sud est humide.
 P Chaque phrase met deux idées en relation. | Remets les groupes dans l'ordre.
 Le sac plastique > est pratique ; > cependant, > il > pollue > très longtemps.
-La pêche > recule > dans ce lac, > car > les filets > sont trop fins.
+La pêche recule > dans ce lac, > car > les filets > ont > des mailles > trop fines.
 Le mil > résiste > à la sécheresse ; > c'est pourquoi > on > le sème > au nord.
 Non seulement > le vélo > coûte peu, > mais > il > garde en forme.
 D'une part, > la moto > est rapide ; > d'autre part, > elle > est > dangereuse.
@@ -179,10 +179,10 @@ le lion => le roi de la savane
 le lièvre => le petit animal rusé des contes
 le chirurgien => ce médecin
 T On peut classer les reprises. | Range chaque reprise entre guillemets.
-Pronom :: Un enfant pleure ; « il » a faim. ; Voici ma tante ; tu « la » connais. ; J'ai deux sœurs ; « celle-ci » est l'aînée.
-Synonyme :: La maison est vieille ; « la demeure » craque. ; Sa peur grandit ; « la crainte » le paralyse. ; L'instituteur entre ; « le maître » salue.
-Mot plus général :: Le merle chante ; « l'oiseau » salue le jour. ; La goyave tombe ; « le fruit » éclate. ; Le mil lève ; « la céréale » aime le soleil.
-Périphrase :: Le soleil monte ; « l'astre du jour » nous brûle. ; Le chien dort ; « le meilleur ami de l'homme » rêve. ; Le feu prend ; « l'ennemi de la forêt » avance.
+Pronom :: Un enfant pleure : « il » a faim. ; Voici ma tante, tu « la » connais. ; Rosa salue sa sœur, et « celle-ci » sourit.
+Synonyme :: La maison est vieille : « la demeure » craque. ; Sa peur grandit, « la crainte » le paralyse. ; L'instituteur entre, « le maître » salue.
+Mot plus général :: Le merle chante : « l'oiseau » salue le jour. ; La goyave tombe et « le fruit » éclate. ; Le mil lève : « la céréale » aime le soleil.
+Périphrase :: Le soleil monte, « l'astre du jour » nous brûle. ; Le chien dort : « le meilleur ami de l'homme » rêve. ; Le feu prend, « l'ennemi de la forêt » avance.
 V Certains pronoms reprennent un mot, d'autres toute une idée. | Complète avec la reprise qui convient.
 J'ai lu deux contes ; le premier est triste, le [second] est drôle.
 Ali a croisé Paul, mais [ce dernier] ne l'a pas vu.
@@ -464,7 +464,7 @@ i Point de vue omniscient : le narrateur sait tout, les pensées de chacun, le p
 T Demande-toi ce que le narrateur sait. | Range chaque passage selon le point de vue.
 Interne :: Une branche bougea. Était-ce un serpent ? Tsala retint son souffle. ; De sa cachette, elle ne voyait que des pieds : à qui étaient-ils ? ; Le bruit venait sans doute de la cour, pensa-t-il.
 Externe :: Un homme descendit du car, regarda sa montre et attendit. ; La porte s'ouvrit. Quelqu'un posa un paquet et repartit sans un mot. ; Deux inconnus parlaient bas au bord du quai.
-Omniscient :: Ils ignoraient tous deux qu'ils se retrouveraient vingt ans plus tard. ; Il souriait, mais il la détestait ; elle, de son côté, le plaignait. ; Tous dormaient ; personne ne se doutait que la digue cédait. ; Depuis l'enfance, Ada cachait ce secret, que Paul croyait connaître.
+Omniscient :: Ils ignoraient tous deux qu'ils se retrouveraient vingt ans plus tard. ; Il souriait, mais il la détestait. Elle, de son côté, le plaignait. ; Tous dormaient. Personne ne se doutait que la digue cédait. ; Depuis l'enfance, Ada cachait ce secret, que Paul croyait connaître.
 S En point de vue interne, le doute et les impressions du personnage se glissent dans le récit. | Touche le mot ou le groupe qui le montre.
 Au loin, une ombre bougea : c'était [sans doute] un chien.
 Il lui [sembla] que le mur respirait.
@@ -495,7 +495,7 @@ Restée seule, la jeune fille dit sa colère dans un long [monologue].
 Le marchand arrive, mais Zambo le prend pour le livreur : ce [quiproquo] fait rire la salle.
 Le valet se tourne vers le public et glisse en [aparté] : « Quel nigaud ! »
 Au dernier [acte], tout s'arrange : le [dénouement] est heureux.
-+ refrain ; chapitre ~ Un roman a des chapitres ; une pièce a des actes. ; strophe ; légende
++ refrain ; chapitre ~ Un roman a des chapitres, une pièce a des actes. ; strophe ; légende
 P Le comique naît souvent de la dernière réplique. | Remets les répliques dans l'ordre.
 Qui a cassé la cruche ? > Ce n'est pas moi, c'est le vent. > Le vent ? Dans une pièce fermée ? > Alors, c'est peut-être le chat.
 Docteur, je tousse. > Depuis quand ? > Depuis que j'attends dans votre salle pleine de poussière. > Alors sortez, vous serez guéri !
@@ -513,7 +513,7 @@ comédie => pièce qui fait rire et qui finit bien
 double énonciation => l'acteur parle à un personnage et au public à la fois
 @ f09 La poésie et les figures de style
 = f4-vers Compter et faire rimer les vers
-i Le e final d'un mot compte pour une syllabe devant une consonne ; il s'efface devant une voyelle et à la fin du vers.
+i Le e final d'un mot compte pour une syllabe devant une consonne ; il s'efface devant une voyelle ou un h muet, et à la fin du vers.
 i Rimes suivies : AABB ; rimes croisées : ABAB ; rimes embrassées : ABBA.
 G Compte les syllabes en lisant le vers à voix basse, le doigt levé à chaque son. | Règle le compteur sur le nombre de syllabes de chaque vers.
 « Il pleut doucement » => 5 syllabes | 3 14 1
@@ -601,7 +601,7 @@ Les jeux vidéo isolent. => On peut y jouer à plusieurs.
 Voter ne change rien. => Chaque voix compte au moment du calcul.
 = f4-lettre-officielle La lettre officielle
 i En haut à gauche, l'expéditeur ; à droite, le lieu et la date, puis le destinataire. Viennent l'objet, la formule d'appel, le corps, la formule de politesse, la signature.
-i On vouvoie, on reste poli et précis : qui suis-je ? que demandé-je ? pourquoi ? La formule finale reprend la formule d'appel.
+i On vouvoie, on reste poli et précis : qui suis-je ? quelle est ma demande ? pourquoi ? La formule finale reprend la formule d'appel.
 L Une lettre officielle se reconnaît à sa mise en page. | Place chaque partie de la lettre à son endroit.
 lettre-officielle
 + refrain ; didascalie ; illustration

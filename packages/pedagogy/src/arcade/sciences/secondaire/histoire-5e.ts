@@ -26,7 +26,7 @@ Les Sao modelaient des statuettes et des jarres en [papier] cuit au feu.
 Les Bedzang sont un peuple pygmée établi au pays [zoulou], au centre-ouest du Cameroun.
 Les Baka se déplaçaient souvent : leur campement était [définitif].
 O Les statuettes sao sont petites, mais leur visage étonne encore les visiteurs des musées. | Remets les gestes de l'artisan dans l'ordre.
-il ramasse de l'argile au bord du fleuve > il la débarrasse de ses cailloux > il la pétrit avec un peu d'eau > il modèle le corps et la tête > il trace les yeux et les scarifications > il laisse sécher la statuette à l'ombre > il la fait cuire au feu de bois > il la retire des cendres froides
+il ramasse de l'argile au bord du fleuve > il débarrasse l'argile de ses cailloux > il pétrit l'argile avec un peu d'eau > il modèle le corps et la tête > il trace les yeux et les scarifications > il laisse sécher la statuette à l'ombre > il la fait cuire au feu de bois > il la retire des cendres froides
 = h5-migrations Les vagues de migrations
 i Une migration est le déplacement durable d'un groupe humain. Le Cameroun s'est peuplé par vagues, venues surtout du nord, de l'est et de l'ouest.
 i Parmi les plus anciennes : les peuples soudanais du nord et les premiers Bantous (Bassa, Douala…). Plus récemment : les Fang-Béti, les Arabes Choa et les Foulbé.
@@ -58,14 +58,14 @@ Les Massa et les Mousgoum pêchent dans le [Logone], près du Tchad.
 Le prince [Nchare] est tenu pour le fondateur du royaume bamoun.
 Les [Foulbé] arrivent dans le nord avec leurs bœufs et leur foi musulmane.
 Au [XIXe] siècle, la colonisation met fin aux grandes migrations.
-+ Wouri ~ Le Wouri se trouve sur la côte, à Douala. ; Njoya ~ Njoya règne sur les Bamoun bien plus tard. ; frontière ; Égyptiens
++ Wouri ~ Le Wouri se trouve sur la côte, à Douala. ; Njoya ~ Njoya règne sur les Bamoun bien plus tard. ; récolte ; Égyptiens
 @ h02 Des sociétés différentes
 = h5-etats Les sociétés étatiques
 i Une société étatique obéit à un pouvoir central : un souverain, une cour, une armée, des impôts, un territoire.
 i Dans un lamidat, le lamido est chef politique et religieux ; il décide avec son conseil, la faada.
 i Le royaume bamoun, fondé selon la tradition par Nchare, a Foumban pour capitale. Son roi porte le titre de mfon.
 T Les deux États ont un souverain et une cour, mais les titres changent. | Range chaque titre ou chaque nom dans son État.
-Lamidat peul :: le lamido ; la faada, conseil des notables ; l'alkali, juge musulman ; le sarki yaki, chef de guerre ; le kaïgama, premier des notables ; la mosquée royale
+Lamidat peul :: le lamido ; la faada, conseil des notables ; l'alkali, juge musulman ; le sarki yaki, chef de guerre ; l'ardo, chef d'un groupe de Peuls ; un étendard reçu de l'émir de Yola
 Royaume bamoun :: le mfon ; la reine mère, conseillère très écoutée ; les nji, nobles du royaume ; Nchare, le fondateur ; Foumban, la capitale ; l'écriture inventée par Njoya
 S On reconnaît un État à quelques signes : un impôt, une armée, une justice, une administration. | Dans chaque phrase, touche ce qui prouve qu'un État existe.
 {Au marché du matin}, [un percepteur prélève la part du souverain].
@@ -82,7 +82,7 @@ Au XIXe siècle, le roi [Mbouombouo] agrandit le pays et repousse les cavaliers 
 Pour protéger la ville, il fait creuser un immense [fossé].
 + lamido ~ Le lamido règne sur un lamidat peul. ; Ngaoundéré ~ Ngaoundéré est la capitale d'un lamidat de l'Adamaoua. ; pont ; portugais
 O Des bœufs ont piétiné un champ de mil. Dans le lamidat, l'affaire se règle selon les règles. | Remets les étapes du jugement dans l'ordre.
-le cultivateur découvre ses plants écrasés > il se plaint au chef de son quartier > le chef de quartier porte l'affaire à la cour > les deux hommes sont convoqués devant la faada > chacun donne sa version > le juge rappelle la loi > le lamido prononce sa décision > le berger rembourse la récolte
+le cultivateur découvre ses plants écrasés > le cultivateur se plaint au chef de son quartier > le chef de quartier porte l'affaire à la cour > les deux hommes sont convoqués devant la faada > chacun donne sa version > le juge rappelle la loi > le lamido prononce sa décision > le berger rembourse la récolte
 = h5-lignages Les sociétés égalitaires
 i Dans une société égalitaire, dite aussi lignagère, il n'y a ni roi ni État. Les chefs de famille ont le même rang.
 i Le lignage réunit tous ceux qui descendent d'un même ancêtre. Les anciens règlent les conflits par la palabre.
@@ -133,7 +133,7 @@ G Selon Al-Bakri, le roi du Ghana prend une pièce d'or, le dinar, pour chaque �
 10 ânes entrent et 5 ânes sortent, tous chargés de sel => 20 dinars | 0 60 1
 20 ânes chargés de sel sortent => 40 dinars | 0 60 1
 O Des auteurs anciens racontent un « commerce muet » : on échangeait l'or et le sel sans se parler. | Remets les étapes de l'échange dans l'ordre.
-les marchands posent leurs barres de sel au bord du fleuve > ils battent le tambour et s'éloignent > les chercheurs d'or s'approchent du sel > ils déposent un peu d'or à côté et se retirent > les marchands reviennent examiner l'or > satisfaits, ils prennent l'or et partent > les chercheurs d'or emportent le sel
+les marchands posent leurs barres de sel au bord du fleuve > les marchands battent le tambour et s'éloignent > les chercheurs d'or s'approchent du sel > les chercheurs d'or déposent un peu d'or et se retirent > les marchands reviennent examiner l'or > satisfaits, les marchands prennent l'or et partent > les chercheurs d'or emportent le sel
 X Au XIe siècle, Al-Bakri écrit ce que des voyageurs lui ont raconté du Ghana. En voici un résumé. | Complète le texte avec les étiquettes.
 La capitale compte deux villes. Dans la première vivent les marchands [musulmans] : on y trouve douze [mosquées].
 Dans la seconde se trouve le palais du [roi], entouré de bois sacrés.
@@ -146,7 +146,7 @@ i Soundiata Keïta bat le roi du Sosso, Soumaoro, à Kirina en 1235 et fonde l'e
 i Son souverain porte le titre de mansa. Mansa Moussa fait un pèlerinage éblouissant à La Mecque en 1324.
 i L'empire contrôle les mines d'or et des villes comme Tombouctou et Djenné. Il décline au XVe siècle.
 O Les griots chantent encore l'épopée de Soundiata. | Remets les épisodes dans l'ordre du récit.
-Soundiata naît prince, mais ses jambes sont faibles > il se lève enfin et marche > menacé par la famille royale, il part en exil avec sa mère > Soumaoro, roi du Sosso, s'empare du Manding > des messagers viennent chercher Soundiata > il réunit une armée d'alliés > il bat Soumaoro à Kirina > il est proclamé mansa
+Soundiata naît prince, mais ses jambes sont faibles > le jeune prince se lève enfin et marche > menacé par la famille royale, le prince part en exil avec sa mère > Soumaoro, roi du Sosso, s'empare du Manding > des messagers viennent chercher Soundiata > Soundiata réunit une armée d'alliés > Soundiata bat Soumaoro à Kirina > Soundiata est proclamé mansa
 F Du Ghana aux Songhaï, le Mali domine l'Afrique de l'Ouest pendant deux siècles. | Place chaque événement en face de sa date.
 1076 @ Les Almoravides attaquent le Ghana
 1235 @ Soundiata gagne la bataille de Kirina
@@ -212,9 +212,9 @@ Une nuit, elle s'enfuit sur son [cheval] et s'enfonce dans la forêt.
 Un chasseur d'[éléphants], nommé Rialé, la recueille. Ils ont un fils.
 Ils l'appellent [Ouédraogo], ce qui veut dire « étalon ». Ses descendants fondent les royaumes [mossis].
 Le plus puissant a pour capitale [Ouagadougou].
-+ Soundiata ~ Soundiata est le héros du Mali. ; pirogue ; haoussas ~ Les Haoussas ont une autre origine et vivent plus à l'est. ; punir
++ Soundiata ~ Soundiata est le héros du Mali. ; pirogue ; haoussas ~ Les Haoussas ont une autre origine et vivent plus à l'est. ; mariage
 O Les étoffes bleues de Kano étaient vendues jusqu'au nord du Sahara. | Remets les étapes de leur fabrication dans l'ordre.
-la fileuse transforme le coton en fil > le tisserand fabrique de longues bandes > on coud les bandes ensemble > on plonge l'étoffe blanche dans la cuve d'indigo > on la sort pour que le bleu apparaisse à l'air > on la bat pour la faire briller > on la plie en ballots > la caravane l'emporte au marché
+la fileuse transforme le coton en fil > le tisserand fabrique de longues bandes > on coud les bandes ensemble > on plonge l'étoffe blanche dans la cuve d'indigo > on sort l'étoffe pour que le bleu apparaisse à l'air > on bat l'étoffe pour la faire briller > on plie l'étoffe en ballots > la caravane emporte les ballots au marché
 R Ces mots reviennent dans toutes les histoires du pays haoussa et du pays mossi. | Relie chaque mot à son explication.
 le sarki => le roi d'une cité haoussa
 le moro-naba => le souverain mossi de Ouagadougou
@@ -232,7 +232,7 @@ Ifé :: la ville sainte des Yorubas ; l'oni, souverain et prêtre ; le lieu où 
 Oyo :: l'alafin, son roi ; une puissante cavalerie ; le conseil des sept dignitaires, l'Oyo Mesi ; une cité de la savane, plus au nord
 Royaume du Bénin :: l'oba, son roi ; des plaques de laiton sur les murs du palais ; le peuple edo ; la visite de Portugais à la fin du XVe siècle
 O La fonte à la cire perdue ne sert qu'une fois : le moule est détruit, donc chaque tête est unique. | Remets les gestes du fondeur dans l'ordre.
-il modèle une forme en argile > il la recouvre d'une couche de cire > il grave les détails du visage dans la cire > il enferme le tout dans une épaisse couche d'argile > il chauffe : la cire fond et s'écoule > il verse le métal liquide dans le vide > il laisse refroidir > il casse le moule > il polit la tête
+il modèle une forme en argile > il recouvre l'argile d'une couche de cire > il grave les détails du visage dans la cire > il enferme le tout dans une épaisse couche d'argile > il chauffe : la cire fond et s'écoule > il verse le métal liquide dans le vide > il laisse refroidir > il casse le moule > il polit la tête
 R Les Yorubas honorent de nombreuses divinités, les orishas ; leur culte a voyagé jusqu'au Brésil et à Cuba. | Relie chaque divinité à son domaine.
 Olorun => le maître du ciel, dieu suprême
 Shango => la foudre et le tonnerre
@@ -272,7 +272,7 @@ vers 1100 @ On commence à bâtir en pierre au Grand Zimbabwe
 vers 1450 @ Le Grand Zimbabwe est peu à peu abandonné
 1482 @ Le Portugais Diogo Cão atteint l'embouchure du Congo
 1491 @ Le roi du Kongo est baptisé
-vers 1506 @ Afonso Ier s'empare du trône du Kongo
+1518 @ Henrique, fils du roi Afonso, est nommé évêque
 1526 @ Afonso écrit contre la traite
 1665 @ Les Portugais battent le Kongo à Mbwila
 @ h06 L'art africain et la fin des empires
@@ -303,14 +303,14 @@ Le masque porte une longue barbe de [raphia] {tressé}.
 {Pour la clochette}, le fondeur a versé du [bronze].
 La coiffe du danseur est brodée de petits [cauris], {en forme de visage}.
 O Un masque n'est pas un simple objet : sa fabrication suit des règles. | Remets les étapes dans l'ordre.
-le sculpteur choisit un arbre en forêt > il fait une offrande avant de l'abattre > il abat l'arbre > il dégrossit la forme à l'herminette > il creuse l'intérieur > il taille finement les yeux et la bouche > il polit la surface avec des feuilles rugueuses > il teint et décore le masque > un danseur le porte à la fête
+le sculpteur choisit un arbre en forêt > il fait une offrande avant d'abattre l'arbre > il abat l'arbre > il dégrossit la forme à l'herminette > il creuse l'intérieur > il taille finement les yeux et la bouche > il polit la surface avec des feuilles rugueuses > il teint et décore le masque > un danseur le porte à la fête
 = h5-declin Pourquoi les empires africains ont décliné
 i Les causes internes viennent du pays : querelles de succession, révoltes, territoire trop vaste.
 i Les causes externes viennent d'ailleurs : invasions, commerce détourné vers la côte, traite des captifs.
 i Un empire ne tombe presque jamais pour une seule raison : les causes s'enchaînent.
 P Une cause produit un effet, qui devient à son tour une cause. | Remets chaque enchaînement dans l'ordre.
 le vieux roi meurt > ses fils se disputent le trône > l'armée se divise > une province se déclare libre
-des navires européens s'installent sur la côte > l'or part vers l'océan > les caravanes se font rares > les villes du désert s'appauvrissent
+des Européens ouvrent des comptoirs sur la côte > l'or part vers l'océan > les caravanes se font rares > les villes du désert s'appauvrissent
 le sultan du Maroc veut l'or des Songhaï > son armée traverse le Sahara > ses arquebuses l'emportent à Tondibi > l'empire songhaï s'effondre
 la pluie manque plusieurs années > les récoltes sont mauvaises > la faim gagne les villages > les familles quittent la capitale
 des marchands réclament des captifs > des chefs font la guerre pour en capturer > les villages ne sont plus sûrs > les paysans abandonnent leurs champs
@@ -346,7 +346,7 @@ Mogadiscio @ 45.3 2
 Kilwa @ 39.5 -9
 Sofala @ 34.8 -20.2
 O La traversée du Sahara dure environ deux mois et ne pardonne aucune erreur. | Remets les étapes du voyage dans l'ordre.
-les chameliers remplissent les outres à Sijilmassa > la caravane quitte le Maroc > elle charge des plaques de sel à la mine de Taghaza > elle entre dans la partie la plus sèche du désert > un messager part en avant prévenir la ville > des habitants viennent à sa rencontre avec de l'eau > le sel est vendu au marché de Oualata > la caravane repart vers le nord avec de l'or
+les chameliers remplissent les outres à Sijilmassa > la caravane quitte le Maroc > elle charge des plaques de sel à la mine de Taghaza > elle entre dans la partie la plus sèche du désert > un messager part en avant prévenir la ville > des habitants viennent au-devant de la caravane avec de l'eau > le sel est vendu au marché de Oualata > la caravane repart vers le nord avec de l'or
 T Dans le port de Kilwa, le même bateau décharge et recharge. | Range chaque marchandise selon son sens de voyage.
 Vendu par l'Afrique orientale :: l'or venu par Sofala ; des défenses d'éléphant ; des peaux de léopard ; des perches de mangrove ; de l'écaille de tortue
 Apporté d'Asie :: de la porcelaine de Chine ; des cotonnades de l'Inde ; des tapis de Perse ; des perles de verre indiennes ; des soieries chinoises
@@ -358,7 +358,7 @@ Les riches habitent des maisons en pierre de [corail]. On y prie dans des [mosqu
 La cité de [Kilwa] frappe même sa propre monnaie.
 + caravelles ~ Les caravelles sont les navires des Portugais. ; latin ; Amérique ~ Personne ne relie encore cette côte à l'Amérique. ; Koumbi Saleh
 = h5-cote Le Cameroun et les premiers Européens
-i Vers 1472, des Portugais, dont le nom de Fernando Poo est resté célèbre, atteignent l'estuaire du Wouri et le nomment Rio dos Camarões.
+i Vers 1472, des navigateurs portugais (on cite souvent Fernando Poo) atteignent l'estuaire du Wouri et le nomment Rio dos Camarões.
 i Hollandais, Anglais, Français et Allemands viennent ensuite commercer. Les chefs de la côte servent d'intermédiaires avec l'intérieur.
 i Le commerce porte sur les captifs et l'ivoire, puis, au XIXe siècle, surtout sur l'huile de palme.
 R Le nom du pays a changé avec les langues de ceux qui l'écrivaient. | Relie chaque forme du nom à ceux qui l'ont employée.

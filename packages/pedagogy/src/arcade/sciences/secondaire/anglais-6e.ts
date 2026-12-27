@@ -184,7 +184,7 @@ When [does] the market open?
 I like fish, but I [don't] like crabs.
 He is ill: he [doesn't] want to eat.
 What [does] this word mean?
-How [do] you say « mangue » in English?
+How [do] you say “mangue” in English?
 Cows [don't] eat meat.
 In Maroua, it [doesn't] rain in January.
 + isn't ~ Avec un verbe d'action, la négation se fait avec doesn't. ; aren't ; are
@@ -247,7 +247,7 @@ Uncountable (some…) :: rice ; money ~ On compte des francs, pas « des argents
 G Madame Ngo tient un étal et parle anglais avec ses clients. | Calcule et règle le montant.
 One pineapple is 300 francs. How much are three pineapples? => 900 francs | 0 2000 50
 Yams are 500 francs each. How much are two yams? => 1000 francs | 0 2000 50
-Eggs are 100 francs each. How much are half a dozen eggs? => 600 francs | 0 2000 50
+Eggs are 100 francs each. How much is half a dozen? => 600 francs | 0 2000 50
 The hat is 1,500 francs. You pay 2,000 francs. How much is your change? => 500 francs | 0 2000 50
 Onions are 800 francs a kilo. How much is half a kilo? => 400 francs | 0 2000 50
 Soap is 350 francs and a sponge is 200 francs. How much is it altogether? => 550 francs | 0 2000 50
@@ -297,7 +297,7 @@ You [should] cover your mouth when you cough.
 You [shouldn't] drink water from the river.
 Take this [medicine] after meals for five days.
 He has got a high [temperature]: he is very hot.
-+ ill ; hurt ~ Le sujet est my back : le verbe prend un s. ; painful
++ ill ; hurt ~ Le sujet est my back : le verbe prend un s. ; pain
 P Une bonne phrase aide à se soigner. | Remets la phrase ou le dialogue dans l'ordre.
 - Come in. What is the matter? > - I have got a headache and a fever. > - How long have you been ill? > - Since yesterday. > - Then let's do a malaria test. > - Thank you, doctor.
 - My tooth hurts. > - You should see a dentist. > - But I am afraid of dentists! > - Don't worry, ours is very gentle.
@@ -421,7 +421,7 @@ She comes from Kenya. => She is Kenyan.
 She comes from Egypt. => She is Egyptian.
 She comes from Niger. => She is Nigerien.
 She comes from Nigeria. => She is Nigerian.
-S En anglais, les jours, les mois, les langues et les nationalités prennent une majuscule. | Touche le mot à qui il manque une majuscule.
+S En anglais, les jours, les mois, les langues, les nationalités et les noms de lieux prennent une majuscule. | Touche le mot à qui il manque une majuscule.
 My teacher is [nigerian] and she lives in Buea.
 We speak [english] with our cousins from Kumba.
 The rains begin in [march] here.
@@ -433,7 +433,7 @@ X Un correspondant étranger veut connaître le Cameroun. | Complète le petit t
 Cameroon is a country in Central Africa. Its [capital] is Yaoundé.
 English and French are the two [official] languages. People also speak more than two hundred [local] languages.
 The [flag] is green, red and yellow, with a yellow star in the middle.
-The national [anthem] begins with the words « O Cameroon ».
+The national [anthem] begins with the words “O Cameroon”.
 National Day is on 20 [May]. Farmers [grow] cocoa, coffee and cotton.
 + town ; speaks ; February ; map
 = a6-can Can, must, mustn't: rights and duties
@@ -545,7 +545,7 @@ S Un portefeuille perdu : l'histoire avance d'une question à l'autre. | Touche 
 {What was in it?} There was [an identity card] {but no money}.
 {Who came for it?} {An hour later}, [an old driver] came in.
 {How did he feel?} He felt [very happy] {when he saw the card}.
-{Why did he need the card?} {He needed it} [to find a job] {in Douala}.
+{Why did he need the card?} {He needed it}, {he said}, [to find a job].
 {What did he give the boy?} {With a big smile}, he gave him [a football].
 O Une vieille fable : le corbeau qui avait soif. | Remets l'histoire dans l'ordre.
 A thirsty crow looks for water. > He finds a jar with a little water at the bottom. > He tries to drink, but the water is too low. > He has an idea and picks up a stone. > He drops this first stone into the jar. > He drops many more stones, one by one. > The water rises to the top. > The crow drinks and flies away.

@@ -5,7 +5,7 @@ export const FRANCAIS_6E = fiches("LANGUE_FRANCAISE", String.raw`
 @ f01 Phrase, sujet et verbe
 = f6-phrase Les types et les formes de phrases
 i Une phrase est déclarative, interrogative, injonctive ou exclamative : elle affirme, demande, ordonne ou exprime un sentiment vif.
-i Elle est aussi à la forme affirmative ou négative. La négation entoure le verbe : ne … pas, ne … plus, ne … jamais.
+i Elle est aussi à la forme affirmative ou négative. La négation entoure le verbe : ne … pas, ne … plus, ne … jamais, ne … rien, ne … personne.
 T Chaque phrase a un type, que l'on reconnaît à son but et à sa ponctuation. | Range chaque phrase selon son type.
 Déclarative :: Les élèves balaient la cour. ; Le car part à sept heures. ; Ma tante vend des beignets.
 Interrogative :: Où as-tu rangé le ballon ? ; Est-ce que la pluie va cesser ? ; Qui frappe à la porte ?
@@ -14,8 +14,8 @@ Exclamative :: Quel beau but ! ; Comme ce plat sent bon ! ; Que cette côte est 
 V On passe à la forme négative avec deux mots qui entourent le verbe. | Complète chaque phrase négative.
 Bih n'a [jamais] vu la mer : elle ira pour la première fois en août.
 Il n'y a [plus] d'eau dans le seau : j'ai tout versé.
-Je ne connais [personne] dans ce nouveau quartier.
-Nous n'avons [rien] mangé depuis ce matin : le sac est resté fermé.
+Je ne parle encore à [personne] dans ce nouveau quartier.
+Nous n'avons [rien] trouvé dans le sac : il était vide.
 Le gardien n'a trouvé [aucune] trace de pas.
 + toujours ~ « Toujours » n'est pas un mot de négation. ; quelqu'un ~ « Quelqu'un » s'emploie dans une phrase affirmative.
 S La phrase injonctive donne un ordre ou un conseil. Son verbe est souvent à l'impératif. | Touche les verbes à l'impératif.
@@ -25,7 +25,7 @@ Le maître parle ; [écoutez] bien la consigne.
 Si tu as soif, [bois] de l'eau potable.
 [Rangeons] les bancs, puis [fermons] la salle.
 [Attendez] que le feu passe au rouge.
-P Une question commence souvent par le verbe suivi du sujet, ou par « est-ce que ». | Remets les groupes dans l'ordre pour former une question.
+P Une question commence souvent par « est-ce que » ou par un mot interrogatif. | Remets les groupes dans l'ordre pour former une question.
 Est-ce que > ta sœur > viendra > demain ?
 À quelle heure > commence > le match > de l'école ?
 Pourquoi > les hirondelles > volent-elles > si bas > ce soir ?
@@ -61,7 +61,7 @@ Les invités => arrivent par le grand portail.
 Vous => arrivez au bon moment.
 Mes cousines et moi => arrivons de Garoua.
 Le train de nuit => arrive à six heures.
-J' => arrive tout de suite !
+J' => arriverai avant la nuit.
 @ f02 Le groupe nominal
 = f6-determinants Les déterminants
 i Le déterminant se place devant le nom et prend son genre et son nombre : un, la, mes, cette, trois, chaque…
@@ -88,7 +88,7 @@ Goûte [ce] beignet au haricot.
 T Tous les déterminants ne disent pas la même chose du nom. | Range chaque déterminant dans sa famille.
 Article :: le ; une ; des ; l'
 Possessif (à qui ?) :: notre ; leurs ; ton
-Démonstratif (il montre) :: ce ; cette ; ces ~ « Ces » avec un c montre ; « ses » avec un s dit à qui.
+Démonstratif (il montre) :: ce ; cette ; ces ~ « Ces » avec un c montre, « ses » avec un s dit à qui.
 Quantité (combien ?) :: trois ; quelques ; plusieurs ; cent
 P Dans un groupe nominal, chaque mot a sa place. | Remets les mots du groupe nominal dans l'ordre.
 toutes > ces > vieilles > maisons
@@ -299,7 +299,7 @@ Les poules [ont] pondu six œufs.
 Tu [as] perdu ta gomme.
 Vous [êtes] venus trop tard.
 J'[ai] oublié mon cahier.
-+ et ~ « Et » relie deux mots ; l'auxiliaire s'écrit « est ». ; on ~ « On » est un pronom ; l'auxiliaire s'écrit « ont ». ; son
++ et ~ « Et » relie deux mots, alors que l'auxiliaire s'écrit « est ». ; on ~ « On » est un pronom, alors que l'auxiliaire s'écrit « ont ». ; son
 R Beaucoup de verbes du 3e groupe ont un participe passé à apprendre. | Relie chaque infinitif à son participe passé.
 ouvrir => ouvert
 prendre => pris
@@ -325,7 +325,7 @@ Tu [as reçu] la lettre que j'attendais.
 @ f06 Bien orthographier
 = f6-homophones Les homophones : a, à, et, est, son, sont, ces, ses…
 i Remplace pour choisir : a = avait ; est = était ; ont = avaient ; sont = étaient ; on = il ; son = mon ; et = et puis.
-i « Ce » et « ces » montrent ; « se » accompagne un verbe ; « ses » veut dire « les siens » ; « c'est » = « cela est » ; « s'est » se place devant un participe passé.
+i « Ce » et « ces » montrent ou présentent ; « se » accompagne un verbe ; « ses » veut dire « les siens » ; « c'est » = « cela est » ; « s'est » se place devant un participe passé.
 V « A » et « est » sont des verbes ; « à » et « et » n'en sont pas. | Complète avec a, à, est ou et.
 Le car [est] en retard [et] il pleut.
 Elle [a] mal [à] la tête.
@@ -346,7 +346,7 @@ Il range [c'est] affaires dans son sac.
 Le chauffeur [à] fermé la portière.
 T Quatre petits mots se prononcent presque de la même façon. | Range chaque phrase selon le mot qui manque.
 ces :: Regarde … nuages, là-haut. ; … deux maisons-là sont neuves. ; … jours-ci, il fait chaud.
-ses :: Elle met … lunettes sur son nez. ; Il a perdu … clés, les siennes. ; Chacun range … affaires.
+ses :: Elle cache … mains derrière son dos. ; Il a perdu … clés, les siennes. ; Il lève … yeux vers moi.
 c'est :: Goûte, … sucré ! ; … mon tour de jouer. ; Je crois que … lundi.
 s'est :: Il … blessé au genou. ; Elle … levée tôt. ; Le car … arrêté.
 X Aminou rentre du match. | Complète le texte avec le bon petit mot.
@@ -356,7 +356,7 @@ Sa mère [se] fâche, puis elle sourit : ce n'[est] rien !
 + as ; es ; c'est ~ « C'est » veut dire « cela est ».
 = f6-pluriels Le pluriel des noms et des adjectifs
 i En général, on ajoute s. Les mots en -eau, -au et -eu prennent x (sauf pneu, bleu, landau) ; ceux en -al font -aux (sauf bal, carnaval, festival, récital, chacal).
-i Sept noms en -ou prennent x : bijou, caillou, chou, genou, hibou, joujou, pou. Un mot qui finit par s, x ou z ne change pas.
+i Sept noms en -ou prennent x : bijou, caillou, chou, genou, hibou, joujou, pou. Quelques noms en -ail font -aux : travail, vitrail, corail. Un mot qui finit par s, x ou z ne change pas.
 T La dernière syllabe d'un nom aide à prévoir son pluriel. | Range chaque nom selon la fin de son pluriel.
 Pluriel en -s :: festival ~ Quelques noms en -al prennent s : bal, carnaval, festival… ; trou ; pneu ; détail
 Pluriel en -x :: cheval ; cadeau ; genou ; neveu ; travail ~ « Travail » fait « travaux ». ; caillou
@@ -381,7 +381,7 @@ un aïeul (un ancêtre) => des aïeux
 un jeu => des jeux
 P Les marques du pluriel montrent quels mots vont ensemble. | Remets les groupes dans l'ordre.
 Ces vieux > chevaux > tirent > une lourde > charrette.
-Mes > nouveaux > cahiers > sont > bleus.
+Mes > trois > cahiers > sont > bleus.
 Des > oiseaux > blancs > dorment > sur les branches.
 Les > grands > bateaux > quittent > le port > de Douala.
 Deux > beaux > cadeaux > attendent > les > vainqueurs.
@@ -411,9 +411,9 @@ dent > dentaire > dentiste > dentition
 chant > chanter > chanteur > chanteuse > chantonner
 fleur > fleurir > fleuriste > fleuron
 R Un suffixe peut nommer un métier, une action, une petite chose. | Relie chaque définition au mot dérivé.
-celui qui vend des livres => libraire
+celui qui vend du poisson => poissonnier
 une petite maison => maisonnette
-celui qui attrape des poissons => pêcheur
+celui qui va à la pêche => pêcheur
 l'action de laver => lavage
 qu'on ne peut pas lire => illisible
 rendre plus grand => agrandir
@@ -434,8 +434,8 @@ Sens propre :: Le lion « dévore » sa proie. ; Une « montagne » domine la vi
 Sens figuré :: Elle « dévore » les romans. ; Une « montagne » de linge m'attend. ; Ce bruit me « casse » les oreilles. ; Il pose une question « brûlante ». ; Les prix « grimpent » avant la fête.
 S Un texte sur le commerce emploie des mots comme acheter, vendre ou marché. | Touche les mots du champ lexical du commerce.
 La [vendeuse] sourit sous son grand foulard.
-Un [client] discute le [prix] en riant.
-Elle compte la [monnaie] avec ses doigts.
+Un [client] trouve le [prix] trop élevé.
+Elle range la [monnaie] dans un vieux sac.
 Un chien dort à l'ombre de la [boutique].
 Mon oncle [achète] du sel, puis rentre à la maison.
 Sous le soleil, on [marchande] longtemps.
@@ -523,7 +523,7 @@ La pluie sur le [toit] chante juste pour [moi].
 Au bord du [chemin], je te tends la [main].
 La pirogue [glisse] sur une eau bien [lisse].
 Le soleil [couchant] fait rougir le [champ].
-Mon cerf-volant [danse] dans le grand [silence].
+La toupie [danse] au milieu du [silence].
 Le tam-tam [résonne] quand la cloche [sonne].
 P Le sens et la ponctuation guident la lecture d'un poème. | Remets les quatre vers dans l'ordre.
 Quand la nuit se retire > et que le coq s'éveille, > ma mère allume un feu > qui danse et m'émerveille.

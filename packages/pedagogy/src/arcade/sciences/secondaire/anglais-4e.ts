@@ -25,10 +25,10 @@ A snake [crossed] the path while we {were resting}.
 While Awa {was peeling} yams, the knife [slipped].
 R While something was happening, something else happened! | Match each beginning with the right ending.
 While Dad was driving, => a goat ran in front of the car.
-While we were watching the film, => the screen went black.
+While we were watching the film, => the projector broke down.
 While she was cutting the meat, => she hurt her finger with the knife.
 While the thief was climbing the wall, => the dog bit his leg.
-While I was taking a photo, => somebody stole my camera bag.
+While I was taking a photo, => the flash of my camera stopped working.
 While they were swimming, => the monkeys ate their picnic.
 While Grandma was telling the story, => the little ones fell asleep on her lap.
 X A witness tells the police about an accident. | Complete the report.
@@ -143,7 +143,7 @@ a bar of => soap
 a tin of => sardines
 a pair of => trousers
 a sheet of => paper
-a bottle of => palm oil
+a bottle of => perfume
 V The little word a changes everything: a few friends is good news, few friends is sad. | Complete each sentence.
 I have got [a few] coins, so I can buy some sweets.
 He has [few] friends, so he often feels lonely.
@@ -164,7 +164,7 @@ X A customer goes back to the shop with a radio. | Complete the conversation.
 G Good shoppers count before they pay. | Work out each amount and set it.
 This shirt was 5,000 francs. Today it is 20% cheaper. What is the new price? => 4000 francs | 0 10000 50
 Sardines are 450 francs a tin. How much are three tins? => 1350 francs | 0 10000 50
-Rice is 600 francs a kilo. How much are two and a half kilos? => 1500 francs | 0 10000 50
+Rice is 600 francs a kilo. How much do two and a half kilos cost? => 1500 francs | 0 10000 50
 Your shopping comes to 3,700 francs. You pay 5,000. What is your change? => 1300 francs | 0 10000 50
 Pens are 150 francs. If you buy two, the third is free. How much are six pens? => 600 francs | 0 10000 50
 He bought a hen for 3,500 francs and sold it for 4,700. What was his profit? => 1200 francs | 0 10000 50
@@ -242,7 +242,7 @@ R Let your imagination work: none of this is real! | Match each imaginary condit
 If I had wings, => I would fly over the forest.
 If I were a doctor, => I would treat poor patients free of charge.
 If he spoke Chinese, => he could talk to the engineers from Beijing.
-If I knew the answer, => I would tell you.
+If I knew the answer, => I would put my hand up.
 If you lived near the school, => you would not need the bus.
 If she weren't so shy, => she would sing in public.
 If there were no mosquitoes, => there would be no malaria.
@@ -313,7 +313,7 @@ Mum made me [take] my medicine.
 She went to the chemist's [to buy] some tablets.
 Are you used to [getting] up early?
 Avoid [eating] sweets between meals.
-+ smoke ; to go ~ After let + person, use the base form. ; to getting ; taking
++ smoke ; to go ~ After let + person, use the base form. ; to getting ; takes
 P The verb form depends on the word that comes before it. | Put the words in the right order.
 My brother > has stopped > eating > so many > sweets.
 It is > dangerous > to drive > without > a seat belt.

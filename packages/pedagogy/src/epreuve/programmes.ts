@@ -1,10 +1,10 @@
 /** Compétences ouvertes par classe et matière, lues dans les chapitres publiés de P2. */
-import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS } from "../arcade-content";
+import { ARCADE_CHAPTERS, PHYSIQUE_CHIMIE } from "../arcade-content";
 import { baseOfKey } from "../arcade";
 import type { Competence } from "./lexique";
 
 /** Sans les jeux de préparation au CEP, que le lecteur d'épreuves ne connaît pas. */
-const CHAPITRES = [...ARCADE_CHAPTERS, ...SCIENCE_CHAPTERS.filter((c) => c.level !== "CM2" && c.level !== "CLASS_6")];
+const CHAPITRES = [...ARCADE_CHAPTERS, ...PHYSIQUE_CHIMIE];
 
 export type Classe = { curriculum: string; level: string; track: string | null };
 export type Matiere = "MATH" | "PHYSICS" | "CHEMISTRY" | "PCT";

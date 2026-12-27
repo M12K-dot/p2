@@ -8,7 +8,7 @@ i Le noyau de nos cellules contient 46 chromosomes : 22 paires d'autosomes et un
 i Un gamète n'a que 23 chromosomes, un de chaque paire. La fécondation rétablit le nombre de 46.
 i Les chromosomes, faits surtout d'ADN, sont bien visibles pendant la division. Chacun montre alors deux chromatides réunies par un centromère.
 O Pour établir un caryotype, il faut surprendre des cellules en pleine division. | Remets les étapes du travail au laboratoire dans l'ordre.
-Prélever un peu de sang > Mettre les globules blancs en culture > Bloquer leur division au bon moment > Étaler les cellules sur une lame > Colorer les chromosomes > Les photographier au microscope > Les ranger par paires, du plus grand au plus petit > Les compter et conclure
+Prélever un peu de sang > Mettre les globules blancs en culture > Bloquer leur division au bon moment > Étaler les cellules sur une lame > Colorer les chromosomes > Photographier les chromosomes au microscope > Ranger les chromosomes par paires, du plus grand au plus petit > Compter les chromosomes rangés et conclure
 G Un biologiste sait combien de chromosomes il doit trouver. | Règle le nombre attendu.
 Chromosomes d'une cellule de la peau => 46 | 0 60 1
 Chromosomes d'un spermatozoïde => 23 | 0 60 1
@@ -43,13 +43,13 @@ T Toutes les maladies de naissance ne se voient pas sur un caryotype. | Range ch
 Anomalie du nombre de chromosomes :: la trisomie 21 ; la trisomie 18 ; le syndrome de Turner ; le syndrome de Klinefelter
 Anomalie de structure d'un chromosome :: un morceau de chromosome perdu ; un morceau attaché à un autre chromosome ; un morceau retourné sur place
 Pas une anomalie chromosomique :: la drépanocytose ~ C'est un seul gène qui est modifié : le caryotype paraît normal. ; le daltonisme ~ Il est dû à un gène du chromosome X, pas à un chromosome en trop. ; le goitre ; le sida
-B Le risque d'avoir un enfant trisomique 21 augmente avec l'âge de la mère. Voici, en valeurs arrondies, le nombre de cas pour 10 000 naissances. À 25 ans, 8 cas. À 30 ans, 4 de plus. À 33 ans, 20. À 35 ans, 8 de plus qu'à 33 ans. À 38 ans, le double de 35 ans. À 40 ans, 100. | Monte chaque barre au nombre de cas.
+B Le risque d'avoir un enfant trisomique 21 augmente avec l'âge de la mère. Voici, en valeurs arrondies, le nombre de cas pour 10 000 naissances. À 25 ans, 8 cas. À 30 ans, 2 de plus. À 33 ans, le double de 25 ans. À 35 ans, 10 de plus qu'à 33 ans. À 37 ans, 18 de plus qu'à 35 ans. À 38 ans, 12 de plus qu'à 37 ans. | Monte chaque barre au nombre de cas.
 25 ans = 8
-30 ans = 12
-33 ans = 20
-35 ans = 28
+30 ans = 10
+33 ans = 16
+35 ans = 26
+37 ans = 44
 38 ans = 56
-40 ans = 100
 S Un élève commente des caryotypes. Le début de chaque phrase est juste ; la fin est fausse. | Touche la partie fausse.
 Un caryotype 45, X compte un chromosome [de trop].
 Une personne de formule 47, XXY est de sexe [féminin].
@@ -171,7 +171,7 @@ i Défense non spécifique : la peau, les muqueuses, l'inflammation et la phagoc
 i Défense spécifique : les lymphocytes B donnent des plasmocytes, qui sécrètent des anticorps (réponse humorale) ; des lymphocytes T tuent les cellules infectées (réponse cellulaire).
 i Le corps garde des cellules mémoire : au second contact, la réponse est plus rapide et plus forte.
 O Une épine de citronnier entre dans le doigt de Fokou. | Remets dans l'ordre ce qui se passe sous la peau.
-L'épine traverse la peau > Des bactéries se multiplient dans la plaie > Les petits vaisseaux se dilatent : le doigt rougit > Des globules blancs sortent des vaisseaux > Un phagocyte colle à une bactérie > Il l'entoure de ses prolongements > La bactérie est enfermée dans une poche > Des enzymes digèrent la bactérie > Les débris sont rejetés
+L'épine traverse la peau > Des bactéries se multiplient dans la plaie > Les petits vaisseaux se dilatent : le doigt rougit > Des globules blancs sortent des vaisseaux > Un phagocyte colle à une bactérie > Le phagocyte entoure la bactérie de ses prolongements > La bactérie est enfermée dans une poche > Des enzymes digèrent la bactérie > Les débris sont rejetés
 T Le corps dispose de plusieurs lignes de défense. | Range chaque élément.
 Défense non spécifique :: la peau intacte ; l'acide de l'estomac ; la phagocytose ; l'inflammation
 Réponse spécifique humorale :: les lymphocytes B ; les plasmocytes ; les anticorps ; la neutralisation d'une toxine dans le sang
@@ -248,9 +248,9 @@ i Le sang est fait de plasma, de globules rouges (transport du dioxygène), de g
 i Une artère coupée saigne par jets : on comprime et on appelle les secours. L'hypertension, le tabac, l'excès de sel et le manque d'exercice favorisent l'infarctus et l'accident vasculaire cérébral (AVC).
 i Transfusion : l'antigène du donneur ne doit pas rencontrer l'anticorps correspondant du receveur. O donne à tous les groupes ABO, AB reçoit de tous.
 T Trois sortes de vaisseaux forment un réseau fermé. | Range chaque caractère.
-Artère :: elle part du cœur ; sa paroi est épaisse et élastique ; coupée, elle saigne par jets saccadés ; on y sent le pouls
-Veine :: elle ramène le sang au cœur ; elle contient des valvules le long de la jambe ; coupée, elle saigne en nappe régulière ; on y pique pour la prise de sang
-Capillaire :: il est plus fin qu'un cheveu ; il laisse passer dioxygène et nutriments vers les cellules ; coupé, il saigne en gouttelettes
+Artère :: conduit le sang du cœur vers les organes ; paroi épaisse et élastique ; saignement par jets saccadés ; pouls que l'on sent au poignet
+Veine :: ramène le sang au cœur ; valvules le long de la jambe ; saignement en nappe régulière ; vaisseau piqué pour la prise de sang
+Capillaire :: vaisseau plus fin qu'un cheveu ; laisse passer dioxygène et nutriments vers les cellules ; saignement en gouttelettes
 R Les maladies du cœur, des vaisseaux et du sang ne se ressemblent pas. | Relie chaque maladie à sa description.
 L'infarctus => une artère du cœur se bouche et une partie du muscle meurt
 L'accident vasculaire cérébral => une artère du cerveau se bouche ou éclate
@@ -301,7 +301,7 @@ L L'œil est une boule remplie de liquides transparents, percée à l'avant par 
 oeil
 + tympan ; dendrite ; valvule
 O Tu regardes un oiseau posé sur un fil. | Remets dans l'ordre ce qui se passe, de l'oiseau à ton cerveau.
-L'oiseau renvoie la lumière du jour > La lumière traverse la cornée > Elle entre par la pupille > Le cristallin la concentre > Une image renversée se forme sur la rétine > Les cellules de la rétine réagissent > Le nerf optique transporte le message > Le cerveau reconnaît l'oiseau
+L'oiseau renvoie la lumière du jour > La lumière traverse la cornée > La lumière entre par la pupille > Le cristallin concentre la lumière > Une image renversée se forme sur la rétine > Les cellules de la rétine réagissent > Le nerf optique transporte le message > Le cerveau reconnaît l'oiseau
 T Quatre défauts de la vue sont fréquents, et tous peuvent être corrigés. | Range chaque information.
 Myopie :: le tableau est flou, le livre est net ; l'image se forme en avant de la rétine ; l'œil est trop long ; on porte des verres divergents
 Hypermétropie :: l'image d'un objet lointain se forme en arrière de la rétine ; l'œil est trop court ; un jeune fatigue ses yeux en lisant de près
@@ -320,11 +320,11 @@ i Le paludisme est dû au plasmodium, un protozoaire transmis par la piqûre de 
 i Signes : fièvre, frissons, maux de tête, vomissements, grande fatigue. Chez l'enfant et la femme enceinte, c'est une urgence : test rapide et traitement au centre de santé.
 i On évite les piqûres, on détruit les gîtes des larves et on soigne vite les malades. Un seul moyen ne suffit pas.
 O Le parasite a besoin de deux hôtes : l'homme et le moustique. | Remets les étapes de son cycle dans l'ordre, à partir du malade.
-Un anophèle femelle pique un malade > Il aspire du sang et des parasites > Les parasites se reproduisent dans le moustique > Les parasites gagnent les glandes salivaires du moustique > Le moustique pique une personne saine > Les parasites passent dans son sang > Les parasites se multiplient d'abord dans le foie > Les parasites envahissent les globules rouges et les font éclater > La fièvre et les frissons apparaissent
+Un anophèle femelle pique un malade > Le moustique aspire du sang et des parasites > Les parasites se reproduisent dans le moustique > Les parasites gagnent les glandes salivaires du moustique > Le moustique pique une personne saine > Les parasites passent dans le sang de cette personne > Les parasites se multiplient d'abord dans le foie > Les parasites envahissent les globules rouges et les font éclater > La fièvre et les frissons apparaissent
 T Dans son exposé de BEPC, un candidat classe les moyens de lutte. | Range chaque moyen selon son but.
 Éviter les piqûres :: dormir sous une moustiquaire imprégnée ; porter des manches longues le soir ; poser un grillage aux fenêtres ; appliquer un répulsif sur la peau
 Supprimer les larves :: vider les vieux pneus ; curer les caniveaux ; combler les flaques ; élever des tilapias dans l'étang ~ Le tilapia mange les larves de moustiques.
-Agir sur le parasite :: faire un test dès la fièvre ; suivre le traitement prescrit jusqu'au bout ; prendre le traitement préventif de la femme enceinte ; faire vacciner le jeune enfant
+Repérer ou combattre le parasite dans le corps :: faire un test dès la fièvre ; suivre le traitement prescrit jusqu'au bout ; prendre le traitement préventif de la femme enceinte ; faire vacciner le jeune enfant
 B Un quartier de Douala compte ses cas de paludisme. En juin, 120 cas. En juillet, 40 de plus. En août, encore 40 de plus. En septembre, le quartier cure ses caniveaux : la moitié d'août. En octobre, on distribue des moustiquaires : 60 cas. En novembre, 20 de moins. En décembre, la moitié de novembre. | Monte chaque barre au nombre de cas.
 Juin = 120
 Juillet = 160
@@ -396,7 +396,7 @@ i Altération et érosion, transport, dépôt, puis durcissement (diagenèse) : 
 i Origine détritique : des débris de roches. Origine chimique : des sels dissous qui se déposent. Origine organique : des restes d'êtres vivants.
 i Dans une série non renversée, la strate du bas est la plus ancienne. Les fossiles renseignent sur l'âge et le milieu de dépôt.
 O D'une montagne à une plage, puis à une roche dure : l'histoire du grès dure des millions d'années. | Remets les étapes dans l'ordre.
-L'eau et l'air altèrent une roche ancienne > La pluie en arrache des grains > La rivière emporte les grains > Le courant faiblit et les grains se déposent > De nouvelles couches les recouvrent > Leur poids tasse les grains et chasse l'eau > Un ciment naturel soude les grains > Le grès est formé
+L'eau et l'air altèrent une roche ancienne > La pluie arrache des grains à cette roche > La rivière emporte les grains > Le courant faiblit et les grains se déposent > De nouvelles couches recouvrent les grains > Le poids des couches tasse les grains et chasse l'eau > Un ciment naturel soude les grains > Le grès est formé
 T Le géologue classe les roches sédimentaires d'après leur origine. | Range chaque roche.
 Origine détritique :: le grès ; l'argile ; le conglomérat ; le sable
 Origine chimique :: le sel gemme ; le gypse ; le calcaire d'une stalactite
@@ -442,13 +442,13 @@ B Une réserve compte ses antilopes. En 2005, il y en a 240. En 2010, 60 de moin
 2021 = 120
 2024 = 160
 O Près de l'estuaire du Wouri, une association veut faire revivre une mangrove. | Remets les étapes du projet dans l'ordre.
-Étudier le site et les causes des dégâts > Obtenir l'arrêt des coupes > Récolter des graines germées de palétuvier > Les élever en pépinière > Repiquer les jeunes plants dans la vase, à marée basse > Remplacer les plants morts > Voir les crabes et les poissons revenir > Transmettre l'expérience à un village voisin
+Étudier le site et les causes des dégâts > Obtenir l'arrêt des coupes > Récolter des graines germées de palétuvier > Élever ces graines germées en pépinière > Repiquer les jeunes plants dans la vase, à marée basse > Remplacer les plants morts > Voir les crabes et les poissons revenir > Transmettre l'expérience à un village voisin
 = s3-pollution Pollutions et éco-gestes
 i Un polluant peut être chimique (mercure, pesticide), biologique (microbes des eaux usées) ou physique (chaleur, bruit).
 i L'excès d'engrais étouffe les lacs : les algues prolifèrent, puis leur décomposition consomme le dioxygène de l'eau.
 i Un éco-geste est une action simple de tous les jours qui protège l'environnement.
 O Au bord d'un lac entouré de champs, les poissons flottent soudain le ventre en l'air. | Remets les événements dans l'ordre.
-On verse trop d'engrais sur les champs > La pluie entraîne cet engrais dans le lac > Les algues se multiplient à la surface > Les algues cachent la lumière > Les plantes du fond meurent > Des bactéries décomposent ces débris > Les bactéries épuisent le dioxygène de l'eau > Les poissons meurent asphyxiés
+On verse trop d'engrais sur les champs > La pluie entraîne cet engrais dans le lac > Les algues se multiplient à la surface > Les algues cachent la lumière > Les plantes du fond meurent > Des bactéries décomposent les plantes mortes > Les bactéries épuisent le dioxygène de l'eau > Les poissons meurent asphyxiés
 T Pour traiter une pollution, on commence par en trouver la nature. | Range chaque polluant.
 Polluant chimique :: le mercure des chercheurs d'or ; un pesticide entraîné par la pluie ; l'huile de vidange ; le dioxyde de soufre d'une fumée d'usine
 Polluant biologique :: des selles rejetées dans la rivière ; les eaux d'un abattoir pleines de bactéries ; des pansements souillés d'un hôpital

@@ -8,7 +8,7 @@ i L'historien étudie le passé à partir de traces : les sources. Elles sont é
 i D'autres sciences l'aident : l'archéologie fouille le sol, la numismatique étudie les monnaies, la toponymie explique les noms de lieux.
 i Une trace se collecte, se classe, puis se compare avec d'autres : une seule source peut tromper.
 T Ta classe prépare un petit musée. Avant d'exposer une trace du passé, il faut savoir de quelle famille elle est. | Range chaque trace dans la bonne salle du musée.
-Sources écrites :: le journal de bord d'un marin ; une inscription gravée sur une tombe ; le registre des naissances de 1930 ; une lettre envoyée à un gouverneur
+Sources écrites :: le journal de bord d'un marin ; le texte d'un traité signé en 1884 ; le registre des naissances de 1930 ; une lettre envoyée à un gouverneur
 Sources orales :: la généalogie récitée par un griot ; le chant de guerre appris de son oncle ; le récit d'une ancienne au coin du feu
 Sources matérielles :: un tesson de poterie ; une houe en fer rouillée ; un crâne enfoui dans une grotte ~ Les ossements sont des vestiges que l'on peut toucher.
 Sources figurées :: une photographie du marché en 1910 ; un animal peint sur un rocher ; le portrait dessiné d'un roi
@@ -28,7 +28,7 @@ On sait que {le chef commerçait avec la côte} grâce à [son livre de comptes]
 [Les paroles d'un chant] rappellent {la traversée de la Sanaga}.
 {La ville frappait sa propre monnaie}, comme l'indiquent [douze pièces de cuivre].
 O Un objet sorti de terre trop vite ne raconte plus rien : l'archéologue avance donc pas à pas. | Remets les étapes d'une fouille dans l'ordre.
-repérer le site en marchant > quadriller le terrain avec des ficelles > creuser une mince couche de terre > dégager l'objet au pinceau > noter sa place exacte sur un plan > le retirer du sol > le laver au laboratoire > l'exposer au musée
+repérer le site en marchant > quadriller le terrain avec des ficelles > creuser une mince couche de terre > dégager l'objet au pinceau > noter sa place exacte sur un plan > retirer l'objet du sol > laver l'objet au laboratoire > exposer l'objet au musée
 = h6-temps Compter le temps
 i Pour dater, on part d'une année de départ. Notre calendrier compte à partir de la naissance de Jésus-Christ : avant elle, on compte à l'envers.
 i 500 av. J.-C. est donc plus ancien que 200 av. J.-C. Sur une frise, on écrit parfois -500.
@@ -92,7 +92,7 @@ Ils changent souvent de campement : ils sont [nomades]. Quand le [gibier] s'élo
 Ils s'abritent à l'entrée des [grottes] ou sous des huttes de branches.
 Avec des éclats de [pierre], ils découpent la viande et raclent les [peaux] pour se couvrir.
 La maîtrise du [feu] change tout : il éclaire la nuit, cuit les aliments et éloigne les [fauves].
-+ sédentaires ~ Un groupe sédentaire reste au même endroit. ; greniers ; récolte ~ On ne sème pas encore : pas de récolte des champs. ; fer ~ Le travail du fer vient beaucoup plus tard.
++ sédentaires ~ Un groupe sédentaire reste au même endroit. ; greniers ; moisson ~ On ne sème pas encore : pas de moisson. ; fer ~ Le travail du fer vient beaucoup plus tard.
 = h6-neolithique La révolution du Néolithique
 i Au Néolithique, à partir d'environ 10 000 av. J.-C., l'homme devient producteur : il cultive des plantes et élève des animaux.
 i Il devient sédentaire, bâtit des villages, polit la pierre, fait de la poterie et tisse.
@@ -140,20 +140,20 @@ Ils ont aussi dégagé des [squelettes] d'enfants et d'adultes : on enterrait do
 + pyramide ; Maroua ~ Maroua est dans l'Extrême-Nord, pas dans le Nord-Ouest. ; récentes ~ Plus on creuse, plus les couches sont anciennes. ; écriture
 S L'archéologue part d'un vestige et en tire une conclusion. | Dans chaque phrase, touche la conclusion, pas le vestige.
 {Ces cendres au fond de l'abri} indiquent que [des gens y faisaient du feu].
-{Les os d'antilope} montrent que [l'on chassait la savane et la forêt].
+{Les os d'antilope} montrent que [l'on mangeait du gibier].
 {Des tombes d'enfants} prouvent que [l'on enterrait les morts avec soin].
 {Une hache bien polie} signifie que [l'on défrichait des champs].
 [Les habitants cuisaient leurs repas], car {des tessons noircis} ont été trouvés.
 {Des noix de palme brûlées} révèlent que [l'on tirait de l'huile du palmier].
 T Dans chaque région, le chef porte des insignes que tout le monde reconnaît. | Range chaque insigne selon la chefferie où l'on s'attend à le voir.
-Chefferie bamiléké des Grassfields :: le trône sculpté couvert de perles ; la peau de panthère sous les pieds du chef ; le masque éléphant brodé de perles ; la double cloche de fer ; la case royale au toit de chaume conique
+Chefferie bamiléké des Grassfields :: le trône sculpté couvert de perles ; la peau de panthère sous les pieds du chef ; le masque éléphant brodé de perles ; la double cloche de fer ; la case royale aux piliers sculptés de personnages
 Lamidat du Nord ou de l'Adamaoua :: le grand turban du lamido ; la longue trompette de cour ; le cheval au harnais brodé ; le sabre dans son fourreau de cuir ; la cour du palais, appelée faada
 = h6-metaux Le travail des métaux
 i Après la pierre, l'homme travaille le cuivre, puis le bronze (un mélange de cuivre et d'étain), enfin le fer, plus dur et plus répandu.
 i En Afrique, on fond le fer dans des fourneaux d'argile plusieurs siècles avant J.-C., par exemple à Nok et dans la région des Grands Lacs.
 i Le fer transforme l'agriculture, la guerre et le commerce. Le forgeron est respecté, parfois craint.
 O Fondre le fer demande du bois, de l'argile, du souffle et beaucoup de savoir. | Remets les étapes du travail du fer dans l'ordre.
-repérer une roche riche en fer > extraire le minerai à la pioche > le concasser en petits morceaux > remplir le fourneau de minerai et de charbon de bois > souffler l'air avec les soufflets > sortir du fourneau la masse de fer encore rouge > la marteler pour chasser les impuretés > lui donner la forme d'une houe
+repérer une roche riche en fer > extraire le minerai à la pioche > concasser le minerai en petits morceaux > remplir le fourneau de minerai et de charbon de bois > souffler l'air avec les soufflets > sortir du fourneau la masse de fer encore rouge > marteler cette masse pour chasser les impuretés > donner au fer la forme d'une houe
 A Nok est au Nigeria et Méroé au Soudan. Les Buhaya fondaient le fer à l'ouest du lac Victoria. Djenné-Djeno est au Mali et Phalaborwa en Afrique du Sud. | Place ces lieux où l'on travaillait les métaux.
 Nok @ 8 9.5
 Méroé @ 33.7 16.9
@@ -248,9 +248,9 @@ Sur les murs des temples, les Égyptiens gravaient des [hiéroglyphes], une écr
 Pour les textes de tous les jours, les [scribes] écrivaient sur des feuilles de [papyrus], une plante du Nil.
 En 1799, des soldats trouvent une pierre près de la ville de [Rosette]. Le même texte y est gravé en trois écritures, dont le [grec].
 En 1822, le Français [Champollion] compare les noms de rois et perce enfin le [secret].
-+ Hérodote ~ Hérodote est un voyageur grec de l'Antiquité. ; latin ~ Le latin est la langue de Rome ; il n'est pas sur cette pierre. ; coton ; alphabet
++ Hérodote ~ Hérodote est un voyageur grec de l'Antiquité. ; latin ~ Le latin est la langue de Rome, et il n'est pas sur cette pierre. ; coton ; alphabet
 O Il a fallu une vingtaine d'années et des milliers d'ouvriers pour bâtir la Grande Pyramide. | Remets les étapes du chantier dans l'ordre.
-choisir un plateau rocheux > aplanir le terrain > tracer une base carrée, tournée vers les points cardinaux > poser la première rangée de blocs > élever les autres rangées à l'aide de rampes > poser le bloc pointu du sommet > y conduire le corps du roi > fermer l'entrée
+choisir un plateau rocheux > aplanir le terrain > tracer une base carrée, tournée vers les points cardinaux > poser la première rangée de blocs > élever les autres rangées à l'aide de rampes > poser le bloc pointu du sommet > conduire le corps du roi dans la pyramide > fermer l'entrée
 S Le médecin égyptien soigne vraiment, mais il compte aussi sur la magie. | Dans chaque phrase, touche le vrai geste de soin.
 Il [pose une attelle] sur le bras cassé et {récite une formule sacrée}.
 Il {accroche une amulette} au cou du malade, puis [recoud la plaie].
@@ -271,7 +271,7 @@ Anubis => le dieu à tête de chacal, maître de l'embaumement
 Thot => le dieu à tête d'ibis, patron des scribes
 Bastet => la déesse à tête de chatte
 O L'embaumement dure environ soixante-dix jours. | Remets les gestes des embaumeurs dans l'ordre.
-laver le corps à l'eau du Nil > retirer les organes du ventre > recouvrir le corps de natron, un sel qui le dessèche > le frotter d'huiles parfumées > l'envelopper de longues bandelettes > poser un masque sur le visage > coucher la momie dans le sarcophage > porter le sarcophage au tombeau
+laver le corps à l'eau du Nil > retirer les organes du ventre > recouvrir le corps de natron, un sel qui le dessèche > frotter le corps d'huiles parfumées > envelopper le corps de longues bandelettes > poser un masque sur le visage > coucher la momie dans le sarcophage > porter le sarcophage au tombeau
 X Voici comment les Égyptiens imaginaient le jugement qui attend chaque mort. | Complète le texte avec les étiquettes.
 Le mort arrive devant le tribunal du dieu [Osiris]. Il jure qu'il n'a ni volé ni menti.
 Anubis pose alors son [cœur] sur un plateau de la [balance].
@@ -282,7 +282,7 @@ S'il est léger, le mort entre dans la vie [éternelle].
 T Dans la tombe, chaque objet doit servir au mort pendant l'éternité. | Range chaque objet selon le besoin auquel il répond.
 Se nourrir :: des pains dans un panier ; une jarre de vin ; des dattes et du raisin
 Être protégé :: une amulette en forme de scarabée ; des formules magiques sur un papyrus ; un œil d'Horus peint sur le cercueil
-Se faire servir :: des statuettes de serviteurs ; une barque miniature avec ses rameurs ; des figurines de boulangers
+Se faire servir :: des statuettes de serviteurs ; une barque miniature avec ses rameurs ; des figurines de servantes au travail
 Rester beau :: un miroir de bronze ; un pot de fard vert ; un peigne en ivoire
 @ h06 Koush et Axoum
 = h6-koush Le royaume de Koush
@@ -333,7 +333,7 @@ Le navire apporte {de l'huile d'olive} et repart avec [des carapaces de tortue].
 {Des haches fabriquées en Égypte} sont payées avec [de la poudre d'or].
 Un marin d'Arabie achète [des peaux d'hippopotame] avec {des pièces romaines}.
 O Le royaume grandit avec le commerce de la mer Rouge et décline avec lui. | Remets les étapes dans l'ordre.
-des villages cultivent les hauts plateaux > un royaume se forme autour de la ville d'Axoum > le port d'Adoulis l'enrichit > ses rois frappent une monnaie d'or > le roi Ezana devient chrétien > des navires arabes dominent la mer Rouge > le commerce d'Adoulis s'éteint > la capitale perd son pouvoir
+des villages cultivent les hauts plateaux > un royaume se forme autour de la ville d'Axoum > le port d'Adoulis enrichit le royaume > les rois d'Axoum frappent une monnaie d'or > le roi Ezana devient chrétien > des navires arabes dominent la mer Rouge > le commerce d'Adoulis s'éteint > la capitale perd son pouvoir
 G Une stèle d'Axoum a beaucoup voyagé : emportée à Rome par l'Italie en 1937, elle est rendue à l'Éthiopie en 2005. Elle mesure à peu près la hauteur d'un immeuble de huit étages. | Règle chaque compteur.
 Années passées par la stèle loin de l'Éthiopie => 68 ans | 0 100 1
 Hauteur de la stèle rendue par l'Italie (un étage : trois mètres) => 24 m | 0 60 1 | 2
@@ -381,7 +381,7 @@ T La Chine et l'Inde sont deux grands foyers de civilisation d'Asie. | Range cha
 Chine :: la Grande Muraille ; le sage Confucius ; la fabrication de la soie ; l'invention du papier ; l'armée de soldats en terre cuite ; la boussole
 Inde :: le fleuve sacré du Gange ; l'enseignement du Bouddha ; le dieu Vishnou ; les chiffres avec le zéro ; l'ancêtre du jeu d'échecs ; la société divisée en castes
 O La soie est restée longtemps un secret bien gardé. | Remets les étapes de sa fabrication dans l'ordre.
-le papillon pond ses œufs > de petits vers éclosent > ils dévorent des feuilles de mûrier > chaque ver file son cocon > on plonge les cocons dans l'eau chaude > on déroule un fil très fin > on tisse l'étoffe > une caravane l'emporte vers l'ouest
+le papillon pond ses œufs > de petits vers éclosent > les vers dévorent des feuilles de mûrier > chaque ver file son cocon > on plonge les cocons dans l'eau chaude > on déroule un fil très fin > on tisse l'étoffe > une caravane emporte la soie vers l'ouest
 F En Asie aussi, l'Antiquité est un temps d'inventions. | Place chaque événement en face de sa date.
 vers -2500 @ Mohenjo-Daro, grande ville de la vallée de l'Indus
 vers -1250 @ Des Chinois écrivent sur des carapaces de tortue
@@ -438,12 +438,12 @@ i L'islam naît en Arabie au VIIe siècle. Pour les musulmans, Mahomet a reçu l
 i Les cinq piliers : la profession de foi, la prière, l'aumône, le jeûne du ramadan, le pèlerinage à La Mecque.
 i L'islam gagne l'Afrique du Nord par la conquête, puis le Sahel et la côte orientale surtout par les marchands et les lettrés.
 O L'islam se répand en Afrique en quelques siècles. | Remets les faits dans l'ordre.
-Mahomet naît à La Mecque vers 570 > il annonce la foi en un seul Dieu > il quitte La Mecque pour Médine en 622 > il meurt en 632 > les armées arabes conquièrent l'Égypte > la ville de Kairouan est fondée en 670 > des caravanes portent l'islam au sud du Sahara > les rois du Kanem deviennent musulmans > Mansa Moussa fait le pèlerinage en 1324
+Mahomet naît à La Mecque vers 570 > Mahomet annonce la foi en un seul Dieu > Mahomet quitte La Mecque pour Médine en 622 > Mahomet meurt en 632 > les armées arabes conquièrent l'Égypte > la ville de Kairouan est fondée en 670 > des caravanes portent l'islam au sud du Sahara > les rois du Kanem deviennent musulmans > Mansa Moussa fait le pèlerinage en 1324
 R Les piliers de l'islam rythment la vie du croyant. | Relie chaque mot à son sens.
 la profession de foi => dire qu'il n'y a qu'un Dieu et que Mahomet est son prophète
 la prière => se tourner vers La Mecque cinq fois par jour
 l'aumône => donner une part de ses biens aux pauvres
-le jeûne du ramadan => ne pas manger ni boire du lever au coucher du soleil
+le jeûne du ramadan => ne pas manger ni boire de l'aube au coucher du soleil
 le pèlerinage => se rendre à La Mecque une fois dans sa vie, si on le peut
 le Coran => le livre sacré des musulmans
 l'imam => la personne qui guide la prière à la mosquée

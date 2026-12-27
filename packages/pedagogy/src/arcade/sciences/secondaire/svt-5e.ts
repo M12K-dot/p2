@@ -32,7 +32,7 @@ Sur 120 œufs, 90 éclosent. Pourcentage d'éclosion => 75 % | 0 100 5
 12 poules pondent chacune 5 œufs par semaine. En une semaine => 60 œufs | 0 100 5
 = s5-fecondation Les gamètes et la fécondation
 i Les testicules produisent les spermatozoïdes, les ovaires produisent les ovules. La fécondation est l'union d'un spermatozoïde et d'un ovule : elle donne la cellule-œuf.
-i La fécondation est interne quand elle a lieu dans le corps de la femelle, externe quand elle a lieu dans l'eau.
+i La fécondation est interne quand elle a lieu dans le corps de la femelle, externe quand elle a lieu hors du corps, le plus souvent dans l'eau.
 L Trop petit pour être vu à l'œil nu, le spermatozoïde est bâti pour nager. | Place le nom de chaque partie.
 spermatozoide
 + paroi ; antenne ; jaune d'œuf
@@ -46,7 +46,7 @@ T Le lieu de la rencontre des gamètes dépend souvent du milieu de vie. | Range
 Fécondation interne :: la vache ; la poule ; le margouillat ; la tortue ~ Même les tortues marines s'accouplent. ; le criquet ; la chauve-souris
 Fécondation externe, dans l'eau :: la carpe ; le crapaud ; la grenouille ; l'oursin ; le tilapia ~ La femelle pond, puis le mâle arrose les œufs de sa laitance. ; le silure
 O Chez les mammifères, tout commence par le rapprochement des partenaires. | Remets les étapes dans l'ordre.
-Le mâle et la femelle se rapprochent > L'accouplement a lieu > Les spermatozoïdes sont déposés dans la femelle > Ils nagent grâce à leur flagelle > Un seul pénètre dans l'ovule > Les deux noyaux s'unissent > La cellule-œuf se divise > Un embryon se forme
+Le mâle et la femelle se rapprochent > L'accouplement a lieu > Les spermatozoïdes sont déposés dans la femelle > Les spermatozoïdes nagent grâce à leur flagelle > Un seul spermatozoïde pénètre dans l'ovule > Les deux noyaux s'unissent > La cellule-œuf se divise > Un embryon se forme
 @ s02 De l'œuf au nouvel animal
 = s5-oeuf Ovipares et vivipares
 i L'ovipare pond des œufs : l'embryon s'y développe grâce aux réserves. Chez le vivipare, l'embryon se développe dans la mère, qui le nourrit par le placenta.
@@ -63,7 +63,7 @@ Vache = 9
 Jument = 11
 Éléphante = 22
 O Sous la poule, un œuf fécondé devient un poussin en trois semaines. | Remets les étapes dans l'ordre.
-La poule pond un œuf fécondé > Elle le couve : la chaleur lance le développement > Le cœur de l'embryon se met à battre > Les ailes et les pattes se dessinent > Le duvet recouvre le corps > Le poussin occupe presque tout l'œuf > Il perce la chambre à air avec son bec > Il brise la coquille et sort > Son duvet sèche et devient mousseux
+La poule pond un œuf fécondé > La poule couve l'œuf : la chaleur lance le développement > Le cœur de l'embryon se met à battre > Les ailes et les pattes se dessinent > Le duvet recouvre le corps > Le poussin occupe presque tout l'œuf > Le poussin perce la chambre à air avec son bec > Le poussin brise la coquille et sort > Hors de l'œuf, le duvet sèche et devient mousseux
 G L'éleveur note les dates pour préparer chaque naissance. | Règle la bonne valeur.
 Durée de l'incubation des œufs de poule => 21 jours | 0 50 1
 Des œufs de poule mis à couver le 2 avril éclosent en avril, le => 23 | 1 30 1
@@ -78,7 +78,7 @@ L Tous les insectes adultes ont le même plan : un corps en trois parties et six
 insecte
 + nageoire ; coquille ; plume
 O Une chenille trouvée sur un chou deviendra un papillon blanc. | Remets sa vie dans l'ordre.
-La femelle pond sous une feuille > Une petite chenille sort de l'œuf > Elle dévore les feuilles > Elle change plusieurs fois de peau en grandissant > Elle se fixe à un rameau > Elle devient une chrysalide immobile > Des ailes se forment à l'intérieur > Le papillon sort et déplie ses ailes > Il butine les fleurs
+La femelle pond sous une feuille > Une petite chenille sort de l'œuf > La chenille dévore ses premières feuilles > La chenille change plusieurs fois de peau > La chenille se fixe à un rameau > La chenille devient une chrysalide immobile > Des ailes se forment dans la chrysalide > Le papillon sort et déplie ses ailes > Le papillon butine les fleurs
 T Le papillon et le criquet sont deux insectes, mais ils ne grandissent pas de la même façon. | Range chaque caractère.
 Papillon seulement :: sa larve est une chenille ; il passe par une chrysalide immobile ; sa larve n'a pas du tout sa forme ; l'adulte aspire le nectar et la larve broute
 Criquet seulement :: sa larve ressemble à un adulte sans ailes ; sa larve saute déjà ; ses ailes s'allongent un peu à chaque mue ; l'adulte et la larve broutent tous deux
@@ -96,7 +96,7 @@ Un nuage de [criquets] peut dévorer un champ de mil en quelques heures.
 i La texture est la part de sable, de limon et d'argile dans un sol. La structure est la façon dont ces grains sont assemblés.
 i Un bon sol cultivable a une texture équilibrée et une structure en grumeaux : il garde l'eau et laisse passer l'air et les racines.
 O Pour connaître la texture d'un sol, on laisse ses grains se déposer dans l'eau : les plus gros tombent les premiers. | Remets l'expérience dans l'ordre.
-Prélever une poignée de terre > La sécher et l'émietter > La verser dans un bocal > Remplir le bocal d'eau > Agiter très fort > Poser le bocal et ne plus y toucher > Voir le sable tomber au fond > Voir le limon se déposer sur le sable > Voir l'argile former la dernière couche
+Prélever une poignée de terre > Sécher et émietter la terre > Verser la terre dans un bocal > Remplir le bocal d'eau > Agiter très fort > Poser le bocal et ne plus y toucher > Voir le sable tomber au fond > Voir le limon se déposer sur le sable > Voir l'argile former la dernière couche
 T La texture dit de quoi le sol est fait ; la structure dit comment ses grains tiennent ensemble. | Range chaque remarque.
 Texture :: il contient 60 % de sable ; l'argile y domine ; on y trouve autant de limon que de sable ; il renferme très peu de grains fins ; son dépôt montre trois couches dans le bocal
 Structure :: il se défait en petits grumeaux ; il forme un bloc dur ; ses grains ne se collent pas entre eux ; il est percé de galeries et de vides ; une croûte le recouvre après la pluie
@@ -183,7 +183,7 @@ Gale => minuscules acariens qui creusent la peau et font tomber les poils
 Rage => virus transmis par morsure, mortel aussi pour l'homme
 Fièvre aphteuse => cloques à la bouche et aux pieds des bœufs
 O Un nouveau porc peut apporter une maladie dans toute la ferme. | Remets dans l'ordre les précautions de l'éleveuse.
-Choisir un éleveur connu et sérieux > Acheter un porc en bonne santé > Le transporter dans un véhicule propre > L'installer seul, loin des autres > Le surveiller pendant plusieurs semaines > Le faire examiner par l'agent vétérinaire > Le conduire enfin dans l'enclos commun > Observer le troupeau les jours suivants
+Choisir un éleveur connu et sérieux > Acheter un porc en bonne santé > Transporter ce porc dans un véhicule propre > Installer le porc seul, loin des autres > Surveiller le porc isolé pendant plusieurs semaines > Faire examiner le porc isolé par l'agent vétérinaire > Conduire enfin le porc dans l'enclos commun > Observer le troupeau les jours suivants
 B La maladie de Newcastle passe dans six élevages de 100 poulets. L'élevage A, sans vaccin et sale, en perd 80. Le B, sans vaccin mais propre, 20 de moins. Le C, vacciné mais sale, le quart de A. Le D, vacciné et propre, le quart de C. Le E, vacciné trop tard, le double de C. Le F, vacciné mais ouvert aux visiteurs, le double de D. | Monte chaque barre au nombre de poulets perdus.
 Élevage A = 80
 Élevage B = 60
@@ -225,7 +225,7 @@ i La grossesse dure environ 9 mois. L'embryon s'installe dans l'utérus ; à par
 i Le placenta et le cordon apportent au bébé l'oxygène et la nourriture venus du sang de la mère. L'alcool, la fumée et certains microbes peuvent aussi passer.
 i À la naissance, un bébé mesure environ 50 cm et pèse environ 3 kg.
 O En neuf mois, une seule cellule devient un bébé. | Remets les événements dans l'ordre.
-L'ovaire libère un ovule > Un spermatozoïde le féconde dans la trompe > La cellule-œuf se divise en descendant > L'embryon s'installe dans la paroi de l'utérus > Son cœur commence à battre > Ses organes sont ébauchés : on parle de fœtus > La mère le sent bouger > Il se place le plus souvent tête en bas > Des contractions annoncent l'accouchement
+L'ovaire libère un ovule > Un spermatozoïde féconde l'ovule dans la trompe > La cellule-œuf se divise en descendant > L'embryon s'installe dans la paroi de l'utérus > Le cœur de l'embryon commence à battre > Tous les organes sont ébauchés : on parle de fœtus > La mère sent bouger le bébé > Le bébé se place le plus souvent tête en bas > Des contractions annoncent l'accouchement
 B La sage-femme donne la taille moyenne du bébé dans l'utérus. À la fin du 3e mois, 10 cm. Au 4e mois, 5 cm de plus. Au 5e, 10 cm de plus. Au 6e, 5 cm de plus. Au 7e, 10 cm de plus. Au 8e, 45 cm. À 9 mois, 50 cm. | Monte chaque barre à la taille du bébé, en centimètres.
 3e mois = 10
 4e mois = 15
@@ -341,7 +341,7 @@ Congélation => l'eau durcit et les microbes ne se multiplient plus
 Mise en conserve => un récipient fermé est porté à très forte chaleur
 Mise sous vide => l'air est retiré de l'emballage
 O À Foumbot, la récolte de tomates est si forte qu'il faut en conserver. | Remets dans l'ordre la préparation des bocaux.
-Choisir des tomates mûres et saines > Les laver à l'eau potable > Les cuire en sauce > Verser la sauce bouillante dans des bocaux propres > Fermer aussitôt les couvercles > Plonger les bocaux dans l'eau bouillante > Les laisser refroidir > Vérifier qu'aucun couvercle n'est bombé > Noter la date et ranger à l'ombre
+Choisir des tomates mûres et saines > Laver les tomates à l'eau potable > Cuire les tomates en sauce avec du jus de citron > Verser la sauce bouillante dans des bocaux propres > Fermer aussitôt les couvercles > Plonger les bocaux dans l'eau bouillante > Laisser refroidir les bocaux > Vérifier qu'aucun couvercle n'est bombé > Noter la date et ranger à l'ombre
 G Pour conserver sans danger, on surveille la température et le temps. | Règle la bonne valeur.
 Température conseillée dans un réfrigérateur => 4 °C | -20 20 1 | 1
 Température conseillée dans un congélateur => -18 °C | -30 20 1 | 1
@@ -361,17 +361,17 @@ Il aurait fallu garder le plat au [froid], puis le porter à [ébullition] avant
 i Dans l'air, la vapeur d'eau, le dioxyde de carbone et le méthane retiennent une partie de la chaleur : c'est l'effet de serre. Il est naturel et utile.
 i Sans lui, la température moyenne à la surface de la Terre serait d'environ -18 °C au lieu de 15 °C. En brûlant du pétrole, du charbon et des forêts, l'homme le renforce.
 O Une serre de jardinier garde la chaleur ; les gaz de l'air font un travail semblable autour de la Terre. | Remets les étapes du réchauffement dans l'ordre.
-Le Soleil éclaire la Terre > Le sol absorbe cette énergie et s'échauffe > Le sol renvoie de la chaleur vers le ciel > Certains gaz de l'air en retiennent une partie > Les activités humaines ajoutent de ces gaz > Davantage de chaleur est retenue > La température moyenne monte > Les glaciers fondent et la mer monte
+Le Soleil éclaire la Terre > Le sol absorbe cette énergie et s'échauffe > Le sol renvoie de la chaleur vers le ciel > Certains gaz de l'air retiennent une partie de cette chaleur > Les activités humaines ajoutent de ces gaz > Davantage de chaleur est retenue > La température moyenne monte > Les glaciers fondent et la mer monte
 T Pour agir contre le réchauffement, il faut distinguer ce qui le provoque, ce qu'il entraîne et ce qui le freine. | Range chaque élément.
 Cause :: les fumées des voitures ; les feux de forêt ; les centrales qui brûlent du charbon ; le méthane rejeté par les bovins
 Conséquence :: la fonte des glaciers ; la montée du niveau de la mer ; des sécheresses plus fréquentes au Sahel ; des plages grignotées par la mer
 Solution :: planter et protéger les arbres ; voyager en transport en commun ; utiliser l'énergie du Soleil ; cuisiner sur un foyer amélioré
-B On compare la masse de dioxyde de carbone rejetée par voyageur sur un kilomètre, en valeurs arrondies. Une personne seule en voiture : 200 g. Dans un taxi à quatre, le quart. À moto, la moitié de la voiture. En autocar, 30 g. En train, 10 g de moins qu'en autocar. En avion, 50 g de plus que seul en voiture. | Monte chaque barre à la masse rejetée, en grammes.
+B On compare les gaz à effet de serre rejetés par voyageur sur un kilomètre, comptés en grammes de dioxyde de carbone. Ce sont des ordres de grandeur. Une personne seule en voiture : 200 g. Dans un taxi à quatre, le quart. À moto, la moitié de la voiture. En autocar, 30 g. En train, autant qu'en autocar. En avion, sur un vol court, 50 g de plus que seul en voiture. | Monte chaque barre à la masse rejetée, en grammes.
 Voiture seul = 200
 Taxi à quatre = 50
 Moto = 100
 Autocar = 30
-Train = 20
+Train = 30
 Avion = 250
 G Quelques nombres permettent de mesurer l'effet de serre et nos efforts. | Règle la bonne valeur.
 Température moyenne à la surface de la Terre => 15 °C | -30 50 1 | 1
@@ -405,15 +405,15 @@ F Des savants ont donné l'alerte, puis les États ont décidé d'agir ensemble.
 1992 @ Sommet de la Terre à Rio de Janeiro
 1997 @ Protocole de Kyoto sur les gaz à effet de serre
 2015 @ Accord de Paris sur le climat
-T Le trou de l'ozone et l'effet de serre sont deux problèmes différents, souvent confondus. | Range chaque phrase.
-Couche d'ozone :: elle filtre les ultraviolets ; elle a été amincie par les CFC ; son « trou » a été observé au-dessus de l'Antarctique ; elle est protégée par le protocole de Montréal ; son amincissement augmente les brûlures du soleil
-Effet de serre :: il retient la chaleur près du sol ; il est renforcé par les fumées de charbon ; il est renforcé par les feux de forêt ; il fait monter le niveau de la mer ; l'accord de Paris veut limiter ses excès ; il rend la Terre habitable
+T Le trou de l'ozone et l'effet de serre sont deux problèmes différents, souvent confondus. | Range chaque élément.
+Couche d'ozone :: un filtre contre les ultraviolets ; un écran aminci par les CFC ; un « trou » observé au-dessus de l'Antarctique ; le protocole de Montréal ; davantage de brûlures du soleil quand la protection diminue
+Effet de serre :: de la chaleur retenue près du sol ; un phénomène renforcé par les fumées de charbon ; le rôle du méthane et de la vapeur d'eau ; la montée du niveau de la mer ; l'accord de Paris ; 15 °C en moyenne au lieu de -18 °C
 @ s09 Protéger le sol et la biodiversité
 = s5-pollution-sol La pollution des sols
 i Piles, huiles de vidange, plastiques et excès de pesticides empoisonnent le sol pour longtemps.
 i Les substances toxiques passent du sol à l'eau, aux plantes, puis aux animaux et à l'homme. Prévenir est plus facile que nettoyer.
 O Une petite pile jetée dans l'herbe peut finir par rendre malade toute une famille. | Remets les étapes dans l'ordre.
-Une pile usée est jetée derrière la maison > Son enveloppe rouille et se perce > Des métaux toxiques coulent dans le sol > La pluie les entraîne en profondeur > Ces métaux atteignent la nappe d'eau > On puise cette eau au puits > On arrose les légumes avec cette eau > La famille mange ces légumes
+Une pile usée est jetée derrière la maison > L'enveloppe de la pile rouille et se perce > Des métaux toxiques coulent dans le sol > La pluie entraîne ces métaux en profondeur > Ces métaux atteignent la nappe d'eau > On puise cette eau au puits > On arrose les légumes avec cette eau > La famille mange ces légumes
 R Chaque déchet dangereux a une destination plus sûre que le sol. | Relie chaque polluant à la bonne conduite.
 Huile de vidange d'un moteur => La garder dans un fût fermé, reprise par une entreprise.
 Piles et batteries => Les déposer dans un bac de collecte spécial.
@@ -438,7 +438,7 @@ Le maçon {range ses outils}, puis [brûle des pneus sur le chantier].
 = s5-biodiversite La biodiversité et sa protection
 i La biodiversité est la variété des êtres vivants et de leurs milieux. Le Cameroun est l'un des pays les plus riches d'Afrique : forêt, savane, montagne, mangrove, steppe.
 i Elle est menacée par le braconnage, la déforestation, les feux, la pollution et les espèces envahissantes. Les parcs, les réserves, la loi et l'éducation la protègent.
-C Des écogardes veillent sur les aires protégées, du Sahel à la grande forêt. | Place chaque aire protégée sur la carte.
+C Waza se trouve dans les plaines de l'Extrême-Nord, la Bénoué dans les savanes du Nord, Mbam et Djerem au centre du pays. Korup touche le Nigeria, au sud-ouest ; la réserve du Dja est dans la forêt du Sud ; Lobéké, dans l'angle sud-est. | Place chaque aire protégée sur la carte.
 Waza @ 14.6 11.3
 Bénoué @ 13.8 8.3
 Mbam et Djerem @ 12.7 6

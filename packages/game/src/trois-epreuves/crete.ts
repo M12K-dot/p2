@@ -47,7 +47,7 @@ export class CreteScene extends EpreuveScene {
       const run = w.runner === s.i, p = this.m.picks.find((q) => q.seat === s.i)?.choice as { epauler?: boolean; placer?: boolean } | undefined; this.ombre(x, y - 2, h * 0.5); if (w.agents[s.i]!.placed) this.img("borne", x + h * 0.3, y + 2, (h / 140) * 0.9, 0.5, 1).setDepth(259);
       this.perso(s, x, y, h * (run ? 1.06 : 0.94), run ? "course" : "debout").setDepth(260); if (run) { const t = this.img("temoin", x + h * 0.3, y - h * 0.46, big ? 1 : 0.7).setAngle(-28).setDepth(262); this.flotte(t, { angle: 0, y: -4, ms: 500 }); }
       this.plaque(x, y + (big ? 16 : 10), s.me ? this.m.words.you : s.short, { size: big ? 14 : 12, bg: s.me ? E.kaki : E.papier, max: 104 });
-      if (p) this.img(p.epauler ? "volute" : "borne", x, y - h - 8, big ? 0.6 : 0.42).setDepth(265);
+      if (p?.epauler || p?.placer) this.img(p.epauler ? "volute" : "borne", x, y - h - 8, big ? 0.6 : 0.42).setDepth(265);
       if (w.sync) { const d = this.img("tambour", x, y + 6, big ? 1 : 0.62, 0.5, 1).setDepth(270); if (s.me) { this.invite(d); this.touche(x, y - h * 0.3, h * 0.9, h, { synchro: true }); if (pick?.synchro) this.entoure(x, y - 24, big ? 110 : 74); } }
     }
     if (w.sync) return; const mineAt = line.find((l) => l.s.me); if (!mineAt) return;

@@ -7,6 +7,12 @@
 - **Univers ouvert** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
   La Mission Secrète, Infiltration. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
+- **L'Âge de l'Étincelle** (construit, pas encore ouvert) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
+  dans `packages/game/src/age-de-l-etincelle`, écrans dans `apps/web/src/components/univers/age-de-l-etincelle`, textes dans
+  `apps/web/src/i18n/etincelle.ts`. Le banc `packages/game/dev/banc/scenes.mts` photographie ses scènes sans navigateur, à partir de
+  vraies parties. Essais : `packages/pedagogy/tests/univers-etincelle.test.ts`, `apps/web/tests/univers-etincelle.test.ts`,
+  `apps/web/e2e/22-etincelle.mjs`. Ouverture : `publishUnivers("age-de-l-etincelle")`.
+
 ## Une partie
 
 1. `createMatch` (élève) ou `createClassMatch` (enseignant) ouvre une partie : seul, avec le niveau, avec un code, pour une classe.

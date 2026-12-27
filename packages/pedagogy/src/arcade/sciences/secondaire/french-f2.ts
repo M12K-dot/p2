@@ -62,7 +62,7 @@ Ils [prendent] le taxi à six heures.
 Tu [finit] ton travail et tu sors.
 Mon oncle [vends] des chaussures au marché.
 Vous [attendent] le car depuis midi.
-Les bébés [dorment] mais leur mère [travaillent].
+Les bébés dorment mais leur mère [travaillent].
 X Every Saturday, Nchang helps in her aunt's shop. | Complete the text with the verbs in the present.
 Le samedi, je [sors] (sortir) de la maison à sept heures et je [descends] (descendre) la colline.
 Ma tante [ouvre] (ouvrir) le magasin. Des clients [attendent] (attendre) déjà.
@@ -89,7 +89,7 @@ your :: votre jardin ; vos voisins ; ta moto ; tes mains
 their :: leur jardin ; leurs voisins ; leur école
 his or her :: son jardin ; ses voisins ; sa moto
 X The Tabi family has new neighbours and Lydia talks about them. | Complete the text.
-Nous avons de nouveaux [voisins]. [Leur] maison est grande et [leurs] deux chiens aboient toute la nuit.
+Nous avons de nouveaux [voisins]. [Leur] maison est grande et [leurs] deux chiens la gardent toute la nuit.
 Le père s'appelle M. Oben. [Cet] homme travaille à la poste. [Sa] femme est infirmière.
 Hier soir, ils sont venus dans [notre] salon et ils ont mangé avec [nos] parents.
 « [Votre] fille est très polie », a dit Mme Oben à mon père.
@@ -142,7 +142,7 @@ Le malade va [à l']hôpital de district.
 Je vais [chez] le dentiste cet après-midi.
 Je ne te vois pas : tu es [derrière] le mur.
 Tournez [à droite] après le pont, pas à gauche.
-Papa rentre [aux] champs ce matin.
+Papa part [aux] champs ce matin.
 Mon banc est au milieu, [entre] le banc de Paul et le banc d'Ali.
 + à le ~ "À le" becomes "au". ; dans ; à les ~ "À les" becomes "aux".
 T A taxi driver must know where people go and why. | Sort the places by the word that comes after "je vais".
@@ -359,7 +359,7 @@ Mes voisins [vont] creuser un puits.
 Tu vas [jeter] ce sac à la poubelle.
 Vous [allez] arroser les fleurs.
 Il va [faire] très chaud cet après-midi.
-+ jetes ; fait ~ After "va", use the infinitive. ; aller ~ You need a form that agrees with the subject.
++ jettes ; fait ~ After "va", use the infinitive. ; aller ~ You need a form that agrees with the subject.
 S Sometimes "aller" means going to a place, sometimes it announces the future. | Tap the two verbs that announce the future.
 Nous [allons arroser] les plantes, puis aller au lit.
 Regarde le ciel : il [va pleuvoir] dans une minute.
@@ -386,9 +386,9 @@ i Ne... jamais: never. Ne... plus: no longer, no more. Ne... rien: nothing. Ne..
 i In the past, jamais, plus and rien come before the past participle, but personne comes after it: je n'ai rien vu, je n'ai vu personne.
 V Say no in different ways: read the rest of the sentence. | Complete each sentence.
 Je n'ai [jamais] vu la neige de ma vie.
-Le téléphone est cassé : il ne marche [plus].
+Mon téléphone est tombé hier : depuis, il ne marche [plus].
 La boîte est vide : il n'y a [rien] dedans.
-Tous les élèves sont partis : il n'y a plus [personne].
+Tous mes amis sont partis : je ne joue plus avec [personne].
 Elle est végétarienne depuis toujours : elle n'a [jamais] mangé de viande.
 Ce message est trop compliqué : je n'y comprends [rien].
 Grand-père a quitté Buea : il n'habite [plus] ici.
@@ -439,7 +439,7 @@ Le rendez-vous est [dimanche] à quinze heures.
 Ali attend devant [la poste] {samedi}.
 Peter apporte son ballon et dix [bananes].
 C'est [le père] d'Ali qui prépare le koki.
-Ali attend Peter à [cinq heures] {du soir}.
+Ali attend Peter à [cinq heures] {de l'après-midi}.
 Peter apporte [deux] oranges et un ballon.
 Ali écrit à [Paul] pour l'inviter.
 `, { classe: { curriculum: "CM-EN", level: "FORM_2" } });

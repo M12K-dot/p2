@@ -47,7 +47,7 @@ You broke a plate: you tell the truth and say [sorry].
 Your brother cooked for you: you [thank] him.
 Your mother is on the telephone: you [wait] for your turn to speak.
 The baby is asleep: you turn the radio [down].
-Your father forgot your fees form: you [remind] him politely.
+Your father forgot to sign your form: you [remind] him that it is due tomorrow.
 Grandmother cannot thread the needle: you [help] her.
 + insult ; hide ~ Hiding a problem makes it grow. ; shout ; up ~ That would wake the baby.
 S Some orders are fair, others put a child in danger. | In each sentence, touch the order that a child should report to a trusted adult.
@@ -106,11 +106,11 @@ S Form 1B is choosing its class prefect. Some reasons are good, others are not. 
 [A girl cannot lead], {says one voice, although Limunga is fair}.
 P The class writes its own charter. | Put the words of each rule in order.
 We listen > to the person > who is speaking > before we answer.
-We put > our rubbish > in the bin > after every break.
+After every break, > we put > our rubbish > in the bin.
 We do not > laugh at > a wrong answer > in class.
 Anyone who > breaks a chair > tells the form master > the same day.
-Our prefect > speaks for us > to the teachers > without fear.
-We give back > what we borrow > in good condition > on the agreed day.
+Our prefect > speaks for us > when a teacher > asks our opinion.
+We give back > what we borrow > before > the agreed day.
 X The taps of a school in Limbe were always broken. Students found a solution. | Complete the story.
 Every week a tap was broken, and water [flowed] all night. The bill went up, so there was less money for [books].
 The class prefects asked for a [meeting] with the principal. They proposed a team of students to check the taps after each [break].
@@ -136,7 +136,7 @@ R Losing or lacking a paper closes doors. | Match each situation with the docume
 Proving that Ngwa was born in Wum in 2014 => a birth certificate
 Proving that two people are husband and wife => a marriage certificate
 Settling the property of a dead grandfather => a death certificate
-Showing who you are to a police officer at the age of 25 => a national identity card
+Carrying the card that every adult citizen must have => a national identity card
 Travelling by air to a country far away => a passport
 Showing what marks you got last term => a report card
 G Use the law of December 2024 and a calendar. | Set each answer.
@@ -173,7 +173,7 @@ Before crossing, > I stop, > I look > and I listen.
 A citizen > has rights, > but also > duties.
 I vote > for the best > class prefect, > not for my friend.
 If I find > a lost bag, > I take it > to the office.
-We clean > our street > together > every last Saturday.
+Every last Saturday, > we clean > our street > together.
 @ c04 The symbols of the nation
 = cz1-symbols Flag, motto, anthem and seal
 i The flag has three equal vertical stripes, green, red and yellow, with one gold star in the middle of the red stripe.
@@ -191,7 +191,7 @@ R Each symbol says something about us. | Match each symbol with its meaning.
 the green stripe => the great forests of the south
 the red stripe => the unity of the people
 the yellow stripe => the sun and the savannahs of the north
-the gold star => one single country, no longer two states
+the gold star => a single light since 1975, where two shone before
 the anthem => a song of love and loyalty to the country
 the motto => three words that sum up the ideals of the nation
 the seal => a mark that proves an official document is genuine
@@ -297,7 +297,7 @@ i Thin plastic bags that do not rot have been banned in Cameroon since 2014.
 T Rubbish is not always useless. | Sort each object: what is the best thing to do with it?
 Turn it into compost :: plantain peelings ; dead leaves ; leftover vegetables ; eggshells
 Use it again or repair it :: a glass jar with its lid ; a shirt that is too small ; a chair with a loose leg
-Have it recycled :: a crushed drink can ; old newspapers ; empty plastic bottles
+Have it recycled :: a crushed drink can ; a pile of old newspapers ; plastic bottles cracked at the bottom
 Hand it over for special treatment :: used batteries ; old medicines ; needles from a health centre
 O In Limbe, a neighbourhood had a flood after each heavy rain. | Put the events in order, from cause to solution.
 people throw plastic bags into the gutter > the bags form a plug under the small bridge > heavy rain falls in July > the blocked water enters the houses > mosquitoes multiply in the puddles > the residents hold a meeting under the mango tree > teams empty the gutter with shovels > the council places bins at each corner > the next rain runs down to the sea
@@ -311,9 +311,9 @@ Waste that can be recycled in 10 weeks => 30 kg | 0 60 1
 V A poster is being prepared for the clean-up day. | Complete each sentence.
 Carry a cloth [bag] to the market.
 Wash your hands with [soap] before eating.
-Cover the [bin] to keep the flies away.
+Throw your rubbish into the [bin] and close the lid.
 Empty any [puddle] where mosquitoes breed.
-Use the [latrine], never the bush.
+When you need the toilet, use the [latrine], never the bush.
 Sweep the [yard] every morning.
 Do not [burn] plastic: its smoke is poisonous.
 + hide ; moon ; perfume ; wall

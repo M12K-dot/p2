@@ -83,7 +83,7 @@ Later, she makes her large files smaller with a [compression] tool.
 At the end of the week, a [backup] program copies everything to another disk.
 + joystick ; spreadsheet ~ A spreadsheet is for tables and sums, not for letters. ; fan ; barcode
 O Between the power button and the desktop, a lot happens. | Put the starting steps, called the boot process, in order.
-The user presses the power button > The power supply feeds the motherboard > The processor runs the first program from the ROM > This first program tests the memory and the devices > The operating system is found on the disk > The operating system is loaded into the RAM > The login screen appears > The user types a password > The desktop appears
+The user presses the power button > The power supply feeds the motherboard > The processor runs the start-up program kept in ROM > The start-up program tests the memory and the devices > The operating system is found on the disk > The operating system is loaded into the RAM > The login screen appears > The user types a password > The desktop appears
 = cs2-sensors Sensors, embedded systems and the cloud
 i A sensor measures something real: heat, light, movement, sound. An embedded system is a small computer hidden inside another machine.
 i The Internet of Things joins such objects to the Internet. Cloud computing means using storage and programs on distant computers.
@@ -107,8 +107,8 @@ Kome reads with her fingers: [braille display] {projector} {touch screen without
 Dione cannot speak: [program that reads aloud what she types] {microphone} {headphones}
 V Paul writes his report in the cloud. | Complete each sentence.
 The file is kept on a distant [server], not on Paul's flash drive.
-To reach it, Paul needs a [connection] to the Internet.
-He proves who he is with his [account] name and his password.
+To reach the file, Paul needs a [connection] to the Internet.
+Paul proves who he is with his [account] name and his password.
 If his laptop is stolen, the file is still [safe] online.
 Two classmates can write in the same document at the same [time].
 Without any network, the cloud becomes [unreachable].
@@ -165,7 +165,7 @@ Speaker notes => reminders that only the speaker sees
 A slide show => full-screen display in front of the audience
 A handout => paper copy given to the listeners
 O Form 2 must present the falls of the Menchum. | Put the steps in order.
-Choose the subject > Look for facts and pictures > Write a plan > Choose a template > Create the slides with text and pictures > Add a few transitions > Rehearse the talk > Present the slide show to the class
+Choose the subject > Look for facts and pictures > Write a plan > Create the slides that follow the plan > Add a few transitions between the finished slides > Rehearse the talk > Present the slide show to the class
 T One job, one program. | Sort each task under the best software.
 Word processor :: a letter to the mayor ; a story of five pages ; the minutes of a meeting
 Spreadsheet :: the marks of forty students ; the budget of a journey ; the daily sales of a shop
@@ -238,7 +238,7 @@ Create the document online > Share the link with the group > Give each member on
 i Authentication means proving who you are: something you know (password), something you have (phone, card) or something you are (fingerprint).
 i A backup is a second copy kept in another place. A copy on the same disk protects nothing.
 T To open a door or an account, there are three kinds of proof. | Sort each proof.
-Something you know :: a password ; a secret PIN ; the answer to a private question ; a drawing pattern
+Something you know :: a password ; a secret PIN ; the answer to a private question ; an unlock pattern drawn with the finger
 Something you have :: a bank card ; a badge ; a phone that receives a code ; a small USB security key
 Something you are :: a fingerprint ; the shape of your face ; your voice ; the iris of your eye
 S A thief's program tries names, dates and common words first. | On each line, touch the strongest password.
@@ -286,7 +286,7 @@ Population of Cameroon: [the national institute of statistics] {a guess on a for
 Meaning of an English word: {a football page} [a dictionary] {a shop}
 Rules of a scholarship: {a stranger's message} [the ministry in charge] {a dream}
 O Before a scholarship interview, Fonyuy looks after her digital identity. | Put the steps in order.
-Type your own name in a search engine > Read the results > List the photos and comments that harm you > Delete the ones that you posted > Ask a friend to remove a photo that you did not post > Make your accounts private > Search for your name again a week later
+Type your own name in a search engine > Read the results > List the photos and comments that harm you > Delete from the list everything that you posted yourself > Ask your friends to remove what is still on the list > Search for your name again a week later > Go to the interview with a clean profile
 # Numbers in the machine
 @ k06 Binary and units
 = cs2-binary Counting with 0 and 1

@@ -315,7 +315,7 @@ Tripalmitin: 51 CO₂ produced for 72.5 O₂ used. RQ, to one decimal place => 0
 RQ 0.7 and 50 cm³ of O₂ used. CO₂ produced => 35 cm³ | 0 100 1
 ATP gained by yeast from 5 glucose without oxygen => 10 | 0 100 1
 O A respirometer measures the oxygen used by germinating seeds. | Put the steps in order.
-Place soda lime in the tube to absorb carbon dioxide > Weigh the germinating seeds and place them on a gauze > Put an equal volume of glass beads in the control tube > Close both tubes and stand them in a water bath > Wait ten minutes for the temperature to settle > Mark the level of the coloured liquid > Read how far the liquid has moved after twenty minutes > Calculate the oxygen used per gram per hour
+Place soda lime in the tube to absorb carbon dioxide > Weigh the germinating seeds and place them on a gauze > Put in the control tube glass beads of the same volume as the seeds > Close both tubes and stand them in a water bath > Wait ten minutes for the temperature to settle > Mark the level of the coloured liquid > Read how far the liquid has moved after twenty minutes > Calculate the oxygen used per gram per hour
 B In a class experiment, seeds in a respirometer use oxygen at different temperatures, in mm³ per gram per hour. At 5 °C: 20. At 15 °C: twice as much. At 25 °C: twice the value at 15 °C. At 35 °C: 140. At 45 °C: 50 less than at 35 °C. Boiled seeds at 25 °C: 0. | Raise each bar to the oxygen uptake.
 5 °C = 20
 15 °C = 40
@@ -368,13 +368,13 @@ Triose phosphates that stay to rebuild RuBP => 10 | 0 50 1
 T Rice and maize grow side by side near Ndop, but not in the same way. | Sort each feature.
 C3 plant :: the first stable product has three carbon atoms ; Rubisco fixes the CO₂ of the air directly ; photorespiration is high on hot, dry days ; rice ; bean
 C4 plant :: the first stable product has four carbon atoms ; PEP carboxylase fixes the CO₂ first ; large bundle sheath cells full of chloroplasts ; very little photorespiration ; maize ; sugar cane
-B Rates of photosynthesis are measured in arbitrary units. In dim light at 0.04% CO₂ and 25 °C: 10. In bright light at 0.04% CO₂ and 25 °C: three times as much. In bright light at 0.4% CO₂ and 25 °C: twice the previous value. In bright light at 0.4% CO₂ and 15 °C: 20 less than at 25 °C. In dim light at 0.4% CO₂ and 25 °C: 10, because light is then limiting. In bright light at 0.4% CO₂ and 50 °C: 5. | Raise each bar to the rate.
+B Rates of photosynthesis are measured in arbitrary units. In dim light at 0.04% CO₂ and 25 °C: 10. In bright light at 0.04% CO₂ and 25 °C: three times as much. In bright light at 0.4% CO₂ and 25 °C: twice the previous value. In bright light at 0.4% CO₂ and 15 °C: 20 less than at 25 °C. In bright light at 0.4% CO₂ and 50 °C: 5. In dim light at 0.4% CO₂ and 25 °C: 10, because light is then limiting. | Raise each bar to the rate.
 Dim = 10
 Bright = 30
 Bright, CO₂ = 60
 Same, 15 °C = 40
-Dim, CO₂ = 10
 Same, 50 °C = 5
+Dim, CO₂ = 10
 X Melvin Calvin's team gave radioactive carbon dioxide to the alga Chlorella and stopped the reactions after a few seconds. | Complete the account.
 The cells were killed in hot [ethanol] at different times.
 The compounds were separated by two-way [chromatography] and located with a photographic film.

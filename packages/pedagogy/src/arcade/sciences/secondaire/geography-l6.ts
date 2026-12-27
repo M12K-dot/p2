@@ -160,7 +160,7 @@ Signs of rejuvenation :: a knickpoint with rapids in the lower course ; paired t
 Signs of a flooded or filled valley :: a drowned estuary, or ria ; thick alluvium over an old deep channel ; a wide mouth where tides enter
 Normal features of a graded river :: a smooth concave long profile ; meanders that wander over a flood plain ; load that becomes finer downstream
 O The sea level falls by thirty metres. The river reacts slowly, from its mouth to its source. | Put the stages in order.
-a graded river reaches the sea with a smooth profile > the sea level falls > the river flows down a new steep section at the coast > the steep section begins to erode downwards > a knickpoint forms at the head of the steep section > the knickpoint moves upstream > the old flood plain is left high and dry as a terrace > the river builds a new flood plain at a lower level
+a graded river reaches the sea with a smooth profile > the sea level falls > the river has to flow down a new steep section at the coast > fast water cuts into the steep section > the knickpoint at the head of the steep section moves upstream > the old flood plain is left high and dry as a terrace > the river builds a new flood plain at a lower level > the long profile is smooth again, down to the new sea level
 R Learn the exact terms before you draw the diagram. | Match each term with its meaning.
 competence => the size of the largest stone the river can move
 capacity => the total amount of load the river can carry
@@ -216,10 +216,10 @@ Atacama => a cold ocean current along the coast and a high mountain wall
 Gobi => the great distance from any ocean
 Sahara => dry air that sinks in the subtropical high-pressure belt
 Patagonia => the rain shadow of the southern Andes
-Antarctica => air too cold to hold water vapour
+Antarctica => air too cold to hold much water vapour
 Mojave => the rain shadow of the Sierra Nevada
 O Snow falls in a hollow near a mountain top. Thousands of years pass. | Put the birth of a corrie lake in order.
-snow gathers in a shaded hollow > the snow of many years is packed into ice > the ice grows thick enough to move > frozen blocks are plucked from the back wall > stones under the ice scrape and deepen the floor > the climate becomes warmer > the ice melts > water fills the deep hollow behind its rock lip
+snow gathers in a shaded hollow > the snow of many years is packed into ice > the ice grows thick enough to move > the moving ice plucks the back wall and scrapes the floor of the hollow > the climate becomes warmer > the ice melts > water fills the deep hollow behind its rock lip
 V Fill in the notes of a trip from Kilimanjaro to the Sahara. | Complete each sentence.
 The balance between snow gained and ice lost is the glacier [budget].
 The zone where a glacier gains more snow than it loses is the zone of [accumulation].
@@ -232,7 +232,7 @@ A gentle rock slope at the foot of a desert mountain is a [pediment].
 # Climate, soils and ecosystems
 @ g05 The atmosphere at work
 = gy6-heat Heat budget, lapse rates and stability
-i The atmosphere is heated mainly from below: the ground absorbs short-wave radiation from the sun and gives off long-wave radiation, conduction and convection.
+i The atmosphere is heated mainly from below: the ground absorbs short-wave radiation from the sun, then passes heat to the air by long-wave radiation, conduction and convection.
 i Unsaturated rising air cools by about 10 °C per 1,000 m (dry adiabatic lapse rate); saturated air cools more slowly, about 6 °C per 1,000 m, because condensation gives off latent heat.
 i If the surrounding air (environmental lapse rate) cools faster than a rising parcel, the parcel stays warmer and keeps rising: the air is unstable. A temperature inversion is very stable.
 G Use 10 °C per 1,000 m for dry air and 6 °C per 1,000 m for saturated air. | Work out and set the value.
@@ -284,7 +284,7 @@ i Af: rain all year. Am: monsoon. Aw: dry winter. BW: desert. BS: steppe. Cs: dr
 i Any classification simplifies. Altitude modifies climates: Bamenda has a tropical highland climate, cooler than its latitude suggests.
 R Letters save space, but you must be able to read them. | Match each type with the station that illustrates it.
 Af => Singapore: hot, no month under 60 mm
-Am => Mumbai: a short dry season and a monsoon of over 2,000 mm
+Am => Douala: a short dry season, but over 3,000 mm of rain a year
 Aw => Garoua: hot, with a dry winter
 BWh => Khartoum: hot desert
 BSh => the edge of the Sahel: hot, with a poor, short rainy season

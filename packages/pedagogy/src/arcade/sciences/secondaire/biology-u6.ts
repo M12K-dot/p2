@@ -276,7 +276,7 @@ i Double fertilisation: one male nucleus joins the egg cell (zygote, 2n), the ot
 i Photoperiodism: phytochrome exists as Pr and Pfr. Red light changes Pr to Pfr, far-red light changes Pfr to Pr. Short-day plants flower when the night is longer than a critical length.
 i Growth curves are often sigmoid: slow, rapid, then slowing down.
 O A grain of pollen lands on a compatible stigma of lily. | Put the events in order.
-The pollen grain absorbs water and germinates > The pollen tube grows through the style, guided by its nucleus > The generative nucleus divides into two male nuclei > The tube enters the ovule by the micropyle > One male nucleus fuses with the egg cell > The other male nucleus fuses with the two polar nuclei > The triploid nucleus divides and forms the endosperm > The integuments harden into the seed coat
+The pollen grain absorbs water and germinates > The pollen tube grows through the style, guided by its nucleus > The generative nucleus divides into two male nuclei > The tube enters the ovule by the micropyle > One male nucleus fuses with the egg cell and the other with the two polar nuclei > The zygote grows into an embryo while the triploid nucleus forms the endosperm > The integuments harden into the seed coat around the mature embryo
 G Maize has 2n = 20. | Set the number of chromosomes, or the value asked.
 Nucleus of a cell of the embryo => 20 | 0 100 1
 Nucleus of a cell of the endosperm => 30 | 0 100 1

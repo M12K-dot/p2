@@ -353,7 +353,7 @@ Style convenable :: Cette idée mérite d'être nuancée. ; Il convient d'abord 
 Style à éviter :: Moi, je trouve ça nul. ; Y a plein de gens qui galèrent. ; Bon, passons à autre chose. ; C'est super important, quoi. ; Les vieux, ils comprennent rien.
 X Le paragraphe défend l'idée que l'erreur est utile. | Complète avec les mots qui relient les idées.
 [D'abord], l'erreur est une étape normale de tout apprentissage. [En effet], personne n'a marché sans tomber.
-[De même], un pianiste joue mille fausses notes avant son premier concert.
+Le pianiste, [lui aussi], joue mille fausses notes avant son premier concert.
 [Certes], une faute peut coûter cher ; [mais] celui qui n'ose rien n'apprend rien.
 [C'est pourquoi] un bon maître corrige sans humilier.
 + à cause de ~ « À cause de » est suivi d'un nom. ; quoique ; au contraire de

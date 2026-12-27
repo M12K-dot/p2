@@ -188,7 +188,7 @@ Crop A: 200 - 5d. Crop B: 150 - 2.5d. Curves cross at => 20 km | 0 100 5
 Rice yield up from 1.5 to 4.5 t per hectare. Multiplied by => 3 | 0 10 0.5
 T "Discuss agricultural intensification to fight food crises" (2025 paper). | Put each fact in the right group.
 Intensification technique :: a second rice crop thanks to a canal ; maize seeds improved by a research station ; compost and urea placed at the foot of each plant ; dairy cows fed in a stable with cut grass
-Extension of farmland :: a new village clears forest near Yokadouma ; a dry marsh is turned into fields ; cattle are taken to an empty plateau
+Extension of farmland :: a new village clears forest near Yokadouma ; a marsh is drained and turned into fields ; cattle are taken to an empty plateau
 Undesirable effect of intensification :: nitrates in the wells ; salt on badly drained fields ; small farmers in debt after buying seeds
 S Von Thunen wrote in 1826. What remains of his rings? | In each sentence, touch the fact that WEAKENS the model today.
 {Vegetables still surround Yaounde}, but [refrigerated lorries bring carrots from Dschang].

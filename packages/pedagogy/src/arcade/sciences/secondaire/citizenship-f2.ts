@@ -35,7 +35,7 @@ V In the palace of a Fon, everyone knows their role. | Complete each sentence.
 The [Fon] is the ruler of the people and guardian of custom.
 Experienced elders, the [notables], give him advice.
 The large house where he lives and receives people is the [palace].
-Family land is shared out with the help of the [quarter head].
+The ruler's representative in one part of the village is the [quarter head].
 The [town crier] walks round with a gong to announce news.
 After a quarrel, both sides may share a [kola nut] as a sign of peace.
 The dances and masks kept from the ancestors form a [heritage].
@@ -139,7 +139,7 @@ S A radio listener asks questions about nationality. Some answers given by calle
 {Refugees receive protection}; [they become citizens on the day they arrive].
 [Only people born in the capital are true citizens], {adds another}.
 O Pedro, a foreign teacher, has decided to become a Cameroonian. | Put the steps in order.
-Pedro settles in Bafoussam to teach > Pedro lives in Cameroon for five years > Pedro gathers the documents for the application > Pedro hands in the application > the authorities check Pedro's conduct > a decree grants Pedro the nationality > Pedro receives a national identity card > Pedro registers on the electoral list
+Pedro settles in Bafoussam to teach > Pedro lives in Cameroon for five years > Pedro gathers the documents for the application > Pedro hands in the application > the authorities check Pedro's conduct > a decree grants Pedro the nationality > Pedro receives a national identity card
 = cz2-unity Many peoples, one nation
 i Cameroon has more than 200 languages and many religions. English and French are the official languages, equal in status.
 i National unity does not mean being all alike. It means living under the same laws, with the same rights and the same respect.
@@ -290,7 +290,7 @@ T When a conflict breaks out, words can put the fire out or feed it. | Sort each
 It calms things down :: "Tell me what upset you." ; "I was wrong, I am sorry." ; "Let us ask someone neutral." ; "Can we find a solution for both of us?" ; "I felt sad when you laughed."
 It makes things worse :: "You always lie!" ; "My brothers will find you." ; "Your whole family is the same." ; "Shut up when I am talking!" ; "I will take revenge."
 O Two Form 2 students, Nges and Obi, fight over a broken calculator. | Put the steps of the mediation in order.
-the mediator separates Nges and Obi and lets them calm down > the mediator reminds them of the rules: no insults, no interrupting > Nges explains his point of view > Obi explains hers in turn > the mediator sums up the two versions > the two students look for possible solutions > Nges and Obi choose the solution they both accept > the agreement is written down and signed > a week later, the mediator checks that the agreement is kept
+the mediator separates Nges and Obi and lets them calm down > the mediator tells Nges and Obi the rules: no insults, no interrupting > Nges speaks first and gives his version > Obi speaks next and gives her version > the mediator sums up the two versions > the two students look for possible solutions > Nges and Obi choose the solution they both accept > the agreement is written down and signed > a week later, the mediator checks that the agreement is kept
 R Every conflict has a cause. Finding it is half the solution. | Match each conflict with its cause.
 Two sisters want the same dress on the same day. => one object for two people
 Tabe calls Kien "Shorty" every morning. => a lack of respect
@@ -329,7 +329,7 @@ S In the same corridor, seven witnesses react. | In each line, touch the reactio
 P A class in Bali writes a pact against bullying. | Put the words in order.
 We never > film > a person > who is being hurt.
 If you see > something, > tell an adult > you trust.
-Nobody > eats alone > in our class > at break.
+At break, > nobody > has to > eat alone.
 A joke > stops being funny > when one person > cries.
 We believe > the person > who dares > to speak.
 We help > the victim > without > becoming violent.

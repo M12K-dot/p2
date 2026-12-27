@@ -347,7 +347,7 @@ i The federal government kept foreign affairs, defence, money, higher education 
 T The constitution shared out the work. | Sort each responsibility.
 Federal government :: defence and the army ; relations with foreign countries ; the currency ; the Federal University of Yaounde
 Governments of the two states :: primary schools ; local councils ; roads inside the state
-Special institution of West Cameroon :: the House of Chiefs ; customary courts ; a premier called prime minister, with an office in Buea
+Special institution of West Cameroon :: the House of Chiefs ; judges who apply English common law ; a prime minister with an office in Buea
 F The life of the federation was marked by one change after another. | Place each event next to its date.
 Oct. 1961 @ The Federal Republic is born
 1962 @ The CFA franc replaces the pound in West Cameroon
@@ -357,10 +357,10 @@ Oct. 1961 @ The Federal Republic is born
 1968 @ Muna becomes prime minister of West Cameroon
 1970 @ Muna replaces Foncha as vice-president
 May 1972 @ A referendum ends the federation
-G Numbers show the weight of each state. In the Federal Assembly, each member spoke for about 80,000 people. | Set each counter.
+G Numbers show the weight of each state. In the Federal Assembly, each member spoke for about 80,000 people. In Buea, the House of Assembly of 1959 had 26 members, and 11 seats were added in 1961. | Set each counter.
 Members sent by East Cameroon to the Federal Assembly => 40 | 0 100 1
 Members sent by West Cameroon to the Federal Assembly => 10 | 0 100 1
-Members of the House of Assembly of West Cameroon => 37 | 0 100 1
+Members of the House of Assembly in Buea after 1961 => 37 | 0 100 1
 States in the federation => 2 | 0 10 1
 Length of the federation, from 1961 to 1972 => 11 years | 0 50 1
 Year the CNU became the only party => 1966 | 1950 2000 1

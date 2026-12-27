@@ -49,8 +49,8 @@ Gustav Nachtigal => the explorer who hoisted the German flag in 1884
 Edward Hewett => the British consul who arrived too late
 Mary Slessor => a Scottish missionary who worked at Calabar
 T The work of the first missionaries had many sides. | Sort each action.
-Education :: classes in reading and writing ; a printing press at Bimbia ; the translation of the Bible into Duala ; young men trained as teachers
-Religion :: the founding of the Bethel church ; the baptism of the first converts ; attacks on the worship of ancestors
+Education :: classes in reading and writing ; a primary school opened at Bimbia ; spelling books printed in Duala ; young men trained as teachers
+Religion :: the founding of the Bethel church ; the baptism of the first converts ; sermons against the worship of ancestors ; the translation of the Bible into Duala
 Economic and social life :: a new way of making bricks ; new fruit trees such as mango and avocado ; the fight against human sacrifice ; houses for freed slaves at Victoria
 C The first missions stayed on the coast; later ones moved inland. Victoria and Bimbia lie on the sea, at the foot of Mount Cameroon; Douala is on the Wouri; Kribi, further south, received American Presbyterians nearby; Bali, in the Grassfields, welcomed the Basel Mission in 1903; Foumban, the Bamum capital, in 1906. | Place each station on the map.
 Victoria @ 9.2 4
@@ -105,7 +105,7 @@ annexation => taking a territory and making it part of one's own
 the Scramble => the race of Europeans to share out Africa
 T Berlin changed Europe's relations and Africa's future. | Sort each fact.
 Decision of the conference :: free trade in the Congo basin ; ships of all nations on the Niger ; the slave trade must be stopped ; new coastal claims must be announced
-Effect on Africa :: borders that cut peoples in two ; military expeditions inland ; the end of independence for most kingdoms ; new languages of administration
+Effect on Africa as a whole :: borders that cut peoples in two ; the end of independence for most kingdoms ; new languages of administration in every region
 Effect on Kamerun :: German agents hurry towards the interior ; a boundary is agreed step by step with the British ; expeditions march north to reach Lake Chad
 S A pupil mixed the resolutions of Berlin with the rest of the story. | In each sentence, touch the resolution adopted at Berlin.
 {Snow fell on the city}, and [traders of all nations could enter the Congo basin].
@@ -132,13 +132,13 @@ F The Germans took more than twenty years to control the country. | Place each e
 1901 @ Buea becomes the seat of government
 1909 @ Mount Cameroon erupts and frightens the capital
 1911 @ The northern railway opens
-G The Germans left buildings, rails and reports. These figures come from the end of their rule. The northern railway was about 160 km long. | Set each counter.
-Length of the northern railway => 160 km | 0 300 10
-Year the northern railway opened => 1911 | 1880 1920 1
-Large plantations at the end of German rule, about => 58 | 0 100 1 | 2
-Workers on these plantations, about => 18 thousands | 0 50 1 | 1
+G The northern railway, 160 km long, opened in 1911. In 1913, about 60 large plantations employed about 18,000 workers. German rule ended in 1916, fifteen years after Buea became the seat of government. | Work out each number and set the counter.
 Year Buea became the seat of government => 1901 | 1880 1920 1
-German doctors in the whole colony in 1912, about => 29 | 0 200 1 | 1
+Workers on an average plantation in 1913 => 300 | 0 500 10
+Years the Germans used the northern railway => 5 years | 0 30 1
+Hours for the whole line at 20 km an hour => 8 hours | 0 24 1
+Distance covered on the line there and back => 320 km | 0 500 10
+Century of the opening of the railway => 20 | 1 21 1
 O Around 1900, a man from the Grassfields could be sent to work on the coast against his will. | Put the events in order.
 the German station asks a chief for fifty workers > the chief chooses young men from several villages > the young men walk for two weeks to the coast > a manager writes their names in a register > the workers cut the forest and plant cocoa > fever and bad food make many workers ill > the survivors receive a small wage > the survivors walk home with stories of the plantation
 = hy3-german-resistance Reactions to German rule
@@ -217,7 +217,7 @@ Farmers there were forced to grow [cotton] for the governor.
 S Why did Ethiopia win when so many others lost? | In each sentence, touch the reason for its success.
 {The Italians laughed at their enemy}; [Menelik had bought thousands of modern rifles].
 [Nobles from every province answered the call], {bringing their own food}.
-{General Baratieri's maps were wrong}, and [the Ethiopians knew every hill].
+{The mountains around Adwa are high and bare}, and [the Ethiopians knew every path].
 [About 100,000 fighters faced fewer than 20,000 men], {on a cold morning of March}.
 {Rome sent angry telegrams}, while [Menelik's spies followed each move of the enemy].
 [The emperor played one European power against another], {smiling at every visitor}.
@@ -234,17 +234,17 @@ Assimilation :: an African deputy sits in Paris in 1914 ; French law for a small
 Paternalism :: primary schools but almost no universities ; mining companies build houses for workers ; parties and votes are kept away from the people
 S Each policy had supporters and critics. | In each sentence, touch the criticism.
 {Lugard found chiefs useful for collecting taxes}, but [educated people were left out].
-[Chiefs could become tyrants], {since the British officer protected them}.
+[Chiefs could become tyrants], {though many of them were wise and fair}.
 {The Four Communes sent a deputy to Paris}; [most Africans never became citizens].
 [African languages and customs were despised], {while French literature was praised}.
 {Belgians built clinics in mining towns}, yet [no one was prepared for self-government].
-[The Aba women rose up against warrant chiefs], {who had been appointed to keep order}.
+[Warrant chiefs had no roots in Igbo custom], {though they were appointed to keep order}.
 X In 1914, a customs officer from Goree surprised the French parliament. | Complete the text with the labels.
 Blaise [Diagne] was born on the small island of Goree, off [Dakar].
 The people of the four [communes] of Senegal had the right to vote for a deputy.
 In May 1914, he became the first black [African] elected to the parliament in [Paris].
 During the First World War, he helped to recruit [soldiers] in French West Africa.
-In exchange, a law of 1916 confirmed that the inhabitants of the four towns were French [citizens].
+A law of 1916, which he had proposed, confirmed that the inhabitants of the four towns were French [citizens].
 + Lugard ~ Lugard was a British governor. ; London ; emirs ; slaves
 R Colonial rule had its own vocabulary. | Match each word with its meaning.
 a resident => the British officer placed beside an emir
@@ -295,7 +295,7 @@ T A historian separates the deep causes from the spark. | Sort each fact.
 Alliances and rivalries :: Italy joins Germany and Austria-Hungary in 1882 ; France quarrels with Germany over Morocco ; Britain moves closer to France in 1904 ; Germany and Britain race to build battleships
 Nationalism :: Serbs dream of a great Slav state ; the French want Alsace-Lorraine back ; Czechs ask for rights in the Austrian empire
 Immediate cause :: a student shoots an archduke ; Austria-Hungary sends an ultimatum to Serbia ; a bomb misses the car in the morning
-O A shot fired in a small town led to a world war in six weeks. | Put the events in order.
+O A shot fired in a Balkan city led to a world war in six weeks. | Put the events in order.
 Archduke Franz Ferdinand is killed at Sarajevo > Austria-Hungary sends an ultimatum to Serbia > Austria-Hungary declares war on Serbia > Russia calls up its army > Germany declares war on Russia > Germany declares war on France > German troops enter Belgium > Britain declares war on Germany
 S The Treaty of Versailles had 440 articles. Some of its terms are summarised here. | In each sentence, touch the punishment imposed on Germany.
 {The delegates met in the Hall of Mirrors}: [Germany must pay for the damage].
@@ -332,12 +332,12 @@ Banyo @ 11.8 6.75
 Yaounde @ 11.5 3.9
 Mora @ 14.1 11
 X For a short time, two countries tried to govern the same colony together. | Complete the text with the labels.
-After the capture of [Douala], General [Dobell] administered the occupied area for both allies.
+After the capture of the port of [Douala] in September 1914, General [Dobell] administered the occupied area for both allies.
 Rule by two powers over one territory is called a [condominium].
 But the allies did not trust each other. [France] wanted most of the land, which its troops from Equatorial Africa had crossed.
 Britain was busy with the war in [Europe] and was mainly interested in a strip along the border of [Nigeria].
 On 4 March 1916, they drew a [line] from Lake Chad to the sea.
-The people of the country were never [asked].
+The people of the country were never [asked] for their opinion.
 + Belgium ; Yaounde ; paid ~ The question was not money, but consent. ; Bismarck ~ Bismarck died in 1898.
 T Cameroonians took part in this war, willingly or not. | Sort each fact.
 Role of Cameroonians :: thousands of porters carry food and shells ; Beti soldiers follow the Germans to Spanish Guinea ; guides show paths to the Allies ; villagers feed the troops
@@ -373,7 +373,7 @@ The French part covered about [four fifths] of the territory.
 i Pan-Africanism calls for the unity and freedom of all people of African origin. Henry Sylvester Williams, W. E. B. Du Bois and Marcus Garvey were pioneers.
 i After 1918, poverty, fear and anger helped dictators to power: Mussolini in Italy (1922), Stalin in the Soviet Union, Hitler in Germany (1933).
 i In October 1935, Mussolini attacked Ethiopia. The League of Nations failed to stop him. Africans everywhere were shocked.
-F From London to Manchester, an idea grew in strength. | Place each event next to its date.
+F Between 1900 and 1945, the idea of African unity grew while dictators rose in Europe. | Place each event next to its date.
 1900 @ The first Pan-African Conference meets in London
 1914 @ Marcus Garvey founds his association in Jamaica
 1919 @ Du Bois holds a Pan-African Congress in Paris

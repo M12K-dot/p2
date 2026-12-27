@@ -15,7 +15,7 @@ S Read "Returning". "They have painted the station blue. / The boy who sold me o
 {"Sir" shows friendship.} [The word "sir" shows distance.]
 T The same poem, "Returning": a station painted blue, an orange seller who sells telephones, a mango tree replaced by a bank, a man who asks the way to his own street. | Sort these notes for an answer.
 What the poem says (content) :: a man comes back to his home town ; everything familiar has changed ; he has become a stranger at home
-How it says it (technique) :: short, end-stopped statements ; the mango tree "is now" a bank: a metaphor for change ; free verse close to ordinary speech ; an ironic final line
+How it says it (technique) :: short, plain statements ; the mango tree "is now" a bank: a metaphor for change ; unrhymed lines close to ordinary speech ; an ironic final line
 Effect on the reader :: we share his quiet shock ; we smile, then feel sad ; we wonder about our own home
 O Twenty minutes for an unseen poem. | Put the steps of the method in order.
 Read the title and guess what the poem may be about. > Read the whole poem once without writing. > Read the poem again and ask who speaks, to whom and where. > Underline striking words and images, and the line where the mood turns. > Decide in one sentence what the poem suggests. > Write the answer, one idea in each paragraph, with short quotations. > Check that each quotation is copied exactly.
@@ -175,7 +175,7 @@ The audience remembers her first remark and feels its bitter [irony].
 @ l04 African drama and its themes
 = li5-african-drama Drama in Africa
 i African playwrights mix written drama with festival, music, dance, mime, proverbs and storytelling. Wole Soyinka (Nigeria) received the Nobel Prize in Literature in 1986, the first Black African to do so.
-i Bole Butake's Lake God (1986) recalls the disaster of Lake Nyos of the same year; And Palm-Wine Will Flow (1990) shows a Fon brought down by his own excesses.
+i Bole Butake's Lake God (1986) recalls the disaster of Lake Nyos of the same year; And Palm-Wine Will Flow (1990) shows the women of a land bringing down a tyrannical Fon.
 R A festival of African theatre publishes its programme. | Match each play to its description.
 The Lion and the Jewel, by Wole Soyinka => an old chief and a young teacher court the beautiful Sidi
 The Gods Are Not to Blame, by Ola Rotimi => the Greek story of Oedipus moved to Yoruba land
@@ -186,7 +186,7 @@ Lake God, by Bole Butake => a Fon neglects a ritual that his people hold sacred
 T A play for the page only? Never. | Sort these elements of an African performance by function.
 Link with oral tradition :: a storyteller opens the play and questions the audience ; the crowd answers in chorus ; an elder speaks in proverbs
 Music and dance :: talking drums announce the king ; a masquerade crosses the stage ; the wedding is danced, not told
-Modern stagecraft :: a spotlight isolates the dictator ; a loudspeaker replaces the voice of the State ; the stage is divided into prison and palace
+Modern stagecraft :: a spotlight isolates the dictator ; a loudspeaker shouts the orders of an invisible State ; the stage is divided into prison and palace
 S From "The Dry Tap", a satire written for this lesson. | In each line, touch the words that make fun of the powerful.
 MAYOR: {I am a modest man.} [Kiss my ring twice, not three times.]
 [MAYOR: Water is coming! I have ordered a sign.] {WOMAN: And the pump?}

@@ -78,7 +78,7 @@ July 1884 @ Germany annexes the coast
 T Why did Britain wait so long? | Sort each argument by type.
 Financial and administrative :: Parliament dislikes new expenses ; the customs revenue would not pay a governor ; few officials wish to serve in a malarial estuary
 Political and diplomatic :: Gladstone opposes further expansion ; Egypt and Ireland absorb the cabinet ; the Foreign Office and the Colonial Office disagree
-Commercial :: British firms already control most of the trade ; the Court of Equity seems sufficient ; a threat from Germany is not taken seriously
+Commercial :: British firms already control most of the trade ; the traders' own court settles their disputes well enough ; German firms are not seen as serious rivals
 S In 1881, two Duala kings explain to London why they want British laws. Their reasons are summarised here. | In each sentence, touch the motive.
 {We have written before without an answer}; [we are tired of ruling a country full of quarrels].
 [We wish to have English schools and laws], {as people have at Victoria}.
@@ -132,13 +132,13 @@ the head tax => cash that forces men to look for paid work
 the reserves => small areas left to villages after land is seized
 the Schutztruppe => expeditions that open labour markets
 the Nordbahn => 160 km of rail from Bonaberi to Nkongsamba
-G Numbers help you to measure the scale of German rule. | Set each counter.
-Land claimed for plantations in Victoria and Kumba by 1914, about => 264 thousand acres | 0 400 2 | 2
-Part of this land really cultivated, about => 48 thousand acres | 0 400 2 | 2
-Pupils in mission schools at the end of German rule, about => 40 thousands | 0 100 1 | 2
-Pupils in the four government schools, about => 800 pupils | 0 4000 50 | 1
-Year the northern railway opened => 1911 | 1880 1920 1
-Year Jesko von Puttkamer became governor => 1895 | 1880 1920 1
+G By 1914, planters claimed about 264,000 acres in Victoria and Kumba, but they cultivated only two acres out of every eleven. Mission schools had about 40,000 pupils, fifty times as many as the four government schools together. Puttkamer governed for twelve years, until 1907. | Work out each number and set the counter.
+Land really cultivated, about => 48 thousand acres | 0 400 2 | 1
+Land claimed but not cultivated, about => 216 thousand acres | 0 400 2 | 1
+Pupils in the four government schools together, about => 800 pupils | 0 4000 50 | 1
+Average number of pupils in one government school, about => 200 pupils | 0 1000 10 | 1
+Year Puttkamer became governor => 1895 | 1880 1920 1
+Year the northern railway opened, sixteen years after that => 1911 | 1880 1920 1
 S The Reichstag debates the colony in 1906. An imaginary report summarises both sides. | In each sentence, touch the criticism of colonial policy.
 {The minister praises the port of Douala}; [a deputy reads a list of dead plantation workers].
 [The companies pay almost nothing for vast territories], {replies the socialist speaker}.
@@ -148,7 +148,7 @@ S The Reichstag debates the colony in 1906. An imaginary report summarises both 
 [Officers are judge and accuser at the same time], {which the war office finds practical}.
 T Weigh the legacy: who gained, who lost? | Sort each fact.
 Lasting equipment :: two railway lines ; a deep-water quay ; an agricultural research garden ; the first detailed maps
-Social cost :: villages emptied of their young men ; porters dying on the Kribi road ; elephants and wild rubber almost used up ; Bakweri families crowded into reserves
+Human and environmental cost :: villages emptied of their young men ; porters dying on the Kribi road ; elephants and wild rubber almost used up ; Bakweri families crowded into reserves
 Cultural effect :: Duala and Bali used in mission schools ; Christian parishes far inland ; a small group of clerks who read German
 = hy6-german-resistance Why did resistance to German rule fail?
 i Primary resistance defended independence: Hickory Town (1884), Buea (1891-1894), Bafut and Mankon (1891-1907), Tibati and Ngaoundere (1899-1901).
@@ -227,7 +227,7 @@ Neither the League nor the Allies consulted the [inhabitants].
 + Milner ~ Milner signed the declaration of 1919. ; camera ; kings of Bali ; Zimmermann
 P Turn your ideas into precise sentences. | Put the parts of each sentence in order.
 A mandate of class B > gave the ruling power > full administration > under international supervision
-The partition was provisional > in 1916 > but became permanent > after Versailles
+The partition of 1916 > was provisional > but became permanent > after Versailles
 Britain accepted a small share > because it wanted > French support > in other regions
 The new border > separated markets > from the farms > that supplied them
 Colonial archives show > that the negotiators > hardly knew > the peoples concerned
@@ -318,7 +318,7 @@ Congo mouth @ 12.4 -6
 P Essay sentences on historiography must be precise. | Put the parts of each sentence in order.
 Hobson blamed > a small group of financiers > who needed > new places to invest
 Robinson and Gallagher > placed Egypt > at the centre > of the partition
-The economic thesis explains > the Congo and the Rand > better than > the Sahara
+The economic thesis > fits the gold of the Rand > but hardly explains > the conquest of the Sahara
 Technology did not cause > the Scramble > but it made conquest > cheap and quick
 African rulers were not passive > since many > used one European power > against another
 No single theory > can account > for the conquest > of a whole continent
@@ -455,7 +455,7 @@ S Keynes attacked the treaty in 1919; Clemenceau defended it. Their views are su
 [The guilt clause wounds a whole nation], {which signed Brest-Litovsk without shame}.
 {A small army will keep Berlin quiet}, yet [a humiliated people will look for revenge].
 [The defeated were not allowed to negotiate], {since they had started the fire}.
-G Some figures to support an argument on Versailles. Germany lost about 13 per cent of its European territory and 10 per cent of its population. | Set each counter.
+G Some figures to support an argument on Versailles. In Europe, Germany lost about 70,000 of its 540,000 square kilometres, and about 6.5 of its 65 million inhabitants. | Work out or recall each figure and set the counter.
 Territory lost by Germany in Europe, about => 13 per cent | 0 100 1 | 1
 Population lost by Germany, about => 10 per cent | 0 100 1 | 1
 Reparations fixed in 1921 => 132 billion marks | 0 300 2

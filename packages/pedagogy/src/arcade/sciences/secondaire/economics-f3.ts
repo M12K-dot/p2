@@ -30,7 +30,7 @@ A person who has eaten soon wants a softer bed, then a bicycle, then a car. Huma
 Water, food and shelter come first: they are [needs], because life is impossible without them.
 Goods can be touched, and some can be [stored] for later. A [service], such as a bus ride, is used up at once.
 Something that satisfies a want is said to have [utility]. Something found everywhere at no cost is a [free] good, but most goods are [scarce].
-+ limited ~ One satisfied want is quickly followed by another. ; useless ; expensive ~ Think of quantity first: the price is only a result. ; money
++ limited ~ One satisfied want is quickly followed by another. ; useless ; heavy ; money
 = ec3-scarcity Scarcity, choice and opportunity cost
 i Scarcity means that our resources (money, time, land) are too few for all our wants. Everybody faces it, rich or poor.
 i A scale of preference is a list of wants in order of importance. We satisfy those at the top first.
@@ -226,7 +226,7 @@ Hens for one goat => 10 | 0 40 1
 Mats for one goat => 20 | 0 40 1
 Mats for one hen => 2 | 0 40 1
 Yams for 3 hens and 2 mats => 16 | 0 40 1
-Yams left after exchanging 30 yams for 5 hens => 10 | 0 40 1
+You bring 30 yams and take 5 hens home: yams left => 10 | 0 40 1
 Among 3 goods there are 3 exchange rates; among 4 goods => 6 | 0 40 1
 # Money and the market
 @ q05 Money and saving

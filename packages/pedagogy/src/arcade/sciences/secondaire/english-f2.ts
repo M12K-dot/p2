@@ -40,7 +40,7 @@ i Present continuous: an arrangement with other people: We are meeting Aunt Mary
 i After when, before, after, as soon as and if, use the present, not will: When he comes, we will eat.
 R What we say about the future depends on the situation. | Match each situation with the sentence that fits it.
 The sky is black and the wind is rising. => It's going to rain.
-The phone rings and you decide to answer. => I'll get it!
+The phone rings and you decide to answer. => I'll answer it!
 You promise to keep a secret. => I won't tell anybody.
 Your sister has already bought the seeds. => She is going to plant beans.
 You have a ticket for the six o'clock bus. => I'm leaving at six tomorrow.
@@ -104,7 +104,7 @@ We arrived [early] and sat near the door.
 The {lonely} old woman smiled [warmly].
 He tried [hard] but he lost.
 = el2-adjectives Adjectives in order, and comparisons
-i Several adjectives follow an order: opinion, size, age, colour, origin, material: a beautiful big old brown wooden box.
+i Several adjectives follow an order: opinion, size, age, shape, colour, origin, material: a beautiful big old brown wooden box.
 i Equal: as tall as. Not equal: not as tall as, taller than, less tall than.
 P "A wooden old big box" sounds wrong to every English speaker. | Put the words in the right order.
 She wore > a beautiful > long > blue > cotton > dress.
@@ -123,7 +123,7 @@ My brother is as tall [as] my father.
 This hill is steeper [than] the other one.
 Which is the [longest] river in Cameroon? The Sanaga.
 The second film was [less] interesting than the first: I fell asleep.
-Today is the [hottest] day of the whole year.
+Drink plenty of water: today is the [hottest] day of the year.
 My cough is [worse] than yesterday: I need a doctor.
 The more you practise, the [easier] it becomes.
 + then ~ Then speaks of time; than compares. ; easy ; long
@@ -161,8 +161,8 @@ The picture is [in] the wall, above the clock.
 He is married [with] a teacher from Batibo.
 We reached [to] the top of the hill at noon.
 X Neh explains the way from the motor park to his house. | Complete the directions.
-When you get [off] the bus, walk straight [towards] the big church.
-Go [past] the post office, which will be on your left.
+When you get [off] the bus, walk straight [towards] the big church until you reach its gate.
+Then go [past] the post office without stopping: it will be on your left.
 Turn right [at] the traffic lights, then go [down] the steep hill to the stream at the bottom.
 My house is just [opposite] the bakery, on the other side of the street. I will be waiting for you [with] a glass of cold water.
 + since ; among ~ Among is used for a group of people or things. ; during
@@ -215,9 +215,9 @@ The bird has hurt [its] wing.
 [It's] too late to go out now.
 [Whose] bag is this?
 [Who's] going to help me?
-Is this [your] pen?
-I think [you're] right.
-We saw [their] new car yesterday.
+You have forgotten [your] pen.
+You look pale: I think [you're] ill.
+My neighbours are very proud of [their] new car.
 + they're ~ They're means "they are". ; there
 S A pupil has forgotten one apostrophe in each line. | Tap the word that needs it.
 My [sisters] husband is a tailor in Mbouda.
@@ -228,11 +228,11 @@ I think [its] going to be a hot day.
 He [doesnt] like onions.
 The [boys] name is Ngala and he is six.
 G Count only the commas that separate the items of a list; put none before "and". | Set the number of commas needed in each sentence.
-She bought rice beans oil and salt. => 3 commas | 0 6 1
-The box was old heavy and dusty. => 2 commas | 0 6 1
+She bought rice beans oil and salt. => 2 commas | 0 6 1
+The box was old heavy and dusty. => 1 comma | 0 6 1
 Tom and Mary have gone home. => 0 commas | 0 6 1
-We need pens rulers pencils rubbers and chalk. => 4 commas | 0 6 1
-He washed dried and folded the clothes. => 2 commas | 0 6 1
+We need pens rulers pencils rubbers and chalk. => 3 commas | 0 6 1
+He washed dried and folded the clothes. => 1 comma | 0 6 1
 The goat ate the yams and the maize. => 0 commas | 0 6 1
 = el2-speech Writing what people say
 i Put the exact words between quotation marks, with a capital letter at the beginning: She said, "Come in."
@@ -250,7 +250,7 @@ X Two brothers share a room, and one of them is afraid of the dark. | Complete t
 "No, there is only a shoe," [answered] his brother.
 "Don't speak so loud, Mum is asleep," Fon [begged] him.
 Suddenly, the shoe moved. "Help!" [screamed] the two boys together.
-Dad ran in and switched on the light. "It is only the kitten," he said. "All right, I was afraid too," his brother [admitted].
+Dad ran in and switched on the light. "It is only the kitten," he said. Then his brother had to [admit], "I was afraid too."
 + said me ~ Say is not followed by me: he said to me, or he told me. ; quiet
 T Are these the exact words of the speaker? | Sort each sentence.
 Exact words: quotation marks are needed :: I am hungry, said Paul. ; Where is my cap? he asked. ; Run! shouted the captain. ; Mary said, I will help you. ; Thank you, she replied. ; Can you swim? asked Joy.
@@ -395,7 +395,7 @@ north south [northern] month
 R Only one sound changes, but look at the meaning. | Match each word with its meaning.
 thin => the opposite of fat
 tin => a metal box for food
-thick => the opposite of slim, for a book or a wall
+thick => measuring a lot from one side to the other, like a wall
 tick => a small mark for a right answer
 three => two plus one
 tree => a tall plant with a trunk
@@ -442,7 +442,7 @@ He is as stubborn as a [mule]: he never changes his mind.
 The twins are as quiet as [mice] when they read.
 The old man was as blind as a [bat] without his glasses.
 My little sister is as brave as a [lion].
-+ stone ; frog ; pen
++ spoon ; frog ; river
 S In each sentence, something that is not a person behaves like one. | Tap the human action.
 The alarm clock [shouted at me] on my table.
 At noon, the shadows [go to sleep] under the trees.
@@ -481,7 +481,7 @@ He walked fast at first, [but] the path became narrower and narrower.
 [Suddenly], a branch cracked behind him. He ran [until] he could not breathe any more.
 Then he heard a laugh. It was his cousin, [who] had followed him for fun!
 [At last], the two boys reached the village, [where] a hot meal was waiting for them.
-+ which ~ Which is not used for a person. ; although ; the end
++ which ~ Which is not used for a person. ; unless ; the end
 S A strong verb paints a better picture than "went" or "said". | Tap the verb that shows how the person moved or spoke.
 The thief [crept] along the wall.
 "Leave me alone!" [yelled] the boy.
@@ -494,7 +494,7 @@ The soldiers [marched] past the crowd.
 i Give instructions with short commands, in the right order: Peel the plantains. Do not leave the fire.
 i A notice gives only what is necessary: what, where, when, who.
 O Ma Theresa explains how to change the wheel of a car. | Put the instructions in the right order.
-Stop the car on flat ground. > Take the spare wheel out of the boot. > Loosen the nuts of the flat wheel a little. > Lift the car with the jack. > Take off the nuts and the flat wheel. > Put the spare wheel in place. > Tighten the nuts by hand. > Lower the car to the ground. > Tighten the nuts very hard with the spanner.
+Stop the car on flat ground. > Loosen the nuts of the flat wheel a little. > Lift the car with the jack. > Take off the nuts and the flat wheel. > Put the spare wheel in place. > Tighten the nuts by hand. > Lower the car to the ground. > Tighten the nuts very hard with the spanner.
 R A notice must be understood in one second. | Match each notice with the place where you would see it.
 SILENCE PLEASE: READERS AT WORK => in a library
 NO SWIMMING: STRONG CURRENTS => on a beach

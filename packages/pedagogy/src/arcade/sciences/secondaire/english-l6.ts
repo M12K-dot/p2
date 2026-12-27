@@ -309,7 +309,7 @@ She drinks [strong] coffee without sugar.
 He was a [close] friend of my father's.
 They paid a [brief] visit to the museum.
 She made a [serious] mistake in her calculations.
-There is a [slim] chance that he will survive.
+Doctors have almost lost hope: there is only a [slim] chance that he will survive.
 The two teams will [hold] talks on Friday.
 + powerful ~ We say a powerful engine, but strong coffee. ; near ~ Near is about distance: a close friend. ; make
 S Speaking of the same fact, a writer can choose a kind word or a cruel one. | Tap the word that has a negative connotation.
@@ -363,7 +363,7 @@ The pulp is then [put] into a bag and pressed for two or three days so that the 
 Next, it is [sieved] and finally [fried] in a wide pan, where it must be stirred [constantly].
 + peel ~ After is, use the past participle. ; frying ; constant ~ An adverb is needed to describe the verb.
 V "Mr Bongwa: I saw the fire at ten. I rang the bell and my sons fetched water. We could not save the roof." The words of the witness go into a police report. | Complete each sentence of the report.
-The witness, Mr Bongwa, [stated] that he had seen the fire at ten.
+The witness, Mr Bongwa, [told] the police that he had seen the fire at ten.
 He [had rung] the bell.
 Water [had been fetched] by his sons.
 However, it [had been] impossible to save the roof.
@@ -428,15 +428,15 @@ of recent => recently, in the usage of many speakers
 detailly => in detail, in the usage of many speakers
 Fon => the traditional ruler of a Grassfields community
 eru => a dish of finely cut forest leaves
-T Three voices, three situations: no one of them is "bad" in itself. | Which one would you expect? Sort the situations.
+T Three voices, three situations: none of them is "bad" in itself. | Which one would you expect? Sort the situations.
 Standard English :: an answer in the GCE ; a letter to an embassy ; a report for a company ; a scientific article
-Pidgin or a home language :: bargaining with a trader who has always spoken it with you ; joking with childhood friends ; comforting a grandmother in the village ; singing with a drinking club
+Pidgin or a home language :: bargaining with a trader who has always spoken it with you ; joking with childhood friends ; comforting a grandmother in the village ; telling a folk tale to the children of your village
 Either, or a mixture, according to the audience :: a comedy sketch on the radio ; the dialogue of a novel set in Kumba ; a health campaign that must reach everybody
 S These expressions are common in Cameroon. The examiner expects the international form. | Tap the expression to be replaced in a formal essay.
 I have not seen him [of recent].
 She explained the plan [detailly] to the council.
 You must [see with me] that life is hard.
-He paid his debt [installmentally] over a year.
+He paid his debt [instalmentally] over a year.
 [Me I] think that the road should be tarred.
 He arrived [timely] and the meeting began.
 His parents [requested for] a transfer to Buea.

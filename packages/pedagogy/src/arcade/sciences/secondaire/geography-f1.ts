@@ -8,7 +8,7 @@ i Geography studies the earth as the home of people: its places, its landscapes 
 i Physical geography looks at nature: relief, climate, rivers, soils, plants. Human geography looks at people: population, farms, towns, transport.
 i Geographers observe, measure, ask questions, draw maps and compare places in order to explain them.
 T From the hill above Kumbo you see fields, roofs, clouds and a stream. Geography sorts all this into two big branches. | Put each topic in the right group.
-Physical geography :: the height of Mount Oku ; heavy rain in July ; a waterfall near Menchum ; the red soil of Bertoua ; the wind called harmattan
+Physical geography :: the height of Mount Oku ; heavy rain in July ; a waterfall on the River Menchum ; the red soil of Bertoua ; the wind called harmattan
 Human geography :: the number of people in Buea ; the road from Kumba to Mamfe ; a cocoa farm ; market day in Nkambe ; the growth of Douala
 Tools of the geographer :: a map of Cameroon ; a compass ; a rain gauge ; a list of questions for farmers
 S "Where is it?" is the first question a geographer asks. | In each sentence, touch the words that tell WHERE.
@@ -20,7 +20,7 @@ S "Where is it?" is the first question a geographer asks. | In each sentence, to
 {Lorries wait for hours} [at the border with Chad].
 [Near the school gate], {water collects after every storm}.
 O Form 1 pupils in Bamenda want to know how people travel to the main market. | Put the steps of their study in order.
-choose the question to study > draw a plan of the market and its roads > prepare a sheet for counting > count the travellers at the market gate > add up the numbers counted > draw a graph of the totals > explain what the graph shows > present the result to the class
+choose the question to study > draw a plan of the market and its roads > mark on the plan the gates where pupils will count > count the travellers at the marked gates > add up the numbers counted > draw a graph of the totals > explain what the graph shows > present the explanation to the class
 R Each specialist looks at one part of the picture. | Match each branch of geography with what it studies.
 geomorphology => the shape of the land: hills, valleys, cliffs
 climatology => the usual weather of a place over many years
@@ -98,7 +98,7 @@ X Obi writes to a friend in Norway, who has snow in December and light nights in
 The earth travels round the sun on a path called its [orbit]. The journey takes one [year].
 During this journey, the axis of the earth stays [tilted] in the same direction.
 In June, the [northern] hemisphere leans towards the sun: it is summer in Norway. In December it leans away and Norway has its [winter].
-Near the Equator, the sun is always high at noon, so the days have almost the same [length] all year. In Cameroon, we therefore speak of rainy and [dry] seasons.
+Near the Equator, the noon sun is always high in the sky and the days have almost the same [length] all year. In Cameroon, we therefore speak of rainy and [dry] seasons.
 + snowy ~ Snow does not name a season in Cameroon. ; vertical ~ With a vertical axis there would be no seasons at all. ; month ; southern ~ The southern hemisphere has its winter in June.
 R A few dates mark the journey of the earth round the sun. They can change by a day or two. | Match each date with what happens.
 about 21 June => the noon sun is overhead at the Tropic of Cancer
@@ -238,9 +238,9 @@ i Equatorial zone (south): hot and humid all year, two rainy seasons (or one ver
 i Tropical zone (north): one rainy season and one dry season, which gets longer towards Lake Chad. Savanna, then steppe.
 i Mountain zone (West, North West, Mount Cameroon): cooler air, plenty of rain, highland grassland and fertile volcanic soils.
 T A lorry driver from Kumbo has crossed the whole country. | Put each of his memories in the right region.
-Equatorial zone :: tall evergreen trees and lianas ; a timber lorry stuck in the mud near Yokadouma ; cocoa drying near Ebolowa ; short nights of rain in almost every month
+Equatorial zone :: tall evergreen trees and lianas ; a timber lorry stuck in the mud near Yokadouma ; cocoa drying near Ebolowa ; rain in almost every month of the year
 Tropical zone :: a river bed full of sand in February ; millet drying on a flat roof ; giraffes in Waza ; thorny bushes that lose their leaves
-Mountain zone :: a cold morning mist in Oku ; coffee and beans on black volcanic soil ; bare green hills with cattle near Jakiri
+Mountain zone :: a cold morning mist in Oku ; coffee and beans on black volcanic soil ; cool grassy hills with cattle near Jakiri
 C Each town stands for a region. Maroua and Garoua are in the tropical north; Bamenda is high in the mountains; Kribi is on the southern coast; Yokadouma is deep in the south-eastern forest. | Place each town.
 Maroua @ 14.32 10.6
 Garoua @ 13.4 9.3
@@ -275,7 +275,7 @@ Rain carries the soil down the hill. => ridges dug across the slope
 Fires escape from farms every January. => a wide strip of cleared ground round each farm
 Loggers take every big tree. => a limit on felling and a nursery of young trees
 O A green hill near Wum becomes a bare gully in a few years. | Put the events in order.
-the hill is covered with trees and thick grass > farmers cut the trees for firewood > fires burn the grass every dry season > the first heavy rain hits the bare soil > running water cuts thin grooves into the slope > the thin grooves join up into a deep gully > the good soil lies at the bottom of the valley > the harvest on the hill fails
+the hill is covered with trees and thick grass > farmers cut down all the trees for firewood > fires burn the grass left on the treeless hill > the first heavy rain hits the burnt, bare soil > running water cuts thin grooves into the bare slope > the thin grooves join up into a deep gully > the gully grows so wide that the hill can no longer be farmed
 C Protected areas keep a part of each region alive: Waza near Lake Chad; Bouba Ndjida close to the border with Chad, east of Garoua; Korup on the Nigerian border, in the South West; Dja, south-east of Yaounde; Lobeke in the far south-east corner. | Place each protected area.
 Waza @ 14.6 11.35
 Bouba Ndjida @ 14.6 8.7
@@ -356,7 +356,7 @@ i Mitigation means fighting the cause (fewer gases). Adaptation means changing o
 T Nformi reads ideas and habits from a newspaper. | Put each one in the right group.
 Makes the warming worse :: burning a forest to clear land ; leaving engines running in traffic ; using a coal power station ; throwing away food that rots and gives off methane
 Mitigation: fights the cause :: replacing coal with solar panels ; planting trees and keeping them alive ; walking to school instead of taking a motorbike
-Adaptation: lives with the effects :: sowing maize that ripens before the drought ; building a dyke along a low coast ; storing rainwater for the dry months ; planning the hottest work for early morning
+Adaptation: lives with the effects :: sowing maize that ripens before the drought ; building a dyke along a low coast ; storing rainwater for the dry months ; doing the hardest farm work early in the morning
 O Smoke from a chimney far away can change life on a beach in Limbe. | Put the chain of causes in order.
 factories and cars burn coal and oil > more carbon dioxide gathers in the air > the air keeps more of the sun's heat > the average temperature of the earth rises > ice on land melts and sea water expands > the level of the ocean rises > waves reach houses that used to be safe > families have to move away from the shore
 G A few simple calculations about warming. | Work out and set the value.

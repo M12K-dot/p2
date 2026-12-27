@@ -68,7 +68,7 @@ i PED greater than 1: elastic. Less than 1: inelastic. Equal to 1: unitary. If d
 i Demand is more elastic when there are close substitutes, when the good is a luxury, or when it takes a large part of income.
 G Percentages are measured from the first price and quantity. | Work out each value and set it.
 Price up 10%, quantity demanded down 20%: PED => 2 | 0 10 0.1
-Price up 20%, quantity demanded down 5%: PED => 0.2 | 0 10 0.1
+Price up 20%, quantity demanded down 4%: PED => 0.2 | 0 10 0.1
 Price from 100 to 80 FCFA, quantity from 50 to 70: PED => 2 | 0 10 0.1
 Before that price cut, total revenue in FCFA => 5000 | 0 10000 100
 After that price cut, total revenue in FCFA => 5600 | 0 10000 100

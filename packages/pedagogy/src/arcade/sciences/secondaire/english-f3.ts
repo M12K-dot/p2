@@ -30,7 +30,7 @@ She was crossing the road when => a motorbike hit her.
 He had never seen the sea before => he moved to Limbe.
 The power went out while => we were watching the final.
 I couldn't pay because => I had left my purse at home.
-As he was digging the well, => he struck a hard rock.
+He was digging the well when his spade => struck a hard rock.
 The film had already ended, so => we bought no tickets.
 By the age of ten, => she had read all her brother's books.
 = el3-modals Modal verbs
@@ -54,7 +54,7 @@ It's free: you [don't have to] pay anything.
 The bottle says POISON: you [mustn't] drink it!
 Yesterday, the bus broke down and we [had to] walk home.
 You look tired: you [should] go to bed early.
-When my grandfather was young, he [was able to] run very fast.
+Thanks to the rope, the boy [was able to] climb out of the well.
 The door is locked and the lights are off: he [can't] be at home.
 [May] I borrow your ruler, please?
 + must to ~ After must, never use to. ; should to
@@ -82,12 +82,12 @@ The police [has] arrested the thieves.
 Fifty kilometres [are] a long walk.
 There [is] two reasons why I refused.
 V Choose the form that agrees with the real subject. | Complete each sentence with is, are, was, were, has or have.
-The news from the village [is] better today.
+Be quiet: the news [is] on the radio right now!
 Neither the driver nor the passengers [were] hurt in yesterday's accident.
 Either my brothers or my father [has] taken the hoe.
 A number of trees [have] fallen on the road.
 The box of tools [was] stolen last night.
-Where [are] the scissors?
+Where [are] the scissors? I need them now.
 + am ; be
 G Some pupils made no mistake; others made several. Look at every verb. | Set the number of wrong verbs in each line.
 My father work in Tiko and my mother sell fish. => 2 mistakes | 0 5 1
@@ -125,7 +125,7 @@ We should wait, [shouldn't] we?
 You are not angry, [are] you?
 + isn't ; does ; were
 S One word is wrong or in the wrong place in each line. | Tap it.
-You are coming, [isn't] it?
+You are coming, [don't] you?
 She can swim, [can] she?
 Tell me where [is] the station.
 He never eats meat, [doesn't] he?
@@ -250,7 +250,7 @@ The woman who sells oranges => is absent today.
 Because the bridge was broken, => the lorry had to turn back.
 To reach the top of the hill, => we climbed for three hours.
 If you mix blue and yellow, => you get green.
-Hidden under the bed, => the puppy did not make a sound.
+Wagging its tail with joy, => the puppy ran to its master.
 Although the soup was salty, => everybody asked for more.
 X A student has corrected his paragraph with link words instead of commas. | Complete the text.
 My uncle keeps bees [because] honey sells well.
@@ -258,7 +258,7 @@ My uncle keeps bees [because] honey sells well.
 He wears a hat with a net [and] thick gloves when he opens the hives.
 He gave me a jar last week, [but] I finished it in two days!
 Now he hides the jars, [so] I have to wait [until] the next harvest.
-+ despite ~ Despite is not followed by a full clause. ; or ; that
++ despite ~ Despite is not followed by a full clause. ; if ; that
 # Words and their power
 @ e05 The right word
 = el3-phrasal Phrasal verbs
@@ -348,7 +348,7 @@ Which syllable is stressed in "fantastic"? => 2 | 0 6 1
 T Count from the beginning of the word. | Sort each word by its stressed syllable.
 First syllable :: character ; interesting ; vegetable ; beautiful
 Second syllable :: develop ; determine ; musician ; electric ; community
-Third syllable :: volunteer ; population ; scientific ; understand ; employee
+Third syllable :: volunteer ; population ; scientific ; understand ; introduce
 S In each line, one word is not stressed on the same syllable as the others. | Tap it.
 nation [begin] station action
 music public [arrive] basic
@@ -496,7 +496,7 @@ He read the letter and danced round the table. => He was happy.
 Her fingers would not stop shaking. => She was nervous.
 He kicked the bucket across the yard. => He was angry.
 She looked at the clock for the tenth time. => She was impatient.
-His shoulders dropped and he said nothing. => He was disappointed.
+At the result, his shoulders dropped and he said nothing. => He was disappointed.
 She could not look at us, and her cheeks burned. => She was ashamed.
 His chin fell on his chest and he began to snore. => He was exhausted.
 V Exact nouns and verbs paint better than "thing" and "go". | Complete each sentence with the most exact word.

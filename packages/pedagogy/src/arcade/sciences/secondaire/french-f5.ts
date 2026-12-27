@@ -22,7 +22,7 @@ Il avait plu. => La pluie a précédé un autre fait passé.
 Il pleuvra. => On prévoit la pluie.
 Il aura plu avant midi. => À midi, demain, la pluie sera finie.
 Il va pleuvoir. => On voit déjà les nuages : la pluie est toute proche.
-Il vient de pleuvoir. => Le sol est encore mouillé.
+Il vient de pleuvoir. => La pluie s'est arrêtée il y a un instant.
 X Arrey raconte son premier jour de travail. | Complète avec le verbe entre parenthèses, au temps qui convient.
 Ce matin-là, il [faisait] (faire) encore nuit quand je [me suis levé] (se lever). La veille, j'[avais repassé] (repasser) ma chemise blanche.
 À sept heures, le patron m'[a accueilli] (accueillir) et m'a montré l'atelier. Tout le monde [semblait] (sembler) sérieux.
@@ -317,7 +317,7 @@ T Le préfixe change souvent le mot en son contraire. | Range chaque mot : a-t-i
 Il dit le contraire :: impossible ; malheureux ; désobéir ; illisible ; inconnu ; irréel ; mécontent
 Il ne dit pas le contraire :: important ; maladie ; dessiner ; intérieur ; image ; imiter
 S Dans chaque phrase, un mot n'a pas le sens que l'élève voulait lui donner. | Touche le mot mal employé.
-Le [professeur] de l'hôpital m'a examiné la gorge.
+Le [facteur] de l'hôpital m'a examiné la gorge.
 J'ai acheté mon roman à la [bibliothèque] pour deux mille francs.
 Le juge a [loué] le voleur à cinq ans de prison.
 Il fait si chaud que l'eau de la mare [gèle].

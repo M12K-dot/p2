@@ -102,7 +102,7 @@ i Water shortage has physical causes (little rain) and economic ones (no money f
 T In September 2024, floods in the Far North Region of Cameroon affected several hundred thousand people. | Put each fact in the right group.
 Physical cause :: very heavy rain fell for many weeks ; the Logone Plain is almost perfectly flat ; the clay soil lets little water through
 Human cause :: houses were built in the river's flood plain ; gutters were blocked with plastic ; trees had been cut in the upper valley
-Consequence :: millet fields rotted under water ; schools became shelters ; cholera spread through dirty wells
+Consequence :: millet fields rotted under water ; schools became shelters ; dirty wells made people ill
 Measure to reduce the risk :: the dyke is raised and repaired ; warnings are broadcast in local languages ; building near the river is forbidden
 O When heavy rain falls on a treeless hill, the river answers fast. | Put the path of the water in order.
 a storm breaks over the drainage basin > drops hit the bare soil without being slowed by leaves > the pores of the soil fill up > water runs over the surface of the slope > small gullies carry the water to a stream > the stream pours into the main river > the level of the main river rises quickly > the water passes over the banks > the flood plain disappears under brown water
@@ -358,7 +358,7 @@ Under the great trees of the south, it is hot and rain falls almost all year. Th
 In the Diamare Plain, the rainy season is [short]. The minerals stay near the surface, and the rivers have added fine [clay], rich and dark.
 It swells when it is wet and [cracks] when it is dry. It holds water so well that sorghum can be planted when the rains [end].
 + upwards ~ In a wet climate, water carries minerals down. ; blue ; begin ~ Dry-season sorghum is planted after the rains, on water stored in the soil. ; snow
-O Drive from the mangrove of Tiko to the steppe of Waza. | Put the vegetation types in order.
+O Travel from the mangrove of Tiko to the shore of Lake Chad, by way of Bamenda, Ngaoundere and Garoua. | Put the vegetation types in order.
 the mangrove, with its roots in salt water > the oil palm plantations and dense forest of the coastal plain > the green highland grasslands round Bamenda > the tree savanna of the Adamawa Plateau > the woodland savanna of the Benue parks > the thorny steppe near Waza > the flooded grassland beside Lake Chad
 @ g07 The people and economy of Cameroon
 = gy5-cam-population Population and settlement

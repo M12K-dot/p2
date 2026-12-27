@@ -131,7 +131,7 @@ i In Nigeria, the war against Biafra (1967-1970) killed perhaps one million peop
 O One coup led to another, and then to war. | Put the events of the Nigerian crisis in order.
 young officers kill the prime minister in January 1966 > General Ironsi takes power > northern officers overthrow Ironsi in July 1966 > thousands of easterners are killed in the north > General Gowon divides the country into twelve states > Ojukwu proclaims the Republic of Biafra > federal troops capture the oil port of Bonny > Biafra surrenders in January 1970
 T Behind each war lie several causes. | Sort each cause.
-Political cause :: elections that were rigged ; a president who will not leave ; one party that forbids all others ; borders drawn in Berlin
+Political cause :: elections that were rigged ; no peaceful way to change the government ; one party that forbids all others ; borders drawn in Berlin
 Economic cause :: a quarrel over oil wells ; diamonds sold to buy guns ; salaries that are not paid ; drought that empties the granaries
 Social or religious cause :: hatred spread by a radio station ; one region forced to follow the law of another faith ; schools and jobs kept for one group
 F The army entered politics early. | Place each event next to its date.
@@ -236,7 +236,7 @@ They had to make [steel] in small furnaces behind their houses, melting their ow
 Officials reported false [harvests] to please their leaders, and the State took the grain.
 From 1959 to 1961, a [famine] killed tens of millions of people.
 After his death in 1976, Deng [Xiaoping] chose a different way and opened the country to foreign companies.
-+ Hirohito ~ Hirohito was the emperor of Japan. ; factories in Lagos ; silk ; feast
++ Hirohito ~ Hirohito was the emperor of Japan. ; universities ; silk ; feast
 @ h05 The League of Nations and the United Nations
 = hy5-league The League of Nations (1920-1946)
 i The idea came from President Wilson's Fourteen Points (1918). The League was created by the peace treaties and had its seat in Geneva.
@@ -247,7 +247,7 @@ Success :: the Aaland Islands are given to Finland ; prisoners of war are helped
 Failure :: Japan keeps Manchuria ; Italy conquers Ethiopia ; Germany rearms ; the Disarmament Conference ends without result
 Weakness :: no army of its own ; the United States stay outside ; decisions must be unanimous ; members put their own interests first
 O The Manchurian Crisis showed the limits of the League. | Put the events in order.
-an explosion damages a Japanese railway near Mukden > Japanese troops occupy Manchuria > China asks the League for help > the League sends the Lytton Commission > Japan creates the puppet state of Manchukuo > the Lytton report condemns Japan > Japan leaves the League of Nations
+an explosion damages a Japanese railway near Mukden > Japanese troops begin to occupy Manchuria > China asks the League for help > the League sends the Lytton Commission > Japan creates the puppet state of Manchukuo > the Lytton report condemns Japan > Japan leaves the League of Nations
 R The League worked through several organs. | Match each organ with its role.
 the Assembly => all members met there once a year
 the Council => the great powers and some others handled urgent disputes
@@ -320,7 +320,7 @@ Military reasons :: more troops on the Allied side ; attacks from three directio
 Political reasons :: many peoples refused to help their masters ; the execution of Manga Bell angered the coast ; Allied promises of better treatment
 Results for Cameroonians :: families divided by a new border ; new masters and new languages ; farms and villages emptied by carrier service ; the return of some German planters after 1924
 P These sentences could open your essay paragraphs. | Put the parts of each sentence in order.
-Britain hesitated > because a colony > would cost money > to the taxpayer
+Britain hesitated > because a colony > would cost > the taxpayer money
 German firms > needed protection > for their trade > on the Wouri
 The chiefs signed > in the hope > of keeping > their middleman role
 Resistance failed > since each people > fought alone > against machine guns

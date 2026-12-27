@@ -46,8 +46,8 @@ Power is exercised through elected representatives or by [referendum].
 The official languages are English and [French], of equal status.
 The capital of the Republic is [Yaounde].
 All citizens have equal [rights] and obligations.
-Cameroon is a [decentralised] unitary state.
-The state is [secular]: it has no official religion.
+Regions and councils run their own local affairs: the unitary state is [decentralised].
+The state has no official religion: it is [secular].
 + royal ; federal ~ This ended in 1972. ; German ; lottery
 S A law student collects local rules that break the Constitution. | In each rule, touch what is contrary to it.
 {The town will build a library}, and [only one religion may use it].
@@ -62,7 +62,7 @@ F The supreme law has its own history. | Place each event.
 2 June 1972 @ The Constitution of the unitary state is adopted
 18 January 1996 @ A law thoroughly revises the 1972 Constitution
 14 April 2008 @ The limit on presidential terms is removed
-14 April 2026 @ The post of Vice-President is created
+14 April 2026 @ The post of Vice-President is restored
 @ c02 Governing and making laws
 = cz3-executive The executive
 i The executive has the laws applied and conducts the policy of the nation.

@@ -20,7 +20,7 @@ Birth rate 30 per thousand, village of 2,000 people. Births in a year => 60 | 0 
 Town of 50,000 people, 400 deaths a year. Death rate => 8 per 1,000 | 0 60 1
 World: from 4 billion in 1974 to 8 billion in 2022. Years needed to double => 48 years | 0 100 1
 World: 1 billion in 1804, 2 billion in 1927. Years between the two => 123 years | 0 200 1
-B Births for every 1,000 inhabitants, estimates for 2022, rounded. Cameroon: 35. Egypt: 21. India: 15 less than Cameroon. South Africa: the same as India. Brazil: 11. United Kingdom: half of India. Japan: a fifth of Cameroon. | Set the birth rate of each country.
+B Births for every 1,000 inhabitants in 2022, rounded (estimates of the Population Reference Bureau). Cameroon: 35. Egypt: 21. India: 15 less than Cameroon. South Africa: the same as India. Brazil: 11. United Kingdom: half of India. Japan: a fifth of Cameroon. | Set the birth rate of each country.
 Cameroon = 35
 Egypt = 21
 India = 20
@@ -76,7 +76,7 @@ Congo Basin @ 21 1
 Borneo @ 114 1
 New Guinea @ 141 -6
 O A scientist climbs down from the top of the Campo Ma'an forest with ropes. | Put what she passes in order, from the top to the ground.
-the crowns of giant trees that stand above all the others > the canopy, a thick roof of leaves where the crowns touch > the hanging lianas and the nests of small monkeys > the young trees that wait for light > the bushes and tall ferns in deep shade > the carpet of dead leaves > the thin layer of dark humus > the red clay soil
+the crowns of giant trees that stand above all the others > the canopy, a thick roof of leaves where the crowns touch > the bare trunks wrapped in lianas, just under the canopy > the crowns of the young trees that wait for light > the bushes and tall ferns, hardly higher than her head > the carpet of dead leaves > the thin layer of dark humus > the red clay soil
 V Learn to describe the equatorial forest. | Complete each sentence.
 The forest is [evergreen]: it keeps its leaves all through the year.
 The thick roof of leaves is called the [canopy].
@@ -112,7 +112,7 @@ The part of the forest that has been used rests for thirty years. In the nursery
 Finally, the logs go to a [sawmill] here in Cameroon, so that planks and [furniture], not only raw wood, give work to our young people."
 + burnt ~ Fire would destroy the young trees. ; motorways ; oilfield ; dunes
 G Forest accounts from a village near Eseka. | Work out and set the value.
-4 plots, each used for 3 years. Years before the first plot is used again => 12 years | 0 30 1
+4 plots, each farmed in turn for 3 years. One full round of the plots => 12 years | 0 30 1
 Fallow of 15 years after 3 years of farming. Length of the full cycle => 18 years | 0 30 1
 Hectare with 400 trees, 2 felled. Trees left standing => 398 | 300 500 1
 One log of 5 m³ gives 2 m³ of planks. Lost as waste => 3 m³ | 0 10 0.5
@@ -165,7 +165,7 @@ X In December, herds come down towards the River Benue, where the fields still c
 If the cattle arrive before the [harvest], they eat the crops and the farmers get angry.
 If the farmers plough across the [cattle] track, the herds have no way through.
 So the two sides meet every year under the village chief. They fix the [date] of arrival and mark the path with painted [stones].
-After the harvest, the animals may eat the [stalks] left in the fields. In exchange, they leave [manure], which makes the soil richer. In this way, two enemies become [partners].
+Once the millet has been cut, the animals may eat the [stalks] left in the fields. In exchange, they leave [manure], which makes the soil richer. In this way, two enemies become [partners].
 + snow ; fence ~ A fence is not a date and it is not mentioned here. ; fishermen ; rivals ~ Rivals stay against each other; here the two sides help each other.
 G Work with the numbers of a savanna farm. | Work out and set the value.
 4 fields, 1 left fallow each year. Fields under crops => 3 | 0 10 1
@@ -195,12 +195,12 @@ Limit of the desert 250 mm; a station has 90 mm. Missing => 160 mm | 0 300 10
 R Desert plants and animals waste nothing. | Match each one with its special way of life.
 the date palm => its roots reach the water of the oasis
 the cactus => has spines for leaves and a thick stem full of water
-the camel => lives for days without drinking, thanks to the fat in its hump
+the camel => goes for days without drinking and carries fat in its hump
 the fennec fox => loses heat through its very big ears
 the jerboa => hides in a burrow by day and comes out at night
 desert flowers => grow, bloom and make seeds in a few weeks after rain
 T Four landscapes share the Sahara, which is much more than sand. | Put each clue in the right landscape.
-Sand desert (erg) :: dunes as high as a church tower ; grains moved by the wind ; the ground changes shape after a storm
+Sand desert (erg) :: dunes as high as a church tower ; grains moved by the wind ; the hills move after a strong wind
 Rock desert (hamada) :: a hard, bare plateau ; stone polished by the wind ; no soil at all under the feet
 Gravel plain (reg) :: small stones as far as the eye can see ; the easiest ground for lorries
 Wadi :: a dry river bed ; a sudden flood after a storm in the hills ; a line of acacias where water lies underground
@@ -215,7 +215,7 @@ Our houses have thick walls of dried mud and small [windows], to keep the heat o
 In the old days, camel [caravans] brought salt. Now, lorries arrive by the tarred road, and my brother works on a gas [field]."
 + snow ; cocoa ~ Cocoa needs shade, but also heavy rain all year. ; canoes ; glass ~ Large glass walls would let the heat in.
 O For centuries, a caravan left the salt mines of the Sahara for the markets of the south. | Put the stages of the journey in order.
-workers cut blocks of salt from the ground > men tie the salt blocks onto the camels > the caravan leaves the mine before sunrise > the caravan rests in the shade at midday > the caravan reaches the first well > the caravan crosses the last dunes > the caravan enters the steppe at the edge of the desert > the salt is sold at the southern market > the caravan goes home with millet and cloth
+workers cut blocks of salt from the ground > men tie the salt blocks onto the camels > the loaded caravan leaves the mine > the caravan crosses the heart of the desert, from well to well > the caravan enters the steppe at the southern edge of the desert > the salt is unloaded at the southern market > the salt is exchanged for millet and cloth > the caravan goes home with the millet and the cloth
 S Pumps and machines have changed desert life, for good and for bad. | In each sentence, touch the PROBLEM.
 {The new pump waters fifty farms}, but [the old wells are drying up].
 {Children now go to school in town}, though [their parents have sold the camels].
@@ -252,10 +252,10 @@ August = 15
 October = 55
 December = 70
 T Three pupils exchange letters: Ngala from Bertoua, Aissatou from Maroua and Karim from Tunis. | Put each sentence in the letter it comes from.
-Bertoua (equatorial) :: it rains in almost every month here ; tall evergreen trees stand behind our house ; there is no real cold or dry half of the year
+Bertoua (equatorial) :: it rains in almost every month here ; tall evergreen trees stand behind our house ; no dry season lasts half the year at home
 Maroua (tropical) :: rain falls only in the hot months, from May to October ; in January the harmattan dries our lips ; millet is our main cereal
 Tunis (Mediterranean) :: our summer is hot and without rain ; I take my umbrella in December ; olive trees cover the hills
-S A weather map leaves some traces of confusion. | In each sentence, touch the wrong information.
+S A pupil has mixed up several facts on a poster about the Mediterranean climate. | In each sentence, touch the wrong information.
 {In the Mediterranean zone}, [most rain falls in July].
 {Mediterranean winters are} [colder than those of the North Pole].
 {Olive leaves are} [wide, soft and thin].

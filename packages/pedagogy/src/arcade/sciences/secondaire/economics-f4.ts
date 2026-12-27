@@ -197,7 +197,7 @@ Orders grow. Two friends join her as [partners], bringing money and new skills, 
 Later they create a limited [company]. It can sell [shares], and it survives the death of its owners.
 In exchange, it must keep proper [accounts] and pay corporate [tax].
 Control is now shared: at the general [meeting], the owners vote.
-+ cooperative ~ A cooperative is run for its members, not to reward capital. ; loans ~ Any firm can borrow: this is not what makes a company special. ; election ; wedding
++ cooperative ~ A cooperative is run for its members, not to reward capital. ; loans ~ Any firm can borrow: this is not what makes a company special. ; bakery ; wedding
 = ec4-public-firms Public enterprises and sources of finance
 i A public corporation is owned by the State and set up to provide a service. A public limited company is a private-sector firm whose shares can be sold to the general public. Do not confuse them.
 i Internal finance: retained profits, sale of assets, owner's savings. External finance: loans, overdraft, trade credit, shares, debentures, leasing, grants.

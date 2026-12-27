@@ -71,7 +71,7 @@ Biometric reader => recognising a worker by a fingerprint
 Magnetic stripe reader => reading the black band on the back of a card
 Voice recognition => writing the words that someone dictates
 T Look at the shape of the plug before you push. | Sort each device under the port it normally uses.
-USB port :: a flash drive ; a mouse with a cable ; a cable printer ; a phone being charged from the computer
+USB port :: a flash drive ; a mouse with a cable ; a printer without Wi-Fi ; a phone being charged from the computer
 HDMI port :: a video projector ; a television used as a screen ; a second monitor
 Ethernet port (RJ45) :: the cable of the local network ; the cable that comes from the switch
 Audio jack :: a pair of simple headphones ; a small loudspeaker with a thin round plug ; a microphone with a thin round plug
@@ -152,7 +152,7 @@ June = 40
 i In a long document, heading styles give the structure: the table of contents is then made automatically.
 i Mail merge joins one letter and a list of names to make many personal letters.
 O The principal in Batibo invites 250 parents, each by name. | Put the steps of the mail merge in order.
-Type the list of parents in a table > Save the table > Write the model letter > Link the letter to the table > Insert the fields for the name and the class > Preview a few letters > Merge the letters > Print the 250 letters
+Type the list of parents in a table > Save the table > Link the model letter to the saved table > Insert the fields for the name and the class > Preview a few letters > Merge the letters > Print the 250 merged letters
 R A long report must look professional. | Match each tool with its use.
 Header => text repeated at the top of every page
 Footnote => small explanation at the bottom of one page
@@ -241,7 +241,7 @@ Parallel cable of 8 wires, one bit per wire: beats to send 5 bytes => 5 | 0 50 1
 i An automated system works with little human help: sensors measure, a processor decides, actuators act.
 i Artificial intelligence (AI) makes machines do tasks that seem to need intelligence: recognising, translating, predicting. It learns from data, so poor data give poor answers.
 O A greenhouse in Santa keeps its tomatoes at the right temperature. | Put the steps of this control loop in order.
-The sensor measures the temperature > The sensor sends the value to the controller > The controller compares the value with the limit of 28 °C > The value is too high > The controller starts the fan > The fan cools the greenhouse > The sensor measures a lower temperature > The controller stops the fan
+The sensor measures the temperature > The sensor sends the value to the controller > The controller compares the value with the limit of 28 °C > The controller finds that the value is too high > The controller starts the fan > The fan cools the greenhouse > The sensor measures a lower temperature > The controller stops the fan
 T Sensors feel, controllers decide, actuators move. | Sort each part of an automated system.
 Sensor: it measures :: a thermometer probe ; a movement detector ; a light cell ; a rain gauge that sends its reading
 Controller: it decides :: a microprocessor ; the program that compares two values ; the small computer of a washing machine

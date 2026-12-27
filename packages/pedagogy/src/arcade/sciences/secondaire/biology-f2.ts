@@ -16,7 +16,7 @@ Cocoyam => a corm, a short, swollen, upright stem base
 Bryophyllum => leaves with plantlets along their edges
 Strawberry => a runner that creeps over the soil and roots
 O A farmer in Muyuka renews the plantain farm. | Put the steps in order, from the old clump to the harvest.
-Choose a healthy plantain clump > Separate a strong sucker from the clump > Trim the roots of the sucker > Dig a deep hole in the new plot > Put compost at the bottom of the hole > Set the sucker upright in the hole > Fill the hole and press the soil > Wait several months for the bunch to form > Harvest the mature bunch
+Choose a healthy plantain clump > Separate a strong sucker from the clump > Trim the roots of the sucker > Carry the trimmed sucker to the new plot > Set the sucker upright in a deep hole lined with compost > Fill the hole and press the soil around the sucker > Wait several months for the bunch to form > Harvest the mature bunch
 T Compare a yam grown from a piece of tuber with a maize plant grown from a grain. | Sort each remark.
 Growing from a part of the plant :: one parent is enough ; the new plants are identical to the parent ; no pollination is needed ; a disease of the parent is easily passed on ; the good taste of the variety is kept
 Growing from a seed :: a flower had to be fertilised first ; the young plants are not all alike ; wind or animals may carry the young stage far away ; the embryo rests, dry, inside its coat ; it often takes longer to get a harvest
@@ -31,7 +31,7 @@ i Cutting: a piece of stem is planted and makes roots. Cassava and hibiscus are 
 i Layering: a branch still attached to the parent is made to root, in the soil or, for marcotting, in a ball of moist soil tied around it.
 i Grafting: a bud or shoot (the scion) is fixed on a rooted plant (the stock). Both must be closely related, and their growing tissues (cambium) must touch.
 O A nursery worker in Njombe grafts a mango tree. | Put the steps in order.
-Grow a young, strong mango stock from a seed > Cut off the top of the mango stock > Split the cut end of the stock > Take a shoot from a tree with excellent fruit > Shape the base of the shoot like a wedge > Slide the wedge into the split stock > Tie the join tightly with a plastic strip > Wait until the buds of the scion open > Remove the strip when the join has healed
+Grow a young, strong mango stock from a seed > Cut off the top of the mango stock > Split the cut end of the stock > Slide the wedge-shaped scion into the split stock > Tie the join tightly with a plastic strip > Wait until the buds of the scion open > Remove the strip when the join has healed > Pick excellent mangoes from the grafted tree a few years later
 T Each method has its own tools and its own signs. | Sort each description.
 Cutting :: a 25 cm piece of cassava stem is pushed into the soil ; a hibiscus twig is placed in wet sand ; the piece is separated before it has any roots
 Marcotting :: a ring of bark is removed from a branch ; moist soil is wrapped around a branch ; the branch makes roots while still on the tree ; the branch is cut off after rooting
@@ -168,7 +168,7 @@ T A butterfly and a grasshopper do not grow up in the same way. | Sort each desc
 Complete metamorphosis :: the caterpillar becomes a pupa ; the young stage does not look like the adult at all ; the maggot of the housefly ; the mosquito larva living in water ; there are four stages
 Incomplete metamorphosis :: a young grasshopper without full wings ; the nymph looks like a small adult ; there are three stages ; a young cockroach that moults several times
 No metamorphosis :: a chick that grows into a hen ; a kid goat that becomes a goat ; a puppy that becomes a dog
-F The same mosquito egg is followed in a class experiment. | Place each event on the timeline.
+F A laboratory follows one generation of mosquitoes in a closed cage, from eggs to eggs. | Place each event on the timeline.
 Day 0 @ the female lays eggs on still water
 Day 2 @ small larvae hatch and hang under the surface
 Day 5 @ the larvae have moulted and are much bigger
@@ -187,7 +187,7 @@ i A pest damages crops or animals. A parasite lives on (ectoparasite) or inside 
 i Biological control uses a natural enemy of the pest. Chemical control uses pesticides, which can also harm bees, fish and people.
 i Prevention costs less: healthy seeds, crop rotation, clean sheds, vaccination and removal of sick plants.
 T Livestock and crops around Wum suffer from many uninvited guests. | Sort each parasite.
-On the skin of an animal (ectoparasite) :: a tick on a cow ; a louse in the hair ; a flea on a dog ; a jigger in the skin of the toe
+On the skin of an animal (ectoparasite) :: a tick on a cow ; a louse in the hair ; a flea on a dog ; a mite between the feathers of a hen
 Inside an animal (endoparasite) :: a tapeworm in a pig ; roundworms in a calf ; a liver fluke in a sheep
 On a crop plant :: mistletoe on a cocoa tree ~ It is a green plant that takes water and salts from the tree. ; rust on coffee leaves ; smut on a maize cob ; mildew on cucumber leaves
 R Each problem has a method that avoids it or reduces it. | Match each problem with a suitable method.
@@ -307,7 +307,7 @@ G A class uses these round values: carbohydrate and protein 17 kJ per gram, fat 
 50 g of carbohydrate => 850 kJ | 0 1000 5
 100 kcal, with 1 kcal = 4.2 kJ => 420 kJ | 0 1000 5
 O A pupil burns a groundnut to measure the energy it contains. | Put the steps in order.
-Weigh the groundnut > Pour 20 mL of water into a test tube > Read the starting temperature of the water > Fix the groundnut on a needle > Light the groundnut with a flame > Hold the burning groundnut under the test tube > Read the final temperature when the nut stops burning > Calculate the energy received by the water
+Pour 20 mL of cold water into a test tube > Read the starting temperature of the water > Light a weighed groundnut fixed on a needle > Hold the burning groundnut under the test tube > Stir the warm water once the groundnut has burnt out > Read the final temperature of the water > Subtract the starting temperature from the final temperature > Calculate the energy received by the water
 B In a class exercise, energy used in one hour is given in kilojoules. Sleeping: 200. Sitting in class: twice as much as sleeping. Walking: twice as much as sitting. Weeding a farm: 200 more than walking. Playing football: 1,000 more than walking. Running fast: 600 more than football. | Raise each bar to the energy used.
 Sleeping = 200
 Sitting = 400
@@ -375,7 +375,7 @@ The virus attacks the [immune] system, which defends the body.
 There is no cure yet, but daily [antiretroviral] medicines keep the virus under control and let people live normally.
 Hepatitis B can be prevented by a [vaccine].
 The surest protection at your age is [abstinence].
-+ antibiotic ~ Antibiotics act on bacteria, not on viruses. ; digestive ; prayer book ; haircut
++ antibiotic ~ Antibiotics act on bacteria, not on viruses. ; digestive ; bandage ; haircut
 S A poster at the clinic corrects false ideas. | Touch the false idea in each sentence.
 {A person looks strong}, so [he cannot have an STI].
 [Washing after sex prevents infection], although {hygiene is always useful}.
@@ -403,7 +403,7 @@ CO₂, 20 min = 38
 Air, shade = 26
 V A forestry club in Bertoua prepares its poster. | Complete each sentence.
 Trees take in [carbon dioxide] and store it in their wood.
-A forest that burns gives this gas [back] to the air.
+A forest that burns gives its stored carbon [back] to the air.
 Burning petrol, coal and [gas] warms the climate.
 Cycling instead of driving [reduces] pollution.
 The ozone layer protects us from [ultraviolet] rays.

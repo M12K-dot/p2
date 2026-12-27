@@ -124,7 +124,7 @@ The hard disk => fixed inside the computer, it holds programs and files
 The flash drive => small stick that plugs into a USB port
 The memory card => tiny card that slides into a phone or a camera
 The DVD => shiny disc read by a beam of light
-The external disk => large box connected by a cable, good for copies of everything
+The external disk => separate disk joined by a cable, good for copies of everything
 Online storage => files kept on far-away computers and reached through the Internet
 G Before you copy, count! | Set each answer.
 An 8 GB flash drive already holds 3 GB. Space left => 5 GB | 0 16 1
@@ -239,13 +239,13 @@ To remove the letter just before the cursor, press [Backspace].
 To remove the letter just after the cursor, press [Delete].
 To move the cursor one letter to the left, press the left [arrow key].
 + Esc ; Print Screen ; mouse
-P You type a name with one capital letter, without using Caps Lock. | Put the movements in order.
-hold down Shift > press W > release Shift > press U > press M
-hold down Shift > press T > release Shift > press I > press K > press O
-hold down Shift > press L > release Shift > press O > press U > press M
-hold down Shift > press B > release Shift > press A > press L > press I
-hold down Shift > press L > release Shift > press I > press M > press B > press E
-hold down Shift > press B > release Shift > press A > press F > press U > press T
+P You type the name of a town with one capital letter, without using Caps Lock. | Put the movements in order.
+to type Wum, hold down Shift > press W > release Shift > press U > press M
+to type Tiko, hold down Shift > press T > release Shift > press I > press K > press O
+to type Loum, hold down Shift > press L > release Shift > press O > press U > press M
+to type Bali, hold down Shift > press B > release Shift > press A > press L > press I
+to type Limbe, hold down Shift > press L > release Shift > press I > press M > press B > press E
+to type Bafut, hold down Shift > press B > release Shift > press A > press F > press U > press T
 S The typist was in a hurry. One word on each line is badly typed. | Touch it.
 The [scool] bus leaves at seven.
 My brother plays [footbal] on Saturdays.

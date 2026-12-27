@@ -24,7 +24,7 @@ Disamis => IAI, third figure
 Bocardo => OAO, third figure
 Fresison => EIO, fourth figure
 O "Some farmers are not rich, for all rich people are landlords, and some farmers are not landlords." Put this ordinary argument into standard form. | Put the stages of the work in order.
-find the conclusion: some farmers are not rich people > name its predicate, the major term: rich people > name its subject, the minor term: farmers > find the remaining term, the middle term: landlords > write the major premise first: all rich people are landlords > write the minor premise next: some farmers are not landlords > write the conclusion under a line > read off the mood, AOO, and the figure, the second
+find the conclusion: some farmers are not rich people > name the two terms of the conclusion: farmers (minor) and rich people (major) > find the remaining term, the middle term: landlords > write the major premise first: all rich people are landlords > write the minor premise next: some farmers are not landlords > write the conclusion under a line > read off the mood, AOO, and the figure, the second
 G Numbers of the syllogism. | Set each answer.
 Different terms in a categorical syllogism => 3 | 0 100 1
 Times each term is used in the whole syllogism => 2 | 0 100 1
@@ -57,11 +57,11 @@ From two particular premises, [nothing] follows.
 A word with two meanings gives a syllogism of [four] terms.
 In modern logic, a universal proposition does not claim that its subject [exists].
 + distributed ; everything ; coloured ; three ~ That is the correct number.
-S Marking a classmate's paper sharpens the mind. | In each sentence, touch the mistake.
+S A classmate starts every sentence well and ends it badly. | Touch the words at the end that make each sentence false.
 A cross in a Venn diagram means that the area is [empty].
-We draw the [particular] premise before the universal one.
+The premise to draw first in the diagram is the [particular] one.
 In "All cats are animals", the predicate is [distributed].
-The major term is the [subject] of the conclusion.
+The major term is, in the conclusion, the [subject].
 The middle term appears [in the conclusion].
 In the third figure, the middle term is twice the [predicate].
 A syllogism with false premises is always [invalid].
@@ -327,7 +327,7 @@ i Answers: Augustine sees evil as a lack of good, caused by the misuse of free w
 T A distinction is needed before any discussion. | Sort each evil.
 Moral evil :: the slave trade ; the torture of a prisoner ; the poisoning of a rival ; a lie that ruins an innocent woman
 Natural evil :: the gas of Lake Nyos ; a child's congenital illness ; a landslide after the rains ; an earthquake
-Both together :: a famine made worse by a blockade ; a flood in a town whose gutters were sold ; deaths from malaria where the net money was stolen
+Both together :: a famine made worse by a blockade ; a flood in a town whose drains were never cleaned ; deaths from malaria where the net money was stolen
 S After the disaster of a village, seven people try to make sense of it. | In each sentence, touch the attempt to justify God (theodicy).
 {Fifty people have died}; [the trial will make our souls greater].
 [God left us free, and freedom carries this risk], {says the catechist}.
@@ -356,7 +356,7 @@ i Hobbes (1651): the state of nature is a war of all against all; to be safe, pe
 i Locke (1689): people already have natural rights to life, liberty and property; government is a trust, and the people may resist a tyrant.
 i Rousseau (1762): sovereignty belongs to the people. Obedience to a law one has prescribed for oneself is freedom; the general will aims at the common good.
 T Three contracts, three visions of power. | Sort each idea by its author.
-Hobbes :: Without a common power, life is solitary, poor, nasty, brutish and short. ; The sovereign must not be divided. ; Fear of violent death makes people reasonable.
+Hobbes :: Without a common power, life is solitary, poor, nasty, brutish and short. ; Subjects may not judge or depose the sovereign. ; Fear of violent death makes people reasonable.
 Locke :: Government exists to protect life, liberty and property. ; A ruler who breaks the trust may be removed. ; Labour gives a right to what it has transformed.
 Rousseau :: The people cannot give up their sovereignty. ; The general will is not the sum of private wishes. ; Man is born free, and everywhere he is in chains.
 F Political philosophy speaks to its time. | Place each work.

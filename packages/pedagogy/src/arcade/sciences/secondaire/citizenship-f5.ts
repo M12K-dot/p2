@@ -294,7 +294,7 @@ We left at night, my grandmother on my uncle's [back]. We crossed the [border] a
 In the camp, an officer wrote down our names and gave us a [card]. My mother received seeds; I received a place in a [classroom].
 The hardest thing was not hunger. It was having no [news] of my father for a year.
 People ask when I will go home. I answer: when there is [peace]. Until then, do not call me a [burden]: I can also teach, plant and build.
-+ prize ; war ~ War is what he fled from. ; ocean ; guest
++ prize ; war ~ War is what he fled from. ; ocean ; king
 @ c06 Peace and the world
 = cz5-peace Conflict and its peaceful settlement
 i Peace is more than the absence of war: it needs justice, trust and the satisfaction of basic needs.

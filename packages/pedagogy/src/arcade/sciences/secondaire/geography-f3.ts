@@ -30,7 +30,7 @@ G Compass points can also be given as bearings, in degrees, clockwise from north
 Bearing of east => 90 ° | 0 360 5
 Bearing of south-west => 225 ° | 0 360 5
 Bearing of north-west => 315 ° | 0 360 5
-You walk south, then turn to face the opposite way. New bearing => 0 ° | 0 360 5
+You walk south, then turn to face the opposite way. New bearing => 0 ° | 0 355 5
 You face east and turn 45° clockwise. New bearing => 135 ° | 0 360 5
 From A to B the bearing is 60°. From B back to A, add 180° => 240 ° | 0 360 5
 = gy3-scale Scale and distance
@@ -98,7 +98,7 @@ Sea level: 27 °C. Temperature at 1,500 m => 18 °C | 0 40 0.5
 Sea level: 27 °C. Temperature at 4,000 m => 3 °C | -10 40 0.5
 Summit at 3,000 m: 9 °C. Temperature at sea level => 27 °C | 0 40 0.5
 Two villages: 26 °C and 20 °C. Difference in height => 1000 m | 0 3000 100
-Kilimanjaro, about 5,900 m; freezing level at 4,500 m. Snow zone => 1400 m | 0 3000 100
+Summit at 5,900 m, 0 °C reached at 4,500 m. Height of the zone below 0 °C => 1400 m | 0 3000 100
 R One main reason explains each of these facts. | Match each fact with its main cause.
 Buea is cooler than Limbe. => the height above sea level
 Oslo is colder than Douala. => the sun's rays are more slanting far from the Equator
@@ -241,7 +241,7 @@ Zambezi = 26
 Orange = 22
 Senegal = 16
 O The Niger is born near the Atlantic, but it takes the longest way to the sea. | Put the stages of its journey in order, from source to mouth.
-the hills of the Fouta Djallon, in Guinea > Bamako, the capital of Mali > the wide inland delta and its fishermen > Timbuktu, at the edge of the desert > Niamey, the capital of Niger > Kainji Dam, in Nigeria > Lokoja, where the Benue joins the Niger > the mangroves of the Niger Delta > the Gulf of Guinea
+the Guinea Highlands, close to Sierra Leone > Bamako, the capital of Mali > the wide inland delta and its fishermen > Timbuktu, at the edge of the desert > Niamey, the capital of Niger > Kainji Dam, in Nigeria > Lokoja, where the Benue joins the Niger > the mangroves of the Niger Delta > the Gulf of Guinea
 R Each river or lake has something special. | Match each one with its description.
 the Nile => flows north through the desert to the Mediterranean
 the Congo => crosses the Equator twice and carries more water than any other African river
@@ -279,11 +279,11 @@ Farmers dig small [half-moon] pits that keep the rain, and they protect the youn
 i Africa had about 1.5 billion inhabitants in 2024, nearly one human being out of five. About 40 per cent of them are under 15.
 i Peoples and languages are very many: more than 2,000 languages are spoken. Swahili, Hausa and Arabic are understood far beyond one country.
 i Population is dense in the Nile valley, on the coast of West Africa and around the Great Lakes, and very low in the deserts.
-B Population in 2024 (United Nations), in millions, rounded to 20. Eastern Africa: 500. Western Africa: 40 less. Northern Africa: 280. Middle Africa, where Cameroon is: 200. Southern Africa: 80. Two giants alone: Nigeria, 240; Ethiopia, 100 less than Nigeria. | Set the population of each one.
+B Population in 2024 (United Nations), in millions, rounded to 20. Eastern Africa: 500. Western Africa: 40 less. Northern Africa: 280. Middle Africa, where Cameroon is: 220. Southern Africa: 80. Two giants alone: Nigeria, 240; Ethiopia, 100 less than Nigeria. | Set the population of each one.
 Eastern = 500
 Western = 460
 Northern = 280
-Middle = 200
+Middle = 220
 Southern = 80
 Nigeria = 240
 Ethiopia = 140
@@ -333,10 +333,10 @@ Out of 100 F of African trade, 15 between Africans. With other continents => 85 
 Import tax of 20 per cent on a 5,000 F shirt. Tax to pay => 1000 F | 0 5000 100
 @ g07 Two giants: Nigeria and Egypt
 = gy3-nigeria Nigeria, our great neighbour
-i Nigeria is Africa's most populated country: about 233 million people in 2024. It is a federation of 36 states. Abuja has been the capital since 1991; Lagos remains the largest city.
+i Nigeria is Africa's most populated country: about 232 million people in 2024. It is a federation of 36 states. Abuja has been the capital since 1991; Lagos remains the largest city.
 i From south to north: mangrove and rainforest, savanna, then Sahel near Lake Chad. The Niger and the Benue meet at Lokoja.
 i Oil from the Niger Delta gives most of the money earned abroad, but it has polluted rivers and creeks. Farming employs far more people.
-T A traveller from Ekok crosses Nigeria from the coast to the desert's edge. | Put each clue in the right part of the country.
+T A traveller crosses Nigeria from the coast to the edge of the desert. | Put each clue in the right part of the country.
 Coast and Niger Delta :: mangrove creeks ; oil and gas wells ; the port of Lagos ; fishing villages built on stilts
 Forest belt of the south :: cocoa farms of the south-west ; oil palms among the yam fields ; the old Yoruba city of Ibadan
 Savanna of the north :: groundnuts and cotton ; herds of cattle ; the old city walls of Kano ; the Hausa language in every market
@@ -356,7 +356,7 @@ In the creeks, leaks from old [pipes] have killed fish and mangrove trees. The g
 When oil [prices] fall on the world market, the State has less money. So the government wants to support farming, [factories] and services too.
 + snow ; import ~ Nigeria sells crude oil to other countries. ; vineyards ; monks
 G Compare Nigeria and Cameroon. | Work out and set the value.
-Nigeria 232 million, Cameroon 29 million. How many times more people? => 8 | 0 20 1
+Nigeria 232 million, Cameroon 29 million. How many times as many people? => 8 | 0 20 1
 Nigeria: 232 million on 924,000 km². Density, about => 250 per km² | 0 500 10
 From independence to the new capital, 1960 to 1991 => 31 years | 0 100 1
 Lagos to Abuja 540 km, at 60 km per hour => 9 h | 0 24 1

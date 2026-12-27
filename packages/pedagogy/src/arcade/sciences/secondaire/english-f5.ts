@@ -19,7 +19,7 @@ T The words nearest to the verb are often there to deceive you. | Sort each subj
 is / has :: The number of pupils ... ; Everyone but the twins ... ; Two thirds of the land ... ; Every pen and every ruler ... ; Neither the pupils nor the teacher ... ; The captain, along with his men, ...
 are / have :: A number of pupils ... ; Two thirds of the pupils ... ; Neither the teacher nor the pupils ... ; The rich ... ~ The rich means all rich people. ; Cattle ... ~ Cattle is a plural noun. ; Both his ideas and his style ...
 V Pronouns must agree too. | Complete each sentence.
-The dog has hurt [its] paw.
+The old mango tree has lost [its] leaves.
 Each girl must bring [her] own plate.
 Neither Paul nor James had [his] boots with him.
 All the pupils have done [their] homework.
@@ -118,7 +118,7 @@ I [am having] two sisters and a brother.
 He is a friend of [me].
 Between you and [I], he is lying.
 She is taller [that] her sister.
-If I [would] know, I would tell you.
+If I [would know] the answer, I would tell you.
 G Correct each line like an examiner. | Set the number of mistakes in each line.
 Yesterday, he go to farm. => 2 mistakes | 0 5 1
 She has bought a new umbrella for her mother. => 0 mistakes | 0 5 1
@@ -197,7 +197,7 @@ He opened > the box: > it was > full > of > old letters.
 The hall > was full; > however, > nobody > dared > to speak.
 "If you > are hungry," > said > the stranger, > "take > this bread."
 My cousin, > a tall > boy > of sixteen, > carried > the drum.
-She packed > a torch, > a map, > two eggs > and > a blanket.
+The baker, > who > never > smiles, > gave me > a loaf.
 Well, > if > you insist, > I will > tell you > the truth.
 # Words for the GCE
 @ e04 Choosing the right word
@@ -239,7 +239,7 @@ i In Paper 1, use the context: the literal meaning of an idiom is nearly always 
 T Some figures join opposites, others soften or exaggerate. | Sort each expression.
 Euphemism :: She passed away in her sleep. ; He is between jobs at the moment. ; The company let two hundred workers go. ; Grandfather is a little hard of hearing.
 Oxymoron :: a deafening silence ; an open secret ; a bitter sweetness ; a living corpse
-Hyperbole :: I've told you a million times. ; My feet are killing me. ; He's as old as the hills.
+Hyperbole :: I've told you a million times. ; I could sleep for a year. ; She cried until the house was flooded.
 Personification :: Fear knocked at the door. ; The city never sleeps. ; Death shook his hand.
 R These idioms are favourites in examination papers. | Match each idiom with its meaning.
 to let sleeping dogs lie => not to wake up an old problem
@@ -310,13 +310,13 @@ Like "s" in "cats" :: books ; laughs ; stops ; shirts
 Like "z" in "dogs" :: goes ; plays ; pens ; sees
 Like "iz" in "buses" :: watches ; boxes ; judges ; washes ; prizes
 S One word in each line contains a silent consonant. | Tap it.
-debate [debt] debit under
+debate [debt] debit habit
 [island] insist Islam dust
-silver [salmon] sultan salt
+salad [salmon] sultan salt
 [receipt] recipe repeat accept
-signal [sign] signature magnet
+signal [sign] signify magnet
 [muscle] musket scale result
-[plumber] number timber umbrella
+[plumber] humble umbrella cabin
 G Strong and weak syllables make English sound like English. | Set the number of the stressed syllable.
 Which syllable is stressed in "necessary"? => 1 | 0 6 1
 Which syllable is stressed in "opportunity"? => 3 | 0 6 1
@@ -343,7 +343,7 @@ i A true statement about the world is not always a right answer: the proof must 
 O "The clinic at Ebang had closed in March, when its only nurse retired. For three months, the sick were carried to Mamfe on motorbikes. Then a young doctor on holiday heard the story from her taxi driver. She came back in July with two boxes of medicine, and slept in the old waiting room. By December, the council, a little ashamed, had repaired the roof and hired a new nurse." | Put the events in the order in which they happened.
 The only nurse at Ebang retires. > The clinic at Ebang closes. > The sick are carried to Mamfe on motorbikes. > A driver tells a young doctor about the clinic. > The young doctor arrives with two boxes of medicine. > The council feels ashamed of its silence. > The council repairs the roof and hires a new nurse.
 T "The clinic at Ebang had closed in March, when its only nurse retired. For three months, the sick were carried to Mamfe on motorbikes. Then a young doctor on holiday heard the story from her taxi driver. She came back in July with two boxes of medicine, and slept in the old waiting room. By December, the council, a little ashamed, had repaired the roof and hired a new nurse." | Sort each statement about the passage.
-Stated in the passage :: One nurse worked at the clinic before March. ; The doctor learnt about the clinic by chance. ; The doctor came with medicine. ; The roof has been repaired.
+Stated in the passage :: One nurse worked at the clinic before March. ; The doctor heard about the clinic from a taxi driver. ; The doctor came with medicine. ; The roof has been repaired.
 Implied, not stated :: The council had neglected the clinic. ; Mamfe has better medical care than Ebang. ; The doctor is generous. ; The doctor's example made the council act.
 Not supported by the passage :: The doctor was born in Ebang. ; The nurse was dismissed. ; Many patients died on the road. ; The driver was paid by the council.
 S "Every evening, my grandfather opens his radio with a screwdriver, looks inside, sighs, and closes it. The radio has not spoken since 1998. We offered him a new one. He thanked us warmly and gave it to the neighbour. I used to think that he wanted to repair the old one. Now I know that he only wants to visit it." In each statement, one word contradicts the passage. | Tap it.

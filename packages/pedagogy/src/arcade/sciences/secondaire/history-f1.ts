@@ -41,8 +41,8 @@ AD 622 @ The Prophet Muhammad leaves Mecca for Medina
 1324 @ Mansa Musa, king of Mali, travels to Mecca
 1884 @ Cameroon becomes a German territory
 1961 @ The two Cameroons reunite
-G To find a century, take away the last two figures and add 1: 1884 gives 18 + 1. | Set each counter.
-Century of the year 1884 => 19 | 1 21 1
+G To find a century, take away the last two figures and add 1: 1789 gives 17 + 1, so the 18th century. | Set each counter.
+Century of the year 1916 => 20 | 1 21 1
 Century of the year 1472 => 15 | 1 21 1
 Century of the year 622 => 7 | 1 21 1
 Years in a decade => 10 years | 0 100 5
@@ -132,7 +132,7 @@ Yet each summer the [Nile] rose and covered the fields.
 When the water went down, it left a layer of black [mud].
 Farmers then sowed [wheat] and barley, and dug [canals] to bring water further.
 A good flood meant plenty; a weak one could mean [famine].
-+ snow ; Congo ~ The Congo flows in Central Africa, far from Egypt. ; cocoa ~ Cocoa comes from America and needs a wet climate. ; sea
++ gold ; Congo ~ The Congo flows in Central Africa, far from Egypt. ; cocoa ~ Cocoa comes from America and needs a wet climate. ; sea
 T Everyone in Egypt had a place and a task. | Sort each task.
 Pharaoh :: wears the double crown ; gives the final judgement ; leads the army to war ; is honoured as a living god
 Scribe :: writes on papyrus ; counts the sacks of grain ; keeps the list of taxes ; studies for years at a school of writing
@@ -157,7 +157,7 @@ to care for the sick and the wounded => medicine and the setting of bones
 to know the time inside a temple => the water clock
 to raise water to higher fields => the shaduf, a pole with a bucket and a weight
 O The Great Pyramid needed thousands of workers and about twenty years. | Put the work in order.
-the pharaoh chooses a place on dry ground > surveyors mark a perfect square on the ground > quarry workers cut blocks of limestone > boats carry the blocks down the Nile > teams drag the blocks up ramps > masons set the last stone at the top > the sides are covered with smooth white stone > the pharaoh is buried inside
+the pharaoh chooses a place on dry ground > surveyors mark a perfect square on the ground > quarry workers cut blocks of limestone > boats carry the blocks across the Nile > teams drag the blocks up ramps > masons set the last stone at the top > polishers smooth the white outer stones from the top down > the pharaoh is buried inside
 S A guide in Cairo mixes true facts with mistakes. | In each sentence, touch the mistake.
 The Egyptians wrote on papyrus and {on stone}, or [on computers].
 The pyramids of Giza {are tombs} and [were built by the Romans].
@@ -219,7 +219,7 @@ T Both kingdoms were rich and powerful, but each had its own character. | Sort e
 Kush :: narrow, steep pyramids at Meroe ; queens called Kandake ; a line of pharaohs who ruled Egypt ; a large iron industry beside the Nile ; Napata, a holy city
 Aksum :: the port of Adulis on the Red Sea ; giant carved stones standing over tombs ; gold coins with a cross ; the Ge'ez script, still used in church ; a Christian king named Ezana
 O Traditional smiths in Africa made iron from stone and fire. | Put the work of the smelter in order.
-miners dig iron ore out of the ground > workers break the ore into small pieces > charcoal burners prepare charcoal from wood > the smelter fills a clay furnace with ore and charcoal > helpers blow air into the furnace with bellows > a lump of hot iron forms inside the furnace > the smith hammers the lump of iron on an anvil > a new hoe is ready for the field
+miners dig iron ore out of the ground > workers break the ore into small pieces > the smelter fills a clay furnace with ore and charcoal > helpers blow air into the furnace with bellows > a lump of hot iron forms inside the furnace > the smith hammers the lump of iron on an anvil > a new hoe is ready for the field
 X One queen of Kush became famous for standing up to Rome. | Complete the text with the labels.
 In 30 BC, the Romans took control of [Egypt] and became the neighbours of Kush.
 Queen [Amanirenas], who is said to have had only one [eye], led her army north.
@@ -281,7 +281,7 @@ Value of CXII => 112 | 0 200 1
 Value of IX => 9 | 0 200 1
 Value of CLX => 160 | 0 200 1
 O Some Roman roads are still in use after 2,000 years. | Put the building work in order.
-surveyors mark a straight line for the road > workers dig a wide trench along the line > a layer of large stones fills the bottom of the trench > a layer of gravel covers the large stones > flat paving stones are laid on the gravel > side ditches carry the rain away > milestones show the distance to Rome > the first carts travel on the finished road
+surveyors mark a straight line for the road > workers dig a wide trench along the line > a layer of large stones fills the bottom of the trench > a layer of gravel covers the large stones > flat paving stones are laid on the gravel > workers set up milestones beside the paved road > the first carts travel on the finished road
 T Rome fell long ago, but its legacy is all around us. | Sort each element by its Roman origin.
 Law :: an accused person has the right to be heard ; laws are written and shown to everyone ; a judge must have proof ; contracts between buyer and seller
 Building :: bridges held up by round arches ; an aqueduct that carries water to a town ; concrete used in walls ; roads paved with stone
@@ -326,7 +326,7 @@ Siddhartha [Gautama] was born into a rich family near the mountains of the [Hima
 The story says that on his first trips outside the palace he saw an old man, a sick man and a [dead] man.
 He left his [wealth] and his family to look for an answer.
 After years of effort, he sat under a tree and found peace of mind. He was then called the [Buddha], "the awakened one".
-He taught people to avoid [violence], greed and lies.
+He taught people never to kill, and to give up every form of [violence].
 His followers carried his [teaching] to China, Japan and the rest of Asia.
 + Messiah ~ Messiah is a word used by Jews and Christians. ; pharaoh ; army ; Nile
 T Hinduism and Buddhism were both born in India, yet they differ. | Sort each feature.
@@ -338,7 +338,7 @@ Our ten figures came to Europe through the [Arabs].
 Indian farmers wove cloth from the plant called [cotton].
 The game of [chess] probably comes from an older Indian game.
 Sweet crystals were made in India from the juice of [sugar cane].
-In the wet fields of the Ganges, farmers grew [rice].
+The cereal grown in the flooded fields of the Ganges is [rice].
 Emperor [Ashoka] gave up war and had laws of kindness carved on pillars.
 + cocoa ~ Cocoa comes from America. ; Romans ~ The Romans used letters as numbers. ; Caesar
 S A visitor describes the ruins of Mohenjo-daro, a city of the Indus built about 2500 BC. | In each sentence, touch the proof that the city was well planned.

@@ -21,10 +21,10 @@ Excretion => a cow gets rid of waste in its urine
 Nutrition => a maize plant makes its own food in sunlight
 S Some classmates are sure that machines are alive and that plants are not. | Touch the false idea in each sentence.
 {A car moves and burns fuel}, so [it is a living thing].
-[Plants are not alive], although {they stay fixed in the soil}.
+{Plants stay fixed in the soil}, so [they are not alive].
 {A fire gets bigger when wood is added}, so [it grows like an animal].
 {A seed can stay dry for months}, so [it is dead].
-[A mango tree does not respire], even though {it has no nose}.
+{A mango tree has no nose}, so [it does not respire].
 {A robot reacts to a voice}, so [it can have babies].
 {A mushroom cannot walk}, so [it is a kind of stone].
 X Ngum plants a bean in a tin and writes what she sees every day. | Complete her notebook.
@@ -169,7 +169,7 @@ S Sometimes we give the wrong reason for what we see in nature. | Touch the mist
 The bat is a [diurnal] animal: it leaves its cave after sunset.
 A tree that drops its leaves in the dry season is [dead].
 The owl hunts mice at night thanks to its [poor] hearing.
-The thick bark of savanna trees protects them from [fish].
+The thick bark of savanna trees protects them from bush fires in the [rainy] season.
 Green leaves need [darkness] to make food.
 In the rainy season, ponds [dry up] and frogs lay their eggs.
 @ b04 The soil we live on
@@ -261,7 +261,7 @@ String and pegs => mark straight planting lines
 S A radio programme in Kumba talks about medicinal plants. | Touch the dangerous or false advice in each sentence.
 {Some medicines were first made from plants}, so [every plant is safe to drink].
 {A leaf looks like one you know}, so [you can eat it without asking].
-[A plant can replace the hospital for a baby with fever], although {plants are close to home}.
+{Medicinal plants grow close to home}, so [they replace the hospital for a baby with fever].
 {The bark of a tree is useful}, so [you can remove all of it].
 {A bottle has no label}, but [you may drink a little to find out].
 {A friend feels better with a herb}, so [the same herb suits everybody].
@@ -294,7 +294,7 @@ A daily [wash] with soap keeps bad smells away.
 S Rumours about puberty cause useless worry. | Touch the false idea in each sentence.
 {A boy's voice changes}, because [he has shouted too much].
 {Menstruation is normal}, but [a girl must stop going to school].
-[Pimples are a punishment], while {the skin simply makes more oil}.
+{The skin makes more oil}, but [pimples are a punishment].
 {A girl grows earlier than her friend}, so [her friend is ill].
 {The body sweats more}, so [it is better to stop washing].
 {A pad must be changed regularly}, but [washing during menstruation is dangerous].

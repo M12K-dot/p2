@@ -95,7 +95,7 @@ The statement that the reasons are meant to support is the [conclusion].
 Passing from premises to a conclusion is an [inference].
 A premise left unspoken, because everybody accepts it, is a [hidden] premise.
 Only a statement can be true or false: a [question] cannot.
-+ although ~ This word marks a contrast, not a reason. ; footnote ; loud ; story
++ although ~ This word marks a contrast, not a reason. ; footnote ; loud ; margin
 = ph6-validity Validity, soundness, strength
 i A deductive argument is valid when its conclusion cannot be false if its premises are all true. Validity concerns form, not the truth of the premises.
 i It is sound when it is valid and all its premises are true. True and false are said of statements; valid and invalid of arguments.
@@ -112,14 +112,14 @@ an invalid argument => its premises could be true and its conclusion false
 deduction => the conclusion is claimed to follow necessarily
 induction => the conclusion goes beyond what the premises contain
 a counterexample => a possible case with true premises and a false conclusion
-S Beginners in logic often misuse the words true, valid, sound and strong. | In each sentence, touch the word that is misused.
+S Beginners in logic often misuse five words: true, valid, invalid, sound and strong. | In each line, touch the one of these words that is wrongly used.
 This premise is [valid]: Buea is indeed near a volcano.
 The argument is [true], because its conclusion cannot escape its premises.
-A sound argument may have a [false] conclusion.
-A valid argument always has [true] premises.
-One black swan makes "All swans are white" [stronger].
-An inductive argument gives us a [certain] conclusion.
-If an argument is invalid, its conclusion is [always] false.
+The conclusion follows, but one premise is false: the argument is [sound].
+All the premises are true and the conclusion follows from them: the argument is [invalid].
+Only two cases out of a thousand were observed: the induction is [strong].
+Nine cases out of ten support it, so this inductive argument is [valid].
+The conclusion could be false even though the premises are true: the argument is [valid].
 B Induction rests on observation. In an invented survey, 200 mangoes are tasted at the market. Baskets: Njombe 60 tasted; Loum 40; Penja half as many as Njombe; Mbanga as many as Penja; Souza half as many as Loum; Tiko the rest, that is 20. The larger the sample, the stronger the conclusion. | Set each bar.
 Njombe = 60
 Loum = 40
@@ -391,7 +391,7 @@ S Several criticisms have been made of Tempels and Mbiti. | In each sentence, to
 {The community supports the person}, yet [it can also crush the one who thinks differently].
 [A collective belief is not yet a philosophy], {even when it is beautiful}.
 X Text written for this lesson: a grandmother in Lebialem explains the drum. | Complete the text, which echoes the ideas of Tempels and Mbiti.
-"A drum alone is only wood and skin. It speaks when someone plays, and it matters when the village dances. A person is like that: without the others, there is no [person].
+"A drum alone is only wood and skin. It speaks when someone plays, and it matters when the village dances. A human being is like that: without the others, nobody becomes a [person].
 When you greet an elder, you receive [force]; when you insult him, you lose some.
 Your grandfather is dead, but we still say his [name] and pour him a drink: he is one of the [living-dead]. The day nobody remembers him, he will sink into the deep [past].
 So do not tell me: 'I succeeded [alone].' Behind you there is a whole [community]."
@@ -464,7 +464,7 @@ X A paragraph by a Lower Sixth student on the question: "Are we free?" | Complet
 Spinoza says that people believe themselves free because they are aware of their [actions] but ignorant of the [causes] that determine them. A thrown stone, if it could think, would believe that it was flying of its own [will].
 Yet when I hesitate, I feel that several paths are [open]. The determinist will answer that a feeling is not a [proof].
 Perhaps the word has several meanings. A prisoner lacks freedom of [movement]; a drug addict lacks mastery of himself. To become free is then a [task], not a gift.
-+ closed ; shoes ; colours ; certainty ~ The student is saying the contrary.
++ closed ; shoes ; colours ; mistake ~ The determinist says that this feeling may well be one.
 R In law as in morals, some circumstances change our responsibility. | Match each case with the reason that lessens or removes responsibility.
 A girl gives a friend a sweet, unaware it is poisoned. => ignorance that was not her fault
 A cashier opens the safe with a gun at his head. => constraint by another person

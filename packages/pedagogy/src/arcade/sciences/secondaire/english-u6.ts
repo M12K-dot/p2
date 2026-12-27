@@ -403,7 +403,7 @@ T "Tradition is an obstacle to development. Discuss." | Sort each argument or re
 Supports the statement :: Some customs still bar women from owning land. ; Heavy funeral expenses can ruin a family. ; Fear of breaking taboos may slow down medical progress.
 Opposes the statement :: Savings groups rest on traditional trust and finance small businesses. ; Sacred forests have protected rare species. ; Crafts passed down for centuries attract visitors and orders.
 Goes beyond it: a wider view :: It all depends on what we call development. ; Every tradition was once an innovation. ; The real question is who has the right to change a custom.
-Off the subject :: My favourite dish is achu. ; The tallest building in the world is in Dubai. ; Traffic lights are red, amber and green.
+Off the subject :: My favourite dish is achu. ; Elephants can live for more than sixty years. ; Traffic lights are red, amber and green.
 S A thesis must answer the question clearly and allow discussion. | In each group, tap the best thesis.
 {Social media exist.} [Social media give the young a voice but cost them privacy.] {I love social media.}
 [Exams, which reward memory, should be balanced by projects.] {There are many exams.} {Exams are in June.}
@@ -429,7 +429,7 @@ The humour of the line [softens] a bitter truth, and prepares the [audience] for
 S One word in each sentence confuses the terms of literary study. | Tap it.
 The [readers] applauded when the curtain fell at the end of the play.
 This poem has four [chapters] of six lines each.
-The actor learnt every [verse] of his part, from the entrance of the king to the final speech in prose.
+The actor learnt every [verse] of his part, which is written entirely in prose.
 The novelist describes the hero in the third [scene] of her novel.
 The [author], a ten-year-old boy who tells his own story, understands little of what he sees.
 The poem ends with a short [paragraph] of two lines that rhyme.

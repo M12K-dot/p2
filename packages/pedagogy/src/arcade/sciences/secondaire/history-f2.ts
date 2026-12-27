@@ -19,7 +19,7 @@ Sao :: towns protected by earth walls ; the dry plain near Lake Chad ; clay figu
 X Archaeologists dig the mounds near Lake Chad to understand a vanished people. | Complete the text with the labels.
 The Sao left no [books], so we know them from objects and from the legends of their neighbours.
 In legends they are [giants] who could stop a river with one hand.
-In the ground, researchers found clay [statues], bronze jewels and very large [jars] in which the dead were buried.
+In the ground, researchers found small clay [statues] with human faces, bronze jewels and very large [jars] in which the dead were buried.
 Their towns stood on small [hills] made by people, safe from floods.
 From the 16th century, the kingdom of [Bornu] and other neighbours defeated them.
 The [Kotoko], fishermen of the Logone and Chari rivers, are seen as their descendants.
@@ -41,7 +41,7 @@ Fulani and Shuwa Arabs :: cattle herders who spread Islam ; Arabic speakers near
 Bantu of the coast and forest :: Bassa ; Duala ; Bakweri ; Bulu
 Peoples of the Grassfields :: Kom ; Bamum ; Nso ; Bali
 O Oral tradition says that three children of a Tikar ruler left their home and founded new kingdoms. | Put the story of Nso in order.
-the old Tikar ruler of Rifem dies > his children quarrel over the throne > Princess Ngonnso leaves Rifem with her followers > her brother Nchare takes another road and founds the Bamum kingdom > the followers of Ngonnso wander from place to place > the group of Ngonnso joins the people of Kovvifem > later rulers of Nso move the capital to Kumbo > a festival in Kumbo honours the memory of Ngonnso
+the old Tikar ruler of Rifem dies > the children of the dead ruler quarrel over the throne > Princess Ngonnso leaves Rifem with her followers > the followers of Ngonnso wander from place to place > the group of Ngonnso settles at Kovvifem > later rulers of Nso move the capital to Kumbo > a festival in Kumbo honours the memory of Ngonnso
 S A people never moves without a reason. | In each sentence, touch the cause of the migration.
 {The Duala followed the river to the estuary}, because [they wanted to trade with ships].
 [The rains failed for several years], {so the herders led their cattle south}.
@@ -122,7 +122,7 @@ X In 1068, the Arab scholar al-Bakri, who lived in Spain, described Ghana from t
 The capital, [Koumbi Saleh], had two towns.
 In one lived Muslim [traders], with their twelve mosques. In the other stood the palace of the [king].
 When he sat in public, his horses wore cloth of [gold] and his dogs guarded the door.
-He took one dinar for each donkey-load of [salt] that entered the country, and two for each load that left.
+He took one dinar for each donkey-load of [salt] that arrived from the desert, and two for each load that left.
 Nuggets belonged to the ruler; the people could keep the gold [dust].
 Al-Bakri adds that he could put 200,000 [warriors] in the field.
 + cocoa ; Cairo ; president ; tomatoes
@@ -131,13 +131,13 @@ the salt traders arrive at the river bank > the salt traders lay their blocks of
 T Several factors explain the rise of Ghana, and others explain its fall. | Sort each factor.
 Cause of its greatness :: a position between the desert and the gold fields ; taxes on every load of salt ; a strong army with iron weapons ; peace on the caravan roads
 Cause of its decline :: the attacks of the Almoravids ; the soil dried up and overgrazed ; provinces that broke away ; trade routes that moved further east ; the rise of the Sosso kingdom
-G Numbers from the sources, to be used with care. | Set each counter.
-Year of al-Bakri's description => 1068 | 1000 1200 1
+G Al-Bakri wrote about Ghana in 1068. He says that the king took one dinar on each donkey-load of salt that came in and two dinars on each load that went out. The Almoravids attacked eight years after he wrote. | Work out each number and set the counter.
 Year of the Almoravid attack => 1076 | 1000 1200 1
-Mosques in the Muslim town, according to al-Bakri => 12 | 0 50 1
-Tax on a donkey-load of salt entering Ghana => 1 dinar | 0 10 1
-Tax on a donkey-load of salt leaving Ghana => 2 dinars | 0 10 1
-Century in which Ghana was described by al-Bakri => 11 | 1 21 1
+Century in which al-Bakri wrote => 11 | 1 21 1
+Tax on 5 loads of salt coming in => 5 dinars | 0 50 1
+Tax on 5 loads of salt going out => 10 dinars | 0 50 1
+Tax on 12 loads that come in and go out again => 36 dinars | 0 50 1
+Years from the attack to the battle of Kirina, in 1235 => 159 years | 0 200 1
 = hy2-mali The empire of Mali
 i Sundiata Keita defeated Sumanguru, king of the Sosso, at Kirina in 1235 and founded the empire of Mali.
 i Mansa Musa (1312-1337) made a famous pilgrimage to Mecca in 1324. He built mosques and supported scholars in Timbuktu.
@@ -187,7 +187,7 @@ S Why did a great empire fall in one battle? | In each sentence, touch the cause
 {Many soldiers were brave}, but [they had only spears and bows].
 [Several provinces no longer obeyed], {even before the invasion}.
 {A herd of cattle was driven towards the enemy}, but [the noise of the guns turned it back].
-[The sultan of Morocco wanted the gold trade], {so he sent about 4,000 men}.
+{The Moroccans were only about 4,000}, but [they were trained and disciplined soldiers].
 A Follow the caravan and the canoe: Gao is on the bend of the Niger, in today's Mali; Kano lies further south-east, in northern Nigeria; Marrakesh sent the army of 1591 from Morocco; Tripoli received Hausa goods on the Mediterranean; Agadez was the last stop before the desert, in Niger. | Place each city on the map.
 Gao @ 0 16.3
 Kano @ 8.5 12
@@ -332,7 +332,7 @@ Sides of the triangle of trade => 3 | 0 10 1
 i In the Middle Ages, Europe lived under feudalism: a lord gave land to vassals, who owed him service; serfs worked the land.
 i The Church was very powerful. From 1096, Christians led Crusades to take Jerusalem.
 i In the 15th century came the Renaissance, a rebirth of arts and science. Printing, the compass and the caravel helped the voyages of discovery.
-F In less than fifty years, European sailors reached every ocean. | Place each event next to its date.
+F Medieval Europe changed slowly, then faster and faster after 1450. | Place each event next to its date.
 1096 @ The First Crusade sets out
 c. 1455 @ Gutenberg prints the Bible
 1488 @ Bartolomeu Dias rounds the Cape of Good Hope

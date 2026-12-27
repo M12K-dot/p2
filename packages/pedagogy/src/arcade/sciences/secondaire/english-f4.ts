@@ -10,7 +10,7 @@ R The traces tell us what somebody has been doing. | Match each observation with
 Her hands are covered in flour. => She has been making doughnuts.
 His eyes are red and he smells of smoke. => He has been lighting the fire.
 The pupils are out of breath. => They have been running.
-There are puddles everywhere. => It has been raining.
+There are puddles all along the street. => It has been raining.
 Your shoes are covered in red dust. => You have been walking on the farm road.
 The floor is wet and the bucket is out. => Somebody has been washing the corridor.
 She has ink on her fingers. => She has been filling her pen.
@@ -145,9 +145,9 @@ much, little, less :: luggage ; equipment ; information ; traffic ; homework ; l
 many, few, fewer :: suitcases ; tools ; facts ; cars ; exercises ; chances
 V One small article changes despair into hope: few, a few. | Complete each sentence.
 He has [few] friends, so he often feels lonely.
-I have [a few] friends in Kumba: we can sleep at their place.
+I have only [a few] friends in Kumba, but we can sleep at their place.
 There is [little] hope left: the doctors can do almost nothing.
-Don't worry, there is still [a little] time: we can finish.
+Don't worry, we still have [a little] time: just enough to finish.
 How [much] luggage are you taking?
 Too [many] cooks spoil the broth.
 [Neither] of my two sisters is married.
@@ -175,7 +175,7 @@ The girl to [whom] I gave the letter has disappeared.
 The tailor, [who] works near the station, made this suit.
 A widow is a woman [whose] husband has died.
 Lake Nyos, [which] lies in the North West, is very deep.
-Tell me exactly [what] you saw.
+Show me [what] you are hiding in your bag.
 I remember the year [when] the road was tarred.
 + that ~ After a comma or a preposition, that is not possible. ; whose's
 T A pair of commas can change the meaning of a sentence. | Is the clause necessary to know who or what we mean? Sort.
@@ -223,7 +223,7 @@ Running > to catch > the bus, > Tita > lost > his shoe.
 The old man > with > the white beard > bought > a hoe.
 Hidden > in > the grass, > the snake > watched > the frog.
 Having > finished > her work, > Bih > switched off > the light.
-The teacher > gave > almost > every pupil > a good mark.
+The teacher > gave almost > every pupil > a good mark > in dictation.
 To reach > the lake, > you > must > climb > for an hour.
 = el4-linking Linking ideas
 i Although, even though + clause. Despite, in spite of + noun or -ing. Because + clause. Because of, owing to + noun.
@@ -317,7 +317,7 @@ He is different [with] his brother.
 They entered [into] the room without knocking.
 I am tired [with] waiting for the bus.
 You must answer [to] my question.
-The price [for] tomatoes has gone up.
+She is proud [for] her new bicycle.
 P The preposition follows its partner closely. | Put the words in the right order.
 He > apologised > for > being > late > again.
 Who > is > responsible > for > this > mess?
@@ -373,9 +373,9 @@ Mary LENT me the red bag. => No, she didn't give it to me.
 Mary lent ME the red bag. => No, not to my sister.
 Mary lent me the RED bag. => No, not the blue one.
 Mary lent me the red BAG. => No, not the red hat.
-MARY lent me the red bag? => What? Are you sure it was her?
+Mary lent me the red bag YESTERDAY. => No, it wasn't last week.
 S Small grammar words are said quickly and weakly. | Tap the words that are normally strong.
-[Children] [love] [stories].
+[Children] [love] their [stories].
 The [doctor] [arrived] at [noon].
 It was a [cold] [night] in [Ndu].
 She [bought] some [fish] for the [party].
@@ -420,7 +420,7 @@ V The words chosen by the writer show the attitude. | Complete each sentence wit
 "The house is silent now. Nobody laughs on the stairs any more." The tone is [sad].
 "The chicken looked at me as if I owed it money." The tone is [humorous].
 "The meeting began at nine and ended at eleven." The tone is [neutral].
-+ long ~ Long is not a tone. ; boring
++ long ~ Long is not a tone. ; noisy
 = el4-summary Summary: selecting and shortening
 i Read the question first: it tells you which points to look for. Points that do not answer it must stay out.
 i Shorten: one word for a phrase (at the present moment: now), one sentence for two, reported speech instead of dialogue.
@@ -449,8 +449,8 @@ Schools in the past had few books. > Teachers therefore wrote everything on the 
 Rivers give us fish and water. > They also carry goods and people. > Yet towns pour their waste into them. > If this does not stop, they will die.
 At first, the telephone was a luxury. > Only offices and rich families had one. > The mobile phone changed everything. > Now even shepherds carry one in their pocket.
 The writer first describes his old school. > He then compares it with the new one. > He finds the new building more comfortable. > He admits, however, that he misses the old mango tree.
-Salt was once as precious as gold. > Camels carried it across the desert. > Soldiers and workers could be paid with it. > Nowadays, we throw it into our soup without a thought.
-Walking is an excellent exercise. > It costs nothing and needs no equipment. > It strengthens the heart. > Doctors therefore advise thirty minutes a day.
+Salt was once as precious as gold. > Camels carried it across the desert to distant markets. > In these markets, traders exchanged it for cloth. > Nowadays, we throw it into our soup without a thought.
+Walking is an excellent exercise. > It costs nothing and needs no equipment. > Above all, it strengthens the heart. > Doctors therefore advise thirty minutes a day.
 @ e08 Reports and arguments
 = el4-report Reports and minutes
 i A report has a title (REPORT ON...), an introduction (who asked for it and why), the findings in order, a conclusion and recommendations. The style is impersonal.

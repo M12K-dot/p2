@@ -197,7 +197,7 @@ Amino acids leave the ileum by the [lacteal].
 The hepatic portal vein goes to the [heart].
 The liver stores extra glucose as [starch].
 Extra amino acids are broken down in the liver to form [insulin].
-Water is absorbed mostly in the [oesophagus] and the intestines.
+Most of the water in our food is absorbed by the [oesophagus].
 Humans cannot digest [glucose], which acts as fibre.
 T Not every organism has a mouth. | Sort each organism by its way of feeding.
 Holozoic :: a hen pecking maize ; Amoeba engulfing a bacterium ; a lion eating an antelope ; a cow grazing
@@ -255,7 +255,7 @@ i Alveoli are a good exchange surface: large, thin, moist and rich in capillarie
 i Fish use gills: water enters by the mouth, passes over the gill filaments and leaves under the operculum.
 L The air we breathe goes down a branching tree. | Place the name of each part.
 appareil-respiratoire
-+ oesophagus ; larynx muscle ; aorta
++ oesophagus ; pancreas ; aorta
 T During one breath, everything changes direction. | Sort each event.
 Breathing in :: the diaphragm contracts and flattens ; the external intercostal muscles contract ; the ribs move up and outwards ; the pressure in the chest falls below that of the air ; the volume of the chest increases
 Breathing out at rest :: the diaphragm relaxes and rises ; the ribs move down and inwards ; the pressure in the chest rises ; the volume of the chest decreases ; the elastic lungs shrink back
@@ -337,7 +337,7 @@ Hinge joint :: the elbow ; the knee ; it allows movement mainly in one plane
 Fixed joint :: the sutures between the bones of the adult skull ; it allows no movement
 Tissue around the joint :: a ligament that ties bone to bone ; a tendon that ties muscle to bone ; cartilage that covers the ends of the bones
 O A weightlifter bends the elbow. | Put the events in order.
-The brain decides to lift the weight > A nerve impulse travels along a motor neurone > The impulse reaches the fibres of the biceps > The biceps contracts and becomes shorter > The triceps relaxes > The tendon of the biceps pulls on the radius > The forearm is raised
+The brain decides to lift the weight > A nerve impulse travels down the spinal cord > The impulse leaves the spinal cord along a motor neurone > The impulse reaches the fibres of the biceps > The biceps shortens while the triceps relaxes > The tendon of the biceps pulls on the radius > The forearm is raised
 G The human backbone is a column of small bones. | Set each number.
 Cervical (neck) vertebrae => 7 | 0 40 1
 Thoracic vertebrae => 12 | 0 40 1

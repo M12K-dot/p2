@@ -31,7 +31,7 @@ S A visiting mission of 1949 hears two views, summarised here. | In each sentenc
 [Our taxes disappear into the accounts of Nigeria], {says a delegate from Buea}.
 {The Resident replies that customs are respected}; [our sons must go to Umuahia or Lagos to study].
 [Land taken by the Germans has not been returned], {the Bakweri committee repeats}.
-{The CDC builds houses for workers}, while [no Cameroonian sits on the council in Enugu].
+{The CDC builds houses for workers}, while [our province has only two seats in the assembly at Enugu].
 [A province is governed as an appendix of another country], {even if it costs the Treasury little}.
 = hy7-french-rule French Cameroon under mandate, 1916-1945
 i France governed its zone apart from French Equatorial Africa. Commissioners held legislative and executive power.
@@ -176,10 +176,10 @@ Article 47 => protects the unity of the Federation
 the House of Chiefs => gives an opinion on customary matters in the west
 P Balanced sentences win marks in a "how far" question. | Put the parts of each sentence in order.
 Foumban disappointed > many delegates > because the draft > left little room for change
-It did not ignore them > entirely > since several amendments > were adopted
+Foumban did not silence > the southern delegates > entirely > since several amendments > were adopted
 The southern delegation > lacked legal experts > whereas Yaounde > had French advisers
 The balance of power > was unequal > from the very > first day
-The federation satisfied > the demand for unity > more than > the demand for autonomy
+The federation gave > more satisfaction > to the demand for unity > than to the demand for autonomy
 Later disappointment > has coloured > the memory > of the conference
 @ h04 From federation to the present
 = hy7-end-federation The end of the federation, 1961-1972
@@ -196,8 +196,8 @@ Jan. 1968 @ Ahidjo appoints Muna in place of Jua
 20 May 1972 @ The referendum approves the unitary state
 T Why was the federation dissolved? Separate official motives, critics' motives and effects. | Sort each point.
 Motive given by the government :: three governments and four assemblies are expensive ; ministers' rivalry slows down projects ; the nation needs a single will
-Motive suggested by critics :: control of the oil expected off the south-west coast ; the president's wish to concentrate power ; the weakness of a west without revenue
-Effect :: two provinces instead of a state ; governors named from Yaounde ; the common law remains in two provinces only ; a feeling of loss that returns after 1990
+Motive suggested by critics :: control of the oil expected off the south-west coast ; the president's wish to concentrate power ; the fear that the west might one day leave the union
+Effect :: two provinces instead of a state ; governors named from Yaounde ; the House of Chiefs in Buea is closed ; a feeling of loss that returns after 1990
 S Two notables of the 1960s explain the split of the KNDP. | In each sentence, touch Muna's position.
 {Jua wishes to defend the rights of the state}; [we must move faster towards one party].
 [One country needs one government and one currency], {but the west must keep its voice, answers Jua}.
@@ -286,11 +286,11 @@ Mozambique @ 38 -14.5
 Zimbabwe @ 29.8 -19
 Namibia @ 17 -22
 O In Rhodesia, a white minority tried to stop history. | Put the events in order.
-Ian Smith declares Rhodesia independent without Britain's consent > the UN votes sanctions against Rhodesia > guerrillas step up attacks from Zambia and Mozambique > the independence of Mozambique opens a long new front > Smith seeks an agreement with moderate leaders > all parties negotiate at Lancaster House in London > the first election open to all is won by Robert Mugabe > Zimbabwe celebrates its independence
+Ian Smith declares Rhodesia independent without Britain's consent > the UN votes sanctions against Rhodesia > guerrillas step up attacks in the north-east from 1972 > the independence of Mozambique opens a long new front > Smith seeks an agreement with moderate leaders > all parties negotiate at Lancaster House in London > the first election open to all is won by Robert Mugabe > Zimbabwe celebrates its independence
 X In 1987-1988, a small town in southern Angola became a turning point. | Complete the text with the labels.
 Around [Cuito Cuanavale], Angolan and Cuban troops faced UNITA and the army of [South Africa].
 Neither side could win a decisive victory, and the cost became too high for [Pretoria].
-In December [1988], agreements were signed in New York: Cuban troops would leave [Angola], and Namibia would be free.
+In December [1988], agreements were signed in New York: Cuban troops would leave [Angola], and the territory ruled by Pretoria on the Atlantic would be free.
 [Namibia] became independent in March 1990.
 A month earlier, Nelson [Mandela] had walked out of prison: the end of apartheid was in sight.
 + Lisbon ~ Portugal had left Angola in 1975. ; 1961 ; Kenya ; Lumumba
@@ -301,7 +301,7 @@ i In former French Equatorial Africa, its instruments are said to be the CFA fra
 i A debate: some see dependence imposed from abroad; others stress choices made by African leaders, or mutual benefit.
 T Sort arguments before judging. | Sort each statement by the thesis it supports.
 Dependence is imposed from outside :: a currency created in 1945 by a decree in Paris ; soldiers land to save a president, as in Gabon in 1964 ; oil contracts signed with one foreign company
-African leaders share the responsibility :: money hidden in foreign banks ; a president who prefers a foreign guard to an election ; plans that neglect food crops
+African leaders share the responsibility :: money hidden in foreign banks ; ministers who buy villas abroad with public funds ; plans that neglect food crops
 Relations bring mutual benefit :: scholarships for young engineers ; inflation kept low by a stable currency ; hospitals built with aid ; a market open to African bananas
 R An essay on dependence uses the vocabulary of economics. | Match each term with its meaning.
 tied aid => money that must be spent on goods from the donor
@@ -319,7 +319,7 @@ S Two economists debate the CFA franc in this imaginary summary. | In each sente
 {Six neighbours can trade without changing money}, yet [they trade little with each other].
 [Money leaves the region too easily], {while travellers enjoy the convenience}.
 P Compose the paragraphs of a balanced essay. | Put the parts of each sentence in order.
-Independence changed > the flag > more quickly than > the structure of trade
+The flag changed > on the first day > but the structure of trade > hardly moved
 Nkrumah warned > that a state without > economic freedom > was not truly free
 Foreign troops often intervened > at the request > of governments > threatened by rebels
 The role of outside powers > must not hide > the responsibility > of local elites

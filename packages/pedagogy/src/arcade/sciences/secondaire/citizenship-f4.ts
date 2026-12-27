@@ -26,7 +26,7 @@ The Court of Appeal is [below] the High Court.
 Judges receive their orders from [the Governor].
 Whoever loses a case has [no way] to challenge the decision.
 The defence lawyer speaks [against] the accused.
-In a civil case, the court [sends the loser to be hanged].
+In a civil case, the court [sends the loser to prison for life].
 A custom may be applied [even if it offends natural justice].
 = cz4-offences Offences and a fair trial
 i The Penal Code names three kinds of offence, from the least to the most serious: simple offences, misdemeanours, felonies.
@@ -246,7 +246,7 @@ P At the assembly of a school in Kumba, the equality club reads its resolutions.
 We share > the chores > between boys and girls > every week.
 A pregnant student > has the right > to come back > and finish her studies.
 Posts of prefect > go to the best, > whether girl > or boy.
-We report > to an adult > any sexual pressure > for marks.
+Any sexual pressure > for marks > must be reported > to an adult.
 No custom > can justify > a wound > on a girl's body.
 Boys too > may cry, > care for others > and ask for help.
 = cz4-tribalism Tribalism, disability and exclusion
@@ -279,7 +279,7 @@ S In an office, a selection board discusses six candidates. | In each sentence, 
 @ c06 The family and the law
 = cz4-marriage Marriage before the law
 i Marriage is valid if both spouses consent freely and personally before the civil status registrar. Forcing anyone to marry is an offence under the Penal Code.
-i The certificate shows whether the spouses chose monogamy or polygamy. Paying or not paying the bride price does not decide whether the marriage is valid.
+i The certificate shows whether the spouses chose monogamy or polygamy. Paying the bride price never replaces the free consent of both spouses.
 i Under the law of December 2024, a customary marriage is recognised once it has been recorded by a civil status registrar. Only a judge can grant a divorce.
 O Comfort and Emmanuel will marry at the council in Limbe. | Put the stages in order.
 Comfort and Emmanuel decide freely to marry > the couple hand in their birth certificates to the registrar > the registrar publishes the notice of marriage > nobody raises an objection within the time limit > on the wedding day, the registrar reads the duties of spouses > each spouse says "I do" aloud > the spouses, the witnesses and the registrar sign the register > the registrar gives the couple the marriage certificate
@@ -312,8 +312,8 @@ Both parents keep the [duty] to educate their children.
 i Inheritance is the passing of a dead person's property, called the estate, to the heirs. With a will, the dead person's wishes are followed; without one, the law shares the estate.
 i Before anyone shares anything: declare the death, make a list of property and debts, and ask the court for the power to administer the estate.
 i Sons and daughters have equal dignity and equal rights. On 4 February 1993 the Supreme Court refused to let a married daughter be kept out of her father's estate because she was a woman.
-O Mr Foncha, a farmer in Santa, dies without a will. | Put the steps of the family in order.
-the family declares the death of Mr Foncha > the registrar issues the death certificate > the family lists the property and debts of Mr Foncha > the widow and children choose who will administer the estate > the court grants the letters of administration > the administrator pays the debts > the administrator shares what is left among the heirs > the shares are recorded in writing
+O Mr Tangwa, a farmer in Santa, dies without a will. | Put the steps of the family in order.
+the family declares the death of Mr Tangwa > the registrar issues the death certificate > the family lists the property and debts of Mr Tangwa > the widow and children choose who will administer the estate > the court grants the letters of administration > the administrator pays the debts > the administrator shares what is left among the heirs > the shares are recorded in writing
 G An invented estate: a house worth 12 million, a farm worth 6 million, 2 million in the bank, 5 million of debts. There are 5 heirs with equal shares. | Work out each answer, in millions of francs.
 Total value of the property => 20 | 0 40 1
 Value left after the debts are paid => 15 | 0 40 1

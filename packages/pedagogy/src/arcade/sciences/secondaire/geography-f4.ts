@@ -8,7 +8,7 @@ i The numbers of the vertical lines (eastings) are read first, those of the hori
 i A four-figure reference (2356) gives a square. A six-figure reference (234567) gives a point: the third and the sixth figures are tenths of a square.
 i A bearing is an angle measured clockwise from grid north, from 0° to 360°. The return bearing differs by 180°.
 O A visitor asks for the six-figure reference of a church on the map of Bamenda. | Put the steps in order.
-find the church on the map > read the number of the grid line just left of the church > estimate the tenths from the left grid line to the church > write down the three figures of the easting > read the number of the grid line just below the church > estimate the tenths from the lower grid line to the church > add the three figures of the northing > check the six figures with the key and the title
+find the church on the map > read the number of the grid line just left of the church > estimate the tenths from the left grid line to the church > write down the three figures of the easting > read the number of the grid line just below the church > estimate the tenths from the lower grid line to the church > add the three figures of the northing > use the full reference to find the church again
 G In reference 234567, the easting is 234 and the northing 567. | Work out and set the value.
 Church between lines 42 and 43, at 3 tenths. Easting => 423 | 400 500 1
 Church between lines 17 and 18, at 8 tenths. Northing => 178 | 100 200 1
@@ -19,7 +19,7 @@ Hill lying exactly north-east of the school. Bearing => 45 ° | 0 360 5
 S In a slip test, a pupil made one mistake in each answer. | In each sentence, touch the mistake.
 {Eastings are the vertical lines}, and [their numbers are read last].
 {The reference 2356 has four figures}: [it gives an exact point].
-{In 234567, the easting is 234} and [the third figure is a tenth of a kilogram].
+{In 234567, the easting is 234} and [the northing is 456].
 {A bearing is an angle}: [it is measured from the south].
 {East has a bearing of 90°} and [west has a bearing of 180°].
 {On a 1:50,000 map, one square of 2 cm} [has a side of 5 km].
@@ -50,7 +50,7 @@ Rise of 80 m over 400 m. Gradient => 20 % | 0 100 1
 Gradient 1 in 25. Distance needed to climb 40 m => 1000 m | 0 2000 50
 Cross-section 1:50,000 across, 1 cm for 100 m up. Vertical exaggeration => 5 times | 0 20 1
 O A cross-section shows the land as if it had been cut with a knife. | Put the steps in order.
-join points A and B on the map with a pencil line > lay the edge of a strip of paper along line AB > mark on the strip each contour that crosses line AB > write the height beside each mark on the strip > draw a frame with a vertical scale of heights > place the strip under the base of the frame > plot a point above each mark at the right height > join the plotted points with a smooth curve > write the title, both scales and the names of the hills and rivers
+join points A and B on the map with a pencil line > lay the edge of a strip of paper along line AB > mark on the strip each contour that crosses line AB > write the height beside each mark on the strip > place the strip along the base of a frame that has a vertical scale of heights > plot a point above each mark at the right height > join the plotted points with a smooth curve > write the title, both scales and the names of the hills and rivers
 X A teacher and her class study the sheet of Bamenda before a hike. | Complete the text with the labels.
 "In the west, the contours are far apart: this is a [gentle] slope, good for the first hour.
 Then they become crowded. We must climb a steep wall, called an [escarpment].
@@ -139,7 +139,7 @@ i In the middle and lower course the slope is gentle. The river erodes sideways 
 i In a meander, the water is fastest on the outside of the bend (erosion, river cliff) and slowest on the inside (deposition, slip-off slope).
 i A delta forms where a river brings much sediment into calm water with weak tides and currents.
 O From the air, half-moon lakes can be seen beside the River Benue. | Put the stages of an ox-bow lake in order.
-the river flows in a gentle bend > the current wears away the outside of the bend > sand settles on the inside of the bend > the bend becomes a large loop > the neck of the loop becomes very narrow > a flood cuts through the narrow neck > the river takes the new straight channel > deposits close both ends of the old loop > the old loop becomes an ox-bow lake
+the river flows in a gentle bend > the current wears away the outside of the bend, while sand settles on the inside > the bend becomes a large loop > the neck of the loop becomes very narrow > a flood cuts through the narrow neck > the river takes the new straight channel > deposits close both ends of the old loop > the old loop becomes an ox-bow lake
 T Does the river take away or does it give? | Put each feature in the right group.
 Made mainly by erosion :: the river cliff on the outside of a bend ; a gorge ; a waterfall and its plunge pool ; a pothole
 Made mainly by deposition :: a levee, a natural bank beside the channel ; an island of sand in a braided channel ; the black mud of a flood plain ; the branches and marshes of a delta ; the slip-off slope inside a bend
@@ -249,12 +249,12 @@ rainforest @ -62 -4
 hot desert @ 47 23
 savanna @ 35 -3
 T Plants cannot run away: they adapt. | Put each adaptation in its biome.
-Taiga :: cone-shaped trees from which the snow slides ; needles instead of wide leaves ; the soil is frozen for months
+Taiga :: cone-shaped trees from which the snow slides ; needles instead of wide leaves ; moose feed among the conifers
 Tundra :: tiny plants that grow close to the ground ; mosses and lichens ; hardly any tree at all
 Savanna :: thick bark that resists fire ; baobabs that store water ; tall grass that turns yellow
 Temperate deciduous forest :: oaks that drop their leaves in autumn ; four clear seasons ; flowers that bloom before the leaves shut out the light
 O Fly north from Kisangani to the Arctic Ocean, more or less along 25° East. | Put the biomes in order, from the Equator to the Arctic.
-the rainforest of the Congo Basin > the savanna of South Sudan > the Sahara Desert > the Mediterranean bushes of the Greek islands > the deciduous forests of central Europe > the coniferous forests of Finland > the tundra of northern Norway > the ice of the Arctic Ocean
+the rainforest of the Congo Basin > the savanna of South Sudan > the Sahara Desert > the Mediterranean bushes of the Greek islands > the deciduous forests of eastern Europe > the coniferous forests of Finland > the tundra of northern Norway > the ice of the Arctic Ocean
 R Climate writes, vegetation reads. | Match each climate with the vegetation it allows.
 hot and rainy all through the year => evergreen forest in several layers
 hot, with one wet and one dry season => tall grass with scattered trees

@@ -31,7 +31,7 @@ P What is opened must be closed: IF by ENDIF, CASE by ENDCASE. | Put the parts o
 READ n > IF n MOD 2 = 0 > THEN PRINT "even" > ELSE PRINT "odd" > ENDIF
 READ a, b > IF a >= b THEN max ← a > ELSE max ← b > ENDIF > PRINT max
 READ stock > IF stock = 0 > THEN PRINT "Order more" > ELSE PRINT "Enough" > ENDIF
-READ day > CASE day OF > 1: PRINT "Monday" > 2: PRINT "Tuesday" > OTHERWISE PRINT "Another day" > ENDCASE
+READ day > CASE day OF > 1: PRINT "Monday", 2: PRINT "Tuesday" > OTHERWISE PRINT "Another day" > ENDCASE
 READ amount > discount ← amount * 5 / 100 > IF discount >= 1000 > THEN discount ← 1000 > ENDIF > PRINT amount - discount
 READ age > IF age >= 18 > THEN PRINT "adult" > ELSE PRINT "minor" > ENDIF
 = cs4-loops Iteration: FOR, WHILE, REPEAT
@@ -193,7 +193,7 @@ The hard disk with platters holds files in many pieces: run a [defragmentation].
 Hundreds of temporary files fill the disk: run a [disk cleaner].
 Ten large programs are open and the disk is used in place of memory: add [RAM].
 The machine takes four minutes to start from its old hard disk: fit an [SSD].
-It slows down when it is hot: clean the [fan].
+The computer slows down when it gets hot: clean the [fan].
 Strange advertisements open by themselves: scan for [malware].
 Three-dimensional drawings appear jerkily: fit a [graphics card].
 + scanner ; keyboard ; barcode

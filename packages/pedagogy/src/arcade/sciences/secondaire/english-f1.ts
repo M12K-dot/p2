@@ -112,7 +112,7 @@ The farmer cut the wool of his forty [sheep].
 The cat caught two [mice] behind the cupboard.
 The twins are four years old: they are still small [children].
 She bought two [loaves] of bread for breakfast.
-These shoes are too small for my [feet].
+These shoes are too tight: they hurt my [feet].
 + mouses ~ The plural of mouse is mice. ; tooths ~ The plural of tooth is teeth. ; childs ~ The plural of child is children. ; sheeps ~ Sheep does not change in the plural.
 S Try to put a number before the noun: two onions, but not "two rices". | Tap the noun that we cannot count.
 We need [rice] and two onions.
@@ -182,7 +182,7 @@ It took [a] hour to climb the hill.
 [A] sun is very hot today.
 We crossed the bridge in [an] lorry.
 She bought [a] umbrella for the rainy season.
-I have [a] idea for the end of the year party.
+I have [a] idea for our end-of-year party.
 The guard wears [an] uniform and a cap.
 P Article, adjective, noun: the article always comes first. | Put the words in the right order.
 It was > an > honest > answer > to > a > hard question.
@@ -261,7 +261,7 @@ T Which verb comes next: is or are? | Sort each subject.
 ... is :: the box of pencils ~ The verb agrees with box, not with pencils. ; everybody ; each pupil ; the news ~ News looks plural, but it is singular. ; mathematics ; my father
 ... are :: Tom and his sister ; the boxes of chalk ; my trousers ~ Trousers is always plural. ; the scissors ~ Scissors is always plural. ; these mangoes ; the children
 V Find the subject first, then choose the verb. | Complete each sentence.
-Today, my shoes [are] dirty.
+Look, my shoes [are] dirty again!
 Each of the girls [is] ready now.
 The pupils [have] finished their test.
 Nobody [has] seen my ruler.
@@ -305,7 +305,7 @@ An elephant is [bigger] than a cow. (big)
 This is the [worst] road in the whole region. (bad)
 My bag is [heavier] than yours. (heavy)
 She is the most [careful] driver in our town. (careful)
-My marks are [better] than last term. (good)
+My marks are [better] than last term's. (good)
 Mount Cameroon is the [highest] mountain in the country. (high)
 For me, the book is [more interesting] than the film. (interesting)
 + gooder ~ The comparative of good is better. ; worse ~ After the, use the superlative: the worst. ; higher ; more big ~ Big is a short adjective: bigger.
@@ -374,14 +374,14 @@ boat => note
 word => bird
 hair => bear
 moon => June
-S Silent letters are written but not pronounced. | In each line, tap the word that has a silent letter.
-king [knee] kettle kitten
+S Silent letters are written but not pronounced. | In each line, tap the word that has a silent consonant.
+king [knee] keep kid
 crab [lamb] tub club
 [write] wet wind wood
-house hill [hour] hen
-winter letter until [listen]
-under [thumb] number timber
-pan [psalm] pot park
+hat hill [hour] hen
+lost wind until [listen]
+sun [thumb] hunt jump
+pan [psalm] pot pink
 T Ship and sheep are not the same word: the vowel in sheep is longer. | Sort each word by its vowel sound.
 As in "sheep" :: key ; leaf ; piece ; machine (the second vowel) ; tree
 As in "ship" :: busy (the first vowel) ; build ; women (the first vowel) ; gym ; hit
@@ -431,7 +431,7 @@ S Guide words help you to find a word quickly. | Tap the words that you will fin
 {From table to tent:} [teacher] [tailor] tiger tree
 T Good writers do not always use the same tired words. | Sort each word under its synonym.
 Big :: huge ; enormous ; giant ; gigantic
-Small :: tiny ; little ; mini
+Small :: tiny ; little
 Happy :: glad ; joyful ; cheerful ; delighted
 Sad :: unhappy ; miserable ; sorrowful
 R A dictionary also gives the opposite of many words. | Match each word with its antonym.

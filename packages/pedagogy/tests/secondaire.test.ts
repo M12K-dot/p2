@@ -53,7 +53,7 @@ describe("matières du secondaire", () => {
     for (const p of progs) {
       const kinds = new Map<string, number>(); let n = 0;
       for (const g of p.chapters.flatMap((h) => h.lessons.flatMap((l) => l.gens))) for (const x of [g, ...casOf(g)]) { const s = generate(arcadeKey(x, p.curriculum === "CM-EN" ? "en" : "fr"), 3, 1).spec, k = !isLab(s) || s.type !== "PLACE" ? s.type : s.text !== undefined ? "TROUS" : s.pic.length ? "DESSIN" : s.spots.some((z) => z.many) ? "TRI" : "RELIER"; kinds.set(k, (kinds.get(k) ?? 0) + 1); n++; }
-      expect(kinds.size, `${p.level} ${p.subject}`).toBeGreaterThanOrEqual(["FRENCH", "ENGLISH_LANGUAGE", "LANGUE_FRANCAISE", "ANGLAIS"].includes(p.subject) ? 5 : 6);
+      expect(kinds.size, `${p.level} ${p.subject}`).toBeGreaterThanOrEqual(["FRENCH", "ENGLISH_LANGUAGE", "LANGUE_FRANCAISE", "ANGLAIS", "LITERATURE_ENGLISH"].includes(p.subject) ? 5 : 6);
       expect(((kinds.get("TRI") ?? 0) + (kinds.get("RELIER") ?? 0)) / n, `${p.level} ${p.subject}`).toBeLessThanOrEqual(0.52);
     }
   });

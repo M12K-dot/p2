@@ -199,7 +199,7 @@ Le médecin veut que je [prenne] ce sirop. (prendre)
 Il faut que tu [sois] à jeun demain matin. (être)
 Ma mère a peur que nous [ayons] froid. (avoir)
 Je voudrais que vous [veniez] nettoyer la plage. (venir)
-Il est nécessaire que les usines [finissent] de polluer. (finir)
+Il est nécessaire que les élèves [finissent] le nettoyage avant midi. (finir)
 Il faut que j'[aille] chez le dentiste. (aller)
 + faisons ~ C'est l'indicatif présent. ; es ~ C'est l'indicatif présent. ; vais ; prends
 T Un désir ou une peur appelle le subjonctif ; un fait appelle l'indicatif. | Range chaque début de phrase selon le mode qui le suit.
@@ -264,7 +264,7 @@ V Au passif, « être » garde le temps, et le participe s'accorde. | Complète 
 Hier, la nouvelle école a [été] ouverte par le ministre.
 Demain, les cartes [seront] distribuées aux électeurs.
 Autrefois, les lois [étaient] écrites à la main.
-Chaque année, un prix [est] donné au meilleur élève.
+En ce moment même, le discours du chef [est] diffusé à la radio.
 Les règles sont [respectées] par tous.
 Le marché a été construit [par] les habitants.
 La fête du 20 mai est [célébrée] partout.
@@ -302,7 +302,7 @@ Ce n'est pas vrai du tout :: Il ne parle pas français. ; Je n'ai aucune sœur. 
 P Les deux parties de la négation ont une place fixe. | Remets les mots dans l'ordre.
 Personne > ne > m'a > prévenu > de > la réunion.
 Il > n'y a > qu'une > solution > à ce problème.
-Mon voisin > n'aime > ni > les chiens > ni > les chats.
+Il > ne reste > plus > personne > dans > la cour.
 Aucun > élève > n'est > absent > ce > matin.
 Rien > ne > sera > plus > comme > avant.
 Nous > ne > sommes > que > cinq > dans l'équipe.

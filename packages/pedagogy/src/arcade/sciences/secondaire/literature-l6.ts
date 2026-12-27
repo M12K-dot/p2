@@ -191,7 +191,7 @@ Old men of Thebes sing between the episodes. => the chorus, which comments on th
 T Classical critics loved rules; Shakespeare broke most of them. | Sort these observations.
 Respects the classical unities :: the whole action takes place before one palace ; everything happens between dawn and dusk ; there is no secondary plot
 Breaks the classical unities :: sixteen years pass between two acts ; the scene moves from Rome to Egypt and back ; a comic subplot runs beside the main story ; one act is set at sea and the next in a forest
-Concerns the hero, not the unities :: he is neither wholly good nor wholly bad ; his error is out of proportion to his punishment ; he belongs to a famous house
+Concerns the hero, not the unities :: he is neither wholly good nor wholly bad ; his punishment is far greater than his fault ; he belongs to a famous house
 X An essay on the community in African tragedy. | Complete the introduction with the labels.
 In the Greek theatre a [chorus] of citizens watched the hero and feared for the city. African playwrights found something similar in their own festivals, where the [audience] sings, dances and answers.
 In Soyinka's Death and the King's Horseman (1975), Elesin must follow his dead [king] through ritual suicide. He [delays], and the order of the world is shaken.
@@ -208,7 +208,7 @@ S The hero speaks; we listen for hubris. These lines were written for the exerci
 = li6-comedy-absurd Comedy, epic theatre and the absurd
 i Comedy of manners mocks the habits of a social class. Comedy of humours gives each character one ruling passion. Satire attacks vice with laughter.
 i Epic theatre (Bertolt Brecht) prevents illusion: songs, placards, actors who address the audience (alienation effect), so that spectators think and judge.
-i Theatre of the Absurd (Samuel Beckett, Eugene Ionesco): circular plots, broken dialogue, a world without clear meaning.
+i Theatre of the Absurd (Samuel Beckett, Eugène Ionesco): circular plots, broken dialogue, a world without clear meaning.
 T A festival in Buea shows plays of very different kinds. | Sort the descriptions.
 Comedy of manners :: two ladies destroy a reputation between two cups of tea ; a fop spends an act choosing a tie ; good breeding hides a hunt for rich husbands
 Epic theatre :: a placard announces the end of the scene before it begins ; an actor stops and asks the audience what the character should have done ; the lamps and the musicians are left in full view ; a song comments coldly on a murder
@@ -275,14 +275,14 @@ S Allegory: one story on the surface, another underneath. In Epie Ngome's play, 
 [Two peoples agree to try living together] {as a couple signs a trial marriage}.
 {The husband spends the income of the cocoa farm}: [one partner is accused of misusing shared resources].
 [A people claims to be heard], {like a wife who takes her case to court}.
-{The children do not know which house is theirs}; [a generation asks what its identity is].
-{The judge postpones his decision}: [a political question stays open].
+{Two parents claim the same children}; [a generation asks what its identity is].
+{The judge leaves the couple neither fully married nor free}: [a political question stays open].
 T Sort the works by genre: a mistake here costs easy marks. | Sort these titles.
-Novel :: Kenjo Jumbam, The White Man of God ; Linus Asong, No Way to Die ; Margaret Afuh, Born Before Her Time ; J. Nkemngong Nkengasong, Across the Mongolo
+Novel :: Kenjo Jumbam, The White Man of God ; Linus Asong, No Way to Die ; Mbella Sonne Dipoko, A Few Nights and Days ; J. Nkemngong Nkengasong, Across the Mongolo
 Play :: Bole Butake, The Survivors ; Bate Besong, Beasts of No Nation ; Victor Elame Musinga, The Tragedy of Mr No-Balance ; Sankie Maimo, I Am Vindicated
 Collection of poems or of short stories :: Bate Besong, Just Above Cameroon ; Makuchi, Your Madness, Not Mine ; Emmanuel Fru Doh, Wading the Tide
 O Bole Butake's And Palm-Wine Will Flow is often read as a lesson on power. | Put the movement of the play, as summarised here, in order.
-The Fon rules by decree, surrounded by flatterers. > The Fon grants a title to a man who does not deserve it. > Shey Ngong, the chief priest, calls on the gods and the ancestors. > A spirit brings disorder into the palace. > Kwengong, speaking for the women, calls the people together. > The Fon is declared overthrown. > A council of elders replaces the rule of one man.
+The Fon rules like a tyrant, surrounded by flatterers. > The Fon decides to honour a man who does not deserve it. > Shey Ngong, the chief priest, refuses to attend the celebration. > The women, led by Kwengong, act together against the Fon. > The Fon drinks from the pot sent by the women and dies. > The people are called together to decide the future of the land. > A council of elders replaces the rule of one man.
 # History and argument
 @ l06 Periods and essays
 = li6-periods Periods of English literature

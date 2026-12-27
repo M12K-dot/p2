@@ -133,7 +133,7 @@ X "Night did not fall on Mile Three; it leaked in, under the doors. The single s
 The scene takes place at [night], in a poor quarter: there is only one street [lamp], and it goes out.
 The verb "leaked" makes darkness behave like [water]. The lamp "coughed" as if it were a sick [person].
 The unfinished bark suggests that something has [silenced] the dog.
-These details create an atmosphere of [unease]. The reader expects [danger], although nothing has happened yet.
+These details create an atmosphere of [unease]. The reader feels that somebody is in [danger], although nothing has happened yet.
 + joy ~ Look at the dying lamp and the silent dog. ; dawn ; fire ~ What leaks under a door? ; encouraged
 T Subject and theme are often confused. A subject is a word or two; a theme is an idea. | Sort these answers written by Form 3 students.
 Theme (a complete idea) :: War destroys even those who win it. ; Hard work can overcome poverty. ; A lie grows until it traps the liar. ; Growing up means losing some illusions.
@@ -191,7 +191,7 @@ S The poet's image is sometimes just one word. | In each line, touch the word or
 {He} [ploughed] {through the thick book in one night}.
 {The kettle} [sang] {on the fire}.
 {Silence} [sat down] {between the two friends}.
-{A forest} [of hands] {rose when the teacher asked}.
+[A forest] {of hands} {rose when the teacher asked}.
 P Build the comparison. | Put the words of each line in order.
 The moon > is > a lamp > hung > over the lake.
 Her anger > passed > like > a storm > over dry roofs.
@@ -204,7 +204,7 @@ i Alliteration: the same consonant sound at the beginning of neighbouring words.
 i Rhyme scheme: letters (aabb, abab) show which line endings share a sound.
 S Read each line aloud: your ear will find the answer. | Touch the group that contains the alliteration.
 {The girl ran home with} [broken bright blue beads].
-[Seven silent sisters] {walked to the well}.
+[Seven silent sisters] {came to the well}.
 {An old man told us} [tall tales till twilight].
 [Fierce flames flickered] {behind the hill}.
 {Our boat was lost in} [grey and ghostly gloom].
@@ -224,7 +224,7 @@ X A student reads a line aloud: "Slow slid the silver snake through silent stone
 The poet repeats the [consonant] "s" at the beginning of several words. This device is called [alliteration].
 Here the sound itself imitates the [hissing] of the animal and its smooth movement.
 The word "silent" adds a sense of [danger]: nobody hears the snake coming.
-If I replaced "slid" by "moved", the line would lose part of its [music]. In poetry, sound supports [meaning].
+If I replaced "slid" by "moved", the line would lose the snake's quiet [music]. In poetry, sound supports [meaning].
 + vowel ~ The letter s is not a, e, i, o or u. ; barking ; spelling ~ The ear matters here, not the eye. ; rhyme ~ Rhyme is normally heard at the ends of lines.
 # The stage and the answer
 @ l05 On stage and on paper
@@ -255,13 +255,13 @@ GUARD: [(yawning)] {Who goes there?}
 = li3-answering Answering a question on a text
 i Point, evidence, explanation: say what you think, quote or refer to the text, then explain how the words prove it.
 i A quotation is short, exact and in quotation marks. Do not retell the whole story.
-P A good answer walks on three legs. | Put the parts of each answer in order.
-The boy is afraid of the dark. > The writer says that he "counted his own steps". > This shows that he needs a sound to keep him company.
-The trader is dishonest. > She "pressed the scale with one finger". > The gesture makes the fish seem heavier than it is.
-The village is dying. > We read that "the school bell had rusted". > A silent bell means that there are no children left.
-The mother is proud of her son. > She "read the letter to every neighbour". > Someone who repeats good news wants to share her joy.
-The night seems hostile. > The poet writes that "the trees leaned closer". > The trees appear to close in on the traveller like enemies.
-The old man is lonely. > He "laid two plates every evening". > The second plate is for somebody who will not come.
+P A good answer walks on three legs, point, evidence and explanation, before it returns to the question. | Put the parts of each answer in order.
+The boy is afraid of the dark. > The writer says that he "counted his own steps". > This shows that he needs a sound to keep him company. > We therefore share his fear, step after step.
+The trader is dishonest. > She "pressed the scale with one finger". > The gesture makes the fish seem heavier than it is. > Without any insult, the writer has thus shown us a cheat.
+The village is dying. > We read that "the school bell had rusted". > A silent bell means that there are no children left. > This detail therefore announces the end of the whole village.
+The mother is proud of her son. > She "read the letter to every neighbour". > Someone who repeats good news wants to share her joy. > The letter thus reveals a mother's pride better than any speech.
+The night seems hostile. > The poet writes that "the trees leaned closer". > The trees appear to close in on the traveller like enemies. > This image therefore makes the reader fear for him too.
+The old man is lonely. > He "laid two plates every evening". > The second plate is for somebody who will not come. > This small habit thus tells us more than the word "alone".
 T Question: "How does the writer make us pity Bessem?" | Sort these sentences from students' scripts.
 Point :: Bessem is shown as a child without protection. ; The writer makes us feel sorry for her from the first line.
 Evidence from the text :: The text says "her shoes had belonged to three cousins". ; She "slept beside the goats".

@@ -220,7 +220,7 @@ V Little words help to say when things happen. | Complete each sentence.
 Je mange [à] midi et quart.
 Il est dix heures moins [le] quart.
 Il est deux heures et [demie].
-Le film finit à onze heures du [soir].
+Le film finit très tard, à onze heures du [soir].
 Nous prions à six heures du [matin], avant l'école.
 Le match commence à trois heures de [l'après-midi].
 Quelle [heure] est-il ?
@@ -347,7 +347,7 @@ X Ebot does not feel well this morning. | Complete the conversation with his mot
 - Tu as de la [fièvre]. Reste au [lit] et bois de l'[eau].
 - Et mes [leçons] ?
 - Tu vas étudier demain. Ce matin, nous allons à l'[hôpital].
-+ faim ~ Ebot has a high temperature. ; dos ~ "À la" needs a feminine noun. ; médecin ~ "L'" goes only before a vowel or a silent h. ; content
++ chaude ~ After "avoir", "chaud" never changes: j'ai chaud, elle a chaud. ; dos ~ "À la" needs a feminine noun. ; médecin ~ "L'" goes only before a vowel or a silent h. ; content
 S Doctors and nurses need to know which part of the body hurts. | Tap the parts of the body.
 Ouvre la [bouche] et respire bien.
 Lave tes [mains] avant le repas.

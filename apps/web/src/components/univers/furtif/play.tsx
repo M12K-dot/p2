@@ -35,7 +35,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const [v, setV] = useState(initial), [told, setTold] = useState(() => lastTurn(initial)), [busy, setBusy] = useState(false), [report, setReport] = useState<string[]>([]);
   const [draft, setDraft] = useState<Draft>(() => forced(initial)), [question, setQuestion] = useState(initial.question), [values, setValues] = useState(() => initialValues(initial.question)), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notice, setNotice] = useState<{ tone: "attention" | "erreur"; text: string } | null>(null), [lost, setLost] = useState(false), [leaving, setLeaving] = useState(false), [counting, setCounting] = useState(initial.status === "PLAYING" && initial.turn === 1 && initial.step === "choose");
-  const stage = useRef<StageRef>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), ver = useRef(initial.version), polls = useRef(0), was = useRef(initial.status);
+  const stage = useRef<StageRef>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), ver = useRef(initial.version), polls = useRef(0), sending = useRef(false), was = useRef(initial.status);
 
   const accept = useCallback((n: MatchView) => {
     if (n.version < ver.current) return; // une réponse plus ancienne, arrivée en retard
@@ -65,10 +65,12 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   // on relit la partie : souvent quand on attend, rarement quand on réfléchit
   const watching = v.status === "LOBBY" || (v.status === "PLAYING" && (v.step === "wait" || v.step === "out" || v.step === "watch")), alone = v.status === "PLAYING" && v.access === "SOLO";
   const poll = useCallback(async (full = false) => {
-    if (document.visibilityState !== "visible") return;
+    if (document.visibilityState !== "visible" || sending.current) return;
     try {
       const r = await fetch(`/api/parties/${v.id}${full ? "" : `?v=${ver.current}`}`, { cache: "no-store" });
-      if (r.status === 401) { window.location.href = "/connexion"; return; } if (r.status === 200) accept((await r.json()) as MatchView); else setLost(r.status !== 204);
+      if (r.status === 401) { window.location.href = "/connexion"; return; }
+      // une réponse est partie : c'est la sienne qui fait foi, sinon la manche suivante cacherait la correction
+      if (r.status === 200) { const n = (await r.json()) as MatchView; if (!sending.current) accept(n); } else setLost(r.status !== 204);
     } catch { setLost(true); }
   }, [v.id, accept]);
   useEffect(() => {
@@ -85,14 +87,14 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const submit = () => {
     if (!question) return;
     if (!allFilled(question, values)) { setNotice({ tone: "attention", text: tp.fillAll }); return; }
-    setNotice(null);
+    setNotice(null); sending.current = true;
     go(async () => {
       try {
-        const r = await answerAction({ id: v.id, turn: v.turn, answer: answerOf(question, values), hintsUsed: hints });
+        const r = await answerAction({ id: v.id, turn: v.turn, answer: answerOf(question, values), hintsUsed: hints }); sending.current = false;
         if (!r.ok) { setNotice({ tone: "erreur", text: r.error }); if (r.reload) await poll(true); return; }
         if ("unreadable" in r) { setNotice({ tone: "attention", text: r.unreadable }); return; }
         a.play(r.verdict.score >= 0.6 ? "touche" : "rate"); setOutcome(r); if (r.view) accept(r.view);
-      } catch { setNotice({ tone: "erreur", text: tp.networkError }); }
+      } catch { setNotice({ tone: "erreur", text: tp.networkError }); } finally { sending.current = false; }
     });
   };
   useEffect(() => { if (outcome) showCorrection(panel.current, after.current, outcome.review); }, [outcome]);

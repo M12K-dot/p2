@@ -55,7 +55,7 @@ export class CampsScene extends FurtiveScene {
     if (b) {
       const t = b.n! > 0 ? 1 : 0; if (b.n) { const w = this.img("poids", this.pans[t]!.x, -40, this.u).setDepth(120); await this.move(w, { y: this.pans[t]!.y + 52 * this.u }, 420, "Quad.easeIn"); w.destroy(); this.shake(4); }
       this.o.sound("balance"); const s = { g: this.tilt }; await new Promise<void>((r) => { this.tweens.add({ targets: s, g: to, duration: this.o.reduced ? 1 : 1100, ease: "Elastic.easeOut", easeParams: [1.1, 0.5], onUpdate: () => this.pose(s.g), onComplete: () => r() }); });
-      if (b.n) this.pop(this.pans[t]!.x, this.pans[t]!.y, `+${Math.abs(b.n)}`, t ? P.jade : P.rouge, 20);
+      if (b.n) this.pop(this.pans[t]!.x, this.pans[t]!.y, `+${Math.ceil(Math.abs(b.n))}`, t ? P.jade : P.rouge, 20);
     }
     if (ev.some((e) => e.k === "masques")) { this.o.sound("alerte"); this.flash(P.blanc); await Promise.all([...this.seatAt.values()].map((c, i) => (c.mask ? this.move(c.mask, { y: this.H + 60, angle: 90 + i * 40 }, 520, "Quad.easeIn") : null))); }
     await this.wait(460);

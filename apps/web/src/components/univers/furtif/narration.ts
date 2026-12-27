@@ -4,6 +4,8 @@ import type { MatchView } from "@/server/univers/service";
 
 type T = (typeof universFr)["f"];
 type Ev = MatchView["log"][number]["events"][number];
+/** 1,4 en français, 1.4 en anglais. */
+const dec = (t: T, n: number) => (t.colon.startsWith(":") ? String(n) : String(n).replace(".", ","));
 const TEAM = (t: T, i: number) => t.lobby.team[i]!.toLowerCase();
 
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
@@ -24,7 +26,7 @@ export function narrate(v: MatchView, events: Ev[], t: T): string[] {
         case "synchro": return e.synchro(TEAM(t, k)); case "assaut": return e.assaut(a); case "bouclier": return e.bouclier(a); case "rate": return e.rateClasse(a); case "renvoi": return e.renvoi(TEAM(t, k), n); case "mur": return e.mur(TEAM(t, k), n); case "drapeau": return e.drapeau(TEAM(t, k), x.x ?? ""); case "drapeau-nul": return e["drapeau-nul"](x.x ?? "");
       } return null;
       case "les-deux-camps": switch (x.k) {
-        case "camps-choisis": return e["camps-choisis"]; case "agent-double": return e["agent-double"]; case "observe": return e.observeCamp(b, t.camps[k]!); case "observe-rate": return e["observe-rate"](a); case "demasque": return e.demasque(a, t.camps[k]!); case "rallie-rate": return e["rallie-rate"]; case "resiste": return e.resiste(b); case "rallie": return e.rallie(a, b, t.camps[k]!); case "ralliement": return e.ralliement(t.camps[k]!); case "balance": return e.balance(t.camps[n > 0 ? 1 : 0]!, Math.abs(n)); case "masques": return e.masques;
+        case "camps-choisis": return e["camps-choisis"]; case "agent-double": return e["agent-double"]; case "observe": return e.observeCamp(b, t.camps[k]!); case "observe-rate": return e["observe-rate"](a); case "demasque": return e.demasque(a, t.camps[k]!); case "rallie-rate": return e["rallie-rate"]; case "resiste": return e.resiste(b); case "rallie": return e.rallie(a, b, t.camps[k]!); case "ralliement": return e.ralliement(t.camps[k]!); case "balance": return e.balance(t.camps[n > 0 ? 1 : 0]!, dec(t, Math.abs(n))); case "masques": return e.masques;
       } return null;
       case "la-mission-secrete": switch (x.k) {
         case "bruit": return e.bruit(a, t.rooms[k]!); case "trace": return e.trace(t.rooms[k]!); case "croise": return e.croise(n); case "mission-avance": return e["mission-avance"]; case "mission-faite": return e["mission-faite"]; case "conseil": return e.conseil; case "perce-a-jour": return e["perce-a-jour"](a, b, (t.missions[x.x ?? ""] ?? "").toLowerCase()); case "fausse-piste": return e["fausse-piste"](a, b);
@@ -48,7 +50,7 @@ export function hud(v: MatchView, t: T): string[] {
     case "la-cible": { const w = v.world as CibleView; return [`${h.hp} ${w.hp}/${w.max}`, ...(v.me === null ? [] : [`${h.cover} ${w.agents[v.me]!.cover}`])]; }
     case "les-defenses": { const w = v.world as DefensesView; return w.core ? [h.core] : [`${h.shields} ${w.shields.filter((s) => s.owner !== null).length}/${w.shields.length}`, ...(v.me === null ? [] : [`${w.agents[v.me]!.points} ${t.end.points}`])]; }
     case "classe-contre-classe": { const w = v.world as ClassesView; return [`${t.lobby.team[0]} ${w.sides[0]!.wall}`, `${t.lobby.team[1]} ${w.sides[1]!.wall}`]; }
-    case "les-deux-camps": { const w = v.world as CampsView, g = Math.abs(w.gauge); return w.phase === "camp" ? [] : [g ? `${t.camps[w.gauge > 0 ? 1 : 0]} +${g}` : `${h.gauge} 0`]; }
+    case "les-deux-camps": { const w = v.world as CampsView, g = Math.abs(w.gauge); return w.phase === "camp" ? [] : [g ? `${t.camps[w.gauge > 0 ? 1 : 0]} +${dec(t, g)}` : `${h.gauge} 0`]; }
     case "la-mission-secrete": { const w = v.world as MissionView; return [...(w.council ? [h.council] : []), ...(v.me === null ? [] : [`${w.agents[v.me]!.points} ${t.end.points}`])]; }
     case "infiltration": { const w = v.world as InfiltrationView; return [`${h.alert} ${w.alert}/${w.alertMax}`, w.carrier === null ? h.find : w.carrier === v.me ? h.carrierMe : h.carrier(v.seats[w.carrier]!.short), `${h.clues} ${w.clues.filter((c) => c.by !== null).length}/${w.clues.length}`]; }
     default: return [];

@@ -49,7 +49,7 @@ S Une association de consommateurs de Yaoundé note ce qu'elle voit au marché. 
 [Du colorant interdit rend l'huile plus rouge], {selon le laboratoire}.
 {Le prix est affiché à 800 F} ; à la caisse, [on en réclame 1 000].
 [Un parfum copié porte le nom d'une grande marque], {en petites lettres}.
-{Le vendeur sourit} et [refuse de remettre un reçu].
+{Le vendeur sourit}, mais [il refuse de remettre un reçu].
 X Bakari a acheté un téléphone qui s'est éteint au bout de trois jours. Il écrit au magasin. | Complète la lettre.
 Monsieur, le 4 mars, j'ai acheté chez vous un téléphone à 45 000 F. Je joins la copie de la [facture].
 Trois jours plus tard, l'appareil ne s'[allumait] plus. Il n'est pourtant ni tombé ni [mouillé].
@@ -105,10 +105,10 @@ Consommer : ce qui disparaît :: un repas de fête ; un pagne pour elle-même ; 
 S Un prêt peut aider ou ruiner. Une conseillère lit des contrats inventés. | Dans chaque phrase, touche le piège.
 {Le prêt est rapide}, mais [le taux est de vingt pour cent par mois].
 [Le montant des frais n'est écrit nulle part], {répond l'agent}.
-{On promet un gain sûr} : [il faut d'abord amener trois amis].
+{L'offre est affichée au marché} : [il faut d'abord amener trois amis].
 [Le prêteur garde votre carte d'identité], {jusqu'au dernier versement}.
 {La somme arrive par téléphone} ; [on vous demande votre code secret].
-[La page des pénalités reste blanche], {et il faut signer tout de suite}.
+[La page des pénalités reste blanche], {à la fin du contrat}.
 O Rose veut obtenir un crédit pour son atelier de couture de Bafang. | Remets les étapes dans l'ordre.
 Rose tient un cahier de ses recettes et de ses dépenses > Rose chiffre ce qui lui manque pour acheter la machine > Rose compare les taux de trois établissements > Rose dépose un dossier dans l'établissement choisi > un agent visite l'atelier et étudie le dossier > Rose lit le contrat en entier, puis le signe > l'argent du prêt est versé > Rose rembourse chaque mois > la dernière échéance est payée et la garantie est rendue
 @ e03 L'argent de tous
@@ -203,11 +203,11 @@ Abus que le mariage n'autorise pas :: frapper son conjoint ; confisquer tout le 
 i Par le contrat de travail, une personne travaille sous l'autorité d'un employeur contre un salaire. Le Code du travail camerounais date du 14 août 1992.
 i Contrat à durée indéterminée : sans date de fin. Contrat à durée déterminée : deux ans au plus, renouvelable une seule fois avec la même entreprise.
 i Durée légale dans l'industrie, le commerce et les bureaux : 40 heures par semaine. À travail égal, salaire égal, sans distinction de sexe ni d'origine.
-G Le Code du travail fixe des chiffres que chaque salarié devrait connaître. | Règle chaque réponse.
+G Le Code du travail de 1992 fixe des chiffres que chaque salarié devrait connaître. | Règle chaque réponse.
 Âge minimum pour être employé => 14 ans | 0 60 1
 Durée légale du travail par semaine, dans un bureau => 40 heures | 0 60 1
 Durée maximale d'un contrat à durée déterminée, en mois => 24 mois | 0 60 1
-Congé acquis après 12 mois, à raison d'un jour et demi par mois => 18 jours | 0 60 1
+Congé d'un adulte après 12 mois, à raison d'un jour et demi par mois => 18 jours | 0 60 1
 Durée normale du congé de maternité => 14 semaines | 0 60 1
 Olivier a travaillé 46 heures cette semaine : heures supplémentaires => 6 heures | 0 60 1
 S Un jeune diplômé de Bertoua relit un contrat avant de signer. Un avocat bénévole l'aide. | Dans chaque phrase, touche la clause ou la pratique illégale.
@@ -229,7 +229,7 @@ le certificat de travail => la preuve, remise au départ, que l'on a occupé l'e
 la CNPS => la caisse publique qui verse pensions et prestations sociales
 X Fadimatou commence lundi dans une imprimerie. Sa tante, déléguée du personnel, lui écrit. | Complète la lettre.
 Ma chère Fadimatou, bravo ! Avant de commencer, demande un contrat [écrit] et garde une copie.
-Arrive à l'heure : la ponctualité est la première marque de [sérieux]. Ne révèle jamais les secrets de l'entreprise : c'est une question de [loyauté].
+Arrive à l'heure : la ponctualité est la première marque de [sérieux]. Ne révèle jamais les secrets de l'entreprise : ton contrat t'engage à la [loyauté].
 En retour, ton employeur te doit un [salaire] à la date prévue et un atelier sans danger. Vérifie qu'il t'a déclarée à la [CNPS] : tu y penseras le jour où tu seras malade ou retraitée.
 Et si un désaccord survient ? Parle d'abord à ton [chef]. Si rien ne change, l'[inspecteur] du travail te recevra gratuitement.
 + verbal ~ Une parole ne se prouve pas facilement. ; impôt ; vengeance ; paresse

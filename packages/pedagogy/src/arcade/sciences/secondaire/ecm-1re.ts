@@ -86,7 +86,7 @@ S Un rapport d'ONG doit être exact, sinon il se retourne contre les victimes. |
 {Trois personnes étaient présentes} ; [une seule a été entendue].
 [L'enquêteur a promis de l'argent au témoin], {avant de l'écouter}.
 {Le chiffre fait peur}, et pourtant [sa source n'est pas indiquée].
-[Le directeur de la prison n'a pas pu répondre], {faute d'avoir été contacté}.
+[Le directeur de la prison n'a jamais été contacté], {à aucun moment de l'enquête}.
 = e1-femmes L'égalité et la lutte contre les violences
 i Les violences faites aux femmes sont physiques, sexuelles, psychologiques ou économiques. Aucune coutume ni aucune colère ne les excuse.
 i La Constitution proclame l'égalité des droits. Le Code pénal punit le viol, le harcèlement sexuel, le mariage forcé et les mutilations génitales.
@@ -139,7 +139,7 @@ Intégrité dans la cité :: voter sans vendre sa voix ; déclarer un portefeuil
 Manque d'intégrité :: exiger de l'élève ce que l'on ne fait pas soi-même ; retoucher les chiffres avant l'audit ; flatter le chef et le critiquer en cachette
 S Le héros d'un feuilleton radiophonique se croit honnête. L'auditeur attentif n'en est pas sûr. | Dans chaque phrase, touche l'acte qui contredit l'intégrité.
 {Il paie ses employés à l'heure}, mais [il leur fait signer un salaire plus élevé].
-[Il emploie la voiture du bureau pour ses noces], {avec l'essence du service}.
+[Il emploie la voiture du bureau pour ses noces], {un samedi de mai}.
 {Il déteste les voleurs} ; [il achète pourtant un téléphone volé].
 [Il promet le même poste à trois personnes], {avant les élections}.
 {Il enseigne la franchise à ses fils} et [leur fait dire qu'il est absent].
@@ -160,7 +160,7 @@ Fraude :: glisser une réponse pendant l'épreuve ; copier un devoir d'Internet 
 Abus d'un adulte :: exiger de l'argent pour une bonne note ; demander un rendez-vous intime contre un point ; noter mieux ceux qui suivent ses cours payants
 S Avant le probatoire, les tentations ne manquent pas. | Dans chaque phrase, touche le comportement frauduleux.
 {Sa trousse est transparente}, mais [une formule est écrite sous sa règle].
-[Une cousine prend sa place à l'épreuve d'anglais], {avec sa carte}.
+[Une cousine prend sa place à l'épreuve d'anglais], {le deuxième jour}.
 {Le groupe révise tard} ; [un membre propose d'acheter le sujet].
 [Elle recopie un corrigé sans en citer l'auteur], {pour son exposé}.
 {Il demande une feuille au surveillant} et [lit la copie de son voisin].
@@ -288,7 +288,7 @@ X Une psychologue travaille avec des familles déplacées à Mora. Elle parle à
 Les gens que je reçois ont perdu leur maison, parfois un enfant. Ils n'ont pas besoin de [pitié], mais d'écoute et d'un travail.
 Méfiez-vous des mots qui rangent les hommes en deux tas. Un [déplacé] n'est pas un suspect ; il a fui les mêmes [assaillants] que vous.
 Quand un attentat a lieu, ne partagez pas les [images] : c'est la publicité que les terroristes attendent. Donnez aux autorités, et à elles seules, ce que vous avez [vu].
-Soyez [vigilants] sans devenir injustes. La peur veut nous séparer ; notre meilleure défense est de rester [solidaires].
+Restez [vigilants] : signalez un fait suspect, sans accuser tout un groupe. La peur veut nous séparer ; notre meilleure réponse est de nous montrer [solidaires] entre voisins.
 + indifférents ; chantiers ; coupable ~ Avoir fui la violence n'est pas une faute. ; rêvé
 @ e06 Construire la paix
 = e1-paix La paix et le vivre-ensemble

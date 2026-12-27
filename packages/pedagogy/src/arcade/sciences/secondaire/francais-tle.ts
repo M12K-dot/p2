@@ -44,10 +44,10 @@ R Une bonne problématique dévoile le débat que la citation contenait déjà. 
 « L'écrivain n'a pas à se mêler de politique. » => L'art perd-il sa liberté quand il prend parti ?
 « On ne comprend une pièce qu'en la voyant jouer. » => Le texte théâtral se suffit-il à lui-même ?
 O On ne trouve pas une problématique d'un coup : on y arrive par étapes. | Remets les étapes du travail au brouillon dans l'ordre.
-Recopier le sujet au centre de la feuille. > Souligner les mots clés du sujet. > Définir ces mots clés et noter leurs contraires. > Reformuler la thèse de l'auteur en une phrase simple. > Chercher des œuvres qui confirment cette thèse. > Chercher des œuvres qui résistent à cette thèse. > Formuler la question que cette opposition fait naître. > Bâtir le plan qui répond à cette question.
+Recopier le sujet au centre de la feuille. > Souligner les mots clés du sujet. > Définir ces mots clés et noter leurs contraires. > Reformuler la thèse de l'auteur en une phrase simple. > Chercher des œuvres qui confirment cette thèse. > Chercher ensuite des œuvres qui résistent à cette thèse. > Formuler la question que cette opposition fait naître. > Bâtir le plan qui répond à cette question.
 S Dans une problématique, deux notions se font face. | Touche les deux notions mises en tension.
 Le romancier peut-il [inventer] sans cesser d'être [vrai] pour nous ?
-Le poème doit-il [plaire] à l'oreille ou [frapper] {la conscience} ?
+Le poème doit-il d'abord [plaire] ou [instruire] {ceux qui le lisent} ?
 Comment une œuvre si [personnelle] peut-elle devenir [universelle] un jour ?
 Le théâtre est-il un [texte] ou un [spectacle] avant tout ?
 La [contrainte] tue-t-elle la [liberté] {du créateur} ?
@@ -137,7 +137,7 @@ Au [terme] de cette étude, il apparaît que la [ressemblance] facilite l'attach
 Ce qui nous touche n'est donc pas leur vie, mais leur [humanité].
 Un bon personnage est à la fois un autre et un [miroir].
 Sans doute la même question se poserait-elle devant un [film], où un visage remplace les mots.
-+ début ; en effet ~ La phrase s'oppose à la précédente. ; distance ~ On s'attache plus facilement à celui qui nous est proche. ; obstacle
++ début ; en effet ~ La phrase s'oppose à la précédente. ; indifférence ~ Rien ici ne dit que le lecteur reste froid. ; obstacle
 T Chaque élément a sa place, au début ou à la fin du devoir. | Range chaque phrase.
 Introduction :: Dès l'Antiquité, on se demandait si les poètes mentaient. ; Cette affirmation suppose que l'art a un devoir. ; Mais plaire suffit-il à faire une grande œuvre ? ; Nous envisagerons d'abord l'agrément, puis la vérité.
 Développement :: Ainsi, dans Germinal, la mine devient un monstre dévorant. ; À cet argument s'ajoute la force de l'émotion. ; On objectera que certaines pièces ne se jouent plus.
@@ -154,7 +154,7 @@ La comédie corrige les défauts. => Molière livre Harpagon et sa cassette à l
 La poésie console d'un deuil. => Hugo parle à sa fille morte dans Les Contemplations.
 L'absurde dit l'angoisse moderne. => Beckett fait attendre Godot, qui ne vient jamais.
 P Argument, œuvre, détail précis, lien avec l'idée : l'exemple suit un chemin. | Remets chaque paragraphe dans l'ordre.
-Le roman sait dénoncer sans discours. > Oyono, par exemple, donne la parole au jeune Toundi. > Ce domestique décrit ses maîtres avec une feinte naïveté. > Le lecteur conclut seul à l'injustice.
+Le roman sait dénoncer sans discours. > Oyono, par exemple, donne la parole au jeune Toundi. > Ce domestique décrit ses maîtres avec un regard naïf. > Le lecteur conclut seul à l'injustice.
 La fable instruit en amusant. > Ainsi, La Fontaine oppose un loup à un agneau. > La victime a pour elle toutes les bonnes raisons. > Elle est pourtant dévorée : la leçon est sans pitié.
 La tragédie nous apprend à craindre nos passions. > Racine en donne la preuve avec Phèdre. > La reine voit sa faute et ne peut s'en détourner. > Le spectateur tremble pour lui-même.
 Le roman peut être une enquête. > Zola descend au fond d'une mine avant d'écrire. > Ses carnets nourrissent chaque page de Germinal. > La fiction gagne ainsi la force d'un document.
@@ -239,7 +239,7 @@ i Déductif : d'une règle générale à un cas. Inductif : de cas particuliers 
 i Un raisonnement peut avoir l'air juste et être faux : généralisation hâtive, faux dilemme, attaque contre la personne, cercle vicieux.
 T Savoir comment raisonne l'auteur aide à le résumer et à lui répondre. | Range chaque raisonnement.
 Déductif :: Toute peine mérite salaire, or il a peiné : payez-le donc. ; La loi vaut pour tous, donc aussi pour le maire. ; Nul homme n'est infaillible : ce juge peut donc se tromper.
-Inductif :: Trois villages ont creusé un puits, et trois fois la fièvre a reculé. ; Awa lit et réussit, Paul lit et réussit : la lecture aide. ; Chaque année sans jachère, la récolte baisse : la terre se fatigue.
+Inductif :: Trois villages ont un puits et moins de fièvre : l'eau propre protège. ; Awa lit et réussit, Paul lit et réussit : la lecture aide. ; Chaque année sans jachère, la récolte baisse : la terre se fatigue.
 Par analogie :: Un pays sans école est comme un arbre sans racines. ; Gouverner, c'est piloter : sans cap, on échoue. ; L'esprit, tel le corps, s'affaiblit sans exercice.
 Par l'absurde :: S'il fallait tout savoir pour parler, le monde serait muet. ; Si l'argent faisait le bonheur, nul riche ne pleurerait. ; Interdire le feu parce qu'il brûle ? Mangeons donc cru !
 P Le syllogisme avance en trois temps : règle générale, cas particulier, conclusion ; on peut ensuite en tirer une conséquence. | Remets chaque raisonnement dans l'ordre.
@@ -285,7 +285,7 @@ Fait vérifiable :: Le Cameroun a deux langues officielles. ; Une vie de boy a p
 Argument :: Parler deux langues ouvre l'esprit, car on compare deux visions du monde. ; La lecture libère, puisqu'elle apprend à douter. ; Un peuple instruit résiste mieux aux mensonges, car il vérifie.
 Simple opinion :: Je trouve ce roman ennuyeux. ; Les films d'autrefois étaient plus beaux. ; À mon goût, la poésie est démodée. ; Pour moi, rien ne vaut le théâtre.
 O Sujet : « La diversité culturelle est-elle une chance pour une nation ? » | Remets les moments de cette discussion dans l'ordre.
-Rappeler que le Cameroun compte plus de deux cents langues. > Se demander si cette diversité unit ou divise. > Montrer que la diversité enrichit les arts et les savoirs. > Montrer que la diversité ouvre aux échanges et à la tolérance. > Reconnaître que des ambitieux s'en servent pour diviser. > Établir que le danger vient de l'injustice, non de la différence. > Proposer une école et des lois qui valorisent chaque culture. > Conclure : la diversité est une chance quand l'égalité la protège.
+Rappeler que le Cameroun compte plus de deux cents langues. > Se demander si cette diversité unit ou divise. > Montrer que la diversité enrichit les arts et les savoirs. > Ajouter que la diversité ouvre aussi aux échanges et à la tolérance. > Reconnaître que des ambitieux s'en servent pour diviser. > Établir que le danger vient de l'injustice, non de la différence. > Proposer une école et des lois qui valorisent chaque culture. > Conclure : la diversité est une chance quand l'égalité la protège.
 # Langue française au baccalauréat
 @ f06 Dire et laisser entendre
 = f0-modalisation Modalités et modalisation
@@ -515,7 +515,7 @@ Dans Les Bouts de bois de Dieu, [Sembène] raconte la grève des cheminots de 19
 Les personnages sont en grande partie [inventés], mais la faim, la peur et la dignité sonnent juste.
 Le roman ne [remplace] donc pas le manuel : il le [complète].
 Il rend un [visage] à ceux que les archives ont oubliés.
-+ contredit ; Senghor ~ Senghor est surtout poète. ; vérifiés ~ La phrase oppose la fiction à la justesse des émotions. ; dates
++ contredit ; Senghor ~ Senghor est surtout poète. ; vérifiés ~ La phrase oppose la fiction à la justesse des émotions. ; rêves
 P Ces formules résument ce que bien des écrivains pensent du roman et de la vérité. | Remets chaque phrase dans l'ordre.
 Le roman > est un mensonge > qui dit > la vérité.
 Un personnage > n'existe > que par > les mots > qui le composent.
@@ -559,7 +559,7 @@ L'esprit critique consiste à [croire] tout ce qu'on lit.
 i Quatre temps : expliquer la pensée (sens des mots, idée défendue), la situer (contre quoi s'élève-t-elle ?), l'approfondir avec des exemples du monde réel et des œuvres, la discuter.
 i Relie toujours la citation à des faits : histoire, sciences, arts, actualité vérifiée, vie quotidienne.
 O Sujet : « Un peuple qui ne lit pas est un peuple que l'on trompe. » Expliquez et discutez. | Remets les étapes du devoir dans l'ordre.
-Partir d'un fait : la rapidité des rumeurs dans le monde actuel. > Citer la pensée et expliquer « lire » et « tromper ». > Demander si la lecture suffit à protéger de la manipulation. > Montrer que lire donne accès aux lois et aux savoirs. > Montrer que les tyrans se méfient des livres et les brûlent. > Objecter que des lecteurs cultivés ont suivi des chefs criminels. > Dépasser : il ne suffit pas de lire, il faut lire en esprit libre. > Conclure sur le rôle de l'école et des bibliothèques.
+Partir d'un fait : la rapidité des rumeurs dans le monde actuel. > Citer la pensée et expliquer « lire » et « tromper ». > Demander si la lecture suffit à protéger de la manipulation. > Montrer que lire donne accès aux lois et aux savoirs. > Ajouter que les tyrans se méfient des livres et les brûlent. > Objecter que des lecteurs cultivés ont suivi des chefs criminels. > Dépasser : il ne suffit pas de lire, il faut lire en esprit libre. > Conclure sur le rôle de l'école et des bibliothèques.
 R Une pensée se comprend mieux quand on sait à quoi elle s'oppose. | Relie chaque pensée à l'idée qu'elle combat.
 « La liberté s'apprend. » => On naîtrait libre une fois pour toutes, sans effort.
 « L'erreur est une marche, non une chute. » => Se tromper serait une honte définitive.

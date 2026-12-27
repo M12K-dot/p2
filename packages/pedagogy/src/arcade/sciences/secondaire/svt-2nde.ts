@@ -226,7 +226,7 @@ T Pour obtenir de bons plants et de bons animaux, il existe plusieurs méthodes.
 Sélection :: garder chaque année les plus beaux épis comme semence ; choisir comme père du troupeau le bélier le plus lourd ; écarter les plants malades avant de récolter les graines ; ne faire couver que les œufs des meilleures pondeuses
 Hybridation :: déposer le pollen d'une variété sur les fleurs d'une autre ; croiser une vache locale rustique et un taureau de race laitière ; croiser les palmiers dura et pisifera pour obtenir le tenera
 Multiplication à l'identique :: planter un rejet de bananier ; bouturer des tiges de manioc ; greffer un avocatier ; produire des vitroplants de plantain en laboratoire
-B À Bertoua, on compare des parcelles de maïs, en quintaux par hectare. La variété locale donne 15. La variété sélectionnée, le double. L'hybride F1, 30 de plus que la sélectionnée. Les grains récoltés sur l'hybride puis ressemés, 25 de moins que l'hybride. L'hybride sans engrais, la moitié de l'hybride. L'hybride semé trop tard, 10 de moins que l'hybride sans engrais. | Monte chaque barre au rendement.
+B Dans un essai imaginé pour l'exercice, on compare des parcelles de maïs, en quintaux par hectare. La variété locale donne 15. La variété sélectionnée, le double. L'hybride F1, 30 de plus que la sélectionnée. Les grains récoltés sur l'hybride puis ressemés, 25 de moins que l'hybride. L'hybride sans engrais, la moitié de l'hybride. L'hybride semé trop tard, 10 de moins que l'hybride sans engrais. | Monte chaque barre au rendement.
 Locale = 15
 Sélectionnée = 30
 Hybride F1 = 60
@@ -252,7 +252,7 @@ Le miel => sert de réserve d'énergie à la colonie
 La cire => forme les alvéoles où l'on range larves et réserves
 O Il faut des milliers de voyages pour remplir un seul pot de miel. | Remets dans l'ordre les étapes, de la fleur au pot.
 L'ouvrière aspire le nectar d'une fleur > L'ouvrière rapporte le nectar à la ruche > Les abeilles se passent le nectar de bouche en bouche > Le nectar est déposé dans les alvéoles > Les ailes des abeilles éventent le nectar, qui s'épaissit en miel > Les abeilles ferment les alvéoles avec de la cire > L'apiculteur enfume la ruche et prélève des rayons > Le miel est filtré et mis en pot
-B Un agronome compte les fruits portés par 100 fleurs de pastèque. Sous un filet qui arrête tous les insectes, 2 fruits. Avec une visite d'abeille par fleur, 5 fois plus. Avec quatre visites, le triple d'une visite. Avec huit visites, 10 de plus qu'avec quatre. Avec douze visites, autant qu'avec huit. Près d'un champ arrosé d'insecticide, 32 de moins qu'avec douze visites. | Monte chaque barre au nombre de fruits.
+B Dans un essai en plein champ (exemple simplifié), un agronome compte les fruits portés par 100 fleurs de pastèque. Sous un filet qui arrête tous les insectes, 2 fruits. Avec une visite d'abeille par fleur, 5 fois plus. Avec quatre visites, le triple d'une visite. Avec huit visites, 10 de plus qu'avec quatre. Avec douze visites, autant qu'avec huit. Près d'un champ arrosé d'insecticide, 32 de moins qu'avec douze visites. | Monte chaque barre au nombre de fruits.
 Sous filet = 2
 1 visite = 10
 4 visites = 30
@@ -341,7 +341,7 @@ La bilharziose => un ver plat qui traverse la peau dans l'eau douce
 Le téniasis => un ver très long, avalé avec de la viande mal cuite
 L'ascaridiose => un ver rond dont les œufs souillent les mains et les légumes
 L'amibiase => un protozoaire avalé avec de l'eau souillée, qui donne une dysenterie
-B Dans une école près de Mora, on cherche la bilharziose chez 100 élèves. En 2019, 80 élèves sont atteints. En 2020, après un traitement de masse, le quart. En 2021, sans traitement, 30 de plus qu'en 2020. En 2022, le traitement reprend : 25 de moins qu'en 2021. En 2023, avec des latrines neuves, 15 de moins qu'en 2022. En 2024, la moitié de 2023. | Monte chaque barre au nombre d'élèves atteints.
+B Dans une école imaginée pour l'exercice, on cherche la bilharziose chez 100 élèves. En 2019, 80 élèves sont atteints. En 2020, après un traitement de masse, le quart. En 2021, sans traitement, 30 de plus qu'en 2020. En 2022, le traitement reprend : 25 de moins qu'en 2021. En 2023, avec des latrines neuves, 15 de moins qu'en 2022. En 2024, la moitié de 2023. | Monte chaque barre au nombre d'élèves atteints.
 2019 = 80
 2020 = 20
 2021 = 50
@@ -378,7 +378,7 @@ S Beaucoup de personnes confondent allergie, infection et intoxication. | Touche
 {L'allergie vient du système immunitaire}, et [elle s'attrape au contact d'un malade].
 {L'allergène est inoffensif pour la plupart des gens}, donc [l'allergie n'est jamais grave].
 {L'asthme peut être allergique}, mais [fumer près de l'enfant ne change rien].
-[On devient allergique dès le tout premier contact], alors que {la réaction demande une préparation}.
+[La crise éclate dès le tout premier contact], alors que {la réaction demande une préparation}.
 {Une personne allergique à l'arachide lit les étiquettes}, mais [une petite bouchée ne risque rien].
 {Le visage gonfle et le souffle manque}, mais [on attend le lendemain pour consulter].
 # La planète Terre et ses milieux
@@ -426,7 +426,7 @@ Le calcaire => roche sédimentaire qui fait effervescence avec un acide
 La latérite => croûte rouge durcie, riche en fer, formée sous climat tropical
 O Sur une coulée de lave du mont Cameroun, la forêt finit par s'installer. | Remets les étapes de la naissance du sol dans l'ordre.
 La lave refroidit et forme une roche nue > L'eau et l'air fissurent la surface de la roche > Des lichens et des mousses s'accrochent dans les fissures > Les débris des mousses forment un premier humus > Des herbes germent dans la mince couche de terre > Les racines des arbustes approfondissent le sol > La grande forêt s'installe sur un sol épais > Une litière épaisse nourrit chaque année le sol de la forêt
-B Sur une même pente des monts Mandara, on compare la terre emportée par la pluie, en tonnes par hectare et par an (valeurs arrondies). Sous la savane protégée, 1 tonne. Sous un champ paillé, 2 de plus. Sur des terrasses de pierres, 1 de plus que sous le paillis. Sur un champ labouré en travers de la pente, trois fois plus que sur les terrasses. Labouré dans le sens de la pente, 18 de plus que le précédent. Sur un sol nu, 10 de plus encore. | Monte chaque barre à la masse de terre perdue.
+B Sur une même pente de montagne, on compare la terre emportée par la pluie, en tonnes par hectare et par an (exemple simplifié). Sous la savane protégée, 1 tonne. Sous un champ paillé, 2 de plus. Sur des terrasses de pierres, 1 de plus que sous le paillis. Sur un champ labouré en travers de la pente, trois fois plus que sur les terrasses. Labouré dans le sens de la pente, 18 de plus que le précédent. Sur un sol nu, 10 de plus encore. | Monte chaque barre à la masse de terre perdue.
 Savane = 1
 Paillis = 3
 Terrasses = 4

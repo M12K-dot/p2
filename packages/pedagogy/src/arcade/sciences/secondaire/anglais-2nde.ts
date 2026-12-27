@@ -406,10 +406,10 @@ He is very rich, [therefore] he lives in a tiny hut.
 We stayed at home [because] the rain.
 R The link word tells you what kind of idea must follow. | Match the two halves of each sentence.
 Take a torch in case => the lights go out.
-Those flowers will die unless => somebody waters them.
-I'll lend you my bike as long as => you bring it back tonight.
-He took off his shoes so as => not to wake the baby.
-Although he is rich, => he lives in a tiny hut.
+The shop will have to close unless => customers come back soon.
+You may go to the party as long as => you are home by ten.
+The nurse lowered her voice so as => not to disturb the patients.
+Although he trained hard, => he finished last.
 In spite of the heat, => she wore a thick coat.
 The teacher speaks loudly so that => the whole class can hear her.
 We can either walk => or wait for the next bus.

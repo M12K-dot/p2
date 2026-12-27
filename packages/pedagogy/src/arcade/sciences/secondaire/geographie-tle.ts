@@ -47,7 +47,7 @@ F Les barrages du Cameroun suivent les besoins de l'industrie, puis ceux des vil
 1974 @ La retenue de Bamendjin régularise le Noun
 1981 @ Song Loulou renforce la production sur la Sanaga
 1982 @ Lagdo, sur la Bénoué, alimente le Nord
-2016 @ Lom Pangar achève sa première mise en eau
+2015 @ Lom Pangar commence à retenir l'eau
 2025 @ Le septième groupe de Nachtigal entre en service
 X La Sanaga ne coule pas de la même façon en mars et en octobre : tout l'aménagement du fleuve part de là. | Complète le texte avec les étiquettes.
 En saison sèche, le débit naturel de la Sanaga serait trop [faible] pour faire tourner toutes les turbines.
@@ -139,12 +139,13 @@ Un meilleur outillage :: une charrue tirée par deux bœufs ; une motopompe au b
 De nouvelles techniques culturales :: alterner coton, maïs et niébé ; semer sous un couvert de paille ; enfouir du compost au pied des plants
 De nouvelles cultures ou variétés :: du soja vendu aux provendiers ; un maïs récolté en trois mois ; des avocatiers greffés
 Élevage et pêche modernisés :: une vache croisée par insémination ; du poisson gardé dans la glace dès la pirogue ; du fourrage conservé pour mars
-B Productions vers 2024, en milliers de tonnes arrondies à 20, d'après les services officiels : riz paddy et huile de palme, 400 chacun ; cacao, 100 de moins que le riz ; coton graine, 280 ; poisson, 240 ; lait, 60 de moins que le poisson. | Règle chaque production.
-Riz paddy = 400
-Huile de palme = 400
-Cacao = 300
-Coton graine = 280
+B Productions en 2023, en milliers de tonnes arrondies à 20, d'après le rapport économique joint au budget de l'État pour 2025 : coton graine, 400 ; huile de palme, 40 de plus que le coton ; riz paddy, 60 de moins que le coton ; cacao, 320 ; poisson, 240 ; banane d'exportation, 20 de moins que le poisson ; lait, 180. | Règle chaque production.
+Coton graine = 400
+Huile de palme = 440
+Riz paddy = 340
+Cacao = 320
 Poisson = 240
+Banane export = 220
 Lait = 180
 G Taux d'évolution = (valeur d'arrivée - valeur de départ) ÷ valeur de départ × 100. Cette formule revient chaque année au baccalauréat. | Calcule et règle la valeur.
 Bovins : de 3 000 000 à 3 150 000 têtes : évolution => 5 % | -50 50 1

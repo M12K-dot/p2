@@ -88,7 +88,7 @@ Socioculturel :: répandre l'Évangile ; croire à une hiérarchie des races, id
 i La conférence de Berlin (1884-1885) fixe des règles entre Européens : liberté du commerce et de la navigation, occupation effective des côtes, notification. Elle n'a pas tracé toutes les frontières.
 i Les frontières naissent ensuite de traités entre puissances, parfois après de graves tensions : Fachoda (1898), crises marocaines (1905 et 1911).
 i Ces rivalités nourrissent les alliances qui mènent à la guerre de 1914.
-A Chaque puissance rêve d'un empire d'un seul tenant. La France regarde de Dakar, au Sénégal, vers Djibouti, sur la mer Rouge. La Grande-Bretagne veut relier Le Caire, en Égypte, au Cap, à la pointe sud. Les deux axes se croisent à Fachoda, sur le Nil blanc. | Place chaque lieu.
+A Chaque puissance rêve d'un empire d'un seul tenant. La France regarde de Dakar, au Sénégal, vers Djibouti, à l'entrée de la mer Rouge. La Grande-Bretagne veut relier Le Caire, en Égypte, au Cap, à la pointe sud. Les deux axes se croisent à Fachoda, sur le Nil blanc. | Place chaque lieu.
 Dakar @ -17.4 14.7
 Djibouti @ 43.1 11.6
 Le Caire @ 31.2 30
@@ -103,7 +103,7 @@ Année de clôture de la conférence de Berlin => 1885 | 1870 1920 1
 Année de la crise de Fachoda => 1898 | 1870 1920 1
 Années entre Fachoda et l'Entente cordiale de 1904 => 6 ans | 0 50 1
 Année de la crise d'Agadir => 1911 | 1870 1920 1
-Nombre d'États africains indépendants en 1914 (Éthiopie, Libéria) => 2 | 0 50 1
+Nombre d'États africains encore indépendants en 1914 => 2 | 0 50 1
 X Le sort d'une partie du Cameroun s'est joué dans un port marocain. | Complète le texte avec les étiquettes.
 En 1905, l'empereur [Guillaume II] débarque à [Tanger] et se dit protecteur de l'indépendance du Maroc.
 Une conférence réunie à [Algésiras], en Espagne, l'année suivante, donne pourtant l'avantage à la [France].
@@ -119,9 +119,9 @@ i Causes d'échec : infériorité de l'armement, divisions, alliances des Europ�
 T Résister ne veut pas toujours dire prendre les armes. | Range chaque fait.
 Résistance armée :: embusquer une colonne dans la forêt ; assiéger un fort européen ; fabriquer des fusils copiés sur des modèles français ; lever une armée de cavaliers
 Résistance sans combat :: s'enfuir de l'autre côté de la frontière ; cacher une partie de la récolte au percepteur ; envoyer une pétition à un parlement ; travailler lentement sur le chantier
-Résistance par la religion :: distribuer une eau qui doit protéger des balles ; suivre un prophète qui annonce le départ des Blancs ; fonder une Église dirigée par des Africains ; proclamer la guerre sainte
+Résistance par la religion :: distribuer une eau qui doit protéger des balles ; suivre un prophète qui annonce le départ des Blancs ; fonder une Église dirigée par des Africains ; refuser l'école des colons au nom de sa foi
 A Samory a longtemps gouverné depuis Bissandougou, en Guinée. Yaa Asantewaa défend Koumassi, au Ghana. Rabah est vaincu à Kousseri, au Cameroun. Ménélik II gagne la bataille d'Adoua, en Éthiopie. Les combattants maji-maji se soulèvent dans le sud de la Tanzanie, autour de Songea. | Place chaque lieu de résistance.
-Bissandougou @ -8.7 10
+Bissandougou @ -9.1 9.9
 Koumassi @ -1.6 6.7
 Kousseri @ 15 12.1
 Adoua @ 38.9 14.2
@@ -158,7 +158,7 @@ F Les abus sont connus tôt ; les lois changent lentement. | Place chaque évén
 1930 @ Une convention internationale condamne le travail forcé
 1946 @ La loi Houphouët-Boigny abolit le travail forcé
 X Un employé de bureau découvre le crime en lisant des listes de marchandises. | Complète le texte avec les étiquettes.
-Edmund [Morel] travaille pour une compagnie de navigation, à Anvers. Il remarque que les bateaux reviennent du Congo pleins de [caoutchouc] et d'[ivoire].
+Edmund [Morel] travaille pour une compagnie de navigation de Liverpool et surveille ses navires à Anvers. Il remarque que les bateaux reviennent du Congo pleins de [caoutchouc] et d'[ivoire].
 Mais ils repartent d'Europe chargés de [fusils] et de cartouches, presque sans marchandises à échanger. Il comprend que les Congolais ne sont pas [payés].
 Le consul britannique Roger [Casement] enquête sur place, en 1903 : il décrit les villages vides et les [mutilations].
 Une campagne internationale s'organise. En 1908, le Congo devient une colonie de la [Belgique].
@@ -211,7 +211,7 @@ Réalisation matérielle :: une voie ferrée de Bonabéri à Nkongsamba ; un jar
 Exploitation économique :: des cacaoyers sur les terres prises aux Bakweri ; un monopole accordé à une société dans le sud-est ; du caoutchouc récolté par contrainte ; un impôt payable en travail
 Atteinte aux personnes :: des porteurs morts sur les pistes ; la peine du fouet ; des familles douala expulsées de Bonanjo ; des ouvriers arrachés aux hautes terres
 O Les Douala ont d'abord cru à la justice allemande. | Remets les étapes de l'affaire dans l'ordre.
-l'administration présente un plan qui éloigne les Douala du fleuve > les chefs douala envoient une pétition au Reichstag > le gouverneur fait commencer les expropriations > Manga Bell est destitué de sa fonction de chef > Ngoso Din part secrètement plaider la cause en Allemagne > Manga Bell et Ngoso Din sont arrêtés > un tribunal condamne les deux hommes en une journée > Manga Bell et Ngoso Din sont pendus
+l'administration présente un plan qui éloigne les Douala du fleuve > les chefs douala envoient une pétition au Reichstag > le gouverneur signe l'arrêté d'expropriation > Manga Bell est destitué de sa fonction de chef > Ngoso Din part secrètement plaider la cause en Allemagne > Manga Bell et Ngoso Din sont arrêtés > un tribunal condamne les deux hommes en une journée > Manga Bell et Ngoso Din sont pendus
 G Quelques nombres pour décrire l'économie du Kamerun. | Règle chaque compteur.
 Longueur de la voie de Bonabéri à Nkongsamba => 160 km | 0 400 10
 Année d'achèvement de cette voie => 1911 | 1880 1930 1
@@ -304,7 +304,7 @@ T Une étincelle ne suffit pas à expliquer un incendie. | Range chaque fait.
 Cause profonde :: la concurrence entre industries allemande et britannique ; le désir français de reprendre l'Alsace-Lorraine ; les Slaves du sud attirés par la Serbie ; la construction de cuirassés
 Cause immédiate :: les coups de feu de Gavrilo Princip ; l'ultimatum autrichien à la Serbie ; la mobilisation générale russe
 Caractère nouveau de la guerre :: des soldats enterrés face à face pendant des mois ; des ouvrières dans les usines d'obus ; des emprunts et une propagande d'État ; des troupes venues d'Afrique et d'Asie
-B Hommes mobilisés de 1914 à 1918, en millions, valeurs arrondies : 13 en Allemagne ; un de moins en Russie ; 9 dans l'Empire britannique ; 8 en France et autant en Autriche-Hongrie ; 6 en Italie ; 4 aux États-Unis. | Règle chaque barre, en millions d'hommes.
+B Hommes mobilisés de 1914 à 1918, en millions, selon des estimations courantes et arrondies : 13 en Allemagne ; un de moins en Russie ; 9 dans l'Empire britannique ; 8 en France et autant en Autriche-Hongrie ; 6 en Italie ; 4 aux États-Unis. | Règle chaque barre, en millions d'hommes.
 Allemagne = 13
 Russie = 12
 Emp. britann. = 9
@@ -350,7 +350,7 @@ i Causes : surproduction, inégalités de revenus, abus du crédit, spéculation
 i La crise gagne l'Europe par le retrait des capitaux américains et la chute du commerce, puis les colonies par la baisse des prix agricoles.
 i Réponses : le New Deal de Roosevelt aux États-Unis (1933), le repli sur l'empire au Royaume-Uni et en France, l'autarcie et le réarmement en Allemagne et au Japon.
 O De Wall Street à la case d'un planteur, la crise suit un chemin précis. | Remets l'enchaînement dans l'ordre.
-les Américains achètent des actions à crédit > les cours s'effondrent à Wall Street > des banques américaines font faillite > les capitaux américains quittent l'Europe > une grande banque de Vienne s'écroule en 1931 > l'Allemagne compte six millions de chômeurs > Hitler est nommé chancelier
+les Américains achètent des actions à crédit > les cours s'effondrent à Wall Street > des banques américaines font faillite > l'argent américain placé en Europe est retiré > une grande banque de Vienne s'écroule en 1931 > l'Allemagne compte six millions de chômeurs > Hitler est nommé chancelier
 B Production industrielle en 1932, si l'on compte 100 pour 1929 (valeurs arrondies) : 55 aux États-Unis et autant en Allemagne ; 65 en Italie ; 5 de plus en France ; 85 au Royaume-Uni ; 90 en Suède ; au Japon, presque aucune baisse par rapport à 1929 : 100. | Règle chaque barre.
 États-Unis = 55
 Allemagne = 55
@@ -408,7 +408,7 @@ En mars, une assemblée intimidée lui donne les pleins [pouvoirs]. Les autres p
 = h1-guerre39 La Seconde Guerre mondiale : marche et bilan
 i Causes profondes : traité de Versailles, crise, expansion de l'Allemagne, de l'Italie et du Japon, recul des démocraties. Cause immédiate : l'invasion de la Pologne, le 1er septembre 1939.
 i L'Axe domine jusqu'en 1942 ; les Alliés l'emportent grâce à leur puissance industrielle, à la résistance soviétique et à l'appui des empires.
-i Bilan : 50 à 60 millions de morts au moins, dont environ six millions de Juifs victimes du génocide ; l'Europe affaiblie, deux superpuissances.
+i Bilan : plus de 50 millions de morts, 60 millions selon beaucoup d'estimations, dont environ six millions de Juifs victimes du génocide ; l'Europe affaiblie, deux superpuissances.
 O De 1935 à 1939, Hitler avance et les démocraties reculent. | Remets les coups de force dans l'ordre.
 l'Allemagne rétablit le service militaire obligatoire > l'armée allemande réoccupe la Rhénanie > l'Allemagne annexe l'Autriche > les accords de Munich donnent les Sudètes à Hitler > l'armée allemande entre à Prague > Hitler et Staline signent un pacte de non-agression > l'armée allemande envahit la Pologne > Paris et Londres déclarent la guerre à l'Allemagne
 A L'Afrique est un vrai champ de bataille. Dakar repousse les Français libres en 1940. Koufra est prise dans le désert libyen, El-Alamein sauve l'Égypte. Addis-Abeba est libérée en 1941 et Alger voit débarquer les Américains en 1942. | Place chaque lieu.

@@ -65,10 +65,10 @@ i L'examen analytique suit les étapes du raisonnement : il explique comment l'a
 R « On répète que le voyage ouvre l'esprit. J'ai pourtant connu des marchands qui avaient traversé dix pays et n'y avaient vu que des prix. Ce n'est pas la route qui instruit, c'est la question que l'on emporte avec soi. Qui n'interroge rien ne rencontre rien, fût-il au bout du monde ; qui sait s'étonner découvre un continent derrière sa case. Le savoir commence donc par une attitude, non par un déplacement. » | Relie chaque élément de l'étude à sa formulation.
 le thème => l'origine du savoir
 le problème => Suffit-il de voir du pays pour apprendre ?
-la thèse => On n'apprend que si l'on sait interroger.
+la thèse => Le savoir naît d'une attitude, non d'un déplacement.
 l'opinion combattue => Le voyage ouvre l'esprit par lui-même.
 l'exemple => des marchands qui n'ont vu que des prix
-l'argument => Sans question, on ne remarque rien.
+l'argument => En effet, celui qui n'interroge rien ne rencontre rien.
 l'enjeu => la valeur de la curiosité dans l'éducation
 S Dans un paragraphe, une seule phrase porte la thèse. Les autres la préparent, la prouvent ou l'illustrent. | Touche la thèse de chaque petit texte.
 {Le lion ne ment pas, la pierre non plus.} [Seul un être qui parle peut tromper.]
@@ -78,7 +78,7 @@ S Dans un paragraphe, une seule phrase porte la thèse. Les autres la préparent
 [Nul n'est propriétaire de la vérité.] {Celui qui la trouve la doit déjà à d'autres.}
 {Certains disent que l'habitude endort.} [Je soutiens qu'elle libère.] {Le pianiste ne pense plus à ses doigts.}
 O Un auteur soutient que la solitude est nécessaire à l'amitié. Son texte progresse pas à pas. | Remets les étapes de son raisonnement dans l'ordre.
-« On croit d'ordinaire que l'ami est celui dont on ne se sépare jamais. » > « Cette opinion se comprend : la présence rassure. » > « Mais regardons deux amis qui ne se quittent plus. » > « Bientôt, ces deux inséparables n'ont plus rien de neuf à se dire. » > « Pourquoi ce silence ? Parce que chacun n'apporte plus rien qui vienne de lui seul. » > « Il faut donc être quelqu'un, à part soi, pour avoir quelque chose à donner. » > « On m'objectera que l'absence tue parfois l'amitié. » > « Je réponds qu'elle tue seulement les amitiés déjà mortes. »
+« On croit d'ordinaire que l'ami est celui dont on ne se sépare jamais. » > « Cette opinion se comprend : la présence rassure. » > « Mais regardons deux amis qui ne se quittent plus. » > « Bientôt, ces deux inséparables n'ont plus rien de neuf à se dire. » > « Pourquoi ce silence ? Parce que chacun n'apporte plus rien qui vienne de lui seul. » > « Il faut donc être quelqu'un, à part soi, pour avoir quelque chose à donner. » > « On m'objectera que l'absence tue parfois l'amitié. » > « Je réponds que l'absence ne tue que les amitiés déjà mortes. »
 V L'examen analytique dit ce que fait l'auteur, avec le verbe juste. | Complète chaque phrase.
 Pour que l'on sache de quoi il parle, l'auteur commence par [définir] la notion.
 Il cite l'opinion de ses adversaires pour mieux la [réfuter].
@@ -132,7 +132,7 @@ Chez Descartes, la première vérité certaine porte sur la [pensée].
 Pour Locke, la conscience et la mémoire font l'[identité] de la personne à travers le temps.
 Viser toujours un objet, c'est ce que Husserl nomme l'[intentionnalité].
 Selon Spinoza, nous sommes conscients de nos désirs, mais ignorants des [causes] qui les produisent.
-D'après Marx, ce n'est pas la conscience qui détermine la vie, c'est la vie [sociale] qui détermine la conscience.
+D'après Marx, ce n'est pas la conscience des hommes qui détermine leur être, c'est leur être [social] qui détermine leur conscience.
 Pouvoir dire [« je »] élève l'homme au-dessus de tous les autres vivants, écrit Kant.
 Pascal voit en l'homme un [roseau] pensant : faible, mais plus noble que l'univers qui l'écrase.
 + étendue ~ Chez Descartes, l'étendue est la nature des corps. ; oubli ; digestion ; lion ~ Pascal insiste sur la faiblesse de l'homme.
@@ -249,7 +249,7 @@ Il faut s'en délivrer :: Le sage stoïcien reste calme dans le malheur. ; La pa
 Il faut les diriger :: Descartes les juge presque toutes bonnes, si l'on en règle l'excès. ; Chez Platon, la raison conduit l'attelage de l'âme. ; Aristote cherche la juste mesure dans la colère. ; On peut opposer une habitude à un élan.
 Elles sont une force créatrice :: Rien de grand ne s'est accompli sans elles, dit Hegel. ; Un inventeur obstiné vainc tous les obstacles. ; Pour Hume, la raison seule ne pousse jamais à agir. ; L'histoire se sert des ambitions des hommes.
 O La jalousie n'éclate pas d'un coup. Voici comment elle s'empare de Samuel. | Remets l'histoire dans l'ordre.
-Samuel aime Rita et lui fait confiance > un ami glisse que Rita parle beaucoup à un collègue > Samuel sent naître un premier doute > Samuel se met à surveiller les horaires de Rita > Samuel prend désormais chaque détail pour une preuve > Samuel accuse Rita devant tout le monde > Rita, blessée, met fin à leur histoire > Samuel apprend que le collègue était le cousin de Rita
+Samuel aime Rita et lui fait confiance > un ami glisse que Rita parle beaucoup à un collègue > Samuel sent naître un premier doute > Samuel se met à surveiller les horaires de Rita > Samuel prend désormais chaque détail pour une preuve > Samuel accuse Rita devant tout le monde > Rita, blessée, met fin à leur histoire > Samuel apprend trop tard que le collègue était le cousin de Rita
 X Racine et Shakespeare ont mis en scène des passionnés. Un élève s'en sert dans sa copie. | Complète le texte.
 La passion trompe d'abord par le jugement : le passionné voit ce qu'il [veut] voir. Othello prend un simple [mouchoir] pour la preuve d'une trahison.
 Elle semble donc nous rendre [esclaves]. Pourtant, il ne faut pas l'accuser de tout. Descartes écrit que les hommes que les passions peuvent le plus émouvoir sont capables de goûter le plus de [douceur] en cette vie.
@@ -284,7 +284,7 @@ Le temps > perdu > ne se rattrape > jamais.
 On ne se baigne pas > deux fois > dans le même > fleuve.
 Il n'est jamais > trop tard > pour > bien faire.
 Le passé > éclaire > le présent, > mais il ne le commande > pas.
-Celui qui > veut > l'éternité > oublie > souvent > de vivre aujourd'hui.
+Celui qui > veut > l'éternité > oublie souvent > de vivre aujourd'hui.
 Vivre, > c'est > choisir > ce que l'on fera > de ses heures.
 # La connaissance
 @ p06 La vérité et ses sources
@@ -342,7 +342,7 @@ X Deux amis de Limbe se disputent sur l'origine du savoir. Leur professeur tranc
 Enow soutient que le pêcheur sait tout de la mer, parce qu'il y va depuis trente ans : l'[expérience] suffirait donc.
 Sandrine répond que personne n'a jamais vu un cercle parfait, et que l'on [démontre] pourtant ses propriétés : la [raison] seule atteindrait le certain.
 Le professeur les renvoie à Kant. Sans les [sens], aucun objet ne nous serait donné ; sans l'[entendement], aucun ne serait pensé.
-Le pêcheur a donc besoin de concepts pour [comprendre] ce qu'il voit, et le savant doit revenir aux [faits] pour ne pas rêver.
+Le pêcheur a donc besoin de concepts pour [comprendre] ce qu'il voit, et le savant doit vérifier ses idées par des [observations] pour ne pas rêver.
 + rumeurs ; dort ; oublier ; ombres ~ Chez Platon, les ombres trompent ceux qui s'y fient.
 @ p07 La science et le vivant
 = p0-science La science : méthode et limites
@@ -350,7 +350,7 @@ i La science ne se contente pas d'observer : elle pose une question, imagine une
 i Bachelard : on connaît contre une connaissance antérieure, en surmontant des obstacles. Popper : une théorie est scientifique si l'expérience peut la réfuter.
 i La science dit ce qui est et comment ; elle ne décide pas seule de ce qui est bien.
 O Claude Bernard, au XIXe siècle, remarque un fait étrange sur des lapins. | Remets les étapes de sa recherche dans l'ordre.
-on apporte à Claude Bernard des lapins venus du marché > Claude Bernard remarque leur urine claire, comme celle des carnivores > Claude Bernard s'étonne, car l'urine d'un herbivore est trouble > Claude Bernard suppose que des lapins à jeun se nourrissent de leur propre chair > pour vérifier, Claude Bernard donne de l'herbe aux lapins : l'urine se trouble > puis Claude Bernard les fait jeûner : l'urine redevient claire > Claude Bernard refait l'essai sur un cheval > Claude Bernard conclut qu'à jeun tous les animaux vivent de viande
+on apporte à Claude Bernard des lapins venus du marché > Claude Bernard remarque leur urine claire, comme celle des carnivores > Claude Bernard s'étonne, car l'urine d'un herbivore est trouble > Claude Bernard suppose que des lapins à jeun se nourrissent de leur propre chair > pour vérifier, Claude Bernard donne de l'herbe aux lapins : l'urine se trouble > puis Claude Bernard fait jeûner les lapins : l'urine redevient claire > Claude Bernard refait l'essai sur un cheval > Claude Bernard conclut qu'à jeun tous les animaux vivent de viande
 T Pour Popper, une théorie scientifique prend un risque : on peut imaginer un fait qui lui donnerait tort. | Range chaque énoncé.
 Réfutable par l'expérience :: Tous les corbeaux sont noirs. ; L'eau bout à 100 °C au niveau de la mer. ; Ce remède guérit tous les malades. ; Une éclipse aura lieu mardi à midi. ; Le bois sec brûle plus vite que le bois vert.
 Impossible à réfuter :: Demain, il pleuvra ou il ne pleuvra pas. ; Une force que nul ne peut détecter guide tout. ; Ta chance viendra au moment voulu. ; Si le talisman échoue, c'est que tu n'y croyais pas assez. ; Tout ce qui arrive devait arriver.
@@ -393,14 +393,14 @@ Darwin explique l'adaptation des espèces par la [sélection] naturelle.
 Chez l'homme, on n'expérimente pas sans son [consentement] libre et éclairé.
 La réflexion morale sur la médecine et la biologie s'appelle la [bioéthique].
 Kant écrit que l'être vivant s'organise [lui-même], à la différence d'une montre.
-Pour Bergson, la vie est un [élan] créateur, imprévisible.
+Pour Bergson, un même [élan] vital traverse toutes les espèces.
 + prière ; hasard ~ Chez Aristote, la nature n'agit pas au hasard. ; arrêt ; salaire
 X Un comité d'éthique, inventé pour l'exercice, reçoit la demande d'un laboratoire. | Complète son avis.
 Le laboratoire souhaite tester un [vaccin] sur les habitants d'un village. Le but est [louable] : sauver des vies.
 Le comité rappelle cependant qu'un être humain n'est pas un simple [moyen], même au service de la science.
 Chaque volontaire devra donc être [informé] des risques dans une langue qu'il comprend. Il pourra se [retirer] à tout moment, sans perdre ses soins.
 Aucune somme d'argent ne devra servir à acheter le consentement des plus [pauvres]. Les [résultats], bons ou mauvais, seront rendus publics.
-+ poison ; trompé ~ Un consentement obtenu par tromperie ne vaut rien. ; secrets ; animal
++ poison ; trompé ~ Un consentement obtenu par tromperie ne vaut rien. ; secrets ; loisir
 # La culture
 @ p08 L'art et la technique
 = p0-art L'art et le beau
@@ -433,7 +433,7 @@ Son masque servait autrefois aux funérailles. Au musée, on ne le danse plus : 
 Notre professeur a conclu que l'art unit toujours une technique et une [liberté].
 + mépriser ; paresse ; éviter ~ L'artisan refait au contraire son modèle. ; poids
 = p0-technique La technique
-i La technique est l'ensemble des procédés qui transforment la nature en vue d'un résultat utile. Par elle, l'homme devient, selon Descartes, « comme maître et possesseur de la nature ».
+i La technique est l'ensemble des procédés qui transforment la nature en vue d'un résultat utile. Par elle, écrit Descartes, nous pourrions nous rendre « comme maîtres et possesseurs de la nature ».
 i La technique n'est jamais tout à fait neutre : elle change nos gestes, nos désirs et nos relations.
 i Hans Jonas : notre puissance nous rend responsables envers les générations futures.
 O Dans le Protagoras, Platon raconte comment les hommes ont reçu les techniques. | Remets les étapes du mythe dans l'ordre.
@@ -478,7 +478,7 @@ X Un débat calme réunit au lycée de Foumbot des élèves musulmans, chrétien
 Nadège rappelle que la [science] explique comment les choses se produisent, alors que la foi cherche pourquoi il y a un monde. Les deux ne répondent donc pas à la même [question].
 Issa reconnaît que l'on a parfois tué au nom de Dieu. Il appelle cela du [fanatisme], et non de la foi.
 Paul ne croit pas, mais il défend la [liberté] de conscience : nul ne doit être forcé de prier, ni [empêché] de le faire.
-Le professeur ajoute que l'État camerounais est [laïc] : il ne choisit aucune religion. La [tolérance] n'est pas l'indifférence, conclut-il ; c'est le respect de celui qui cherche autrement.
+Le professeur ajoute que l'État camerounais est [laïque] : il ne choisit aucune religion. La [tolérance] n'est pas l'indifférence, conclut-il ; c'est le respect de celui qui cherche autrement.
 + jalousie ; obligé ~ La phrase dit déjà que nul ne doit être forcé. ; royal ; prière ~ La prière n'explique pas les phénomènes naturels.
 S Le philosophe examine ses propres raisons. Il ne condamne ni ne flatte par principe. | Dans chaque phrase, touche le jugement qui manque d'examen.
 {La foi donne du courage à beaucoup}, donc [elle est prouvée].
@@ -553,7 +553,7 @@ i L'utilitarisme (Bentham, Mill) juge l'action à ses effets : le plus grand bon
 T Kant prend l'exemple d'un marchand honnête : l'est-il par devoir ou par calcul ? | Range chaque conduite.
 Agir par devoir :: rendre l'argent trouvé sans témoin ; dire la vérité alors qu'elle me coûte ; aider un inconnu que je n'aime pas ; tenir une promesse devenue gênante
 Agir conformément au devoir, par intérêt :: rendre la monnaie pour garder ses clients ; donner aux pauvres devant les caméras ; respecter la limite de vitesse par peur de l'amende ; saluer le patron pour avoir une prime
-Agir contre le devoir :: emprunter en sachant que l'on ne rendra pas ; accuser un innocent pour se protéger ; laisser mourir par paresse
+Agir contre le devoir :: emprunter en sachant que l'on ne rendra pas ; accuser un innocent pour se protéger ; laisser mourir un blessé par paresse
 O Kant donne une épreuve pour savoir si une règle est morale. Mado hésite : peut-elle emprunter en faisant une promesse qu'elle ne tiendra pas ? | Remets les étapes de son raisonnement dans l'ordre.
 Mado a besoin d'argent et songe à mentir > Mado formule sa règle : « promettre faussement quand cela m'arrange » > Mado imagine que chaque homme suive la règle de la fausse promesse > dans le monde imaginé par Mado, toutes les promesses sont donc fausses > dans un monde de fausses promesses, plus personne ne prête sur parole > la règle de la fausse promesse se détruit donc elle-même > Mado conclut que la fausse promesse est contraire au devoir > Mado avoue au prêteur qu'elle ne pourra pas le rembourser
 S Un hôpital imaginaire n'a qu'une dose de médicament pour deux malades. Les médecins discutent. | Dans chaque série, touche l'argument fondé sur les conséquences.
@@ -657,7 +657,7 @@ Hors du débat :: Les proverbes sont amusants. ; Il faut parler plusieurs langue
 S Des textes parlent « des Africains » comme d'un seul homme. Hountondji invite à s'en méfier. | Dans chaque phrase, touche l'affirmation qui prête une seule pensée à tout un peuple.
 {Kagame étudie une langue précise} ; [tous les Bantous pensent la même chose].
 [L'Africain ne connaît pas le doute], {écrivait un voyageur}.
-{Ce sage dogon a parlé pendant trente jours}, donc [tout son peuple parle par sa bouche].
+{Ce sage dogon a parlé pendant trente-trois jours}, donc [tout son peuple parle par sa bouche].
 [L'âme noire ignore l'individu], {affirme un vieux manuel}.
 {Le conte circule dans dix villages} ; [chacun y croit de la même manière].
 [Chez nous, personne n'a jamais contesté les anciens], {soutient un orateur}.

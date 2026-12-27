@@ -73,7 +73,7 @@ Leurs formes se correspondent un peu comme une clé et une [serrure].
 Le complexe formé dure très peu de temps : l'enzyme libère les [produits] de la réaction.
 Elle ressort [intacte] et peut aussitôt recommencer.
 Si la chaleur déforme le creux, plus rien ne peut s'y loger : l'enzyme est [dénaturée].
-+ détruite ~ Une enzyme n'est pas consommée par la réaction. ; ribosome ; gène
++ consommée ~ Une enzyme n'est pas consommée par la réaction. ; ribosome ; gène
 G Dans le tube digestif, chaque enzyme travaille là où l'acidité lui convient. | Règle la valeur attendue.
 pH optimal de la pepsine, dans l'estomac => 2 | 0 14 0.5 | 1
 pH optimal de l'amylase de la salive => 7 | 0 14 0.5 | 1
@@ -190,7 +190,7 @@ Fermentation alcoolique :: elle fait lever la pâte à pain ; elle transforme la
 Fermentation lactique :: elle fait cailler le lait ; elle ne dégage pas de gaz ; elle se produit dans un muscle en sprint ; elle conserve des légumes en les acidifiant
 O Chez Ngo Biyong, à Eséka, on prépare le miondo, un bâton de manioc. | Remets les étapes de la préparation dans l'ordre.
 Éplucher les tubercules de manioc > Laisser tremper le manioc plusieurs jours, le temps que les microbes l'attendrissent > Laver le manioc ramolli et retirer les fibres > Laisser égoutter le manioc sous un poids > Écraser le manioc égoutté en pâte lisse > Façonner la pâte dans des feuilles > Ficeler les bâtons > Cuire les bâtons à la vapeur
-B Pasteur l'avait remarqué : avec de l'air, la levure se multiplie bien mieux. On compte les levures, en millions par millilitre. Avec air, à 2 h, 4. À 4 h, trois fois plus. À 6 h, trois fois plus qu'à 4 h. Sans air, à 2 h, la moitié de la valeur avec air. À 4 h, le double de ce qu'il y avait à 2 h sans air. À 6 h, encore le double. | Monte chaque barre au nombre de levures.
+B Pasteur l'avait remarqué : avec de l'air, la levure se multiplie bien mieux. Dans une expérience de classe, on compte les levures, en millions par millilitre. Avec air, à 2 h, 4. À 4 h, trois fois plus. À 6 h, trois fois plus qu'à 4 h. Sans air, à 2 h, la moitié de la valeur avec air. À 4 h, le double de ce qu'il y avait à 2 h sans air. À 6 h, encore le double. | Monte chaque barre au nombre de levures.
 Air, 2 h = 4
 Air, 4 h = 12
 Air, 6 h = 36
@@ -301,7 +301,7 @@ Forêt d'albédo 0,15, qui reçoit 200 unités. Unités absorbées => 170 | 0 20
 La Terre reçoit 340 W/m² et en renvoie 102. Part renvoyée => 30 % | 0 100 5
 La Terre reçoit 240 et émet 238. Bilan => 2 W/m² | 0 20 1
 O À Kribi, en milieu de journée, un vent frais se lève et vient du large. | Remets les étapes de la brise de mer dans l'ordre.
-Le Soleil éclaire également le sable et l'eau > Le sable s'échauffe plus vite que l'eau > L'air s'échauffe au contact du sable > L'air chaud s'élève au-dessus de la plage > La pression baisse au niveau de la plage > L'air frais du large avance vers la plage > Les baigneurs sentent un vent venu de la mer
+Le Soleil éclaire autant le sable que l'eau > Le sable s'échauffe plus vite que l'eau > L'air s'échauffe au contact du sable > L'air chaud s'élève au-dessus de la plage > La pression baisse au niveau de la plage > L'air frais du large avance vers la plage > Les baigneurs sentent un vent venu de la mer
 T Le climat répond à tout ce qui change le bilan d'énergie de la planète. | Range chaque changement selon son effet.
 Il tend à réchauffer la Terre :: la hausse du méthane dans l'air ; la fonte de la banquise, qui découvre un océan sombre ; la combustion du pétrole ; la hausse de la vapeur d'eau dans l'air ; un Soleil un peu plus actif
 Il tend à refroidir la Terre :: un voile de cendres et de gaz soufrés après une grande éruption ; l'extension des calottes de glace ; des toits peints en blanc ; la capture de CO₂ par de nouvelles forêts tropicales ; un brouillard de fines particules claires au-dessus des villes
@@ -311,7 +311,7 @@ Il tend à refroidir la Terre :: un voile de cendres et de gaz soufrés après u
 i Les marqueurs majeurs du soi sont les molécules HLA (ou CMH), portées par toutes les cellules à noyau. Chaque personne a les siennes ; seuls les vrais jumeaux ont les mêmes.
 i Marqueurs mineurs : les antigènes A, B et Rhésus des globules rouges, communs à beaucoup de gens.
 i Un organe étranger est reconnu comme non-soi et détruit par des lymphocytes T : c'est le rejet.
-B On greffe de la peau à des souris de lignée A et on note le nombre de jours avant le rejet. Première greffe de peau de lignée B : 12 jours. Seconde greffe de peau B sur la même souris : la moitié. Première greffe de peau C sur cette souris : autant que la première greffe B. Souris A neuve qui a reçu les lymphocytes T d'une souris déjà greffée avec B : même durée que la seconde greffe B. Souris A neuve qui n'a reçu que le sérum de cette souris : aucun effet, comme une première greffe B. Souris A presque privée de lymphocytes T : 60 jours. | Monte chaque barre au nombre de jours.
+B Expérience aux valeurs simplifiées : on greffe de la peau à des souris de lignée A et on note le nombre de jours avant le rejet. Première greffe de peau de lignée B : 12 jours. Seconde greffe de peau B sur la même souris : la moitié. Première greffe de peau C sur cette souris : autant que la première greffe B. Souris A neuve qui a reçu les lymphocytes T d'une souris déjà greffée avec B : même durée que la seconde greffe B. Souris A neuve qui n'a reçu que le sérum de cette souris : aucun effet, comme une première greffe B. Souris A presque privée de lymphocytes T : 60 jours. | Monte chaque barre au nombre de jours.
 1re greffe B = 12
 2e greffe B = 6
 1re greffe C = 12
@@ -371,7 +371,7 @@ i Il se fixe sur la molécule CD4 des lymphocytes T4 et des macrophages. Sans T4
 i Les antirétroviraux bloquent le cycle du virus. Pris chaque jour, ils le rendent indétectable, et une charge virale indétectable ne se transmet pas par voie sexuelle.
 O Un seul lymphocyte T4 infecté peut libérer des milliers de virus. | Remets les étapes du cycle du VIH dans l'ordre.
 Le VIH se fixe sur la molécule CD4 du lymphocyte > L'enveloppe du virus fusionne avec la membrane > L'ARN viral pénètre dans le cytoplasme > La transcriptase inverse copie l'ARN viral en ADN > L'ADN viral s'intègre dans un chromosome > Le lymphocyte transcrit l'ADN viral en ARN > Les ribosomes fabriquent les protéines du virus > De nouveaux virus s'assemblent sous la membrane > Les nouveaux virus bourgeonnent et quittent la cellule
-B On suit les lymphocytes T4 d'un malade, en nombre par millimètre cube de sang. Avant l'infection, 1 000. À 2 mois, la moitié. À 1 an, 200 de plus qu'à 2 mois. À 6 ans, sans traitement, 300 de moins qu'à 1 an. À 9 ans, au stade sida, le quart de la valeur à 6 ans. Il commence alors son traitement : à 12 ans, 500 de plus qu'à 9 ans. | Monte chaque barre au nombre de T4.
+B On suit les lymphocytes T4 d'un malade (exemple simplifié), en nombre par millimètre cube de sang. Avant l'infection, 1 000. À 2 mois, la moitié. À 1 an, 200 de plus qu'à 2 mois. À 6 ans, sans traitement, 300 de moins qu'à 1 an. À 9 ans, au stade sida, le quart de la valeur à 6 ans. Il commence alors son traitement : à 12 ans, 500 de plus qu'à 9 ans. | Monte chaque barre au nombre de T4.
 Avant = 1000
 2 mois = 500
 1 an = 700

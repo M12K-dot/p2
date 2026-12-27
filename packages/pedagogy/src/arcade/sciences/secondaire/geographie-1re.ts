@@ -197,9 +197,9 @@ T Trois exploitations, trois manières de lier la terre, le travail et l'argent.
 Culture itinérante sur brûlis :: la cendre sert d'engrais ; le champ est laissé à la forêt après deux ou trois ans ; la houe suffit, la terre semble sans limite ; ignames et maïs mêlés entre des souches
 Riziculture intensive d'Asie :: des plants repiqués un par un, les pieds dans l'eau ; deux ou trois récoltes par an sur la même parcelle ; des digues entretenues par tout le village ; plus de mille habitants au km² dans un delta
 Agriculture productiviste :: un seul homme cultive trois cents hectares ; des silos, un crédit et une bourse des grains ; un tracteur guidé par satellite ; une parcelle de maïs irriguée par un bras géant
-B Production de céréales en 2023, en millions de tonnes arrondies à 20 : la Chine, 660 ; les États-Unis, 480 ; l'Inde, 100 de moins que les États-Unis ; le Brésil, 160 ; la Russie, 20 de moins que le Brésil ; la France, 60. | Règle la production de chaque pays.
-Chine = 660
-États-Unis = 480
+B Production de céréales en 2023, en millions de tonnes arrondies à 20 : la Chine, 640 ; les États-Unis, 460 ; l'Inde, 80 de moins que les États-Unis ; le Brésil, 160 ; la Russie, 20 de moins que le Brésil ; la France, 60. | Règle la production de chaque pays.
+Chine = 640
+États-Unis = 460
 Inde = 380
 Brésil = 160
 Russie = 140
@@ -225,7 +225,7 @@ T Des greniers pleins n'empêchent pas toujours la faim. | Range chaque problèm
 Disponibilité :: les criquets ont mangé la récolte ; le port est bloqué, aucun riz ne débarque ; la moitié des champs est abandonnée
 Accès :: le marché est plein, mais le sac de maïs a doublé de prix ; un ouvrier licencié ne peut plus acheter de viande ; une veuve n'a ni terre ni revenu
 Utilisation :: la bouillie est préparée avec l'eau du marigot ; l'enfant mange à sa faim, mais toujours du manioc ; des parasites empêchent l'enfant de profiter du repas
-Stabilité :: les réserves finissent chaque année deux mois avant la récolte ; le prix de l'oignon est multiplié par quatre en avril ; un pays dépend d'une seule récolte par an
+Stabilité :: les réserves finissent chaque année deux mois avant la récolte ; les greniers, pleins en janvier, sont vides en juillet ; un pays dépend d'une seule récolte par an
 O Une sécheresse au Canada peut faire bouger le prix d'une baguette à Bertoua. | Range les maillons de cette crise.
 une sécheresse abîme le blé d'un grand pays exportateur > le pays exportateur limite ses ventes à l'étranger > le blé devient rare et son cours monte sur les marchés > la minoterie de Douala paie ses cargaisons plus cher > le sac de farine augmente chez les boulangers > la baguette rétrécit ou coûte plus cher > les familles protestent contre le prix du pain > l'État et les boulangers essaient des farines locales de manioc et de patate
 S Une société étrangère veut louer vingt mille hectares pendant cinquante ans. Une réunion oppose les avis. | Dans chaque phrase, touche l'argument contre le projet.
@@ -262,7 +262,7 @@ O Un bœuf vendu à Yaoundé a souvent parcouru plus de six cents kilomètres. |
 un veau naît dans un troupeau de l'Adamaoua > un vétérinaire vaccine le veau > le jeune bœuf grossit pendant plusieurs saisons de pâturage > l'éleveur conduit son bœuf adulte au marché à bétail > un grossiste achète le bœuf et le charge dans un wagon > le bœuf descend du train près de Yaoundé > un inspecteur contrôle la viande à l'abattoir > le boucher découpe la viande sur son étal
 G Un ingénieur zootechnicien vérifie si un élevage est durable et rentable. | Calcule et règle la valeur.
 100 ha de pâturage, 3 ha nécessaires par bœuf en saison sèche : bœufs au plus => 33 | 0 100 1
-120 bœufs sur ce pâturage qui en supporte 40 : surcharge => 80 bœufs | 0 200 5
+120 bœufs sur un autre pâturage, qui en supporte 40 : surcharge => 80 bœufs | 0 200 5
 8 kg d'aliments pour 1 kg de bœuf : aliments pour 200 kg => 1600 kg | 0 3000 50
 2 kg d'aliments pour 1 kg de poulet : aliments pour 200 kg => 400 kg | 0 3000 50
 Vache locale 2 L par jour, vache croisée 8 L : lait gagné en 100 jours => 600 L | 0 1000 10
@@ -478,7 +478,7 @@ F Depuis 1950, la carte du monde se couvre d'alliances économiques. | Place cha
 2002 @ Les pièces et les billets en euros entrent en circulation
 2020 @ Le Royaume-Uni quitte l'Union européenne
 2021 @ Les échanges commencent dans le cadre de la ZLECAf
-W Chaque organisation a son siège : l'Union européenne à Bruxelles, l'ASEAN à Jakarta, le Mercosur à Montevideo, au sud du Brésil, la ZLECAf à Accra, au Ghana, l'Union africaine à Addis-Abeba. L'ACEUM n'a pas de capitale ; sa plus grande ville est Mexico. | Place chaque ville.
+W Chaque organisation a son siège : l'Union européenne à Bruxelles, l'ASEAN à Jakarta, le Mercosur à Montevideo, au sud du Brésil, la ZLECAf à Accra, au Ghana, l'Union africaine à Addis-Abeba. L'ACEUM n'a pas de siège : situe Mexico, capitale de l'un de ses trois membres. | Place chaque ville.
 Bruxelles @ 4.4 50.8
 Jakarta @ 106.8 -6.2
 Montevideo @ -56.2 -34.9

@@ -21,12 +21,12 @@ V Pour comprendre un texte, demande-toi ce que l'auteur est en train de faire. |
 « Le chômage vient-il de l'école ou de l'économie ? » L'auteur [s'interroge] sur une cause.
 « Quel génie : il arrose sous la pluie ! » L'auteur [ironise] sur un comportement.
 « Prenons le cas de Tibati, où un puits a tout changé. » L'auteur [illustre] son propos.
-+ résume ; traduit ; hésite ~ Aucune de ces phrases n'exprime un choix difficile à faire.
++ résume ; traduit ; compare ~ Aucune de ces phrases ne met deux choses en parallèle.
 O L'auteur part d'une opinion courante, la nuance, puis la renverse. | Remets les phrases du texte dans l'ordre.
 On dit volontiers que les jeunes ne lisent plus. > Cette opinion s'appuie, il est vrai, sur la fermeture de nombreuses librairies. > Pourtant, un lycéen déchiffre chaque jour des centaines de messages. > La lecture n'a donc pas disparu : elle a changé de support. > Mais lire vite n'est pas lire bien. > Or seule la lecture lente apprend à raisonner. > C'est pourquoi l'école doit enseigner cette lenteur. > En somme, il ne s'agit pas de faire lire davantage, mais de faire lire mieux.
 T « On accuse la tradition de freiner le progrès. C'est mal connaître nos villages. La tontine, vieille comme les marchés, finance aujourd'hui des ateliers et des études. Le conseil des anciens règle en un soir ce que les tribunaux traînent pendant des mois. Bien sûr, toute coutume n'est pas bonne : celle qui prive les filles d'héritage doit disparaître. Mais trier n'est pas renier. Un arbre qui coupe ses racines ne grandit pas plus vite : il tombe. » | Range chaque idée.
 Thèse et arguments de l'auteur :: La tradition peut servir le développement. ; L'entraide ancienne finance des projets actuels. ; La justice coutumière est rapide. ; Renier ses origines fragilise un peuple.
-Concession de l'auteur :: Certaines coutumes sont injustes. ; Il faut faire un choix parmi les usages. ; L'exclusion des filles doit cesser.
+Concession de l'auteur :: Certaines coutumes sont injustes. ; Tous les usages anciens ne méritent pas d'être gardés. ; L'exclusion des filles doit cesser.
 Thèse rejetée ou idée absente :: La coutume est l'ennemie du progrès. ; Il faut abolir les chefferies. ; Les tribunaux sont plus efficaces que les anciens.
 = f1-condenser Rédiger la contraction
 i Respecte la longueur et la marge indiquées, écris le nombre de mots à la fin. Un mot compte pour un : « l'eau » fait deux mots, « c'est-à-dire » quatre.
@@ -78,7 +78,7 @@ R « La jeunesse n'a plus de modèles, elle n'a que des idoles. » | Relie chaqu
 « n'a plus » => En avait-elle vraiment autrefois ?
 « modèles » => Qu'est-ce qu'une personne dont on imite la conduite ?
 « idoles » => Qu'est-ce qu'une célébrité que l'on adore sans réfléchir ?
-« n'a que » => Est-ce vraiment le cas partout, sans exception ?
+« n'a que » => N'admire-t-elle vraiment personne d'autre ?
 le lien entre les deux moitiés de la phrase => Une vedette ne peut-elle pas aussi donner l'exemple ?
 V Reformuler le sujet prouve qu'on l'a compris. | Complète chaque reformulation.
 « Qui n'avance pas recule » : l'auteur invite au [progrès] permanent.
@@ -99,13 +99,13 @@ Mais des obstacles demeurent :: Les pistes sont coupées en saison des pluies. ;
 À certaines conditions :: Former les jeunes dans des fermes-écoles. ; Garantir un prix minimum au producteur. ; Équiper les campagnes en énergie.
 X Sujet : « Voyager, est-ce toujours s'instruire ? » Une candidate rédige son introduction. | Complète son texte.
 Des caravanes aux avions, les hommes ont toujours voyagé par nécessité ou par [curiosité].
-On répète [d'ailleurs] que les voyages forment la jeunesse.
+On répète [volontiers] que les voyages forment la jeunesse.
 Mais suffit-il de se déplacer pour [apprendre] ? Un touriste pressé peut faire le tour du monde sans [rien] comprendre.
 Nous verrons [d'abord] ce que le voyage enseigne, [puis] nous montrerons que tout dépend du [regard] du voyageur.
-+ en conclusion ~ Nous sommes dans l'introduction. ; ensuite ; attendre ; quelqu'un
++ en conclusion ~ Nous sommes dans l'introduction. ; autrefois ; attendre ; quelqu'un
 P La transition est une charnière : elle ferme une porte et en ouvre une autre. | Remets les morceaux dans l'ordre.
 L'école transmet donc > des savoirs ; > mais > suffit-elle > à former > un citoyen ?
-Si la ville > offre du travail, > elle impose > aussi > une vie > plus dure.
+Si la ville > offre du travail, > elle impose aussi > une vie > plus dure.
 Ces avantages > sont réels ; > ils ne doivent pas > nous cacher > les dangers.
 Après avoir vu > ce que le sport > apporte au corps, > voyons > ce qu'il fait > de l'esprit.
 Le roman > nous divertit, > certes ; > ne peut-il > aussi > nous instruire ?
@@ -279,12 +279,12 @@ S L'ordre habituel est sujet, verbe, complément. L'écrivain le bouleverse pour
 [Seul], il affronta la foule {des accusateurs}.
 [À la guerre], il préféra toujours {la parole}.
 X « Minuit. Pas un bruit. La vieille écoutait. Reviendrait-il ? Il l'avait juré. Il avait juré tant de choses… » | Complète l'analyse de ce passage.
-« Minuit. Pas un bruit. » : ces deux phrases [nominales] plantent le décor en quelques mots.
-Les phrases [brèves] créent une attente, une tension.
+« Minuit. Pas un bruit. » : ces deux phrases sont dites [nominales], faute de verbe conjugué.
+Toutes les phrases du passage sont [brèves] : elles créent une attente, une tension.
 « Reviendrait-il ? » rapporte la pensée de la vieille au style indirect [libre].
 Le [conditionnel] y exprime un futur vu depuis le passé.
 Les points de [suspension] laissent deviner la [déception] que le narrateur ne dit pas.
-+ verbales ~ « Minuit » et « pas un bruit » n'ont pas de verbe. ; subjonctif ; exclamation ; certitude
++ verbales ~ « Minuit » et « pas un bruit » n'ont pas de verbe. ; subjonctif ; exclamation ; victoire
 # Les mouvements littéraires
 @ f06 Du XVIe au XVIIIe siècle
 = f1-humanisme-classicisme Humanisme, Pléiade, classicisme
@@ -375,7 +375,7 @@ extraire la beauté du mal et de la ville moderne => Charles Baudelaire
 demander « de la musique avant toute chose » => Paul Verlaine
 plaider pour les misérables et contre la peine de mort => Victor Hugo
 conter l'ennui d'une femme de province, Emma Bovary => Gustave Flaubert
-S Chaque phrase d'un élève contient une erreur d'histoire littéraire. | Touche ce qui est faux.
+S Chaque phrase d'un élève contient une erreur d'histoire littéraire ; le début de la phrase, lui, est juste. | Touche ce qui est faux.
 Le romantisme préfère [la raison] au sentiment.
 Zola est le chef de file du [symbolisme].
 Baudelaire a publié Les Fleurs du mal au [XVIIe] siècle.
@@ -405,7 +405,7 @@ Les personnages n'ont souvent ni passé ni [psychologie] définie.
 L'[intrigue] disparaît : il ne se passe presque rien.
 Le [langage] lui-même se dérègle : on parle sans se comprendre.
 Le [rire] naît de ce vide, mais il laisse une impression d'angoisse.
-+ classicisme ; règle ; bonheur ~ Ce théâtre laisse une impression d'angoisse. ; alexandrin
++ classicisme ; entracte ; épopée ~ L'épopée célèbre des héros, ce théâtre montre des êtres perdus. ; alexandrin
 F Le siècle avance, et chaque génération conteste la précédente. | Place chaque œuvre à sa date.
 1913 @ Apollinaire, Alcools
 1924 @ Breton, Manifeste du surréalisme
@@ -433,7 +433,7 @@ R Une description n'est jamais gratuite. | Relie chaque description à sa foncti
 O Le roman d'apprentissage suit un jeune héros, de l'illusion à la maturité. | Remets les étapes de ce roman dans l'ordre.
 Kaigama grandit dans un village au bord du Logone. > Kaigama reçoit une bourse et quitte sa famille pour la capitale. > Kaigama admire la richesse et les beaux discours d'un protecteur. > Kaigama sert ce protecteur et goûte à la réussite facile. > Kaigama découvre que ce protecteur vole l'argent de l'hôpital. > Kaigama dénonce ce protecteur et perd tout. > Kaigama survit de petits métiers et apprend à se connaître. > Kaigama, devenu instituteur, revient vivre près du Logone.
 X « Ce matin-là, quand Zeh ouvrit les yeux, il sut qu'il ne retournerait plus à la carrière. Dehors, le camion klaxonnait déjà. » | Complète l'analyse de cet incipit.
-Ce début, ou [incipit], nous plonge au milieu de l'action : on l'appelle [in medias res].
+Le début d'un roman s'appelle l'[incipit]. Celui-ci nous jette en pleine action : il commence [in medias res].
 Le lecteur ignore encore qui est Zeh et pourquoi il [refuse] de partir.
 Ces questions sans réponse éveillent sa [curiosité].
 Le camion qui klaxonne crée une [menace].
@@ -451,7 +451,7 @@ monologue => Seul en scène, Oumar s'interroge : partir ou rester ?
 coup de théâtre => On ouvre la porte : le mort est vivant !
 tirade => Pendant une page, la reine explique son choix à ses ministres.
 O Une comédie en cinq actes suit souvent la même courbe. | Remets les étapes de l'intrigue dans l'ordre.
-On apprend que Rosine et Tamo s'aiment en secret. > Le père de Rosine annonce qu'il a promis sa fille à un riche commerçant. > Tamo se déguise en devin pour entrer dans la maison. > Le faux devin prédit la ruine à qui épousera Rosine. > Le riche commerçant démasque le faux devin. > Le père de Rosine, furieux, chasse Tamo. > Un oncle révèle que le riche commerçant est déjà marié et criblé de dettes. > Le père de Rosine donne sa fille à Tamo.
+Le rideau se lève : Rosine et Tamo s'avouent leur amour en secret. > Le père de Rosine annonce qu'il a promis sa fille à un riche commerçant. > Tamo se déguise en devin pour entrer dans la maison. > Le faux devin prédit la ruine à qui épousera Rosine. > Le riche commerçant démasque le faux devin. > Le père de Rosine, furieux, chasse Tamo. > Un oncle révèle que le riche commerçant est déjà marié et criblé de dettes. > Le père de Rosine donne sa fille à Tamo.
 S La didascalie n'est pas prononcée : elle guide l'acteur et le metteur en scène. | Touche la didascalie.
 LE CHEF, [se levant]. {Qui ose entrer ici ?}
 TABI. {Je n'ai rien vu.} [Il cache la clé.]
@@ -460,7 +460,7 @@ LE JUGE, [d'une voix lasse]. {Faites entrer le suivant.}
 AWA. {Donne-moi cette lettre.} [Silence.] {Donne !}
 LE FILS, [à part]. {Il ne m'a pas reconnu.}
 V La parole de théâtre s'adresse à deux destinataires à la fois. | Complète avec le terme qui convient.
-Le spectateur sait ce que le héros ignore : c'est l'effet de la [double énonciation].
+Le personnage parle à un autre, et l'auteur au public à travers lui : c'est la [double énonciation].
 La scène d'ouverture présente les personnages et la situation : c'est l'[exposition].
 La fin, qui règle le sort de chacun, est le [dénouement].
 Un obstacle qui bloque les projets des héros forme le [nœud] de l'action.
@@ -551,7 +551,7 @@ T Le roman accompagne l'histoire du continent. | Range chaque thème dans la pé
 Avant les indépendances :: la cruauté et l'hypocrisie du colonisateur ; le tiraillement entre le village et l'école étrangère ; le travail forcé et l'indigénat
 Désenchantement après 1960 :: le parti unique et le culte du chef ; les promesses trahies de la liberté ; l'arrestation arbitraire des opposants ; l'enrichissement des nouveaux maîtres
 Voix plus récentes :: la polygamie vue par les épouses ; l'enfant-soldat des guerres civiles ; la vie des immigrés en Europe
-S Chaque phrase d'un exposé contient une erreur. | Touche ce qui est faux.
+S Chaque phrase d'un exposé commence bien, puis contient une erreur. | Touche ce qui est faux.
 L'Aventure ambiguë est un roman de [Mongo Beti].
 Une si longue lettre est un roman [historique] {écrit sous forme de lettre}.
 Kourouma est un écrivain [camerounais] {de langue française}.

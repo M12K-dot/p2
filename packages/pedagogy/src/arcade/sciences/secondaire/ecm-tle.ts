@@ -292,14 +292,14 @@ Arbres exploitables par hectare => 30 arbres | 0 100 1
 Nouveaux arbres chaque année, en centaines => 18 | 0 100 1
 Coupe annuelle maximale pour ne pas réduire la forêt, en centaines => 18 | 0 100 1
 Coupe de 2 500 arbres : perte de la forêt en un an, en centaines => 7 | 0 100 1
-Perte au bout de 10 ans au même rythme, en centaines => 70 | 0 100 1
+Coupe de 2 500 arbres par an : perte au bout de 10 ans, en centaines => 70 | 0 100 1
 Si l'on coupe 1 000 arbres, gain de la forêt en un an, en centaines => 8 | 0 100 1
 S Une entreprise se dit « verte ». Un journaliste compare ses paroles et ses actes. | Dans chaque phrase, touche le fait qui dément le discours.
 {La brochure parle d'eau pure}, or [la conduite rejette du mercure la nuit].
 [L'étude d'impact a été écrite après les travaux], {sur papier recyclé}.
 {« Nous plantons », dit l'affiche} : [mille arbres coupés, vingt plantés].
-[Les habitants n'ont reçu le dossier que la veille], {avec un tee-shirt offert}.
-{Le directeur roule à vélo pour la photo}, mais [ses camions brûlent leurs pneus].
+[Les habitants n'ont eu le dossier que la veille du débat], {avec un tee-shirt offert}.
+{Le directeur roule à vélo pour la photo}, mais [ses camions vident leur huile dans le fossé].
 [Le rapport cache la mort des poissons], {et montre un lever de soleil}.
 # S'informer et vivre dans la mondialisation
 @ e06 Médias et mondialisation

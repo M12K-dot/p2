@@ -228,7 +228,7 @@ i L'hypothalamus libère la GnRH par à-coups ; l'hypophyse répond par la LH et
 i La testostérone freine l'hypothalamus et l'hypophyse : ce rétrocontrôle négatif maintient son taux presque constant.
 O Le taux de testostérone vient de baisser un peu chez un adulte. | Remets les étapes de sa correction dans l'ordre.
 Le taux de testostérone baisse dans le sang > Le frein exercé sur l'hypothalamus se relâche > L'hypothalamus libère davantage de GnRH > L'hypophyse libère davantage de LH > Les cellules de Leydig sont plus stimulées > La sécrétion de testostérone augmente > Le taux de testostérone redevient normal > Le frein sur l'hypothalamus se rétablit
-B Chez des rats adultes, on dose la LH du sang, en unités. Rat témoin : 10. Rat castré : cinq fois plus. Rat castré qui reçoit un peu de testostérone : 20 de moins que le castré. Rat castré qui en reçoit une dose normale : comme le témoin. Rat dont l'hypothalamus est détruit : la moitié du témoin. Même rat, à qui l'on injecte de la GnRH par à-coups : comme le témoin. | Monte chaque barre au taux de LH.
+B Chez des rats adultes, on dose la LH du sang, en unités (valeurs simplifiées pour l'exercice). Rat témoin : 10. Rat castré : cinq fois plus. Rat castré qui reçoit un peu de testostérone : 20 de moins que le castré. Rat castré qui en reçoit une dose normale : comme le témoin. Rat dont l'hypothalamus est détruit : la moitié du témoin. Même rat, à qui l'on injecte de la GnRH par à-coups : comme le témoin. | Monte chaque barre au taux de LH.
 Témoin = 10
 Castré = 50
 Peu de testo. = 30
@@ -386,7 +386,7 @@ S Une famille raconte l'AVC du grand-père aux urgences. | Touche ce qu'il aurai
 i Tous les lymphocytes naissent dans la moelle osseuse. Les B y mûrissent ; les T mûrissent dans le thymus.
 i Un lymphocyte B reconnaît l'antigène libre grâce à ses anticorps de membrane ; un lymphocyte T ne reconnaît qu'un fragment d'antigène présenté par une molécule du CMH.
 i Les T4 (ou T CD4) libèrent des interleukines, indispensables à la multiplication des B et des T8.
-B On met des cellules de souris en présence de globules rouges de mouton et on compte les plasmocytes formés, pour un million de cellules. Lymphocytes B seuls : 5. Lymphocytes T seuls : 5 aussi. Lymphocytes B et macrophages : le double. Lymphocytes B et T, sans macrophages : 5 de plus que ce dernier résultat. Lymphocytes B, T et macrophages ensemble : 200. Les trois sortes, mais avec des T4 détruits : 15. | Monte chaque barre au nombre de plasmocytes.
+B On met des cellules de souris en présence de globules rouges de mouton et on compte les plasmocytes formés, pour un million de cellules (valeurs simplifiées). Lymphocytes B seuls : 5. Lymphocytes T seuls : 5 aussi. Lymphocytes B et macrophages : le double. Lymphocytes B et T, sans macrophages : 5 de plus que ce dernier résultat. Lymphocytes B, T et macrophages ensemble : 200. Les trois sortes, mais avec des T4 détruits : 15. | Monte chaque barre au nombre de plasmocytes.
 B seuls = 5
 T seuls = 5
 B + macro. = 10
@@ -475,7 +475,7 @@ Durée maximale pour vérifier la respiration => 10 s | 0 60 5
 Pouls : 20 battements en 15 secondes. En une minute => 80 | 0 200 5
 Respirations comptées en 30 secondes : 8. En une minute => 16 | 0 60 1
 O Au stade de Garoua, un spectateur s'écroule. Il ne répond pas et ne respire pas. | Remets les gestes du secouriste dans l'ordre.
-Vérifier que le lieu est sans danger > Appeler la victime et lui secouer doucement l'épaule > Basculer la tête de la victime en arrière > Regarder pendant dix secondes si la poitrine se soulève > Faire alerter les secours en signalant l'arrêt de la respiration > Placer ses mains l'une sur l'autre au centre de la poitrine > Comprimer fort et vite, sans s'arrêter > Laisser la place à l'équipe médicale arrivée
+Vérifier que le lieu est sans danger > Appeler la victime et lui secouer doucement l'épaule > Basculer la tête de la victime en arrière > Regarder pendant dix secondes si la poitrine se soulève > Faire alerter les secours et demander un défibrillateur > Placer ses mains l'une sur l'autre au centre de la poitrine > Comprimer fort et vite, sans s'arrêter > Laisser la place à l'équipe médicale arrivée
 T Chaque urgence appelle un geste précis. En cas de doute, on demande conseil aux secours par téléphone. | Range chaque geste ou chaque signe.
 Étouffement total :: la victime ne peut ni parler ni tousser ; donner jusqu'à cinq claques dans le dos ; comprimer le haut du ventre si les claques échouent
 Hémorragie :: le sang coule sans s'arrêter et imbibe un linge ; appuyer fort sur la plaie avec un tissu propre ; allonger la victime pâle, sans relâcher la pression
@@ -642,7 +642,7 @@ On retire ou on bloque l'eau :: des tranches de mangue séchées au soleil ; du 
 On détruit les microbes par la chaleur :: un jus de goyave pasteurisé ; des tomates stérilisées en bocal fermé ; un lait porté à très haute température
 On ralentit les microbes par le froid :: des crevettes congelées ; un yaourt gardé au réfrigérateur
 On rend le milieu acide :: des piments au vinaigre ; du chou fermenté ; un lait caillé par des bactéries lactiques
-B On compare la teneur en protéines de six aliments, en grammes pour 100 g (valeurs moyennes arrondies). Le bœuf frais en contient 20. Le niébé sec, 5 de plus. L'arachide, autant que le niébé. Les termites séchés, le double du bœuf frais. Les chenilles séchées, 15 de plus que les termites. Les criquets séchés, 5 de plus que les chenilles. | Monte chaque barre à la teneur en protéines.
+B On compare la teneur en protéines de six aliments, en grammes pour 100 g (exemple arrondi : pour les insectes, la valeur change selon l'espèce). Le bœuf frais en contient 20. Le niébé sec, 5 de plus. L'arachide, autant que le niébé. Les termites séchés, le double du bœuf frais. Les chenilles séchées, 15 de plus que les termites. Les criquets séchés, 5 de plus que les chenilles. | Monte chaque barre à la teneur en protéines.
 Bœuf frais = 20
 Niébé sec = 25
 Arachide = 25

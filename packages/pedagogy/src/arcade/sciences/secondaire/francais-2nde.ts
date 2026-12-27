@@ -21,7 +21,7 @@ Le proviseur communique les résultats aux parents [par voie d'affichage].
 Bella écrit son accord au notaire [par courrier électronique].
 [Dans une lettre], le soldat décrit {la frontière} à sa mère.
 T Un message mal reçu a toujours une cause précise. | Range chaque échec selon sa cause.
-Le code n'est pas partagé :: Un touriste lit un panneau écrit en bassa. ; Le médecin parle en termes savants à un enfant. ; Un sourd ne connaît pas les signes qu'on lui fait. ; On envoie un message chiffré sans la clé.
+Le code n'est pas partagé :: Un touriste ne comprend pas un panneau en bassa. ; Le médecin parle en termes savants à un enfant. ; Un sourd ne connaît pas les signes qu'on lui fait. ; On envoie un message chiffré sans la clé.
 Le canal est défaillant :: La ligne téléphonique grésille. ; L'encre de la lettre a coulé sous la pluie. ; Le micro de l'orateur tombe en panne. ; La radio perd son signal dans la vallée.
 Le référent est inconnu :: On me parle d'un certain Mballa que je n'ai jamais vu. ; Un nouveau venu entend rire d'une vieille affaire du quartier. ; On débat d'un match que Sali n'a pas suivi. ; On commente devant Léa un film qu'elle ignore.
 X À l'épreuve de langue, on demande souvent d'analyser la communication. Texte étudié : la lettre ouverte d'un ancien combattant aux jeunes de Garoua, sur l'oubli des morts de la guerre. | Complète l'analyse de cette candidate.
@@ -121,7 +121,7 @@ résumer une dispute en un verbe => aller vite sur un échange secondaire
 le style indirect libre => mêler la voix du personnage à celle du narrateur
 des mots en fulfuldé entre guillemets => rappeler la langue réelle du personnage
 « il prétend que » pour introduire des paroles => laisser entendre un doute sur ces paroles
-faire parler un avare de ses « pauvres sous » => peindre un caractère par sa manière de parler
+faire parler un avare de ses « pauvres sous » => trahir un défaut par les mots que le personnage choisit
 # Lire un texte littéraire
 @ f03 Types et genres
 = f2-types-textes La séquence dominante d'un texte
@@ -158,7 +158,7 @@ Le but du texte est donc [argumentatif].
 i Quatre grands genres : le récit (roman, nouvelle, conte, épopée), le théâtre (tragédie, comédie, drame), la poésie (sonnet, ode, élégie), la littérature d'idées (essai, pamphlet, manifeste).
 i Ne confonds pas le genre (la famille de l'œuvre), le type (ce que fait le texte) et le registre (l'impression produite).
 T Un genre se divise en sous-genres, qui ont chacun leurs règles. | Range chaque sous-genre dans son genre.
-Récit :: roman d'apprentissage ; épopée ; nouvelle
+Récit :: roman d'apprentissage ; épopée ~ L'épopée ancienne est en vers, mais elle raconte les exploits d'un héros : c'est un récit. ; nouvelle
 Théâtre :: tragédie ; comédie ; farce
 Poésie :: sonnet ; élégie ; ode
 Littérature d'idées :: essai ; pamphlet ; manifeste
@@ -210,7 +210,7 @@ un narrateur qui interpelle le lecteur => créer une complicité avec lui
 X « Le commandant riait. Moi, debout près de la porte, le plateau à la main, je ne comprenais pas cette joie. Sur la table, il restait assez de viande pour nourrir ma mère un mois. J'avais douze ans et je croyais encore que les grands étaient justes. » | Complète l'analyse de cet extrait.
 Le [narrateur] est un personnage de l'histoire, comme le prouve l'emploi de la [première] personne.
 La scène est vue en focalisation [interne] : le lecteur ne sait que ce que l'enfant observe.
-Le mot « [encore] » révèle un écart entre l'enfant et l'[adulte] qui raconte plus tard.
+Le mot « [encore] » révèle un écart entre l'enfant d'alors et l'homme [adulte] qui se souvient.
 Le regard [naïf] de l'enfant rend la critique du commandant plus forte.
 + externe ~ On connaît les pensées de l'enfant. ; troisième ; auteur ~ L'auteur écrit le livre, mais celui qui dit « je » raconte.
 = f2-rythme Le temps du récit
@@ -344,14 +344,14 @@ Chiasme :: Il faut manger pour vivre et non pas vivre pour manger. ; Les pauvres
 Oxymore :: Un mort vivant errait dans la rue. ; Elle gardait une sombre clarté dans les yeux. ; Ce fut une cruelle bonté.
 P La gradation monte ou descend comme un escalier. | Range les termes du plus faible au plus fort.
 un souffle > un vent > une bourrasque > un ouragan
-gêné > blessé > humilié > anéanti
+gêné > vexé > humilié > anéanti
 un murmure > une plainte > un cri > un hurlement
 tiède > chaud > brûlant > incandescent
 l'inquiétude > la peur > la terreur > l'épouvante absolue
 une goutte > un filet > un ruisseau > un fleuve > un océan
 S L'antithèse rapproche deux contraires pour les faire se heurter. | Touche les deux mots qui s'opposent.
 Le [riche] ne voit pas le [pauvre] {assis devant sa porte}.
-Ce que la patience [bâtit], la colère le [détruit] aussitôt.
+Ce que les maçons [bâtissent], la crue le [détruit] aussitôt.
 On [entre] ici sans peine, on en [sort] rarement.
 Ce [petit] pays a donné de [grands] poètes.
 Il [pleurait] encore quand les autres [riaient].
@@ -378,7 +378,7 @@ R Deux virgules peuvent changer le sort de toute une classe. | Relie chaque phra
 Les candidats qui ont triché sont exclus. => Seuls certains candidats sont exclus.
 Les candidats, qui ont triché, sont exclus. => Tous les candidats sont exclus.
 Les maisons qui sont en bois ont brûlé. => Seules les maisons en bois ont brûlé.
-Les maisons, qui étaient en bois, ont brûlé. => Il ne reste aucune maison.
+Les maisons, qui étaient en bois, ont brûlé. => Toutes les maisons ont brûlé.
 Mon frère qui vit à Kumba est venu. => J'ai plusieurs frères.
 Mon frère, qui vit à Kumba, est venu. => Rien n'indique que j'aie d'autres frères.
 V Le pronom relatif dépend du verbe ou du nom qui suit. | Complète avec le pronom qui convient.
@@ -423,7 +423,7 @@ Il a échoué, [à cause que] il n'a rien lu.
 Je pars demain, [donc par conséquent] je range ma chambre.
 Il faut [monter en haut] pour voir {la vallée}.
 P Un paragraphe enchaîne les faits selon une logique visible. | Remets chaque enchaînement dans l'ordre.
-La pluie a cessé en avril. > Par conséquent, le mil a séché sur pied. > Les prix ont donc triplé sur les marchés. > C'est pourquoi la mairie a ouvert ses greniers.
+La pluie a cessé dès le mois d'août. > Par conséquent, le mil a séché sur pied. > Les prix ont donc triplé sur les marchés. > C'est pourquoi la mairie a ouvert ses greniers.
 On coupe d'abord les arbres. > Le sol nu ne retient alors plus l'eau. > De ce fait, la première averse emporte la terre. > Au bout du compte, le champ devient stérile.
 Certes, ce métier est fatigant. > Il est pourtant recherché, > car il est bien payé. > Aussi les candidats sont-ils nombreux.
 Le train avait du retard. > Il manqua donc le bac. > Comme aucun autre ne partait ce soir-là, > il dormit sur le quai.
@@ -479,7 +479,7 @@ On nous a donné des [prénoms] à la naissance.
 + collision ; prévention ; imminence
 P L'hyperonyme permet de généraliser, ce qui est précieux pour résumer. | Range les mots du plus général au plus particulier.
 être vivant > animal > oiseau > rapace > aigle
-œuvre d'art > texte > récit > roman > roman policier
+œuvre > œuvre littéraire > récit > roman > roman policier
 matière > métal > métal précieux > or
 personne > artiste > musicien > batteur
 construction > bâtiment > habitation > case
@@ -559,7 +559,7 @@ Texte de 340 mots, à résumer au quart => 85 mots | 50 250 5
 i Un paragraphe développe une seule idée : idée directrice, explication (parce que…), exemple précis, bilan qui revient à la thèse.
 i L'exemple ne remplace pas l'argument : il le rend concret. On commence en retrait et on relie les phrases par des connecteurs.
 O Une élève défend l'internat. Son paragraphe avance pas à pas, de l'idée au bilan. | Remets les phrases dans l'ordre.
-Tout d'abord, l'internat favorise la réussite scolaire. > En effet, les heures d'étude y sont fixes et surveillées. > L'élève interne n'a donc ni longs trajets ni corvées avant ses devoirs. > Il gagne ainsi, chaque semaine, une dizaine d'heures de travail. > Prenons l'exemple de Mairamou, qui habitait à douze kilomètres de son lycée. > Depuis son entrée à l'internat, Mairamou a gagné quatre points de moyenne. > Ce cas montre qu'un cadre régulier transforme les résultats. > L'internat est donc, d'abord, un allié des études.
+Tout d'abord, l'internat favorise la réussite scolaire. > En effet, les heures d'étude y sont fixes et surveillées. > L'élève interne n'a donc ni longs trajets ni corvées avant ses devoirs. > L'élève interne gagne ainsi, chaque semaine, une dizaine d'heures de travail. > Prenons l'exemple de Mairamou, qui habitait à douze kilomètres de son lycée. > Depuis son entrée à l'internat, Mairamou a gagné quatre points de moyenne. > Ce cas montre qu'un cadre régulier transforme les résultats. > L'internat est donc, d'abord, un allié des études.
 T Chaque phrase d'un paragraphe a un rôle. | Range chaque phrase selon son rôle.
 Idée directrice :: Le reboisement est une urgence. ; Le travail en équipe stimule les élèves. ; Le théâtre donne confiance en soi.
 Explication :: Car les racines retiennent la terre des pentes. ; En effet, chacun veut être digne du groupe. ; C'est que l'acteur apprend à parler sans trembler.
@@ -570,7 +570,7 @@ X Sujet : « Faut-il apprendre à l'école les langues camerounaises ? » Le can
 [En effet], il compare les mots et découvre qu'aucune langue ne pense comme une autre.
 [C'est ainsi que] le ghomala' et l'ewondo font entendre des tons que le français ignore.
 [Certes], ces cours demandent des maîtres et des livres ; [néanmoins], la dépense est modeste au regard du gain.
-[De ce fait], ouvrir l'école à ces langues, c'est ouvrir l'esprit des élèves.
+[En définitive], ouvrir l'école à ces langues, c'est ouvrir l'esprit des élèves.
 + parce que ~ « Parce que » relie deux propositions, il n'ouvre pas une phrase isolée. ; au contraire ; ensuite ~ Il s'agit du premier argument.
 S Un argument affirme une idée générale ; un exemple montre un cas particulier. | Touche l'exemple.
 {La musique unit les générations.} [Au mariage de Tchami, l'aïeule dansait avec les enfants.]

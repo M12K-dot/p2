@@ -25,7 +25,7 @@ Copier tp.txt sur la clé : [COPY tp.txt E:\]
 Supprimer tp.txt : [DEL tp.txt]
 + REN td.txt tp.txt ~ Le nom actuel se place en premier, le nouveau en second. ; COPY E:\ tp.txt ~ On écrit d'abord ce que l'on copie, puis la destination. ; MD ..
 O Le notebook d'André n'a pas de lecteur de CD et son système est à réinstaller. | Remets les étapes dans l'ordre.
-Sauvegarder ses fichiers personnels > Créer une clé USB d'installation > Démarrer l'ordinateur sur la clé USB > Créer et formater la partition principale > Copier les fichiers du système sur cette partition > Redémarrer sur le disque dur > Créer le compte de l'utilisateur > Installer les pilotes manquants
+Sauvegarder ses fichiers personnels > Créer une clé USB d'installation > Démarrer l'ordinateur sur la clé USB > Créer et formater la partition principale > Copier les fichiers du système sur la partition formatée > Redémarrer sur le disque dur > Créer le compte de l'utilisateur > Installer les pilotes manquants
 T On ne réinstalle pas tout pour un simple blocage. | Range chaque situation sous le remède le plus raisonnable.
 Fermer le programme bloqué :: une seule application ne répond plus ; un jeu est figé, mais la souris bouge encore ; un document reste blanc dans un seul logiciel
 Revenir à un point de restauration :: un pilote installé hier brouille l'affichage ; le système est instable depuis la dernière mise à jour ; un réglage modifié ce matin a coupé le son partout
@@ -36,8 +36,8 @@ i Pixels d'une image = largeur × hauteur. Taille en octets = pixels × bits par
 i Débit d'une vidéo non compressée = taille d'une image × nombre d'images par seconde.
 G Aucune compression ici : on calcule la taille brute. | Règle chaque valeur.
 Image de 40 pixels sur 50 : nombre de pixels => 2000 pixels | 0 4000 50
-Cette image en 24 bits par pixel : taille => 6000 octets | 0 10000 100
-Cette image en 256 couleurs, soit 8 bits par pixel : taille => 2000 octets | 0 10000 100
+Image de 40 pixels sur 50, en 24 bits par pixel : taille => 6000 octets | 0 10000 100
+Image de 40 pixels sur 50, en 256 couleurs, soit 8 bits par pixel : taille => 2000 octets | 0 10000 100
 Photo large de 5 pouces, numérisée à 200 ppp : pixels en largeur => 1000 pixels | 0 2000 50
 Son : 8 000 mesures par seconde, 8 bits, une voie. Taille d'une seconde => 8000 octets | 0 20000 100
 Vidéo : 10 pixels sur 10, 3 octets par pixel, 30 images par seconde. Débit => 9000 octets/s | 0 20000 100

@@ -233,7 +233,7 @@ Place occupée par toutes les copies de la semaine => 52 Go | 0 300 2
 Place occupée si l'on copiait 40 Go chaque jour, sept jours => 280 Go | 0 400 10
 Panne jeudi matin : nombre de copies incrémentielles à relire => 3 | 0 10 1
 Durée de la copie du dimanche, à 2 Go par minute => 20 min | 0 120 1
-Durée de la copie d'un soir de semaine, à la même vitesse => 1 min | 0 120 1
+Durée de la copie d'un soir de semaine, à 2 Go par minute => 1 min | 0 120 1
 Semaines complètes que peut garder un disque de 208 Go => 4 | 0 20 1
 O Un message réclame de l'argent pour « libérer » les fichiers du secrétariat. On ne paie pas : on agit. | Remets les étapes dans l'ordre.
 Débrancher le poste du réseau > Prévenir l'administrateur > Identifier le rançongiciel > Effacer le disque infecté > Réinstaller le système > Installer les mises à jour > Restaurer les fichiers depuis une copie saine > Vérifier les fichiers restaurés > Reconnecter le poste au réseau
@@ -353,7 +353,7 @@ La lettre pèse strictement moins de 20 g : masse [<] 20
 Le car transporte au plus 40 passagers : passagers [<=] 40
 + ← ~ La flèche range une valeur : elle ne compare pas. ; > ~ Avec ce signe, un élève qui a exactement 10 serait refusé. ; SINON
 S L'ordinateur obéit, même quand l'algorithme est absurde. | Touche la partie qui rend chaque algorithme faux.
-{Lire(n)} {Si n MOD 2 = 0} [Alors Écrire("impair")]
+{Lire(n)} {Si n MOD 2 = 0} [Alors Écrire("impair")] {Sinon Écrire("impair")}
 {Lire(n)} {Si n < 0} [Alors Écrire("positif")] {Sinon Écrire("positif ou nul")}
 {Lire(h)} [Si h < 0 ET h > 24] {Alors Écrire("Heure impossible")}
 {Lire(x)} {Si x ≠ 0} {Alors Écrire(1 / x)} [Sinon Écrire(5 / x)]

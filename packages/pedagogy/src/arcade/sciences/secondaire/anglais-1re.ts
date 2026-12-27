@@ -160,7 +160,7 @@ to go on => strike
 to work => overtime
 to run => a small business
 to be made => redundant
-to sign => a contract
+to attend => an interview
 S A CV gives useful facts, and nothing else. | Tap the detail that must be taken out of the CV.
 {Baccalauréat C, 2023}; [I hate getting up early].
 {Languages: French, English, Fulfulde}; [people say I snore].
@@ -290,7 +290,7 @@ Noise pollution :: lorries hooting at night ; loudspeakers in front of a hospita
 G Small actions become big numbers when they are repeated. | Do the sums and set each number.
 The tap loses 2 litres an hour. Water lost in one day => 48 litres | 0 100 1
 Your shower uses 10 litres a minute. Water used in five minutes => 50 litres | 0 100 1
-You wash with a 15-litre bucket instead of that 50-litre shower. Water saved => 35 litres | 0 100 1
+One shower uses 60 litres, a bucket only 15. Water saved with the bucket => 45 litres | 0 100 1
 One family throws away 3 kg of rubbish a day. Rubbish in a week => 21 kg | 0 60 1
 Out of 200 bottles, a school recycles 60%. Bottles recycled => 120 bottles | 0 200 5
 The same light needs 60 watts with an old bulb and 10 with a new one. Power saved => 50 watts | 0 100 1

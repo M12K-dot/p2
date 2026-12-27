@@ -170,7 +170,7 @@ Today, he [employs] six people, and his juice is sold in three towns.
 “Failure is not the opposite of [success],” he says. “It is part of it.”
 + lent ~ His aunt lent the money; Boris borrowed it. ; succeed ; employees
 O Larissa makes soap in Edéa. This is how her company was born. | Put the steps in the right order.
-Larissa notices that nobody in town makes good soap. > Larissa asks fifty people what they would buy. > Larissa calculates her costs. > Larissa writes a business plan. > Larissa obtains a loan from a cooperative. > Larissa registers her company. > Larissa opens her workshop. > Larissa uses her first profits to pay back the loan.
+Larissa notices that nobody in town makes good soap. > Larissa asks fifty people what they would buy. > Larissa calculates her costs. > Larissa writes a business plan. > Larissa obtains a loan from a cooperative. > Larissa uses part of the loan to register her company. > Larissa opens her workshop. > Larissa uses her first profits to pay back the loan.
 = a0-patterns Verb patterns that change the meaning
 i Remember, forget, regret + -ing: looking back. + to: looking forward. Try to: make an effort. Try + -ing: make an experiment.
 i After recommend that, insist that, demand that: verb without s (that she stay). After object to, be accustomed to, look forward to: -ing.

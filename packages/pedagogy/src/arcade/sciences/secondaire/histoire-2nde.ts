@@ -21,7 +21,7 @@ la toponymie => chercher l'origine des noms de lieux
 la généalogie => établir la suite des ancêtres d'une famille
 la paléontologie => étudier les fossiles d'êtres vivants disparus
 O Aïssatou, élève à Garoua, enquête sur l'arrivée de sa famille dans la ville. | Remets les étapes de son enquête dans l'ordre.
-choisir le sujet de l'enquête > préparer la liste des questions > prendre rendez-vous avec un ancien du quartier > enregistrer le récit de l'ancien > recopier l'enregistrement mot à mot > comparer le récit recopié avec les archives > rédiger le compte rendu > lire le compte rendu devant la classe
+choisir le sujet de l'enquête > repérer un ancien qui connaît ce sujet > prendre rendez-vous avec l'ancien > enregistrer le récit de l'ancien > recopier l'enregistrement mot à mot > comparer le récit recopié avec les archives > rédiger le compte rendu > lire le compte rendu devant la classe
 S Un document ne dit jamais tout, et il faut savoir quand s'en méfier. | Dans chaque phrase, touche la raison d'être prudent.
 {Le rapport décrit la révolte en détail}, mais [son auteur commandait les troupes].
 [Le récit a été écrit soixante ans après les faits], {dans un style agréable}.
@@ -66,7 +66,7 @@ i Trois grandes périodes : Ancien Empire (les pyramides), Moyen Empire, Nouvel 
 i Cheikh Anta Diop a défendu l'origine négro-africaine des anciens Égyptiens. L'appartenance de l'Égypte à l'Afrique est aujourd'hui reconnue ; l'apparence physique de ses habitants reste discutée.
 T Le pouvoir du pharaon repose sur la religion, sur une administration et sur le travail des paysans. | Range chaque élément.
 Politique et administration :: le vizir, chef des bureaux ; le nomarque, à la tête d'une province ; le scribe qui tient les registres ; l'armée placée sous les ordres du roi
-Économie et société :: la crue qui dépose le limon ; l'impôt payé en grains ; des paysans appelés sur les chantiers royaux ; l'or apporté de Nubie
+Économie et société :: la crue qui dépose le limon ; le blé semé quand l'eau se retire ; des paysans appelés sur les chantiers royaux ; l'or apporté de Nubie
 Religion et savoirs :: Osiris, juge des morts ; la momie, corps préservé ; une année de 365 jours ; les hiéroglyphes, signes sacrés
 F L'histoire des pharaons dure trois mille ans : plus longtemps que notre ère. | Place chaque événement en face de sa date.
 v. 3100 av. J.-C. @ Un seul roi unit la Haute et la Basse-Égypte
@@ -136,7 +136,7 @@ Citoyens inscrits chaque année comme jurés de l'Héliée => 6000 | 0 10000 500
 Durée de l'exil d'un homme frappé d'ostracisme => 10 ans | 0 50 1
 S Vers 430 avant J.-C., un chef politique vante le régime d'Athènes. Son discours est ici résumé. | Dans chaque phrase, touche le principe démocratique.
 {Nos murailles sont solides}, et [la loi est la même pour tous].
-[Le pouvoir appartient au plus grand nombre], {non à quelques familles riches}.
+[Le pouvoir appartient au plus grand nombre], {et nos voisins nous envient}.
 {Nos fêtes attirent toute la Grèce} ; [un pauvre peut servir la cité s'il en est capable].
 [Chacun peut prendre la parole à l'assemblée], {sur la colline de la Pnyx}.
 {Nos navires rapportent des produits de partout}, et [les magistrats rendent des comptes à leur sortie].
@@ -197,11 +197,11 @@ S Ibn Battûta a parcouru le Mali au XIVe siècle. Son jugement mêle l'admirati
 {La chaleur l'épuise}, et pourtant [on se presse à la prière du vendredi].
 {Des servantes vont sans vêtements, ce qui le choque} ; [le souverain punit les gouverneurs malhonnêtes].
 = h2-kanem Le Kanem-Bornou
-i Autour du lac Tchad, la dynastie des Sefuwa règne environ mille ans. Son souverain porte le titre de mai.
+i Autour du lac Tchad, la dynastie des Sefuwa règne près de huit siècles, du XIe au XIXe siècle (mille ans selon la tradition). Son souverain porte le titre de mai.
 i Le premier centre est Njimi, au Kanem, à l'est du lac. Dounama Dibalemi (XIIIe siècle) mène l'empire à son premier apogée.
 i Chassés par les Boulala à la fin du XIVe siècle, les Sefuwa s'installent au Bornou, à l'ouest du lac. Ils y fondent Ngazargamu ; Idriss Alaoma (fin du XVIe siècle) y réforme l'armée et l'État.
 O L'empire a survécu en changeant de rive. | Remets les faits dans l'ordre.
-les Sefuwa prennent le pouvoir au Kanem > le mai Houmé se convertit à l'islam, vers la fin du XIe siècle > Dounama Dibalemi étend l'empire vers le Fezzan > les Boulala chassent les Sefuwa du Kanem > Ali Gaji fonde Ngazargamu, au Bornou > Idriss Alaoma équipe une troupe de fusils > el-Kanemi repousse les cavaliers peuls, vers 1810 > Rabah s'empare du Bornou en 1893
+des Zaghawa dominent le Kanem, vers le IXe siècle > le mai Houmé fonde la dynastie des Sefuwa, vers la fin du XIe siècle > Dounama Dibalemi étend l'empire vers le Fezzan > les Boulala chassent les Sefuwa du Kanem > Ali Gaji fonde Ngazargamu, au Bornou > Idriss Alaoma équipe une troupe de fusils > el-Kanemi repousse les cavaliers peuls, vers 1810 > Rabah s'empare du Bornou en 1893
 A Une grande route part du lac Tchad vers la Méditerranée. Elle passe par les salines de Bilma, au Niger, puis par Mourzouk, au Fezzan, et arrive à Tripoli. Des pèlerins gagnent aussi Le Caire. À l'ouest du lac, Kano est une cité haoussa. | Place chaque étape.
 Tripoli @ 13.2 32.9
 Mourzouk @ 13.9 25.9
@@ -210,7 +210,7 @@ Kano @ 8.5 12
 Le Caire @ 31.2 30
 R Le royaume possède une cour, une armée et des provinces, chacune avec ses titres. | Relie chaque mot à son sens.
 le mai => le souverain du Kanem-Bornou
-les Sefuwa => la dynastie qui règne pendant près de mille ans
+les Sefuwa => la dynastie qui règne sur l'empire jusqu'au XIXe siècle
 la magira => la reine mère, très écoutée à la cour
 le galadima => le gouverneur des provinces de l'ouest
 le kachella => un chef militaire
@@ -241,7 +241,7 @@ v. 1506 @ Afonso Ier monte sur le trône
 1665 @ Les Portugais tuent le roi à la bataille de Mbwila
 1706 @ La prophétesse Kimpa Vita est brûlée
 X En 1526, un roi africain écrit à un roi d'Europe. | Complète le texte avec les étiquettes.
-Afonso Ier règne sur le Kongo. [Chrétien] instruit, il écrit au roi du [Portugal], qu'il appelle son « frère ».
+Afonso Ier règne sur le Kongo. Souverain [chrétien] et instruit, il écrit au roi du [Portugal], qu'il appelle son « frère ».
 Il a demandé des [prêtres], des maîtres d'école et des médecins ; il a surtout reçu des [marchands].
 Ceux-ci achètent des hommes libres enlevés dans les villages, parfois même des [nobles] et des parents du roi.
 Le pays se vide de ses habitants. Le roi veut donc interdire la [traite] sur ses terres.
@@ -257,10 +257,10 @@ S Un élève a résumé l'histoire du Bénin, mais il a glissé une erreur dans 
 {Des fossés et des levées de terre protègent la capitale} : [ils ont été construits par les Romains].
 = h2-monomotapa Du Grand Zimbabwe au Monomotapa
 i Sur le plateau entre Zambèze et Limpopo, des Shona ont bâti le Grand Zimbabwe, une ville aux murs de pierre sans mortier. Elle est abandonnée au XVe siècle.
-i Vers 1450, selon la tradition, Nyatsimba Mutota fonde plus au nord le royaume du Monomotapa, du titre de son roi : mwene mutapa.
+i Au XVe siècle, selon la tradition, Nyatsimba Mutota fonde plus au nord le royaume du Monomotapa, du titre de son roi : mwene mutapa.
 i Son or et son ivoire partent par les ports swahilis de l'océan Indien. Querelles de succession et interventions portugaises le ruinent au XVIIe siècle.
 O Le Monomotapa hérite d'une longue histoire et finit prisonnier de ses alliances. | Remets les faits dans l'ordre.
-le Grand Zimbabwe élève ses murs de pierre > le Grand Zimbabwe est abandonné > Mutota fonde un royaume au nord du plateau > Matope, fils de Mutota, agrandit le royaume > les Portugais occupent le port de Sofala > le missionnaire Silveira est tué à la cour > un roi signe un traité qui le soumet au Portugal > Changamire Dombo chasse les Portugais du plateau
+le Grand Zimbabwe élève ses murs de pierre > Mutota fonde un royaume au nord du plateau > Matope, fils de Mutota, agrandit le royaume > les Portugais occupent le port de Sofala > le missionnaire Silveira est tué à la cour > un roi signe un traité qui le soumet au Portugal > Changamire Dombo chasse les Portugais du plateau
 A L'or du plateau voyage loin. Le Grand Zimbabwe se trouve au sud du Zimbabwe actuel, Sofala sur la côte du Mozambique. Plus au nord, les cités swahilies se succèdent : Kilwa, au sud de la Tanzanie, puis Mombasa, au Kenya, et Mogadiscio, en Somalie. | Place chaque lieu.
 Grand Zimbabwe @ 30.9 -20.3
 Sofala @ 34.7 -20.2
@@ -299,10 +299,10 @@ F De l'Empire de Charlemagne à la fin du Moyen Âge, six siècles et demi. | Pl
 1348 @ La peste noire se répand en Europe
 1453 @ Les Ottomans prennent Constantinople
 P En histoire, un fait en entraîne souvent un autre. | Remets cette chaîne d'événements dans l'ordre.
-les successeurs de Charlemagne s'affaiblissent > des raids vikings ravagent les campagnes > les seigneurs bâtissent des châteaux > les paysans se placent sous leur protection
+des raids vikings ravagent les campagnes > le roi n'arrive pas à arrêter les pillards > les seigneurs bâtissent des châteaux > les paysans se placent sous leur protection
 Guillaume de Normandie bat Harold à Hastings > Guillaume est couronné roi d'Angleterre > des compagnons normands reçoivent des terres saxonnes > des enquêteurs recensent les terres dans le Domesday Book
 Jean sans Terre perd la Normandie > Jean exige de lourds impôts > les barons anglais se révoltent > Jean accepte la Grande Charte
-des forêts sont défrichées > les récoltes augmentent > la population grandit > des villes nouvelles apparaissent > les bourgeois obtiennent des chartes de libertés
+des forêts sont défrichées > les récoltes augmentent > mieux nourrie, la population grandit > des villes nouvelles apparaissent > les bourgeois obtiennent des chartes de libertés
 le pape Urbain II appelle à la croisade > les croisés prennent Jérusalem > des États latins sont fondés en Orient > Saladin reprend Jérusalem
 le paysan sème le blé > le paysan moissonne > le grain est porté au moulin du seigneur > la pâte est cuite au four banal > une taxe est retenue sur chaque fournée
 = h2-asie-amerique La Chine des Song et l'Amérique précolombienne
@@ -342,7 +342,7 @@ i Causes : richesse des villes marchandes, mécènes, savants grecs et héritage
 T Un bouillonnement pareil a des causes, des signes et des suites. | Range chaque fait.
 Cause :: la fortune des banquiers de Florence ; des mécènes qui paient les artistes ; des manuscrits grecs apportés de Constantinople ; des savants antiques traduits par les Arabes
 Signe du renouveau :: la perspective dans les tableaux ; des statues qui étudient le corps ; des églises à coupole et à colonnes ; des collèges où l'on lit Cicéron
-Suite ou conséquence :: l'esprit critique devant l'Église ; un ciel dont la Terre n'est plus le centre ; des langues nationales écrites et fixées ; des livres moins chers
+Suite ou conséquence :: l'habitude de discuter les autorités ; un ciel dont la Terre n'est plus le centre ; des langues nationales écrites et fixées ; la Réforme, qui divise les chrétiens
 R Artistes, savants et écrivains correspondent d'un bout à l'autre de l'Europe. | Relie chaque personnage à son œuvre.
 Léonard de Vinci => il peint la Joconde et dessine des machines
 Michel-Ange => il peint le plafond de la chapelle Sixtine
@@ -355,16 +355,16 @@ O À Mayence, l'atelier de Gutenberg transforme la fabrication des livres. | Rem
 fondre des caractères de plomb > ranger les caractères dans une casse > composer le texte ligne par ligne > encrer la page composée > poser une feuille de papier humide > serrer la presse > faire sécher les feuilles imprimées > plier les feuilles en cahiers > coudre et relier les cahiers
 S Un humaniste écrit à un père qui cherche un maître pour son fils. Sa lettre est ici résumée. | Dans chaque phrase, touche l'idée humaniste.
 {Votre fils a sept ans}, [il doit apprendre en prenant plaisir].
-[Qu'il lise les auteurs grecs dans leur langue], {non de mauvais résumés}.
-{Ne le frappez pas} : [un enfant est un être doué de raison].
+[Qu'il lise les auteurs grecs dans leur langue], {même si leur alphabet le rebute}.
+{Son ancien maître criait beaucoup} ; or [un enfant est un être doué de raison].
 {Les vieux maîtres font tout réciter} ; [mieux vaut former son jugement].
-[Qu'il observe les plantes et les étoiles], {au lieu de croire tout ce qui est écrit}.
+[Qu'il observe les plantes et les étoiles], {quand le temps est clair}.
 {Le cheval et l'escrime plaisent aux nobles}, car [le corps se cultive comme l'esprit].
 = h2-reformes La Réforme protestante et la réforme catholique
 i En 1517, le moine allemand Martin Luther critique la vente des indulgences. Il enseigne que l'homme est sauvé par la foi et que la Bible est la seule autorité.
 i Calvin à Genève, Henri VIII en Angleterre fondent d'autres Églises. L'Église catholique répond au concile de Trente (1545-1563).
 i L'unité religieuse de l'Europe occidentale est rompue ; des guerres de religion suivent. L'édit de Nantes (1598) accorde en France une tolérance limitée.
-F En trente ans, l'Europe chrétienne d'Occident se divise. | Place chaque événement en face de sa date.
+F En quatre-vingts ans, l'Europe chrétienne d'Occident se divise. | Place chaque événement en face de sa date.
 1517 @ Luther publie ses 95 thèses à Wittenberg
 1521 @ Le pape excommunie Luther
 1534 @ Henri VIII devient chef de l'Église d'Angleterre
@@ -386,7 +386,7 @@ Des [princes] le soutiennent, par conviction ou pour prendre les biens de l'Égl
 + latin ~ La Bible existait déjà dans cette langue, celle des clercs. ; Calvin ~ Calvin est français et n'a que huit ans en 1517. ; esclaves ; Genève ~ Genève est la ville de Calvin.
 S Vers 1550, à Trente, des évêques discutent de l'état de leur Église. | Dans chaque phrase, touche la réforme proposée.
 {Des curés savent à peine lire} : [créons un séminaire par diocèse].
-[Que chaque évêque réside dans son diocèse], {et non à la cour}.
+[Que chaque évêque réside dans son diocèse], {car beaucoup vivent à la cour}.
 {Les fidèles ignorent leur religion} ; [rédigeons un catéchisme].
 [Interdisons la vente des indulgences], {même si l'argent manque}.
 {Un même homme possède quatre évêchés} : [supprimons le cumul des charges].
@@ -441,7 +441,7 @@ S Sur les bancs d'une assemblée européenne, vers 1790, on débat de la traite.
 {Nos ports vivent de ce commerce}, dit l'un ; [aucun gain ne justifie un crime], dit l'autre.
 {Qui coupera la canne ?} demande un planteur ; [un homme n'est pas une marchandise], lui répond-on.
 {Les rois de la côte nous les vendent} ; [acheter un innocent rend complice].
-[Nos marins eux-mêmes meurent par centaines], {et le Trésor paie des primes}.
+[Nos marins eux-mêmes meurent par centaines], {loin de leur famille}.
 {L'Espagne le fera si nous arrêtons} ; [donnons l'exemple aux autres nations].
 [La Bible nous commande d'aimer notre prochain], {monsieur le négociant}.
 X La côte du Cameroun n'a pas été épargnée. | Complète le texte avec les étiquettes.

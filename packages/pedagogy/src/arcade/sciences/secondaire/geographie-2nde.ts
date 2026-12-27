@@ -159,7 +159,7 @@ Manengouba @ 9.83 5.03
 mont Oku @ 10.5 6.2
 Tchabal Mbabo @ 12.05 7.25
 pitons kapsiki @ 13.6 10.5
-T En mars 1999, une coulée du mont Cameroun a coupé la route littorale près de Bakingili. Un tel événement s'analyse avec trois mots. | Range chaque élément.
+T En avril 1999, une coulée du mont Cameroun a coupé la route littorale près de Bakingili. Un tel événement s'analyse avec trois mots. | Range chaque élément.
 Aléa (le phénomène) :: une coulée de lave qui avance ; une secousse de magnitude 5 ; une pluie de cendres ; un gaz mortel qui s'échappe d'un lac de cratère
 Enjeux (ce qui est exposé) :: un village au pied du volcan ; une raffinerie au bord de la mer ; des plantations sur les cendres fertiles ; une route très fréquentée
 Prévention :: une station de sismographes ; une carte des zones dangereuses ; un tuyau qui dégaze le lac Nyos ; un exercice d'évacuation au lycée

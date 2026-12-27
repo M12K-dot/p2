@@ -100,12 +100,12 @@ déc. 1991 @ L'Union soviétique cesse d'exister
 1994 @ Génocide des Tutsi au Rwanda
 sept. 2001 @ Attentats de New York et de Washington
 mars 2003 @ Les États-Unis envahissent l'Irak
-juin 2009 @ Premier sommet du Brésil, Russie, Inde et Chine
+juin 2009 @ Premier sommet du groupe Brésil, Russie, Inde, Chine
 X Une phrase maladroite, dite à la télévision, fait tomber une frontière. | Complète le texte avec les étiquettes.
 À l'été 1989, la [Hongrie] ouvre sa frontière avec l'Autriche : des Allemands de l'Est s'enfuient par milliers.
 À [Leipzig], chaque lundi, une foule défile en criant « Nous sommes le peuple ». À Moscou, [Gorbatchev] refuse d'envoyer les chars.
 Le soir du 9 [novembre], un responsable annonce que l'on peut voyager librement, « immédiatement ». La foule court vers le [Mur], et les gardes ouvrent.
-Moins d'un an plus tard, le chancelier [Kohl] obtient la réunification. Deux ans après, l'[URSS] éclate en quinze États.
+Moins d'un an plus tard, le chancelier [Kohl] obtient la réunification. En décembre 1991, l'[URSS] éclate en quinze États.
 + Khrouchtchev ~ Khrouchtchev a dirigé l'URSS jusqu'en 1964. ; Chine ; Truman ~ Truman est président des États-Unis de 1945 à 1953. ; Séoul
 R Ces notions servent à analyser les relations internationales d'aujourd'hui. | Relie chaque notion à son sens.
 la glasnost => la transparence et la liberté de parole voulues par Gorbatchev
@@ -163,7 +163,7 @@ août 2005 @ Israël retire ses colons et ses soldats de Gaza
 nov. 2012 @ La Palestine devient État observateur à l'ONU
 oct. 2023 @ Attaque du Hamas en Israël, puis guerre à Gaza
 X Deux poignées de main, à quinze ans d'écart, ont fait croire à la paix. | Complète le texte avec les étiquettes.
-En 1978, le président américain [Carter] réunit l'Égyptien [Sadate] et l'Israélien Begin à [Camp David]. L'année suivante, l'Égypte récupère le [Sinaï] en échange de la paix.
+En 1978, le président américain [Carter] réunit l'Égyptien [Sadate] et l'Israélien Begin à [Camp David]. Un traité de paix est signé l'année suivante, et l'Égypte récupère peu à peu le [Sinaï].
 En 1993, après des discussions secrètes en [Norvège], le Premier ministre israélien [Rabin] et le chef de l'OLP, Yasser [Arafat], se serrent la main à Washington.
 Les deux hommes et Shimon Peres reçoivent le prix Nobel de la paix en 1994. Mais des opposants des deux côtés refusent tout [compromis].
 + Nasser ~ Nasser est mort en 1970. ; Truman ; Golan ~ Le Golan a été pris à la Syrie. ; Cuba
@@ -196,7 +196,7 @@ Accra @ -0.2 5.6
 Alger @ 3 36.7
 T Négocier ou combattre ? Le choix dépend surtout de la métropole et du nombre de ses colons. | Range chaque fait.
 Voie négociée :: les victoires électorales du parti de Nkrumah ; le départ des Britanniques de l'Inde en 1947 ; des transferts de compétences après la loi-cadre de 1956 ; l'indépendance du Nigeria en 1960 ; une table ronde tenue à Bruxelles
-Voie armée :: la bataille de Diên Biên Phu ; les attentats de la Toussaint 1954 ; le MPLA et le FNLA dans le maquis angolais ; la guérilla du PAIGC d'Amilcar Cabral ; huit ans de guerre avant les accords d'Évian
+Voie armée :: la bataille de Diên Biên Phu ; les attentats de la Toussaint 1954 ; le MPLA et le FNLA dans le maquis angolais ; la guérilla du PAIGC d'Amilcar Cabral ; plus de sept ans de guerre avant les accords d'Évian
 O Sujet : « Les facteurs de la décolonisation de l'Afrique. » L'élève annonce deux parties : les facteurs internes, puis les facteurs externes. | Remets les étapes de sa dissertation dans l'ordre.
 évoquer l'Afrique dominée de 1945 pour amener le sujet > définir le mot « décolonisation » > poser la question : qui a mis fin aux empires ? > annoncer les deux parties > expliquer le rôle des partis, des syndicats et des intellectuels africains > écrire une transition vers le reste du monde > expliquer le rôle de l'ONU et des deux Grands > répondre à la question dans une conclusion > ouvrir sur les difficultés des nouveaux États
 S En décembre 1960, l'Assemblée générale de l'ONU vote une déclaration, ici résumée. | Dans chaque phrase, touche le principe affirmé.
@@ -204,7 +204,7 @@ S En décembre 1960, l'Assemblée générale de l'ONU vote une déclaration, ici
 [Dominer un autre peuple viole les droits de l'homme], {même au nom de la civilisation}.
 {Un pays manque de cadres ou d'écoles} : [ce n'est pas un prétexte pour retarder l'indépendance].
 [Toute action armée contre ces peuples doit cesser], {en Afrique comme ailleurs}.
-{Des mesures seront prises} [pour transférer le pouvoir sans condition ni réserve].
+{Les métropoles demandent des délais}, mais [le pouvoir doit être transféré sans condition ni réserve].
 {Des provinces riches sont convoitées}, mais [l'unité territoriale des pays doit être respectée].
 = h0-luttes Quatre chemins : Guinée, Algérie, Congo, Angola
 i Territoires français d'Afrique noire : Union française (1946), loi-cadre (1956), référendum de 1958 (la Guinée dit non), indépendances de 1960.
@@ -251,9 +251,9 @@ X Pour la première fois, des peuples hier colonisés se réunissent sans leurs 
 Du 18 au 24 avril [1955], des délégations se retrouvent à Bandung, en [Indonésie], à l'invitation du président [Soekarno].
 Vingt-neuf pays d'Asie et d'[Afrique] sont là ; presque toute l'Afrique noire est encore colonisée et ne peut envoyer d'État.
 Les délégués condamnent le [colonialisme] et la ségrégation raciale. Ils demandent la coopération économique et la [coexistence] pacifique.
-Tous ne s'entendent pas : certains sont proches de Washington, comme la Turquie, d'autres de Moscou ou de [Pékin].
-Six ans plus tard, à [Belgrade], une partie d'entre eux fonde le mouvement des non-alignés.
-+ Europe ~ Aucun pays d'Europe n'est invité à cette conférence. ; apartheid ~ L'apartheid est la ségrégation elle-même : les délégués la condamnent. ; Truman ; Berlin
+Tous ne s'entendent pas : certains sont proches de Washington, comme la Turquie, d'autres de [Pékin], comme le Viêt Nam du Nord.
+Six ans plus tard, à [Belgrade], en Yougoslavie, une partie d'entre eux fonde le mouvement des non-alignés.
++ Europe ~ Aucun pays d'Europe n'est invité à cette conférence. ; apartheid ~ L'apartheid est la ségrégation elle-même : les délégués la condamnent. ; Truman ; Genève
 T Les auteurs qui parlent de néocolonialisme citent plusieurs instruments de domination. | Range chaque instrument.
 Économique et financier :: une dette dont les créanciers dictent les conditions ; des matières premières vendues brutes, à un prix fixé ailleurs ; des programmes d'ajustement structurel ; une monnaie liée à celle de l'ancienne métropole
 Politique et militaire :: des bases étrangères ; des accords de défense secrets ; un soutien à un coup d'État ; des conseillers placés près des ministres
@@ -309,7 +309,7 @@ Félix-Roland Moumié => médecin et président de l'UPC, mort à Genève en 196
 Ernest Ouandié => dernier grand chef de l'UPC, fusillé à Bafoussam en 1971
 Louis-Paul Aujoulat => médecin français, fondateur du Bloc démocratique camerounais
 Paul Soppo Priso => animateur du Courant d'union nationale en 1956
-André-Marie Mbida => premier Premier ministre, renversé en février 1958
+André-Marie Mbida => premier Premier ministre, démissionnaire en février 1958
 Ahmadou Ahidjo => chef de l'Union camerounaise, président de la République en 1960
 Alexandre Douala Manga Bell => prince douala, député à Paris dès 1945
 O Les institutions changent sous la pression des partis, de la rue et de l'ONU. | Remets les faits dans l'ordre.
@@ -334,7 +334,7 @@ i Trois avis s'expriment au sud : rester avec le Nigeria (Endeley, KNC), se réu
 i Le 11 février 1961, le Sud vote pour le Cameroun (70 %), le Nord pour le Nigeria (60 %).
 T À la veille du plébiscite, chaque camp cherche à convaincre les électeurs. | Range chaque argument.
 Rester avec le Nigeria :: nous partageons déjà ses écoles et ses lois ; la guerre fait rage de l'autre côté du Moungo ; ses marchés nous sont ouverts, sans changer de monnaie
-Rejoindre la République du Cameroun :: le pays de 1884 doit être recousu ; à Enugu, on ne nous écoute pas ; des familles vivent des deux côtés de la frontière ; des fonctionnaires igbo occupent nos emplois
+Rejoindre la République du Cameroun :: le pays de 1884 doit être recousu ; à Enugu, on ne nous écoute pas ; des familles vivent des deux côtés de la frontière ; des fonctionnaires venus de l'est du Nigeria occupent nos emplois
 Former un État séparé :: nous ne voulons dépendre ni de Lagos ni de Yaoundé ; l'ONU devrait inscrire une troisième question ; nous sommes assez nombreux pour nous gouverner seuls
 B Résultats en milliers de voix, arrondis à la dizaine. En 1959, le Nord vote une première fois : 70 pour décider plus tard, 40 pour le Nigeria. En février 1961, au Nord, 150 pour le Nigeria et 100 pour le Cameroun ; au Sud, 100 pour le Nigeria et 230 pour le Cameroun. | Règle chaque barre, en milliers de voix.
 1959 plus tard = 70
@@ -380,7 +380,7 @@ S En juin 1961, à Bamenda, les délégués du Southern Cameroons arrêtent leur
 O Sujet : « La réunification du Cameroun : une réussite facile ? » L'élève annonce trois parties : l'idée, les étapes, les difficultés. | Remets les étapes de sa dissertation dans l'ordre.
 évoquer le partage de 1916 pour amener le sujet > définir le mot « réunification » > poser la question centrale > annoncer les trois parties > montrer comment les partis ont porté l'idée avant 1960 > raconter le plébiscite puis la conférence de Foumban > analyser les différences de langue, de droit et de monnaie > répondre à la question centrale > ouvrir sur le référendum de 1972
 T L'historien se demande ce qui a rendu la réunification possible et ce qui l'a rendue délicate. | Range chaque fait.
-Facteur favorable :: le souvenir du Kamerun d'avant 1914 ; des familles réparties de chaque côté du Moungo ; l'appui de réfugiés venus du Cameroun français ; la déception devant le pouvoir installé à Enugu ; le vote organisé par l'ONU
+Facteur favorable :: le souvenir du Kamerun d'avant 1914 ; des familles réparties de chaque côté du Moungo ; l'appui de réfugiés venus du Cameroun français ; la déception devant le pouvoir installé à Enugu ; le vote surveillé par l'ONU
 Difficulté à résoudre :: la livre d'un côté, le franc de l'autre ; la common law face au droit civil ; des voitures qui roulent à gauche à Buea ; une population quatre fois plus nombreuse à l'est ; le rejet du vote du Nord par Yaoundé
 = h0-unitaire De la fédération à l'État unitaire (1966-1990)
 i Le pouvoir se concentre : parti unique (UNC, 1966), référendum du 20 mai 1972, République unie du Cameroun, poste de Premier ministre rétabli en 1975.

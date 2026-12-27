@@ -9,7 +9,7 @@ i La fécondation a lieu dans la trompe : 23 chromosomes du père et 23 de la m�
 i L'embryon s'implante dans l'utérus au bout d'une semaine environ. Le placenta lui apporte ensuite dioxygène et nutriments.
 O Une grossesse commence plusieurs jours avant que la femme ne puisse la deviner. | Remets les événements dans l'ordre.
 L'ovaire libère un ovocyte > Des spermatozoïdes atteignent l'ovocyte dans la trompe > Un seul spermatozoïde pénètre dans l'ovocyte > Les deux noyaux s'unissent > La cellule-œuf commence à se diviser > L'embryon descend dans l'utérus > L'embryon s'implante dans la paroi de l'utérus > Le placenta se met en place > Le bébé naît
-B Un laboratoire suit un embryon obtenu par fécondation hors du corps. Le jour 0, c'est une seule cellule. Ensuite, le nombre de cellules double chaque jour jusqu'au jour 5. | Monte chaque barre au nombre de cellules.
+B Un laboratoire suit un embryon obtenu par fécondation hors du corps (modèle simplifié). Le jour 0, c'est une seule cellule. Ensuite, le nombre de cellules double chaque jour jusqu'au jour 5. | Monte chaque barre au nombre de cellules.
 Jour 0 = 1
 Jour 1 = 2
 Jour 2 = 4
@@ -130,7 +130,7 @@ T Une armée a des remparts, des sentinelles et des tireurs d'élite ; notre cor
 Barrière qui empêche d'entrer :: la peau intacte ; le mucus du nez ; l'acidité de l'estomac ; les larmes, qui lavent l'œil
 Réponse immédiate, la même pour tous les microbes :: la rougeur et la chaleur autour d'une écharde ; des phagocytes qui avalent les microbes ; la fièvre des premières heures
 Réponse spécifique, dirigée contre un seul microbe :: des anticorps contre le virus de la rougeole ; des lymphocytes T tueurs ; des cellules mémoire ; des plasmocytes
-B Au laboratoire de Garoua, on pose six pastilles d'antibiotiques sur une boîte couverte de bactéries. Plus le cercle vide autour de la pastille est large, plus l'antibiotique est efficace. L'antibiotique A dégage 6 mm. Le B, quatre fois plus. Le C, la moitié du B. Le D, 6 mm de plus que le B. Le E, autant que le A. Le F, la moyenne du B et du C. | Monte chaque barre au diamètre du cercle, en millimètres.
+B Dans une expérience de laboratoire (exemple), on pose six pastilles d'antibiotiques sur une boîte couverte de bactéries. Plus le cercle vide autour de la pastille est large, plus l'antibiotique est efficace. L'antibiotique A dégage 6 mm. Le B, quatre fois plus. Le C, la moitié du B. Le D, 6 mm de plus que le B. Le E, autant que le A. Le F, la moyenne du B et du C. | Monte chaque barre au diamètre du cercle, en millimètres.
 A = 6
 B = 24
 C = 12
@@ -208,7 +208,7 @@ Une pandémie => une maladie qui s'étend à plusieurs continents
 L'incubation => le temps entre l'entrée du microbe et les premiers signes
 Un porteur sain => une personne sans signe qui héberge pourtant le microbe
 La quarantaine => l'isolement de personnes exposées, le temps de voir si elles tombent malades
-B Six villages de même taille sont touchés par la rougeole. Dans le premier, aucun enfant n'est vacciné : 160 malades. Quand 25 % des enfants sont vaccinés, 40 malades de moins. À 50 %, la moitié du premier village. À 75 %, la moitié du village à 50 %. À 90 %, cinq fois moins qu'à 75 %. À 95 %, la moitié du village à 90 %. | Monte chaque barre au nombre de malades.
+B Dans un modèle simplifié, six villages de même taille sont touchés par la rougeole. Dans le premier, aucun enfant n'est vacciné : 160 malades. Quand 25 % des enfants sont vaccinés, 40 malades de moins. À 50 %, la moitié du premier village. À 75 %, la moitié du village à 50 %. À 90 %, cinq fois moins qu'à 75 %. À 95 %, la moitié du village à 90 %. | Monte chaque barre au nombre de malades.
 0 % = 160
 25 % = 120
 50 % = 80

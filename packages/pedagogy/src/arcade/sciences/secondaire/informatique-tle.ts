@@ -57,7 +57,7 @@ T Quatre téléphones n'ont pas besoin de la même organisation qu'un lycée ent
 Client-serveur :: un poste central répond aux demandes des autres ; les comptes de tous les élèves sont gérés au même endroit ; la panne d'une seule machine arrête le service pour tous ; la sauvegarde de tous les dossiers se fait en un seul lieu ; des milliers de visiteurs consultent le même site
 Poste à poste :: deux téléphones s'échangent directement une vidéo ; chacun partage un dossier de son propre disque ; aucun administrateur n'est nécessaire pour trois postes ; chaque machine demande et rend des services ; l'arrêt d'un poste ne gêne pas les échanges entre les autres
 O « Internet ne marche pas ! » Un technicien méthodique teste du plus proche au plus lointain. | Remets les tests dans l'ordre.
-Regarder le câble et les voyants > Lire la configuration du poste avec ipconfig > Tester son propre poste avec ping 127.0.0.1 > Tester la passerelle du réseau local avec ping > Tester une adresse IP d'Internet avec ping > Tester un nom de site avec ping > Appeler le fournisseur d'accès, les résultats en main
+Regarder le câble et les voyants > Lire la configuration du poste avec ipconfig > Tester la passerelle du réseau local avec ping > Tester une adresse IP d'Internet avec ping > Tester un nom de site avec ping > Ouvrir un site dans le navigateur > Appeler le fournisseur d'accès, les résultats en main
 @ i02 Sécurité et droit du numérique
 = i0-securite Cryptographie et attaques
 i Chiffrement symétrique : une seule clé, partagée en secret. Asymétrique : une clé publique pour chiffrer, une clé privée pour déchiffrer.
@@ -262,7 +262,7 @@ Dichotomie dans 7 cases triées : nombre maximal d'étapes => 3 étapes | 0 20 1
 Dichotomie dans 15 cases triées : nombre maximal d'étapes => 4 étapes | 0 20 1
 Dichotomie dans 1 000 cases triées : nombre maximal d'étapes => 10 étapes | 0 20 1
 Dans 3, 7, 12, 18, 25, 31, 40 : première valeur examinée par dichotomie => 18 | 0 40 1
-Dans ce même tableau : cases lues par la recherche séquentielle de 25 => 5 cases | 0 20 1
+Dans 3, 7, 12, 18, 25, 31, 40 : cases lues par la recherche séquentielle de 25 => 5 cases | 0 20 1
 = i0-tri Trier un tableau
 i Tri par sélection : on cherche le plus petit élément de la partie non triée et on l'échange avec le premier de cette partie.
 i Tri par insertion : on glisse chaque élément à sa place parmi ceux qui sont déjà triés. Tri à bulles : on échange deux voisins mal rangés, plusieurs fois de suite.

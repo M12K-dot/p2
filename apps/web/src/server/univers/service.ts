@@ -105,7 +105,7 @@ export async function createMatch(userId: string, o: NewMatch, now = new Date(),
     await pay(tx, userId, now, lang);
     const m = await tx.match.create({
       data: {
-        modeId: mode.id, modeVersion: mode.version, hostUserId: userId, access: o.access, academicLevelId: st.academicLevelId, basket: basket as Json, config: config as Json, seed: newSeed(),
+        modeId: mode.id, modeVersion: mode.version, hostUserId: userId, access: o.access, academicLevelId: st.academicLevelId, basket: basket as Json, config: config as Json, seed: newSeed(), createdAt: now,
         code: o.access === "CODE" ? await freeCode(tx) : null, startsAt: o.access === "LEVEL" ? new Date(now.getTime() + OPEN_SECONDS * 1000) : o.access === "SOLO" ? now : null,
         seats: { create: { position: 0, studentId: userId, fighterSeed: st.fighterSeed, lastSeenAt: now } },
       }, select: { id: true },
@@ -353,7 +353,7 @@ export async function choose(userId: string, id: string, turn: number, raw: unkn
     let choice: unknown, demand; try { choice = e.check(s.engine, seat, raw); demand = e.demand(s.engine, seat, choice); } catch (x) { return refuse(x, lang); }
     let question: Question | null = null;
     if (demand) {
-      const used = new Set((await tx.matchTurn.findMany({ where: { seatId: m.seats[seat]!.id }, select: { question: true } })).flatMap((r) => (r.question ? [(r.question as unknown as Question).generator] : [])));
+      const used = (await tx.matchTurn.findMany({ where: { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
       question = drawQuestion(await poolFor(tx, userId, st), Basket.parse(m.basket), demand, s.topics, arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
     }
     await tx.matchTurn.create({ data: { matchId: id, seatId: m.seats[seat]!.id, studentId: userId, turn, choice: choice as Json, ...(question ? { question: question as unknown as Json } : { answeredAt: now }), createdAt: now } });

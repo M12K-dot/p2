@@ -78,16 +78,18 @@ export function topicsOf(pool: Pool, b: Basket, o: { whole: boolean; withShapes:
  * L'exercice d'une manche. On cherche d'abord exactement ce que la situation demande, puis on
  * relâche dans cet ordre : la forme, la difficulté, le chapitre (même matière), la matière.
  */
-export function drawQuestion(pool: Pool, b: Basket, d: Demand, topics: readonly Topic[], seed: number, used: ReadonlySet<string>): Question {
+export function drawQuestion(pool: Pool, b: Basket, d: Demand, topics: readonly Topic[], seed: number, used: readonly Pick<Question, "generator" | "subject">[]): Question {
+  const r = new Rng(seed), seen = new Set(used.map((q) => q.generator));
   const all = pool.rows.filter(within(b)), base = all.length ? all : pool.rows, topic = topics.find((t) => t.id === d.topic);
-  const inTopic = (r: Row) => !d.topic || (d.topic.startsWith("c:") ? r.chapterId === d.topic.slice(2) : r.subject === d.topic.slice(2));
+  if (!base.length) throw new Error("aucun exercice publié pour cette classe");
+  // sans sujet imposé, les matières tournent : la moins vue d'abord
+  const times = (s: string) => used.filter((q) => q.subject === s).length, subjects = [...new Set(base.map((x) => x.subject))], least = Math.min(...subjects.map(times)), turn = d.topic ? null : r.pick(subjects.filter((s) => times(s) === least).sort());
+  const inTopic = (r: Row) => !d.topic ? r.subject === turn : (d.topic.startsWith("c:") ? r.chapterId === d.topic.slice(2) : r.subject === d.topic.slice(2));
   const near = (rs: Row[]) => { for (const k of [d.difficulty, d.difficulty - 1, d.difficulty + 1, d.difficulty - 2, d.difficulty + 2]) { const x = rs.filter((r) => r.difficulty === k); if (x.length) return x; } return rs; };
   const here = base.filter(inTopic), sameSubject = topic ? base.filter((r) => r.subject === topic.subject) : [];
   const wide = here.length ? here : sameSubject.length ? sameSubject : base, shaped = d.shape ? wide.filter((r) => shapeOf(r.generator, r.difficulty) === d.shape) : [];
   let rows = near(shaped.length ? shaped : wide);
-  const fresh = rows.filter((r) => !used.has(r.generator)); if (fresh.length) rows = fresh;
-  if (!rows.length) throw new Error("aucun exercice publié pour cette classe");
-  const r = new Rng(seed);
+  const fresh = rows.filter((r) => !seen.has(r.generator)); if (fresh.length) rows = fresh;
   // une compétence d'abord, puis un de ses exercices : un chapitre très fourni n'écrase pas les autres
   const skill = r.pick([...new Set(rows.map((x) => x.skillId))].sort());
   return { ...r.pick(rows.filter((x) => x.skillId === skill)), seed: arenaSeed(seed, "enonce") };

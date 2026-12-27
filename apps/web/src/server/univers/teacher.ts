@@ -15,7 +15,7 @@ const Input = z.object({ classId: z.uuid(), rivalClassId: z.uuid().nullable().de
 export type TeacherMatch = z.input<typeof Input>;
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-export async function createClassMatch(actor: Actor, raw: unknown): Promise<string> {
+export async function createClassMatch(actor: Actor, raw: unknown, now = new Date()): Promise<string> {
   const o = Input.parse(raw), db = system("partie de classe : enseignant de la classe vérifié");
   await assertTeachesClass(db, actor, o.classId);
   if (o.rivalClassId) { await assertTeachesClass(db, actor, o.rivalClassId); if (o.rivalClassId === o.classId) throw new LearningError(422, "Choisissez deux classes différentes."); }
@@ -29,7 +29,7 @@ export async function createClassMatch(actor: Actor, raw: unknown): Promise<stri
     let code: string | null = null;
     for (let i = 0; versus && !o.rivalClassId && !code && i < 20; i++) { const x = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join(""); if (!(await tx.match.count({ where: { code: x } }))) code = x; }
     const m = await tx.match.create({
-      data: { modeId: mode.id, modeVersion: mode.version, hostUserId: actor.id, access: "CLASS", classId: c.id, rivalClassId: o.rivalClassId, academicLevelId: versus ? null : c.academicLevelId, code, basket: o.basket as Prisma.InputJsonValue, config: o.config as Prisma.InputJsonValue, seed: randomInt(1, FIGHTER_SEED_MAX) }, select: { id: true },
+      data: { modeId: mode.id, modeVersion: mode.version, hostUserId: actor.id, access: "CLASS", classId: c.id, rivalClassId: o.rivalClassId, academicLevelId: versus ? null : c.academicLevelId, code, basket: o.basket as Prisma.InputJsonValue, config: o.config as Prisma.InputJsonValue, seed: randomInt(1, FIGHTER_SEED_MAX), createdAt: now }, select: { id: true },
     });
     return m.id;
   });

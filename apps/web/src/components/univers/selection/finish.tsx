@@ -28,7 +28,7 @@ export function Finish({ v }: { v: MatchView }) {
         <div><h1 className="gong rounded-2xl bg-[var(--nuit)] px-6 py-5 text-[clamp(1.9rem,9vw,4.4rem)]"><Mots colors={won ? FLUO : LIME} className="justify-center">{won ? e.win : draw ? e.draw : e.lose}</Mots></h1>
           <p className="mt-4 text-lg font-bold">{e.reasons[end.reason] ?? ""}</p>
           {me ? <p className="gong mt-4 inline-block rounded-full bg-[var(--nuit)] px-5 py-2.5" style={{ animationDelay: "0.35s" }}><Hoops n={end.stars} text={t.card.stars(end.stars)} className="w-12" /></p> : null}</div>
-        <Body look={star.look} pose={won ? "gagne" : draw ? "bras" : "genou"} bib={v.teams && star.team ? COLORS.ciel : COLORS.citron} aura={won ? 3 : 0} n={star.i + 1} className="leve -mb-3 w-52 sm:w-64" />
+        <Body look={star.look} pose={won ? "gagne" : draw ? "bras" : "genou"} bib={v.teams && star.team ? COLORS.ciel : COLORS.citron} aura={won ? 3 : 0} n={star.i + 1} className={cn("leve -mb-3", won ? "w-80 sm:w-96" : "w-52 sm:w-64")} />
       </div>
 
       <div className="mx-auto max-w-3xl px-4">

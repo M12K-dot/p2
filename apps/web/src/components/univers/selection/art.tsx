@@ -10,7 +10,8 @@ export function Art({ svg: s, className, style }: { svg: string; className?: str
   return <span aria-hidden className={cn("block [&>svg]:block [&>svg]:h-auto [&>svg]:w-full", className)} style={style} dangerouslySetInnerHTML={{ __html: s }} />;
 }
 export const Bust = ({ look, team, ring, className }: { look: Look; team?: number; ring?: string; className?: string }) => <Art svg={bust(look, { bib: BIB[team ? 1 : 0], ring })} className={className} />;
-export const Body = ({ look, className, ...o }: { look: Look; className?: string } & AthleteOptions) => <Art svg={athlete(look, o)} className={className} />;
+/** Un joueur en pied. Avec son ego autour de lui, le cadre s'élargit pour ne pas couper les couloirs. */
+export const Body = ({ look, className, ...o }: { look: Look; className?: string } & AthleteOptions) => { const s = athlete(look, o); return <Art svg={o.aura ? s.replace(/width="156" height="196" viewBox="0 0 156 196"/, 'width="236" height="256" viewBox="-40 -40 236 256"') : s} className={className} />; };
 export const Coach = ({ className }: { className?: string }) => <Art svg={COACH} className={className} />;
 export const Emblem = ({ mode, className }: { mode: string; className?: string }) => <Art svg={emblem(mode)} className={className} />;
 export const Medal = ({ mode, className }: { mode: string; className?: string }) => <Art svg={medal(mode)} className={className} />;
@@ -25,17 +26,17 @@ export function Mots({ children, colors, className }: { children: string; colors
   return (
     <span className={cn("flex flex-wrap items-end gap-x-[0.38em] gap-y-[0.22em]", className)}>
       <span className="sr-only">{children}</span>
-      {children.split(" ").map((w, i) => { const s = wordSvg(w, colors), h = Number(/height="([\d.]+)"/.exec(s)![1]); return <span key={i} aria-hidden className="block [&>svg]:block [&>svg]:h-full [&>svg]:w-auto [&>svg]:max-w-full" style={{ height: `${(h / 100) * 0.92}em` }} dangerouslySetInnerHTML={{ __html: s }} />; })}
+      {children.split(" ").map((w, i) => { const s = wordSvg(w, colors), [, W, H] = /width="([\d.]+)" height="([\d.]+)"/.exec(s)!; return <span key={i} aria-hidden className="block max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" style={{ width: `${((Number(W) * 0.92) / 100).toFixed(3)}em`, aspectRatio: `${W} / ${H}` }} dangerouslySetInnerHTML={{ __html: s }} />; })}
     </span>
   );
 }
 export const LIME = [C.chaux, C.nuit, C.chaux], FLUO = [C.citron, C.nuit, C.citron], CLAY = [C.chaux, C.terre, C.chaux], DARK = [C.nuit, C.citron, C.nuit];
 
-const crater = (w: number, h: number, cx: number, cy: number, rx: number, ry: number) => fill(`M0 0H${w}V${h}H0Z`, C.nuit) + [5, 4, 3, 2, 1].map((i) => fill(oval(cx, cy, rx + i * w * 0.09, ry + i * h * 0.075), i % 2 ? C.nuit2 : C.nuit)).join("") + fill(oval(cx, cy, rx, ry), C.terre) + [0.94, 0.88, 0.36, 0.3].map((k) => stroke(oval(cx, cy, rx * k, ry * k), C.chaux, 3)).join("");
+const crater = (w: number, h: number, cx: number, cy: number, rx: number, ry: number) => fill(`M${-w} 0H${2 * w}V${h}H${-w}Z`, C.nuit) + [5, 4, 3, 2, 1].map((i) => fill(oval(cx, cy, rx + i * w * 0.09, ry + i * h * 0.075), i % 2 ? C.nuit2 : C.nuit)).join("") + fill(oval(cx, cy, rx, ry), C.terre) + [0.94, 0.88, 0.36, 0.3].map((k) => stroke(oval(cx, cy, rx * k, ry * k), C.chaux, 3)).join("");
 const beams = (w: number, h: number, xs: number[]) => xs.map((x) => fill(`M${x} 14L${x - w * 0.1} ${h}H${x + w * 0.1}Z`, C.chaux, 0.06) + put(x, 14, fill("M-24 -9H24V10H-24Z", C.nuit3) + [-15, 0, 15].map((k) => fill(oval(k, 0, 6), C.chaux)).join(""))).join("");
 const stand = (s: string, x: number, y: number, k: number) => put(x, y, inner(s), { s: k });
-/** Le Cratère, vu du haut des gradins, avec le joueur au centre. */
-export const craterArt = (look: Look) => svg(1200, 520, crater(1200, 520, 600, 400, 430, 130) + beams(1200, 520, [150, 430, 770, 1050]) + stand(athlete(look, { pose: "bras", aura: 4 }), 460, 90, 1.8));
+/** Le Cratère, vu du haut des gradins, avec le joueur au centre. Très large : un grand écran ne lui coupe pas la tête. */
+export const craterArt = (look: Look) => svg(2200, 520, crater(1200, 520, 600, 400, 430, 130) + beams(1200, 520, [-410, -130, 150, 430, 770, 1050, 1330, 1610]) + stand(athlete(look, { pose: "bras", aura: 4 }), 460, 90, 1.8), { x: -500 });
 /** Les quatre images de l'histoire. */
 export function introArt(i: number, look: Look): string {
   const w = 600, h = 460, crew: Look[] = [{ hair: 1, hairColor: 1, skin: 1, eyes: 1, mark: 1, outfit: 0 }, { hair: 3, hairColor: 5, skin: 2, eyes: 0, mark: 0, outfit: 3 }, { hair: 5, hairColor: 2, skin: 3, eyes: 2, mark: 3, outfit: 2 }, { hair: 6, hairColor: 3, skin: 0, eyes: 1, mark: 2, outfit: 1 }];
@@ -46,5 +47,5 @@ export function introArt(i: number, look: Look): string {
 }
 /** La bannière d'un mode : son emblème géant sur la piste, et un joueur en action. */
 const POSES: Record<string, AthleteOptions> = { "premiere-selection": { pose: "balle", aura: 2, glow: C.braise }, "selection-des-100": { pose: "frappe" }, "match-3-contre-3": { pose: "course" }, "duel-2-contre-2": { pose: "bras", aura: 1 }, "duel-des-egos": { pose: "bras", aura: 4 }, "classement-des-egos": { pose: "gagne", aura: 2 } };
-export const bannerArt = (mode: string, look: Look) => svg(900, 420, fill("M0 0H900V420H0Z", C.terre) + [0, 1, 2, 3, 4].map((k) => stroke(oval(660, 210, 190 + k * 74), k % 2 ? C.terre2 : C.chaux, k % 2 ? 40 : 4)).join("") + put(480, 30, inner(emblem(mode)), { s: 4.5 }) + stand(athlete(look, { shadow: false, ...POSES[mode] }), 70, 10, 2.06));
+export const bannerArt = (mode: string, look: Look) => svg(1500, 420, fill("M-300 0H1200V420H-300Z", C.terre) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => stroke(oval(600, 210, 190 + k * 74), k % 2 ? C.terre2 : C.chaux, k % 2 ? 40 : 4)).join("") + put(450, 50, inner(emblem(mode)), { s: 4 }) + stand(athlete(look, { shadow: false, ...POSES[mode] }), 120, 10, 2.06), { x: -300 });
 export { C as COLORS, svg as frame };

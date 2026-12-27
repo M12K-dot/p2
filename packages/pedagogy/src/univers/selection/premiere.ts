@@ -95,5 +95,7 @@ export const premiere: Engine<PremiereState, PremiereChoice, PremiereView, R> = 
 
 function end(s: PremiereState): Outcome {
   const ranks = rankBy(s.players.map((p) => [p.in ? 99 : p.out, p.ego, p.right])), most = Math.max(...s.players.filter((p) => p.in).map((p) => p.ego), 1);
-  return { won: s.players.some((p) => p.in), reason: "salle-ouverte", results: s.players.map((p, i) => ({ seat: i, won: p.in, rank: ranks[i]!, score: p.ego + 4 * p.right, stars: stars(p.in, p.right >= s.rooms * 1.5, p.ego === most) })) };
+  // rester debout sans une seule réponse juste, c'est de la chance : la dernière porte reste fermée
+  const won = (p: Player) => p.in && p.right > 0;
+  return { won: s.players.some(won), reason: "salle-ouverte", results: s.players.map((p, i) => ({ seat: i, won: won(p), rank: ranks[i]!, score: p.ego + 4 * p.right, stars: stars(won(p), p.right >= s.rooms * 1.5, p.ego === most) })) };
 }

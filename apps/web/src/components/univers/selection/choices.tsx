@@ -33,9 +33,9 @@ export function forced(v: MatchView): Draft {
 function aimed(w: string): number { const up = Array.from({ length: WALL }, (_, i) => i).filter((i) => w[i] !== "0"); if (!up.length) return 44; const mx = up.reduce((n, i) => n + (i % SIDE), 0) / up.length, my = up.reduce((n, i) => n + Math.floor(i / SIDE), 0) / up.length; return up.sort((a, b) => Math.hypot((a % SIDE) - mx, Math.floor(a / SIDE) - my) - Math.hypot((b % SIDE) - mx, Math.floor(b / SIDE) - my))[0]!; }
 
 type Opt = { key: string; label: string; note?: string; on: boolean; choice: Draft; off?: boolean; mark?: ReactNode };
-function Rows({ list, set, label, wide }: { list: Opt[]; set: (d: Draft) => void; label?: string; wide?: boolean }) {
+function Rows({ list, set, label, wide, three }: { list: Opt[]; set: (d: Draft) => void; label?: string; wide?: boolean; three?: boolean }) {
   return (
-    <div role="group" aria-label={label} className={cn("grid gap-2", wide ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]")}>
+    <div role="group" aria-label={label} className={cn("grid gap-2", wide ? "grid-cols-1" : three ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]")}>
       {list.map((o) => <button key={o.key} type="button" disabled={o.off} aria-pressed={o.on} onClick={() => set(o.choice)} className={cn("flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-1.5 text-left leading-tight font-bold", o.on ? "bg-encre text-craie-jaune" : "bg-white shadow-[inset_0_0_0_2px_var(--color-trait)]", o.off && "opacity-40")}>{o.mark}<span className="min-w-0">{o.label}{o.note ? <span className={cn("block text-[0.82rem] leading-snug font-normal", o.on ? "text-craie-blanche" : "text-encre-2")}>{o.note}</span> : null}</span></button>)}
     </div>
   );
@@ -58,7 +58,7 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
       const step = (dx: number, dy: number) => set({ at: Math.min(SIDE - 1, Math.max(0, y + dy)) * SIDE + Math.min(SIDE - 1, Math.max(0, x + dx)), tir });
       const arrow = (label: string, dx: number, dy: number, r: number) => <button type="button" aria-label={label} onClick={() => step(dx, dy)} className="grid size-11 place-items-center rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-trait)]"><svg viewBox="0 0 20 20" className="size-5" style={{ transform: `rotate(${r}deg)` }} aria-hidden><path d="M10 3 18 16H2Z" fill={COLORS.terre} /></svg></button>;
       return <><div className="flex items-start gap-3"><div className="min-w-0 flex-1" aria-live="polite"><Detail title={a.falls(n(tir))}>{w.hot ? a.hot : t.play.tap}</Detail></div><div role="group" aria-label={a.target} className="flex shrink-0 gap-1">{arrow(a.left, -1, 0, -90)}<span className="flex flex-col gap-1">{arrow(a.up, 0, -1, 0)}{arrow(a.down, 0, 1, 180)}</span>{arrow(a.right, 1, 0, 90)}</div></div>
-        <Rows label={t.play.list} set={set} list={([0, 1, 2] as const).map((k) => ({ key: String(k), label: a.shots[k]![0], note: `${a.shots[k]![1]}, ${n(k)}`, on: tir === k, choice: { at, tir: k } }))} /></>;
+        <Rows three label={t.play.list} set={set} list={([0, 1, 2] as const).map((k) => ({ key: String(k), label: a.shots[k]![0], note: `${a.shots[k]![1]}, ${a.hits(n(k))}`, on: tir === k, choice: { at, tir: k } }))} /></>;
     }
     case "match-3-contre-3": {
       const w = v.world as TroisView, now = w.topics[w.step]!, mates = v.seats.filter((s) => s.team === w.side), head = <p className="font-bold text-laterite-600">{sub(now.subject, now.topic)}</p>;

@@ -18,14 +18,14 @@ export default async function Cratere({ searchParams }: { searchParams: Promise<
   const hoops = h.modes.reduce((n, m) => n + m.stars, 0), width = h.to ? Math.round(((h.points - h.from) / (h.to - h.from)) * 100) : 100;
   return (
     <main className="pb-16">
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden border-b-4 border-craie-blanche">
         <Art svg={craterArt(h.me.look).replace("<svg ", '<svg preserveAspectRatio="xMidYMax slice" ')} className="h-[24rem] sm:h-[31rem] [&>svg]:h-full" />
         <div className="absolute inset-x-0 top-0 mx-auto flex max-w-5xl items-center gap-2 px-4 pt-3"><Link href="/univers" className="depart chaux petit ml-1.5">{t.hub.back}</Link><span className="ml-auto"><SoundSwitch /></span></div>
       </div>
       <div className="relative mx-auto max-w-5xl px-4">
-        <div className="-mt-20 grid gap-6 sm:-mt-24 lg:grid-cols-[1fr_20rem] lg:items-end">
-          <div><h1 className="inline-block rounded-2xl bg-[var(--nuit)] py-4 pr-6 text-[clamp(2.3rem,11vw,5.4rem)]"><Mots colors={LIME}>{t.name}</Mots></h1>
-            <p className="mt-1 max-w-xl text-lg leading-snug">{t.tag}</p><p className="mt-2 font-bold text-craie-jaune">{t.hub.hello(h.me.name)} {t.hub.pick}</p></div>
+        <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-end">
+          <div><h1 className="text-[clamp(2.1rem,10.5vw,4.6rem)]"><Mots colors={LIME}>{t.name}</Mots></h1>
+            <p className="mt-4 max-w-xl text-lg leading-snug">{t.tag}</p><p className="mt-2 font-bold text-craie-jaune">{t.hub.hello(h.me.name)} {t.hub.pick}</p></div>
           <Link href="/univers/selection/dossard" className="papier-chaux group flex items-center gap-4 px-4 py-3.5">
             <Bust look={h.me.look} className="w-16 shrink-0" />
             <span className="min-w-0 flex-1"><span className="large block text-2xl">{t.ranks[h.rank]}</span><span className="mt-1.5 block h-2.5 overflow-hidden rounded-full bg-craie-2"><span className="block h-full bg-[var(--terre)]" style={{ width: `${width}%` }} /></span><span className="mt-1.5 flex justify-between text-sm font-bold"><span className="underline decoration-2 underline-offset-4">{t.hub.card}</span><span>{hoops}/{h.modes.length * 3}</span></span></span>

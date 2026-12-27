@@ -20,7 +20,7 @@ export default async function Dossard() {
         <Link href="/univers/selection" className="depart chaux petit ml-1.5">{t.name}</Link>
         <h1 className="mt-8 text-4xl sm:text-5xl">{t.card.title}</h1>
         <div className="mt-6 grid items-end gap-x-8 sm:grid-cols-[13rem_1fr]">
-          <Body look={h.me.look} pose="bras" aura={Math.min(4, 1 + Math.floor(h.rank / 2))} n={h.rank + 1} className="mx-auto w-44 sm:w-full" />
+          <Body look={h.me.look} pose="bras" aura={Math.min(4, 2 + Math.floor(h.rank / 2))} n={h.rank + 1} className="mx-auto -mb-4 w-60 sm:-ml-6 sm:w-64" />
           <div className="papier-chaux px-5 py-5">
             <p className="font-bold">{h.me.name}</p><p className="large text-4xl text-laterite-600">{t.ranks[h.rank]}</p><p className="mt-1 text-lg font-bold">{t.card.points(h.points)}</p>
             <ol className="mt-5 flex gap-1.5" aria-label={t.card.title}>{FURTIF_RANKS.map((from, i) => { const to = FURTIF_RANKS[i + 1] ?? from, part = i < h.rank ? 1 : i === h.rank ? (to > from ? (h.points - from) / (to - from) : 1) : 0; return <li key={from} className="min-w-0 flex-1"><span className="block h-3 overflow-hidden rounded-full bg-craie-2"><span className="block h-full bg-[var(--terre)]" style={{ width: `${part * 100}%` }} /></span><span className={cn("mt-1 block text-[0.68rem] leading-tight font-bold", i === h.rank ? "" : "max-sm:sr-only")}>{t.ranks[i]}</span></li>; })}</ol>

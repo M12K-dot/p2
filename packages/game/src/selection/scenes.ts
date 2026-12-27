@@ -1,0 +1,8 @@
+import type { Scene, SelectionMode } from "./plan";
+import { centScene, premiereScene, troisScene } from "./scenes-1";
+import { classementScene, deuxScene, egosScene } from "./scenes-2";
+
+/** La scène de chaque mode. */
+export const SCENES: Record<SelectionMode, Scene> = {
+  "premiere-selection": premiereScene, "selection-des-100": centScene, "match-3-contre-3": troisScene, "duel-2-contre-2": deuxScene, "duel-des-egos": egosScene, "classement-des-egos": classementScene,
+};

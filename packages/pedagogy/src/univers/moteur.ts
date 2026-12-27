@@ -38,6 +38,8 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   /** Joueurs acceptés, puis nombre de places que les guerriers de l'arène complètent. */
   seats: { min: number; max: number; fill: number };
   teams: 0 | 2;
+  /** Places voulues pour ce nombre d'élèves, quand « compléter jusqu'à `fill` » ne suffit pas (duels, tableaux, académies). */
+  room?(people: number): number;
   setup(o: Setup<R>): S;
   /** Manche en cours (à partir de 1) et dernière manche. */
   clock(s: S): { round: number; rounds: number };

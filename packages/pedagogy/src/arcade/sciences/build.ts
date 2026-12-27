@@ -208,6 +208,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     const asked = (!PRIMAIRE.has(c.level) || (L ? !["MATH", "SCIENCES", "ENGLISH_LANGUAGE"].includes(c.subject) : c.subject === "ICT")) ? all : all.slice(0, -1);
     // peu de leçons : toutes reviennent à chaque épreuve, et chacune a huit questions différentes
     const questions = Math.min(...asked.map((l) => l.gens.reduce((n, g) => n + 1 + casOf(g).length, 0))), papers = asked.length <= BLANCHE_ROUNDS ? 8 : Math.min(BLANCHES_N, Math.floor((questions * asked.length) / BLANCHE_ROUNDS));
+    const lettresSvt = c.subject === "SVTEEHB" && c.tracks[0]?.startsWith("A"); // la SVT de Première a deux programmes : séries C et D, séries littéraires
     for (let n = 1; n <= papers; n++) {
       const at = [...new Set(Array.from({ length: BLANCHE_ROUNDS }, (_, j) => (Math.floor((j * asked.length) / BLANCHE_ROUNDS) + n - 1) % asked.length))].sort((a, b) => a - b);
       const picks = at.map((i) => {
@@ -217,7 +218,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
       });
       for (const [g, notion] of picks) for (const e of usesAs([g], notion)) pool.set(`${e.generator}/${e.difficulty}`, e);
       last.games.push({
-        code: `${ARCADE_PREFIX}${low(c.level)}-${s}-blanche-${n}`, name: L ? `Mock paper ${n}: ${subject}` : `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
+        code: `${ARCADE_PREFIX}${low(c.level)}-${s}-blanche-${lettresSvt ? "a-" : ""}${n}`, name: L ? `Mock paper ${n}: ${subject}` : `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
         pitch: L ? `${picks.length === 12 ? "Twelve" : picks.length} questions on the whole programme, as on exam day. You have five hearts: read each instruction carefully.` : `${picks.length === 12 ? "Douze" : picks.length} questions sur tout le programme, comme le jour du ${exam}. Tu as cinq cœurs : lis bien chaque consigne.`,
         rules: { version: 1, mechanic: "DOOR_SEQUENCE", lives: 5, passScore: 0.6, winAccuracy: 0.5, rounds: picks.map(([g], k) => round(g, `Question ${k + 1}`)) },
       });

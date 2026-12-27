@@ -11,10 +11,10 @@ import { SECONDAIRE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { createPrisma, type PrismaClient } from "../src/index";
 import { loadCep } from "./cep-au-deploiement";
 
-/** Premier envoi : le collège francophone. */
-export const COLLEGE_FR = ["SIXIEME", "CINQUIEME", "QUATRIEME", "TROISIEME"] as const;
+/** Toutes les classes du secondaire général, des deux sous-systèmes. */
+export const CLASSES = ["SIXIEME", "CINQUIEME", "QUATRIEME", "TROISIEME", "SECONDE", "PREMIERE", "TERMINALE", "FORM_1", "FORM_2", "FORM_3", "FORM_4", "FORM_5", "LOWER_SIXTH", "UPPER_SIXTH"] as const;
 export const viaSecondaire = (level: string) => `deploiement-secondaire-${level.toLowerCase()}`;
-export async function loadSecondaire(db: PrismaClient, levels: readonly string[] = COLLEGE_FR) {
+export async function loadSecondaire(db: PrismaClient, levels: readonly string[] = CLASSES) {
   const out = [];
   for (const level of levels) out.push([level, await loadCep(db, SECONDAIRE_CHAPTERS.filter((c) => c.level === level), viaSecondaire(level), "Matières du secondaire : leçons, jeux et combats")] as const);
   return out;

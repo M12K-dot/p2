@@ -32,12 +32,24 @@ const CEP: [RegExp, FigureName][] = [
   [/boss|blanches|mock/, "epreuve"], [/ensembles|sets/, "ensembles"], [/fractions/, "fraction"], [/mesures|measurement|everyday/, "mesures"], [/geometr/, "angle"], [/donnees|statistics/, "statistiques"],
   [/corps|body/, "coeur"], [/sante|healthy|community/, "sante"], [/plant/, "plante"], [/energ/, "circuit"], [/terre/, "volcan"], [/agriculture/, "semis"],
 ];
+/** Sciences de la vie et de la Terre, biologie du secondaire. */
+const BIO: [RegExp, FigureName][] = [
+  [/plants-transport/, "plante"], [/heredit|geneti|biotechno|parente/, "adn"], [/nerve|coordination|commander/, "neurone"], [/la-sante$|defen[cs]e|a1a2a3a4a5abi-le-corps/, "defense"], [/blood|movement|transport-and-homeo/, "coeur"], [/exchange/, "poumons"],
+  [/health|sante|nourrir|food|nutrition$/, "sante"], [/planete|terre-et|terre-planete|une-terre/, "globe"], [/environ|ecolog|ecosystem|living-together/, "chaine"], [/plant|vegetal|reproduce/, "plante"], [/elevage|cultures/, "semis"], [/./, "cellule"],
+];
 /** Autres matières du CM2 : la figure de la matière, sauf pour les chapitres qui en ont une plus juste. */
 const LETTRES: Record<string, [RegExp, FigureName][]> = {
-  fra: [[/conjugaison/, "conjugaison"], [/lecture|vocabulaire|orthographe|expression/, "lecture"], [/./, "phrase"]],
-  his: [[/./, "frise"]], geo: [[/./, "carte"]], ecm: [[/./, "vote"]], ang: [[/./, "dialogue"]], tic: [[/./, "ordinateur"]], art: [[/./, "couleurs"]], eps: [[/./, "piste"]], cul: [[/./, "lecture"]],
+  fra: [[/dissertation|argumenter|discussion|commentaire|contraction/, "plan"], [/litterai|litterature|genres/, "lecture"], [/conjugaison/, "conjugaison"], [/lecture|vocabulaire|orthographe|expression/, "lecture"], [/./, "phrase"]],
+  his: [[/antiqu|ancient|premiers-temps/, "pyramide"], [/negriere|l-europe-et-l-amerique|africa-europe-and-america|europeans-in-africa/, "navire"], [/industriel|revolutions/, "usine"], [/./, "frise"]],
+  geo: [[/population|settlement|urbaine|peopl/, "ages"], [/climat|weather|ecosystem|vegetation|milieux-naturels/, "climat"], [/coleres|anger|crust/, "volcan"], [/univers|comprendre-la-terre/, "globe"], [/relief|landform|topograph|geomorph|map-work|techniques-in|physical-geography/, "relief"], [/commerce|echanges|mondial|economic/, "navire"], [/activites|industr|moderne/, "usine"], [/./, "carte"]], ecm: [[/droits-de-l-homme|personne-humaine/, "justice"], [/./, "vote"]], ang: [[/exam/, "sentence"], [/./, "dialogue"]], tic: [[/./, "ordinateur"]], art: [[/./, "couleurs"]], eps: [[/./, "piste"]], cul: [[/./, "lecture"]],
   // Class 6
-  eng: [[/words/, "phrase"], [/./, "lecture"]], fre: [[/grammar/, "conjugaison"], [/./, "dialogue"]], civ: [[/./, "vote"]],
+  eng: [[/words|grammar|sentence|verbs|precision/, "sentence"], [/speaking|sound|people/, "dialogue"], [/./, "lecture"]], fre: [[/gramma|langue/, "conjugaison"], [/litteratur|lire|resumer|ecri/, "lecture"], [/./, "echange"]], civ: [[/justice|equal|universal/, "justice"], [/./, "vote"]],
+  // secondaire
+  svt: BIO, bio: BIO,
+  inf: [[/materiels|hardware/, "ordinateur"], [/algorithm|control-structures|computational|problem-solving|coding|programming$|software/, "algorithme"], [/reseau|internet|network|online|connected|communication/, "reseau"], [/web|creating-digital|programming/, "balise"], [/base|donnees|information-systems|building-systems/, "base"], [/representation|numbers|logic/, "binaire"], [/./, "ordinateur"]],
+  eco: [[/demand|market|price-|scarcity|costs/, "offre"], [/national-income|growth|development|employment/, "statistiques"], [/international|world/, "navire"], [/firm|production|factors/, "usine"], [/./, "marche"]],
+  len: [[/poe|music/, "vers"], [/drama|stage/, "masques"], [/argument|critics|paper|examination/, "plan"], [/./, "lecture"]],
+  phl: [[/logic/, "syllogisme"], [/morale|action|living|afric/, "justice"], [/methode|entering/, "plan"], [/./, "caverne"]],
 };
 const BY_SCENE: Record<string, FigureName> = { cartes: "cartes", danse: "etapes", griot: "malin", boss: "epreuve" };
 

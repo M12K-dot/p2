@@ -25,7 +25,7 @@ export const configOf = (c: unknown): GameConfig => {
   const o = (c ?? {}) as Partial<GameConfig>;
   const share = Number(o.unlockShare);
   return {
-    pitch: plainPitch(String(o.pitch ?? "")), unlockAfter: Array.isArray(o.unlockAfter) ? o.unlockAfter.map(String) : [], scene: String(o.scene ?? "portes"),
+    pitch: plainPitch(String(o.pitch ?? "")).replace(/ (?=[:;!?])/g, "\u00a0"), unlockAfter: Array.isArray(o.unlockAfter) ? o.unlockAfter.map(String) : [], scene: String(o.scene ?? "portes"),
     unlockShare: o.unlockShare != null && share > 0 && share <= 1 ? share : null,
   };
 };

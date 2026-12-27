@@ -35,7 +35,7 @@ export function check(name: ScienceName, n: number) {
         expect(good.correct, `${at} : bonne réponse refusée ${JSON.stringify(good)}`).toBe(true);
         expect(bad.correct ?? false, `${at} : mauvaise réponse acceptée ${wrong(i.spec)}`).toBe(false);
         expect(i.hints.length, at).toBeGreaterThan(0); expect(i.solution.length, at).toBeGreaterThan(0);
-        for (const t of texts(i)) expect(lettres ? t.replace(/<!--|-->|\bi--;/g, "") : t, at).not.toMatch(BAD); // une balise de commentaire et « i--; » sont du code
+        for (const t of texts(i)) expect(lettres ? t.replace(/<!--|-->|\bi--;/g, "x").replace(/\bnull hypothes[ie]s/g, "x") : t, at).not.toMatch(BAD); // une balise de commentaire et « i--; » sont du code
         if (isLab(i.spec)) { const v = JSON.stringify(labView(i.spec)); for (const w of ['"expected":', '"why":', '"pit":', '"tol":', '"also":', '"img":']) expect(v, `${at} : ${w} envoyé au navigateur`).not.toContain(w); expect(LabSpec.safeParse(i.spec).success).toBe(true); }
       }
       expect(strip(fr.spec), `${at} : les deux langues ne posent pas le même problème`).toBe(strip(en.spec));

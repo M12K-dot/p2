@@ -23,7 +23,7 @@ const Tone = z.enum(["ink", "sun", "clay", "leaf", "mute", "line", "soft", "red"
 export type Tone = z.infer<typeof Tone>;
 const Shape = z.union([
   z.object({ d: z.string().max(3200), stroke: Tone.optional(), fill: Tone.optional(), w: z.number().optional(), dash: z.boolean().optional() }),
-  z.object({ text: z.string().max(60), x: z.number(), y: z.number(), size: z.number().optional(), at: z.enum(["start", "middle", "end"]).optional(), tone: Tone.optional() }),
+  z.object({ text: z.string().max(60), x: z.number(), y: z.number(), size: z.number().optional(), at: z.enum(["start", "middle", "end"]).optional(), tone: Tone.optional(), /** Liseré blanc : le mot se lit par-dessus un dessin. */ halo: z.boolean().optional() }),
 ]);
 export type Shape = z.infer<typeof Shape>;
 const Pic = z.array(Shape).max(80);

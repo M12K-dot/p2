@@ -36,7 +36,7 @@ export function check(name: ScienceName, n: number) {
         expect(bad.correct ?? false, `${at} : mauvaise réponse acceptée ${wrong(i.spec)}`).toBe(false);
         expect(i.hints.length, at).toBeGreaterThan(0); expect(i.solution.length, at).toBeGreaterThan(0);
         for (const t of texts(i)) expect(t, at).not.toMatch(BAD);
-        if (isLab(i.spec)) { const v = JSON.stringify(labView(i.spec)); for (const w of ['"expected"', '"why"', '"pit"', '"tol"', '"also"', '"img"']) expect(v, `${at} : ${w} envoyé au navigateur`).not.toContain(w); expect(LabSpec.safeParse(i.spec).success).toBe(true); }
+        if (isLab(i.spec)) { const v = JSON.stringify(labView(i.spec)); for (const w of ['"expected":', '"why":', '"pit":', '"tol":', '"also":', '"img":']) expect(v, `${at} : ${w} envoyé au navigateur`).not.toContain(w); expect(LabSpec.safeParse(i.spec).success).toBe(true); }
       }
       expect(strip(fr.spec), `${at} : les deux langues ne posent pas le même problème`).toBe(strip(en.spec));
       if (!lettres) for (const t of texts(en)) { expect(t, at).not.toMatch(FRENCH); expect(t.replace(/[Éé]déa|Hervé/g, ""), at).not.toMatch(/[éèêàçùôîœ«»]/); }

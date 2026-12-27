@@ -87,14 +87,14 @@ function Placing({ board: b, value, onChange, disabled, review, bare }: LabProps
           })}
         </div>
       ) : (
-        <div className="relative mx-auto w-full max-w-md">
+        <div className="relative mx-auto w-full max-w-md" style={{ containerType: "inline-size" }}>
           <svg viewBox={`0 0 ${b.w} ${b.h}`} className={cn(svgPlain)} aria-hidden><Pic shapes={b.pic} /></svg>
           {b.spots.map((s, i) => {
             const id = placed.get(s.id)?.[0], c = id ? chipOf(id) : null;
             return (
               <button key={s.id} type="button" data-zone={s.id} disabled={disabled} onClick={() => (held ? put(held, s.id) : id ? clear(s.id, id) : undefined)}
                 aria-label={held ? t.putIn(chipOf(held).label, s.label || t.spot(i + 1)) : `${s.label || t.spot(i + 1)}${c ? `, ${c.label}` : ""}`}
-                style={{ left: `${(s.x / b.w) * 100}%`, top: `${(s.y / b.h) * 100}%`, width: `${(s.w / b.w) * 100}%`, height: `${(s.h / b.h) * 100}%`, ...(c?.color ? { background: c.color } : {}) }}
+                style={{ left: `${(s.x / b.w) * 100}%`, top: `${(s.y / b.h) * 100}%`, width: `${(s.w / b.w) * 100}%`, height: `${(s.h / b.h) * 100}%`, ...(c?.color ? { background: c.color } : {}), ...(c && !c.color ? fit(c.label, s, b.w) : {}) }}
                 className={cn("absolute grid place-items-center overflow-hidden rounded-lg border-2 text-center text-[0.72rem] font-bold leading-tight sm:text-xs", lit(s.id) ? "border-soleil-500 bg-soleil-100" : c && review ? "border-kola-500 bg-white" : c ? "border-ndop-500 bg-white" : "border-dashed border-ndop-400 bg-white/85 text-ndop-700")}>
                 {c ? (c.color ? <span className="sr-only">{c.label}</span> : <MathText>{c.label}</MathText>) : s.label || i + 1}
               </button>
@@ -115,5 +115,10 @@ function Placing({ board: b, value, onChange, disabled, review, bare }: LabProps
       {ghost ? <div aria-hidden className={cn(chipCls, "pointer-events-none fixed z-50 max-w-60 -translate-x-1/2 -translate-y-full border-soleil-500 bg-white shadow-lg")} style={{ left: ghost.x, top: ghost.y - 6 }}>{face(ghost.id)}</div> : null}
     </Board>
   );
+}
+/** Le mot posé tient dans sa case : sur une ligne, ou deux si la case est haute, sans jamais dépasser. */
+function fit(label: string, s: { w: number; h: number }, w: number) {
+  const lines = s.h >= 34 && label.length > 24 ? 2 : 1, chars = Math.max(4, lines === 2 ? Math.max(Math.ceil(label.length / 2) + 4, ...label.split(" ").map((x) => x.length)) : label.length);
+  return { fontSize: `min(0.8rem, ${((((s.w - 9) / w) * 100) / (chars * 0.56)).toFixed(2)}cqw)`, ...(lines === 1 && !label.includes("$") ? { whiteSpace: "nowrap" as const } : {}) };
 }
 const svgPlain = "block w-full select-none rounded-2xl border-2 border-ndop-200 bg-white";

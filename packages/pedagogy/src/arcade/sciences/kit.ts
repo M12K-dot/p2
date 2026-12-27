@@ -71,7 +71,7 @@ export function legende(r: Rng, d: Difficulty, c: Ctx, statement: Two, question:
   const L = c.l === "en" ? 1 : 0, n = d === 1 ? Math.min(3, spots.length) : d === 2 ? Math.min(4, spots.length) : spots.length;
   const keep = r.shuffle(spots.map((_, i) => i)).slice(0, n).sort((a, b) => a - b), given = spots.map((_, i) => i).filter((i) => !keep.includes(i));
   const labels: Two[] = [...keep.map((i): Two => [spots[i]![4], spots[i]![5]]), ...r.shuffle(extra).slice(0, d - 1)], shown = r.shuffle(labels), id = (t: Two) => letter(shown.indexOf(t));
-  const written = given.map((i): Shape => { const s = spots[i]!; return txt(s[0] + s[2] / 2, s[1] + s[3] / 2 + 4, s[4 + L] as string, 11); });
+  const written = given.map((i): Shape => { const s = spots[i]!; return { ...txt(s[0] + s[2] / 2, s[1] + s[3] / 2 + 4, s[4 + L] as string, 11), halo: true }; });
   return body(c, statement, question, lab({
     type: "PLACE", w: size[0], h: size[1], pic: [...pic, ...written], spots: keep.map((i, k) => { const s = spots[i]!; return { id: String(k + 1), x: s[0], y: s[1], w: s[2], h: s[3] }; }),
     chips: shown.map((t, i) => ({ id: letter(i), label: t[L] })), expected: Object.fromEntries(keep.map((_, k) => [String(k + 1), id(labels[k]!)])),

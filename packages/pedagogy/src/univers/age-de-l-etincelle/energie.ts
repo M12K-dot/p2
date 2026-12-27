@@ -15,7 +15,7 @@ import { bilan, place, r2, share, type Place } from "./commun";
 export const EnergieRules = z.object({
   rounds: z.int().min(5).max(14).default(9), shortRounds: z.int().min(4).max(10).default(6),
   demand: z.number().min(0.3).max(2.5).default(1), rise: z.number().min(0).max(0.2).default(0.05), jars: z.int().min(0).max(20).default(6), stored: z.int().min(0).max(20).default(3),
-  moral: z.int().min(4).max(30).default(12), smoke: z.int().min(2).max(10).default(4), coal: z.number().min(1).max(8).default(3.5), lake: z.int().min(2).max(20).default(8), save: z.number().min(0).max(1).default(0.6),
+  moral: z.int().min(4).max(30).default(12), shortMoral: z.int().min(3).max(20).default(8), smoke: z.int().min(2).max(10).default(4), coal: z.number().min(1).max(8).default(3.5), lake: z.int().min(2).max(20).default(8), save: z.number().min(0).max(1).default(0.6),
 });
 type R = z.infer<typeof EnergieRules>;
 export const SOURCES = ["moulin", "miroirs", "barrage", "charbon"] as const;
@@ -44,7 +44,8 @@ export const energie: Engine<EnergieState, EnergieChoice, EnergieView, R> = {
     const r = new Rng(o.seed), rounds = o.short ? o.rules.shortRounds : o.rules.rounds, topics = drawTopics(o.topics, 10, r); let sky: number[] = [];
     // jamais deux fois de suite le même ciel
     for (let i = 0; i < rounds; i++) sky = [...sky, r.pick([0, 1, 2, 3].filter((x) => x !== sky[i - 1]))];
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds, sky, topics: topics.slice(0, 4), homes: topics.slice(4), quarters: QUARTIERS.map(() => ({ lit: true, dark: 0 })), stored: Math.min(o.rules.jars, o.rules.stored), lake: Math.ceil(o.rules.lake * 0.75), smoke: 0, moral: o.rules.moral, agents: o.seats.map(() => ({ given: 0, right: 0 })) };
+    const moral = o.short ? o.rules.shortMoral : o.rules.moral;
+    return { r: { ...o.rules, moral }, variant: o.variant, base: o.difficulty, round: 1, rounds, sky, topics: topics.slice(0, 4), homes: topics.slice(4), quarters: QUARTIERS.map(() => ({ lit: true, dark: 0 })), stored: Math.min(o.rules.jars, o.rules.stored), lake: Math.ceil(o.rules.lake * 0.75), smoke: 0, moral, agents: o.seats.map(() => ({ given: 0, right: 0 })) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,

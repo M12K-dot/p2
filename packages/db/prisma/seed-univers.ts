@@ -11,6 +11,9 @@ const EN: Record<string, string> = {
   "classe-furtive": "The Stealth Class",
   "classe-furtive/la-cible": "The Target", "classe-furtive/les-defenses": "The Shields", "classe-furtive/classe-contre-classe": "Class against Class",
   "classe-furtive/les-deux-camps": "The Two Camps", "classe-furtive/la-mission-secrete": "The Secret Mission", "classe-furtive/infiltration": "Break-in",
+  "age-de-l-etincelle": "The Age of the Spark",
+  "age-de-l-etincelle/la-renaissance": "The Rebirth", "age-de-l-etincelle/le-laboratoire": "The Laboratory", "age-de-l-etincelle/la-course-aux-ressources": "The Race for Resources",
+  "age-de-l-etincelle/la-grande-expedition": "The Great Expedition", "age-de-l-etincelle/la-crise-energetique": "The Energy Crisis", "age-de-l-etincelle/la-guerre-des-inventions": "The War of Inventions",
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 
@@ -26,6 +29,11 @@ export async function seedUnivers(db: Db) {
       await db.playMode.create({ data: { universeId: row.id, code: m.code, name: m.name, nameEn: EN[`${u.code}/${m.code}`] ?? null, families: m.families, rule: m.rule, order: k + 1 } });
       modes++;
     }
+  }
+  // une fiche créée avant que son nom anglais existe le reçoit ; un nom déjà saisi n'est jamais touché
+  for (const [key, nameEn] of Object.entries(EN)) {
+    const [u, code] = key.split("/") as [string, string?];
+    if (code) await db.playMode.updateMany({ where: { code, nameEn: null, universe: { code: u } }, data: { nameEn } }); else await db.universe.updateMany({ where: { code: u, nameEn: null }, data: { nameEn } });
   }
   // un mode qui vient d'être construit reçoit sa première version de règles
   for (const [key, e] of Object.entries(ENGINES)) {

@@ -1,1 +1,4 @@
-export const WORDS: Record<string, string> = { reposer: "Laisser reposer", "plier-filtre": "Plier le filtre", "verser-filtre": "Verser dans le filtre", bouillir: "Faire bouillir", refroidir: "Laisser refroidir", "fermer-jarre": "Fermer la jarre", "tamiser-cendre": "Tamiser la cendre", "mouiller-cendre": "Mouiller la cendre", "chauffer-huile": "Chauffer l'huile", "meler-huile": "Mêler l'huile", mouler: "Verser au moule", secher: "Laisser sécher", "puiser-mer": "Puiser l'eau de mer", "filtrer-sable": "Retirer le sable", "etaler-bassin": "Étaler en bassin", "attendre-soleil": "Attendre le soleil", "racler-cristaux": "Racler les cristaux", "peser-sel": "Peser le sel", vivres: "Vivres", cordes: "Cordes", lampes: "Lampes", remedes: "Remèdes" };
+/** Les mots que la page donne aux scènes : les vrais textes du site. */
+import { sceneWords } from "../../../../apps/web/src/components/univers/age-de-l-etincelle/mots";
+import { etincelleFr } from "../../../../apps/web/src/i18n/etincelle";
+export const WORDS: Record<string, string> = sceneWords(etincelleFr);

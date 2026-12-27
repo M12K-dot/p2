@@ -1,0 +1,81 @@
+/*
+ * L'Âge de l'Étincelle : gravure sur bois et pigments minéraux. Un trait de basalte, un aplat, et
+ * des coups de gouge clairs. Les composants de réponse du site gardent leur code et prennent ici
+ * d'autres couleurs : seules les variables changent. Toutes les classes d'ici commencent par « e- ».
+ */
+.etincelle {
+  --basalte: #20242d; --craie-e: #f1f4ea; --ciel: #bfe0d4; --cuivre: #a94b1b; --soufre: #f3cf3c; --cinabre: #a32a22; --cobalt: #274b9f; --malachite: #17604f; --argile: #dba67c;
+  --color-white: #fbfcf6; --color-craie: #f1f4ea; --color-craie-2: #dfe8da; --color-encre: #20242d; --color-encre-2: #3a404c; --color-encre-3: #525a68; --color-trait: #a9b6a6; --color-carreau: #cfdccb; --color-marge: #a32a22;
+  --color-ndop-50: #e6edf8; --color-ndop-100: #ccd9f0; --color-ndop-200: #a8bde3; --color-ndop-300: #7d99d0; --color-ndop-400: #4d6db6; --color-ndop-500: #274b9f; --color-ndop-600: #203f87; --color-ndop-700: #1a336d;
+  --color-ndop-800: #20242d; --color-ndop-900: #191c24; --color-ndop-950: #12151b; --color-tableau: #20242d; --color-tableau-2: #3a404c; --color-craie-blanche: #f1f4ea; --color-craie-jaune: #f3cf3c; --color-craie-bleue: #9fc3ec; --color-craie-rose: #f0a08a;
+  --color-laterite-50: #fbe9e3; --color-laterite-100: #f4cfc3; --color-laterite-300: #df8d78; --color-laterite-500: #b5322b; --color-laterite-600: #9a261f; --color-laterite-700: #7a1b16;
+  --color-soleil-100: #fcf1c0; --color-soleil-300: #f7de78; --color-soleil-400: #f3cf3c; --color-soleil-500: #cfa60f; --color-soleil-700: #6b5200;
+  --color-kola-50: #e2f1ea; --color-kola-100: #bfe0d1; --color-kola-500: #17604f; --color-kola-600: #125041; --color-kola-700: #0d3e32; --color-piment-50: #fbe9e3; --color-piment-500: #a32a22; --color-piment-700: #7a1b16;
+  --radius-md: 2px; --radius-lg: 2px; --radius-xl: 2px; --radius-2xl: 2px; --radius-3xl: 2px; --radius-card: 2px; --radius-pill: 2px;
+  background: var(--ciel); color: var(--color-encre); min-height: 100dvh; overflow-x: clip;
+}
+.etincelle :is(h1, h2, h3, .e-titre) { font-family: var(--font-display); font-stretch: 114%; font-weight: 780; letter-spacing: -0.012em; line-height: 1.08; }
+.etincelle :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.etincelle .e-sombre :focus-visible, .etincelle .e-sombre:focus-visible { outline-color: var(--soufre); }
+.etincelle .e-lien { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* Une dalle : pierre taillée aux quatre coins, cernée de basalte. `--fond` change la pierre. */
+.e-dalle, .e-plaque, .e-cadre { --c: 0.7rem; --t: 3px; position: relative; isolation: isolate; }
+.e-dalle { color: var(--color-encre); }
+.e-dalle:modal { position: fixed; }
+.e-dalle::before, .e-dalle::after, .e-plaque::before, .e-plaque::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
+.e-dalle::before, .e-plaque::before { inset: 0; z-index: -2; background: var(--basalte); }
+.e-dalle::after { inset: var(--t); --c: 0.62rem; background: linear-gradient(115deg, transparent calc(100% - 5.4rem), rgb(32 36 45 / 0.07) calc(100% - 5.4rem) calc(100% - 5rem), transparent calc(100% - 5rem) calc(100% - 3.9rem), rgb(32 36 45 / 0.07) calc(100% - 3.9rem) calc(100% - 3.7rem), transparent calc(100% - 3.7rem)), var(--fond, var(--craie-e)); }
+/* Un bouton : une plaque de cuivre tenue par deux rivets, qui s'enfonce sous le doigt. */
+.e-plaque { --c: 0.5rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.45rem 1.9rem; font-family: var(--font-display); font-stretch: 108%; font-weight: 760; font-size: 1.08rem; line-height: 1.12; text-align: center; color: var(--texte, var(--craie-e)); filter: drop-shadow(0 4px 0 var(--basalte)); transition: transform 0.1s, filter 0.1s; }
+.e-plaque::after { inset: 3px; --c: 0.42rem; background: radial-gradient(circle at 0.72rem 50%, var(--rivet, var(--soufre)) 0.17rem, var(--basalte) 0.19rem 0.27rem, transparent 0.29rem), radial-gradient(circle at calc(100% - 0.72rem) 50%, var(--rivet, var(--soufre)) 0.17rem, var(--basalte) 0.19rem 0.27rem, transparent 0.29rem), linear-gradient(to bottom, rgb(255 255 255 / 0.2) 0 0.16rem, transparent 0.16rem), var(--fond, var(--cuivre)); }
+.e-plaque:hover { transform: translateY(-1px); filter: drop-shadow(0 5px 0 var(--basalte)); }
+.e-plaque:active { transform: translateY(4px); filter: drop-shadow(0 0 0 var(--basalte)); }
+.e-plaque:disabled { opacity: 0.55; pointer-events: none; }
+.e-plaque.pierre { --fond: var(--craie-e); --texte: var(--basalte); --rivet: #8d939c; } .e-plaque.soufre { --fond: var(--soufre); --texte: var(--basalte); --rivet: #a94b1b; } .e-plaque.malachite { --fond: var(--malachite); } .e-plaque.fonte { --fond: #3a404c; }
+.e-plaque.petit { min-height: 2.75rem; padding: 0.25rem 1.6rem; font-size: 0.98rem; filter: drop-shadow(0 3px 0 var(--basalte)); }
+.e-plaque.grand { min-height: 3.6rem; font-size: 1.3rem; }
+/* Une image dans son alcôve. */
+.e-cadre { display: block; overflow: hidden; background: var(--basalte); padding: 3px; clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
+.e-cadre > span { display: block; overflow: hidden; height: 100%; clip-path: polygon(0.6rem 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% calc(100% - 0.6rem), calc(100% - 0.6rem) 100%, 0.6rem 100%, 0 calc(100% - 0.6rem), 0 0.6rem); }
+
+/* Lettres de charpente : un mot, une image ; la phrase reste lisible d'un seul tenant. */
+.e-poutres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.12em 0.42em; line-height: 1; }
+.e-poutres > span { display: block; height: 1.32em; max-width: 100%; }
+.e-poutres svg { display: block; height: 100%; width: auto; max-width: 100%; }
+
+/* Choisir : une cheville de bois que l'on enfonce. */
+.e-choix { position: relative; display: flex; align-items: flex-start; gap: 0.75rem; min-height: 3rem; padding: 0.7rem 0.85rem; cursor: pointer; background: #fbfcf6; border: 2px solid var(--color-trait); }
+.e-choix:has(:checked) { border-color: var(--basalte); background: var(--color-soleil-100); }
+.e-choix:has(:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.e-choix input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.e-choix .cheville { flex: none; width: 1.35rem; height: 1.35rem; margin-top: 0.08rem; border: 3px solid var(--basalte); border-radius: 50%; background: #fbfcf6; }
+.e-choix :checked ~ .cheville { background: radial-gradient(circle, var(--cuivre) 48%, #fbfcf6 52%); }
+/* Une touche du panneau de jeu : icône, nom, précision. */
+.e-touche { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 3rem; padding: 0.3rem 0.8rem 0.3rem 0.5rem; text-align: left; line-height: 1.15; font-weight: 700; background: #fbfcf6; border: 2.5px solid var(--basalte); border-radius: 2px; }
+.e-touche:not(:has(svg)) { padding-left: 0.8rem; }
+.e-touche[aria-pressed="true"] { background: var(--soufre); box-shadow: inset 0 0 0 2.5px var(--basalte); }
+.e-touche:disabled { opacity: 0.45; }
+
+/* Coupe de la vallée. */
+.e-strate { position: relative; background-repeat: repeat; }
+.e-strate > .e-joint { position: absolute; inset-inline: 0; bottom: 100%; height: 1.4rem; margin-bottom: -2px; pointer-events: none; }
+.e-strate > .e-joint svg { display: block; width: 100%; height: 100%; }
+.e-chantier { display: grid; grid-template-columns: 7.8rem 1fr; gap: 0.9rem; align-items: center; }
+.e-chantier .e-cadre { transition: transform 0.18s; } .e-chantier:is(:hover, :focus-visible) .e-cadre { transform: translateY(-3px); }
+.e-chantier .nom { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; text-underline-offset: 4px; } .e-chantier:hover .nom { text-decoration-color: currentColor; }
+@media (min-width: 40rem) { .e-chantier { grid-template-columns: 1fr; gap: 0.6rem; align-content: start; } }
+
+@keyframes e-taille { from { clip-path: polygon(0 0, 0 0, -12% 50%, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 112% 0, 100% 50%, 112% 100%, 0 100%); } }
+@keyframes e-pose { from { opacity: 0; transform: translateY(-1.4rem); } 70% { opacity: 1; transform: translateY(3px); } to { transform: none; } }
+@keyframes e-leve { from { opacity: 0; transform: translateY(1.6rem); } to { opacity: 1; transform: none; } }
+@keyframes e-frappe { 0% { opacity: 0; transform: scale(1.9); } 55% { opacity: 1; transform: scale(0.94); } 100% { transform: none; } }
+@keyframes e-braise { 0%, 100% { opacity: 0.55; } 45% { opacity: 0.9; } 70% { opacity: 0.68; } }
+@keyframes e-tourne { to { transform: rotate(360deg); } }
+.e-taille { animation: e-taille 0.7s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.e-pose { animation: e-pose 0.42s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.e-leve { animation: e-leve 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.e-frappe { animation: e-frappe 0.36s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+.e-braise { animation: e-braise 2.8s ease-in-out infinite; }
+.e-roue { animation: e-tourne 36s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .etincelle button, .etincelle a { transition: none !important; } }

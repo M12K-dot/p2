@@ -334,6 +334,10 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "ressort-ferme": ["Le ressort est encore protégé : brise d'abord deux points.", "The mainspring is still covered: break two points first."], "deja-brise": ["Celui-là est déjà brisé.", "That one is already broken."],
   "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cette salle n'est pas voisine.", "That room isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
   "rien-a-fuir": ["Personne ne te cherche : avance.", "Nobody is looking for you: move on."], "soi-meme": ["Choisis quelqu'un d'autre que toi.", "Pick someone other than yourself."], "deja-connu": ["Tu connais déjà son camp.", "You already know their camp."],
+  // L'Âge de l'Étincelle
+  "manque-materiaux": ["Il manque encore des matériaux pour bâtir.", "Some materials are still missing to build."], "geste-fait": ["Ce geste est déjà fait.", "This step is already done."], "carnet-lu": ["Tu as déjà lu tout le carnet.", "You have already read the whole notebook."],
+  "hors-de-portee": ["C'est trop loin pour cette manche.", "That's too far for this round."], epuise: ["Ce terrain est épuisé.", "This field has run out."], "troc-impossible": ["Ce troc n'est pas possible maintenant.", "That trade isn't possible right now."],
+  "sac-incomplet": ["Remplis toutes les places du sac avant de partir.", "Fill every place in the bag before leaving."], "trop-de-fumee": ["Trop de fumée : laisse la centrale se reposer.", "Too much smoke: let the coal plant rest."], "lac-vide": ["Le lac est vide : attends la pluie.", "The lake is empty: wait for rain."],
 };
 
 type Ctx = { m: MatchRow; s: Secret; e: Engine; seat: number };

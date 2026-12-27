@@ -14,6 +14,9 @@ export type { ExpeditionView, Lieu } from "./expedition";
 export type { EnergieView } from "./energie";
 export type { InventionsView } from "./inventions";
 
+export { EXPERIENCES } from "./laboratoire";
+export { beats } from "./inventions";
+
 const U = "age-de-l-etincelle";
 const all = { "la-renaissance": renaissance, "le-laboratoire": laboratoire, "la-course-aux-ressources": ressources, "la-grande-expedition": expedition, "la-crise-energetique": energie, "la-guerre-des-inventions": inventions };
 export type EtincelleMode = keyof typeof all;

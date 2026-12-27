@@ -13,9 +13,9 @@ import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine
 import { bilan, flag, place, r2, share, type Place } from "./commun";
 
 export const RenaissanceRules = z.object({
-  rounds: z.int().min(6).max(16).default(12), shortRounds: z.int().min(5).max(12).default(9),
+  rounds: z.int().min(6).max(16).default(12), shortRounds: z.int().min(5).max(12).default(10),
   flame: z.int().min(3).max(10).default(6), start: z.int().min(1).max(10).default(4), decay: z.number().min(0.2).max(3).default(1), night: z.number().min(1).max(4).default(2),
-  blow: z.number().min(0.5).max(4).default(1.9), harvest: z.int().min(1).max(4).default(2), toughness: z.number().min(0.4).max(2.5).default(0.75),
+  blow: z.number().min(0.5).max(4).default(1.9), harvest: z.int().min(1).max(4).default(2), toughness: z.number().min(0.4).max(2.5).default(0.68),
 });
 type R = z.infer<typeof RenaissanceRules>;
 export const MATIERES = ["bois", "pierre", "argile"] as const;

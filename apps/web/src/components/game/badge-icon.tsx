@@ -35,6 +35,8 @@ const GLYPHS: Record<string, ReactNode> = {
   bouclier: <path {...L} strokeWidth={5.5} d="M24 7 43 40H5Z" />,
   constellation: <><path {...F} d="m15 3 3.7 8 8.8 1-6.5 6 1.7 8.600L15 22.3 7.3 26.6 9 18 2.5 12l8.8-1Z" /><path {...F} d="m35 20 2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.7 6.8-.8Z" /><circle {...F} cx="16" cy="38" r="3.5" /></>,
   coeur: <path {...L} d="M24 42C11 33 5 26 5 17.500A9.7 9.7 0 0 1 24 14a9.7 9.7 0 0 1 19 3.500C43 26 37 33 24 42Z" />,
+  /** dernier debout : l'arène et l'éclair */
+  arene: <><path {...L} d="M4 34 12 26H36L44 34 36 42H12Z" /><path {...F} d="M28 2 13 19h9l-4 11L35 12H25Z" /></>,
   /** le boss de la classe : le drapeau au sommet */
   masque: <><path {...L} d="M3 43 20 17l9 12 5-6 11 20Z" /><path {...F} d="M19 3 34 8.5 19 14Z" /><path {...L} d="M20 17V3" /></>,
 };

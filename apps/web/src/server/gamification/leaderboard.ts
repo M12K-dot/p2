@@ -1,5 +1,5 @@
 import "server-only";
-import { dayKey, weekBounds, weekKey, type RewardRules } from "@p2/pedagogy";
+import { dayKey, fighterOf, weekBounds, weekKey, type Look, type RewardRules } from "@p2/pedagogy";
 import { asUser, system } from "../db";
 import { loadRewardRules } from "./service";
 
@@ -7,8 +7,10 @@ import { loadRewardRules } from "./service";
  * Classements.
  *  - On classe l'XP gagnée sur la période : elle récompense la justesse et la
  *    régularité, jamais la vitesse (voir rewards.ts).
- *  - Seuls les élèves qui l'ont choisi apparaissent, sous leur pseudonyme.
- *  - Le classement ouvert à tous ne compare que des élèves du même niveau scolaire :
+ *  - Tous les élèves y sont d'office, sous leur nom de combat (inventé, jamais leur
+ *    prénom) ; chacun peut s'en retirer. Les comptes d'avant le 27 déc. 2026, à qui on
+ *    avait promis de ne rien montrer sans accord, n'y entrent qu'en touchant le bouton.
+ *  - Le classement de la classe (niveau scolaire) ne compare que des élèves du même niveau scolaire :
  *    la portée GLOBAL porte alors l'identifiant du niveau (Seconde, Form 4…).
  *  - Un classement de classe n'existe que si l'enseignant ne l'a pas mis en privé.
  *  - Les lignes sont recalculées par le serveur, puis relues sous RLS : un élève
@@ -22,14 +24,16 @@ export type Board = {
   title: string;
   period: Period;
   computedAt: Date | null;
-  entries: { rank: number; displayName: string; score: number; me: boolean }[];
+  entries: { rank: number; displayName: string; look: Look; score: number; me: boolean }[];
   me: { rank: number | null; score: number };
+  /** Élèves classés en tout, au-delà de ceux affichés. */
+  total: number;
 };
 
 const periodKeyOf = (r: RewardRules, period: Period, now: Date) => (period === "WEEKLY" ? weekKey(r, now) : "all");
 
 async function recompute(rules: RewardRules, scope: "GLOBAL" | "CLASS", scopeId: string | null, period: Period, now: Date) {
-  const db = system("calcul des classements (pseudonymes d'élèves volontaires)");
+  const db = system("calcul des classements (noms de combat des élèves visibles)");
   const periodKey = periodKeyOf(rules, period, now);
   await db.$transaction(async (tx) => {
     // verrou applicatif : la contrainte unique ne protège pas scope_id NULL
@@ -40,8 +44,8 @@ async function recompute(rules: RewardRules, scope: "GLOBAL" | "CLASS", scopeId:
     const visibility = scope === "GLOBAL" ? "PUBLIC_PSEUDONYM" : (await tx.class.findUniqueOrThrow({ where: { id: scopeId! }, select: { leaderboardVisibility: true } })).leaderboardVisibility;
     if (!lb) lb = await tx.leaderboard.create({ data: { scope, scopeId, period, periodKey, visibility } });
     const w = weekBounds(rules, now);
-    const rows = await tx.$queryRaw<{ student_id: string; pseudonym: string; score: number }[]>`
-      SELECT s.user_id AS student_id, s.pseudonym,
+    const rows = await tx.$queryRaw<{ student_id: string; fighter_seed: number; score: number }[]>`
+      SELECT s.user_id AS student_id, s.fighter_seed,
              CASE WHEN ${period} = 'ALL_TIME' THEN s.xp_total
                   ELSE COALESCE((SELECT sum(t.amount) FROM xp_transactions t WHERE t.student_id = s.user_id AND t.created_at >= ${w.start} AND t.created_at < ${w.end}), 0)
              END::int AS score
@@ -49,14 +53,14 @@ async function recompute(rules: RewardRules, scope: "GLOBAL" | "CLASS", scopeId:
       WHERE s.leaderboard_opt_in
         AND (${scope} <> 'GLOBAL' OR ${scopeId}::uuid IS NULL OR s.academic_level_id = ${scopeId}::uuid)
         AND (${scope} = 'GLOBAL' OR EXISTS (SELECT 1 FROM class_memberships cm WHERE cm.class_id = ${scopeId}::uuid AND cm.student_id = s.user_id AND cm.status = 'ACTIVE'))
-      ORDER BY score DESC, s.pseudonym ASC
+      ORDER BY score DESC, s.user_id
       LIMIT ${rules.leaderboard.size}`;
     await tx.leaderboardEntry.deleteMany({ where: { leaderboardId: lb.id } });
     const ranked = rows.filter((r) => r.score > 0);
     let rank = 0, prev = -1;
     for (const [i, r] of ranked.entries()) {
       if (r.score !== prev) { rank = i + 1; prev = r.score; } // ex aequo : même rang
-      await tx.leaderboardEntry.create({ data: { leaderboardId: lb.id, studentId: r.student_id, displayName: r.pseudonym, score: r.score, rank } });
+      await tx.leaderboardEntry.create({ data: { leaderboardId: lb.id, studentId: r.student_id, displayName: String(r.fighter_seed), score: r.score, rank } });
     }
     await tx.leaderboard.update({ where: { id: lb.id }, data: { computedAt: now, visibility } });
   });
@@ -85,6 +89,21 @@ export async function leaderboards(userId: string, period: Period, now = new Dat
     where: { period, periodKey, OR: [{ scope: "GLOBAL", scopeId: level?.id ?? null }, { scope: "CLASS", scopeId: { in: classes.map((c) => c.id) } }] },
     include: { entries: { orderBy: [{ rank: "asc" }, { displayName: "asc" }] } },
   }));
+  // rang réel et nombre d'élèves classés, même quand l'élève est au-delà des lignes affichées
+  const places = new Map<string, { rank: number; total: number }>();
+  for (const lb of rows) {
+    const w = weekBounds(rules, now);
+    const [p] = await system("rang de l'élève connecté dans un classement déjà autorisé").$queryRaw<{ above: number; total: number }[]>`
+      WITH scores AS (
+        SELECT s.user_id, CASE WHEN ${period} = 'ALL_TIME' THEN s.xp_total
+          ELSE COALESCE((SELECT sum(t.amount) FROM xp_transactions t WHERE t.student_id = s.user_id AND t.created_at >= ${w.start} AND t.created_at < ${w.end}), 0) END::int AS score
+        FROM students s
+        WHERE s.leaderboard_opt_in
+          AND (${lb.scope} <> 'GLOBAL' OR s.academic_level_id IS NOT DISTINCT FROM ${lb.scopeId}::uuid)
+          AND (${lb.scope} = 'GLOBAL' OR EXISTS (SELECT 1 FROM class_memberships cm WHERE cm.class_id = ${lb.scopeId}::uuid AND cm.student_id = s.user_id AND cm.status = 'ACTIVE')))
+      SELECT (count(*) FILTER (WHERE score > ${myScore}))::int AS above, (count(*) FILTER (WHERE score > 0))::int AS total FROM scores`;
+    places.set(lb.id, { rank: p!.above + 1, total: p!.total });
+  }
   const boards: Board[] = rows
     .sort((a, b) => (a.scope === b.scope ? 0 : a.scope === "CLASS" ? -1 : 1))
     .map((lb) => {
@@ -97,8 +116,9 @@ export async function leaderboards(userId: string, period: Period, now = new Dat
           : `${lang === "en" ? "Class" : "Classe"} ${classes.find((c) => c.id === lb.scopeId)?.name ?? ""}`.trim(),
         period,
         computedAt: lb.computedAt,
-        entries: lb.entries.map((e) => ({ rank: e.rank, displayName: e.displayName, score: e.score, me: e.studentId === userId })),
-        me: { rank: mine?.rank ?? null, score: myScore },
+        entries: lb.entries.map((e) => ({ rank: e.rank, displayName: fighterOf(Number(e.displayName) || 1, lang).name, look: fighterOf(Number(e.displayName) || 1, lang).look, score: e.score, me: e.studentId === userId })),
+        me: { rank: mine?.rank ?? (me.leaderboardOptIn && myScore > 0 ? places.get(lb.id)!.rank : null), score: myScore },
+        total: places.get(lb.id)!.total,
       };
     });
   return { boards, optIn: me.leaderboardOptIn };

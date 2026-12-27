@@ -1,3 +1,4 @@
+import { fighterOf } from "@p2/pedagogy";
 import { requireUser } from "@/server/auth/session";
 import { asUser } from "@/server/db";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import { Alert } from "@/components/ui/card";
 import { Icon } from "@/components/icons";
 import { Board } from "@/components/figures/board";
 import { figureOf } from "@/components/figures/figure-of";
+import { Portrait } from "@/components/arena/portrait";
 import { MissionList } from "@/components/game/mission-list";
 import { Gauge } from "@/components/ui/gauge";
 import { startGameFormAction } from "@/app/actions/games";
@@ -57,7 +59,7 @@ export default async function EleveAccueil() {
     <div className="space-y-10">
       <header>
         <h1 className="souligne text-3xl font-extrabold sm:text-4xl">{d.hello(s.user.displayName)}</h1>
-        <p className="mt-2 text-encre-2">{student.academicLevel?.name ?? d.noLevel}{student.track ? ` ${student.track.code}` : ""} · {d.pseudonym} <span className="font-bold">{student.pseudonym}</span>{student.leaderboardOptIn ? null : ` (${d.hidden})`}</p>
+        <p className="mt-2 text-encre-2">{student.academicLevel?.name ?? d.noLevel}{student.track ? ` ${student.track.code}` : ""} · {d.pseudonym} <span className="font-bold">{fighterOf(student.fighterSeed, locale).name}</span>{student.leaderboardOptIn ? null : ` (${d.hidden})`}</p>
         <Link href="/eleve/recompenses" aria-label={`${t.studentNav.rewards} : ${stats.map(([, v]) => v).join(", ")}`} className="mt-3 grid max-w-xl grid-cols-3 divide-x divide-trait rounded-xl border border-trait hover:border-ndop-500">
           {[[String(level), d.level], [String(rewards?.streak.current ?? 0), d.daysInRow], [String(jeux.stars), t.rewards.starsLabel]].map(([v, k], i) => (
             <span key={i} className="flex min-w-0 items-center gap-2 px-2.5 py-2 sm:px-4">
@@ -96,6 +98,14 @@ export default async function EleveAccueil() {
             <Link href="/eleve/jeux" className={buttonClass("contour", "md", "mt-4 max-sm:w-full")}><Icon name="jeux" size={22} />{t.games.dashTitle} ({jeux.total})</Link>
           </section>
         </div>
+      ) : null}
+
+      {jeux.total ? (
+        <Link href="/eleve/tournoi" className="tableau flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] pr-4 pl-3 hover:bg-tableau-2 sm:gap-6 sm:pl-6">
+          <span className="block w-24 shrink-0 self-end pt-3 sm:w-32"><Portrait look={fighterOf(student.fighterSeed, locale).look} aura={2} /></span>
+          <span className="min-w-0 flex-1 py-4"><span className="block font-display text-xl leading-tight font-extrabold sm:text-3xl">{t.tournoi.title}</span><span className="mt-1 block leading-snug">{t.tournoi.home.text}</span></span>
+          <Icon name="fleche" size={24} className="shrink-0 text-craie-jaune" />
+        </Link>
       ) : null}
 
       {student.consentStatus === "PENDING" && student._count.parentLinks === 0 ? (

@@ -3,6 +3,8 @@ import { requireUser } from "@/server/auth/session";
 import { leaderboards, periodStart, type Period } from "@/server/gamification/leaderboard";
 import { loadRewardRules } from "@/server/gamification/service";
 import { leaderboardOptInAction } from "@/app/actions/games";
+import { Portrait } from "@/components/arena/portrait";
+import { Icon } from "@/components/icons";
 import { Alert, Card } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -31,6 +33,12 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
         </p>
       </header>
 
+      <Link href="/eleve/tournoi" className="tableau group flex items-center gap-4 rounded-[var(--radius-card)] px-4 py-3 hover:bg-tableau-2">
+        <span className="text-craie-jaune"><Icon name="tournoi" size={34} /></span>
+        <span className="min-w-0 flex-1"><span className="block font-display text-xl leading-tight font-bold">{all.tournoi.title}</span><span className="block text-sm leading-snug">{all.tournoi.home.text}</span></span>
+        <Icon name="fleche" size={22} className="shrink-0" />
+      </Link>
+
       <nav aria-label={t.period} className="inline-flex border-b-2 border-trait">
         {([["WEEKLY", t.week, "/eleve/classement"], ["ALL_TIME", t.all, "/eleve/classement?periode=total"]] as const).map(([p, label, href]) => (
           <Link key={p} href={href} aria-current={period === p ? "page" : undefined}
@@ -58,18 +66,20 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
             {b.entries.length ? (
               <ol className="mt-3 space-y-1">
                 {b.entries.map((e, i) => (
-                  <li key={i} className={cn("flex items-center gap-3 border-b border-carreau py-2.5 pr-2 last:border-b-0", e.me && "bg-soleil-100 font-bold")}>
+                  <li key={i} className={cn("flex items-center gap-3 border-b border-carreau py-1.5 pr-2 last:border-b-0", e.me && "bg-soleil-100 font-bold")}>
                     <span className={cn("w-9 shrink-0 text-center font-display text-xl font-bold tabular-nums",
                       e.rank <= 3 ? "text-laterite-600" : "text-encre-2")}>{e.rank}</span>
-                    <span className="min-w-0 flex-1 truncate font-mono">{e.displayName}{e.me ? t.you : ""}</span>
+                    <Portrait look={e.look} className="w-11 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{e.displayName}{e.me ? t.you : ""}</span>
                     <span className="tabular-nums">{e.score} XP</span>
                   </li>
                 ))}
               </ol>
             ) : <p className="mt-3 text-encre-2">{t.empty}</p>}
-            {optIn && b.me.rank === null ? (
-              <p className="mt-3 text-sm text-encre-3">{b.me.score > 0 ? t.notYet(b.me.score, rules.leaderboard.size) : t.first}</p>
+            {optIn && !b.entries.some((e) => e.me) ? (
+              <p className="mt-3 font-semibold">{b.me.rank !== null ? t.beyond(b.me.rank, Math.max(b.me.rank, b.total), b.me.score) : t.first}</p>
             ) : null}
+            {b.total > 1 ? <p className="mt-2 text-sm text-encre-3">{t.ranked(b.total)}</p> : null}
           </Card>
         ))}
       </div>

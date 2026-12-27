@@ -4,6 +4,7 @@
  * TypeScript). Le contenu pédagogique, lui, est écrit dans la langue de son
  * programme et n'est jamais traduit automatiquement.
  */
+import { tournoiEn, tournoiFr } from "./tournoi";
 import { epreuveEn, epreuveFr } from "./epreuve";
 import { waysEn, waysFr } from "./memo-ways";
 
@@ -25,7 +26,7 @@ const fr = {
     roles: { STUDENT: "Élève", PARENT: "Parent", TEACHER: "Enseignant", SCHOOL_ADMIN: "Établissement", ADMIN: "Administration", REVIEWER: "Relecture" },
   },
   epreuve: epreuveFr,
-  studentNav: { home: "Accueil", games: "Jeux", memo: "Mémo", epreuve: "Mon épreuve", classes: "Mes classes", rewards: "Récompenses", leaderboard: "Classement", family: "Ma famille", account: "Mon compte" },
+  studentNav: { home: "Accueil", games: "Jeux", memo: "Mémo", epreuve: "Mon épreuve", classes: "Mes classes", rewards: "Récompenses", leaderboard: "Classement", tournament: "Tournoi", family: "Ma famille", account: "Mon compte" },
   classes: {
     title: "Mes classes",
     intro: "Rejoins la classe de ton enseignant avec le code qu'il te donne, et retrouve ici tes devoirs.",
@@ -64,7 +65,7 @@ const fr = {
     title: "Accueil",
     noLevel: "Classe non renseignée",
     hello: (name: string) => `Salut ${name} !`,
-    pseudonym: "Ton pseudonyme :",
+    pseudonym: "Ton nom de combat :",
     now: { resume: "Ta partie t'attend", review: "À revoir aujourd'hui", play: "À faire maintenant", boss: "Le boss de ta classe est ouvert" },
     reviewTitle: (n: number) => `${n} compétence${s(n, "", "s")} à rafraîchir`, reviewText: "Quelques cartes suffisent. C'est en les retrouvant juste avant de les oublier qu'on les garde.", reviewGo: "Réviser mes cartes",
     accessFull: (until: string, by: "parent" | "school" | "gift") => `${{ school: "Abonnement offert par ton établissement", parent: "Abonnement offert par ta famille", gift: "Abonnement offert par P2" }[by]}, jusqu'au ${until}. Aucune limite d'activités.`,
@@ -349,15 +350,16 @@ const fr = {
       `Après ${cap} réponses justes dans la journée sur la même compétence, l'XP baisse : passe à une autre compétence pour progresser plus vite.`,
       "Le temps de réponse n'est jamais pris en compte.",
     ],
-    boards: "Classements", boardsIn: "Tu apparais dans les classements sous ton pseudonyme", boardsInEnd: "Ton vrai nom n'y figure jamais.",
-    boardsOut: "Tu n'apparais dans aucun classement. Si tu l'acceptes, seul ton pseudonyme", boardsOutEnd: "sera montré.",
+    boards: "Classements", boardsIn: "Tu apparais dans les classements sous ton nom de combat", boardsInEnd: "Ton vrai nom n'y figure jamais.",
+    boardsOut: "Tu n'apparais dans aucun classement. Si tu l'acceptes, seul ton nom de combat", boardsOutEnd: "sera montré.",
     optOut: "Me retirer des classements", optIn: "Apparaître dans les classements",
   },
+  tournoi: tournoiFr,
   leaderboard: {
-    title: "Classement", intro: "On compte l'XP gagnée : elle vient des bonnes réponses et de la régularité, jamais de la vitesse. Seuls les élèves qui l'ont accepté y figurent, sous leur pseudonyme.",
+    title: "Classement", intro: "On compte l'XP gagnée : elle vient des bonnes réponses et de la régularité, jamais de la vitesse. Chacun y porte son nom de combat, jamais son vrai nom.",
     period: "Période", week: "Cette semaine", all: "Depuis le début", weekOf: (d: string) => `semaine du ${d}`, sinceStart: "depuis le début", computed: (h: string) => ` · calculé à ${h}`,
-    outTitle: "Tu n'apparais pas dans le classement", outText: "Tu peux consulter le classement sans y figurer. Si tu acceptes, seul ton pseudonyme sera visible, et tu pourras te retirer quand tu veux.", join: "Apparaître sous mon pseudonyme",
-    you: " (toi)", empty: "Personne n'a encore gagné d'XP sur cette période.", notYet: (xp: number, n: number) => `Tu as ${xp} XP : pas encore dans les ${n} premiers.`, first: "Gagne tes premières XP de la période pour apparaître.",
+    outTitle: "Tu n'apparais pas dans le classement", outText: "Tu peux consulter le classement sans y figurer. Si tu acceptes, seuls ton nom de combat et ton visage dessiné seront visibles, et tu pourras te retirer quand tu veux.", join: "Entrer dans le classement",
+    you: " (toi)", empty: "Personne n'a encore gagné d'XP sur cette période.", beyond: (r: number, total: number, xp: number) => `Tu es ${r}e sur ${total}, avec ${xp} XP.`, ranked: (n: number) => `${n} élève${s(n, "", "s")} classé${s(n, "", "s")}`, first: "Gagne tes premières XP de la période pour apparaître.",
     none: "Aucun classement n'est disponible pour l'instant.", leave: "Me retirer des classements",
   },
 };
@@ -374,7 +376,7 @@ const en: Messages = {
     roles: { STUDENT: "Student", PARENT: "Parent", TEACHER: "Teacher", SCHOOL_ADMIN: "School", ADMIN: "Administration", REVIEWER: "Review" },
   },
   epreuve: epreuveEn,
-  studentNav: { home: "Home", games: "Games", memo: "Memo", epreuve: "My exam paper", classes: "My classes", rewards: "Rewards", leaderboard: "Leaderboard", family: "My family", account: "My account" },
+  studentNav: { home: "Home", games: "Games", memo: "Memo", epreuve: "My exam paper", classes: "My classes", rewards: "Rewards", leaderboard: "Leaderboard", tournament: "Tournament", family: "My family", account: "My account" },
   classes: {
     title: "My classes",
     intro: "Join your teacher's class with the code they give you, and find your homework here.",
@@ -413,7 +415,7 @@ const en: Messages = {
     title: "Home",
     noLevel: "Class not set",
     hello: (name) => `Hi ${name}!`,
-    pseudonym: "Your nickname:",
+    pseudonym: "Your fighter name:",
     now: { resume: "Your game is waiting", review: "Due for review today", play: "Do this now", boss: "Your class boss is open" },
     reviewTitle: (n) => `${n} skill${pl(n, "", "s")} to refresh`, reviewText: "A few cards are enough. Recalling something just before you forget it is what makes it stick.", reviewGo: "Review my cards",
     accessFull: (until, by) => `${{ school: "Subscription from your school", parent: "Subscription from your family", gift: "Subscription offered by P2" }[by]}, until ${until}. No daily limit.`,
@@ -695,15 +697,16 @@ const en: Messages = {
       `After ${cap} correct answers on the same skill in one day, XP goes down: switch skill to progress faster.`,
       "Answer time is never taken into account.",
     ],
-    boards: "Leaderboards", boardsIn: "You are shown on the leaderboards under your nickname", boardsInEnd: "Your real name never appears.",
-    boardsOut: "You are not on any leaderboard. If you agree, only your nickname", boardsOutEnd: "will be shown.",
+    boards: "Leaderboards", boardsIn: "You are shown on the leaderboards under your fighter name", boardsInEnd: "Your real name never appears.",
+    boardsOut: "You are not on any leaderboard. If you agree, only your fighter name", boardsOutEnd: "will be shown.",
     optOut: "Remove me from leaderboards", optIn: "Show me on leaderboards",
   },
+  tournoi: tournoiEn,
   leaderboard: {
-    title: "Leaderboard", intro: "It counts XP earned: it comes from correct answers and regular work, never from speed. Only students who agreed are shown, under their nickname.",
+    title: "Leaderboard", intro: "It counts XP earned: it comes from correct answers and regular work, never from speed. Everyone appears under a fighter name, never their real name.",
     period: "Period", week: "This week", all: "All time", weekOf: (d) => `week of ${d}`, sinceStart: "all time", computed: (h) => ` · updated at ${h}`,
-    outTitle: "You are not on the leaderboard", outText: "You can look at the leaderboard without being on it. If you agree, only your nickname will be shown, and you can leave whenever you want.", join: "Show my nickname",
-    you: " (you)", empty: "Nobody has earned XP in this period yet.", notYet: (xp, n) => `You have ${xp} XP: not in the top ${n} yet.`, first: "Earn your first XP of the period to appear.",
+    outTitle: "You are not on the leaderboard", outText: "You can look at the leaderboard without being on it. If you agree, only your fighter name and drawn face will be shown, and you can leave whenever you want.", join: "Join the leaderboard",
+    you: " (you)", empty: "Nobody has earned XP in this period yet.", beyond: (r, total, xp) => `You are number ${r} of ${total}, with ${xp} XP.`, ranked: (n) => `${n} student${n === 1 ? "" : "s"} ranked`, first: "Earn your first XP of the period to appear.",
     none: "No leaderboard is available yet.", leave: "Remove me from leaderboards",
   },
 };

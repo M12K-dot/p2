@@ -61,7 +61,7 @@ export function RegisterForm({ kind, programmes }: { kind: Kind; programmes: Pro
       </Field>
       {kind === "STUDENT" ? (
         <Alert tone="info">
-          Nous ne demandons ni ton nom de famille, ni ta date de naissance, ni ton téléphone. Ton prénom n'apparaît jamais dans un classement public : seul un pseudonyme peut y figurer, et seulement si tu l'acceptes.
+          Nous ne demandons ni ton nom de famille, ni ta date de naissance, ni ton téléphone. Dans le classement de ta classe, les autres élèves voient un nom de combat inventé, jamais ton prénom. Tu peux t'en retirer quand tu veux.
         </Alert>
       ) : null}
       <Submit className="w-full" size="lg" variant={kind === "STUDENT" ? "soleil" : "primaire"} pendingLabel="Création du compte…">Créer mon compte</Submit>

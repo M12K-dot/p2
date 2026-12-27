@@ -37,6 +37,9 @@ const PATHS = {
   mission: <><path d="M5 3h14v18H5Z" /><path d="m8 8 1.2 1.200L11.5 7M8 13.500l1.2 1.2 2.3-2.200M14 8.300h2M14 13.800h2M8 18h8" /></>,
   trophee: <><path d="M7 3.500h10V10a5 5 0 0 1-10 0ZM7 5.500H3.500C3.5 9 5 10.5 7.3 11M17 5.500h3.500c0 3.5-1.5 5-3.8 5.500M12 15v3M7.5 20.500h9M9.5 18h5v2.500h-5Z" /></>,
 
+  /** un combattant debout sur l'arène, l'éclair au-dessus */
+  tournoi: <><path d="M2.500 17.500 6 14h12l3.500 3.500-3.500 3.500H6Z" /><path {...plein} d="M13.5 2 7.500 9.500h3.700L10 14.500 16.500 7h-3.900Z" /></>,
+
   // ── correction et actions ──
   juste: <path d="m3.5 13 5.5 6L20.5 5" strokeWidth={2.9} />,
   faux: <path d="m5.5 5.5 13 13M18.5 5.500l-13 13" strokeWidth={2.9} />,

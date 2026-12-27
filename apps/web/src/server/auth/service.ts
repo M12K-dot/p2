@@ -125,11 +125,11 @@ export async function classChoice(tx: Tx, input: { levelId: string; trackId?: st
 /** Profil d'élève rattaché à sa classe et à sa série (inscription, ou création par l'administration). */
 export async function createStudentRow(tx: Tx, userId: string, input: { levelId: string; trackId?: string; displayName: string }) {
   const choice = await classChoice(tx, input);
-  // Mineur par défaut : consentement parental en attente, aucun classement public.
+  // Mineur par défaut : consentement parental en attente. Dans les classements de sa classe, seul un nom de combat inventé est montré ; il peut s'en retirer.
   await tx.student.create({
     data: {
       userId, ...choice,
-      pseudonym: pseudonymFrom(input.displayName), consentStatus: "PENDING",
+      pseudonym: pseudonymFrom(input.displayName), consentStatus: "PENDING", leaderboardOptIn: true,
     },
   });
 }

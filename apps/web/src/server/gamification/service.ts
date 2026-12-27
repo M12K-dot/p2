@@ -1,6 +1,6 @@
 import "server-only";
 import {
-  BadgeCriteria, DEFAULT_REWARD_RULES, GameRules, MissionCriteria, REWARD_TEXT_EN, RewardRules, badgeEarned, badgeProgress, dayBounds, dayKey, levelFromXp,
+  BadgeCriteria, DEFAULT_REWARD_RULES, GameRules, MissionCriteria, REWARD_TEXT_EN, RewardRules, badgeEarned, badgeProgress, dayBounds, dayKey, fighterOf, levelFromXp,
   missionIncrements, pickDaily, starsOf, updateStreak, weekBounds, weekKey, xpForAnswer,
   type BadgeStats, type Difficulty, type MissionMetric, type ProgressEvent,
 } from "@p2/pedagogy";
@@ -290,7 +290,7 @@ function nextMilestone(rules: RewardRules, current: number): { days: number; xp:
 export async function rewardsProfile(userId: string, now = new Date(), lang: Lang = "fr") {
   const rules = await loadRewardRules();
   return asUser(userId, async (tx) => {
-    const student = await tx.student.findUnique({ where: { userId }, select: { pseudonym: true, xpTotal: true, level: true, currentStreak: true, longestStreak: true, lastActivityDate: true, leaderboardOptIn: true } });
+    const student = await tx.student.findUnique({ where: { userId }, select: { pseudonym: true, fighterSeed: true, xpTotal: true, level: true, currentStreak: true, longestStreak: true, lastActivityDate: true, leaderboardOptIn: true } });
     if (!student) return null;
     const lvl = levelFromXp(rules, student.xpTotal);
     // série affichée : cassée si le dernier jour actif est avant-hier ou plus ancien
@@ -313,7 +313,7 @@ export async function rewardsProfile(userId: string, now = new Date(), lang: Lan
       FROM exercise_attempts WHERE student_id = ${userId}::uuid AND created_at >= ${week.start} AND created_at < ${week.end}`).map((r) => r.day));
     const weekXp = await tx.xpTransaction.aggregate({ where: { studentId: userId, createdAt: { gte: week.start, lt: week.end } }, _sum: { amount: true } });
     return {
-      pseudonym: student.pseudonym,
+      pseudonym: student.pseudonym, fighter: fighterOf(student.fighterSeed, lang).name,
       leaderboardOptIn: student.leaderboardOptIn,
       xpTotal: student.xpTotal,
       stars: stats.stars,

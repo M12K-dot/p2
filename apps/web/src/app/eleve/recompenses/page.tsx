@@ -179,8 +179,8 @@ export default async function RecompensesPage() {
         <h2 id="classements" className="text-xl font-bold">{t.boards}</h2>
         <p className="mt-1 max-w-2xl text-encre-2">
           {p.leaderboardOptIn
-            ? <>{t.boardsIn} <span className="font-bold text-encre">{p.pseudonym}</span>. {t.boardsInEnd}</>
-            : <>{t.boardsOut} <span className="font-bold text-encre">{p.pseudonym}</span> {t.boardsOutEnd}</>}
+            ? <>{t.boardsIn} <span className="font-bold text-encre">{p.fighter}</span>. {t.boardsInEnd}</>
+            : <>{t.boardsOut} <span className="font-bold text-encre">{p.fighter}</span> {t.boardsOutEnd}</>}
         </p>
         <form action={leaderboardOptInAction} className="mt-3">
           <input type="hidden" name="optIn" value={p.leaderboardOptIn ? "0" : "1"} />

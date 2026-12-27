@@ -11,7 +11,7 @@ export type NavItem = { href: string; label: string; exact?: boolean; icon?: Ico
 
 const isActive = (path: string, it: NavItem) => (it.exact ? path === it.href : path === it.href || path.startsWith(it.href + "/"));
 /** Pendant une partie, la barre du bas s'efface : l'écran est au jeu. */
-const inGame = (path: string) => path.startsWith("/eleve/partie/");
+const inGame = (path: string) => path.startsWith("/eleve/partie/") || /^\/eleve\/tournoi\/[0-9a-f-]{36}$/.test(path);
 
 /** Barre du haut : en ligne sur ordinateur ; sur téléphone, une rangée qui défile (espaces sans onglets en bas). */
 export function NavLinks({ items, dark, className }: { items: NavItem[]; dark: boolean; className?: string }) {

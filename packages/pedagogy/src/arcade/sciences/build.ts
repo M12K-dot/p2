@@ -218,7 +218,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
       });
       for (const [g, notion] of picks) for (const e of usesAs([g], notion)) pool.set(`${e.generator}/${e.difficulty}`, e);
       last.games.push({
-        code: `${ARCADE_PREFIX}${low(c.level)}-${s}-blanche-${lettresSvt ? "a-" : ""}${n}`, name: L ? `Mock paper ${n}: ${subject}` : `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
+        code: `${ARCADE_PREFIX}${low(c.level)}-${s}${lettresSvt ? "-a" : ""}-blanche-${n}`, name: L ? `Mock paper ${n}: ${subject}` : `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
         pitch: L ? `${picks.length === 12 ? "Twelve" : picks.length} questions on the whole programme, as on exam day. You have five hearts: read each instruction carefully.` : `${picks.length === 12 ? "Douze" : picks.length} questions sur tout le programme, comme le jour du ${exam}. Tu as cinq cœurs : lis bien chaque consigne.`,
         rules: { version: 1, mechanic: "DOOR_SEQUENCE", lives: 5, passScore: 0.6, winAccuracy: 0.5, rounds: picks.map(([g], k) => round(g, `Question ${k + 1}`)) },
       });

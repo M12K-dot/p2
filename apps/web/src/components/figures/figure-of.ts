@@ -35,7 +35,7 @@ const CEP: [RegExp, FigureName][] = [
 /** Sciences de la vie et de la Terre, biologie du secondaire. */
 const BIO: [RegExp, FigureName][] = [
   [/plants-transport/, "plante"], [/heredit|geneti|biotechno|parente/, "adn"], [/nerve|coordination|commander/, "neurone"], [/la-sante$|defen[cs]e|a1a2a3a4a5abi-le-corps/, "defense"], [/blood|movement|transport-and-homeo/, "coeur"], [/exchange/, "poumons"],
-  [/health|sante|nourrir|food|nutrition$/, "sante"], [/planete|terre-et|terre-planete|une-terre/, "globe"], [/environ|ecolog|ecosystem|living-together/, "chaine"], [/plant|vegetal|reproduce/, "plante"], [/elevage|cultures/, "semis"], [/./, "cellule"],
+  [/nourrir|food|nutrition$/, "digestion"], [/health|sante/, "sante"], [/planete|terre-et|terre-planete|une-terre/, "globe"], [/environ|ecolog|ecosystem|living-together/, "chaine"], [/plant|vegetal|reproduce/, "plante"], [/elevage|cultures/, "semis"], [/./, "cellule"],
 ];
 /** Autres matières du CM2 : la figure de la matière, sauf pour les chapitres qui en ont une plus juste. */
 const LETTRES: Record<string, [RegExp, FigureName][]> = {

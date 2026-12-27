@@ -21,11 +21,11 @@ beforeAll(async () => {
 afterAll(() => db?.$disconnect());
 
 describe("inscription", () => {
-  it("élève sans e-mail : identifiant + mot de passe, consentement en attente, pas de classement", async () => {
+  it("élève sans e-mail : identifiant + mot de passe, consentement en attente, classé sous son nom de combat", async () => {
     const { userId } = await registerUser(d, { kind: "STUDENT", username: "awa.n", password: "maths2026ok", displayName: "Awa Ngono", levelId: await levelId(db) });
     const s = await db.student.findUniqueOrThrow({ where: { userId } });
     expect(s.consentStatus).toBe("PENDING");
-    expect(s.leaderboardOptIn).toBe(false);
+    expect(s.leaderboardOptIn).toBe(true); expect(s.fighterSeed).toBeGreaterThan(0);
     expect(s.pseudonym).toMatch(/^Awa#[A-Z0-9]{1,4}$/);
     const u = await db.user.findUniqueOrThrow({ where: { id: userId } });
     expect(u.email).toBeNull();

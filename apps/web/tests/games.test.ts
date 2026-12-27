@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import { asUser, type PrismaClient } from "@p2/db";
-import { GameRules, currentRound, generate, levelFromXp, DEFAULT_REWARD_RULES, type GameState, type SimpleSpec } from "@p2/pedagogy";
+import { GameRules, currentRound, fighterOf, generate, levelFromXp, DEFAULT_REWARD_RULES, type GameState, type SimpleSpec } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedEq2 } from "../../../packages/db/prisma/seed-content";
 
@@ -211,20 +211,22 @@ describe("récompenses", () => {
 });
 
 describe("classements", () => {
-  it("seuls les volontaires apparaissent, sous pseudonyme, jamais sous leur nom", async () => {
-    await gam.setLeaderboardOptIn(ids.a!, true);
+  it("les élèves d'un même niveau sont classés ensemble, sous leur nom de combat, jamais sous leur nom ; qui se retire disparaît", async () => {
+    await gam.setLeaderboardOptIn(ids.c!, false);
     const r = await lb.leaderboards(ids.c!, "ALL_TIME");
     expect(r.optIn).toBe(false);
     const global = r.boards.find((b) => b.scope === "GLOBAL")!;
-    const pa = (await db.student.findUniqueOrThrow({ where: { userId: ids.a! } })).pseudonym;
-    expect(global.entries.map((e) => e.displayName)).toEqual([pa]);
-    expect(JSON.stringify(r)).not.toMatch(/Alpha Vrai Nom|jeu\.alpha/);
+    const sa = await db.student.findUniqueOrThrow({ where: { userId: ids.a! } });
+    expect(global.entries.map((e) => e.displayName)).toContain(fighterOf(sa.fighterSeed).name);
+    expect(global.title).toBe("Tous les élèves de Seconde");
+    expect(JSON.stringify(r)).not.toMatch(/Alpha Vrai Nom|jeu\.alpha|Alpha#/);
+    expect(global.entries.some((e) => e.me)).toBe(false);
     expect(global.me.rank).toBeNull();
   });
   it("se retirer efface sa ligne tout de suite", async () => {
     await gam.setLeaderboardOptIn(ids.a!, false);
     const r = await lb.leaderboards(ids.a!, "ALL_TIME", new Date(Date.now() + 3600_000));
-    expect(r.boards.find((b) => b.scope === "GLOBAL")!.entries).toEqual([]);
+    expect(r.boards.find((b) => b.scope === "GLOBAL")!.entries.some((e) => e.me)).toBe(false);
   });
   it("classement de classe : visible des membres, pas d'un élève d'une autre classe", async () => {
     await gam.setLeaderboardOptIn(ids.a!, true);

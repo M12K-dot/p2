@@ -11,8 +11,8 @@ type Spot = { x: number; y: number; w: number };
 /** Places sur la pierre, en % de la scène : deux ou trois rangs, les premiers devant et plus grands. */
 export function spots(n: number): Spot[] {
   const rows: [count: number, y: number, w: number, spread: number][] =
-    n <= 1 ? [[1, 74, 34, 0]] : n === 2 ? [[2, 74, 28, 46]] : n <= 4 ? [[Math.min(2, n - 2), 57, 18, 34], [2, 78, 22, 54]] : n <= 8 ? [[n - 4, 53, 13.5, 56], [4, 77, 16.5, 72]]
-      : [[Math.max(0, n - 11), 46, 10.5, 56], [5, 61, 12, 70], [6, 79, 13.5, 80]];
+    n <= 1 ? [[1, 76, 30, 0]] : n === 2 ? [[2, 76, 25, 46]] : n <= 4 ? [[n - 2, 54, 15, 34], [2, 80, 20, 54]] : n <= 8 ? [[n - 4, 50, 12.5, 56], [4, 79, 16, 72]]
+      : [[Math.max(0, n - 11), 41, 10, 56], [5, 59, 11.5, 70], [6, 80, 13, 80]];
   // le premier de la liste au milieu du premier rang
   return rows.reverse().flatMap(([count, y, w, spread]) => {
     const xs = Array.from({ length: count }, (_, i) => 50 + (count > 1 ? -spread / 2 + (spread * i) / (count - 1) : 0));
@@ -30,7 +30,7 @@ const CHUNKS = [
 
 function Stone({ broken }: { broken: number }) {
   return (
-    <svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+    <svg viewBox="0 30 360 200" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
       {/* traits de vitesse, vers le centre */}
       <g fill="#2c3a36">
         {Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * 2 * Math.PI + (i % 3) * 0.05, r = 95 + ((i * 47) % 60), d = 0.014 + (i % 4) * 0.007, p = (k: number, R: number) => `${(180 + R * Math.cos(k) * 1.35).toFixed(1)} ${(96 + R * Math.sin(k)).toFixed(1)}`; return <path key={i} d={`M${p(a, r)}L${p(a - d, 330)}L${p(a + d, 330)}Z`} />; })}
@@ -60,7 +60,7 @@ export function Scene({ fighters, broken = 0, shake = false, places, labels = tr
   // l'élève toujours au premier rang, au centre
   const order = [...fighters].sort((a, b) => Number(b.me) - Number(a.me)).slice(0, n);
   return (
-    <div role="img" aria-label={label} className={cn("tableau relative aspect-[360/240] w-full overflow-hidden", className)}>
+    <div role="img" aria-label={label} className={cn("tableau relative aspect-[360/200] w-full overflow-hidden", className)}>
       <div className={cn("absolute inset-0", shake && "animate-impact")}>
         <Stone broken={Math.min(3, broken)} />
         {at.map((s, i) => {
@@ -71,7 +71,7 @@ export function Scene({ fighters, broken = 0, shake = false, places, labels = tr
                 <span className={cn("block", f.falling && "animate-chute")}>
                   {f.me ? <svg viewBox="0 0 20 10" className="mx-auto -mb-0.5 block w-1/3" aria-hidden><path d="M1 1h18l-9 8Z" fill="#f6d55c" stroke={INK} strokeWidth="1.500" /></svg> : null}
                   <Portrait look={f.look} aura={f.aura} />
-                  {labels && n <= 8 ? <span className={cn("absolute top-full left-1/2 -translate-x-1/2 -translate-y-1 rounded-[2px] px-1.5 text-[0.700rem] leading-tight font-bold whitespace-nowrap", f.me ? "bg-craie-jaune text-encre" : "bg-ndop-950 text-craie-blanche")}>{f.short}</span> : null}
+                  {labels && n <= 8 && (n <= 5 || i < 4) ? <span className={cn("absolute top-full left-1/2 -translate-x-1/2 -translate-y-1 rounded-[2px] px-1.5 text-[0.700rem] leading-tight font-bold whitespace-nowrap", f.me ? "bg-craie-jaune text-encre" : "bg-ndop-950 text-craie-blanche")}>{f.short}</span> : null}
                 </span>
               ) : <svg viewBox="0 0 100 100" aria-hidden className="block"><ellipse cx="50" cy="94" rx="34" ry="6" fill="none" stroke="#5c6b65" strokeWidth="3" strokeDasharray="7 7" /></svg>}
             </span>

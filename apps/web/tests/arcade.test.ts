@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
 import { ARCADE_CHAPTERS } from "@p2/pedagogy/arcade-content";
-import { CLASSES, GameRules, currentRound, generate, type AnswerSpec, type GameState } from "@p2/pedagogy";
+import { fighterOf, CLASSES, GameRules, currentRound, generate, type AnswerSpec, type GameState } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedEq2 } from "../../../packages/db/prisma/seed-content";
@@ -357,8 +357,13 @@ describe("classement par niveau scolaire", () => {
     const later = new Date(Date.now() + 3600_000), names = async (id: string) => (await lb.leaderboards(id, "ALL_TIME", later)).boards.filter((x) => x.scope === "GLOBAL");
     const [ba] = await names(a), [bb] = await names(b);
     expect(ba!.title).toBe("Tous les élèves de CM2");
-    expect(ba!.entries).toHaveLength(1);
-    expect(bb!.entries).toHaveLength(1);
-    expect(ba!.entries[0]!.displayName).not.toBe(bb!.entries[0]!.displayName);
+    const nameOf = async (id: string) => fighterOf((await db.student.findUniqueOrThrow({ where: { userId: id } })).fighterSeed).name;
+    expect(ba!.entries.filter((e) => e.me).map((e) => e.displayName)).toEqual([await nameOf(a)]);
+    expect(bb!.entries.filter((e) => e.me).map((e) => e.displayName)).toEqual([await nameOf(b)]);
+    // aucun élève d'un autre niveau dans la liste
+    const cm2 = await db.leaderboardEntry.findMany({ where: { leaderboardId: ba!.id }, select: { studentId: true } });
+    expect(cm2.map((e) => e.studentId)).not.toContain(b);
+    const levels = await db.student.findMany({ where: { userId: { in: cm2.map((e) => e.studentId) } }, select: { academicLevelId: true } });
+    expect(new Set(levels.map((l) => l.academicLevelId)).size).toBe(1);
   });
 });

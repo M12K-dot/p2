@@ -170,7 +170,7 @@ function Strip({ view, a }: { view: ArenaView; a: AssaultView }) {
     <div className="tableau flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] py-2 pr-4 pl-3">
       <Portrait look={me.look} aura={me.aura} className="w-20 shrink-0 sm:w-24" />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-lg leading-tight font-bold">{me.name}</p>
+        <p className="font-display text-lg leading-tight font-bold">{me.name}</p>
         <p className="text-sm text-craie-blanche/85">{t.aura[me.aura]}{me.aura === 0 ? <span className="max-sm:hidden">. {t.auraNote}</span> : null}</p>
         <ol className="mt-2 flex max-w-56 gap-1.5" aria-label={t.blow(Math.min(a.total, a.results.length + 1), a.total)}>
           {Array.from({ length: a.total }, (_, i) => { const r = a.results[i]; return <li key={i} aria-hidden className={cn("h-3 flex-1 rounded-[2px] border-[1.5px]", r ? (r.score >= 1 ? "border-craie-jaune bg-craie-jaune" : r.score > 0 ? "border-craie-jaune bg-craie-jaune/40" : "border-craie-rose bg-craie-rose/50") : "border-craie-blanche/50")} />; })}
@@ -202,7 +202,7 @@ function Reveal({ view, round, onNext }: { view: ArenaView; round: number; onNex
           return (
             <li key={f.id} className={cn("flex items-center gap-3 border-b border-carreau py-1.5 pr-2", f.me && "bg-soleil-100 font-bold", out && !f.me && "text-encre-3")}>
               <Portrait look={f.look} className={cn("w-11 shrink-0", out && "grayscale")} />
-              <span className="min-w-0 flex-1"><span className="block truncate leading-tight">{f.name}{f.me ? ` (${t.result.you})` : ""}</span><span className="mt-1 block h-1.5 rounded-[1px] bg-craie-2"><span className={cn("block h-full rounded-[1px]", out ? "bg-piment-500" : "bg-ndop-600")} style={{ width: `${(p / max) * 100}%` }} /></span></span>
+              <span className="min-w-0 flex-1"><span className="block leading-tight">{f.name}{f.me ? ` (${t.result.you})` : ""}</span><span className="mt-1 block h-1.5 rounded-[1px] bg-craie-2"><span className={cn("block h-full rounded-[1px]", out ? "bg-piment-500" : "bg-ndop-600")} style={{ width: `${(p / max) * 100}%` }} /></span></span>
               <span className="w-20 shrink-0 text-right leading-tight tabular-nums">{p}{out ? <span className="block text-xs font-semibold text-piment-700">{t.falls}</span> : null}</span>
             </li>
           );
@@ -235,7 +235,7 @@ function Finish({ view }: { view: ArenaView }) {
           <li key={f.id} className={cn("flex items-center gap-3 border-b border-carreau py-1.5 pr-2", f.me && "bg-soleil-100 font-bold")}>
             <span className={cn("w-9 shrink-0 text-center font-display text-xl font-bold tabular-nums", (f.rank ?? 99) <= 3 ? "text-laterite-600" : "text-encre-2")}>{f.rank}</span>
             <Portrait look={f.look} className="w-11 shrink-0" />
-            <span className="min-w-0 flex-1 leading-tight"><span className="block truncate">{f.name}{f.me ? ` (${t.result.you})` : ""}</span>{f.out ? <span className="block text-sm font-normal text-encre-3">{t.fallen(f.out)}</span> : null}</span>
+            <span className="min-w-0 flex-1 leading-tight"><span className="block">{f.name}{f.me ? ` (${t.result.you})` : ""}</span>{f.out ? <span className="block text-sm font-normal text-encre-3">{t.fallen(f.out)}</span> : null}</span>
             <span className="tabular-nums">{f.power}</span>
           </li>
         ))}

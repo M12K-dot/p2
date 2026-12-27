@@ -25,7 +25,7 @@
  * Quatre plateaux par notion. Le jeu de base et les trois scènes les prennent
  * à tour de rôle : d'un niveau à l'autre, l'exercice change et s'allonge.
  */
-import { order } from "../../core";
+import { makeCtx, order } from "../../core";
 import type { Scene, Scenes } from "../cas-kit";
 import { type Item, type SciDef, type Shape, type Spot, type Two, bars, body, def, dial, disc, gauge, lab, legende, path, relier, suite, tri, txt } from "../kit";
 import { CARTES } from "../secondaire/cartes";
@@ -172,6 +172,8 @@ const sorte = (k: string) => (k === "P" ? "O" : k === "V" ? "X" : k === "A" || k
 export function fiches(subject: string, text: string, o: { level?: "CM2" | "CLASS_6"; libre?: boolean; classe?: Classe } = {}): Fiches {
   const en = o.level === "CLASS_6";
   const defs: Record<string, SciDef> = {}, scenes: Record<string, readonly Scene[]> = {}, sec = o.classe, programme = [sec ? `@ ${sec.curriculum} ${sec.level} ${subject} ${sec.tracks ?? "-"}` : en ? `@ CM-EN CLASS_6 ${subject} -` : `@ CM-FR CM2 ${subject} -`];
+  // cours de langue : les mots ajoutés par P2 (deux-points, étapes cachées, étiquettes de schéma) sont dans la langue étudiée
+  const langue = !sec ? null : sec.curriculum === "CM-EN" && subject === "FRENCH" ? makeCtx("fr") : subject === "ANGLAIS" && !["SIXIEME", "CINQUIEME"].includes(sec.level) ? makeCtx("en") : null;
   let lesson: { id: string; title: string; gens: string[]; sortes: Set<string> } | null = null, notion: { name: string; title: string; hints: Two[]; boards: { kind: string; head: string; rows: string[] }[] } | null = null;
   const closeNotion = () => {
     if (!notion) return;
@@ -181,7 +183,7 @@ export function fiches(subject: string, text: string, o: { level?: "CM2" | "CLAS
     if (sec) for (const x of n.boards) for (const l of x.rows) if (l.includes(" :: ") || l.startsWith("+ ")) for (const w of l.replace(/^.*? :: /, "").split(" ; ")) if (/ ~ .*[^.!?…»)]$/.test(w) || w.split("«").length !== w.split("»").length) throw new Error(`${n.name} : étiquette coupée par un point-virgule, ou explication sans point : ${w}`);
     if (sec) { const k = new Set(n.boards.map((x) => sorte(x.kind))); if (k.size < 3) throw new Error(`${n.name} : trois sortes de plateaux au moins, ${[...k].join("")} trouvées`); k.forEach((x) => lesson!.sortes.add(x)); }
     if (Object.hasOwn(defs, n.name)) throw new Error(`notion en double : ${n.name}`);
-    const turn = (k: number): Scene => (r, d, c) => b[(k + d - 1) % 4]!(r, d, c);
+    const turn = (k: number): Scene => (r, d, c) => b[(k + d - 1) % 4]!(r, d, langue ?? c);
     defs[n.name] = def(n.title, n.title, turn(0)); scenes[n.name] = [turn(1), turn(2), turn(3)];
     lesson!.gens.push(n.name); notion = null;
   };

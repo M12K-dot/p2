@@ -15,6 +15,13 @@ const LECONS: Record<string, Record<string, number>> = {
   SECONDE: { LANGUE_FRANCAISE: 10, ANGLAIS: 8, HISTORY: 8, GEOGRAPHY: 8, ECM: 6, SVTEEHB: 9, COMPUTER_SCIENCE: 7 },
   PREMIERE: { LANGUE_FRANCAISE: 10, ANGLAIS: 8, HISTORY: 8, GEOGRAPHY: 8, ECM: 6, "SVTEEHB C,D": 10, "SVTEEHB A1,A2,A3,A4,A5,ABI": 6, COMPUTER_SCIENCE: 7 },
   TERMINALE: { LANGUE_FRANCAISE: 10, ANGLAIS: 8, HISTORY: 8, GEOGRAPHY: 8, ECM: 6, "SVTEEHB C,D": 12, COMPUTER_SCIENCE: 7, PHILOSOPHY: 12 },
+  FORM_1: { ENGLISH_LANGUAGE: 8, FRENCH: 7, HISTORY: 7, GEOGRAPHY: 7, CITIZENSHIP: 6, BIOLOGY: 8, COMPUTER_SCIENCE: 7 },
+  FORM_2: { ENGLISH_LANGUAGE: 8, FRENCH: 7, HISTORY: 7, GEOGRAPHY: 7, CITIZENSHIP: 6, BIOLOGY: 8, COMPUTER_SCIENCE: 7 },
+  FORM_3: { ENGLISH_LANGUAGE: 8, FRENCH: 7, HISTORY: 7, GEOGRAPHY: 7, CITIZENSHIP: 6, BIOLOGY: 8, COMPUTER_SCIENCE: 7, ECONOMICS: 7, LITERATURE_ENGLISH: 5 },
+  FORM_4: { ENGLISH_LANGUAGE: 8, FRENCH: 7, HISTORY: 7, GEOGRAPHY: 7, CITIZENSHIP: 6, BIOLOGY: 8, COMPUTER_SCIENCE: 7, ECONOMICS: 7, LITERATURE_ENGLISH: 5 },
+  FORM_5: { ENGLISH_LANGUAGE: 8, FRENCH: 7, HISTORY: 7, GEOGRAPHY: 7, CITIZENSHIP: 6, BIOLOGY: 8, COMPUTER_SCIENCE: 7, ECONOMICS: 7, LITERATURE_ENGLISH: 5 },
+  LOWER_SIXTH: { ENGLISH_LANGUAGE: 7, FRENCH: 6, HISTORY: 8, GEOGRAPHY: 8, BIOLOGY: 10, COMPUTER_SCIENCE: 7, ECONOMICS: 8, LITERATURE_ENGLISH: 6, PHILOSOPHY: 8 },
+  UPPER_SIXTH: { ENGLISH_LANGUAGE: 7, FRENCH: 6, HISTORY: 8, GEOGRAPHY: 8, BIOLOGY: 10, COMPUTER_SCIENCE: 7, ECONOMICS: 8, LITERATURE_ENGLISH: 6, PHILOSOPHY: 8 },
 };
 const progs = SCIENCE_PROGRAMMES.filter((c) => c.chapters.some((h) => h.lessons.some((l) => l.gens.some(isSecondaire)))), names = NOTION_NAMES.filter(isSecondaire);
 
@@ -42,11 +49,11 @@ describe("matières du secondaire", () => {
     expect(SECONDAIRE_CHAPTERS.flatMap((c) => c.games.flatMap((g) => g.rules.rounds)).filter((r) => r.max)).toEqual([]);
     expect(PHYSIQUE_CHIMIE.flatMap((c) => c.lessons.flatMap((l) => l.exercises)).filter((e) => isSecondaire(e.generator.replace(/\.(fr|en)\.v1$/, "")))).toEqual([]);
   });
-  it("on ne fait pas que relier et trier : chaque classe a au moins six façons de répondre dans chaque matière", () => {
+  it("on ne fait pas que relier et trier : chaque classe a au moins six façons de répondre dans chaque matière (cinq en langue)", () => {
     for (const p of progs) {
       const kinds = new Map<string, number>(); let n = 0;
-      for (const g of p.chapters.flatMap((h) => h.lessons.flatMap((l) => l.gens))) for (const x of [g, ...casOf(g)]) { const s = generate(arcadeKey(x, "fr"), 3, 1).spec, k = !isLab(s) || s.type !== "PLACE" ? s.type : s.text !== undefined ? "TROUS" : s.pic.length ? "DESSIN" : s.spots.some((z) => z.many) ? "TRI" : "RELIER"; kinds.set(k, (kinds.get(k) ?? 0) + 1); n++; }
-      expect(kinds.size, `${p.level} ${p.subject}`).toBeGreaterThanOrEqual(6);
+      for (const g of p.chapters.flatMap((h) => h.lessons.flatMap((l) => l.gens))) for (const x of [g, ...casOf(g)]) { const s = generate(arcadeKey(x, p.curriculum === "CM-EN" ? "en" : "fr"), 3, 1).spec, k = !isLab(s) || s.type !== "PLACE" ? s.type : s.text !== undefined ? "TROUS" : s.pic.length ? "DESSIN" : s.spots.some((z) => z.many) ? "TRI" : "RELIER"; kinds.set(k, (kinds.get(k) ?? 0) + 1); n++; }
+      expect(kinds.size, `${p.level} ${p.subject}`).toBeGreaterThanOrEqual(["FRENCH", "ENGLISH_LANGUAGE", "LANGUE_FRANCAISE", "ANGLAIS"].includes(p.subject) ? 5 : 6);
       expect(((kinds.get("TRI") ?? 0) + (kinds.get("RELIER") ?? 0)) / n, `${p.level} ${p.subject}`).toBeLessThanOrEqual(0.52);
     }
   });

@@ -47,10 +47,10 @@ export const PLAYERS: Record<string, (v: View) => unknown> = {
     const share = w.options.map((_, d) => d).find((d) => w.mine.some((f) => f.d === d && !f.shared)); if (share !== undefined) return { share };
     const d = w.options.map((_, k) => k).sort((a, b) => open(b).length - open(a).length)[0]!; return { ask: v.seats.map((s) => s.i).filter((i) => i !== v.me)[w.round % (v.seats.length - 1)]!, d };
   },
+  // une lecture attentive : on vérifie d'abord, puis on nomme l'erreur qu'on lit
   "le-faux-coupable": (v) => {
-    const w = v.world as ombres.FauxView, bad = w.notes.findIndex((n) => n === false); if (w.bare) { const [step, kind] = Array.from({ length: 30 }, (_, i) => [i % 6, Math.floor(i / 6)] as const).find(([x, k]) => !w.tried.some((t) => t.step === x && t.kind === k))!; return { denounce: step, kind }; }
-    if (bad < 0) return { examine: w.notes.findIndex((n) => n === null) };
-    return { denounce: bad, kind: [0, 1, 2, 3, 4].find((k) => !w.tried.some((t) => t.step === bad && t.kind === k)) ?? 0 };
+    const w = v.world as ombres.FauxView, read = (i: number) => ombres.FLAWS[i]![w.report.lines[i]!]!, bad = w.bare ? w.report.lines.findIndex((_, i) => read(i) !== null) : w.notes.findIndex((n) => n === false);
+    return bad < 0 ? { examine: w.notes.findIndex((n) => n === null) } : { denounce: bad, kind: read(bad) };
   },
   "le-dossier-incomplet": (v) => {
     const w = v.world as ombres.DossierView, slot = w.holes.findIndex((h) => h.put === null), at = w.holes[slot]!.at, before = w.pages[at - 1]?.b, after = w.pages[at + 1]?.a, joins = (a?: ombres.BurntEdge, b?: ombres.BurntEdge) => !a || !b || a.every((x, i) => x === null || b[i] === null || x === b[i]);

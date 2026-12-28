@@ -113,7 +113,8 @@ describe.each(MODES)("%s", (mode) => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 0, short: false } }); await U.joinByCode(u.ben!, (await view("awa", id)).code!, now()); await U.startMatch(u.awa!, id, now());
     const v = await view("awa", id); await U.choose(u.awa!, id, v.turn, outgoing(PLAYERS[mode]!(v) as never), now());
     for (const [k, raw] of [["awa", JSON.stringify(await view("awa", id))], ["ben", JSON.stringify(await view("ben", id))]] as const) {
-      expect(raw).not.toMatch(/Vrainom|ombre\.[a-z]|"skill"|"expected"|"seed"|studentId|"bot"|solution/i); for (const w of ["awa", "ben"]) expect(raw).not.toContain(u[w]!);
+      expect(raw).not.toMatch(/Vrainom|\bombre\.(awa|ben|cid|dia|eve|kim)/i); // un énoncé peut contenir le mot « solution » : ce sont les champs qu'on surveille
+      const fields = new Set<string>(); JSON.parse(raw, (key, value: unknown) => { fields.add(key); return value; }); for (const x of ["skill", "expected", "correct", "seed", "studentId", "userId", "bot", "solution", "engine"]) expect(fields.has(x), x).toBe(false); for (const w of ["awa", "ben"]) expect(raw).not.toContain(u[w]!);
       const w = (await view(k, id)).world as Record<string, unknown>; for (const f of ["culprit", "liar", "spy", "den", "lure", "grid", "key", "plain", "last"]) if (f in w && typeof w[f] !== "boolean") expect(w[f]).toBeNull();
       if (mode === "l-infiltre") expect(w.secret === null).toBe(w.mine !== "infiltre");
       if (mode === "le-code-secret") expect((w as unknown as ombres.CodeView).signs.fr.every((x) => !x?.c)).toBe(true);

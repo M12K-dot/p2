@@ -57,6 +57,19 @@ Grande Promotion). Huit modes se jouent par équipes de trois, avec l'écharpe p
 - **Essais** : `apps/web/tests/trois-epreuves.test.ts` (service), `trois-epreuves-ecrans.test.ts` (l'écran joué au doigt),
   `e2e/17-trois-epreuves.mjs`. `EPREUVES=mode1,mode2` n'en joue qu'une partie.
 
+## Le Bureau des Ombres
+
+Quinze enquêtes dans une ville-port, Port-Brume : déduction, rôles cachés et coopération.
+
+- **Règles** : `packages/pedagogy/src/univers/bureau-des-ombres`, un fichier par mode, `affaire.ts` pour ce qu'ils partagent. Le Cas
+  impossible change de chapitre chaque semaine et range un sceau au casier (`Engine.trophy`).
+- **Scènes** : `packages/game/src/bureau-des-ombres`. **Pages** : `apps/web/src/components/univers/bureau-des-ombres`.
+- **Textes** : `apps/web/src/i18n/bureau-des-ombres*.ts`. Les phrases de la conférence de presse et du faux coupable suivent l'ordre
+  des moteurs ; un essai le vérifie.
+- **Réponse ratée** : elle ne lance rien. Dans les modes à rôle caché, toute la table attend ensemble, sauf si le seul élève est la
+  personne cachée. Essais : `packages/pedagogy/tests/bureau-des-ombres-rate.test.ts`.
+- **Noms des réglages** : `ruleLabel(univers, réglage)`, car un même réglage n'a pas toujours le même sens d'un univers à l'autre.
+
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.

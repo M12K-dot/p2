@@ -451,6 +451,7 @@ async function reward(id: string): Promise<void> {
       if (played.won) items.add(m.mode.code);
       const kind = (m.secret?.state as unknown as Secret | undefined)?.engine as { kind?: number } | undefined;
       if (played.won && m.mode.code === "la-cible" && typeof kind?.kind === "number") items.add(`cible-${kind.kind}`);
+      const trophy = played.won && kind ? engineOf(m.mode.universe.code, m.mode.code)?.trophy?.(kind) : undefined; if (trophy) items.add(trophy);
       const data = { points: (old?.points ?? 0) + points, items: [...items], best: { ...best, [m.mode.code]: { played: b.played + 1, won: b.won + Number(played.won), stars: Math.max(b.stars, played.stars), score: Math.max(b.score, seat.score ?? 0) } } as Json };
       await tx.universeProgress.upsert({ where, create: { ...where.studentId_universeId, ...data }, update: data });
     }, { timeout: 15_000 });

@@ -3,7 +3,7 @@
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
-import { ENGINES, UNIVERSES } from "@p2/pedagogy";
+import { ENGINES, UNIVERSES, ombres } from "@p2/pedagogy";
 import type { createPrisma, Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -15,6 +15,7 @@ const EN: Record<string, string> = {
   "trois-epreuves/examen-ecrit": "Written Exam", "trois-epreuves/foret-de-la-mort": "Forest of Death", "trois-epreuves/parchemins-sacres": "Sacred Scrolls", "trois-epreuves/eliminatoires": "Qualifiers",
   "trois-epreuves/tournoi-final": "Final Tournament", "trois-epreuves/equipes-de-trois": "Teams of Three", "trois-epreuves/champ-des-pieges": "Field of Traps", "trois-epreuves/mission-d-infiltration": "Night Watch",
   "trois-epreuves/test-de-strategie": "Strategy Test", "trois-epreuves/mission-de-livraison": "Delivery Mission", "trois-epreuves/voile-d-illusion": "Veil of Illusion", "trois-epreuves/la-grande-promotion": "The Great Promotion",
+  ...ombres.BUREAU_EN,
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 

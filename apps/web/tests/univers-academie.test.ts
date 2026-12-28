@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
-import { ENGINES, Rng, UNIVERSES, engineOf, type generate } from "@p2/pedagogy";
+import { ENGINES, Rng, UNIVERSES, engineOf, generate, grade } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
@@ -43,7 +43,9 @@ const view = async (who: string, id: string, open = false) => (await U.matchView
 type V = Awaited<ReturnType<typeof view>>;
 /** Un choix permis, pris par la même tête qu'un guerrier de l'arène. */
 async function pick(id: string, v: V) { const s = (await db.matchState.findUniqueOrThrow({ where: { matchId: id } })).state as { engine: unknown }; return engineOf(A, v.mode)!.bot(s.engine, v.me!, new Rng(v.turn * 97 + v.me!)); }
-async function reply(who: string, id: string, good: boolean) { const t = await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } }), q = t.question as { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3 }; return answerTo(q.generator, q.seed, q.difficulty, good); }
+async function reply(who: string, id: string, good: boolean) { const t = await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } }), q = t.question as { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3 }; try { return answerTo(q.generator, q.seed, q.difficulty, good); } catch (e) {
+  // un petit montage à deux pièces : la seule mauvaise réponse est l'autre pièce
+  const juste = String(answerTo(q.generator, q.seed, q.difficulty, true)); for (const x of "abcd") { const v = juste.replace(/=\w/, `=${x}`); const g = grade(generate(q.generator, q.seed, q.difficulty).spec, v); if (g.status === "graded" && !g.correct) return v; } throw e; } }
 async function turn(who: string, id: string, good: boolean): Promise<V> {
   let v = await view(who, id);
   if (v.step === "choose") { await U.choose(u[who]!, id, v.turn, await pick(id, v), tick()); v = await view(who, id); }

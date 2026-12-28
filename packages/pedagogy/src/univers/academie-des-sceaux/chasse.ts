@@ -14,8 +14,8 @@ import { CLAIRIERES, ESPECES, LARGE, distance, voisines } from "./noms";
 import { together } from "./souffle";
 
 export const ChasseRules = z.object({
-  rounds: z.int().min(6).max(20).default(14), shortRounds: z.int().min(5).max(14).default(8), goal: z.int().min(1).max(5).default(2), shortGoal: z.int().min(1).max(3).default(1), /** Joueurs pour un fléau de plus dans la forêt. */ pack: z.int().min(3).max(20).default(4),
-  reach: z.int().min(1).max(4).default(3), /** Âge auquel une trace s'efface. */ fade: z.int().min(2).max(8).default(6), /** Manches où il reste acculé. */ held: z.int().min(1).max(3).default(3), /** Envie de continuer tout droit. */ straight: z.number().min(0).max(1).default(0.8),
+  rounds: z.int().min(6).max(24).default(18), shortRounds: z.int().min(5).max(16).default(12), goal: z.int().min(1).max(5).default(3), shortGoal: z.int().min(1).max(4).default(2), /** Joueurs pour un fléau de plus dans la forêt. */ pack: z.int().min(3).max(20).default(4),
+  reach: z.int().min(1).max(4).default(3), /** Âge auquel une trace s'efface. */ fade: z.int().min(2).max(8).default(6), /** Manches où il reste acculé. */ held: z.int().min(1).max(3).default(3), /** Envie de continuer tout droit. */ straight: z.number().min(0).max(1).default(0.9),
   track: z.int().min(0).max(20).default(5), corner: z.int().min(0).max(30).default(10), named: z.int().min(1).max(40).default(14),
 });
 type R = z.infer<typeof ChasseRules>;

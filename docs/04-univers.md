@@ -5,7 +5,8 @@
 - **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
 - **Univers ouvert** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
-  La Mission Secrète, Infiltration. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+  La Mission Secrète, Infiltration.
+- **Univers prêt à ouvrir** : Les Trois Épreuves, ses douze modes. Voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 ## Une partie
 
@@ -35,6 +36,22 @@ enregistrement crée une version ; les parties commencées gardent la leur, et o
 3. Dessiner sa scène dans `packages/game/src/<univers>` et la regarder dans le banc (`npm -w @p2/game run dev`).
 4. Ajouter ses textes français et anglais dans `apps/web/src/i18n/univers.ts`, ses choix et son récit dans les composants de l'univers.
 5. Relancer les essais du serveur (`apps/web/tests/univers.test.ts`) et le parcours `e2e/16-univers.mjs`.
+
+## Les Trois Épreuves
+
+Douze modes, trois épreuves : l'écrit (Examen Écrit, Voile d'Illusion, Test de Stratégie, Équipes de Trois), la forêt (Forêt de la
+Mort, Parchemins Sacrés, Champ des Pièges, Mission d'Infiltration, Mission de Livraison), l'arène (Éliminatoires, Tournoi Final, La
+Grande Promotion). Huit modes se jouent par équipes de trois, avec l'écharpe pour couleur d'équipe.
+
+- **Règles** : `packages/pedagogy/src/univers/trois-epreuves`, un fichier par mode. `Engine.by` complète les équipes au multiple de
+  trois. `Demand.shared` donne la même question à toute l'équipe (synchro, dixième question). `Demand.copy` donne une copie à juger,
+  juste ou fausse (`univers/copie.ts`) : le navigateur n'apprend qu'à la correction si elle l'était.
+- **Scènes** : `packages/game/src/trois-epreuves`. `encre.ts` tient le trait, les couleurs et les décors, `personnages.ts` les
+  visages, `scene.ts` la base commune. Chaque scène peint son paysage à la taille de l'écran.
+- **Images fixes** (val, étapes, sentiers) : `npx tsx packages/game/scripts/images-epreuves.mts`, après avoir changé un décor.
+- **Pages et textes** : `apps/web/src/components/univers/trois-epreuves`, `apps/web/src/i18n/trois-epreuves.ts`.
+- **Essais** : `apps/web/tests/trois-epreuves.test.ts` (service), `trois-epreuves-ecrans.test.ts` (l'écran joué au doigt),
+  `e2e/17-trois-epreuves.mjs`. `EPREUVES=mode1,mode2` n'en joue qu'une partie.
 
 ## Mise en ligne
 

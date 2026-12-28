@@ -131,8 +131,8 @@ export abstract class SparkScene extends Phaser.Scene {
   protected loop(targets: object | object[], props: Record<string, unknown>, ms: number, o: { yoyo?: boolean; ease?: string } = {}) { if (!this.o.reduced) this.tweens.add({ targets, ...props, duration: ms, yoyo: o.yoyo ?? true, repeat: -1, ease: o.ease ?? "Sine.easeInOut" }); }
   protected wait(ms: number) { return new Promise<void>((r) => this.time.delayedCall(this.o.reduced ? Math.min(60, ms) : ms, () => r())); }
   protected move(targets: object | object[], props: Record<string, unknown>, ms: number, ease = "Cubic.easeInOut") { return new Promise<void>((r) => { const w = this.tweens.add({ targets, ...props, duration: this.o.reduced ? 1 : ms, ease, onComplete: () => r() }); if (!w) r(); }); }
-  /** Un artisan saute sur place : il vient d'agir. */
-  protected hop(i?: number) { const c = this.crew.get(i ?? -1); if (c && !this.o.reduced) this.tweens.add({ targets: c.img, y: c.img.y - 11, duration: 120, yoyo: true, ease: "Quad.easeOut" }); }
+  /** Un artisan agit : il saute sur place et son nom s'affiche. Jamais appelé sur une réponse ratée. */
+  protected hop(i?: number) { const c = this.crew.get(i ?? -1); if (c) this.tag(c.x, c.y + 24, i); if (c && !this.o.reduced) this.tweens.add({ targets: c.img, y: c.img.y - 11, duration: 120, yoyo: true, ease: "Quad.easeOut" }); }
   /** Une gerbe d'étincelles : la signature de l'univers. */
   protected sparks(x: number, y: number, n = 10, color: string = M.soufre) {
     if (this.o.reduced) return;
@@ -149,6 +149,12 @@ export abstract class SparkScene extends Phaser.Scene {
     const q = this.plate(Math.max(30, Math.min(this.W - 30, x)), Math.max(16, y), s, { size, bg }).setDepth(850);
     if (this.o.reduced) return; q.setScale(0.3); this.tweens.add({ targets: q, scale: 1, y: Math.max(14, y - 20), duration: 240, ease: "Back.easeOut" }); this.tweens.add({ targets: q, alpha: 0, delay: 950, duration: 240 });
   }
+  /** Le nom de qui vient d'agir, le temps de son action. */
+  protected tag(x: number, y: number, i?: number) {
+    const s = this.m.seats[i ?? -1]; if (!s) return; const q = this.plate(0, 0, s.short, { size: this.big ? 13 : 10.5, bg: s.me ? M.soufre : M.craie }).setDepth(845), half = q.width / 2 + 4;
+    q.setPosition(Math.max(half, Math.min(this.W - half, x)), Math.min(this.H - 12, y + ((i ?? 0) % 2 ? 0 : q.height + 2))); if (!this.o.reduced) this.tweens.add({ targets: q, alpha: 0, delay: 1100, duration: 260, onComplete: () => q.destroy() });
+  }
+  /** Une réponse ratée : une croix au-dessus de l'artisan, et rien d'autre ne part ni ne bouge. */
   protected miss(i?: number) { const c = this.from(i); this.o.sound("rate"); this.pop(c.x, c.y - 24, "×", M.cinabre, 15); }
   protected shake(n = 6) { if (!this.o.reduced) this.cameras.main.shake(220, (n * this.k) / this.scale.width); }
   protected veil(color: string, a = 0.7, ms = 320) { if (this.o.reduced) return; const r = this.add.rectangle(0, 0, this.W, this.H, hex(color), a).setOrigin(0).setDepth(890); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }

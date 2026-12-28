@@ -38,10 +38,10 @@ export class ArbreScene extends SparkScene {
   }
   protected async tell(ev: SceneEvent[]) {
     await this.cascade(ev.filter((e) => e.s !== undefined && e.k !== "premier"), async (e) => {
-      const a = this.from(e.s); this.hop(e.s);
-      if (e.k === "impasse" || e.k === "enseigne-rate") { this.miss(e.s); return; }
+      const a = this.from(e.s);
+      if (e.k === "impasse" || e.k === "enseigne-rate") { this.miss(e.s); return; } this.hop(e.s);
       if (e.k === "enseigne") { this.o.sound("cloche"); this.sparks(this.book.x, this.book.y, 12, M.craie); this.pop(this.book.x, this.book.y - 30, "+", M.soufre, 16); return; }
-      const z = this.spot[e.t!]!; if (e.k === "tatonne") { this.o.sound("compte"); this.pop(z.x, z.y, "…", M.craie, 14); return; }
+      const z = this.spot[e.t!]!;
       this.o.sound("souffle"); await this.toss("carnet", a, z, 24, 420); this.sparks(z.x, z.y, e.k === "decouvre" ? 18 : 6, e.k === "decouvre" ? M.soufre : M.craie);
       if (e.k === "decouvre") { this.o.sound("etincelle"); if (e.s === this.m.me) this.pop(z.x, z.y - z.r, `+${e.n}`, M.soufre, 18); await this.wait(160); }
     }, 130);

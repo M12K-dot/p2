@@ -34,6 +34,7 @@ export class ValleeScene extends SparkScene {
     const at = (i?: number) => this.shops.get(i ?? -1) ?? { x: this.W * 0.9, y: this.H * 0.4 };
     await this.cascade(ev.filter((e) => e.s !== undefined), async (e) => {
       const a = at(e.s), me = e.s === this.m.me; if (["arret", "plant-rate", "filtre-rate"].includes(e.k)) { this.o.sound(me ? "rate" : "compte"); this.pop(a.x, a.y, "×", M.cinabre, me ? 17 : 12); return; }
+      this.tag(a.x, a.y + 16, e.s);
       if (e.k === "plante") { this.o.sound("goutte"); await this.toss("pousse", a, { x: this.wood.x + ((e.s! * 37) % 60) - 30, y: this.wood.y }, this.big ? 40 : 28, 420); this.sparks(this.wood.x, this.wood.y, 9, M.mousse); return; }
       if (e.k === "filtre") { this.o.sound("cloche"); this.sparks(a.x, a.y, 14, M.vert); this.pop(a.x, a.y, "+", M.mousse, 16); return; }
       const hard = e.k === "fort"; this.o.sound(hard ? "vapeur" : "marteau"); if (hard) for (let k = 0; k < 3; k++) { const f = this.thing("fumee", a.x + 8, a.y - 10, 30).setDepth(500); void this.move(f, { y: a.y - 80 - k * 14, x: a.x + 24 * (k - 1), alpha: 0 }, 760); }

@@ -60,7 +60,7 @@ export class PaillasseScene extends SparkScene {
       if (e.k === "reussite") { this.o.sound("etincelle"); this.veil(M.soufre, 0.7); this.sparks(this.pot.x, this.pot.y, 28); await this.wait(720); }
       if (e.k === "geste-rate" || e.k === "lecture-ratee") { this.o.sound("rate"); this.pop(this.pot.x, this.pot.y - 20, "×", M.cinabre, 20); await this.wait(360); }
     }
-    await this.cascade(rest.filter((e) => ["geste", "deborde", "reussite", "geste-rate"].includes(e.k)).slice(0, 10), (e) => { const c = this.crew.get(e.s!); if (!c) return; this.hop(e.s); this.pop(c.x, c.y - 26, e.k === "geste" ? `${e.n}/6` : e.k === "reussite" ? "6/6" : e.k === "deborde" ? "!" : "×", e.k === "geste" || e.k === "reussite" ? M.vert : M.cinabre, 12); });
+    await this.cascade(rest.filter((e) => ["geste", "deborde", "reussite", "geste-rate"].includes(e.k)).slice(0, 10), (e) => { const c = this.crew.get(e.s!); if (!c) return; if (e.k !== "geste-rate") this.hop(e.s); this.pop(c.x, c.y - 26, e.k === "geste" ? `${e.n}/6` : e.k === "reussite" ? "6/6" : e.k === "deborde" ? "!" : "×", e.k === "geste" || e.k === "reussite" ? M.vert : M.cinabre, 12); });
     await this.wait(420);
   }
 }

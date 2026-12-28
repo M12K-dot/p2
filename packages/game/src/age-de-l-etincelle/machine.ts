@@ -37,8 +37,8 @@ export class MachineScene extends SparkScene {
   protected async tell(ev: SceneEvent[]) {
     const w = this.w;
     await this.cascade(ev.filter((e) => e.s !== undefined), async (e) => {
-      const z = this.bench[e.t!]!, part = this.parts[w.pieces[e.t!]!.key]; this.hop(e.s);
-      if (e.k === "loupe" || e.k === "raye") { this.miss(e.s); if (e.k === "raye") { this.o.sound("casse"); this.pop(z.x, z.y, "-", M.cinabre, 18); } return; }
+      const z = this.bench[e.t!]!, part = this.parts[w.pieces[e.t!]!.key];
+      if (e.k === "loupe") { this.miss(e.s); return; } this.hop(e.s);
       this.o.sound(e.k === "precision" ? "etincelle" : "marteau"); await this.toss(e.k === "precision" ? "loupe" : "outils", this.from(e.s), z, 30, 340); this.sparks(z.x, z.y, e.k === "precision" ? 16 : 9); if (part) this.tweens.add({ targets: part, alpha: Math.min(1, part.alpha + 0.15), duration: 200 });
     }, 130);
     for (const e of ev) if (e.k === "use") { const z = this.bench[e.t!]!; this.pop(z.x, z.y, "-", M.fonte, 15); }

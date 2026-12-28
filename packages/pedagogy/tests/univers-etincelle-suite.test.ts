@@ -28,13 +28,13 @@ describe("La Révolution scientifique", () => {
     const r = step(e, s, [mv(0, { vers: 0 })]); expect(r.state.minds[0]!.known[0]).toBe(true); expect(v(r.state).mine!.open).toEqual([1, 4, 8]);
     for (const k of [0, 1, 2, 4, 5]) r.state.minds[0]!.known[k] = true; expect(v(r.state).mine!.open).not.toContain(12); r.state.minds[0]!.known[6] = true; expect(v(r.state).mine!.open).toContain(12);
   });
-  it("le premier signe la découverte, puis elle coûte moins aux autres ; le vivant rend l'erreur utile", () => {
+  it("le premier signe la découverte, puis elle coûte moins aux autres ; le vivant donne plus de valeur, et une erreur ne rapporte rien", () => {
     const s = start<RevolutionState>(e, 2), before = v(s, 1).nodes[1]!.need; s.minds[0]!.known[0] = s.minds[1]!.known[0] = true; s.minds[0]!.done[1] = 9;
     const r = step(e, s, [mv(0, { vers: 1 })]); expect(r.events).toContainEqual({ k: "premier", s: 0, t: 1, n: 3 }); expect(v(r.state, 1).nodes[1]!.need).toBeLessThan(before);
-    expect(kinds(step(e, s, [mv(1, { vers: 1 }, 0)]).events)).toEqual(["impasse"]); s.minds[1]!.known[4] = true; const t = step(e, s, [mv(1, { vers: 1 }, 0)]); expect(kinds(t.events)).toEqual(["tatonne"]); expect(t.state.minds[1]!.done[1]).toBeGreaterThan(0);
+    expect(kinds(step(e, s, [mv(1, { vers: 1 }, 0)]).events)).toEqual(["impasse"]); const plain = v(s, 1).nodes[1]!.worth; s.minds[1]!.known[4] = true; expect(v(s, 1).nodes[1]!.worth).toBe(plain + 1); s.minds[1]!.done[1] = 9; const miss = step(e, s, [mv(1, { vers: 1 }, 0)]); expect(kinds(miss.events)).toEqual(["impasse"]); expect(miss.state.minds[1]).toEqual(s.minds[1]); expect(step(e, s, [mv(1, { vers: 1 })]).state.minds[1]!.points).toBe(plain + 1 + s.r.first);
   });
-  it("enseigner fait avancer tous ceux qui cherchent ; l'arbre voilé cache ce qui est hors de portée", () => {
-    const s = start<RevolutionState>(e, 3); s.minds[0]!.known[0] = true; const r = step(e, s, [mv(0, { enseigner: true }), mv(1, { vers: 4 }, 0), mv(2, null, 0)]); expect(r.state.minds[1]!.done[4]).toBe(0.25); expect(r.state.minds[2]!.done[4]).toBe(0); expect(r.state.minds[0]!.points).toBe(2);
+  it("enseigner pousse les recherches réussies, jamais les ratées ; l'arbre voilé cache ce qui est hors de portée", () => {
+    const s = start<RevolutionState>(e, 3); s.minds[0]!.known[0] = true; const alone = step(e, s, [mv(1, { vers: 8 }, 0.7)]).state.minds[1]!.done[8]!; const r = step(e, s, [mv(0, { enseigner: true }), mv(1, { vers: 4 }, 0), mv(2, null, 0)]); expect(r.state.minds[1]!.done[4]).toBe(0); expect(step(e, s, [mv(0, { enseigner: true }), mv(1, { vers: 8 }, 0.7)]).state.minds[1]!.done[8]).toBeCloseTo(alone + 0.25); expect(r.state.minds[2]!.done[4]).toBe(0); expect(r.state.minds[0]!.points).toBe(2);
     const h = start<RevolutionState>(e, 2, { variant: "arbre-voile" }); expect(v(h).nodes[0]!.topic).not.toBe(""); expect(v(h).nodes[3]!.topic).toBe(""); expect(v(h, null).nodes[3]!.topic).not.toBe("");
   });
   it("le plus de points gagne ; personne si personne n'a rien trouvé", () => {
@@ -49,8 +49,8 @@ describe("La Grande Invention", () => {
     const s = start<GrandeInventionState>(e, 14); expect(s.pieces).toHaveLength(6); expect(s.pieces.flatMap((p) => p.members).sort((a, b) => a - b)).toEqual(Array.from({ length: 14 }, (_, i) => i)); expect(e.check(s, 0, { aider: 0 })).toEqual({ facon: true }); expect(() => e.check(s, 0, { aider: 6 })).toThrow();
     expect(e.demand(s, 0, { aider: 3 })!.topic).toBe(s.pieces[3]!.topic.id); expect(e.demand(s, 0, { precision: true })!.difficulty).toBe(3);
   });
-  it("la précision rapporte plus, mais une erreur raye", () => {
-    const s = start<GrandeInventionState>(e, 2); s.pieces[0]!.quality = s.pieces[1]!.quality = 2; const r = step(e, s, [mv(0, { precision: true }), mv(1, { precision: true }, 0)]); expect(r.state.pieces[0]!.quality).toBe(4); expect(r.state.pieces[1]!.quality).toBeLessThan(2); expect(kinds(r.events)).toEqual(["precision", "raye"]);
+  it("la précision rapporte plus, et une erreur ne touche pas la pièce", () => {
+    const s = start<GrandeInventionState>(e, 2); s.pieces[0]!.quality = s.pieces[1]!.quality = 2; const r = step(e, s, [mv(0, { precision: true }), mv(1, { precision: true }, 0)]); expect(r.state.pieces[0]!.quality).toBe(4); expect(r.state.pieces[1]!.quality).toBe(2); expect(kinds(r.events)).toEqual(["precision", "loupe"]);
     expect(step(e, s, [mv(0, { facon: true }, 0)]).state.pieces[0]!.quality).toBe(2);
   });
   it("la troisième manche met en marche : la plus faible décide", () => {
@@ -69,8 +69,8 @@ describe("La Chaîne de production", () => {
     const s = start<ChaineState>(e, 4); s.stock = [0, 1, 6, 6]; expect(() => e.check(s, 0, { poste: 1 })).toThrow("reserve-vide"); expect(() => e.check(s, 0, { poste: 2 })).toThrow("reserve-pleine"); expect(e.check(s, 0, { poste: 4 })).toEqual({ poste: 4 });
     s.stock = [2, 0, 2, 2]; const r = step(e, s, [mv(0, { poste: 4 }), mv(1, { poste: 0 })]); expect(r.state.made).toBe(2); expect(r.state.stock).toEqual([4, 0, 2, 0]);
   });
-  it("une erreur grippe la machine, un réglage la remet en route, un second l'accélère", () => {
-    let s = start<ChaineState>(e, 4); const full = v(s).stations[1]!.rate; s = step(e, s, [mv(0, { poste: 1 }, 0)]).state; expect(s.stations[1]!.state).toBe(-1); expect(v(s).stations[1]!.rate).toBe(full / 2);
+  it("une erreur n'abîme rien ; à force de tourner la machine grippe, un réglage la remet en route, un second l'accélère", () => {
+    let s = start<ChaineState>(e, 4); const full = v(s).stations[1]!.rate; s = step(e, s, [mv(0, { poste: 1 }, 0)]).state; expect(s.stations[1]).toMatchObject({ state: 0, wear: 0 }); const left = v(s).stations[1]!.left; for (let k = 0; k < left; k++) { expect(s.stations[1]!.state).toBe(0); s.stock = [3, 0, 3, 3]; s = step(e, s, [mv(0, { poste: 1 })]).state; } expect(s.stations[1]!.state).toBe(-1); expect(v(s).stations[1]!.rate).toBe(full / 2);
     s = step(e, s, [mv(0, { regler: 1 })]).state; expect(s.stations[1]!.state).toBe(0); s = step(e, s, [mv(0, { regler: 1 })]).state; expect(v(s).stations[1]!.rate).toBe(full * 1.5); expect(() => e.check(s, 0, { regler: 1 })).toThrow("deja-reglee");
   });
   it("la commande livrée gagne tout de suite ; en retard, c'est perdu ; pressée, elle grossit", () => {

@@ -41,7 +41,7 @@ export class HalleScene extends SparkScene {
   protected async tell(ev: SceneEvent[]) {
     const size = this.big ? 34 : 23;
     await this.cascade(ev.filter((e) => e.s !== undefined && e.k !== "auteur" && e.k !== "droits"), async (e) => {
-      const a = this.from(e.s), me = e.s === this.m.me; this.hop(e.s); if (["etude-ratee", "achat-rate", "invendu"].includes(e.k)) { this.miss(e.s); return; } const z = this.stall[e.t!]!;
+      const a = this.from(e.s), me = e.s === this.m.me; if (["etude-ratee", "achat-rate", "invendu"].includes(e.k)) { this.miss(e.s); return; } this.hop(e.s); const z = this.stall[e.t!]!;
       if (e.k === "vente") { this.o.sound("compte"); await this.toss(INVENTIONS[e.t!]!, a, z, size, 320); this.o.sound("etincelle"); await this.toss("jeton", z, me ? this.purse : a, size, 360); this.pop(a.x, a.y - 16, `+${e.n}`, M.soufre, me ? 19 : 13); return; }
       if (e.k === "achat") { this.o.sound("cloche"); await this.toss("jeton", a, z, size, 320); await this.toss("plan", z, a, size, 340); this.pop(a.x, a.y - 16, `-${e.n}`, M.craie, 13); return; }
       this.o.sound("souffle"); await this.toss("microscope", a, z, size, 340); this.sparks(z.x, z.y, e.k === "plan" ? 18 : 7); if (e.k === "plan" && me) this.pop(z.x, z.y, "+", M.soufre, 20);

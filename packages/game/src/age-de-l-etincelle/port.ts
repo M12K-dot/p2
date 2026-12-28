@@ -47,8 +47,9 @@ export class PortScene extends SparkScene {
   protected async tell(ev: SceneEvent[]) {
     const mine = this.w.mine;
     await this.cascade(ev, async (e) => {
-      const a = this.at(e.s); if (e.s === mine) this.hop(e.s);
+      const a = this.at(e.s);
       if (["produit-rate", "batit-rate", "offre-ratee", "sans-preneur"].includes(e.k)) { this.o.sound(e.s === mine ? "rate" : "compte"); this.pop(a.x, a.y - 18, "×", M.cinabre, e.s === mine ? 17 : 12); return; }
+      if (e.s === mine) this.hop(e.s); else this.tag(a.x, a.y + 24, e.s);
       if (e.k === "produit") { this.o.sound("pierre"); if (e.s === mine) { await this.toss(BIENS_ICONES[e.t!]!, a, this.pads[e.t!]!, 34, 340); this.sparks(this.pads[e.t!]!.x, this.pads[e.t!]!.y, 8); } this.pop(e.s === mine ? this.pads[e.t!]!.x : a.x, e.s === mine ? this.pads[e.t!]!.y : a.y - 18, `+${e.n}`, M.soufre, e.s === mine ? 17 : 12); return; }
       if (e.k === "echange") { const z = this.at(e.o); this.o.sound("cloche"); await Promise.all([this.toss(BIENS_ICONES[e.t!]!, a, z, 34, 520), this.toss(BIENS_ICONES[e.n!]!, z, a, 34, 520)]); this.sparks(a.x, a.y, 12); this.sparks(z.x, z.y, 12); return; }
       if (e.k === "comptoir") { this.o.sound("compte"); await this.toss(BIENS_ICONES[e.n!]!, { x: a.x, y: 0 }, a, 26, 380); return; }

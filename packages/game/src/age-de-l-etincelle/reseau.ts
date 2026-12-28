@@ -42,7 +42,7 @@ export class ReseauScene extends SparkScene {
   }
   protected async tell(ev: SceneEvent[]) {
     await this.cascade(ev.filter((e) => ["courant", "panne", "economie", "economie-ratee"].includes(e.k)), async (e) => {
-      this.hop(e.s); if (e.k === "panne" || e.k === "economie-ratee") { this.miss(e.s); return; }
+      if (e.k === "panne" || e.k === "economie-ratee") { this.miss(e.s); return; } this.hop(e.s);
       if (e.k === "courant") { const a = this.src[e.t!]!; this.o.sound(["roue", "etincelle", "goutte", "vapeur"][e.t!] as "roue"); this.pop(a.x, a.y - 10, `+${U(e.n!)}`, M.soufre, 15); await this.bolt(a, this.jar); } else { const z = this.town[e.t!]!; this.o.sound("compte"); this.pop(z.x, z.y, "-", M.mousse, 18); await this.wait(200); }
     }, 130);
     for (const e of ev) { if (e.k === "fumee") { this.o.sound("vapeur"); const f = this.thing("fumee", this.src[3]!.x, this.src[3]!.y, 40).setDepth(600); await this.move(f, { y: this.H * 0.16, scale: f.scale * 3, alpha: 0.7 }, 640); } if (e.k === "etouffe") { this.veil(M.fonte, 0.8, 600); await this.wait(280); } }

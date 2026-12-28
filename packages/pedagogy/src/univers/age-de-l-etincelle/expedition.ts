@@ -81,7 +81,7 @@ export const expedition: Engine<ExpeditionState, ExpeditionChoice, ExpeditionVie
       const c = m.choice, w = s.walkers[m.seat]!; if (w.state !== "route") continue;
       const ok = !!c && hit(m); if (ok) w.right++;
       if (!c) { ev.push({ k: "attend", s: m.seat }); continue; }
-      if ("cueillir" in c) { if (ok) { w.bag[0]! += s.r.forage + 1; ev.push({ k: "cueille", s: m.seat, n: s.r.forage }); } else ev.push({ k: "cueille-rate", s: m.seat }); continue; }
+      if ("cueillir" in c) { if (ok) { w.bag[0]! += s.r.forage; ev.push({ k: "cueille", s: m.seat, n: s.r.forage }); } else ev.push({ k: "cueille-rate", s: m.seat }); continue; }
       if (!("vers" in c)) continue;
       if (!ok) { ev.push({ k: "egare", s: m.seat }); continue; }
       const col = w.at + 1, node = s.map[col]![c.vers]!, t = TOOL[node.kind]; let gain = node.worth;
@@ -93,7 +93,8 @@ export const expedition: Engine<ExpeditionState, ExpeditionChoice, ExpeditionVie
     }
     // arrivés le même jour : le lieu porte le nom de celui qui a le moins de points, jamais du plus rapide
     for (const [key, who] of arrivals) { const [c, x] = key.split("/").map(Number), node = s.map[c!]![x!]!; if (node.first === null) { node.first = [...who].sort((a, b) => s.walkers[a]!.points - s.walkers[b]!.points || a - b)[0]!; ev.push({ k: "nomme", s: node.first, t: node.kind, o: c! * 3 + x! }); } }
-    for (const [i, w] of s.walkers.entries()) if (w.state === "route") { w.bag[0]!--; if (w.bag[0]! < 0) { w.bag[0] = 0; w.state = "rentre"; ev.push({ k: "rentre", s: i }); } }
+    // une étape franchie mange un vivre ; une réponse ratée n'enlève rien, on reste seulement où l'on est
+    for (const [i, w] of s.walkers.entries()) if (w.state === "route" && w.at > prev.walkers[i]!.at) { w.bag[0]!--; if (w.bag[0]! < 0) { w.bag[0] = 0; w.state = "rentre"; ev.push({ k: "rentre", s: i }); } }
     if (s.round >= s.rounds || s.walkers.every((w) => w.state !== "route")) {
       for (const w of s.walkers) if (w.state === "arrive") w.points += w.bag[0]! * s.r.spare;
       return { state: s, events: ev, outcome: end(s) };

@@ -37,7 +37,7 @@ export class ChaineScene extends SparkScene {
   }
   protected async tell(ev: SceneEvent[]) {
     await this.cascade(ev.filter((e) => e.s !== undefined), async (e) => {
-      const p = this.post[e.t!]!; this.hop(e.s); if (e.k === "grain" || e.k === "regle-rate") { this.miss(e.s); return; }
+      const p = this.post[e.t!]!; if (e.k === "grain" || e.k === "regle-rate") { this.miss(e.s); return; } this.hop(e.s);
       if (e.k === "regle") { this.o.sound("cloche"); this.sparks(p.x, p.y, 12, M.craie); this.pop(p.x, p.top, "+", M.mousse, 16); return; }
       this.o.sound((["pierre", "souffle", "goutte", "roue", "compte"] as const)[e.t!]!); this.sparks(p.x, p.y, 7); await this.wait(120);
     }, 110);

@@ -2,7 +2,7 @@
  * La Révolution scientifique (construction, chacun son savoir). Choisir une branche de l'arbre des découvertes.
  *
  * Trois branches de quatre découvertes, chacune ouverte par la précédente. Les machines accélèrent
- * les recherches, le vivant fait qu'une erreur apprend quand même quelque chose, les signes
+ * les recherches, le vivant donne plus de valeur à chaque découverte, les signes
  * rapprochent ce que les autres ont déjà trouvé. Le premier à trouver a son nom dans l'arbre ;
  * dès lors le savoir circule et la découverte demande moins de travail à tous. Trois
  * découvertes dans deux branches ouvrent la grande synthèse, au sommet.
@@ -14,7 +14,7 @@ import { bilan, flag, place, r2, type Place } from "./commun";
 
 export const RevolutionRules = z.object({
   rounds: z.int().min(6).max(18).default(12), shortRounds: z.int().min(5).max(12).default(8),
-  effort: z.number().min(0.4).max(2.5).default(1), speed: z.number().min(0).max(1).default(0.2), solace: z.number().min(0).max(0.5).default(0.15), spread: z.number().min(0).max(2).default(0.7), first: z.int().min(0).max(15).default(3), synthesis: z.int().min(5).max(60).default(20), teach: z.int().min(0).max(10).default(2),
+  effort: z.number().min(0.4).max(2.5).default(1), speed: z.number().min(0).max(1).default(0.2), bloom: z.int().min(0).max(5).default(1), spread: z.number().min(0).max(2).default(0.7), first: z.int().min(0).max(15).default(3), synthesis: z.int().min(5).max(60).default(20), teach: z.int().min(0).max(10).default(2),
 });
 type R = z.infer<typeof RevolutionRules>;
 export const BRANCHES = ["machines", "vivant", "signes"] as const;
@@ -30,7 +30,7 @@ export type RevolutionView = {
 const branch = (m: Mind, b: number) => [0, 1, 2, 3].filter((t) => m.known[b * 4 + t]).length;
 const open = (m: Mind): number[] => [...[0, 1, 2].flatMap((b) => { const t = branch(m, b); return t < 4 ? [b * 4 + t] : []; }), ...(!m.known[TOP] && [0, 1, 2].filter((b) => branch(m, b) >= 3).length >= 2 ? [TOP] : [])];
 const need = (s: RevolutionState, m: Mind | null, i: number) => { const base = (i === TOP ? 4 : NEED[i % 4]!) * s.r.effort; return r2(Math.max(0.6 * s.r.effort, base - (s.first[i] === null || (m && m.known[i]) ? 0 : s.r.spread * (1 + (m ? branch(m, 2) * 0.35 : 0))))); };
-const worth = (s: RevolutionState, i: number) => (i === TOP ? s.r.synthesis : WORTH[i % 4]!);
+const worth = (s: RevolutionState, m: Mind | null, i: number) => (i === TOP ? s.r.synthesis : WORTH[i % 4]!) + (m ? branch(m, 1) * s.r.bloom : 0);
 
 export const revolution: Engine<RevolutionState, RevolutionChoice, RevolutionView, R> = {
   rules: RevolutionRules, variants: ["classique", "arbre-voile"], seats: { min: 1, max: 40, fill: 4 }, teams: 0,
@@ -56,14 +56,15 @@ export const revolution: Engine<RevolutionState, RevolutionChoice, RevolutionVie
     for (const m of moves) {
       const c = m.choice, a = s.minds[m.seat]!; if (!c) continue; const ok = hit(m); if (ok) a.right++;
       if ("enseigner" in c) { if (ok) { a.points += s.r.teach; ev.push({ k: "enseigne", s: m.seat }); } else ev.push({ k: "enseigne-rate", s: m.seat }); continue; }
-      const push = ok ? m.strength * (1 + s.r.speed * branch(prev.minds[m.seat]!, 0)) : s.r.solace * branch(prev.minds[m.seat]!, 1);
+      if (!ok) { ev.push({ k: "impasse", s: m.seat, t: c.vers }); continue; }
+      const push = m.strength * (1 + s.r.speed * branch(prev.minds[m.seat]!, 0)), value = worth(s, prev.minds[m.seat]!, c.vers);
       a.done[c.vers] = r2(a.done[c.vers]! + push);
-      if (a.done[c.vers]! >= need(prev, prev.minds[m.seat]!, c.vers) - 0.01) { a.known[c.vers] = true; a.points += worth(s, c.vers); found.set(c.vers, [...(found.get(c.vers) ?? []), m.seat]); ev.push({ k: "decouvre", s: m.seat, t: c.vers, n: worth(s, c.vers) }); }
-      else ev.push(ok ? { k: "avance", s: m.seat, t: c.vers } : push ? { k: "tatonne", s: m.seat, t: c.vers } : { k: "impasse", s: m.seat, t: c.vers });
+      if (a.done[c.vers]! >= need(prev, prev.minds[m.seat]!, c.vers) - 0.01) { a.known[c.vers] = true; a.points += value; found.set(c.vers, [...(found.get(c.vers) ?? []), m.seat]); ev.push({ k: "decouvre", s: m.seat, t: c.vers, n: value }); }
+      else ev.push({ k: "avance", s: m.seat, t: c.vers });
     }
     // une leçon donnée : tous ceux qui cherchent avancent un peu là où ils cherchaient
     const lessons = moves.filter((m) => m.choice && "enseigner" in m.choice && hit(m)).length;
-    if (lessons) for (const m of moves) if (m.choice && "vers" in m.choice) { const a = s.minds[m.seat]!; if (!a.known[m.choice.vers]) a.done[m.choice.vers] = r2(a.done[m.choice.vers]! + Math.min(0.5, 0.25 * lessons)); }
+    if (lessons) for (const m of moves) if (m.choice && "vers" in m.choice && hit(m)) { const a = s.minds[m.seat]!; if (!a.known[m.choice.vers]) a.done[m.choice.vers] = r2(a.done[m.choice.vers]! + Math.min(0.5, 0.25 * lessons)); }
     // trouvé la même manche par plusieurs : la découverte porte le nom de celui qui a le moins de points
     for (const [i, who] of found) if (s.first[i] === null) { const f = [...who].sort((a, b) => s.minds[a]!.points - s.minds[b]!.points || a - b)[0]!; s.first[i] = f; s.minds[f]!.points += s.r.first; ev.push({ k: "premier", s: f, t: i, n: s.r.first }); }
     if (s.round >= s.rounds || s.minds.every((m) => !m.known.includes(false))) return { state: s, events: ev, outcome: end(s) };
@@ -73,7 +74,7 @@ export const revolution: Engine<RevolutionState, RevolutionChoice, RevolutionVie
   view(s, seat) {
     const m = seat === null ? null : s.minds[seat]!, seen = (i: number) => s.variant !== "arbre-voile" || s.first[i] !== null || !m || m.known[i] || open(m).includes(i);
     return {
-      round: s.round, rounds: s.rounds, nodes: s.topics.map((t, i) => ({ ...(seen(i) ? place(t) : { topic: "", subject: "" }), need: need(s, m, i), worth: worth(s, i), first: s.first[i]! })),
+      round: s.round, rounds: s.rounds, nodes: s.topics.map((t, i) => ({ ...(seen(i) ? place(t) : { topic: "", subject: "" }), need: need(s, m, i), worth: worth(s, m, i), first: s.first[i]! })),
       mine: m && { known: [...m.known], done: [...m.done], open: open(m), speed: branch(m, 0), spread: branch(m, 2) }, minds: s.minds.map((x) => ({ count: [0, 1, 2].map((b) => branch(x, b)), synthesis: x.known[TOP]!, points: x.points })),
     };
   },

@@ -97,17 +97,17 @@ describe("La Grande Expédition", () => {
     const s = start<ExpeditionState>(e, 2, { short: true }); expect(v(s).packing).toBe(true); expect(() => e.check(s, 0, { sac: [9, 9, 9, 9] })).toThrow("sac-incomplet"); expect(() => e.check(s, 0, { sac: [-1, 11, 0, 0] })).toThrow();
     expect(e.demand(s, 0, { sac: [10, 0, 0, 0] })).toBeNull(); const r = packed([7, 1, 1, 1]); expect(v(r).mine!.bag).toEqual([7, 1, 1, 1]); expect(v(r, 1).mine!.bag.reduce((a, b) => a + b)).toBe(10);
   });
-  it("le bon objet double la trouvaille ; sans lui, un vivre de plus ; une erreur coûte la journée", () => {
+  it("le bon objet double la trouvaille ; sans lui, un vivre de plus ; une erreur n'enlève rien", () => {
     const s = packed([7, 1, 1, 1]); s.map[0]![0]!.kind = 2; const worth = s.map[0]![0]!.worth, go = step(e, s, [mv(0, { vers: 0 })]).state;
     expect(go.walkers[0]).toMatchObject({ at: 0, row: 0, points: worth * 2, bag: [6, 0, 1, 1] }); s.walkers[0]!.bag[1] = 0; expect(step(e, s, [mv(0, { vers: 0 })]).state.walkers[0]).toMatchObject({ points: worth, bag: [5, 0, 1, 1] });
-    expect(step(e, s, [mv(0, { vers: 0 }, 0)]).state.walkers[0]).toMatchObject({ at: -1, bag: [6, 0, 1, 1] });
+    expect(step(e, s, [mv(0, { vers: 0 }, 0)]).state.walkers[0]).toMatchObject({ at: -1, points: 0, bag: [7, 0, 1, 1] });
   });
   it("le premier arrivé marque tout, le suivant la moitié ; on ne saute pas deux rangées", () => {
     const s = packed([10, 0, 0, 0]); s.map[0]![0]!.kind = 0; const a = step(e, s, [mv(0, { vers: 0 })]).state, b = step(e, a, [mv(1, { vers: 0 })]).state;
     expect(b.walkers[1]!.points).toBe(Math.ceil(a.walkers[0]!.points / 2)); expect(v(a).map[0]![0]!.first).toBe(0); expect(() => e.check(a, 0, { vers: 2 })).toThrow("hors-de-portee");
   });
   it("sans vivre on rentre ; la région atteinte gagne ; dans la brume on ne voit que l'étape suivante", () => {
-    const s = packed([10, 0, 0, 0]); s.walkers[0]!.bag[0] = 0; expect(step(e, s, []).state.walkers[0]!.state).toBe("rentre");
+    const s = packed([10, 0, 0, 0]); s.walkers[0]!.bag[0] = 0; expect(step(e, s, []).state.walkers[0]!.state).toBe("route"); expect(step(e, s, [mv(0, { vers: 0 }, 0)]).state.walkers[0]!.state).toBe("route"); expect(step(e, s, [mv(0, { vers: 0 })]).state.walkers[0]!.state).toBe("rentre");
     const t = packed([10, 0, 0, 0]); t.walkers[0]!.at = t.steps - 1; const r = step(e, t, [mv(0, { vers: 0 })]); expect(r.state.walkers[0]!.state).toBe("arrive"); t.walkers[1]!.state = "rentre"; expect(step(e, t, [mv(0, { vers: 0 })]).outcome).toMatchObject({ won: true, reason: "region-decouverte" });
     const fog = start<ExpeditionState>(e, 1, { variant: "brume" }); expect(v(fog).map[0]!.every((x) => x.kind !== null)).toBe(true); expect(v(fog).map[1]!.every((x) => x.kind === null && x.subject === "" && x.worth === null)).toBe(true);
   });

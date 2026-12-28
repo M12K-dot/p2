@@ -37,7 +37,7 @@ export class DuelScene extends SparkScene {
   }
   protected async tell(ev: SceneEvent[]) {
     const team = (s?: number) => this.m.seats[s ?? 0]!.team;
-    await this.cascade(ev.filter((e) => ["monte", "arme", "blinde", "grippe"].includes(e.k)), async (e) => { this.hop(e.s); if (e.k === "grippe") { this.miss(e.s); return; } const r = this.rig[team(e.s)]!, z = e.t === 3 ? r : r.mechs[e.t!]!; this.o.sound("marteau"); await this.toss(e.t === 3 ? "blindage" : MECH[e.t!]!, this.from(e.s), z, 24, 300); this.sparks(z.x, z.y, 7); }, 110);
+    await this.cascade(ev.filter((e) => ["monte", "arme", "blinde", "grippe"].includes(e.k)), async (e) => { if (e.k === "grippe") { this.miss(e.s); return; } this.hop(e.s); const r = this.rig[team(e.s)]!, z = e.t === 3 ? r : r.mechs[e.t!]!; this.o.sound("marteau"); await this.toss(e.t === 3 ? "blindage" : MECH[e.t!]!, this.from(e.s), z, 24, 300); this.sparks(z.x, z.y, 7); }, 110);
     for (const e of ev) if (e.k === "niveau") { const z = this.rig[e.o!]!.mechs[e.t!]!; this.o.sound("roue"); this.pop(z.x, z.y - 18, `${e.n}`, M.soufre, 20); this.sparks(z.x, z.y, 14); await this.wait(180); }
     const shots = ev.filter((e) => e.k === "lance"); if (shots.length) {
       this.o.sound("vapeur"); const mid = { x: this.W / 2, y: this.rig[0]!.y - 20 }, flying = shots.map((e) => { const r = this.rig[e.o!]!, z = r.mechs[e.t!]!, img = this.thing(MECH[e.t!]!, z.x, z.y, 60).setDepth(730); return { e, img, r }; });

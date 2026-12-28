@@ -37,7 +37,7 @@ export class VilleScene extends SparkScene {
   }
   protected async tell(ev: SceneEvent[]) {
     await this.cascade(ev.filter((e) => e.s !== undefined), async (e) => {
-      const z = this.spot[e.t!]!; this.hop(e.s); if (e.k === "geste-rate") { this.miss(e.s); return; }
+      const z = this.spot[e.t!]!; if (e.k === "geste-rate") { this.miss(e.s); return; } this.hop(e.s);
       this.o.sound(e.k === "abrite" ? "cloche" : "marteau"); await this.toss(e.k === "protege" ? "blindage" : e.k === "repare" ? "outils" : "abri", this.from(e.s), z, this.big ? 40 : 28, 360); this.sparks(z.x, z.y, 9, e.k === "repare" ? M.mousse : M.soufre);
     }, 120);
     const hits = ev.filter((e) => ["tient", "fend", "tombe"].includes(e.k)), kind = this.w.kind; if (!ev.some((e) => e.k === "frappe")) return; await this.wait(240);

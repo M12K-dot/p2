@@ -46,7 +46,7 @@ export class CiteScene extends SparkScene {
   protected async tell(ev: SceneEvent[]) {
     const size = this.big ? 36 : 25;
     await this.cascade(ev.filter((e) => e.s !== undefined), async (e) => {
-      const a = this.from(e.s); this.hop(e.s); if (e.k === "geste-rate" || e.k === "chantier-rate") { this.miss(e.s); return; }
+      const a = this.from(e.s); if (e.k === "geste-rate" || e.k === "chantier-rate") { this.miss(e.s); return; } this.hop(e.s);
       if (e.k === "recolte") { const z = this.store[e.t!]!; this.o.sound(e.t === 1 ? "pierre" : e.t === 2 ? "etincelle" : "goutte"); await this.toss(RESERVE[e.t!]!, a, z, size, 360); this.pop(z.x, z.y, `+${Math.round(e.n! * 10) / 10}`.replace(".", ","), M.soufre, 14); return; }
       if (e.k === "soigne") { this.o.sound("cloche"); await this.toss("coeur", a, { x: 60, y: 20 }, size, 420); return; }
       const z = this.spot[e.t!]!; this.o.sound("marteau"); await this.toss("caisse", a, z, size, 380); this.sparks(z.x, z.y, 9); this.pop(z.x, z.y - z.s * 0.4, `+${Math.round(e.n! * 10) / 10}`.replace(".", ","), M.craie, 14);

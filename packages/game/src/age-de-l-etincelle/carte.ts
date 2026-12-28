@@ -41,9 +41,9 @@ export class CarteScene extends SparkScene {
   }
   protected async tell(ev: SceneEvent[]) {
     const v = this.w; await this.cascade(ev.filter((e) => ["creuse", "creuse-rate", "troc", "troc-rate"].includes(e.k)), async (e) => {
-      const a = this.from(e.s); this.hop(e.s);
+      const a = this.from(e.s); if (e.k.endsWith("-rate")) { this.miss(e.s); return; } this.hop(e.s);
       if (e.k === "creuse") { const p = this.spot(e.t!); await this.toss(KIND[v.hexes[e.t!]!.kind]!, a, p, 20, 300); this.o.sound("pierre"); this.sparks(p.x, p.y, 8, M.craie); this.shake(2); this.pop(p.x, p.y - 12, `+${e.n}`, M.craie, 16); await this.toss(KIND[v.hexes[e.t!]!.kind]!, p, a, 28, 420); }
-      else if (e.k === "troc") { this.o.sound("compte"); this.thing(KIND[e.t!]!, a.x, a.y - 20, 34).setDepth(700); this.pop(a.x, a.y - 40, "+1", M.mousse, 14); await this.wait(300); } else this.miss(e.s);
+      else if (e.k === "troc") { this.o.sound("compte"); this.thing(KIND[e.t!]!, a.x, a.y - 20, 34).setDepth(700); this.pop(a.x, a.y - 40, "+1", M.mousse, 14); await this.wait(300); }
     }, 170);
     await this.cascade(ev.filter((e) => ["fanion", "part", "epuise", "camp"].includes(e.k)), async (e) => {
       const p = this.spot(e.t!);

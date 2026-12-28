@@ -56,8 +56,8 @@ export class RouteScene extends SparkScene {
     await this.cascade(ev.filter((e) => ["avance", "egare", "cueille", "cueille-rate"].includes(e.k)), async (e) => {
       const c = this.crew.get(e.s!); if (!c) return;
       if (e.k === "avance") { const at = Math.floor(e.o! / 3), p = this.node(at, e.o! % 3), tool = ev.find((x) => x.k === "outil" && x.s === e.s); this.o.sound("pas"); await this.move(c.img, { x: p.x, y: p.y + this.size * 0.42 }, 620, "Sine.easeInOut"); if (tool) { await this.toss(BAG[tool.t!]!, c.img, { x: p.x, y: p.y - 10 }, 34, 260); this.o.sound("etincelle"); this.sparks(p.x, p.y, 12); } this.pop(p.x, p.y - this.size * 0.4, `+${e.n}`, tool ? M.soufre : M.craie, 16); }
-      if (e.k === "egare") { this.o.sound("rate"); const x = c.img.x; await this.move(c.img, { x: x + 18 }, 170); await this.move(c.img, { x: x - 8 }, 170); await this.move(c.img, { x }, 110); this.pop(x, c.y - 16, "?", M.cinabre, 15); }
-      if (e.k === "cueille") { this.o.sound("pas"); await this.toss("vivres", { x: this.W - 60, y: this.H - 30 }, c, 32, 420); this.pop(c.x, c.y - 20, `+${e.n}`, M.mousse, 15); } if (e.k === "cueille-rate") this.miss(e.s);
+      if (e.k === "egare" || e.k === "cueille-rate") { this.miss(e.s); return; } this.tag(c.img.x, c.img.y + 8, e.s);
+      if (e.k === "cueille") { this.o.sound("pas"); await this.toss("vivres", { x: this.W - 60, y: this.H - 30 }, c, 32, 420); this.pop(c.x, c.y - 20, `+${e.n}`, M.mousse, 15); }
     }, 110);
     for (const e of ev) {
       if (e.k === "nomme") { const p = this.node(Math.floor(e.o! / 3), e.o! % 3), f = this.thing("fanion", p.x + this.size * 0.34, -30, this.size * 0.55).setDepth(720); void this.move(f, { y: p.y - this.size * 0.3 }, 340, "Bounce.easeOut").then(() => this.sparks(p.x, p.y, 8, M.cinabre)); }

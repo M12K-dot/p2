@@ -49,7 +49,7 @@ export class ConseilScene extends SparkScene {
     const w = this.w, mine = w.mine, of = (s?: number) => w.projects.findIndex((p) => p.members.includes(s ?? -1)), size = this.big ? 34 : 24;
     if (ev.some((e) => e.k === "projet")) { this.o.sound("cloche"); this.sparks(this.W / 2, this.H * 0.4, 18); this.veil(M.craie, 0.4); await this.wait(420); return; }
     await this.cascade(ev.filter((e) => e.k !== "vote" && e.k !== "retenu"), async (e) => {
-      const a = this.from(e.s), p = this.temple[of(e.s)]; this.hop(e.s); if (e.k === "bafouille" || e.k === "doute-rate") { this.miss(e.s); return; }
+      const a = this.from(e.s), p = this.temple[of(e.s)]; if (e.k === "bafouille" || e.k === "doute-rate") { this.miss(e.s); return; } this.hop(e.s);
       if (e.k === "doute") { const z = this.temple[e.o!]?.cols[e.t!]; if (!z) return; this.o.sound("casse"); await this.toss("fissure", a, z, size, 420); if (e.o === mine) this.shake(6); this.pop(z.x, z.y, "?", M.cinabre, 17); return; }
       const z = p?.cols[e.t!]; if (!z) return; this.o.sound(e.k === "reponse" ? "etincelle" : "pierre"); await this.toss("bulle", a, z, size, 380); this.sparks(z.x, z.y, e.k === "reponse" ? 18 : 9); if (of(e.s) === mine) this.pop(z.x, z.y, "+", M.soufre, 17);
     }, 150);

@@ -48,6 +48,7 @@ export const temoin: Engine<TemoinState, TemoinChoice, TemoinView, R> = {
     const cut = all.map((q) => { const y = worlds.filter((w) => says(q, w, me.heard.length)).length; return Math.min(y, worlds.length - y); }), best = Math.max(...cut);
     return { ask: r.pick(all.filter((_, k) => cut[k] === best)) };
   },
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

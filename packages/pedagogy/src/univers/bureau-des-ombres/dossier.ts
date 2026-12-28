@@ -62,6 +62,7 @@ export const dossier: Engine<DossierState, DossierChoice, DossierView, R> = {
     const at = s.holes[slot]!, near = (p: Page) => (s.holes.includes(at - 1) || s.pages[at - 1]!.b.every((x, k) => x === p.a[k])) && (s.holes.includes(at + 1) || s.pages[at + 1]!.a.every((x, k) => x === p.b[k])), good = free.filter((k) => near(s.loose[k]!));
     return { slot, page: r.next() < 0.72 && good.length ? r.pick(good) : r.pick(free) };
   },
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

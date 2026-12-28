@@ -6,7 +6,7 @@ import type { MatchView } from "@/server/univers/service";
 
 export type B = typeof bureauFr;
 type Ev = MatchView["log"][number]["events"][number];
-export const wordsFor = (b: B): OmbreWords => ({ you: b.play.you, min: b.play.min, yes: b.play.yes.toUpperCase(), no: b.play.no.toUpperCase(), names: b.names, places: b.placesShort, hours: b.hours, traits: b.traits, sides: [b.scale[0]!, b.scale[1]!], roles: b.roles, agencies: [b.agencies[0]!, b.agencies[1]!], spots: b.suite.spots, natures: b.suite.natures, lang: b.colon === ": " ? "en" : "fr" });
+export const wordsFor = (b: B): OmbreWords => ({ you: b.play.you, min: b.play.min, yes: b.play.yes.toUpperCase(), no: b.play.no.toUpperCase(), names: b.names, places: b.placesShort, hours: b.hours, traits: b.traits, sides: [b.scale[0]!, b.scale[1]!], roles: b.roles, agencies: [b.agencies[0]!, b.agencies[1]!], spots: b.suite.spots, natures: b.suite.natures, missed: b.suite.missed, held: b.suite.held, lang: b.colon === ": " ? "en" : "fr" });
 export const clueText = (b: B, c: { k: string; t: number; v: number }) => b.culprit((c.k === "est" ? b.is : b.isnt)[c.t]![c.v]!);
 export const sceneSeats = (v: MatchView): OmbreModel["seats"] => v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready }));
 
@@ -22,6 +22,8 @@ export const said = (l: ombres.Link, w: ombres.ImpossibleView): Said => { const 
 /** Codes des questions au témoin, dans l'ordre du moteur (voir ASKS). */
 const ASK_CODES = ombres.ASKS.map((a) => a.code);
 
+/** Les phrases d'une réponse ratée. */
+const MISSED = new Set(["piste-froide", "silence", "scelle-tient", "bredouille", "objection", "etude-ratee", "mandat-refuse", "cachet", "sans-reponse", "marge-vide", "pas-ecoute", "tiroir-ferme", "scelles-rates", "fouille-vaine", "cle-coincee", "muet", "leurre-rate", "micro-coupe", "accusation-perdue", "indice-ferme"]);
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function narrate(v: MatchView, events: Ev[], b: B): string[] {
   const e = b.ev, who = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? ""), n = (x: Ev) => x.n ?? 0, t = (x: Ev) => x.t ?? 0, clue = (x: Ev) => clueText(b, { k: x.x ?? "est", t: t(x), v: n(x) });
@@ -37,7 +39,7 @@ export function narrate(v: MatchView, events: Ev[], b: B): string[] {
       case "leurre-pose": return e["leurre-pose"](block(t(x))); case "consulte": return e.consulte(a, o); case "muet": return e.muet(o); case "renseignement": return e.renseignement(o, q.tip(t(x) as 0 | 1, x.x ?? "pas", n(x))); case "designe": return e.designe(a, block(t(x)), o); case "cachette": return e.cachette(block(t(x)), n(x), x.s ?? 0); case "infiltre-demasque": return e["infiltre-demasque"](a); case "infiltre-file": return e["infiltre-file"](a);
       case "bien-classe": return e["bien-classe"](q.lines[t(x)]!, q.natures[n(x)]!); case "mal-classe": return e["mal-classe"](q.lines[t(x)]!, q.natures[n(x)]!.toLowerCase()); case "confiance": return e.confiance(n(x)); case "salle-vide": return e["salle-vide"](a);
       case "bien-accuse": return e["bien-accuse"](a); case "elimine": return e.elimine(a, b.names[n(x)]!); case "souffle": return e.souffle(a, clue(x)); case "trop-tard": return e["trop-tard"](a); case "debout": return e.debout(n(x)); case "affaire-suivante": return e["affaire-suivante"](n(x));
-      case "tableau-juste": return e["tableau-juste"](a); case "tableau-faux": return e["tableau-faux"](n(x), t(x)); case "plus-d-essai": return e["plus-d-essai"](a); case "indice-ouvert": return e["indice-ouvert"](a, t(x) + 1); case "chapitre-clos": return e["chapitre-clos"](n(x));
+      case "retenue": return q.held; case "tableau-juste": return e["tableau-juste"](a); case "tableau-faux": return e["tableau-faux"](n(x), t(x)); case "plus-d-essai": return e["plus-d-essai"](a); case "indice-ouvert": return e["indice-ouvert"](a, t(x) + 1); case "chapitre-clos": return e["chapitre-clos"](n(x));
       default: return null;
     }
   };
@@ -53,7 +55,8 @@ export function narrate(v: MatchView, events: Ev[], b: B): string[] {
       default: return suite(x, a, o, g);
     }
   };
-  const all = events.map((x) => ({ x, l: line(x) })).filter((r): r is { x: Ev; l: string } => !!r.l);
+  // son propre raté d'abord, comme dans la scène
+  const first = (x: Ev) => Number(x.k === "retenue" || (MISSED.has(x.k) && x.s === v.me)), all = [...events].sort((x, z) => first(z) - first(x)).map((x) => ({ x, l: line(x) })).filter((r): r is { x: Ev; l: string } => !!r.l);
   if (all.length <= 9) return all.map((r) => r.l);
   // à vingt-quatre, on garde ce qui change l'affaire, puis ce que le joueur a fait lui-même
   const minor = new Set(["fiche", "bredouille", "liste-rendue", "conclusion", "accuse", "voix", "objection", "marche", "consulte", "fouille-vaine", "deja-vide", "nouvelle-preuve", "designe", "confidence", "innocente"]);

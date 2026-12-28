@@ -18,6 +18,8 @@ async function raster(svg: string, res: number): Promise<HTMLCanvasElement> {
   return c;
 }
 
+/** Ce qu'une réponse ratée laisse dans le récit. Rien ne part : la scène le dit d'abord, puis montre les autres. */
+const MISSED = new Set(["piste-froide", "silence", "scelle-tient", "bredouille", "objection", "etude-ratee", "mandat-refuse", "cachet", "sans-reponse", "marge-vide", "pas-ecoute", "tiroir-ferme", "scelles-rates", "fouille-vaine", "cle-coincee", "muet", "leurre-rate", "micro-coupe", "accusation-perdue", "indice-ferme"]);
 /**
  * Base des scènes du Bureau : une pièce sombre, une lumière de store qui la traverse, une lampe
  * qui se pose sur ce qu'on choisit, un fil rouge entre les choses. Coordonnées en pixels CSS.
@@ -46,10 +48,16 @@ export abstract class OmbreScene extends Phaser.Scene {
     this.seen = JSON.stringify(next);
     this.queue = this.queue.then(async () => {
       this.m = { ...this.m, can: false, picks: [], pick: this.after() };
-      if (this.up) { this.render(); if (this.sys?.isActive()) await this.tell(ev, next); await this.shutters(true); }
+      if (this.up) { this.render(); if (this.sys?.isActive()) { const mine = ev.filter((e) => MISSED.has(e.k) && e.s === this.m.me); await this.miss(mine.length > 0, ev.some((e) => e.k === "retenue")); await this.tell(ev.filter((e) => !mine.includes(e)), next); } await this.shutters(true); }
       this.m = next; if (this.up) { await this.ready(); this.render(); await this.shutters(false); }
     }).catch(() => { this.m = next; });
     return this.queue;
+  }
+  /** La lampe baisse, un mot, et rien d'autre : ni objet qui vole, ni tampon. */
+  private async miss(mine: boolean, held: boolean) {
+    if (!mine && !held) return; const veil = this.rect(0, 0, this.W, this.H, I.noir, 0.62).setDepth(955), y = this.H * 0.44, size = this.big ? 34 : 24; this.o.sound("faux"); const said = [veil as Phaser.GameObjects.GameObject];
+    if (mine) said.push(this.plate(this.W / 2, y, this.m.words.missed, { size, bg: I.pale, fg: I.noir, max: this.W - 20 }).setDepth(956)); if (held) said.push(this.plate(this.W / 2, y + (mine ? size * 1.7 : 0), this.m.words.held, { size: this.big ? 17 : 12.5, bg: I.noir, max: this.W - 16 }).setDepth(956));
+    await this.wait(held ? 1500 : 900); for (const x of said) x.destroy();
   }
   /** Ce qui reste montré du choix pendant le récit. */
   protected after(): unknown { return null; }

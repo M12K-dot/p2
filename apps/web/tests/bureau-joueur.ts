@@ -66,7 +66,7 @@ export const PLAYERS: Record<string, (v: View) => unknown> = {
   },
   "l-infiltre": (v) => {
     const w = v.world as ombres.InfiltreView, ok = (t: ombres.Tip, c: number) => { const x = t.a ? c % w.size : Math.floor(c / w.size); return t.op === "avant" ? x < t.v : t.op === "apres" ? x >= t.v : x !== t.v; }, cells = Array.from({ length: w.size * w.size }, (_, c) => c), mates = v.seats.map((s) => s.i).filter((i) => i !== v.me);
-    if (w.mine === "infiltre") return { lure: (w.secret!.den + 13) % cells.length === w.secret!.den ? 0 : (w.secret!.den + 13) % cells.length };
+    if (w.mine === "infiltre" && w.phase === "enquete") return { lure: (w.secret!.den + 13) % cells.length === w.secret!.den ? 0 : (w.secret!.den + 13) % cells.length };
     if (w.phase === "enquete") return { consult: mates[w.round % mates.length] };
     // le suspect : la personne dont le silence rendrait les autres d'accord
     const guess = mates.map((m) => { const tips = w.tips.filter((t) => t.from !== m), fit = cells.map((c) => tips.filter((t) => ok(t, c)).length), top = Math.max(...fit); return { m, cell: fit.indexOf(top), s: top / Math.max(1, tips.length) }; }).sort((a, b) => b.s - a.s)[0]!;

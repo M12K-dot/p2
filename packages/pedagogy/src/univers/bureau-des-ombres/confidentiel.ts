@@ -9,7 +9,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, ranked, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { ROSTER } from "./affaire";
+import { ROSTER, helpers } from "./affaire";
 
 /** Réponses possibles par question ; une seule est vraie. */
 const SIZE = 5;
@@ -44,7 +44,8 @@ export const confidentiel: Engine<ConfidentielState, ConfidentielChoice, Confide
     // au moins trois fiches chacun : dans une grande équipe, une même fiche existe en deux exemplaires
     const want = Math.max(all.length, n * 3), hands: Held[][] = o.seats.map(() => []);
     for (let k = 0; k < want; k++) { const f = all[k % all.length]!, to = hands.map((h, i) => ({ i, n: h.length, has: h.some((x) => eq(x, f)) })).filter((x) => !x.has).sort((a, b) => a.n - b.n || (a.i + k) % n - (b.i + k) % n)[0]; if (to) hands[to.i]!.push({ ...f, shared: false }); }
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, options, truth, topics: drawTopics(o.topics, dims, r), hands: hands.map((h) => h.sort((a, b) => a.d - b.d || a.v - b.v)), known: o.seats.map(() => []), points: o.seats.map(() => 0), said: o.seats.map(() => null), over: false };
+    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, // les guerriers attendent les élèves : moins il y a d'élèves, plus on laisse de manches
+      rounds: (o.short ? o.rules.shortRounds : o.rules.rounds) + Math.round(helpers(o.seats.map((x) => x.bot)) * (o.variant === "cloisons" ? 5 : 3)), options, truth, topics: drawTopics(o.topics, dims, r), hands: hands.map((h) => h.sort((a, b) => a.d - b.d || a.v - b.v)), known: o.seats.map(() => []), points: o.seats.map(() => 0), said: o.seats.map(() => null), over: false };
   },
   clock: (s) => ({ round: Math.min(s.round, s.rounds + 1), rounds: s.rounds + 1 }),
   active: () => true,
@@ -77,7 +78,7 @@ export const confidentiel: Engine<ConfidentielState, ConfidentielChoice, Confide
     const teach = (to: number, f: Sheet, from: number) => { if (facts(s, to).some((x) => eq(x, f))) return false; s.known[to]!.push({ d: f.d, v: f.v, from }); return true; };
     for (const m of moves) {
       const c = m.choice; if (!c || "solve" in c) continue;
-      if (!hit(m)) { ev.push({ k: "share" in c ? "cachet" : "sans-reponse", s: m.seat, ...("ask" in c ? { o: c.ask, to: [m.seat] } : {}) }); continue; }
+      if (!hit(m)) { ev.push({ k: "share" in c ? "cachet" : "sans-reponse", s: m.seat, ...("ask" in c ? { o: c.ask } : {}), to: [m.seat] }); continue; }
       if ("share" in c) {
         const to = readers(s, m.seat); let news = 0;
         for (const x of s.hands[m.seat]!) if (x.d === c.share) x.shared = true;

@@ -68,6 +68,7 @@ export const faux: Engine<FauxState, FauxChoice, FauxView, R> = {
     if (s.variant === "a-l-oeil") return accuse(r.next() < 0.55 ? rep.bad : r.pick(blank.filter((k) => !me.tried.some((t) => t.step === k && !t.near)).length ? blank.filter((k) => !me.tried.some((t) => t.step === k && !t.near)) : [rep.bad]));
     return r.next() < 0.22 ? accuse(rep.bad) : { examine: r.pick(blank) };
   },
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

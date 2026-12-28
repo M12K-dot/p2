@@ -22,10 +22,10 @@ export class PlanScene extends OmbreScene {
       // les toits : une gravure différente à chaque pâté
       const dark = aim || bad === 0 ? I.noir : bad === 1 ? I.nuit : I.noir, k = (c * 7 + 3) % 5, r = s * 0.3; for (let b = 0; b < 3; b++) { const bx = p.x - r + b * r * 0.78, hh = r * (0.8 + ((k + b * 2) % 4) * 0.22); this.poly([bx, p.y + r * 0.7, bx, p.y + r * 0.7 - hh, bx + r * 0.32, p.y + r * 0.45 - hh, bx + r * 0.64, p.y + r * 0.7 - hh, bx + r * 0.64, p.y + r * 0.7], dark, 0.82); if ((k + b) % 2) this.rect(bx + r * 0.22, p.y + r * 0.86 - hh, r * 0.2, r * 0.22, I.lampe); }
       if (den) { this.add.circle(p.x, p.y, s * 0.4).setStrokeStyle(this.big ? 6 : 4, 0xd3122a).setDepth(80); this.img("oeil", p.x, p.y, (s * 0.6) / 80).setDepth(81); } else if (lure) this.img("croix", p.x, p.y, (s * 0.66) / 80).setDepth(80);
-      if (final && !spy) this.hot({ x: p.x - s / 2, y: p.y - s / 2, w: s, h: s }, { cell: c }); else if (!final && spy) this.hot({ x: p.x - s / 2, y: p.y - s / 2, w: s, h: s }, { lure: c });
+      if (final) this.hot({ x: p.x - s / 2, y: p.y - s / 2, w: s, h: s }, { cell: c }); else if (!final && spy) this.hot({ x: p.x - s / 2, y: p.y - s / 2, w: s, h: s }, { lure: c });
     }
     const said = new Map<number, number>(); w.agents.forEach((a) => { if (a.said) said.set(a.said.cell, (said.get(a.said.cell) ?? 0) + 1); }); for (const [c, k] of said) { const p = this.cell(c); this.img("punaise", p.x + s * 0.28, p.y - s * 0.3, this.big ? 1 : 0.7).setDepth(90); this.plate(p.x + s * 0.28, p.y - s * 0.02, String(k), { size: this.big ? 14 : 10, bg: I.rouge }).setDepth(91); }
-    this.seat = this.crew(H - 6, this.foot, { lit: pick?.consult ?? pick?.face ?? null, max: W < 520 ? 6 : 12, label: (q) => ({ t: q.me ? this.m.words.you : q.short, bg: w.spy === q.i ? I.rouge : undefined }), hot: spy ? undefined : (q) => (q.me ? null : final ? { face: q.i } : { consult: q.i }) });
+    this.seat = this.crew(H - 6, this.foot, { lit: pick?.consult ?? pick?.face ?? null, max: W < 520 ? 6 : 12, label: (q) => ({ t: q.me ? this.m.words.you : q.short, bg: w.spy === q.i ? I.rouge : undefined }), hot: spy && !final ? undefined : (q) => (q.me ? null : final ? { face: q.i } : { consult: q.i }) });
     if (w.spy !== null) { const q = this.seat.get(w.spy); if (q) this.img("oeil", q.x, q.y - this.foot * 0.42, 0.5).setDepth(450); }
   }
   /** Un fil qui passe au-dessus des têtes : plus on est loin, plus il monte. */

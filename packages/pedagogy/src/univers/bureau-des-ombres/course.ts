@@ -8,13 +8,13 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, ranked, sum, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { PROOFS, ROADS, SPOTS } from "./affaire";
+import { PROOFS, ROADS, SPOTS, leads, relaxed } from "./affaire";
 
 export const CourseRules = z.object({
   rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(12).default(7), proof: z.int().min(1).max(10).default(2), set: z.int().min(0).max(30).default(6), seals: z.int().min(0).max(5).default(2), fresh: z.int().min(0).max(6).default(2),
 });
 type R = z.infer<typeof CourseRules>;
-export type CourseState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; topics: Topic[]; stock: number[][]; at: number[]; team: number[]; held: [number[], number[]]; seals: number[]; shut: { spot: number; team: number }[]; points: number[]; right: number[]; over: boolean };
+export type CourseState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; topics: Topic[]; stock: number[][]; at: number[]; team: number[]; held: [number[], number[]]; seals: number[]; shut: { spot: number; team: number }[]; points: number[]; right: number[]; bots: boolean[]; over: boolean };
 export type CourseChoice = { go: number } | { seal: true };
 export type CourseView = {
   round: number; rounds: number; mine: 0 | 1 | null; dark: boolean; at: number | null; exits: number[]; seals: number;
@@ -29,7 +29,7 @@ export const course: Engine<CourseState, CourseChoice, CourseView, R> = {
   setup(o) {
     const r = new Rng(o.seed), n = o.seats.length, start = r.shuffle(SPOTS.map((_, i) => i)), stock = SPOTS.map(() => [] as number[]);
     for (let k = 0; k < Math.max(12, n * 2); k++) { const free = stock.map((x, i) => ({ i, n: x.length })).sort((a, b) => a.n - b.n); stock[r.pick(free.filter((x) => x.n === free[0]!.n)).i]!.push(k % PROOFS); }
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topics: drawTopics(o.topics, SPOTS.length, r), stock, at: o.seats.map((_, i) => start[i % start.length]!), team: o.seats.map((x) => x.team), held: [Array(PROOFS).fill(0) as number[], Array(PROOFS).fill(0) as number[]], seals: o.seats.map(() => o.rules.seals), shut: [], points: o.seats.map(() => 0), right: o.seats.map(() => 0), over: false };
+    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topics: drawTopics(o.topics, SPOTS.length, r), stock, at: o.seats.map((_, i) => start[i % start.length]!), team: o.seats.map((x) => x.team), held: [Array(PROOFS).fill(0) as number[], Array(PROOFS).fill(0) as number[]], seals: o.seats.map(() => o.rules.seals), shut: [], points: o.seats.map(() => 0), right: o.seats.map(() => 0), bots: o.seats.map((x) => x.bot), over: false };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,
@@ -43,7 +43,7 @@ export const course: Engine<CourseState, CourseChoice, CourseView, R> = {
   bot(s, i, r) {
     const me = s.at[i]!, t = s.team[i]!, held = s.held[t as 0 | 1], worth = (k: number) => (shutTo(s, k, t) ? 0 : Math.max(0, ...s.stock[k]!.map((x) => 2 - Math.min(1.6, held[x]! * 0.5))) + s.stock[k]!.length * 0.3 - s.at.filter((a, j) => j !== i && a === k).length * 0.35);
     if (s.seals[i]! > 0 && s.stock[me]!.length >= 2 && r.next() < 0.18) return { seal: true };
-    const ways = [me, ...near(me)].map((k) => ({ k, v: worth(k) + 0.35 * Math.max(...near(k).map(worth)) + r.next() * 0.5 })).sort((a, b) => b.v - a.v);
+    const ways = [me, ...near(me)].map((k) => ({ k, v: worth(k) + 0.35 * Math.max(...near(k).map(worth)) + r.next() * (relaxed(s.bots, s.team, i) ? 7 : 0.5) })).sort((a, b) => b.v - a.v);
     return { go: ways[0]!.k };
   },
   resolve(prev, moves, r) {
@@ -58,10 +58,13 @@ export const course: Engine<CourseState, CourseChoice, CourseView, R> = {
       if ("seal" in c) { s.seals[m.seat]!--; if (!s.shut.some((x) => x.spot === spot && x.team === t)) s.shut.push({ spot, team: t }); ev.push({ k: "scelles", s: m.seat, t: spot }); continue; }
       if (shutTo(prev, spot, t)) { ev.push({ k: "sous-scelles", s: m.seat, t: spot, to: [m.seat] }); continue; }
       if (!s.stock[spot]!.length) { ev.push({ k: "deja-vide", s: m.seat, t: spot }); if (prev.stock[spot]!.length) took.add(m.seat); continue; }
-      // on prend d'abord ce qui manque à l'agence
-      const held = s.held[t], best = [...s.stock[spot]!.keys()].sort((a, b) => held[s.stock[spot]![a]!]! - held[s.stock[spot]![b]!]!)[0]!, kind = s.stock[spot]!.splice(best, 1)[0]!, sets = Math.min(...held);
-      held[kind]!++; s.points[m.seat]! += s.r.proof; ev.push({ k: "preuve", s: m.seat, t: spot, n: kind });
-      if (Math.min(...held) > sets) { s.points[m.seat]! += s.r.set; ev.push({ k: "serie", s: m.seat, t }); }
+      // on prend d'abord ce qui manque à l'agence ; un élève accompagné de guerriers ramasse jusqu'à deux preuves
+      const held = s.held[t], crew = s.team.flatMap((x, k) => (x === t ? [k] : []));
+      for (let k = leads(s.bots, crew, m.seat) ? 2 : 1; k > 0 && s.stock[spot]!.length; k--) {
+        const best = [...s.stock[spot]!.keys()].sort((a, b) => held[s.stock[spot]![a]!]! - held[s.stock[spot]![b]!]!)[0]!, kind = s.stock[spot]!.splice(best, 1)[0]!, sets = Math.min(...held);
+        held[kind]!++; s.points[m.seat]! += s.r.proof; ev.push({ k: "preuve", s: m.seat, t: spot, n: kind });
+        if (Math.min(...held) > sets) { s.points[m.seat]! += s.r.set; ev.push({ k: "serie", s: m.seat, t }); }
+      }
     }
     if (s.round >= s.rounds) { s.over = true; return { state: s, events: ev, outcome: end(s) }; }
     // de nouvelles preuves apparaissent là où il n'y en a plus

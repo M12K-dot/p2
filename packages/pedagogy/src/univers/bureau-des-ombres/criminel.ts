@@ -9,7 +9,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, ranked, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { TRAITS, VALUES } from "./affaire";
+import { TRAITS, VALUES, secretCamp } from "./affaire";
 
 export const CriminelRules = z.object({
   rounds: z.int().min(4).max(12).default(7), shortRounds: z.int().min(4).max(9).default(5),
@@ -54,6 +54,8 @@ export const criminel: Engine<CriminelState, CriminelChoice, CriminelView, R> = 
       return { piste, v: calm ? s.truth[piste]! : (s.truth[piste]! + r.int(1, VALUES - 1)) % VALUES };
     }
     if (i === s.liar) return r.next() < 0.4 ? { pass: true } : { vote: r.pick(others) };
+    // face à un élève, les guerriers hésitent : le criminel garde une vraie chance
+    if (!s.bots[s.liar] && r.next() < 0.45) return { vote: r.pick(others) };
     // ce qu'un enquêteur peut établir seul : sa fiche est vraie, une fiche vérifiée fausse a un auteur
     const caught = s.cards.find((c) => c.checked === false); if (caught && caught.by !== i) return { vote: caught.by };
     const mine = s.cards.filter((c) => c.by === i || c.checked === true), against = s.cards.find((c) => c.by !== i && mine.some((m) => m.t === c.t && m.v !== c.v)); if (against) return { vote: against.by };
@@ -61,6 +63,7 @@ export const criminel: Engine<CriminelState, CriminelChoice, CriminelView, R> = 
     if (clash.length) return { vote: r.pick(clash) };
     return s.phase === "verdict" ? { vote: r.pick(others) } : { pass: true };
   },
+  camp: (s, i) => secretCamp(s.bots, s.liar, i),
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], n = s.points.length;
     if (s.phase === "enquete") {

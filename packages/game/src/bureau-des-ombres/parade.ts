@@ -38,7 +38,7 @@ export class ParadeScene extends OmbreScene {
   protected async tell(ev: OmbreEvent[], _next: OmbreModel) {
     void _next; const W = this.W, H = this.H, words = this.m.words;
     for (const e of ev) {
-      if (e.k === "indice" || e.k === "ecoute" || e.k === "souffle") await this.show(`trait-${e.t}-${e.n}`, words.traits[e.t!]!, { stamp: e.x === "est", ms: 760 });
+      if (e.k === "indice" || e.k === "ecoute" || e.k === "souffle") await this.show(`trait-${e.t}-${e.n}`, `${e.s === undefined || e.s === this.m.me ? "" : `${this.m.seats[e.s]!.short}, `}${words.traits[e.t!]!}`, { stamp: e.x === "est", ms: 760 });
       if (e.k === "piste-froide" || e.k === "mandat-refuse" || e.k === "ecoute-vide" || e.k === "deja-su" || e.k === "accusation-perdue" || e.k === "souffle-vide") { if (e.s === this.m.me) { this.o.sound("faux"); this.say(W / 2, H * 0.5, "…", { bg: I.noir, fg: I.pale, size: 22 }); await this.wait(420); } }
       if (e.k === "ecoute-sentie") { this.o.sound("murmure"); await this.wait(200); }
       if (e.k === "relache" || e.k === "arrete") { const q = this.at.get(e.n!); if (q) { await this.only(q.x, q.y, q.r * 1.2); this.o.sound("marteau"); const st = this.img(e.k === "arrete" ? "tampon" : "croix", q.x, q.y, (q.r * 1.7) / 80).setDepth(900).setAngle(-10), z = st.scale; st.setScale(z * 2); await this.move(st, { scale: z }, 160, "Quad.easeIn"); this.shake(6); this.say(q.x, q.y - q.r, words.agencies[e.t! as 0 | 1], { bg: e.t ? "#3a4a70" : I.sang, fg: I.pale }); await this.wait(820); } }

@@ -27,7 +27,7 @@ export function Preparer({ mode, level, subjects, variants, solo }: { mode: stri
       <h2 className="text-3xl">{p.title}</h2>
       {solo ? null : <fieldset className="space-y-1.5"><legend className="mb-1 font-bold">{p.who}</legend>
         {Line({ name: "acces", on: access === "SOLO", set: () => setAccess("SOLO"), title: p.solo, hint: p.soloHint })}{Line({ name: "acces", on: access === "LEVEL", set: () => setAccess("LEVEL"), title: p.level, hint: p.levelHint(level) })}{Line({ name: "acces", on: access === "CODE", set: () => setAccess("CODE"), title: p.code, hint: p.codeHint })}
-        <p className="text-sm text-encre-2">{p.fill}</p></fieldset>}
+        <p className="text-sm text-encre-2">{p.fill} {p.miss}</p></fieldset>}
       <fieldset><legend className="mb-1 font-bold">{p.subjects}</legend>
         <div className="flex flex-wrap gap-1.5"><button type="button" className="fiche" aria-pressed={!codes.length} onClick={() => { setCodes([]); setChapters([]); }}>{p.all}</button>{subjects.map((s) => <button key={s.code} type="button" className="fiche" aria-pressed={codes.includes(s.code)} onClick={() => subject(s.code)}>{s.name}</button>)}</div>
         {open.length ? <details className="mt-1"><summary className="lien cursor-pointer">{p.pickChapters}</summary><p className="text-sm">{p.chapters(chapters.length)}</p><div className="mt-1 max-h-72 space-y-1 overflow-y-auto">{open.map((s) => <div key={s.code} className="space-y-1"><p className="pt-1 text-sm font-bold">{s.name}</p>{s.chapters.map((c) => <div key={c.id}>{Line({ type: "checkbox", name: c.id, on: chapters.includes(c.id), set: () => setChapters(flip(chapters, c.id)), title: c.title })}</div>)}</div>)}</div></details> : null}

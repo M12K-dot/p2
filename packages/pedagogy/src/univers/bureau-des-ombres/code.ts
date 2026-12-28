@@ -66,6 +66,7 @@ export const code: Engine<CodeState, CodeChoice, CodeView, R> = {
     if (!shut.length || s.round >= s.rounds || (share >= 0.6 && r.next() < 0.45)) return { solve: r.next() < share ** 1.5 ? s.sheets.fr.text : "JE NE SAIS PAS" };
     return { key: r.pick(shut) };
   },
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

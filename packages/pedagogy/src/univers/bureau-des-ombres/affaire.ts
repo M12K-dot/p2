@@ -70,3 +70,17 @@ export const ROADS: readonly (readonly [number, number])[] = [[0, 6], [6, 3], [3
 export const PROOFS = 5, KEYS = 6, BLOCKS = 5;
 /** Micros de La Conférence de presse, chapitres d'une saison du Cas impossible. */
 export const MICS = 3, CHAPTERS = 4;
+
+/** Part de guerriers à la table, ou 0 quand il n'y a aucun élève (essais entre guerriers). */
+export const helpers = (bots: readonly boolean[]): number => (bots.every(Boolean) ? 0 : bots.filter(Boolean).length / bots.length);
+/** Ce siège est un élève que des guerriers accompagnent : ils attendent sa réponse, alors la sienne pèse plus. */
+export const leads = (bots: readonly boolean[], crew: readonly number[], i: number): boolean => !bots[i] && crew.some((k) => bots[k]);
+/** Une agence sans élève, face à une agence qui en a : elle joue moins serré. */
+export const relaxed = (bots: readonly boolean[], team: readonly number[], i: number): boolean => bots.every((b, k) => b || team[k] !== team[i]) && !bots.every(Boolean);
+
+/**
+ * Camps d'un mode à rôle caché. Un élève seul face aux guerriers, et c'est lui qui se cache : les autres
+ * jouent normalement. Sinon toute la table avance ou s'arrête ensemble : si la personne cachée
+ * continuait seule pendant que les autres se retiennent, tout le monde la verrait.
+ */
+export const secretCamp = (bots: readonly boolean[], hidden: number, i: number): number => (bots.filter((b) => !b).length === 1 && !bots[hidden] && i === hidden ? 1 : 0);

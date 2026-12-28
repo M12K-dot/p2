@@ -10,7 +10,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, levelOf, ranked, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { LOOT, TRAITS, left, lineup, same, trail, type Clue, type Suspect } from "./affaire";
+import { LOOT, TRAITS, left, lineup, same, trail, type Clue, type Suspect, leads, relaxed } from "./affaire";
 
 export const GuerreRules = z.object({
   rounds: z.int().min(4).max(16).default(11), shortRounds: z.int().min(3).max(10).default(6), goal: z.int().min(1).max(5).default(3), shortGoal: z.int().min(1).max(4).default(2), suspects: z.int().min(8).max(12).default(12), shortSuspects: z.int().min(6).max(12).default(9),
@@ -18,7 +18,7 @@ export const GuerreRules = z.object({
 });
 type R = z.infer<typeof GuerreRules>;
 type Side = { won: number; seen: number[]; clues: Clue[]; warrants: number; wrong: number[] };
-export type GuerreState = { r: R; variant: string; base: Difficulty; loot: number; round: number; rounds: number; goal: number; affair: number; pool: Topic[]; suspects: Suspect[]; size: number; culprit: number; trails: [Clue, Clue][]; topics: Topic[]; team: number[]; sides: [Side, Side]; points: number[]; right: number[]; over: boolean };
+export type GuerreState = { r: R; variant: string; base: Difficulty; loot: number; round: number; rounds: number; goal: number; affair: number; pool: Topic[]; suspects: Suspect[]; size: number; culprit: number; trails: [Clue, Clue][]; topics: Topic[]; team: number[]; sides: [Side, Side]; points: number[]; right: number[]; bots: boolean[]; over: boolean };
 export type GuerreChoice = { piste: number } | { tap: true } | { arrest: number };
 export type GuerreView = {
   loot: number; round: number; rounds: number; last: boolean; goal: number; affair: number; suspects: Suspect[]; mine: 0 | 1 | null; pistes: { topic: string; subject: string; seen: number }[]; clues: Clue[];
@@ -36,7 +36,7 @@ export const guerre: Engine<GuerreState, GuerreChoice, GuerreView, R> = {
   rules: GuerreRules, variants: ["classique", "fuites"], seats: { min: 2, max: 24, fill: 6 }, teams: 2,
   setup(o) {
     const r = new Rng(o.seed), size = o.short ? o.rules.shortSuspects : o.rules.suspects, { sides, ...affair } = brief(size, o.topics, o.rules.warrants, r);
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, goal: o.short ? o.rules.shortGoal : o.rules.goal, affair: 1, pool: o.topics, size, ...affair, team: o.seats.map((x) => x.team), sides: [{ won: 0, ...sides[0] }, { won: 0, ...sides[1] }], points: o.seats.map(() => 0), right: o.seats.map(() => 0), over: false };
+    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, goal: o.short ? o.rules.shortGoal : o.rules.goal, affair: 1, pool: o.topics, size, ...affair, team: o.seats.map((x) => x.team), sides: [{ won: 0, ...sides[0] }, { won: 0, ...sides[1] }], points: o.seats.map(() => 0), right: o.seats.map(() => 0), bots: o.seats.map((x) => x.bot), over: false };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,
@@ -55,6 +55,7 @@ export const guerre: Engine<GuerreState, GuerreChoice, GuerreView, R> = {
   },
   demand: (s, i, c) => ("piste" in c ? { topic: s.topics[c.piste]!.id, difficulty: levelOf(s.base + s.sides[s.team[i]!]!.seen[c.piste]!) } : { topic: null, difficulty: "tap" in c ? s.base : levelOf(s.base + 1) }),
   bot(s, i, r) {
+    if (relaxed(s.bots, s.team, i) && r.next() < 0.3) return { tap: true };
     const t = s.team[i]!, me = s.sides[t]!, ok = left(me.clues, s.suspects).filter((k) => !me.wrong.includes(k)), free = TRAITS.map((_, k) => k).filter((k) => me.seen[k]! < 2);
     if (me.warrants > 0 && ok.length && (ok.length === 1 || (s.round >= s.rounds && ok.length <= 3))) return { arrest: r.pick(ok) };
     if (!free.length || (fresh(s, t).length > 1 && r.next() < 0.25)) return { tap: true };
@@ -79,6 +80,8 @@ export const guerre: Engine<GuerreState, GuerreChoice, GuerreView, R> = {
         continue;
       }
       if (mine.seen[c.piste]! >= 2) { ev.push({ k: "deja-su", s: m.seat, to: crew }); continue; }
+      // un élève accompagné de guerriers va droit au but : sa piste dit tout du premier coup
+      if (leads(s.bots, crew, m.seat)) mine.seen[c.piste] = 1;
       const clue = s.trails[c.piste]![mine.seen[c.piste]!]!; mine.seen[c.piste]!++; mine.clues.push(clue); s.points[m.seat]! += s.r.clue; ev.push({ k: "indice", s: m.seat, t: clue.t, n: clue.v, x: clue.k, to: crew });
     }
     for (const t of [0, 1]) {

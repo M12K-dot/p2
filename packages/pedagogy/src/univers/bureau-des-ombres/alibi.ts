@@ -60,6 +60,7 @@ export const alibi: Engine<AlibiState, AlibiChoice, AlibiView, R> = {
     if (!shut.length) return { accuse: s.liar.who, leg: s.liar.leg };
     return r.pick(shut.filter((x) => know(x.open, x.line - 1)));
   },
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

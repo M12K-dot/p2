@@ -39,10 +39,10 @@ export class CarteScene extends OmbreScene {
     const spot = (e: OmbreEvent) => now.get(e.s!) ?? this.man.get(e.s!) ?? this.at(e.t!);
     for (const e of ev) {
       const p = e.t !== undefined && e.t < 10 ? this.at(e.t) : null, mine = e.s === this.m.me;
-      if (e.k === "preuve") { const q = spot(e), side = this.m.seats[e.s!]!.team, c = this.img(`preuve-${e.n}`, q.x, q.y - 30, this.big ? 0.9 : 0.6).setDepth(840); this.o.sound("punaise"); await this.move(c, { y: q.y - 60 }, 160); await this.move(c, { x: this.W * (side ? 0.75 : 0.25), y: this.head / 2, alpha: 0.4 }, 330, "Cubic.easeIn"); c.destroy(); }
+      if (e.k === "preuve") { const q = spot(e), side = this.m.seats[e.s!]!.team, c = this.img(`preuve-${e.n}`, q.x, q.y - 30, this.big ? 0.9 : 0.6).setDepth(840); this.o.sound("punaise"); if (!mine) this.say(q.x, q.y - 66, this.m.seats[e.s!]!.short, { bg: I.noir, fg: I.pale, size: this.big ? 14 : 11 }); await this.move(c, { y: q.y - 60 }, 160); await this.move(c, { x: this.W * (side ? 0.75 : 0.25), y: this.head / 2, alpha: 0.4 }, 330, "Cubic.easeIn"); c.destroy(); }
       if (e.k === "serie") { this.o.sound("victoire"); this.say(this.W * (e.t ? 0.75 : 0.25), this.head + 26, this.m.words.agencies[e.t as 0 | 1], { bg: I.lampe, size: 17 }); await this.wait(700); }
       if (e.k === "scelles" && p) { this.o.sound("marteau"); const st = this.img("cachet", p.x, p.y, 2.6).setDepth(850); await this.move(st, { scale: 1.3 / this.res }, 190, "Quad.easeIn"); this.shake(4); await this.wait(260); }
-      if (mine && (e.k === "fouille-vaine" || e.k === "deja-vide" || e.k === "sous-scelles" || e.k === "scelles-rates")) { this.o.sound("faux"); const q = spot(e); this.img("croix", q.x, q.y - 26, 0.8).setDepth(850); await this.wait(440); }
+      if (mine && (e.k === "deja-vide" || e.k === "sous-scelles")) { this.o.sound("faux"); const q = spot(e); this.img("croix", q.x, q.y - 26, 0.8).setDepth(850); await this.wait(440); }
       if (e.k === "nouvelle-preuve" && p) { this.o.sound("papier"); const c = this.add.rectangle(p.x, p.y - 90, 13, 16, 0xe8eee0).setDepth(840); await this.move(c, { y: p.y - 30 }, 200); }
     }
     await this.wait(220);

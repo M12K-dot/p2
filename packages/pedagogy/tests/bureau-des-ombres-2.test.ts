@@ -108,7 +108,7 @@ describe("L'Infiltré", () => {
   });
   it("s'il se trouble, il laisse échapper la vérité", () => { const s = start<InfiltreState>(e, 5), a = (s.spy + 1) % 5, r = go(e, s, [mv(a, { consult: s.spy }), mv(s.spy, { lure: s.lure }, 0)]).state; expect(agrees(r.tips[a]![0]!, s.den)).toBe(true); no(e, s, s.spy, { consult: a }, { lure: s.den }); no(e, s, a, { consult: a }, { lure: 3 }); });
   it("l'équipe fouille la case la plus montrée ; en cas d'égalité, l'infiltré file", () => {
-    let s = start<InfiltreState>(e, 5, { short: true }); while (s.round <= s.rounds) s = go(e, s, []).state; const loyal = [0, 1, 2, 3, 4].filter((i) => i !== s.spy), miss = [0, 1, 2, 3].map((k) => (s.den + 1 + k) % 25); expect(e.active(s, s.spy)).toBe(false);
+    let s = start<InfiltreState>(e, 5, { short: true }); while (s.round <= s.rounds) s = go(e, s, []).state; const loyal = [0, 1, 2, 3, 4].filter((i) => i !== s.spy), miss = [0, 1, 2, 3].map((k) => (s.den + 1 + k) % 25); expect(e.active(s, s.spy)).toBe(true);
     const end = (cells: number[]) => go(e, s, loyal.map((i, k) => mv(i, { cell: cells[k], face: s.spy }))).outcome!; const a = end([s.den, s.den, miss[0]!, miss[1]!]); expect(a.won).toBe(true); expect(a.results[s.spy]!.won).toBe(false); expect(a.results[loyal[0]!]!.stars).toBe(3); expect(a.results[loyal[2]!]!.stars).toBe(1); const b = end([s.den, s.den, miss[0]!, miss[0]!]); expect(b.won).toBe(false); expect(b.results[s.spy]!.won).toBe(true); no(e, s, loyal[0]!, { cell: 3, face: loyal[0] }, { cell: 40, face: s.spy });
   });
 });

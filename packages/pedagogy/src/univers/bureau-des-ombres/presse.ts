@@ -44,6 +44,7 @@ export const presse: Engine<PresseState, PresseChoice, PresseView, R> = {
   },
   demand: (s, _i, c) => ({ topic: s.mics[s.round - 1]![c.mic]!.id, difficulty: s.base }),
   bot(s, _i, r) { return { mic: r.int(0, MICS - 1), sort: s.program[s.round - 1]!.map((l) => (r.next() < (l < PLAIN ? 0.8 : 0.62) ? NATURE[l]! : r.next() < 0.35 ? 3 : r.int(0, 2))) }; },
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], lines = s.program[s.round - 1]!;
     for (const m of moves) {

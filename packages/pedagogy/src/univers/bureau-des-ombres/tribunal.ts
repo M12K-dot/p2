@@ -62,6 +62,8 @@ export const tribunal: Engine<TribunalState, TribunalChoice, TribunalView, R> = 
     if (good.length && (s.round >= s.rounds - 1 || r.next() < 0.6)) return { act: "plaider", on: good[0]! };
     return dark.length && s.round < s.rounds ? { act: "etudier", on: r.pick(dark) } : { act: "plaider", on: good[0] ?? r.pick(dark.length ? dark : free) };
   },
+  // un banc avance ensemble : l'accusation, la défense, le jury
+  camp: (s, i) => ["accusation", "defense", "jury"].indexOf(s.seats[i]!.role),
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     if (voting(s)) {

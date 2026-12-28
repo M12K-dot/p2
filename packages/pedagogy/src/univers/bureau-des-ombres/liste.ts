@@ -56,6 +56,7 @@ export const liste: Engine<ListeState, ListeChoice, ListeView, R> = {
     if (ok.length === 1 || s.round >= s.rounds) { const keep = r.pick(ok); return { close: true, strike: s.suspects.map((_, k) => k).filter((k) => k !== keep) }; }
     return { open: r.pick(TRAITS.map((_, t) => t).filter((t) => me.seen[t]! < 2)), strike };
   },
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

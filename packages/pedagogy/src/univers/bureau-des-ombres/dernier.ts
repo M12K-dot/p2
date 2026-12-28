@@ -52,6 +52,7 @@ export const dernier: Engine<DernierState, DernierChoice, DernierView, R> = {
     if (ok.length === 1 || (ok.length === 2 && (pressed || (s.turn >= s.turns && r.next() < 0.45))) || (pressed && r.next() < 0.6) || !free.length) return { accuse: r.pick(ok) };
     return { piste: r.pick(free) };
   },
+  camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], solvers: number[] = [];
     for (const m of moves) {

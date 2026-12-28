@@ -54,14 +54,17 @@ export const criminel: Engine<CriminelState, CriminelChoice, CriminelView, R> = 
       return { piste, v: calm ? s.truth[piste]! : (s.truth[piste]! + r.int(1, VALUES - 1)) % VALUES };
     }
     if (i === s.liar) return r.next() < 0.4 ? { pass: true } : { vote: r.pick(others) };
-    // face à un élève, les guerriers hésitent : le criminel garde une vraie chance
-    if (!s.bots[s.liar] && r.next() < 0.45) return { vote: r.pick(others) };
+    // face à un élève, les guerriers hésitent, et chaque fausse fiche épinglée les trouble davantage : bien répondre protège le criminel
+    if (!s.bots[s.liar] && r.next() < 0.2 + 0.14 * Math.min(4, s.lies)) return { vote: r.pick(others) };
     // ce qu'un enquêteur peut établir seul : sa fiche est vraie, une fiche vérifiée fausse a un auteur
     const caught = s.cards.find((c) => c.checked === false); if (caught && caught.by !== i) return { vote: caught.by };
     const mine = s.cards.filter((c) => c.by === i || c.checked === true), against = s.cards.find((c) => c.by !== i && mine.some((m) => m.t === c.t && m.v !== c.v)); if (against) return { vote: against.by };
     const clash = s.cards.filter((c) => s.cards.some((d) => d.t === c.t && d.v !== c.v)).map((c) => c.by).filter((k) => k !== i);
     if (clash.length) return { vote: r.pick(clash) };
-    return s.phase === "verdict" ? { vote: r.pick(others) } : { pass: true };
+    // sans contradiction, on soupçonne qui a le moins apporté au tableau
+    if (s.phase !== "verdict") return { pass: true };
+    const given = others.map((k) => s.cards.filter((c) => c.by === k).length), few = Math.min(...given);
+    return { vote: r.pick(others.filter((_, k) => given[k] === few)) };
   },
   camp: (s, i) => secretCamp(s.bots, s.liar, i),
   resolve(prev, moves, r) {

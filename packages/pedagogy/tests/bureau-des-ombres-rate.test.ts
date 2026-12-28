@@ -52,6 +52,17 @@ describe("avec des guerriers qui ne se trompent jamais", () => {
     }
     expect(moved).toBeGreaterThan(8);
   });
+  it.each(Object.keys(ombres.BUREAU_ENGINES))("%s : deux élèves, un juste et un faux, seul le premier agit", (key) => {
+    const code = key.split("/")[1]!; let acted = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const n = ombres.BUREAU_ENGINES[key]!.seats.max >= 4 ? 4 : ombres.BUREAU_ENGINES[key]!.seats.max; if (n < 2) return;
+      const { e, s } = setup(code, seed, n, 2), who = Array.from({ length: n }, (_, i) => ({ student: i < 2, real: i < 2, team: e.teams ? i % 2 : 0 })), pick = (i: number) => e.check(s, i, e.bot(s, i, new Rng(seed * 10 + i)));
+      const turn = (second: "faux" | "absent") => { const moves = Array.from({ length: n }, (_, i) => i).filter((i) => e.active(s, i)).map((i) => i === 1 && second === "absent" ? { seat: 1, choice: null, score: 0, strength: 0 } : { seat: i, choice: pick(i), score: i === 1 ? 0 : 1, strength: i === 1 ? 0 : 1 }), kept = holdBack(e, s, moves, who); return e.resolve(s, kept.moves, new Rng(seed)); };
+      const wrong = turn("faux"), out = turn("absent"); expect(wrong.state).toEqual(out.state);
+      if (JSON.stringify(wrong.state) !== JSON.stringify(s)) acted++;
+    }
+    expect(acted).toBeGreaterThan(0);
+  });
   it.each(["le-criminel-cache", "l-infiltre"])("%s : quand la table attend, la personne cachée ne continue pas seule", (code) => {
     for (let seed = 1; seed <= 40; seed++) {
       const { e, s } = setup(code, seed, 6, 2), moves = Array.from({ length: 6 }, (_, i) => ({ seat: i, choice: e.check(s, i, e.bot(s, i, new Rng(seed + i))), score: i < 2 ? 0 : 1, strength: i < 2 ? 0 : 1 })), kept = holdBack(e, s, moves, moves.map((_, i) => ({ student: i < 2, real: i < 2, team: 0 })));

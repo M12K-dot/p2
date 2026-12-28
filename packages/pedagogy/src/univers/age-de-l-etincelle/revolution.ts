@@ -51,6 +51,8 @@ export const revolution: Engine<RevolutionState, RevolutionChoice, RevolutionVie
     for (let k = 0; k < list.length; k++) if ((x -= w[k]!) < 0) return { vers: list[k]! };
     return { vers: list[0]! };
   },
+  /** Chacun joue pour soi : les autres n'attendent pas ta réponse. */
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], found = new Map<number, number[]>();
     for (const m of moves) {

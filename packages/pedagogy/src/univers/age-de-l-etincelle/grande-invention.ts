@@ -10,7 +10,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Topic } from "../moteur";
-import { bilan, flag, place, r2, type Place } from "./commun";
+import { bilan, equipe, flag, place, r2, type Place } from "./commun";
 
 export const GrandeInventionRules = z.object({
   trials: z.int().min(2).max(6).default(4), shortTrials: z.int().min(2).max(4).default(3), max: z.int().min(5).max(20).default(10), goal: z.number().min(2).max(20).default(7.5), shortGoal: z.number().min(2).max(20).default(5.5),
@@ -20,7 +20,7 @@ type R = z.infer<typeof GrandeInventionRules>;
 /** Trois machines, six pièces chacune. */
 export const MACHINES = [["ballon", ["nacelle", "bruleur", "toile", "cordages", "gouvernail", "altimetre"]], ["telescope", ["lentille", "tube", "miroir", "trepied", "molette", "oculaire"]], ["presse", ["vis", "plateau", "caracteres", "encrier", "chassis", "rouleau"]]] as const;
 type Piece = { topic: Topic; quality: number; members: number[] };
-export type GrandeInventionState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; machine: number; pieces: Piece[]; of: number[]; fragile: number | null; passed: number; agents: { given: number; right: number }[] };
+export type GrandeInventionState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; machine: number; pieces: Piece[]; of: number[]; fragile: number | null; passed: number; /** Effectif pour le partage. */ crew: number; agents: { given: number; right: number }[] };
 export type GrandeInventionChoice = { facon: true } | { precision: true } | { aider: number };
 export type GrandeInventionView = {
   round: number; rounds: number; machine: string; max: number; /** Effort de la prochaine mise en marche, et dans combien de manches (0 : celle-ci). */ effort: number; goal: number; wait: number; final: boolean;
@@ -36,7 +36,7 @@ export const grandeInvention: Engine<GrandeInventionState, GrandeInventionChoice
   rules: GrandeInventionRules, variants: ["classique", "piece-fragile"], seats: { min: 1, max: 40, fill: 4 }, teams: 0,
   setup(o) {
     const r = new Rng(o.seed), n = o.seats.length, k = Math.min(6, Math.max(1, n)), of = o.seats.map((_, i) => i % k), topics = drawTopics(o.topics, k, r);
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: 3 * (o.short ? o.rules.shortTrials : o.rules.trials), machine: r.int(0, MACHINES.length - 1), of, pieces: topics.map((topic, i) => ({ topic, quality: 0, members: of.flatMap((x, s) => (x === i ? [s] : [])) })), fragile: o.variant === "piece-fragile" && k > 1 ? r.int(0, k - 1) : null, passed: 0, agents: o.seats.map(() => ({ given: 0, right: 0 })) };
+    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: 3 * (o.short ? o.rules.shortTrials : o.rules.trials), machine: r.int(0, MACHINES.length - 1), of, pieces: topics.map((topic, i) => ({ topic, quality: 0, members: of.flatMap((x, s) => (x === i ? [s] : [])) })), fragile: o.variant === "piece-fragile" && k > 1 ? r.int(0, k - 1) : null, passed: 0, crew: equipe(o.seats), agents: o.seats.map(() => ({ given: 0, right: 0 })) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,
@@ -52,7 +52,7 @@ export const grandeInvention: Engine<GrandeInventionState, GrandeInventionChoice
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {
       const c = m.choice, a = s.agents[m.seat]!; if (!c) continue; const ok = hit(m), at = "aider" in c ? c.aider : s.of[m.seat]!, p = s.pieces[at]!, team = Math.max(1, p.members.length); if (ok) a.right++;
-      const push = ("aider" in c ? s.r.help : "precision" in c ? s.r.fine : s.r.craft) * m.strength / team;
+      const push = ("aider" in c ? s.r.help : "precision" in c ? s.r.fine : s.r.craft) * m.strength * (s.agents.length / s.crew) / team;
       if (ok) { p.quality = Math.min(s.r.max, r2(p.quality + push)); a.given += Math.round(push * team * 10); ev.push({ k: "aider" in c ? "aide" : "precision" in c ? "precision" : "facon", s: m.seat, t: at }); }
       else ev.push({ k: "loupe", s: m.seat, t: at });
     }

@@ -1,6 +1,6 @@
 /** Ce que partagent les moteurs de L'Âge de l'Étincelle : le tirage des sujets, l'échelle d'un groupe, le bilan. */
 import { type Difficulty } from "../../rng";
-import { RuleError, clamp, field, ranked, type Outcome, type Topic } from "../moteur";
+import { RuleError, clamp, field, ranked, type Outcome, type SeatSetup, type Topic } from "../moteur";
 
 export type Place = { topic: string; subject: string };
 /** Ce que l'écran a le droit de savoir d'un sujet. */
@@ -9,6 +9,13 @@ export const place = (t: Topic): Place => ({ topic: t.label, subject: t.subject 
 export const flag = (raw: unknown, k: string): boolean => field(raw, k) === true;
 /** Les quantités sont écrites pour quatre artisans ; un groupe plus grand partage le même effort. */
 export const share = (n: number): number => 4 / Math.max(1, n);
+/**
+ * L'effectif qui compte pour `share`. Les guerriers de l'arène retiennent leur geste quand aucun
+ * élève n'a réussi (voir `holdBack`) : une équipe mêlée perd donc des manches entières. Ils pèsent
+ * moins qu'un élève dans le partage, surtout quand on joue seul (`seul`), et chaque bonne réponse
+ * avance d'autant plus.
+ */
+export const equipe = (seats: readonly SeatSetup[], seul = 0.45): number => { const people = seats.filter((x) => !x.bot).length; return people ? r2(people + (seats.length - people) * (people === 1 ? seul : 0.7)) : seats.length; };
 /** Deux décimales : assez fin pour quarante joueurs, et stable d'une machine à l'autre. */
 export const r2 = (x: number): number => Math.round(x * 100) / 100;
 export const count = (raw: unknown, max: number): number => {

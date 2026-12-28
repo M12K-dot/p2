@@ -70,6 +70,8 @@ export const ressources: Engine<RessourcesState, RessourcesChoice, RessourcesVie
     return { at: open[0]! };
   },
   shares: (s, a, b) => s.of[a] === s.of[b],
+  /** Ceux du même village. */
+  camp: (s, i) => s.of[i]!,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], n = s.villages.length;
     for (const m of moves) if (m.choice) { if (hit(m)) s.agents[m.seat]!.right++; if ("troc" in m.choice) {

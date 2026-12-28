@@ -10,7 +10,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, sum, type Engine, type Ev, type Topic } from "../moteur";
-import { bilan, place, r2, share, type Place } from "./commun";
+import { bilan, equipe, place, r2, share, type Place } from "./commun";
 
 export const EnergieRules = z.object({
   rounds: z.int().min(5).max(14).default(9), shortRounds: z.int().min(4).max(10).default(6),
@@ -26,7 +26,7 @@ export const CIEUX = ["soleil", "vent", "pluie", "nuage"] as const;
 /** Force du moulin et des miroirs selon le ciel ; eau rendue au lac. */
 const SKY = [{ wind: 1, sun: 3, rain: 0 }, { wind: 3.5, sun: 1.5, rain: 0 }, { wind: 1.5, sun: 0.5, rain: 3 }, { wind: 2, sun: 1, rain: 1 }] as const;
 type Ville = { lit: boolean; dark: number };
-export type EnergieState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; sky: number[]; topics: Topic[]; homes: Topic[]; quarters: Ville[]; stored: number; lake: number; smoke: number; moral: number; agents: { given: number; right: number }[] };
+export type EnergieState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; sky: number[]; topics: Topic[]; homes: Topic[]; quarters: Ville[]; stored: number; lake: number; smoke: number; moral: number; /** Effectif pour le partage. */ crew: number; agents: { given: number; right: number }[] };
 export type EnergieChoice = { source: number } | { eco: number };
 export type EnergieView = {
   round: number; rounds: number; sky: number; next: number | null; sources: (Place & { out: number; closed: boolean })[]; quarters: (Place & { need: number; cost: number; lit: boolean; dark: number })[];
@@ -45,7 +45,7 @@ export const energie: Engine<EnergieState, EnergieChoice, EnergieView, R> = {
     // jamais deux fois de suite le même ciel
     for (let i = 0; i < rounds; i++) sky = [...sky, r.pick([0, 1, 2, 3].filter((x) => x !== sky[i - 1]))];
     const moral = o.short ? o.rules.shortMoral : o.rules.moral;
-    return { r: { ...o.rules, moral }, variant: o.variant, base: o.difficulty, round: 1, rounds, sky, topics: topics.slice(0, 4), homes: topics.slice(4), quarters: QUARTIERS.map(() => ({ lit: true, dark: 0 })), stored: Math.min(o.rules.jars, o.rules.stored), lake: Math.ceil(o.rules.lake * 0.75), smoke: 0, moral, agents: o.seats.map(() => ({ given: 0, right: 0 })) };
+    return { r: { ...o.rules, moral }, variant: o.variant, base: o.difficulty, round: 1, rounds, sky, topics: topics.slice(0, 4), homes: topics.slice(4), quarters: QUARTIERS.map(() => ({ lit: true, dark: 0 })), stored: Math.min(o.rules.jars, o.rules.stored), lake: Math.ceil(o.rules.lake * 0.75), smoke: 0, moral, crew: equipe(o.seats, 0.25), agents: o.seats.map(() => ({ given: 0, right: 0 })) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,
@@ -63,7 +63,7 @@ export const energie: Engine<EnergieState, EnergieChoice, EnergieView, R> = {
   },
   shares: () => true,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [], k4 = share(s.agents.length), made = [0, 0, 0, 0], eco = QUARTIERS.map(() => 0), coal = moves.filter((m) => m.choice && "source" in m.choice && m.choice.source === 3 && hit(m)).length;
+    const s = clone(prev), ev: Ev[] = [], k4 = share(s.crew), made = [0, 0, 0, 0], eco = QUARTIERS.map(() => 0), coal = moves.filter((m) => m.choice && "source" in m.choice && m.choice.source === 3 && hit(m)).length;
     for (const m of moves) {
       const c = m.choice, a = s.agents[m.seat]!; if (!c) continue; const ok = hit(m); if (ok) a.right++;
       if ("eco" in c) { if (ok) { eco[c.eco]! += m.strength * k4; a.given += 6; ev.push({ k: "economie", s: m.seat, t: c.eco }); } else ev.push({ k: "economie-ratee", s: m.seat, t: c.eco }); continue; }
@@ -89,7 +89,7 @@ export const energie: Engine<EnergieState, EnergieChoice, EnergieView, R> = {
   },
   view(s) {
     return {
-      round: s.round, rounds: s.rounds, sky: s.sky[s.round - 1]!, next: s.sky[s.round] ?? null, sources: s.topics.map((t, k) => ({ ...place(t), out: r2(out(s, k) * share(s.agents.length)), closed: closed(s, k) })),
+      round: s.round, rounds: s.rounds, sky: s.sky[s.round - 1]!, next: s.sky[s.round] ?? null, sources: s.topics.map((t, k) => ({ ...place(t), out: r2(out(s, k) * share(s.crew)), closed: closed(s, k) })),
       quarters: s.homes.map((t, d) => ({ ...place(t), need: need(s, d), cost: NEED[d]![1], lit: s.quarters[d]!.lit, dark: s.quarters[d]!.dark })), need: r2(sum(QUARTIERS.map((_, d) => need(s, d)))),
       stored: s.stored, jars: s.r.jars, lake: s.lake, lakeMax: s.r.lake, smoke: s.smoke, smokeMax: s.r.smoke, moral: s.moral, moralMax: s.r.moral, save: s.r.save, agents: s.agents.map((a) => ({ given: a.given })),
     };

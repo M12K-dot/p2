@@ -66,6 +66,8 @@ export const conseil: Engine<ConseilState, ConseilChoice, ConseilView, R> = {
   },
   /** On se met d'accord dans son atelier ; ce que préparent les autres ne se sait qu'après. */
   shares: (s, a, b) => s.of[a] === s.of[b],
+  /** Ceux qui défendent le même projet. */
+  camp: (s, i) => s.of[i]!,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], put = (p: Project, k: number, n: number) => { p.pillars[k] = Math.min(s.r.pillar, r2(p.pillars[k]! + n / p.members.length)); };
     if (phase(prev) === "projet") {

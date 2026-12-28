@@ -107,6 +107,17 @@ describe.each(MODES)("%s", (mode) => {
     for (let k = 0; k < 8 && !lost; k++) { const { v } = await alone("eve", mode, false); expect(etincelleFr.end.reasons[v.end!.reason]).toBeTruthy(); lost = !v.end!.mine; if (lost) expect(v.end!.stars).toBeLessThanOrEqual(1); }
     expect(lost, "se gagne en se trompant toujours").toBe(true); expect((await db.universeProgress.findFirstOrThrow({ where: { studentId: u.eve! } })).points).toBeGreaterThan(before);
   }, 120_000);
+  it("une réponse ratée ne fait partir aucune action, et l'équipe l'attend", async () => {
+    const id = await open("ben", mode), e = ENGINES[`${F}/${mode}`]!, solo = !!e.camp && !e.teams && ["commerce", "marche", "laboratoire", "expedition", "revolution", "ressources", "conseil"].some((x) => mode.includes(x)); let asked = 0;
+    for (let i = 0; i < 5; i++) {
+      tick(30); const v = await view("ben", id); if (v.status !== "PLAYING") break; const turnNo = v.turn; await turn("ben", id, false);
+      const t = await db.matchTurn.findFirst({ where: { matchId: id, turn: turnNo, studentId: u.ben! } }); await U.sync(id, tick(999)); const after = await view("ben", id), log = after.log.find((l) => l.turn === turnNo)?.events ?? [], me = after.me!; if (!t?.question) continue; asked++;
+      const mates = after.seats.filter((x) => x.i !== me && (e.teams ? x.team === after.seats[me]!.team : !solo)).map((x) => x.i);
+      if (!solo) { expect(log.some((x) => x.k === "retenue")).toBe(true); for (const x of log) if (x.s !== undefined) expect(mates).not.toContain(x.s); expect(narrate(after, log, etincelleFr)[1]).toBe(etincelleFr.ev.retenue); }
+      const mine = log.filter((x) => x.s === me && !["rentre", "nomme"].includes(x.k)); expect(mine.length).toBeLessThanOrEqual(1);
+    }
+    expect(asked).toBeGreaterThan(0);
+  }, 120_000);
   it("à deux élèves : même partie, coupure, place tenue, retour, fin pour les deux", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90 } }), code = (await view("awa", id)).code!; expect(await U.joinByCode(u.ben!, code.toLowerCase(), now())).toBe(id);
     await U.startMatch(u.awa!, id, now()); expect((await view("awa", id)).until).not.toBeNull();

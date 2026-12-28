@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { Rng } from "../src/rng";
-import { engineOf, type Engine, type Move } from "../src/univers";
+import { engineOf, holdBack, type Engine, type Move } from "../src/univers";
 import { ETINCELLE_ENGINES } from "../src/univers/age-de-l-etincelle";
 import { TOPICS } from "./univers-sim";
 
@@ -31,5 +31,21 @@ describe.each(Object.keys(ETINCELLE_ENGINES).map((k) => k.split("/")[1]!))("%s :
       }
     }
     expect(compared).toBeGreaterThan(20);
+  });
+  it("l'élève rate, les guerriers réussissent tout : son camp n'avance pas ; il réussit, tout le monde s'y met", () => {
+    const alone = e.camp?.(begin(e, 4, 1, e.variants[0]!), 0) === null;
+    for (let seed = 1; seed <= 6; seed++) {
+      let s = begin(e, 4, seed, e.variants[0]!); const r = new Rng(seed), who = [0, 1, 2, 3].map((i) => ({ student: i === 0, real: i === 0, team: e.teams ? i % 2 : 0 })), camp = (i: number) => (e.camp ? e.camp(s, i) : who[i]!.team);
+      for (let turn = 0; turn < 40; turn++) {
+        const moves = [0, 1, 2, 3].filter((i) => e.active(s, i)).map((seat): Move<unknown> => { const choice = e.check(s, seat, e.bot(s, seat, r)); return { seat, choice, score: 1, strength: 1 }; }), me = moves.find((m) => m.seat === 0);
+        if (me && e.demand(s, 0, me.choice)) {
+          const missed = holdBack(e, s, moves.map((m) => (m === me ? { ...m, score: 0, strength: 0 } : m)), who), mates = (m: Move<unknown>) => m.seat && camp(m.seat) !== null && camp(m.seat) === camp(0) && e.demand(s, m.seat, moves.find((x) => x.seat === m.seat)!.choice);
+          for (const m of missed.moves) if (mates(m)) expect(m.choice).toBeNull();
+          if (!alone && !e.teams && !e.camp) { const quiet = e.resolve(s, moves.map((m) => ({ ...m, choice: null, score: 0, strength: 0 })), new Rng(1)); expect(e.resolve(s, missed.moves, new Rng(1)).state).toEqual(quiet.state); }
+          expect(holdBack(e, s, moves, who).moves).toEqual(moves);
+        }
+        const next = e.resolve(s, moves, new Rng(turn + 1)); s = next.state; if (next.outcome) break;
+      }
+    }
   });
 });

@@ -62,6 +62,8 @@ export const laboratoire: Engine<LaboratoireState, LaboratoireChoice, Laboratoir
     if (unread(s, b).length && r.next() < 0.14) return { lire: true };
     return { pose: r.pick(r.next() < 0.72 && good.length ? good : safe.length ? safe : open) };
   },
+  /** Chacun joue pour soi : les autres n'attendent pas ta réponse. */
+  camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

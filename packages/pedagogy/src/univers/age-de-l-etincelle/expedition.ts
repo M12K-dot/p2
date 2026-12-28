@@ -68,6 +68,8 @@ export const expedition: Engine<ExpeditionState, ExpeditionChoice, ExpeditionVie
     return { vers: open[0]! };
   },
   shares: () => true,
+  /** Chacun joue pour soi : les autres n'attendent pas ta réponse. */
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [];
     if (s.round === 1) {

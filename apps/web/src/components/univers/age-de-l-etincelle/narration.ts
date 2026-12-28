@@ -15,6 +15,7 @@ export function narrate(v: MatchView, events: Ev[], t: T): string[] {
   const e = t.ev, name = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? "");
   const line = (x: Ev): string | null => {
     const a = name(x.s), n = x.n ?? 0, k = x.t ?? 0, o = x.o ?? 0;
+    if (x.k === "retenue") return e.retenue;
     switch (v.mode) {
       case "la-renaissance": switch (x.k) {
         case "recolte": return e.recolte(a, t.matieres[k]!, n); case "recolte-rate": return e["recolte-rate"](a); case "souffle": return e.souffle(a); case "souffle-rate": return e["souffle-rate"](a); case "marteau": return e.marteau(a); case "marteau-rate": return e["marteau-rate"](a);
@@ -38,8 +39,10 @@ export function narrate(v: MatchView, events: Ev[], t: T): string[] {
       default: return lineSuite(v, x, a, t);
     }
   };
+  // l'équipe n'avance pas : d'abord sa propre réponse, puis pourquoi, puis le reste
+  const held = events.find((x) => x.k === "retenue"), told = held ? [...events.filter((x) => x.s === v.me), held, ...events.filter((x) => x !== held && x.s !== v.me)] : events;
   // dans une grande classe, dix fois « X rapporte du bois » n'apprend rien : on garde ce qui change la partie, puis le joueur
-  const all = events.map((x) => ({ x, l: line(x) })).filter((r): r is { x: Ev; l: string } => !!r.l);
+  const all = told.map((x) => ({ x, l: line(x) })).filter((r): r is { x: Ev; l: string } => !!r.l);
   if (all.length <= 9) return all.map((r) => r.l);
   return all.filter((r) => !MINOR.has(r.x.k) || r.x.s === v.me).slice(0, 12).map((r) => r.l);
 }

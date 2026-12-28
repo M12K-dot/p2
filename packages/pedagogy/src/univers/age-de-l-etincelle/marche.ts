@@ -50,6 +50,8 @@ export const marche: Engine<MarcheState, MarcheChoice, MarcheView, R> = {
     return { etudier: [...other].sort((a, b) => m.study[b]! * 3 + (s.author[b] === null ? 2 : 0) + s.quote[b]! * 0.3 - (m.study[a]! * 3 + (s.author[a] === null ? 2 : 0) + s.quote[a]! * 0.3) + (r.next() - 0.5) * 3)[0]! };
   },
   shares: () => false,
+  /** Chacun joue pour soi : les autres n'attendent pas ta réponse. */
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], found = new Map<number, number[]>(), made = [0, 0, 0, 0];
     for (const m of moves) {

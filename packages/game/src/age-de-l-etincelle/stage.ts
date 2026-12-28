@@ -18,6 +18,8 @@ async function raster(svg: string, res: number): Promise<HTMLCanvasElement> {
   return c;
 }
 
+/** Les faits qui racontent une réponse ratée, dans les quinze modes. */
+const RATES = new Set(["recolte-rate", "souffle-rate", "marteau-rate", "geste-rate", "lecture-ratee", "creuse-rate", "troc-rate", "egare", "cueille-rate", "panne", "economie-ratee", "grippe", "impasse", "enseigne-rate", "loupe", "grain", "regle-rate", "produit-rate", "batit-rate", "offre-ratee", "bafouille", "doute-rate", "arret", "plant-rate", "filtre-rate", "etude-ratee", "achat-rate", "invendu", "chantier-rate"]);
 /**
  * Base des scènes de la vallée : une coupe de terrain, le ciel en haut, les couches de roche en bas.
  * Coordonnées en pixels CSS ; la caméra grossit selon la densité de l'écran, donc le trait reste net.
@@ -58,10 +60,16 @@ export abstract class SparkScene extends Phaser.Scene {
     this.queue = this.queue.then(async () => {
       // le choix est fait : plus rien à toucher pendant le récit
       this.m = { ...this.m, can: false, picks: [], pick: null };
-      if (this.up) { this.render(); if (this.sys?.isActive()) await this.tell(events, next); }
+      if (this.up) { this.render(); if (this.sys?.isActive()) await this.tell(await this.ownMiss(events), next); }
       this.m = next; if (this.up) { await this.ready(); this.render(); }
     }).catch(() => { this.m = next; });
     return this.queue;
+  }
+  /** Ta réponse ratée se montre d'abord, seule : la suite vient des autres, et on ne peut pas s'y tromper. */
+  private async ownMiss(events: SceneEvent[]) {
+    const rest = events.filter((e) => e.k !== "retenue" && !(e.s === this.m.me && RATES.has(e.k)));
+    if (this.m.me !== null && events.some((e) => e.s === this.m.me && RATES.has(e.k))) { this.miss(this.m.me); await this.wait(720); }
+    return rest;
   }
   resize(w: number, h: number) { if (w === this.W && h === this.H) return; this.W = w; this.H = h; this.scale.resize(w * this.k, h * this.k); this.render(); }
 
@@ -152,7 +160,7 @@ export abstract class SparkScene extends Phaser.Scene {
   /** Le nom de qui vient d'agir, le temps de son action. */
   protected tag(x: number, y: number, i?: number) {
     const s = this.m.seats[i ?? -1]; if (!s) return; const q = this.plate(0, 0, s.short, { size: this.big ? 13 : 10.5, bg: s.me ? M.soufre : M.craie }).setDepth(845), half = q.width / 2 + 4;
-    q.setPosition(Math.max(half, Math.min(this.W - half, x)), Math.min(this.H - 12, y + ((i ?? 0) % 2 ? 0 : q.height + 2))); if (!this.o.reduced) this.tweens.add({ targets: q, alpha: 0, delay: 1100, duration: 260, onComplete: () => q.destroy() });
+    const odd = (i ?? 0) % 2 ? 0 : q.height + 2, low = this.H - q.height / 2 - 2; q.setPosition(Math.max(half, Math.min(this.W - half, x)), y + q.height + 2 > low ? low - odd : y + odd); if (!this.o.reduced) this.tweens.add({ targets: q, alpha: 0, delay: 1100, duration: 260, onComplete: () => q.destroy() });
   }
   /** Une réponse ratée : une croix au-dessus de l'artisan, et rien d'autre ne part ni ne bouge. */
   protected miss(i?: number) { const c = this.from(i); this.o.sound("rate"); this.pop(c.x, c.y - 24, "×", M.cinabre, 15); }

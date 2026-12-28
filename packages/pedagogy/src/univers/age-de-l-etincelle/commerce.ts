@@ -62,6 +62,8 @@ export const commerce: Engine<CommerceState, CommerceChoice, CommerceView, R> = 
   },
   /** Le marché est public : c'est ainsi qu'on trouve un partenaire. */
   shares: () => true,
+  /** Chacun joue pour soi : les autres n'attendent pas ta réponse. */
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], done = new Set<number>(), offers = moves.filter((m) => m.choice && "donne" in m.choice), able = (m: (typeof moves)[number], n: number) => prev.traders[m.seat]!.stock[(m.choice as { donne: number }).donne]! >= n;
     for (const m of moves) {

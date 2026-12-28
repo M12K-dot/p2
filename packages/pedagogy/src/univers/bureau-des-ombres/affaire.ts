@@ -62,3 +62,11 @@ export const LINES = 3;
 export const EXHIBITS = 14, CASES = 5;
 /** Étapes d'un rapport et genres d'erreur, dans Le Faux coupable. */
 export const STEPS = 6, FALLACIES = 5;
+
+/** Les dix lieux de La Course aux preuves : les six de Port-Brume, puis l'hôtel, le pont, le jardin et la douane. */
+export const SPOTS: readonly (readonly [number, number])[] = [[16, 26], [35, 78], [52, 47], [70, 18], [90, 66], [66, 84], [42, 13], [25, 52], [84, 40], [10, 82]];
+export const ROADS: readonly (readonly [number, number])[] = [[0, 6], [6, 3], [3, 8], [8, 4], [4, 5], [5, 1], [1, 9], [9, 7], [7, 0], [7, 2], [2, 6], [2, 8], [2, 5], [1, 7]];
+/** Sortes de preuves dans La Course, clés du Code secret, côté du plan de L'Infiltré. */
+export const PROOFS = 5, KEYS = 6, BLOCKS = 5;
+/** Micros de La Conférence de presse, chapitres d'une saison du Cas impossible. */
+export const MICS = 3, CHAPTERS = 4;

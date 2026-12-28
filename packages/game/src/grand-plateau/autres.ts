@@ -1,9 +1,9 @@
 import { plateau as P } from "@p2/pedagogy/client";
-import { S, alea, hex, p, rocher, rond, svg, trait, type Sol } from "./pierre";
+import { S, alea, hex, rocher, rond, svg, trait, type Sol } from "./pierre";
+import { BLOC, box } from "./pieces";
 import { PlateauScene, type Art } from "./scene";
 import type { PlateauEvent, PlateauModel } from "./types";
 
-const box = (x: number, y: number, w: number, h: number, r: number, c: string, o = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"${o < 1 ? ` opacity="${o}"` : ""}/>`;
 
 /** L'Encerclement : une natte tressée au soleil couchant, des cordes, des pierres aux croisements. */
 export class NatteScene extends PlateauScene<P.EncerclementView> {
@@ -26,7 +26,6 @@ export class NatteScene extends PlateauScene<P.EncerclementView> {
   protected override async tell(ev: PlateauEvent[]) { for (const e of ev) if (e.k === "capture") { const to = this.pile(e.o); await this.carry((e.x ?? "").split(",").map(Number), 1 - e.o!, to); this.say(to.x, to.y - 20, `+${e.n}`, { bg: S.or, size: 20 }); await this.wait(280); } }
 }
 
-const BLOC = (k: number, key: boolean) => svg(100, 100, box(2, 5, 96, 95, 6, "#4b2c1b") + box(1, 1, 97, 93, 6, key ? "#f0b43c" : ["#e6c79a", "#dcb987", "#eed3aa"][k]!) + p("M1 7C1 3 3 1 7 1H92C96 1 98 3 98 7L90 11H9Z", "#fff6e0", 0.7) + p("M98 7V88C98 92 96 94 92 94L88 86V12Z", "#8d6238", 0.4) + (key ? trait("M50 26V70M34 40 50 26 66 40", "#8a4b12", 7) : trait(["M20 66C34 60 46 70 62 64", "M58 24 70 40 64 56", "M18 30H44"][k]!, "#a07a4c", 2.6, 0.6)));
 /** La Reconstruction : une porte de ville en ruine, de face, au lever du jour. */
 export class PorteScene extends PlateauScene<P.ReconstructionView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#ffe9c2", sombre: "#f0a878", pas: 60, tour: 0, relief: 0.02, onde: 0 }; }

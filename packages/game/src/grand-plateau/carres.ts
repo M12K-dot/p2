@@ -1,9 +1,9 @@
 import { plateau as P } from "@p2/pedagogy/client";
-import { PIERRES, S, alea, at, bombe, halo, hex, mix, ovale, p, pente, rond, svg, trait, type Sol } from "./pierre";
+import { PIERRES, S, alea, at, halo, hex, mix, ovale, p, rond, svg, trait, type Sol } from "./pierre";
+import { FLECHE, GEMME, GLYPHES, PAVILLON, ROUE, SABLIER, TOURNE, box, couvercle } from "./pieces";
 import { PlateauScene, type Art } from "./scene";
 import type { PlateauEvent, PlateauModel, PlateauSeat } from "./types";
 
-const box = (x: number, y: number, w: number, h: number, r: number, c: string, o = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"${o < 1 ? ` opacity="${o}"` : ""}/>`;
 
 /** La Conquête : une terrasse de grès à trois marches. Plus c'est haut, plus ça vaut. */
 export class TerrasseScene extends PlateauScene<P.ConqueteView> {
@@ -29,11 +29,6 @@ export class TerrasseScene extends PlateauScene<P.ConqueteView> {
 }
 
 /** Les six pouvoirs, gravés et allumés. Cadre 100 × 100. */
-export const GLYPHES: Record<P.Pouvoir, { c: string; d: string }> = {
-  source: { c: "#8fe3f2", d: trait("M50 24C38 42 32 50 32 60 32 72 40 78 50 78S68 72 68 60C68 50 62 42 50 24Z", "#8fe3f2", 6) + trait("M42 62C42 67 45 70 50 70", "#8fe3f2", 5) }, pont: { c: "#ffd27a", d: trait("M20 62C32 34 68 34 80 62M20 62V72M80 62V72M36 50V70M50 45V70M64 50V70M18 72H82", "#ffd27a", 5.500) },
-  phare: { c: "#fff2a8", d: trait("M42 78 46 44H54L58 78ZM43 44H57V34H43Z", "#fff2a8", 5) + trait("M34 34 22 26M66 34 78 26M34 42 20 44M66 42 80 44M50 26V16", "#fff2a8", 5) }, forge: { c: "#ff9b61", d: trait("M26 40H66C66 50 76 50 80 48 76 60 64 60 60 62V70H68V78H36V70H44V60C34 58 26 52 26 40Z", "#ff9b61", 5.500) + trait("M40 30 44 20M52 30V18M62 30 60 21", "#ff9b61", 4.500) },
-  eboulis: { c: "#ffb3a0", d: trait("M16 76 44 30 62 56 70 44 86 76Z", "#ffb3a0", 5.500) + rond(30, 40, 5, "#ffb3a0") + rond(20, 54, 4, "#ffb3a0") + rond(72, 30, 4.500, "#ffb3a0") }, miroir: { c: "#d9c8ff", d: trait("M50 18V82", "#d9c8ff", 4.500) + trait("M38 34 20 50 38 66ZM62 34 80 50 62 66Z", "#d9c8ff", 5.500) },
-};
 /** Les Zones spéciales : un jardin de mousse, des dalles d'ardoise, six signes qui brillent. */
 export class MousseScene extends PlateauScene<P.ZonesView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#a9c07a", sombre: "#4d6f43", pas: 9, tour: 36, relief: 0.08, onde: 7 }; }
@@ -58,9 +53,7 @@ export class MousseScene extends PlateauScene<P.ZonesView> {
   }
 }
 
-const GEMME = svg(100, 100, rond(50, 52, 48, "url(#h)") + p("M50 14 78 38 66 82H34L22 38Z", "#25b3c9") + p("M50 14 78 38 58 42Z", "#b7f5ff") + p("M50 14 22 38 42 42Z", "#79dcec") + p("M42 42 58 42 50 80Z", "#46c9dd") + p("M58 42 78 38 66 82 50 80Z", "#1488a1") + trait("M30 34 44 22", "#ffffff", 3, 0.9), halo("h", "#7ff0ff", 0.6));
 /** Le couvercle d'une jarre enterrée. Fêlé : on l'a sondé. */
-const couvercle = (k: number, sonde: boolean) => svg(100, 100, ovale(54, 60, 44, 38, "url(#o)") + rond(50, 50, 40, "url(#c)") + `<circle cx="50" cy="50" r="30" fill="none" stroke="#1c2348" stroke-width="2.4" opacity="0.5"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i / 8) * Math.PI * 2 + k; return trait(`M${50 + Math.cos(a) * 31} ${50 + Math.sin(a) * 31}L${50 + Math.cos(a) * 38} ${50 + Math.sin(a) * 38}`, "#1c2348", 2.4, 0.5); }).join("") + (sonde ? trait("M30 26 44 44 38 56 56 66 60 82", "#ffd98a", 3.4) : rond(50, 50, 9, "url(#c)") + rond(48, 48, 3, "#c4cbff", 0.7)), bombe("c", { base: "#4a5590", light: "#8f9ad6", dark: "#222a57", vein: "#8f9ad6", ink: "#fff" }) + halo("o", "#070a1c", 0.7));
 /** Le Plateau mystérieux : la nuit, des jarres enterrées, des gemmes, des nombres qui luisent. */
 export class NuitScene extends PlateauScene<P.MysterieuxView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#58639c", sombre: "#1a2146", pas: 7, tour: 46, relief: 0.13 }; }
@@ -87,8 +80,6 @@ export class NuitScene extends PlateauScene<P.MysterieuxView> {
 }
 
 /** Un quart de roue dentée, au bord des lignes qui vont bouger. */
-const ROUE = svg(100, 100, ovale(53, 56, 44, 42, "url(#o)") + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => at(50, 50, p("M-7 -48H7L9 -34H-9Z", "#b5713c"), { r: i * 36 })).join("") + rond(50, 50, 38, "url(#c)") + rond(50, 50, 14, "#33211a") + rond(50, 50, 9, "#d99a5c") + [0, 1, 2, 3, 4].map((i) => at(50, 50, rond(0, -25, 5, "#5b3219"), { r: i * 72 })).join(""), bombe("c", { base: "#c07a42", light: "#f3bd84", dark: "#6b3a1b", vein: "#fff", ink: "#000" }) + halo("o", "#101820", 0.6));
-const FLECHE = svg(100, 100, trait("M16 50H78M56 26 82 50 56 74", "#2b1d17", 20, 0.5) + trait("M16 50H78M56 26 82 50 56 74", "#ffcf6b", 13)), TOURNE = svg(100, 100, trait("M78 34A34 34 0 1 0 84 56M82 12 80 36 57 32", "#2b1d17", 18, 0.5) + trait("M78 34A34 34 0 1 0 84 56M82 12 80 36 57 32", "#ffcf6b", 11));
 /** Le Plateau vivant : un mécanisme de dalles d'ardoise et de cuivre qui glisse et tourne. */
 export class MecaScene extends PlateauScene<P.VivantView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#a7b4b8", sombre: "#4b5a62", pas: 6, tour: 38, relief: 0.11, droit: true }; }
@@ -128,7 +119,6 @@ export class MecaScene extends PlateauScene<P.VivantView> {
 }
 
 /** Un sablier : deux verres, un cadre. Le sable se dessine par-dessus. */
-const SABLIER = svg(80, 120, ovale(42, 112, 32, 7, "url(#o)") + p("M12 6H68V16H12ZM12 104H68V114H12Z", "url(#b)") + p("M18 16H62C62 40 48 50 44 60 48 70 62 80 62 104H18C18 80 32 70 36 60 32 50 18 40 18 16Z", "#ffffff", 0.34) + trait("M18 16C18 40 32 50 36 60 32 70 18 80 18 104M62 16C62 40 48 50 44 60 48 70 62 80 62 104", "#fffaf0", 2.6, 0.9) + trait("M25 20C25 34 31 42 34 48", "#ffffff", 3, 0.9), pente("b", "#d98b4a", "#8a4a20") + halo("o", "#2b1d17", 0.5));
 /** La Conquête chronométrée : l'argile rouge de midi, et le sablier de chacun. */
 export class SablierScene extends PlateauScene<P.ChronometreeView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#f6c58c", sombre: "#b4502c", pas: 8, tour: 42, relief: 0.12, onde: 9 }; }
@@ -150,7 +140,6 @@ export class SablierScene extends PlateauScene<P.ChronometreeView> {
   protected override async tell(ev: PlateauEvent[]) { const dry = ev.filter((e) => e.k === "sablier-vide"); if (!dry.length) return; this.o.sound("sable"); for (const e of dry.slice(0, 3)) { const q = this.seat(e.s); this.say(q.x, q.y, this.m.words.empty, { bg: "#e2582b", fg: "#ffffff" }); } await this.wait(700); }
 }
 
-const PAVILLON = svg(100, 100, ovale(52, 84, 40, 10, "url(#o)") + p("M24 82V52H76V82Z", "#f6ead0") + p("M44 82V60H58V82Z", "#7a4a2a") + p("M12 54 50 18 88 54Z", "url(#t)") + trait("M22 50 50 24 78 50", "#ffd9a8", 2.4, 0.7) + rond(50, 16, 5, "#f2b632"), pente("t", "#d9653b", "#8f2f16") + halo("o", "#123b3f", 0.5));
 /** Le Territoire partagé : un étang, des dalles sur l'eau, deux pavillons à relier. */
 export class EtangScene extends PlateauScene<P.PartageView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#9fdad3", sombre: "#1f6e78", pas: 10, tour: 60, relief: 0.1, onde: 6 }; }

@@ -21,6 +21,10 @@ export const ovale = (x: number, y: number, a: number, b: number, c: string, o =
 export const at = (x: number, y: number, body: string, o: { r?: number; s?: number; sx?: number } = {}) => `<g transform="translate(${x} ${y})${o.r ? ` rotate(${o.r})` : ""}${o.s || o.sx ? ` scale(${(o.sx ?? 1) * (o.s ?? 1)} ${o.s ?? 1})` : ""}">${body}</g>`;
 export const svg = (w: number, h: number, body: string, defs = "") => `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(w)}" height="${Math.ceil(h)}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${defs ? `<defs>${defs}</defs>` : ""}${body}</svg>`;
 export const uri = (s: string) => `data:image/svg+xml,${encodeURIComponent(s)}`;
+/** Rend les dégradés d'un dessin propres à lui : plusieurs dessins peuvent alors se suivre dans une page, ou entrer dans un autre. */
+export const propre = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; const k = (h >>> 0).toString(36); return s.replace(/ id="([a-z]+)"/g, ` id="$1${k}"`).replace(/url\(#([a-z]+)\)/g, `url(#$1${k})`); };
+/** Un dessin entier posé dans un autre. */
+export const poser = (x: number, y: number, s: string, o: { r?: number; s?: number; sx?: number } = {}) => at(x, y, inner(propre(s)), o);
 export const inner = (s: string) => s.replace(/^<svg[^>]*>|<\/svg>$/g, "");
 /** Dégradé d'une masse polie, éclairée d'en haut à gauche. */
 export const bombe = (id: string, m: Pierre) => `<radialGradient id="${id}" cx="0.34" cy="0.26" r="0.85"><stop offset="0" stop-color="${m.light}"/><stop offset="0.38" stop-color="${m.base}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>`;

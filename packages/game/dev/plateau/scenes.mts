@@ -22,7 +22,7 @@ for (const mode of only && only !== "tous" ? only.split(",") : MODES) {
   let over = false; for (let i = 0; i < Number(played) && !over; i++) over = !!round().outcome;
   const parent = box(w, h); (globalThis as { devicePixelRatio?: number }).devicePixelRatio = w > 640 ? 1 : 2;
   const scene = await mountPlateau(parent, model(!over), { reduced: false, onPick: () => {}, sound: () => {} });
-  await new Promise((x) => setTimeout(x, 1300)); writeFileSync(`${dir}/${mode}.png`, png(parent.canvas));
+  await new Promise((x) => setTimeout(x, Number(process.env.BANC_ATTENTE ?? 1300))); writeFileSync(`${dir}/${mode}.png`, png(parent.canvas));
   if (process.env.BANC_RECIT && !over) { const o = round(true), t = Date.now(), done = scene.play(o.events, model(!o.outcome)); let end = false; void done.then(() => { end = true; }); for (let i = 0; i < 6; i++) { await new Promise((x) => setTimeout(x, 520)); writeFileSync(`${dir}/${mode}-recit-${i}.png`, png(parent.canvas)); } await done; console.log(mode, "récit", Date.now() - t, "ms", end, o.events.map((x) => x.k).join(" ")); }
   scene.destroy(); console.log(mode, "ok");
 }

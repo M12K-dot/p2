@@ -1,6 +1,7 @@
 import { plateau as P } from "@p2/pedagogy/client";
 import { patteSocle, teteSocle } from "./gens";
-import { PIERRES, S, alea, at, bombe, halo, hex, mix, ovale, p, pente, rond, svg, trait, type Obstacle, type Sol } from "./pierre";
+import { PIERRES, S, alea, at, bombe, hex, mix, ovale, p, svg, trait, type Obstacle, type Sol } from "./pierre";
+import { BORNE, FORT, OEIL, PITON, VILLE } from "./pieces";
 import { PlateauScene, type Art, type XY } from "./scene";
 import type { PlateauEvent, PlateauModel, PlateauSeat } from "./types";
 
@@ -39,7 +40,6 @@ export class OrguesScene extends PlateauScene<P.ContesteView> {
   }
 }
 
-const PITON = svg(100, 150, ovale(54, 136, 40, 11, "url(#o)") + p("M20 134C22 104 30 92 32 66 34 40 42 18 52 12 62 18 68 44 72 68 76 94 84 108 84 134Z", "url(#g)") + p("M52 12C62 18 68 44 72 68 76 94 84 108 84 134H62C64 98 58 60 52 12Z", "#5d2a14", 0.35) + trait("M30 98C44 92 60 96 76 90M34 70C46 64 58 68 70 64M27 118C44 112 66 116 81 110", "#fbd9a2", 2.4, 0.6) + trait("M46 24C42 40 40 56 36 74", "#fff1cf", 3, 0.6), pente("g", "#efb070", "#8c4522") + halo("o", "#2b1d17", 0.55));
 /** Le Sacrifice stratégique : un canyon d'argile et cinq pitons qui coûtent des pierres. */
 export class CanyonScene extends PlateauScene<P.SacrificeView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#f3c08d", sombre: "#a5552f", pas: 6, tour: 34, relief: 0.13, onde: 12 }; }
@@ -78,8 +78,6 @@ abstract class PaveScene<V extends P.Base> extends PlateauScene<V> {
   /** Les bords entre deux maîtres différents. */
   protected borders(own: readonly number[], w: number, depth: number, paint: (a: number, b: number) => string | null) { const near = P.voisines(this.carte), g = this.add.graphics().setDepth(depth); own.forEach((o, i) => { const e = this.edge(i), q = this.at(i); for (let k = 0; k < 6; k++) { const a = e[k]!, b = e[(k + 1) % 6]!, mx = (a.x + b.x) / 2 - q.x, my = (a.y + b.y) / 2 - q.y, j = near[i]!.find((n) => { const z = this.at(n); return Math.hypot(z.x - q.x - 2 * mx, z.y - q.y - 2 * my) < this.u * 0.45; }), other = j === undefined ? -9 : own[j]!; if (other === o || (j !== undefined && j < i && other >= 0 && o >= 0)) continue; const c = paint(o, other); if (!c) continue; g.lineStyle(w + 2, 0x2b1d17, 0.35).lineBetween(a.x + 1, a.y + 2, b.x + 1, b.y + 2); g.lineStyle(w, hex(c), 1).lineBetween(a.x, a.y, b.x, b.y); } }); return g; }
 }
-const FORT = svg(100, 100, ovale(54, 84, 42, 11, "url(#o)") + p("M14 82V40H24V48H34V40H44V30H40V18H48V24H54V18H62V30H58V40H66V48H76V40H88V82Z", "#f3e2bb") + p("M66 48H76V40H88V82H62V40H66Z", "#b99565") + p("M42 82V66C42 56 60 56 60 66V82Z", "#5b3a20") + trait("M16 60H40M62 60H86M20 72H38M64 72H84", "#a98553", 2, 0.7), halo("o", "#1a120c", 0.55));
-const VILLE = svg(100, 100, ovale(54, 82, 40, 10, "url(#o)") + p("M14 80V54L30 40 46 54V80Z", "#f6e7c8") + p("M10 56 30 36 50 56Z", "#c9512f") + p("M46 80V46L64 30 82 46V80Z", "#e7cf9f") + p("M42 48 64 26 86 48Z", "#8f3420") + p("M58 80V64H70V80ZM24 62H34V70H24Z", "#6b4527") + rond(64, 48, 4, "#6b4527"), halo("o", "#1a120c", 0.55));
 /** La Grande carte : un continent en relief posé sur la mer. */
 export class ContinentScene extends PaveScene<P.CarteView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#8fd0cb", sombre: "#1d5f78", pas: 9, tour: 64, relief: 0.1, onde: 10 }; }
@@ -110,7 +108,6 @@ export class ContinentScene extends PaveScene<P.CarteView> {
   }
 }
 
-const BORNE = svg(100, 100, ovale(54, 84, 30, 9, "url(#o)") + p("M30 84V34C30 14 70 14 70 34V84Z", "url(#g)") + trait("M38 40H62M38 52H62M38 64H62", "#6b5a40", 3, 0.6), pente("g", "#fffaf0", "#b59d74") + halo("o", "#1a120c", 0.55));
 /** La Guerre des frontières : des champs vus du ciel, des murets de pierre sèche, des cordes de traité. */
 export class ChampsScene extends PaveScene<P.FrontieresView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#dfc98c", sombre: "#8f7a3f", pas: 8, tour: 40, relief: 0.12, onde: 6 }; }
@@ -138,7 +135,6 @@ export class ChampsScene extends PaveScene<P.FrontieresView> {
   }
 }
 
-const OEIL = svg(100, 60, p("M4 30C24 4 76 4 96 30 76 56 24 56 4 30Z", "#2b1d17", 0.75) + p("M10 30C28 10 72 10 90 30 72 50 28 50 10 30Z", "#fff6d8") + rond(50, 30, 15, "#d98a1e") + rond(50, 30, 7.5, "#1c110c") + rond(54, 25, 3.4, "#fff"));
 /** Le Défi du maître : le plateau est la carapace du vieux Socle. */
 export class CarapaceScene extends PlateauScene<P.MaitreView> {
   protected override ground(): Omit<Sol, "formes"> { return { clair: "#f4dfae", sombre: "#bd8d50", pas: 8, tour: 62, relief: 0.14 }; }

@@ -101,6 +101,8 @@ export const barrieres: Engine<BarrieresState, BarrieresChoice, BarrieresView, R
     s.annonce = alerte(s, r); return s;
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
+  // chacun marque pour soi ; dans une alliance, `porte` retient le guerrier dont aucun allié élève n'a réussi
+  camp: () => null,
   active: () => true,
   check: verifier,
   demand(s, i, c) {
@@ -183,7 +185,7 @@ function resoudre(prev: BarrieresState, moves: Move<BarrieresChoice>[], r: Rng):
   for (const key of camps.keys()) {
     const on = Number(key.split(">")[1]), z = J[on]!.colonie, tous = camps.get(key)!; if (treve(s, z)) continue;
     // qui rate n'attaque pas : seuls ceux qui ont réussi portent le coup
-    const team = tous.filter((i) => ok(i) && porte(i, tous)), first = team[0]; for (const i of tous) if (!team.includes(i)) { J[i]!.c.duelsJoues++; ev.push({ k: "rate", s: i, t: z }); } if (first === undefined) continue; for (const i of team) piege(i, z);
+    const team = tous.filter((i) => ok(i) && porte(i, tous)), first = team[0]; for (const i of tous) if (!team.includes(i)) ev.push({ k: "rate", s: i, t: z }); if (first === undefined) continue; for (const i of team) piege(i, z);
     if (!rep.has(on)) { ev.push({ k: "absent", s: first, o: on }); for (const i of team) plus(i, Math.round(s.g.gains.duel / 4)); continue; }
     const back = choix.get(on); if (back?.act === "duel" && back.on === first && team.length === 1 && ok(on)) { const pair = [first, on].sort((a, b) => a - b).join(); if (seen.has(pair)) continue; seen.add(pair); }
     // assailli de partout, on ne tient tête qu'à deux : les suivants ne font que passer

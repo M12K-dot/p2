@@ -14,11 +14,11 @@ import { N, TRIALS, beats, stars, type Trial } from "./souffle";
 
 export const TournoiRules = z.object({
   trials: z.int().min(1).max(5).default(3), shortTrials: z.int().min(1).max(3).default(2), duels: z.int().min(2).max(8).default(5), shortDuels: z.int().min(2).max(5).default(3),
-  hearts: z.int().min(3).max(12).default(6), bonus: z.int().min(0).max(4).default(1), /** Épreuve de justesse : ce que vaut une réussite sans indice. */ clean: z.number().min(1).max(4).default(2),
+  hearts: z.int().min(3).max(12).default(6), bonus: z.int().min(0).max(4).default(1), /** Poids d'une école faite seulement de guerriers : en face, l'élève attend sa propre réussite pour que les siens agissent. */ arena: z.number().min(0.3).max(1.2).default(0.68), /** Épreuve de justesse : ce que vaut une réussite sans indice. */ clean: z.number().min(1).max(4).default(2),
 });
 type R = z.infer<typeof TournoiRules>;
 type Duel = { a: number; b: number; ha: number; hb: number; /** Sceaux posés à la dernière manche. */ sa: number | null; sb: number | null };
-export type TournoiState = { r: R; variant: string; base: Difficulty; round: number; trials: { kind: Trial; topic: Topic; won: number | null; marks: [number, number] | null }[]; duelRounds: number; seals: Topic[]; duels: Duel[]; heat: (number | null)[]; team: number[]; laurels: [number, number]; points: number[]; right: number[] };
+export type TournoiState = { r: R; variant: string; base: Difficulty; round: number; trials: { kind: Trial; topic: Topic; won: number | null; marks: [number, number] | null }[]; duelRounds: number; seals: Topic[]; duels: Duel[]; heat: (number | null)[]; team: number[]; weight: [number, number]; laurels: [number, number]; points: number[]; right: number[] };
 export type TournoiChoice = { act: "elan" | "appui" } | { seal: number };
 export type TournoiView = {
   round: number; rounds: number; phase: "groupe" | "duel"; trials: { kind: Trial; topic: string; subject: string; won: number | null; marks: [number, number] | null }[]; now: number; seals: { topic: string; subject: string }[];
@@ -32,12 +32,12 @@ export const tournoi: Engine<TournoiState, TournoiChoice, TournoiView, R> = {
   rules: TournoiRules, variants: ["classique", "duels"], seats: { min: 1, max: 80, fill: 6 }, teams: 2,
   setup(o) {
     const r = new Rng(o.seed), count = o.variant === "duels" ? 1 : o.short ? o.rules.shortTrials : o.rules.trials, kinds = r.shuffle(TRIALS), topics = drawTopics(o.topics, count, r), team = o.seats.map((x) => x.team);
-    const sides = [0, 1].map((t) => r.shuffle(team.flatMap((x, i) => (x === t ? [i] : [])))) as [number[], number[]], many = Math.max(sides[0].length, sides[1].length), ok = sides[0].length && sides[1].length;
+    const sides = [0, 1].map((t) => r.shuffle(team.flatMap((x, i) => (x === t ? [i] : [])))) as [number[], number[]], weight = sides.map((l) => (l.length && l.every((i) => o.seats[i]!.bot) && o.seats.some((x) => !x.bot) ? o.rules.arena : 1)) as [number, number], vie = (t: 0 | 1) => Math.max(1, Math.round(o.rules.hearts * weight[t])), many = Math.max(sides[0].length, sides[1].length), ok = sides[0].length && sides[1].length;
     return {
       r: o.rules, variant: o.variant, base: o.difficulty, round: 1, trials: topics.map((topic, i) => ({ kind: kinds[i % kinds.length]!, topic, won: null, marks: null })), duelRounds: (o.short ? o.rules.shortDuels : o.rules.duels) + (o.variant === "duels" ? 1 : 0), seals: drawTopics(o.topics, N, r),
       // le camp le moins nombreux tient plusieurs duels à la fois : personne ne regarde sans jouer
-      duels: ok ? Array.from({ length: many }, (_, i) => ({ a: sides[0][i % sides[0].length]!, b: sides[1][i % sides[1].length]!, ha: o.rules.hearts, hb: o.rules.hearts, sa: null, sb: null })) : [],
-      heat: o.seats.map(() => null), team, laurels: [0, 0], points: o.seats.map(() => 0), right: o.seats.map(() => 0),
+      duels: ok ? Array.from({ length: many }, (_, i) => ({ a: sides[0][i % sides[0].length]!, b: sides[1][i % sides[1].length]!, ha: vie(0), hb: vie(1), sa: null, sb: null })) : [],
+      heat: o.seats.map(() => null), team, weight, laurels: [0, 0], points: o.seats.map(() => 0), right: o.seats.map(() => 0),
     };
   },
   clock: (s) => ({ round: s.round, rounds: s.trials.length + s.duelRounds }),
@@ -66,7 +66,7 @@ export const tournoi: Engine<TournoiState, TournoiChoice, TournoiView, R> = {
         let total = sum(ms.map(worth));
         if (t.kind === "chaine") { let run = 0; total = 0; for (const m of ms) { const w = worth(m); run = w ? run + w : 0; total = Math.max(total, run); } }
         if (t.kind === "justesse") total = sum(ms.map((m) => worth(m) * (m && m.score >= 1 && m.strength >= m.score ? s.r.clean : 1)));
-        return Math.round((total / Math.max(1, seats.length)) * 100) / 10;
+        return Math.round((total / Math.max(1, seats.length)) * s.weight[side]! * 100) / 10;
       }) as [number, number];
       for (const m of moves) if (m.choice && "act" in m.choice) { if (hit(m)) { s.right[m.seat]!++; s.points[m.seat]! += Math.round(6 * m.strength * (m.choice.act === "elan" ? 2 : 1)); } ev.push({ k: hit(m) ? m.choice.act : "faux-pas", s: m.seat, t: s.team[m.seat]! }); }
       t.marks = marks;

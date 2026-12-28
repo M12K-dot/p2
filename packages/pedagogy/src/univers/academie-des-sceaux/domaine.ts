@@ -32,6 +32,7 @@ export const domaine: Engine<DomaineState, DomaineChoice, DomaineView, R> = {
     return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topics: drawTopics(o.topics, 4, r), agents: o.seats.map(() => ({ points: 0, hold: 0, laws: r.shuffle(LAWS).slice(0, 3), opened: 0, broke: 0 })), domain: null };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
+  camp: () => null,
   active: () => true,
   check(s, i, raw) {
     const act = field(raw, "act"), at = asIndex(field(raw, "at"), s.topics.length), a = s.agents[i]!;

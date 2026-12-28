@@ -7,6 +7,9 @@ type Ev = MatchView["log"][number]["events"][number];
 const dire = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w)\}/g, (_, k: string) => String(v[k] ?? ""));
 const MINEURS = new Set(["frappe", "sceau-brise", "lit", "lit-rate", "frappe-juste", "frappe-avalee", "elan", "appui", "faux-pas", "touche", "duel-vide", "noeud", "blesse", "souffle", "souffle-rate", "retour", "technique", "technique-ratee", "prix", "garde", "debout", "frapper", "puiser", "rate", "manque", "dresse", "bouscule", "prend", "trop-tard", "purifie", "purifie-rate", "rend", "mord", "rente", "saigne", "tient", "serie-rompue", "charge-gardee", "suit", "devance", "pari-rate", "glisse", "coud", "barre", "veille", "vacille", "absent", "melee", "pare", "egalite", "conditions", "conditions-ratees", "survit", "chute", "encaisse", "mission", "territoire", "defense", "mosaique", "piege", "barriere", "franchit", "emporte", "loi-refusee"]);
 
+/** Une réponse ratée : elle ne change rien, et se dit en premier à celui qui l'a donnée. */
+const MANQUES = new Set(["sceau-brise", "lit-rate", "faux-pas", "rate", "souffle-rate", "technique-ratee", "ouverture-ratee", "bouscule", "manque", "purifie-rate", "serie-rompue", "charge-gardee", "coupe-ratee", "glisse", "vacille", "conditions-ratees", "chute"]);
+
 /** Ce que `t` ou `x` désigne, selon le mode. */
 function cible(v: MatchView, x: Ev, t: AcademieText): string {
   const k = x.t ?? 0;
@@ -25,7 +28,7 @@ export const alerte = (t: AcademieText, k: string, ou: string) => { const e = t.
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function narrate(v: MatchView, events: Ev[], t: AcademieText): string[] {
   const name = (i?: number) => (i === undefined ? "" : (v.seats[i]?.short ?? "")), said = t.ev[v.mode] ?? {};
-  const all = events.flatMap((x) => { const s = said[x.k]; if (!s) return []; const w = x.x ?? ""; return [{ x, l: dire(s, { a: name(x.s), b: name(x.o), n: x.n ?? 0, t: cible(v, x, t), x: (v.mode === "la-loi-des-barrieres" ? (x.k === "evenement" ? alerte(t, w, cible(v, x, t)) : (t.loi.lois[w]?.[0] ?? w)) : t.act.techs[w]?.[0] ?? t.act.laws[w]?.[0] ?? t.act.relics[w]?.[0] ?? t.act.forms[w] ?? (w === "frappe" ? t.act.simple : w)).replace(/^\S/, (c) => (x.k === "evenement" ? c : c.toLowerCase())) }).replace(/^\S/, (c) => c.toUpperCase()) }]; });
+  const mien = (x: Ev) => (x.k === "retenue" ? 1 : v.me !== null && x.s === v.me && MANQUES.has(x.k) ? 0 : 2), all = [...events].sort((a, b) => mien(a) - mien(b)).flatMap((x) => { const s = x.k === "retenue" ? t.held : said[x.k]; if (!s) return []; const w = x.x ?? ""; return [{ x, l: dire(s, { a: name(x.s), b: name(x.o), n: x.n ?? 0, t: cible(v, x, t), x: (v.mode === "la-loi-des-barrieres" ? (x.k === "evenement" ? alerte(t, w, cible(v, x, t)) : (t.loi.lois[w]?.[0] ?? w)) : t.act.techs[w]?.[0] ?? t.act.laws[w]?.[0] ?? t.act.relics[w]?.[0] ?? t.act.forms[w] ?? (w === "frappe" ? t.act.simple : w)).replace(/^\S/, (c) => (x.k === "evenement" ? c : c.toLowerCase())) }).replace(/^\S/, (c) => c.toUpperCase()) }]; });
   if (all.length <= 9) return all.map((r) => r.l);
   // à beaucoup, dix fois « X frappe » n'apprend rien : on garde ce qui change la partie, puis le joueur
   return all.filter((r) => !MINEURS.has(r.x.k) || r.x.s === v.me || r.x.o === v.me).slice(0, 12).map((r) => r.l);

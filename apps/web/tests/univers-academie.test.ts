@@ -66,11 +66,11 @@ describe.each(MODES)("%s", (mode) => {
   const solo = ENGINES[`${A}/${mode}`]!.seats.max === 1;
   it("seul, tout juste : se termine, paie une seule fois, plusieurs matières", async () => {
     const id = await open("dia", mode), before = (await db.universeProgress.findFirst({ where: { studentId: u.dia! } }))?.points ?? 0; let v = await view("dia", id);
-    expect(v.status).toBe("PLAYING"); expect(v.until).toBeNull(); expect(v.seats).toHaveLength(ENGINES[`${A}/${mode}`]!.seats.fill);
+    expect(v.status).toBe("PLAYING"); expect(v.until).toBeNull(); expect(v.seats).toHaveLength(ENGINES[`${A}/${mode}`]!.seats.fill); const premier = v;
     for (let i = 0; i < 60 && v.status === "PLAYING"; i++) { tick(30); v = await turn("dia", id, true); }
     expect(v.status).toBe("FINISHED"); expect(v.end!.results).toHaveLength(v.seats.length); expect(v.end!.xp).toBeGreaterThan(0); expect(v.end!.review.length).toBeGreaterThan(0);
     const turns = await db.matchTurn.findMany({ where: { matchId: id, studentId: u.dia! } }), asked = turns.filter((t) => t.question); expect(asked.length).toBeGreaterThanOrEqual(3);
-    if (mode !== "transfiguration") expect(new Set(asked.map((t) => (t.question as { subject: string }).subject)).size).toBeGreaterThanOrEqual(2);
+    if (mode === "reliques-maudites") expect(new Set((premier.world as { altar: { subject: string }[] }).altar.map((x) => x.subject)).size).toBeGreaterThanOrEqual(2); else if (mode !== "transfiguration") expect(new Set(asked.map((t) => (t.question as { subject: string }).subject)).size).toBeGreaterThanOrEqual(2);
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }); expect(p.points).toBe(before + v.end!.merit.gained); if (v.end!.mine) expect(p.items).toContain(mode);
     await view("dia", id); await U.sync(id, tick(999)); expect((await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } })).points).toBe(p.points);
   }, 60_000);

@@ -24,6 +24,7 @@ export const eclair: Engine<EclairState, EclairChoice, EclairView, R> = {
   rules: EclairRules, variants: ["orage", "tempete"], seats: { min: 2, max: 40, fill: 4 }, teams: 0,
   setup(o) { const r = new Rng(o.seed), rounds = o.short ? o.rules.shortRounds : o.rules.rounds; return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds, topics: drawTopics(o.topics, rounds * 3, r), agents: o.seats.map(() => ({ points: 0, streak: 0, best: 0, bolts: 0 })) }; },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
+  camp: () => null,
   active: () => true,
   check(s, i, raw) {
     const act = field(raw, "act");

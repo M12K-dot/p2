@@ -28,6 +28,10 @@ async function texture(s: string, res: number): Promise<HTMLCanvasElement> {
  * Base des scènes de L'Académie. Coordonnées en pixels CSS ; la caméra grossit selon la densité de
  * l'écran. Une scène dit ses dessins (`art`), se dessine d'un coup (`draw`) et raconte une manche (`tell`).
  */
+/** Son propre raté se montre d'abord, seul : on voit que rien n'est parti, puis le reste de la manche. */
+export const RATES = new Set(["sceau-brise", "lit-rate", "faux-pas", "rate", "souffle-rate", "technique-ratee", "ouverture-ratee", "bouscule", "manque", "purifie-rate", "serie-rompue", "charge-gardee", "coupe-ratee", "glisse", "vacille", "conditions-ratees", "chute"]);
+const monRate = (ev: SceneEvent[], me: number | null): [SceneEvent[], SceneEvent[]] => { const mien = (e: SceneEvent) => me !== null && e.s === me && RATES.has(e.k); return [ev.filter(mien), ev.filter((e) => !mien(e))]; };
+
 export abstract class SceauxScene extends Phaser.Scene {
   W = 0; H = 0;
   protected readonly res: number;
@@ -64,7 +68,7 @@ export abstract class SceauxScene extends Phaser.Scene {
     this.seen = JSON.stringify(next);
     this.queue = this.queue.then(async () => {
       this.m = { ...this.m, can: false, picks: [], pick: null };
-      if (this.up) { this.render(); if (this.sys?.isActive()) await this.tell(events, next); }
+      if (this.up) { this.render(); if (this.sys?.isActive()) { const [mien, reste] = monRate(events, this.m.me); if (mien.length) await this.tell(mien, next); await this.tell(reste, next); } }
       this.m = next; if (this.up) { await this.ready(); this.render(); }
     }).catch((e) => { console.error(e); this.m = next; });
     return this.queue;

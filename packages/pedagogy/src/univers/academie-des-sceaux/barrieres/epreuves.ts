@@ -159,7 +159,7 @@ export function regler(m: Monde, d: Defi, essais: Essai[], t: number): void {
   // une équipe se compare à une autre : la moyenne des siens, un peu relevée par le nombre
   const force = (l: Essai[]) => { if (!l.length) return { score: 0, force: 0 }; const x = l.map((e) => moyenne(e.rep)), n = x.length, c = (k: "score" | "force") => Math.min(1, (x.reduce((s, y) => s + y[k], 0) / n) * (1 + 0.08 * (n - 1))); return { score: c("score"), force: c("force") }; }, vite = (l: Essai[]) => l.reduce((s, e) => s + temps(e.rep), 0) / Math.max(1, l.length);
   const x = duel(m.g, { rep: force(A), valeur: vautC(m, a), points: a.points, profil: a.profil, vite: vite(A) }, { rep: force(B), valeur: vautC(m, b), points: b.points, profil: b.profil, vite: vite(B) }), fois = evenement(m)?.sorte === "eclipse" ? 1.5 : 1;
-  for (const e of [...tousA, ...tousB]) { const k = qui(m, e.par); k.stats.duels++; k.c.duelsJoues++; }
+  for (const e of [...A, ...tousB]) { const k = qui(m, e.par); k.stats.duels++; k.c.duelsJoues++; }
   if (x.gagne === null) { d.issue = { gagne: null, points: 0 }; for (const e of [...A, ...B]) if (x.points[0]) gagner(m, e.par, x.points[0], "egalite", t); dire(m, { k: "egalite", s: a.id, o: b.id, z: d.zone }); for (const e of [...A, ...B]) objectif(m, qui(m, e.par), t); return; }
   const W = x.gagne ? B : A, L = x.gagne ? tousA : tousB, win = x.gagne ? b : a, lose = x.gagne ? a : b, pris = Math.round((Math.max(...x.points) * fois) / Math.sqrt(W.length)); let n = 0;
   for (const e of W) { const k = qui(m, e.par), got = gagner(m, k.id, pris, d.sorte, t, lose.id); if (k.id === win.id) n = got; k.stats.gagnes++; noter(k.c.gagnes, d.sorte); if (d.sorte === "equipe" && k.id !== win.id) titre(m, k, "bras-droit"); }

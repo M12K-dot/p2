@@ -34,6 +34,7 @@ export const techniques: Engine<TechniquesState, TechniquesChoice, TechniquesVie
     return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, agents: o.seats.map(() => { const topics = drawTopics(o.topics, k, r); return { life: o.rules.life, out: false, techs: r.shuffle(TECHS).slice(0, k).map((id, i) => ({ id, topic: topics[i]! })), last: null, climbs: 0, bound: false, salt: 0, dealt: 0, downs: 0, points: 0 }; }) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
+  camp: () => null,
   active: (s, i) => !s.agents[i]!.out,
   check(s, i, raw) {
     const a = s.agents[i]!, t = field(raw, "tech"), tech = t === -1 ? -1 : asIndex(t, a.techs.length), on = asIndex(field(raw, "on"), s.agents.length);

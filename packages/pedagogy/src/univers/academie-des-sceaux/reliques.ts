@@ -35,6 +35,7 @@ export const reliques: Engine<ReliquesState, ReliquesChoice, ReliquesView, R> = 
     return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topics, altar: r.shuffle(RELICS).slice(0, size).map((id) => ({ id, topic: r.pick(topics) })), copies: Math.max(1, Math.round(n / size / 1.6)), agents: o.seats.map(() => ({ points: 0, bag: [], pures: 0 })) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
+  camp: () => null,
   active: () => true,
   check(s, i, raw) {
     const a = s.agents[i]!;

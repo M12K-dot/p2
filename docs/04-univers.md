@@ -49,6 +49,10 @@ Grande Promotion). Huit modes se jouent par équipes de trois, avec l'écharpe p
 - **Scènes** : `packages/game/src/trois-epreuves`. `encre.ts` tient le trait, les couleurs et les décors, `personnages.ts` les
   visages, `scene.ts` la base commune. Chaque scène peint son paysage à la taille de l'écran.
 - **Images fixes** (val, étapes, sentiers) : `npx tsx packages/game/scripts/images-epreuves.mts`, après avoir changé un décor.
+- **Réponse ratée** : elle ne lance et ne rapporte rien. `camp` dit à `holdBack` qui avance avec qui : l'équipe de trois, le camp en
+  stratégie, personne dans les duels et la promotion. Un guerrier ne souffle ni ne rattrape jamais à la place d'un camarade. Ce qui
+  reste en jeu quand on rate est le prix du mode : la jarre, le souffle, la discrétion, les vivres, et la dixième question acceptée.
+  Essais : `packages/pedagogy/tests/trois-epreuves-rates.test.ts`, un par mode.
 - **Pages et textes** : `apps/web/src/components/univers/trois-epreuves`, `apps/web/src/i18n/trois-epreuves.ts`.
 - **Essais** : `apps/web/tests/trois-epreuves.test.ts` (service), `trois-epreuves-ecrans.test.ts` (l'écran joué au doigt),
   `e2e/17-trois-epreuves.mjs`. `EPREUVES=mode1,mode2` n'en joue qu'une partie.

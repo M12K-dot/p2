@@ -48,7 +48,7 @@ export class CombatScene extends SceauxScene {
     for (const e of ev) {
       const c = e.t === undefined ? { x: this.W / 2, y: this.H / 2 } : heart(e.t), f = e.t === undefined ? undefined : this.foes[e.t];
       if (e.k === "ensemble") this.chiffre(c.x, c.y + 26, `×${e.n}`, T.citron, 24);
-      if (e.k === "charge" && f) { this.o.sound("assaut"); const y = f.y, x = f.x; await this.move(f, { y: y - 16 }, 180); await this.move(f, { y: this.H * 0.94, x: x + (this.W / 2 - x) * 0.4 }, 240, "Quad.easeIn"); this.secoue(12); this.voile(T.orchidee, 0.45); this.chiffre(this.W / 2, this.H * 0.82, `-${e.n}`, T.corail, 30); await this.move(f, { y, x }, 320); }
+      if (e.k === "charge" && f) { this.o.sound("assaut"); const y = f.y, x = f.x; await this.move(f, { y: y - 16 }, 180); await this.move(f, { y: this.H * 0.94, x: x + (this.W / 2 - x) * 0.4 }, 240, "Quad.easeIn"); this.secoue(12); this.voile(T.orchidee, 0.45); this.entame(e.n!); await this.move(f, { y, x }, 320); }
       if (e.k === "charge-arretee" && f) { const y = f.y; await this.move(f, { y: y + this.H * 0.08 }, 200, "Quad.easeIn"); this.o.sound("forte"); this.onde(f.x, y, 120, T.aube); this.secoue(5); await this.move(f, { y, angle: { from: -8, to: 0 } }, 320); }
       if (e.k === "recoud") { this.o.sound("lit"); this.onde(c.x, c.y, 80, T.orchidee, 520); this.chiffre(c.x, c.y - 20, `+${e.n}`, "#f0a8cc", 24); await this.wait(360); }
       if (e.k === "tombe" && f) { this.o.sound("apaise"); this.eclats(c.x, c.y, "o", 14); await this.move(f, { alpha: 0.12, scaleY: f.scaleY * 0.5, y: f.y + 8 }, 480); }

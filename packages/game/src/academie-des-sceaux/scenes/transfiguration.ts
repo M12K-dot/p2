@@ -36,7 +36,7 @@ export class TransfigurationScene extends SceauxScene {
     for (const e of ev) {
       const f = this.foe;
       if (e.k === "stupeur" && f) { this.o.sound("lit"); this.tweens.killTweensOf(f); this.onde(b.x, b.y, 150, T.citron, 600); await this.move(f, { angle: { from: -4, to: 4 } }, 90); await this.move(f, { angle: 0 }, 260); }
-      if (e.k === "assaut" && f) { this.o.sound("assaut"); const y = f.y; await this.move(f, { y: y - 14 }, 160); await this.move(f, { y: this.H * 0.86 }, 220, "Quad.easeIn"); this.secoue(10); this.voile(T.orchidee, 0.4); this.chiffre(this.W / 2, this.H * 0.84, `-${e.n}`, T.corail, 28); await this.move(f, { y }, 300); }
+      if (e.k === "assaut" && f) { this.o.sound("assaut"); const y = f.y; await this.move(f, { y: y - 14 }, 160); await this.move(f, { y: this.H * 0.86 }, 220, "Quad.easeIn"); this.secoue(10); this.voile(T.orchidee, 0.4); this.entame(e.n!); await this.move(f, { y }, 300); }
       if (e.k === "volte") { this.o.sound("alerte"); this.voile(T.citron, 0.6, 500); if (f) await this.move(f, { scaleX: -f.scaleX }, 380); }
       if (e.k === "mue" && f && this.heart) { const to = e.x as sceaux.Form; this.o.sound("domaine"); await this.move([f, this.heart], { scaleX: 0.02 }, 200, "Quad.easeIn"); this.voile(C[to], 0.35, 360); const g = this.img(`forme-${to}-on`, b.x, b.y, 0.3).setDepth(720); await this.move(g, { scale: g.scale * 4.4, alpha: 0 }, 520, "Quad.easeOut"); g.destroy(); }
       if (e.k === "fige" && f) { this.o.sound("apaise"); this.eclats(b.x, b.y, "c", 18); this.onde(b.x, b.y, this.W * 0.5, T.citron, 700); await this.move([f, ...(this.heart ? [this.heart] : [])], { alpha: 0, y: "-=40" }, 620); }

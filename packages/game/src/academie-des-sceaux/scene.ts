@@ -157,6 +157,8 @@ export abstract class SceauxScene extends Phaser.Scene {
   /** Onde de choc : un anneau qui s'ouvre. */
   protected onde(x: number, y: number, r: number, c: string, ms = 420) { if (this.o.reduced) return; const a = this.add.circle(x, y, r * 0.2).setStrokeStyle(5, hex(c)).setDepth(705); this.tweens.add({ targets: a, radius: r, alpha: 0, duration: ms, ease: "Quad.easeOut", onUpdate: () => a.setStrokeStyle(5 * a.alpha + 0.5, hex(c), a.alpha), onComplete: () => a.destroy() }); }
   protected chiffre(x: number, y: number, t: string, c: string = T.porcelaine, size = 22) { const l = this.text(x, y, t, size, c, { weight: 800 }).setDepth(850).setStroke(T.abysse, size * 0.24); if (this.o.reduced) return; l.setScale(0.5); this.tweens.add({ targets: l, scale: 1, y: y - 22, duration: 260, ease: "Back.easeOut" }); this.tweens.add({ targets: l, alpha: 0, y: y - 40, delay: 760, duration: 300 }); }
+  /** Un assaut entame le cercle, pas un élève : le chiffre s'écrit sur le bord du cercle, avec son nom. */
+  protected entame(n: number) { this.chiffre(Math.max(this.W * 0.13, 52), this.H * 0.9, `${this.m.words.circle ?? ""} -${n}`.trim(), T.corail, this.W < 520 ? 17 : 24); }
   protected secoue(n = 6) { if (!this.o.reduced) this.cameras.main.shake(220, (n * this.k) / this.scale.width); }
   protected voile(c: string, a = 0.55, ms = 300) { if (this.o.reduced) return; const r = this.add.rectangle(0, 0, this.W, this.H, hex(c), a).setOrigin(0).setDepth(890); this.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() }); }
   /** Beaucoup d'actions à la suite : on les serre pour que la manche reste courte. */

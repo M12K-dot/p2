@@ -78,7 +78,7 @@ export const tournoi: Engine<TournoiState, TournoiChoice, TournoiView, R> = {
       return { state: s, events: ev, outcome: null };
     }
     const by = new Map(moves.map((m) => [m.seat, m])), posed = (i: number) => { const m = by.get(i); return m?.choice && "seal" in m.choice ? { seal: m.choice.seal, ok: hit(m), strength: m.strength } : null; };
-    for (const m of moves) if (m.choice && "seal" in m.choice && hit(m)) s.right[m.seat]!++;
+    for (const m of moves) if (m.choice && "seal" in m.choice) { if (hit(m)) s.right[m.seat]!++; else ev.push({ k: "faux-pas", s: m.seat, t: s.team[m.seat]! }); }
     for (const d of s.duels) {
       const a = posed(d.a), b = posed(d.b); d.sa = a?.seal ?? null; d.sb = b?.seal ?? null;
       // un sceau raté ne protège pas : l'autre frappe comme en terrain libre

@@ -7,7 +7,7 @@ export type SceneEvent = { k: string; s?: number; o?: number; t?: number; n?: nu
 export type SceneModel = {
   mode: SceauxMode; world: unknown; seats: SceneSeat[]; me: number | null; can: boolean; pick: unknown; picks: { seat: number; choice: unknown }[];
   /** Noms courts des matières, par code. */ subjects: Record<string, string>;
-  /** Mots que la scène écrit. */ words: { you: string; calm: string; colonies?: Record<string, string> };
+  /** Mots que la scène écrit. */ words: { you: string; calm: string; circle?: string; colonies?: Record<string, string> };
 };
 export type SoundName = "geste" | "pose" | "frappe" | "forte" | "rate" | "lit" | "assaut" | "apaise" | "domaine" | "brise" | "alerte" | "gong" | "eclair" | "victoire" | "defaite" | "compte" | "indice";
 export type SceauxOptions = { reduced: boolean; onPick(choice: unknown): void; sound(n: SoundName): void };

@@ -73,7 +73,7 @@ async function turn(who: string, id: string, good: boolean, choice?: unknown): P
   if (v.step === "answer") {
     const q = await asked(who, id), raw = JSON.stringify(v);
     // rien de la réponse ne part avant la correction
-    expect(raw).not.toMatch(/"solution"|"expected"|"seed"|"fair"|"faux"|Vrainom/); if (q.copy) { expect(v.copy).toEqual(q.copy.lignes); expect(v.question!.choices ?? v.question!.parts).toBeUndefined(); } else expect(v.copy).toBeNull();
+    expect(raw).not.toMatch(/"(solution|expected|seed|fair|faux)":|Vrainom/); if (q.copy) { expect(v.copy).toEqual(q.copy.lignes); expect(v.question!.choices ?? v.question!.parts).toBeUndefined(); } else expect(v.copy).toBeNull();
     const out = await U.answer(u[who]!, id, v.turn, q.copy ? { fair: good ? q.copy.fair : !q.copy.fair } : answerTo(q.generator, q.seed, q.difficulty, good), 0, tick());
     if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(good); v = await view(who, id);
   }

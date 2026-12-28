@@ -193,7 +193,7 @@ describe("La Révolution", () => {
     let s = go([0, 0, 1, 1, 2, 2]); s = step(e, s, [mv(0, { at: 0 }), mv(1, { at: 0 }), mv(2, { at: 0 })]).state; expect(v(s).lieux[0]!.tenu).toBe(0); expect(v(s).joueurs[0]!.pouvoir).toBeGreaterThan(v(s).joueurs[2]!.pouvoir);
   });
   it("le Palais reste fermé tant que l'Ordre tient plus de deux bastions ; le prendre finit la partie", () => {
-    const s = go([0, 0, 0, 1, 1, 2]); expect(() => e.check(s, 0, { at: 4 })).toThrow("palais-ferme"); const t = structuredClone(s) as { places: { tenu: number | null; pv: number }[] }; t.places[0]!.tenu = 0; t.places[1]!.tenu = 1; t.places[4]!.pv = 5; const r = step(e, t, [mv(0, e.check(t, 0, { at: 4 }))]); expect(r.outcome).toMatchObject({ won: true, reason: "banniere-0" }); expect(r.outcome!.results.filter((x) => x.won).map((x) => x.seat)).toEqual([0, 1, 2]);
+    const s = go([0, 0, 0, 1, 1, 2]); expect(() => e.check(s, 0, { at: 4 })).toThrow("palais-ferme"); const t = structuredClone(s) as { places: { tenu: number | null; pv: number }[] }; t.places[0]!.tenu = 0; t.places[1]!.tenu = 1; t.places[4]!.pv = 5; const r = step(e, t, [mv(0, e.check(t, 0, { at: 4 }))]); expect(r.outcome).toMatchObject({ won: true, reason: "banniere-0" }); expect(r.outcome!.results.filter((x) => x.won).map((x) => x.seat)).toEqual([0]); // 1 et 2 n'ont réussi aucune épreuve
   });
   it("changer de camp laisse la moitié de son pouvoir à ceux qu'on quitte", () => {
     const s = structuredClone(go([0, 0, 1, 1, 2, 2])) as { pouvoir: number[] }; s.pouvoir = [20, 0, 0, 0, 0, 0]; const r = step(e, s, [mv(0, { at: 0, banniere: 1 }, 0)]).state; expect(v(r).ma).toBe(1); expect(v(r).joueurs[0]!.pouvoir).toBe(10); expect(v(r).joueurs[1]!.pouvoir).toBe(10);

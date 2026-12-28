@@ -38,7 +38,7 @@ export class SelectionScene extends Phaser.Scene {
     this.queue = this.queue.then(async () => {
       // le choix est derrière nous : plus rien à toucher pendant le récit
       this.m = { ...this.m, can: false, picks: [], pick: null };
-      if (this.up && this.sys?.isActive()) { const p = this.plan(); await this.show(p, 120); await this.wait(140); await this.tell(SCENES[this.m.mode].tell(p, events, next)); }
+      if (this.up && this.sys?.isActive()) { const p = this.plan(); await this.show(p, 120); await this.wait(170); await this.tell(SCENES[this.m.mode].tell(p, events, next)); }
       this.m = next; if (this.up) await this.show(this.plan(), 420);
     }).catch((e) => { console.error(e); this.m = next; });
     return this.queue;
@@ -79,8 +79,8 @@ export class SelectionScene extends Phaser.Scene {
     const was = this.pieces.get(i.id), to: Record<string, unknown> = { x: i.x, y: i.y, alpha: i.a };
     let o: Piece;
     if (i.k === "img") {
-      const im = (was?.o as Phaser.GameObjects.Image | undefined) ?? this.add.image(i.x, i.y, i.key); if (im.texture.key !== i.key) im.setTexture(i.key);
-      im.setOrigin(i.ox, i.oy); const from = { w: im.displayWidth, h: im.displayHeight }, sx = i.w / im.width, sy = i.h / im.height; to.scaleX = sx; to.scaleY = sy; to.angle = i.r;
+      const im = (was?.o as Phaser.GameObjects.Image | undefined) ?? this.add.image(i.x, i.y, i.key), from = { w: im.displayWidth, h: im.displayHeight }; if (im.texture.key !== i.key) im.setTexture(i.key);
+      im.setOrigin(i.ox, i.oy); const sx = i.w / im.width, sy = i.h / im.height; to.scaleX = sx; to.scaleY = sy; to.angle = i.r;
       // la texture a pu changer pendant le récit : on repart de la taille affichée
       if (was && from.w) im.setScale(from.w / im.width, from.h / im.height); else im.setScale(sx, sy); o = im;
     } else if (i.k === "txt") {
@@ -101,7 +101,7 @@ export class SelectionScene extends Phaser.Scene {
   private wait(ms: number) { return new Promise<void>((r) => this.time.delayedCall(this.o.reduced ? Math.min(60, ms) : ms, () => r())); }
   private to(targets: object, props: Record<string, unknown>, ms: number, ease = "Cubic.easeInOut") { return new Promise<void>((r) => { this.tweens.add({ targets, ...props, duration: this.o.reduced ? 1 : Math.max(1, ms), ease, onComplete: () => r() }); }); }
   private async tell(beats: Beat[]) {
-    await this.need([["ballon", BALL, 40], ["ballon-feu", HOTBALL, 60], ...beats.flatMap((b): [string, string, number][] => (b.b === "skin" ? [[b.key, b.svg, this.H * 0.4]] : b.b === "ring" ? [[`rond:${b.c}`, ringSvg(b.c), 120]] : b.b === "cry" ? [[`cri:${b.t}:${b.c}`, wordSvg(b.t, [b.c ?? C.nuit, b.bg ?? C.citron, b.c ?? C.nuit]), 130]] : []))]);
+    await this.need([["ballon", BALL, 40], ["ballon-feu", HOTBALL, 60], ...beats.flatMap((b): [string, string, number][] => (b.b === "skin" ? [[b.key, b.svg, (this.pieces.get(b.id)?.item as Img | undefined)?.h ?? this.H * 0.4]] : b.b === "ring" ? [[`rond:${b.c}`, ringSvg(b.c), 120]] : b.b === "cry" ? [[`cri:${b.t}:${b.c}`, wordSvg(b.t, [b.c ?? C.nuit, b.bg ?? C.citron, b.c ?? C.nuit]), 130]] : []))]);
     const along: Promise<void>[] = [];
     for (const b of beats) { if (!this.sys?.isActive()) return; const run = this.beat(b); if (b.with) along.push(run); else await run; }
     await Promise.all(along); await this.wait(260);

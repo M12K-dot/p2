@@ -77,6 +77,8 @@ export const puitsScene: Scene = {
   },
   tell(p, ev) {
     const { w, y, step, size, at } = well(p), out: Beat[] = [], late: Beat[] = [], pos = new Map([...at].map(([i]) => [i, w.players[i]!.at])), up = (i: number, n: number) => { const k = Math.max(0, Math.min(w.height, (pos.get(i) ?? 0) + n)); pos.set(i, k); return y(k) + 2; }, mid = (i: number) => { const q = at.get(i)!; return { x: q.x, y: y(pos.get(i)!) - size * 0.5 }; }, last = (b: Beat, main: boolean): Beat => ({ ...b, with: !main });
+    // les noms s'effacent pendant que tout le monde bouge
+    for (const i of at.keys()) for (const id of [`nom${i}`, `nom${i}-fond`]) out.push({ b: "move", id, to: { a: 0 }, ms: 80, with: true });
     out.push({ b: "sound", n: "pas" });
     for (const e of [...ev].sort((a, b) => Number(a.s === p.m.me || a.o === p.m.me) - Number(b.s === p.m.me || b.o === p.m.me) || 0)) {
       if (e.s !== undefined && !at.has(e.s)) continue; const s = seatOf(p.m, e.s), o = seatOf(p.m, e.o), main = s.me || o.me;

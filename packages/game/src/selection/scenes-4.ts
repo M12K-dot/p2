@@ -75,7 +75,7 @@ export const doubleScene: Scene = {
         out.push(shooter ? pose(A, { pose: "frappe", bib: BIB[0], aura: hot ? 3 : 0, glow: C.braise }) : pose(B, { pose: "frappe", bib: BIB[1], flip: true }), { b: "sound", n: "tir" });
         if (saved) out.push(shooter ? pose(B, { pose: "plonge", bib: BIB[1], flip: k === 0 }) : pose(A, { pose: "plonge", bib: BIB[0], flip: k === 0 }), { b: "move", id: shooter ? `j${b}` : `j${a}`, to: { x: shooter ? to.x : p.W * (0.3 + k * 0.2) }, ms: 260, with: true });
         out.push({ b: "ball", from, to: wide, hot, size: shooter ? me.h * 0.14 : me.h * 0.2, high: shooter ? 30 : 60, ms: 320 });
-        if (saved) out.push({ b: "sound", n: "impact" }, { b: "ring", at: to, c: C.ciel, with: true }, { b: "cry", t: p.m.words.save!, bg: BIB[shooter ? 1 : 0], c: C.nuit });
+        if (saved) out.push({ b: "sound", n: "impact" }, { b: "ring", at: to, c: C.ciel, with: true }, { b: "pop", at: shooter ? to : { x: p.W * 0.7, y: p.H * 0.6 }, t: p.m.words.save!, c: C.ciel, size: p.small ? 22 : 34 });
         else if (e.k === "a-cote") out.push({ b: "sound", n: "rate" }, { b: "pop", at: shooter ? corner(k) : { x: p.W * 0.7, y: p.H * 0.6 }, t: p.m.words.wide!, c: C.braise, size: p.small ? 16 : 26 });
         else out.push({ b: "sound", n: "but" }, { b: "ring", at: shooter ? to : { x: low(k).x, y: p.H * 0.92 }, c: BIB[shooter ? 0 : 1], size: g.w * 0.5, with: true }, { b: "pop", at: shooter ? to : { x: p.W * 0.7, y: p.H * 0.6 }, t: p.m.words.goal!, c: BIB[shooter ? 0 : 1], size: p.small ? 20 : 32 });
       }

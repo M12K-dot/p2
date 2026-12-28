@@ -120,7 +120,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
       {counting ? <Kickoff v={v} onDone={() => setCounting(false)} /> : null}
       <header className="flex min-h-[3.75rem] items-center gap-2 border-b-3 border-craie-blanche bg-[var(--nuit)] px-2 sm:px-4">
         <button type="button" onClick={() => setLeaving(true)} aria-label={p.leave} className="grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 24 24" className="size-7" aria-hidden><path d="M20 3H10A7 7 0 0 0 3 10V14A7 7 0 0 0 10 21H20" fill="none" stroke="#f7f5ef" strokeWidth="2.500" /><path d="M20 12H9M13 7.500 8.500 12 13 16.500" fill="none" stroke="#ff7a35" strokeWidth="2.500" /></svg></button>
-        <div className="min-w-0 flex-1 py-1.5 leading-tight"><h1 className="truncate text-lg">{v.modeName}</h1><p className="text-sm leading-tight">{p.round(head.round, head.rounds)}{hud(head, t).map((x) => <span key={x}>, {x}</span>)}</p></div>
+        <div className="min-w-0 flex-1 py-1.5 leading-tight"><h1 className="truncate text-lg">{v.modeName}</h1><p className="text-sm leading-tight">{p.round(head.round, head.rounds)}{hud(head, t).map((x) => <span key={x}>, <span className="whitespace-nowrap">{x}</span></span>)}</p></div>
         {v.until && !busy ? <p className="shrink-0 text-right leading-none"><span className="sr-only">{p.left}</span><span className="large text-3xl text-craie-jaune tabular-nums"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void poll(true), 4300)} /></span></p> : null}
         <span className="max-sm:hidden"><SoundSwitch /></span>
       </header>

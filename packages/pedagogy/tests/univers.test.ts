@@ -79,7 +79,7 @@ const gains: Record<string, { pick: (seat: number) => unknown; world: (s: never)
   "la-mission-secrete": { pick: () => ({ to: 4 }), world: (s: { agents: { at: number; points: number; missions: { done: number }[] }[] }) => [s.agents[0]!.at, s.agents[0]!.points, s.agents[0]!.missions.map((m) => m.done)] },
   infiltration: { pick: () => ({ hide: true }), world: (s: { agents: unknown[]; clues: unknown[]; carrier: unknown }) => [s.agents.map((a) => (a as { at: number }).at), s.clues, s.carrier] },
 } as never;
-// les autres univers ont leur propre essai du raté
+// les autres univers ont leur propre essai par mode, avec leur propre idée d'avancer
 describe.each(Object.entries(ENGINES).filter(([k]) => k.startsWith("classe-furtive/")))("%s : une réponse ratée", (key, e) => {
   const g = gains[key.split("/")[1]!]!, world = (s: unknown) => g.world(s as never);
   // les deux camps se choisissent d'abord : pairs à droite de la balance, impairs à gauche

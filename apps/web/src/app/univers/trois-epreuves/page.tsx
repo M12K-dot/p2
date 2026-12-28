@@ -26,7 +26,7 @@ export default async function Val({ searchParams }: { searchParams: Promise<{ er
     <main>
       <header className="relative isolate overflow-hidden border-b-4 border-encre">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image("val")} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-[50%_40%]" />
+        <img src={image("val")} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-[36%_40%] sm:object-[50%_40%]" />
         <div className="mx-auto max-w-5xl px-4 pt-3 pb-8">
           <div className="flex items-center gap-2"><Link href="/univers" className="galet nuit petit">{t.hub.back}</Link><span className="tablette ml-auto px-1"><SoundSwitch /></span></div>
           <h1 className="mt-10 max-w-[9ch] text-[clamp(3.4rem,17vw,8rem)] leading-[0.86] [text-shadow:0_0_1.2rem_#dfeadb,0_0_0.5rem_#dfeadb]">{t.name}</h1>
@@ -48,7 +48,7 @@ export default async function Val({ searchParams }: { searchParams: Promise<{ er
         </section>
       ) : null}
 
-      <div className="mt-7">
+      <div className={erreur || h.live.length || h.waiting.length ? "mt-7" : "-mt-1"}>
         {t.acts.map((act, k) => {
           const list = act.modes.flatMap((c) => tile.get(c) ?? []); if (!list.length) return null;
           return (

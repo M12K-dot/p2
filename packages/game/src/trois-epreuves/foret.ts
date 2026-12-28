@@ -47,7 +47,10 @@ export class ForetScene extends EpreuveScene {
       const a = past && i !== me.at ? 0.35 : 1, y = p.y - (big ? 2 : 1), u = big ? 0.72 : 0.5;
       if (c.danger === null) this.texte(p.x, y, "?", big ? 24 : 17, { titre: true }).setAlpha(a); else for (let k = 0; k < c.danger; k++) this.img("griffe", p.x + (k - (c.danger - 1) / 2) * (big ? 12 : 8), y, big ? 0.9 : 0.62).setAlpha(a);
       if (c.food && !(i === me.at && !w.canPick)) this.img("fruit", p.x + (big ? 25 : 16), y - (big ? 12 : 8), u).setAlpha(a);
-      if (exit) { const l = this.plaque(p.x, p.y + (big ? 33 : 22), this.sujet(c.subject), { size: big ? 15 : 12, max: big ? 120 : 82, bg: pick?.to === i ? E.kaki : E.papier }); this.invite(l); this.touche(p.x, p.y + 8, big ? 96 : 58, big ? 84 : 58, { to: i }); if (pick?.to === i) this.entoure(p.x, p.y - 2, big ? 66 : 44, 1.4); }
+      if (exit) {
+        // deux sorties voisines : l'étiquette de la plus haute passe au-dessus, pour ne jamais couvrir l'autre
+        const pres = w.exits.some((j) => { const q = this.place(j); return j !== i && j !== w.goal && Math.abs(q.x - p.x) < (big ? 126 : 86) && Math.abs(q.y - p.y) < (big ? 30 : 24) && (p.y < q.y || (p.y === q.y && i < j)); });
+        const l = this.plaque(p.x, p.y + (pres ? (big ? -36 : -25) : big ? 33 : 22), this.sujet(c.subject), { size: big ? 15 : 12, max: big ? 120 : 82, bg: pick?.to === i ? E.kaki : E.papier }); this.invite(l); this.touche(p.x, p.y + 8, big ? 96 : 58, big ? 84 : 58, { to: i }); if (pick?.to === i) this.entoure(p.x, p.y - 2, big ? 66 : 44, 1.4); }
     });
     if (w.canPick) { const p = this.place(me.at); this.touche(p.x, p.y, 54, 48, { cueillir: true }); if (pick?.cueillir) this.entoure(p.x + (big ? 25 : 16), p.y - 10, big ? 46 : 32); }
     for (const x of this.m.picks) { const to = (x.choice as { to?: number }).to, s = this.seat(x.seat); if (to !== undefined && s) { const p = this.place(to), k = this.m.picks.filter((y) => (y.choice as { to?: number }).to === to).indexOf(x); this.tete(s, p.x - 14 + k * 20, p.y - (big ? 34 : 24), big ? 32 : 25).setDepth(360); } }

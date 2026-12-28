@@ -1,6 +1,7 @@
 import type { EcritView, EliminatoiresView, ForetView, GuetView, LivraisonView, ParcheminsView, PiegesView, PromotionView, RelaisView, StrategieView, TournoiView, VoileView } from "@p2/pedagogy/client";
 import type { Epreuves } from "@/i18n/trois-epreuves";
 import type { MatchView } from "@/server/univers/service";
+import { MOI } from "@/i18n/trois-epreuves-moi";
 import { TRIOS } from "./art";
 
 type Ev = MatchView["log"][number]["events"][number];
@@ -9,7 +10,7 @@ const LOUD = new Set(["tour", "affame", "double", "moitie", "accepte", "refuse",
 
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function narrate(v: MatchView, events: readonly Ev[], t: Epreuves, sub: (code: string) => string): string[] {
-  const e = t.ev, trio = TRIOS.has(v.mode), me = v.me, mine = me === null ? -1 : Math.floor(me / 3), name = (i?: number) => (i === undefined || i < 0 ? "" : i === me ? t.play.you : v.seats[i]?.short ?? ""), team = (k?: number) => (k === undefined ? "" : t.words.team(k + 1)), camp = (k: number) => t.lobby.camp[k] ?? "";
+  const e = t.ev, trio = TRIOS.has(v.mode), me = v.me, mine = me === null ? -1 : Math.floor(me / 3), name = (i?: number) => (i === undefined || i < 0 ? "" : i === me ? MOI : v.seats[i]?.short ?? ""), team = (k?: number) => (k === undefined ? "" : t.words.team(k + 1)), camp = (k: number) => t.lobby.camp[k] ?? "";
   const thing = (i?: number) => t.act.things[(v.world as VoileView).things[i ?? 0]?.kind ?? ""] ?? "", field = (i?: number) => { const c = (v.world as TournoiView).fields[i ?? 0]?.subject; return c ? sub(c) : "?"; };
   const near = (x: Ev): boolean => {
     if (me === null) return true;
@@ -37,7 +38,7 @@ export function narrate(v: MatchView, events: readonly Ev[], t: Epreuves, sub: (
     }
     return null;
   };
-  return events.filter(near).flatMap((x) => { const l = line(x); return l ? [l] : []; }).slice(0, 14);
+  return events.filter(near).flatMap((x) => { const l = line(x); return l ? [l.includes(MOI) ? t.you(l) : l] : []; }).slice(0, 14);
 }
 
 /** Les deux ou trois chiffres qui comptent, sous le nom du mode. */

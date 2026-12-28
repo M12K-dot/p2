@@ -25,7 +25,7 @@ export const TABLE_MENSONGES = 5;
 /** discipline : matière imposée ; exigence : plus dur ; filet : rater coûte ; indice : sans indice ; inverse : le moindre effort gagne ; penurie : l'énergie coûte double et se regagne ; handicap : aide les derniers ; sablier : répondre vite. */
 export const CONTRAINTES = ["discipline", "exigence", "filet", "indice", "inverse", "penurie", "handicap", "sablier"] as const;
 export type Contrainte = (typeof CONTRAINTES)[number];
-/** indice : les indices ne coûtent rien ; matiere : choisir sa matière ; chance : épreuve plus facile d'un cran ; double : points doublés ; brouillage : épreuve plus dure pour le premier ; temps : prime de rapidité assurée ; regle : une réussite à moitié suffit. */
+/** indice : les indices ne coûtent rien ; matiere : choisir sa matière ; chance : épreuve plus facile d'un cran ; double : points doublés ; brouillage : épreuve plus dure pour le premier ; temps : prime de rapidité assurée ; regle : une réussite est payée un niveau au-dessus. */
 export const LOTS = ["indice", "matiere", "chance", "double", "brouillage", "temps", "regle"] as const;
 export type Lot = (typeof LOTS)[number];
 /** avance : points en plus d'une réussite ; facile : épreuve d'un niveau plus bas ; dur : plus haut mais plus payée ; filet : si le camp réussit, il touche au moins cette part des points ; indice : indices gratuits ; temps : prime si la réponse est rapide. */

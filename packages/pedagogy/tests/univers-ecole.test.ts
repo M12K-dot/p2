@@ -230,7 +230,7 @@ describe("Les Enchères", () => {
   it("en vente publique, les offres se montrent et ne peuvent que monter", () => {
     const s = step(e, start(e, 2, { variant: "publiques" }), [mv(0, { offres: [10, 0, 0] }), mv(1, { offres: [12, 0, 0] })]).state; expect(v(s).phase).toBe("surenchere"); expect(v(s).joueurs[1]!.offres).toEqual([12, 0, 0]); expect(() => e.check(s, 0, { offres: [5, 0, 0] })).toThrow("offre-baissee"); expect(v(step(e, s, [mv(0, { offres: [15, 0, 0] }), mv(1, { offres: [12, 0, 0] })]).state).ventes[0]).toMatchObject({ gagnant: 0, prix: 15 });
   });
-  it.each([["double", 1, 20], ["regle", 0.5, 7]] as const)("l'avantage « %s » change le résultat", (lot, score, pts) => {
+  it.each([["double", 1, 20], ["regle", 1, 16], ["regle", 0.5, 0]] as const)("l'avantage « %s » (réponse à %d) change le résultat, jamais celui d'une réponse ratée", (lot, score, pts) => {
     const s = start(e, 2) as { lots: string[][] }; s.lots[0] = [lot, "temps", "indice"]; const r = step(e, step(e, s, [mv(0, { offres: [5, 0, 0] })]).state, [mv(0, { niveau: 1 }, score, 999_999), mv(1, { niveau: 1 }, score, 999_999)]).state; expect(v(r).joueurs[0]!.score).toBe(pts); expect(v(r).joueurs[1]!.score).toBe(score === 1 ? 10 : 0);
   });
   it("l'allègement rend l'épreuve plus facile, et ne paie jamais une erreur", () => {

@@ -6,7 +6,7 @@
  * servent. Seuls les points d'épreuve comptent, et un peu ce qu'il reste : acheter trop tôt se paie plus tard.
  * Une égalité va à celui qui a le moins de points, puis à celui qui a le moins dépensé : jamais au hasard.
  */
-import { RuleError, drawTopics, type Topic } from "../moteur";
+import { RuleError, drawTopics, hit, type Topic } from "../moteur";
 import { ose, trait } from "./adversaires";
 import { bilan, liste, mode, nombre, plus, range, sujet, z, type Base, type Sujet } from "./commun";
 import { ouvrir, releve, verser, type Caisse } from "./jetons";
@@ -54,7 +54,7 @@ export const encheres = mode<S, EncheresChoice, EncheresView, R>({
   cerveau(v, t) {
     const k = trait(t.esprit, t.r), me = v.moi!, left = v.rounds - v.round + 1;
     if (v.phase === "epreuve") { const p = v.points; return { niveau: ose(t.esprit, k, p.map((x) => x * (me.lots.includes("double") ? 2 : 1)), me.lots.includes("chance") ? [1, 1, 1] : [2, 3, 4]), ...(me.lots.includes("matiere") ? { matiere: t.r.int(0, 2) } : {}) }; }
-    const value = (l: Lot) => ({ double: 1, chance: 0.35 + (1 - t.esprit.a), indice: 0.4, matiere: 0.45, regle: 0.3 + (1 - t.esprit.a) * 0.6, temps: 0.3, brouillage: v.joueurs[t.me]!.score >= Math.max(...v.joueurs.map((j) => j.score)) ? 0.15 : 0.45 })[l];
+    const value = (l: Lot) => ({ double: 1, chance: 0.35 + (1 - t.esprit.a), indice: 0.4, matiere: 0.45, regle: 0.6, temps: 0.3, brouillage: v.joueurs[t.me]!.score >= Math.max(...v.joueurs.map((j) => j.score)) ? 0.15 : 0.45 })[l];
     // il garde de quoi suivre les ventes restantes, sauf s'il est audacieux
     const envelope = Math.min(me.budget, (me.budget / left) * (0.7 + k.audace * 0.9)), w = v.lots.map((l) => value(l) * (0.75 + t.r.next() * 0.5)), sum = w.reduce((a, b) => a + b, 0), focus = t.esprit.n === 3 ? 1.6 : 1;
     const offres = w.map((x) => Math.floor(envelope * (x / sum) ** focus)), had = me.offres;
@@ -77,8 +77,8 @@ export const encheres = mode<S, EncheresChoice, EncheresView, R>({
     }
     for (const m of moves) {
       if (!m.choice || !("niveau" in m.choice)) continue;
-      const own = mine(s, m.seat), P = pts(s.r)[m.choice.niveau - 1]!, ok = m.score >= (own.includes("regle") ? 0.4 : 0.6), q = own.includes("indice") ? m.score : m.strength, quick = own.includes("temps") || (m.ms !== undefined && m.ms <= s.r.temps * 1000);
-      const won = Math.round((ok ? P * Math.max(q, own.includes("regle") ? 0.7 : 0) + (quick ? s.r.bonusTemps : 0) : 0) * (own.includes("double") ? 2 : 1));
+      const own = mine(s, m.seat), bareme = pts(s.r), P = !own.includes("regle") ? bareme[m.choice.niveau - 1]! : bareme[m.choice.niveau] ?? bareme[2]! * 1.3, ok = hit(m), q = own.includes("indice") ? m.score : m.strength, quick = own.includes("temps") || (m.ms !== undefined && m.ms <= s.r.temps * 1000);
+      const won = Math.round((ok ? P * q + (quick ? s.r.bonusTemps : 0) : 0) * (own.includes("double") ? 2 : 1));
       s.score[m.seat]! += won; ev.push({ k: ok ? "marque" : "echoue", s: m.seat, n: won });
     }
     if (s.round >= s.rounds) { const total = s.score.map((x, i) => x + Math.floor((s.caisse.soldes[i]! * s.r.reste) / 100)); return bilan(s, { reason: "derniere-vente", scores: total }); }

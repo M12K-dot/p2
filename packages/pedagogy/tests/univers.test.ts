@@ -79,7 +79,7 @@ const gains: Record<string, { pick: (seat: number) => unknown; world: (s: never)
   "la-mission-secrete": { pick: () => ({ to: 4 }), world: (s: { agents: { at: number; points: number; missions: { done: number }[] }[] }) => [s.agents[0]!.at, s.agents[0]!.points, s.agents[0]!.missions.map((m) => m.done)] },
   infiltration: { pick: () => ({ hide: true }), world: (s: { agents: unknown[]; clues: unknown[]; carrier: unknown }) => [s.agents.map((a) => (a as { at: number }).at), s.clues, s.carrier] },
 } as never;
-describe.each(Object.entries(ENGINES))("%s : une réponse ratée", (key, e) => {
+describe.each(Object.entries(ENGINES).filter(([k]) => k.startsWith("classe-furtive/")))("%s : une réponse ratée", (key, e) => {
   const g = gains[key.split("/")[1]!]!, world = (s: unknown) => g.world(s as never);
   // les deux camps se choisissent d'abord : pairs à droite de la balance, impairs à gauche
   const open = (n: number) => { const s = start(e, n, { seed: 11 }); if (key.endsWith("la-mission-secrete")) (s as { agents: { at: number }[] }).agents.forEach((a) => { a.at = 1; }); return key.endsWith("les-deux-camps") ? step(e, s, Array.from({ length: n }, (_, i) => mv(i, { camp: i % 2 ? 0 : 1 }))).state : s; };

@@ -54,6 +54,11 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   demand(s: S, seat: number, c: C): Demand | null;
   bot(s: S, seat: number, r: Rng): C;
   resolve(s: S, moves: Move<C>[], r: Rng): { state: S; events: Ev[]; outcome: Outcome | null };
+  /**
+   * Le camp d'un siège : ceux qui avancent avec lui. Par défaut son équipe, ou tout le monde
+   * quand il n'y en a pas. null : ce siège joue pour lui seul, à côté des autres. Voir `holdBack`.
+   */
+  camp?(s: S, seat: number): number | null;
   /** Vrai si `viewer` voit, avant la fin de la manche, ce que `seat` a choisi : c'est ce qui permet de se coordonner. */
   shares?(s: S, viewer: number, seat: number): boolean;
   /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
@@ -65,6 +70,24 @@ export class RuleError extends Error { constructor(public code: string) { super(
 /** À partir de cette réussite, l'action passe. En dessous, elle rate. */
 export const PASS = 0.6;
 export const hit = (m: { score: number }) => m.score >= PASS;
+
+/** `student` : la place d'un vrai élève. `real` : il joue lui-même cette manche, aucun guerrier ne le remplace. */
+export type Who = { student: boolean; real: boolean; team: number };
+/**
+ * La règle de tous les univers : une réponse ratée ne fait rien avancer, pas même par les autres.
+ *
+ * Un guerrier de l'arène ne joue pour le camp d'un élève que si un vrai élève de ce camp a réussi
+ * dans la manche. Sinon il retient son coup : son choix devient `null`, comme celui d'un joueur
+ * qui n'a rien choisi. Un camp sans aucun élève joue normalement, un choix sans question aussi
+ * (vote, attente). À appeler juste avant `resolve`, qui, lui, n'accorde rien à une réponse ratée.
+ */
+export function holdBack<S, C>(e: Pick<Engine<S, C>, "camp" | "demand">, s: S, moves: Move<C>[], who: readonly Who[]): { moves: Move<C>[]; events: Ev[] } {
+  const camp = (i: number) => (e.camp ? e.camp(s, i) : who[i]!.team), asked = (m: Move<C>) => m.choice !== null && e.demand(s, m.seat, m.choice) !== null;
+  const led = new Set(moves.filter((m) => who[m.seat]!.real && asked(m) && hit(m)).map((m) => camp(m.seat)));
+  const still = new Set(who.flatMap((w, i) => { const c = camp(i); return w.student && c !== null && !led.has(c) ? [c] : []; })), held = new Set<number>();
+  const out = moves.map((m) => { const c = camp(m.seat); if (who[m.seat]!.real || c === null || !still.has(c) || !asked(m)) return m; held.add(c); return { seat: m.seat, choice: null, score: 0, strength: 0 }; });
+  return { moves: out, events: [...held].sort((a, b) => a - b).map((c) => ({ k: "retenue", to: who.flatMap((w, i) => (w.student && camp(i) === c ? [i] : [])) })) };
+}
 
 export const levelOf = (d: number): Difficulty => (d <= 1 ? 1 : d >= 3 ? 3 : 2);
 export const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));

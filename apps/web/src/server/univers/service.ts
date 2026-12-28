@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import {
-  FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, drawFighters, engineOf, fighterOf, generate, grade, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
+  FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, drawFighters, engineOf, fighterOf, generate, grade, holdBack, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
   type Engine, type Ev, type Look, type Move, type Outcome, type Topic, type Verdict,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
@@ -318,8 +318,10 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
     }
     moves.push(botMove(e, s, m.seed, m.turn, i));
   }
-  const out = e.resolve(s.engine, moves, new Rng(arenaSeed(m.seed, "manche", m.turn)));
-  s.engine = out.state; s.outcome = out.outcome; s.log.push({ turn: m.turn, events: out.events }); s.turnAt = now.toISOString();
+  // sans une bonne réponse d'élève dans leur camp, les guerriers retiennent leur coup
+  const kept = holdBack(e, s.engine, moves, m.seats.map((x, i) => ({ student: !!x.studentId, real: !!x.studentId && (!s.away[i] || !!bySeat.get(x.id)?.answeredAt), team: x.team })));
+  const out = e.resolve(s.engine, kept.moves, new Rng(arenaSeed(m.seed, "manche", m.turn)));
+  s.engine = out.state; s.outcome = out.outcome; s.log.push({ turn: m.turn, events: [...kept.events, ...out.events] }); s.turnAt = now.toISOString();
   s.signals = s.signals.filter((x) => x.turn >= m.turn);
   if (out.outcome) {
     for (const r of out.outcome.results) await tx.matchSeat.update({ where: { id: m.seats[r.seat]!.id }, data: { won: r.won, rank: r.rank, score: r.score, stars: r.stars } });

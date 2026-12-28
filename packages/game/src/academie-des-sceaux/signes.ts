@@ -31,7 +31,7 @@ export const traceSvg = (k: number, c = "#fffef2") => svg(100, 100, trait(TRACE[
 /** Un glyphe par loi de domaine. */
 export const LOI: Record<string, string> = {
   unique: "M50 14V86M50 14C70 30 70 42 50 50 30 42 30 30 50 14ZM22 70H78", sommet: "M12 82 38 34 52 58 66 24 88 82ZM60 36 66 24 72 38", tribut: "M50 16V52M34 38 50 54 66 38M18 58C18 80 32 86 50 86S82 80 82 58",
-  renverse: "M30 18V74M16 60 30 76 44 60M70 82V26M56 40 70 24 84 40", silence: "M18 50C30 32 70 32 82 50 70 68 30 68 18 50ZM30 26 70 74", "faux-pas": "M20 30 44 30 36 54 62 54 54 78 82 78M66 18 80 32M80 18 66 32",
+  renverse: "M30 18V74M16 60 30 76 44 60M70 82V26M56 40 70 24 84 40", silence: "M18 50C30 32 70 32 82 50 70 68 30 68 18 50ZM30 26 70 74", foule: "M22 26 50 60 78 26M50 14V60M26 78H74",
 };
 /** Un glyphe par technique. */
 export const GESTE: Record<string, string> = {

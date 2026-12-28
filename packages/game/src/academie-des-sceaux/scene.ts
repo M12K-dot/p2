@@ -137,13 +137,17 @@ export abstract class SceauxScene extends Phaser.Scene {
   protected wait(ms: number) { return new Promise<void>((r) => this.time.delayedCall(this.o.reduced ? Math.min(60, ms) : ms, () => r())); }
   protected move(targets: object | object[], props: Record<string, unknown>, ms: number, ease = "Sine.easeInOut") { return new Promise<void>((r) => { const t = this.tweens.add({ targets, ...props, duration: this.o.reduced ? 1 : ms, ease, onComplete: () => r() }); if (!t) r(); }); }
   /** Un sceau (ou un médaillon) tracé devant l'élève, puis lancé en laissant une traînée. */
-  protected async lancer(key: string, a: { x: number; y: number }, b: { x: number; y: number }, o: { c?: string; u?: number; ok?: boolean; ms?: number } = {}) {
+  protected async lancer(key: string, a: { x: number; y: number }, b: { x: number; y: number }, o: { c?: string; u?: number; ms?: number } = {}) {
     const u = o.u ?? 0.42, i = this.img(key, a.x, a.y - 14, u).setDepth(700), s = i.scale; i.setScale(s * 0.1).setAlpha(0); this.o.sound("pose");
     await this.move(i, { scale: s, alpha: 1, angle: 40 }, 200, "Back.easeOut");
-    if (o.ok === false) { this.o.sound("rate"); this.eclats(i.x, i.y, "o", 5); await this.move(i, { alpha: 0, scale: s * 1.5, angle: 0 }, 220); i.destroy(); return; }
     const c = o.c ?? "c";
     await new Promise<void>((r) => { const t = { t: 0 }; let last = 0; this.tweens.add({ targets: t, t: 1, duration: this.o.reduced ? 1 : (o.ms ?? 330), ease: "Quad.easeIn", onUpdate: () => { const v = t.t, w = 1 - v, x = w * a.x + v * b.x, y = w * (a.y - 14) + v * b.y - Math.sin(v * Math.PI) * 34; i.setPosition(x, y).setAngle(40 + v * 260); if (v - last > 0.12 && !this.o.reduced) { last = v; const g = this.img(`grain-${c}`, x, y, 0.5).setDepth(690); this.tweens.add({ targets: g, alpha: 0, scale: g.scale * 0.3, duration: 340, onComplete: () => g.destroy() }); } }, onComplete: () => r() }); });
     i.destroy();
+  }
+  /** Une réponse ratée : le signe s'éteint dans la main de l'élève. Rien ne part, rien ne touche personne. */
+  protected rate(p: { x: number; y: number }, cle?: string, u = 0.42) {
+    this.o.sound("rate"); this.chiffre(p.x, p.y, "×", T.corail, 22); if (!cle || this.o.reduced) return;
+    const i = this.img(cle, p.x, p.y - 14, u * 0.7).setDepth(700).setAlpha(0.55); this.tweens.add({ targets: i, alpha: 0, scale: i.scale * 0.55, y: i.y + 16, duration: 420, ease: "Quad.easeIn", onComplete: () => i.destroy() });
   }
   protected eclats(x: number, y: number, c: string, n = 8) { if (this.o.reduced) return; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + x, g = this.img(`grain-${c}`, x, y, 0.36).setDepth(710); this.tweens.add({ targets: g, x: x + Math.cos(a) * (26 + (i % 3) * 14), y: y + Math.sin(a) * (22 + (i % 3) * 12), alpha: 0, duration: 420, ease: "Quad.easeOut", onComplete: () => g.destroy() }); } }
   /** Onde de choc : un anneau qui s'ouvre. */

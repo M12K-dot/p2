@@ -35,14 +35,13 @@ export class EclairScene extends SceauxScene {
   }
   private zigzag(a: { x: number; y: number }, b: { x: number; y: number }, w: number, c: string, d: number) { const g = this.add.graphics().setDepth(d), n = 9; g.lineStyle(w, hex(c)).beginPath().moveTo(a.x, a.y); for (let i = 1; i < n; i++) { const t = i / n; g.lineTo(a.x + (b.x - a.x) * t + ((i * 53) % 40) - 20, a.y + (b.y - a.y) * t + ((i * 31) % 18) - 9); } g.lineTo(b.x, b.y).strokePath(); return g; }
   protected async tell(ev: SceneEvent[]) {
-    const of = (s = 0) => this.who.get(s)!, acts = ev.filter((e) => ["frappe", "rate", "tient", "coupe-ratee", "serie-rompue"].includes(e.k));
+    const of = (s = 0) => this.who.get(s)!, acts = ev.filter((e) => ["frappe", "rate", "tient", "coupe-ratee", "serie-rompue", "charge-gardee"].includes(e.k));
     await Promise.all(acts.map(async (e, i) => {
-      await this.pas(i, acts.length); const p = of(e.s); if (e.k === "frappe") { this.o.sound("frappe"); this.onde(p.x, p.y, 46, "#ffb35c"); this.eclats(p.x, p.y, "1", 5); this.chiffre(p.x, p.y - 8, `+${e.n}`, T.aube, 18); } else if (e.k === "tient") { this.o.sound("pose"); this.onde(p.x, p.y, 70, "#ff9ad0", 700); } else { this.o.sound("rate"); this.chiffre(p.x, p.y, "×", T.corail, 22); }
+      await this.pas(i, acts.length); const p = of(e.s); if (e.k === "frappe") { this.o.sound("frappe"); this.onde(p.x, p.y, 46, "#ffb35c"); this.eclats(p.x, p.y, "1", 5); this.chiffre(p.x, p.y - 8, `+${e.n}`, T.aube, 18); } else if (e.k === "tient") { this.o.sound("pose"); this.onde(p.x, p.y, 70, "#ff9ad0", 700); } else this.rate(p);
     }));
     for (const e of ev) {
       const p = e.s === undefined ? null : of(e.s); if (!p) continue;
       if (e.k === "charge") { this.o.sound("alerte"); const f = this.img("foudre", p.x, p.y, 0.2).setDepth(705); await this.move(f, { scale: f.scale * 6, alpha: 0 }, 420, "Quad.easeOut"); f.destroy(); }
-      if (e.k === "charge-perdue") { this.o.sound("brise"); this.eclats(p.x, p.y, "o", 12); this.chiffre(p.x, p.y, "×", T.corail, 30); await this.wait(280); }
       if (e.k === "feinte") { const q = of(e.o); this.o.sound("brise"); this.onde(q.x, q.y, 70, T.corail); this.chiffre(p.x, p.y - 10, `+${e.n}`, T.citron, 22); await this.wait(320); }
       if (e.k === "eclair") {
         // un temps de silence, le ciel s'éteint, puis tout tombe d'un coup

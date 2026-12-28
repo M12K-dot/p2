@@ -24,10 +24,10 @@ export const barrieresFr = {
   actes: {
     mission: ["Mission", "Une question de la colonie, sans risque."], duel: ["Duel", "Le plus juste l'emporte et gagne ce que vaut l'autre. Le vaincu n'en perd que la moitié."], equipe: ["Duel d'équipe", "Avec tes alliés d'ici, contre la même personne."],
     territoire: ["Territoire", "Tu poses ta marque. Qui tient une colonie gagne des points à chaque manche."], defense: ["Défense", "Question plus dure. Si tu réussis, aucun duel ne t'atteint."], capture: ["Prendre l'éclat", "Il rapporte à chaque manche, mais se perd en duel."],
-    mosaique: ["Mosaïque", "N'importe quelle matière, et mieux payé."], survie: ["Survie", "Chaque réussite de suite gonfle ta cagnotte. Une erreur la vide. Fais autre chose pour l'encaisser."], embuscade: ["Embuscade", "Un piège caché ici. Le prochain qui attaque ou qui arrive te rapporte des points."],
+    mosaique: ["Mosaïque", "N'importe quelle matière, et mieux payé."], survie: ["Survie", "Chaque réussite de suite gonfle ta cagnotte. Une erreur recommence la série, mais ta cagnotte reste. Fais autre chose pour l'encaisser."], embuscade: ["Embuscade", "Un piège caché ici. Le prochain qui attaque ou qui arrive te rapporte des points."],
     conditions: ["Sous condition", "Tu t'imposes une contrainte, et tu gagnes plus."], aller: ["Passer la barrière", "Question facile. Si tu réussis, tu changes de colonie."],
   } as P2,
-  handicaps: { "sans-indice": ["Sans indice", "Un quart de plus, si tu n'ouvres aucun indice."], "plus-dur": ["Plus dur", "Moitié de plus, question plus difficile."], mise: ["Mise", "Gain doublé. Si tu rates, tu perds quelques points."] } as P2,
+  handicaps: { "sans-indice": ["Sans indice", "Un quart de plus, si tu n'ouvres aucun indice."], "plus-dur": ["Plus dur", "Moitié de plus, question plus difficile."], "les-deux": ["Les deux", "Gain doublé : question plus difficile, et aucun indice."] } as P2,
   /** Nom, effet, conséquence. */
   lois: {
     transfert: ["Droit de don", "Chacun peut donner des points à quelqu'un, une fois par manche.", "Le classement peut changer sans un seul duel."], passage: ["Nouvelle rue", "Une rue s'ouvre entre deux colonies.", "On s'y rend sans détour, tes rivaux aussi."],
@@ -56,7 +56,7 @@ export const barrieresFr = {
   ev: {
     rupture: "{a} quitte son alliance", trahison: "{a} rompt avec {b}, puis attaque", alliance: "{a} et {b} s'allient", invite: "{a} propose une alliance à {b}", "loi-refusee": "La loi de {a} arrive trop tard : {x}", loi: "{a} écrit une loi : {x}", don: "{a} donne {n} points à {b}", embuscade: "{b} tombe dans le piège de {a} : {n}",
     encaisse: "{a} encaisse sa cagnotte : {n}", absent: "{b} n'a pas répondu à {a}", melee: "{b} est déjà assailli, {a} ne fait que passer", pare: "{a} tient sa défense contre {b}", egalite: "{a} et {b} à égalité", duel: "{a} bat {b} en duel : {n}", "duel-equipe": "{a} et ses alliés battent {b} : {n}", "relique-volee": "{a} prend l'éclat de {b}",
-    conditions: "{a} tient sa contrainte : {n}", "conditions-ratees": "{a} n'a pas tenu sa contrainte", survit: "{a} tient encore, cagnotte à {n}", chute: "{a} tombe, la cagnotte est vidée", rate: "{a} n'y arrive pas", offrande: "{a} reçoit l'offrande : {n}", mission: "{a} réussit une mission : {n}", territoire: "{a} marque son territoire : {t}", defense: "{a} se met à l'abri : {n}", mosaique: "{a} réussit la mosaïque : {n}",
+    conditions: "{a} tient sa contrainte : {n}", "conditions-ratees": "{a} n'a pas tenu sa contrainte", survit: "{a} tient encore, cagnotte à {n}", chute: "{a} rate, sa cagnotte reste à {n}", rate: "{a} n'y arrive pas", offrande: "{a} reçoit l'offrande : {n}", mission: "{a} réussit une mission : {n}", territoire: "{a} marque son territoire : {t}", defense: "{a} se met à l'abri : {n}", mosaique: "{a} réussit la mosaïque : {n}",
     piege: "Piège posé : {t}", capture: "{a} prend l'éclat : {t}", "trop-tard": "{a} arrive trop tard pour l'éclat", barriere: "La barrière repousse {a} : {t}", franchit: "{a} passe la barrière : {t}", tenue: "Une colonie change de mains : {t}", objectif: "{a} atteint son objectif secret : {n}", levee: "Les barrières se lèvent", "loi-finie": "Une loi prend fin : {x}", evenement: "{x}", emporte: "La marée porte {a} ailleurs : {t}",
   } as Record<string, string>,
 };
@@ -74,10 +74,10 @@ export const barrieresEn: typeof barrieresFr = {
   actes: {
     mission: ["Mission", "A question from the colony, without risk."], duel: ["Duel", "The more accurate answer wins what the other is worth. The loser only drops half of it."], equipe: ["Team duel", "With your allies here, against the same person."],
     territoire: ["Territory", "You leave your mark. Whoever holds a colony earns points every round."], defense: ["Defence", "Harder question. If you succeed, no duel can reach you."], capture: ["Take the shard", "It pays every round, but can be lost in a duel."],
-    mosaique: ["Mosaic", "Any subject at all, and better paid."], survie: ["Survival", "Each success in a row fills your purse. One mistake empties it. Do something else to cash in."], embuscade: ["Ambush", "A trap hidden here. The next one who attacks or arrives earns you points."],
+    mosaique: ["Mosaic", "Any subject at all, and better paid."], survie: ["Survival", "Each success in a row fills your purse. A mistake starts the streak again, but your purse stays. Do something else to cash in."], embuscade: ["Ambush", "A trap hidden here. The next one who attacks or arrives earns you points."],
     conditions: ["With a condition", "You take on a constraint, and you earn more."], aller: ["Cross the barrier", "Easy question. If you succeed, you change colony."],
   },
-  handicaps: { "sans-indice": ["No hints", "A quarter more, if you open no hint."], "plus-dur": ["Harder", "Half as much again, harder question."], mise: ["Stake", "Double gain. If you miss, you lose a few points."] },
+  handicaps: { "sans-indice": ["No hints", "A quarter more, if you open no hint."], "plus-dur": ["Harder", "Half as much again, harder question."], "les-deux": ["Both", "Double gain: harder question, and no hint."] },
   lois: {
     transfert: ["Right to give", "Anyone can give points to someone, once a round.", "The ranking can change without a single duel."], passage: ["New street", "A street opens between two colonies.", "It is a short cut, for your rivals too."],
     pacte: ["Pact", "When an ally earns points, the others get an extra share.", "Alliances climb faster than loners."], registre: ["Open ledger", "Everyone's points can be seen, everywhere.", "Nobody can hide any more, not even you."],
@@ -105,7 +105,7 @@ export const barrieresEn: typeof barrieresFr = {
   ev: {
     rupture: "{a} leaves their alliance", trahison: "{a} breaks with {b}, then attacks", alliance: "{a} and {b} join forces", invite: "{a} offers {b} an alliance", "loi-refusee": "{a}'s law comes too late: {x}", loi: "{a} writes a law: {x}", don: "{a} gives {n} points to {b}", embuscade: "{b} falls into {a}'s trap: {n}",
     encaisse: "{a} cashes in their purse: {n}", absent: "{b} did not answer {a}", melee: "{b} is already surrounded, {a} only passes by", pare: "{a} holds their defence against {b}", egalite: "{a} and {b} tie", duel: "{a} beats {b} in a duel: {n}", "duel-equipe": "{a} and allies beat {b}: {n}", "relique-volee": "{a} takes {b}'s shard",
-    conditions: "{a} keeps to their constraint: {n}", "conditions-ratees": "{a} did not keep to their constraint", survit: "{a} still stands, purse at {n}", chute: "{a} falls, the purse is empty", rate: "{a} doesn't make it", offrande: "{a} receives the offering: {n}", mission: "{a} completes a mission: {n}", territoire: "{a} marks their territory: {t}", defense: "{a} takes cover: {n}", mosaique: "{a} completes the mosaic: {n}",
+    conditions: "{a} keeps to their constraint: {n}", "conditions-ratees": "{a} did not keep to their constraint", survit: "{a} still stands, purse at {n}", chute: "{a} misses, the purse stays at {n}", rate: "{a} doesn't make it", offrande: "{a} receives the offering: {n}", mission: "{a} completes a mission: {n}", territoire: "{a} marks their territory: {t}", defense: "{a} takes cover: {n}", mosaique: "{a} completes the mosaic: {n}",
     piege: "Trap set: {t}", capture: "{a} takes the shard: {t}", "trop-tard": "{a} is too late for the shard", barriere: "The barrier pushes {a} back: {t}", franchit: "{a} crosses the barrier: {t}", tenue: "A colony changes hands: {t}", objectif: "{a} reaches their secret goal: {n}", levee: "The barriers lift", "loi-finie": "A law ends: {x}", evenement: "{x}", emporte: "The tide carries {a} elsewhere: {t}",
   },
 };

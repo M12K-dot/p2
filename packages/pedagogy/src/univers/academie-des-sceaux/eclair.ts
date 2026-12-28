@@ -2,7 +2,7 @@
  * Éclair Noir (combat, chacun pour soi). Trois réussites parfaites de suite chargent l'orage :
  * la frappe d'après vaut dix fois plus.
  *
- * Parfaite veut dire juste et sans indice. Une erreur remet tout à zéro. Mais une charge se voit :
+ * Parfaite veut dire juste et sans indice. Une erreur interrompt la suite, mais ne décharge personne. Une charge se voit :
  * un rival peut tenter de la détourner. Celui qui est chargé choisit donc : lâcher tout de suite, ou
  * tenir une manche de plus, et ruiner la série de ceux qui comptaient le couper.
  */
@@ -46,8 +46,9 @@ export const eclair: Engine<EclairState, EclairChoice, EclairView, R> = {
     for (const m of moves) {
       const c = m.choice; if (!c) continue;
       const a = s.agents[m.seat]!, ok = hit(m), clean = ok && m.strength >= m.score && m.score >= 1, was = charged(prev, m.seat);
-      if (c.act === "couper") { if (!ok) { a.streak = 0; ev.push({ k: "coupe-ratee", s: m.seat, o: c.on }); } else if (held.has(c.on)) { a.streak = 0; s.agents[c.on]!.points += s.r.foiled; ev.push({ k: "feinte", s: c.on, o: m.seat, n: s.r.foiled }); } else if (clean) a.streak = Math.min(s.r.streak, a.streak + 1); continue; }
-      if (!ok) { if (a.streak) ev.push({ k: was ? "charge-perdue" : "serie-rompue", s: m.seat }); else ev.push({ k: "rate", s: m.seat }); a.streak = 0; continue; }
+      if (c.act === "couper") { if (!ok) { if (!was) a.streak = 0; ev.push({ k: "coupe-ratee", s: m.seat, o: c.on }); } else if (held.has(c.on)) { a.streak = 0; s.agents[c.on]!.points += s.r.foiled; ev.push({ k: "feinte", s: c.on, o: m.seat, n: s.r.foiled }); } else if (clean) a.streak = Math.min(s.r.streak, a.streak + 1); continue; }
+      // une charge ne part pas sur une erreur : elle attend, et peut encore être coupée
+      if (!ok) { ev.push({ k: was ? "charge-gardee" : a.streak ? "serie-rompue" : "rate", s: m.seat }); if (!was) a.streak = 0; continue; }
       if (c.act === "tenir") { ev.push({ k: "tient", s: m.seat }); continue; }
       const base = BLOWS[c.force - 1]!;
       if (!was) { const d = Math.max(1, Math.round(base * m.strength)); a.points += d; if (clean) a.streak++; else if (a.streak) a.streak = Math.max(0, a.streak - 1); a.best = Math.max(a.best, a.streak); ev.push({ k: "frappe", s: m.seat, n: d }); if (charged(s, m.seat)) ev.push({ k: "charge", s: m.seat }); continue; }

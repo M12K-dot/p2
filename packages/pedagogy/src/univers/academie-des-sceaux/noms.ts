@@ -18,17 +18,17 @@ export const TECHS = ["pari", "serment", "brule-vie", "echo", "sel", "dernier", 
 export type Tech = (typeof TECHS)[number];
 /** Force annoncée. Celle de l'écho, de la montée, du dernier souffle et du miroir dépend du moment. */
 export const FORCE: Record<Tech, number> = { pari: 9, serment: 8, "brule-vie": 7, echo: 4, sel: 4, dernier: 4, silence: 7, montee: 3, miroir: 2 };
-export const LAWS = ["unique", "sommet", "tribut", "renverse", "silence", "faux-pas"] as const;
+export const LAWS = ["unique", "sommet", "tribut", "renverse", "silence", "foule"] as const;
 export type Law = (typeof LAWS)[number];
 export const JOBS = ["belier", "ravaudeur", "ecran"] as const;
 export type Job = (typeof JOBS)[number];
 
 export const RELICS = ["lampe", "miroir", "collier", "tambour", "masque", "sablier", "coupe", "plume"] as const;
 export type Relic = (typeof RELICS)[number];
-/** Le don d'une relique, puis sa malédiction. `rente` : par manche ; `juste` / `faux` : à chaque réponse ; `fin` : au dernier compte. */
-export const RELIC: Record<Relic, { don: { tout?: number; rente?: number; juste?: number; fin?: number; pile?: true; premier?: true }; mal: { rente?: number; faux?: number; dur?: true; tombe?: true; fin?: number; poids?: number } }> = {
-  lampe: { don: { rente: 3 }, mal: { dur: true } }, miroir: { don: { juste: 5 }, mal: { faux: 6 } }, collier: { don: { tout: 12 }, mal: { rente: 2 } }, tambour: { don: { pile: true }, mal: { poids: 2 } },
-  masque: { don: { premier: true, rente: 2 }, mal: { faux: 3 } }, sablier: { don: { fin: 22 }, mal: { fin: 8 } }, coupe: { don: { rente: 5 }, mal: { tombe: true } }, plume: { don: { juste: 4 }, mal: { rente: 1 } },
+/** Le don d'une relique, puis sa malédiction. `rente` : par manche ; `juste` : à chaque réussite ; `fin` : au dernier compte. */
+export const RELIC: Record<Relic, { don: { tout?: number; rente?: number; juste?: number; fin?: number; pile?: true; premier?: true }; mal: { rente?: number; /** Points pris une manche sur deux. */ mord?: number; dur?: true; /** Manches avant de se briser. */ use?: number; fin?: number; poids?: number } }> = {
+  lampe: { don: { rente: 3 }, mal: { dur: true } }, miroir: { don: { juste: 5 }, mal: { mord: 5 } }, collier: { don: { tout: 12 }, mal: { rente: 2 } }, tambour: { don: { pile: true }, mal: { poids: 2 } },
+  masque: { don: { premier: true, rente: 2 }, mal: { mord: 3 } }, sablier: { don: { fin: 22 }, mal: { fin: 8 } }, coupe: { don: { rente: 5 }, mal: { use: 3 } }, plume: { don: { juste: 4 }, mal: { rente: 1 } },
 };
 /** Force d'une frappe d'Éclair Noir, avant d'être décuplée. */
 export const BLOWS = [1, 2, 3] as const;

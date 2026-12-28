@@ -1,7 +1,7 @@
 /**
  * Missions d'Exorcisme (exploration). Huit lieux de la ville, des fléaux de quatre rangs.
  *
- * Chacun choisit où il part. Le rang du lieu fixe la difficulté, le gain et le prix d'une erreur ;
+ * Chacun choisit où il part. Le rang du lieu fixe la difficulté, le gain et la force de son fléau ;
  * on n'a le droit qu'aux rangs que son niveau ouvre, et le niveau monte avec ce qu'on apaise. Un
  * lieu a plusieurs nœuds : à plusieurs, on les défait plus vite. Un lieu qu'on laisse attendre
  * empire, puis déborde sur la ville. À court de souffle, on passe une manche à l'infirmerie.
@@ -14,7 +14,7 @@ import { PLACES, together } from "./souffle";
 export const MissionsRules = z.object({
   rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(10).default(7),
   breath: z.int().min(3).max(10).default(5), calm: z.int().min(4).max(30).default(12), /** Manches avant qu'un lieu déborde. */ patience: z.int().min(2).max(6).default(4),
-  /** Rangs à apaiser, par lieu ouvert et par manche, pour réussir la tournée. */ quota: z.number().min(0.1).max(1).default(0.32), gain: z.int().min(2).max(20).default(7),
+  /** Rangs à apaiser, par lieu ouvert et par manche, pour réussir la tournée. */ quota: z.number().min(0.1).max(1).default(0.26), gain: z.int().min(2).max(20).default(7),
 });
 type R = z.infer<typeof MissionsRules>;
 type Place = { rank: number; knots: number; topic: Topic; wait: number; open: boolean; by: number[] };
@@ -74,10 +74,13 @@ export const missions: Engine<MissionsState, MissionsChoice, MissionsView, R> = 
       for (const m of moves) {
         if (!m.choice || !("at" in m.choice) || m.choice.at !== at) continue;
         const a = s.agents[m.seat]!;
-        if (!hit(m)) { a.breath -= p.rank; ev.push({ k: "blesse", s: m.seat, t: at, n: p.rank }); if (a.breath <= 0) { a.breath = 0; a.out = true; ev.push({ k: "infirmerie", s: m.seat }); } continue; }
+        if (!hit(m)) { ev.push({ k: "rate", s: m.seat, t: at }); continue; }
         a.right++; a.points += Math.round(p.rank * 3 * m.strength); if (!p.by.includes(m.seat)) p.by.push(m.seat);
         p.knots = Math.max(0, p.knots - 1); ev.push({ k: "noeud", s: m.seat, t: at, n: p.knots });
       }
+      // le fléau du lieu frappe tant que personne ne le tient : une seule réussite protège tous ceux qui sont là
+      const here = moves.filter((m) => m.choice && "at" in m.choice && m.choice.at === at);
+      if (here.length && !here.some(hit)) for (const m of here) { const a = s.agents[m.seat]!; a.breath -= p.rank; ev.push({ k: "blesse", s: m.seat, t: at, n: p.rank }); if (a.breath <= 0) { a.breath = 0; a.out = true; ev.push({ k: "infirmerie", s: m.seat }); } }
     });
     s.places.forEach((p, at) => {
       if (!p.open) return;

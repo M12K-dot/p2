@@ -12,8 +12,8 @@ import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, levelOf, type
 import { DISTRICTS, near, neighbours, together } from "./souffle";
 
 export const BrechesRules = z.object({
-  rounds: z.int().min(6).max(18).default(11), shortRounds: z.int().min(5).max(12).default(8), /** Largeur à laquelle un quartier est submergé. */ drown: z.int().min(3).max(6).default(4), lost: z.int().min(2).max(7).default(3), shortLost: z.int().min(1).max(6).default(2), start: z.int().min(1).max(5).default(3),
-  wave: z.int().min(2).max(6).default(3), /** Points de couture par largeur, par joueur. */ stitch: z.number().min(0.1).max(1.5).default(0.38), close: z.int().min(0).max(30).default(8),
+  rounds: z.int().min(6).max(18).default(11), shortRounds: z.int().min(5).max(12).default(8), /** Largeur à laquelle un quartier est submergé. */ drown: z.int().min(3).max(6).default(4), lost: z.int().min(2).max(7).default(4), shortLost: z.int().min(1).max(6).default(3), start: z.int().min(1).max(5).default(3),
+  wave: z.int().min(2).max(6).default(3), /** Points de couture par largeur, par joueur. */ stitch: z.number().min(0.1).max(1.5).default(0.3), close: z.int().min(0).max(30).default(8),
 });
 type R = z.infer<typeof BrechesRules>;
 type Place = { topic: Topic; wide: number; /** Points de couture déjà posés sur la largeur en cours. */ done: number; lost: boolean };
@@ -21,7 +21,7 @@ type Agent = { at: number; points: number; closed: number; right: number };
 export type BrechesState = { r: R; /** Quartiers perdus qui font perdre la ville. */ limit: number; variant: string; base: Difficulty; round: number; rounds: number; places: Place[]; agents: Agent[] };
 export type BrechesChoice = { at: number; how: "coudre" | "barrer" };
 export type BrechesView = { round: number; rounds: number; drown: number; lostMax: number; lost: number; need: number; wave: number; places: { topic: string; subject: string; /** null : personne ne voit jusque-là. */ wide: number | null; done: number; lost: boolean; near: boolean }[]; agents: { at: number; points: number }[] };
-const needOf = (s: BrechesState) => Math.max(1, Math.floor(s.agents.length * s.r.stitch));
+const needOf = (s: BrechesState) => Math.max(1, Math.floor(s.agents.length * s.r.stitch * (1 + 0.4 * Math.max(0, 1 - 4 / s.agents.length))));
 const lost = (s: BrechesState) => s.places.filter((p) => p.lost).length;
 const reach = (s: BrechesState, i: number) => s.places.map((_, k) => k).filter((k) => near(s.agents[i]!.at, k) && !s.places[k]!.lost);
 

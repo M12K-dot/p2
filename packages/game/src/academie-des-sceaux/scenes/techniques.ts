@@ -32,7 +32,7 @@ export class TechniquesScene extends SceauxScene {
     const of = (s = 0) => this.who.get(s)!, up = ev.filter((e) => e.k === "debout"); for (const e of up) { const p = of(e.s); this.onde(p.x, p.y, 50, T.citron); await this.move(p.img, { alpha: 1, angle: 0 }, 260); }
     const acts = ev.filter((e) => ["technique", "technique-ratee"].includes(e.k)), big = this.W < 520 ? 0.4 : 0.6;
     await Promise.all(acts.map(async (e, i) => {
-      await this.wait(Math.min(i, 12) * Math.min(300, 2600 / Math.max(1, acts.length))); const a = of(e.s), key = `geste-${e.x ?? "frappe"}`; if (e.k === "technique-ratee") { await this.lancer(key, a, a, { u: big, ok: false }); return; }
+      await this.wait(Math.min(i, 12) * Math.min(300, 2600 / Math.max(1, acts.length))); const a = of(e.s), key = `geste-${e.x ?? "frappe"}`; if (e.k === "technique-ratee") return this.rate(a, key, big);
       const b = of(e.o); await this.lancer(key, a, b, { c: "o", u: big, ms: 300 }); this.o.sound(e.n! >= 7 ? "forte" : "frappe"); this.onde(b.x, b.y, 30 + e.n! * 7, e.n! >= 7 ? T.citron : T.orchidee); this.eclats(b.x, b.y, "o", 5 + e.n!); if (e.o === this.m.me) this.secoue(4 + e.n!); this.chiffre(b.x, b.y - 14, `-${e.n}`, e.n! >= 7 ? T.citron : T.porcelaine, 18 + e.n! * 1.4); this.tweens.add({ targets: b.img, x: b.img.x + 7, duration: 45, yoyo: true, repeat: 1 });
     }));
     for (const e of ev) {

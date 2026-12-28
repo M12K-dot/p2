@@ -12,8 +12,8 @@ import { RuleError, clone, drawTopics, field, hit, type Engine, type Ev, type To
 import { together, type Form } from "./souffle";
 
 export const TransfigurationRules = z.object({
-  rounds: z.int().min(6).max(18).default(12), shortRounds: z.int().min(5).max(12).default(8), foes: z.int().min(1).max(4).default(2), shortFoes: z.int().min(1).max(3).default(1), /** Vie, par joueur. */ toughness: z.number().min(10).max(90).default(29), shortToughness: z.number().min(10).max(120).default(44),
-  power: z.int().min(5).max(20).default(10), ahead: z.number().min(1.5).max(5).default(3), missed: z.number().min(0).max(1).default(0.5), circle: z.number().min(1).max(8).default(4), cycle: z.int().min(3).max(6).default(4),
+  rounds: z.int().min(6).max(18).default(12), shortRounds: z.int().min(5).max(12).default(8), foes: z.int().min(1).max(4).default(2), shortFoes: z.int().min(1).max(3).default(1), /** Vie, par joueur. */ toughness: z.number().min(10).max(90).default(26), shortToughness: z.number().min(10).max(120).default(42),
+  power: z.int().min(5).max(20).default(10), ahead: z.number().min(1.5).max(5).default(3), missed: z.number().min(0).max(1).default(0.5), circle: z.number().min(1).max(8).default(4), /** Ce qu'une attaque enlève au cercle, par joueur. */ assault: z.number().min(0.1).max(2).default(0.5), cycle: z.int().min(3).max(6).default(4),
 });
 type R = z.infer<typeof TransfigurationRules>;
 type Foe = { topic: Topic; order: Form[]; hp: number; max: number };
@@ -28,7 +28,7 @@ const forms = (f: Foe) => [...new Set(f.order)].sort() as Form[];
 export const transfiguration: Engine<TransfigurationState, TransfigurationChoice, TransfigurationView, R> = {
   rules: TransfigurationRules, variants: ["cycle", "volte"], seats: { min: 1, max: 40, fill: 3 }, teams: 0,
   setup(o) {
-    const r = new Rng(o.seed), n = o.seats.length, count = o.short ? o.rules.shortFoes : o.rules.foes, rich = o.topics.filter((t) => t.shapes.length > 1), many = o.topics.filter((t) => t.shapes.length > 2), hp = Math.round(n * (o.short ? o.rules.shortToughness : o.rules.toughness)), circle = Math.round(2 + n * o.rules.circle);
+    const r = new Rng(o.seed), n = o.seats.length, count = o.short ? o.rules.shortFoes : o.rules.foes, rich = o.topics.filter((t) => t.shapes.length > 1), many = o.topics.filter((t) => t.shapes.length > 2), hp = Math.round(n * (o.short ? o.rules.shortToughness : o.rules.toughness) * (1 + 0.5 * Math.max(0, 1 - 3 / n))), circle = Math.round(2 + n * o.rules.circle);
     // la notion qui sait prendre le plus de formes d'abord
     const topics = drawTopics(many.length ? many : rich.length ? rich : o.topics, count, r);
     const foes = topics.map((topic): Foe => { const all = r.shuffle([...topic.shapes]) as Form[], order: Form[] = [...all.slice(0, o.rules.cycle)]; while (all.length > 1 && order.length < o.rules.cycle) { const ok = all.filter((x) => x !== order.at(-1) && (order.length < o.rules.cycle - 1 || x !== order[0])); order.push(r.pick(ok.length ? ok : all.filter((x) => x !== order.at(-1)))); } return { topic, order, hp, max: hp }; });
@@ -53,16 +53,16 @@ export const transfiguration: Engine<TransfigurationState, TransfigurationChoice
     const s = clone(prev), ev: Ev[] = [], f = cur(s), n = s.agents.length, coming = formAt(s, s.step + s.way); let frozen = false;
     for (const m of moves) {
       const c = m.choice; if (!c) continue; const a = s.agents[m.seat]!;
-      if (!hit(m)) { s.circle--; ev.push({ k: "glisse", s: m.seat }); continue; }
+      if (!hit(m)) { ev.push({ k: "glisse", s: m.seat }); continue; }
       const bet = c.act === "devancer", good = bet && c.form === coming, d = Math.round(s.r.power * m.strength * (bet ? (good ? s.r.ahead : s.r.missed) : 1));
       a.right++; a.points += d; f.hp -= d; if (good) { a.ahead++; frozen = true; } ev.push({ k: good ? "devance" : bet ? "pari-rate" : "suit", s: m.seat, n: d });
     }
     let done = false, won = false;
     if (f.hp <= 0) {
-      f.hp = 0; for (const a of s.agents) a.points += 6; ev.push({ k: "fige", n: s.at + 1 });
+      f.hp = 0; for (const m of moves) if (hit(m)) s.agents[m.seat]!.points += 6; ev.push({ k: "fige", n: s.at + 1 });
       if (s.at + 1 >= s.foes.length) done = won = true; else { s.at++; s.step = 0; s.way = 1; s.seen = [cur(s).order[0]!]; s.circle = Math.min(s.circleMax, s.circle + Math.ceil(n / 2)); ev.push({ k: "arrive", n: s.at + 1 }); }
     } else {
-      if (frozen) ev.push({ k: "stupeur" }); else { const d = Math.max(1, Math.round(n / 3)); s.circle -= d; ev.push({ k: "assaut", n: d }); }
+      if (frozen) ev.push({ k: "stupeur" }); else { const d = Math.max(1, Math.round(n * s.r.assault)); s.circle -= d; ev.push({ k: "assaut", n: d }); }
       if (s.variant === "volte" && s.way === 1 && f.hp <= f.max / 2) { s.way = -1; s.seen = []; ev.push({ k: "volte" }); }
       s.step += s.way; const next = formAt(s, s.step); s.seen = [...s.seen, next].slice(-10); ev.push({ k: "mue", x: next });
     }

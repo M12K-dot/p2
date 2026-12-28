@@ -36,7 +36,7 @@ export class DomaineScene extends SceauxScene {
   protected async tell(ev: SceneEvent[], next: SceneModel) {
     const of = (s = 0) => this.crew.get(s) ?? { x: this.W / 2, y: this.H * 0.8 }, mid = { x: this.W / 2, y: this.sol - this.H * 0.12 }, acts = ev.filter((e) => ["frapper", "puiser", "fissure", "rate", "ouverture-ratee"].includes(e.k));
     await Promise.all(acts.map(async (e, i) => {
-      await this.pas(i, acts.length); const p = of(e.s); if (e.k === "rate" || e.k === "ouverture-ratee") { this.o.sound("rate"); this.chiffre(p.x, p.y, "×", T.corail, 22); return; }
+      await this.pas(i, acts.length); const p = of(e.s); if (e.k === "rate" || e.k === "ouverture-ratee") return this.rate(p);
       if (e.k === "fissure") { await this.lancer("sceau-3-on", p, mid, { c: "3", u: 0.4 }); this.o.sound("brise"); this.onde(mid.x, mid.y, 110, T.porcelaine); this.secoue(5); return; }
       this.o.sound(e.k === "puiser" ? "lit" : "frappe"); this.onde(p.x, p.y + 10, e.k === "puiser" ? 34 : 54, e.k === "puiser" ? T.brume : T.citron); this.eclats(p.x, p.y, "c", 6); this.chiffre(p.x, p.y - 8, `+${e.n}`, e.k === "puiser" ? T.brume : T.citron, 16 + Math.min(12, e.n!)); await this.wait(120);
     }));

@@ -34,9 +34,9 @@ describe("les neuf affrontements", () => {
     const s = base.state; s.joueurs[1]!.points = 50; const r = step(s, [mv(0, { act: "mission" }, 0), mv(1, { act: "duel", on: 2 }), mv(2, { act: "mission" }, 0)]); expect(r.events).toContainEqual(expect.objectContaining({ k: "embuscade", s: 0, o: 1 })); expect(r.state.pieges).toHaveLength(0);
     s.joueurs[1]!.profil = "eclaireur"; expect(ks(step(s, [mv(1, { act: "duel", on: 2 }), mv(2, { act: "mission" }, 0)]).events)).not.toContain("embuscade");
   });
-  it("territoire : la marque la plus forte tient la colonie, qui rapporte à chaque manche", () => {
+  it("territoire : la marque la plus forte tient la colonie, qui rapporte à qui réussit sa manche", () => {
     let r = step(start(2), [mv(0, { act: "territoire" }), mv(1, { act: "mission" }, 0)]); expect(ks(r.events)).toContain("tenue"); expect(r.state.zones[0]!.tenue).toBe("j0");
-    const had = r.state.joueurs[0]!.points; r = step(r.state, [mv(0, { act: "mission" }, 0), mv(1, { act: "mission" }, 0)]); expect(r.state.joueurs[0]!.points).toBe(had + r.state.r.territoire);
+    const had = r.state.joueurs[0]!.points; r = step(r.state, [mv(0, { act: "mission" }, 0), mv(1, { act: "mission" }, 0)]); expect(r.state.joueurs[0]!.points).toBe(had); { const x = step(r.state, [mv(0, { act: "mission" }), mv(1, { act: "mission" }, 0)]), n = x.events.find((q) => q.k === "mission")!.n!; expect(x.state.joueurs[0]!.points).toBe(had + n + r.state.r.territoire); }
     r = step(r.state, [mv(0, { act: "mission" }, 0), mv(1, { act: "territoire" })]); r = step(r.state, [mv(0, { act: "mission" }, 0), mv(1, { act: "territoire" })]); expect(r.state.zones[0]!.tenue).toBe("j1");
   });
   it("capture : un seul éclat par colonie, au plus juste ; il se perd en duel", () => {
@@ -47,14 +47,14 @@ describe("les neuf affrontements", () => {
   it("défense : réussie, aucun duel n'atteint ; ratée, elle ne protège pas", () => {
     const s = start(2); s.joueurs[1]!.points = 60; expect(ks(step(s, [mv(0, { act: "duel", on: 1 }), mv(1, { act: "defense" })]).events)).toContain("pare"); expect(step(s, [mv(0, { act: "duel", on: 1 }), mv(1, { act: "defense" }, 0)]).state.joueurs[1]!.points).toBeLessThan(60);
   });
-  it("survie : la cagnotte monte à chaque réussite, tombe à la première erreur, se touche en changeant d'action", () => {
+  it("survie : la cagnotte monte à chaque réussite, ne perd rien à la première erreur, se touche en changeant d'action", () => {
     let r = step(start(2), [mv(0, { act: "survie" }), mv(1, { act: "mission" }, 0)]); const one = r.state.joueurs[0]!.cagnotte; r = step(r.state, [mv(0, { act: "survie" }), mv(1, { act: "mission" }, 0)]); expect(r.state.joueurs[0]!.cagnotte).toBeGreaterThanOrEqual(one * 3); expect(r.state.joueurs[0]!.points).toBe(0);
-    expect(step(r.state, [mv(0, { act: "survie" }, 0), mv(1, { act: "mission" }, 0)]).state.joueurs[0]!.cagnotte).toBe(0); expect(step(r.state, [mv(0, { act: "mission" }, 0), mv(1, { act: "mission" }, 0)]).state.joueurs[0]!.points).toBe(r.state.joueurs[0]!.cagnotte);
+    expect(step(r.state, [mv(0, { act: "survie" }, 0), mv(1, { act: "mission" }, 0)]).state.joueurs[0]).toMatchObject({ cagnotte: r.state.joueurs[0]!.cagnotte, serie: 0 }); expect(step(r.state, [mv(0, { act: "mission" }, 0), mv(1, { act: "mission" }, 0)]).state.joueurs[0]!.points).toBe(r.state.joueurs[0]!.cagnotte);
   });
-  it("mosaïque : toutes les matières, et sous condition : sans indice se vérifie, la mise se perd", () => {
+  it("mosaïque : toutes les matières, et sous condition : sans indice se vérifie, ratée elle ne coûte rien", () => {
     const s = start(2); expect(e.demand(s, 0, { act: "mosaique" })!.topic).toBeNull(); expect(no(s, 0, { act: "conditions" })).toBe("invalide"); s.joueurs[0]!.points = 30;
     const go = (h: string, a: number, b: number) => step(s, [mv(0, { act: "conditions", handicap: h }, a, b), mv(1, { act: "mission" }, 0)]).state.joueurs[0]!.points - 30;
-    expect(go("sans-indice", 1, 1)).toBeGreaterThan(0); expect(go("sans-indice", 1, 0.8)).toBeLessThanOrEqual(0); expect(go("mise", 1, 1)).toBeGreaterThan(go("sans-indice", 1, 1)); expect(go("mise", 0, 0)).toBeLessThan(0);
+    expect(go("sans-indice", 1, 1)).toBeGreaterThan(0); expect(go("sans-indice", 1, 0.8)).toBe(0); expect(go("les-deux", 1, 1)).toBeGreaterThan(go("sans-indice", 1, 1)); expect(go("les-deux", 0, 0)).toBe(0);
     expect(e.demand(s, 0, { act: "conditions", handicap: "plus-dur" })!.difficulty).toBeGreaterThanOrEqual(e.demand(s, 0, { act: "mission" })!.difficulty);
   });
 });
@@ -118,4 +118,24 @@ describe("le reste du monde", () => {
   });
   it("les choix trafiqués sont refusés", () => { const s = start(3); s.joueurs[2]!.colonie = 1; for (const [c, k] of [[{ act: "gagner" }, "invalide"], [{ act: "duel", on: 0 }, "soi-meme"], [{ act: "duel", on: 2 }, "autre-colonie"], [{ act: "duel", on: 99 }, "invalide"], [{ act: "mission", pol: { k: "voler", on: 1 } }, "invalide"]] as const) expect(no(s, 0, c), JSON.stringify(c)).toBe(k); expect(e.check(s, 0, { act: "mission", points: 999, handicap: "mise" })).toEqual({ act: "mission" }); });
   it("les réglages gardent des bornes, une colonie ouverte à tous, et aucun doublon", () => { const p = (x: unknown) => loi.Reglages.safeParse(x).success; expect(p({})).toBe(true); expect(p({ colonies: [{ code: "port", seuil: 10 }, { code: "gare", seuil: 10 }] })).toBe(false); expect(p({ colonies: [{ code: "port" }, { code: "port" }] })).toBe(false); expect(p({ valeur: { base: -4 } })).toBe(false); expect(p({ lois: { pacte: { cout: 5 } } })).toBe(false); });
+});
+
+/** La règle de maek, dans la partie rapide. */
+describe("une réponse ratée ne fait rien", () => {
+  const pts = (s: BarrieresState) => s.joueurs.map((j) => j.points);
+  it("un duel raté ne part pas : personne ne perd ni ne gagne, et aucun piège ne se déclenche", () => {
+    const s = start(3); s.joueurs.forEach((j) => { j.points = 40; }); s.pieges.push({ par: 2, colonie: 0 });
+    const r = step(s, [mv(0, { act: "duel", on: 1 }, 0), mv(1, { act: "mission" }, 0), mv(2, { act: "mission" }, 0)]); expect(pts(r.state)).toEqual([40, 40, 40]); expect(ks(r.events).filter((k) => k !== "evenement")).toEqual(["rate", "rate", "rate"]); expect(r.state.pieges).toHaveLength(1);
+  });
+  it("aucune des neuf façons de jouer ne coûte de points quand on rate", () => {
+    for (const c of [{ act: "mission" }, { act: "territoire" }, { act: "defense" }, { act: "mosaique" }, { act: "survie" }, { act: "embuscade" }, { act: "conditions", handicap: "les-deux" }, { act: "duel", on: 1 }, { act: "aller", to: 1 }]) { const s = start(2); s.joueurs[0]!.points = 60; expect(step(s, [mv(0, c, 0), mv(1, { act: "mission" }, 0)]).state.joueurs[0]!.points, c.act).toBe(60); }
+  });
+  it("à plusieurs, seuls ceux qui ont réussi portent le coup et en gagnent", () => {
+    const s = start(4); s.joueurs.forEach((j) => { j.points = 40; }); s.alliances = [{ id: 1, membres: [0, 1], depuis: 1 } as never];
+    const r = step(s, [mv(0, { act: "equipe", on: 2 }), mv(1, { act: "equipe", on: 2 }, 0), mv(2, { act: "mission" }, 0), mv(3, { act: "mission" }, 0)]).state; expect(pts(r)[0]).toBeGreaterThan(40); expect(pts(r)[1]).toBe(40);
+  });
+  it("un guerrier allié n'aide que si un vrai élève de l'alliance a réussi", () => {
+    const go = (score: number) => { const s = start(4); s.guerriers = [false, true, true, true]; s.joueurs.forEach((j) => { j.points = 40; }); s.alliances = [{ id: 1, membres: [0, 1], depuis: 1 } as never]; return step(s, [mv(0, { act: "equipe", on: 2 }, score), mv(1, { act: "equipe", on: 2 }), mv(2, { act: "mission" }, 0), mv(3, { act: "mission" }, 0)]).state; };
+    expect(pts(go(0))).toEqual([40, 40, 40, 40]); const w = pts(go(1)); expect(w[0]).toBeGreaterThan(40); expect(w[1]).toBeGreaterThan(40); expect(w[2]).toBeLessThan(40);
+  });
 });

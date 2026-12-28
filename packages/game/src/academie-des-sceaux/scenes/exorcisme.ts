@@ -41,8 +41,9 @@ export class ExorcismeScene extends SceauxScene {
     await Promise.all(acts.map(async (e, i) => { await this.pas(i, acts.length); const a = of(e.s); if (e.k === "lit") { this.o.sound("lit"); const l = this.add.line(0, 0, a.x, a.y, coeur.x, coeur.y, hex(T.aube), 0.7).setOrigin(0).setLineWidth(2).setDepth(400); await this.move(l, { alpha: 0 }, 460); l.destroy(); } else this.chiffre(a.x, a.y, "×", T.corail, 20); }));
     const sign = ev.find((e) => e.k === "signe"); if (sign) { this.onde(coeur.x, coeur.y, c.h * 0.7, T.aube); const t = this.img(`trace-${sign.n}`, coeur.x, coeur.y, 0.3).setDepth(720); await this.move(t, { scale: t.scale * 3.4, alpha: 0.95 }, 420, "Back.easeOut"); await this.wait(380); t.destroy(); }
     await Promise.all(hits.map(async (e, i) => {
-      await this.pas(i, hits.length); const a = of(e.s), k = e.t!, ok = e.k !== "sceau-brise", j = ((i * 41) % 60) - 30;
-      await this.lancer(`sceau-${k}-on`, a, { x: coeur.x + j, y: coeur.y + j / 2 }, { c: String(k), u: big, ok }); if (!ok) return;
+      await this.pas(i, hits.length); const a = of(e.s), k = e.t!, j = ((i * 41) % 60) - 30;
+      if (e.k === "sceau-brise") return this.rate(a, `sceau-${k}`, big);
+      await this.lancer(`sceau-${k}-on`, a, { x: coeur.x + j, y: coeur.y + j / 2 }, { c: String(k), u: big });
       this.o.sound(e.k === "frappe-juste" ? "forte" : "frappe"); this.onde(coeur.x + j, coeur.y + j / 2, e.k === "frappe-juste" ? c.h * 0.6 : c.h * 0.3, LUMIERE[k]!); this.eclats(coeur.x + j, coeur.y + j / 2, String(k), e.k === "frappe-juste" ? 12 : 6);
       this.chiffre(coeur.x + j, coeur.y - 20, String(e.n), e.k === "frappe-juste" ? T.citron : e.k === "frappe-avalee" ? "#f0a8cc" : T.porcelaine, e.k === "frappe-juste" ? 32 : 22); if (e.k === "frappe-juste") { this.secoue(5); this.tweens.add({ targets: this.bete, x: this.bete.x + 10, duration: 50, yoyo: true, repeat: 2 }); }
     }));

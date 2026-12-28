@@ -44,18 +44,18 @@ export const domaine: Engine<DomaineState, DomaineChoice, DomaineView, R> = {
   bot(s, i, r) {
     const a = s.agents[i]!, d = s.domain, at = d?.law === "unique" && r.next() < 0.8 ? d.topic : r.int(0, s.topics.length - 1);
     if (a.hold >= s.r.hold && d?.owner !== i && s.rounds - s.round >= 1 && r.next() < 0.75) return { act: "ouvrir", law: r.pick(a.laws), at };
-    if (d && d.owner !== i && (d.law === "tribut" || d.law === "faux-pas") && r.next() < 0.5) return { act: "briser", at };
+    if (d && d.owner !== i && d.law === "tribut" && r.next() < 0.5) return { act: "briser", at };
     return { act: a.hold < s.r.hold && s.rounds - s.round > 3 && r.next() < 0.35 ? "puiser" : "frapper", at };
   },
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], d = s.domain, low = ranked(prev.agents.map((a) => a.points)).map((k) => k > Math.ceil(s.agents.length / 2));
-    const opens: { seat: number; law: Law; at: number; strength: number }[] = []; let cracks = 0;
+    // l'hôte ne récolte que s'il a lui-même réussi
+    const recolte = !!d && moves.some((m) => m.seat === d.owner && hit(m)), opens: { seat: number; law: Law; at: number; strength: number }[] = []; let cracks = 0;
     for (const m of moves) {
       const c = m.choice; if (!c) continue;
       const a = s.agents[m.seat]!, ok = hit(m), foreign = d && d.owner !== m.seat;
-      if (foreign && d.law === "tribut" && ok) s.agents[d.owner]!.points += s.r.tribute;
-      if (foreign && d.law === "faux-pas" && !ok) s.agents[d.owner]!.points += 2 * s.r.tribute;
-      if (!ok) { if (c.act === "ouvrir") a.hold = Math.floor(a.hold / 2); ev.push({ k: c.act === "ouvrir" ? "ouverture-ratee" : "rate", s: m.seat }); continue; }
+      if (foreign && d.law === "tribut" && ok && recolte) s.agents[d.owner]!.points += s.r.tribute;
+      if (!ok) { ev.push({ k: c.act === "ouvrir" ? "ouverture-ratee" : "rate", s: m.seat }); continue; }
       if (c.act === "ouvrir") { opens.push({ seat: m.seat, law: c.law, at: c.at, strength: m.strength }); continue; }
       if (c.act === "briser") { cracks++; a.broke++; a.points += s.r.breaker; ev.push({ k: "fissure", s: m.seat }); }
       let gain = c.act === "frapper" ? s.r.gain * m.strength : c.act === "puiser" ? s.r.draw * m.strength : 0;
@@ -63,14 +63,15 @@ export const domaine: Engine<DomaineState, DomaineChoice, DomaineView, R> = {
         if (d.law === "unique") gain *= c.at === d.topic ? 2 : 0.5;
         if (d.law === "sommet") gain *= 2;
         if (d.law === "renverse" && low[m.seat]) gain *= 2;
+        if (d.law === "foule" && moves.some((x) => x !== m && x.choice?.act === "frapper" && x.choice.at === c.at && hit(x))) gain *= 1.75;
         if (d.law === "silence") gain *= m.strength < m.score ? 0.5 : 1.5;
       }
       gain = Math.round(gain); a.points += gain; a.hold = Math.min(s.r.hold, a.hold + (c.act === "puiser" ? 2 : 1));
       if (c.act !== "briser") ev.push({ k: c.act, s: m.seat, n: gain, t: c.at });
     }
     if (d) {
-      const got = moves.filter((m) => m.choice && m.seat !== d.owner && (d.law === "tribut" ? hit(m) : d.law === "faux-pas" ? !hit(m) : false)).length;
-      if (got) ev.push({ k: "tribut", s: d.owner, n: got * s.r.tribute * (d.law === "faux-pas" ? 2 : 1), x: d.law });
+      const got = moves.filter((m) => m.choice && m.seat !== d.owner && d.law === "tribut" && hit(m)).length;
+      if (got && recolte) ev.push({ k: "tribut", s: d.owner, n: got * s.r.tribute, x: d.law });
       d.walls -= cracks; if (s.variant !== "sans-fin") d.left--;
       if (d.walls <= 0) { ev.push({ k: "domaine-brise", s: d.owner }); s.domain = null; } else if (d.left <= 0) { ev.push({ k: "domaine-fini", s: d.owner }); s.domain = null; }
     }

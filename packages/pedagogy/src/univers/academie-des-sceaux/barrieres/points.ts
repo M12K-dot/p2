@@ -18,11 +18,12 @@ export function gain(r: Pick<Reglages, "gains">, k: Affrontement | "mission", d:
   const plus = o.profil === "erudit" && (k === "mosaique" || k === "conditions") ? 1.25 : o.profil === "batisseur" && k === "territoire" ? 1.25 : 1;
   return Math.round(r.gains[k] * NIVEAU[d] * part(rep) * plus * (o.fois ?? 1));
 }
-export const HANDICAP: Record<Handicap, { fois: number; perte: number }> = { "sans-indice": { fois: 1.25, perte: 0 }, "plus-dur": { fois: 1.5, perte: 0 }, mise: { fois: 2, perte: 0.5 } };
-/** Une épreuve sous condition : le gain monte avec le handicap, et « sans indice » se vérifie. */
+export const HANDICAP: Record<Handicap, { fois: number; /** Aucun indice permis. */ net: boolean; /** Question plus difficile. */ dur: boolean }> = { "sans-indice": { fois: 1.25, net: true, dur: false }, "plus-dur": { fois: 1.5, net: false, dur: true }, "les-deux": { fois: 2, net: true, dur: true } };
+/** La contrainte est-elle tenue ? */
+export const tenue = (h: Handicap, rep: Reponse) => reussi(rep) && (!HANDICAP[h].net || rep.force >= rep.score);
+/** Une épreuve sous condition : le gain monte avec le handicap, et « sans indice » se vérifie. Ratée, elle ne coûte rien. */
 export function conditions(r: Pick<Reglages, "gains">, h: Handicap, d: 1 | 2 | 3, rep: Reponse, profil?: Profil): number {
-  const ok = reussi(rep) && (h !== "sans-indice" || rep.force >= rep.score), base = gain(r, "conditions", d, { score: ok ? rep.score : 0, force: rep.force }, { profil, fois: HANDICAP[h].fois });
-  return ok ? base : -Math.round(r.gains.conditions * HANDICAP[h].perte);
+  return tenue(h, rep) ? gain(r, "conditions", d, rep, { profil, fois: HANDICAP[h].fois }) : 0;
 }
 export type IssueDuel = { gagne: 0 | 1 | null; /** Points de l'attaquant, puis du défenseur. */ points: [number, number] };
 /**

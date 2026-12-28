@@ -38,16 +38,16 @@ describe("Exorcisme", () => {
     expect(() => e.check(r.state, 1, { read: true })).toThrow("deja-lu");
   });
   it("le bon sceau frappe double et étourdit ; celui que le fléau avale le nourrit ; à deux, l'accord", () => {
-    const s = start<ExorcismeState>(e, 3), p = s.plagues[0]!, good = sceaux.answerTo(p.nature), bad = (p.nature + 1) % 5, neutral = (p.nature + 2) % 5;
+    const s = start<ExorcismeState>(e, 3), p = s.plagues[0]!, good = sceaux.answerTo(p.nature), assaut = Math.max(1, Math.round(3 * s.r.assault)), bad = (p.nature + 1) % 5, neutral = (p.nature + 2) % 5;
     const lost = (moves: Move<unknown>[]) => p.hp - step(e, s, moves).state.plagues[0]!.hp;
     expect(lost([mv(0, { seal: good })])).toBe(20); expect(lost([mv(0, { seal: neutral })])).toBe(10); expect(lost([mv(0, { seal: bad })])).toBe(0);
     expect(lost([mv(0, { seal: good }), mv(1, { seal: good })])).toBe(50);
     expect(kinds(step(e, s, [mv(0, { seal: good })]).events)).toContain("etourdi"); expect(step(e, s, [mv(0, { seal: good })]).state.circle).toBe(s.circle);
-    expect(step(e, s, [mv(0, { seal: neutral })]).state.circle).toBe(s.circle - 1);
+    expect(step(e, s, [mv(0, { seal: neutral })]).state.circle).toBe(s.circle - assaut);
   });
-  it("le sujet suit le sceau ; un sceau raté entame le cercle, et le cercle à zéro termine la partie", () => {
+  it("le sujet suit le sceau ; le cercle à zéro termine la partie", () => {
     const s = start<ExorcismeState>(e, 1), a = e.demand(s, 0, { seal: 0 })!, b = e.demand(s, 0, { seal: 1 })!; expect(a.topic).not.toBe(b.topic);
-    s.circle = 2; expect(step(e, s, [mv(0, { seal: 0 }, 0)]).outcome).toMatchObject({ won: false, reason: "cercle-rompu" });
+    s.circle = 1; expect(step(e, s, [mv(0, { seal: 0 }, 0)]).outcome).toMatchObject({ won: false, reason: "cercle-rompu" });
   });
   it("apaiser le dernier fléau gagne ; en « changeant », il change de nature à mi-vie", () => {
     let s = start<ExorcismeState>(e, 1, { short: true }); s.at = s.plagues.length - 1; s.plagues[s.at]!.hp = 5;
@@ -62,7 +62,7 @@ describe("Tournoi des Écoles", () => {
   const at = (kind: string) => { const s = start<TournoiState>(e, 6); s.trials[0]!.kind = kind as never; return s; };
   it("chaque épreuve compte à sa façon : masse, chaîne, justesse", () => {
     const E2 = { act: "elan" }, A = { act: "appui" }, all = [mv(0, E2), mv(2, E2, 0), mv(4, E2), mv(1, A), mv(3, A), mv(5, A)];
-    expect(step(e, at("masse"), all).state.trials[0]!.marks).toEqual([13.3, 10]); expect(step(e, at("chaine"), all).state.trials[0]!.marks).toEqual([6.7, 10]); expect(step(e, at("justesse"), all).state.trials[0]!.marks).toEqual([8.3, 10]);
+    expect(step(e, at("masse"), all).state.trials[0]!.marks).toEqual([13.3, 10]); expect(step(e, at("chaine"), all).state.trials[0]!.marks).toEqual([6.7, 10]); expect(step(e, at("justesse"), all).state.trials[0]!.marks).toEqual([26.7, 20]);
   });
   it("l'école qui gagne une épreuve donne un cœur de plus à ses champions", () => {
     const r = step(e, at("masse"), [mv(0, { act: "elan" })]); expect(r.state.laurels).toEqual([1, 0]); expect(r.state.duels.every((d) => d.ha === 7 && d.hb === 6)).toBe(true);
@@ -86,7 +86,7 @@ describe("Missions d'Exorcisme", () => {
     const s = lone(3); expect(() => e.check(s, 0, { at: 0 })).toThrow("trop-dangereux"); s.agents[0]!.done = 3; expect(e.check(s, 0, { at: 0 })).toEqual({ at: 0 });
     expect(e.demand(s, 0, { at: 0 })!.difficulty).toBe(3); expect(e.demand(s, 0, { at: 1 })!.difficulty).toBe(1); expect(() => e.check(s, 0, { at: 7 })).toThrow("lieu-calme");
   });
-  it("à deux, deux nœuds d'un coup ; une erreur coûte le rang ; sans souffle, une manche à l'infirmerie", () => {
+  it("à deux, deux nœuds d'un coup ; le fléau d'un lieu que personne ne tient frappe ; sans souffle, une manche à l'infirmerie", () => {
     const s = lone(2, 2), r = step(e, s, [mv(0, { at: 0 }), mv(1, { at: 0 })]); expect(r.state.cleared).toBe(2); expect(kinds(r.events)).toContain("lieu-calme");
     const t = lone(2); t.agents[0]!.breath = 2; const x = step(e, t, [mv(0, { at: 0 }, 0)]); expect(e.active(x.state, 0)).toBe(false); expect(e.active(x.state, 1)).toBe(true);
     const y = step(e, x.state, []); expect(e.active(y.state, 0)).toBe(true); expect(v(y.state).agents[0]!.breath).toBe(3);
@@ -104,9 +104,10 @@ describe("Techniques Maudites", () => {
   const e = E("techniques-maudites");
   const duel = (...ids: string[]) => { const s = start<TechniquesState>(e, 2); s.agents[0]!.techs.forEach((t, i) => { if (ids[i]) t.id = ids[i] as never; }); return s; };
   const life = (r: { state: TechniquesState }) => r.state.agents.map((a) => a.life);
-  it("le pari frappe fort, mais une erreur se paie ; brûle-vie se paie toujours", () => {
-    expect(life(step(e, duel("pari"), [mv(0, { tech: 0, on: 1 })]))).toEqual([12, 3]); expect(life(step(e, duel("pari"), [mv(0, { tech: 0, on: 1 }, 0)]))).toEqual([8, 12]);
-    expect(life(step(e, duel("brule-vie"), [mv(0, { tech: 0, on: 1 })]))).toEqual([10, 5]); expect(life(step(e, duel("brule-vie"), [mv(0, { tech: 0, on: 1 }, 0)]))).toEqual([10, 12]);
+  it("le pari pose une question plus dure ; brûle-vie se paie en réussissant ; ratée, aucune technique ne coûte", () => {
+    expect(life(step(e, duel("pari"), [mv(0, { tech: 0, on: 1 })]))).toEqual([12, 3]); expect(life(step(e, duel("pari"), [mv(0, { tech: 0, on: 1 }, 0)]))).toEqual([12, 12]);
+    { const s = duel("pari", "echo"); s.base = 1; expect(e.demand(s, 0, { tech: 0, on: 1 })!.difficulty).toBe(e.demand(s, 0, { tech: 1, on: 1 })!.difficulty + 1); }
+    expect(life(step(e, duel("brule-vie"), [mv(0, { tech: 0, on: 1 })]))).toEqual([10, 5]); expect(life(step(e, duel("brule-vie"), [mv(0, { tech: 0, on: 1 }, 0)]))).toEqual([12, 12]);
   });
   it("le serment oblige à la frappe simple à la manche d'après, une seule fois", () => {
     const r = step(e, duel("serment", "echo"), [mv(0, { tech: 0, on: 1 })]); expect(life(r)[1]).toBe(4);
@@ -133,12 +134,14 @@ describe("Domaine Absolu", () => {
     expect(() => e.check(start(e, 4), 0, open((start<DomaineState>(e, 4).agents[0]!.laws[0])!))).toThrow("emprise");
     let s = step(e, ready("sommet"), [mv(0, open("sommet"))]).state; expect(s.domain).toMatchObject({ owner: 0, law: "sommet", left: 3 }); expect(s.agents[0]!.hold).toBe(0);
     for (let i = 0; i < 3; i++) s = step(e, s, []).state; expect(s.domain).toBeNull();
-    expect(step(e, ready("sommet"), [mv(0, open("sommet"), 0)]).state.agents[0]!.hold).toBe(2);
+    expect(step(e, ready("sommet"), [mv(0, open("sommet"), 0)]).state.agents[0]!.hold).toBe(4);
   });
   it("chaque loi change le terrain pour tous", () => {
     const pts = (law: string, moves: Move<unknown>[]) => { const s = step(e, ready(law), [mv(0, open(law))]).state; s.agents.forEach((a) => { a.points = 0; }); return step(e, s, moves).state.agents.map((a) => a.points); };
     expect(pts("unique", [mv(1, F(0)), mv(2, F(1))])).toEqual([0, 16, 4, 0]); expect(pts("sommet", [mv(1, F())])[1]).toBe(16);
-    expect(pts("tribut", [mv(1, F()), mv(2, F())])[0]).toBe(6); expect(pts("faux-pas", [mv(1, F(), 0)])[0]).toBe(6); expect(pts("silence", [mv(1, F(), 1, 0.5), mv(2, F())])).toEqual([0, 2, 12, 0]);
+    // l'hôte ne récolte que s'il réussit lui-même
+    expect(pts("tribut", [mv(1, F()), mv(2, F())])[0]).toBe(0); expect(pts("tribut", [mv(0, F(1)), mv(1, F()), mv(2, F())])[0]).toBe(pts("tribut", [mv(0, F(1))])[0]! + 6);
+    expect(pts("foule", [mv(1, F()), mv(2, F())])[1]).toBeGreaterThan(pts("foule", [mv(1, F()), mv(2, F(1))])[1]!); expect(pts("silence", [mv(1, F(), 1, 0.5), mv(2, F())])).toEqual([0, 2, 12, 0]);
     const s = step(e, ready("sommet"), [mv(0, open("sommet"))]).state; expect(e.demand(s, 1, F())!.difficulty).toBe(3);
   });
   it("les murs se brisent à plusieurs ; le maître ne brise pas les siens ; deux domaines se heurtent", () => {
@@ -155,7 +158,7 @@ describe("Domaine Absolu", () => {
 describe("Combat des Fléaux", () => {
   const e = E("combat-des-fleaux"), at = (s: CombatState, job: string) => s.foes.findIndex((f) => f.job === job), hitOn = (s: CombatState, job: string) => ({ at: at(s, job), how: "frappe" });
   it("le bélier charge si personne ne lui barre la route", () => {
-    const s = start<CombatState>(e, 4); expect(step(e, s, []).state.circle).toBe(s.circle - 3);
+    const s = start<CombatState>(e, 4); expect(step(e, s, []).state.circle).toBe(s.circle - Math.round(4 * s.r.charge));
     const r = step(e, s, [mv(0, { at: at(s, "belier"), how: "barre" })]); expect(r.state.circle).toBe(s.circle); expect(kinds(r.events)).toContain("charge-arretee");
     expect(() => e.check(s, 0, { at: at(s, "ecran"), how: "barre" })).toThrow("rien-a-barrer");
   });
@@ -177,7 +180,7 @@ describe("Combat des Fléaux", () => {
 
 describe("Reliques Maudites", () => {
   const e = E("reliques-maudites"), v = (s: unknown, i = 0) => e.view(s, i) as sceaux.ReliquesView;
-  const give = (s: ReliquesState, i: number, id: sceaux.Relic, pure = false) => { s.agents[i]!.bag.push({ id, topic: s.topics[0]!, pure, seen: true }); return s; };
+  const give = (s: ReliquesState, i: number, id: sceaux.Relic, pure = false) => { s.agents[i]!.bag.push({ id, topic: s.topics[0]!, pure, seen: true, age: 0 }); return s; };
   it("trop de mains pour une relique : les réponses les plus nettes d'abord ; le masque passe devant tout le monde", () => {
     const s = start<ReliquesState>(e, 4); s.copies = 1; s.altar[0]!.id = "lampe";
     const r = step(e, s, [mv(0, { take: 0 }, 1, 0.8), mv(1, { take: 0 }, 1, 1), mv(2, { take: 0 }, 0)]); expect(r.state.agents.map((a) => a.bag.length)).toEqual([0, 1, 0, 0]); expect(kinds(r.events)).toEqual(expect.arrayContaining(["trop-tard", "rate"]));
@@ -187,7 +190,9 @@ describe("Reliques Maudites", () => {
     const s = start<ReliquesState>(e, 2); s.altar[0]!.id = "plume"; give(give(s, 0, "miroir"), 0, "tambour"); expect(v(s).load).toBe(3); expect(() => e.check(s, 0, { take: 0 })).toThrow("mains-pleines");
     const r = step(e, s, [mv(0, { purify: 1 })]); expect(v(r.state).load).toBe(1); expect(() => e.check(r.state, 0, { purify: 1 })).toThrow("deja-pure");
     const cup = give(start<ReliquesState>(e, 2), 0, "coupe"), pure = give(start<ReliquesState>(e, 2), 0, "coupe", true);
-    expect(step(e, cup, [mv(0, { sell: 0 }, 0)]).state.agents[0]!.bag).toHaveLength(0); expect(step(e, pure, [mv(0, { sell: 0 }, 0)]).state.agents[0]!.bag).toHaveLength(1);
+    // une relique fêlée se brise après trois manches réussies, sauf purifiée
+    cup.altar[0]!.id = "tambour"; cup.agents[0]!.bag[0]!.age = pure.agents[0]!.bag[0]!.age = 2; pure.altar[0]!.id = "tambour";
+    const garde = (s: ReliquesState, n: number) => step(e, s, [mv(0, { take: 0 }, n)]).state.agents[0]!.bag.some((x) => x.id === "coupe"); expect(garde(cup, 1)).toBe(false); expect(garde(cup, 0)).toBe(true); expect(garde(pure, 1)).toBe(true);
   });
   it("le sablier paie à la fin s'il est pur, et coûte sinon ; au tombeau, la malédiction ne se lit pas d'avance", () => {
     const end = (pure: boolean) => { const s = give(start<ReliquesState>(e, 2), 0, "sablier", pure); s.round = s.rounds; s.agents[0]!.points = 20; return step(e, s, []); };
@@ -223,7 +228,7 @@ describe("Transfiguration", () => {
   });
   it("devancer juste : le triple et pas d'attaque ; faux pari : la moitié et l'assaut ; la suite ne se dit pas", () => {
     const s = known(), good = step(e, s, [mv(0, { act: "devancer", form: "calculer" })]), bad = step(e, s, [mv(0, { act: "devancer", form: "ordonner" })]);
-    expect(s.foes[0]!.hp - good.state.foes[0]!.hp).toBe(30); expect(good.state.circle).toBe(s.circle); expect(s.foes[0]!.hp - bad.state.foes[0]!.hp).toBe(5); expect(bad.state.circle).toBe(s.circle - 1);
+    expect(s.foes[0]!.hp - good.state.foes[0]!.hp).toBe(30); expect(good.state.circle).toBe(s.circle); expect(s.foes[0]!.hp - bad.state.foes[0]!.hp).toBe(5); expect(bad.state.circle).toBe(s.circle - Math.max(1, Math.round(s.agents.length * s.r.assault)));
     expect(v(s)).not.toHaveProperty("order"); expect(v(s).seen).toEqual(["ranger"]); expect(v(good.state).seen).toEqual(["ranger", "calculer"]);
   });
   it("en volte, il repart à l'envers à mi-vie ; figer le dernier gagne", () => {
@@ -247,5 +252,53 @@ describe("La Nuit des Brèches", () => {
     const s = calm(); s.round = s.rounds; expect(step(e, s, []).outcome).toMatchObject({ won: true, reason: "nuit-tenue" });
     const d = calm(); for (let i = 0; i < d.limit; i++) d.places[i]!.wide = d.r.drown - 1; expect(step(e, d, []).outcome).toMatchObject({ won: false, reason: "ville-noyee" });
     const n = calm(1, { variant: "lune-noire" }); n.agents[0]!.at = 0; n.places[8]!.wide = 2; expect(v(n).places[8]!.wide).toBeNull(); expect(v(n).places[1]!.wide).toBe(0);
+  });
+});
+
+/** La règle de maek : une réponse ratée ne fait partir aucune attaque et n'enlève ni ne rapporte aucun point. */
+describe("une réponse ratée ne fait rien", () => {
+  const rate = <S>(m: string, n: number, choix: (s: S, i: number) => unknown, prep: (s: S) => void = () => {}) => {
+    const e = E(m), s = start<S>(e, n); prep(s); const all = (score: (i: number) => number) => step(e, s, Array.from({ length: n }, (_, i) => mv(i, choix(s, i), score(i))));
+    return { s, tous: all(() => 0), un: all((i) => Number(i === 0)) };
+  };
+  type P = { agents: { points: number }[] }; const pts = (s: P) => s.agents.map((a) => a.points);
+  it("Exorcisme : le fléau garde sa vie, seul celui qui réussit marque", () => {
+    const { s, tous, un } = rate<ExorcismeState>("exorcisme", 3, (x) => ({ seal: sceaux.answerTo(x.plagues[0]!.nature) }));
+    expect(tous.state.plagues[0]!.hp).toBe(s.plagues[0]!.hp); expect(pts(tous.state)).toEqual([0, 0, 0]); expect(pts(un.state).slice(1)).toEqual([0, 0]); expect(pts(un.state)[0]).toBeGreaterThan(0); expect(tous.state.agents.map((a) => a.aura)).toEqual(s.agents.map((a) => a.aura));
+  });
+  it("Combat des Fléaux : aucun fléau touché, et le cercle ne perd que ce que le bélier charge", () => {
+    const { s, tous, un } = rate<CombatState>("combat-des-fleaux", 3, () => ({ at: 0, how: "frappe" })), charge = tous.events.filter((x) => x.k === "charge").reduce((a, x) => a + x.n!, 0);
+    expect(tous.state.foes.map((f) => f.hp)).toEqual(s.foes.map((f) => f.hp)); expect(pts(tous.state)).toEqual([0, 0, 0]); expect(s.circle - tous.state.circle).toBe(charge); expect(pts(un.state).slice(1)).toEqual([0, 0]);
+  });
+  it("Transfiguration : le fléau garde sa vie ; quand un seul le fige, lui seul a la prime", () => {
+    const { s, tous, un } = rate<TransfigurationState>("transfiguration", 3, () => ({ act: "suivre" }), (x) => { x.foes[0]!.hp = 1; });
+    expect(tous.state.foes[0]!.hp).toBe(s.foes[0]!.hp); expect(pts(tous.state)).toEqual([0, 0, 0]); expect(kinds(un.events)).toContain("fige"); expect(pts(un.state).slice(1)).toEqual([0, 0]);
+  });
+  it("La Nuit des Brèches : rien n'est recousu, aucun point", () => {
+    const { tous, un } = rate<BrechesState & P>("la-nuit-des-breches", 4, (x, i) => e0(x, i)); expect(pts(tous.state)).toEqual([0, 0, 0, 0]); expect(pts(un.state).slice(1)).toEqual([0, 0, 0]); expect(kinds(tous.events)).not.toContain("coud");
+  });
+  const e0 = (s: BrechesState, i: number) => E("la-nuit-des-breches").check(s, i, E("la-nuit-des-breches").bot(s, i, new Rng(3)));
+  it("Missions d'Exorcisme : aucun nœud défait ; une seule réussite protège tous ceux qui sont là", () => {
+    const { s, tous, un } = rate<MissionsState>("missions-d-exorcisme", 2, () => ({ at: 0 }), (x) => { x.places[0]!.rank = 1; x.places[0]!.knots = 3; });
+    expect(tous.state.places[0]!.knots).toBe(s.places[0]!.knots); expect(pts(tous.state)).toEqual([0, 0]); expect(pts(un.state)[1]).toBe(0); expect(un.state.agents[1]!.breath).toBe(s.agents[1]!.breath);
+  });
+  it("Tournoi des Écoles : aux épreuves une erreur n'enlève rien, au duel elle ne touche pas", () => {
+    const e = E("tournoi-des-ecoles"), s = start<TournoiState>(e, 6); s.trials[0]!.kind = "justesse"; const A = { act: "appui" }, seul = step(e, s, [mv(0, A)]).state.trials[0]!.marks![0], avec = step(e, s, [mv(0, A), mv(2, A, 0), mv(4, A, 0)]).state;
+    expect(avec.trials[0]!.marks![0]).toBe(seul); expect([avec.points[2], avec.points[4]]).toEqual([0, 0]);
+    const d = start<TournoiState>(e, 6, { variant: "duels" }), r = step(e, d, [0, 1, 2, 3, 4, 5].map((i) => mv(i, e.check(d, i, e.bot(d, i, new Rng(2))), 0))); if (d.duels.length) expect(r.state.duels.map((x) => [x.ha, x.hb])).toEqual(d.duels.map((x) => [x.ha, x.hb]));
+  });
+  it("Techniques Maudites : ratée, la technique ne part pas et ne coûte rien", () => {
+    const e = E("techniques-maudites"), s = start<TechniquesState>(e, 3), r = step(e, s, [0, 1, 2].map((i) => mv(i, { tech: 0, on: (i + 1) % 3 }, 0))); expect(r.state.agents.map((a) => a.life)).toEqual(s.agents.map((a) => a.life)); expect(r.state.agents.map((a) => a.points)).toEqual([0, 0, 0]);
+  });
+  it("Domaine Absolu : ni point, ni emprise perdue", () => {
+    const { s, tous, un } = rate<DomaineState>("domaine-absolu", 4, () => ({ act: "frapper", at: 0 }), (x) => { x.agents[1]!.hold = 3; }); expect(pts(tous.state)).toEqual([0, 0, 0, 0]); expect(tous.state.agents.map((a) => a.hold)).toEqual(s.agents.map((a) => a.hold)); expect(pts(un.state).slice(1)).toEqual([0, 0, 0]);
+  });
+  it("Reliques Maudites : la besace et les points ne bougent pas", () => {
+    const { s, tous } = rate<ReliquesState>("reliques-maudites", 2, () => ({ take: 0 }), (x) => { for (const a of x.agents) { a.points = 20; a.bag.push({ id: "miroir", topic: x.topics[0]!, pure: false, seen: true, age: 2 }, { id: "coupe", topic: x.topics[0]!, pure: false, seen: true, age: 2 }); } });
+    expect(pts(tous.state)).toEqual([20, 20]); expect(tous.state.agents.map((a) => a.bag)).toEqual(s.agents.map((a) => a.bag));
+  });
+  it("Éclair Noir : aucune foudre ; une charge attend au lieu de se perdre", () => {
+    const { s, tous } = rate<EclairState>("eclair-noir", 3, (x, i) => E("eclair-noir").check(x, i, E("eclair-noir").bot(x, i, new Rng(4))), (x) => { x.agents[0]!.streak = x.r.streak; });
+    expect(tous.state.agents.map((a) => a.points)).toEqual(s.agents.map((a) => a.points)); expect(tous.state.agents[0]!.streak).toBe(s.agents[0]!.streak);
   });
 });

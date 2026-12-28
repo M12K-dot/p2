@@ -16,8 +16,8 @@ import type { Reglages } from "./reglages";
 
 export const HEURE = 3_600_000, JOUR = 24 * HEURE;
 export type Statut = "ACTIF" | "PARTI" | "EXCLU";
-export type Stats = { actions: number; reponses: number; justes: number; duels: number; gagnes: number; missions: number; passages: number; captures: number; evasions: number; roi: number; meilleur: number; jours: number };
-export const STATS: Stats = { actions: 0, reponses: 0, justes: 0, duels: 0, gagnes: 0, missions: 0, passages: 0, captures: 0, evasions: 0, roi: 0, meilleur: 0, jours: 0 };
+export type Stats = { actions: number; reponses: number; justes: number; duels: number; gagnes: number; missions: number; passages: number; captures: number; evasions: number; roi: number; meilleur: number; jours: number; /** Dernier jour où une réponse a été juste. */ bon: number };
+export const STATS: Stats = { actions: 0, reponses: 0, justes: 0, duels: 0, gagnes: 0, missions: 0, passages: 0, captures: 0, evasions: 0, roi: 0, meilleur: 0, jours: 0, bon: 0 };
 export type Joueur = {
   id: string; /** Un guerrier de l'arène : il joue tout seul, une fois par jour. */ guerrier: boolean; niveau: number; graine: number; profil: Profil; objectif: Objectif; c: Compteurs; zone: number | null; points: number; depense: number;
   elan: number; elanLe: number; captif: number | null; abri: number | null; relique: boolean; vuLe: number; statut: Statut; stats: Stats; titres: Titre[]; bloques: string[]; ecole: string | null; classe: string | null; /** Rang de l'Académie à l'inscription. */ rang: number; objectifFait: boolean; gagnant: boolean; place: number | null;
@@ -86,11 +86,13 @@ export function points(m: Monde, id: string, n: number, motif: string, avec: str
   const j = qui(m, id), d = n < 0 ? -Math.min(j.points, -n) : n; if (!d) return 0;
   j.points += d; j.stats.meilleur = Math.max(j.stats.meilleur, j.points); m.journal.push({ joueur: id, delta: d, genre: genre ?? (d > 0 ? "GAIN" : "PERTE"), motif, avec, apres: j.points }); return d;
 }
+/** Un guerrier allié n'apporte rien à son camp tant qu'aucun vrai élève du camp n'a réussi, ce jour-là ou la veille. */
+export const porte = (m: Monde, id: string, l: readonly string[] = allianceDe(enJeu(m), id)?.membres ?? []) => { if (!qui(m, id).guerrier) return true; const vrais = l.map((k) => qui(m, k)).filter((j) => !j.guerrier); return !vrais.length || vrais.some((j) => j.stats.bon >= m.jour - 1 && j.stats.bon > 0); };
 /** Un gain d'épreuve : l'alliance et les partages en ont leur part. */
 export function gagner(m: Monde, id: string, n: number, motif: string, t: number, avec: string | null = null): number {
   const got = points(m, id, n, motif, avec); if (got <= 0) return got;
-  for (const x of m.accords) if (x.sorte === "partage" && !x.rompu && x.fin > t && (x.a === id || x.b === id)) { const part = Math.floor(got * (m.g.alliances.partage / 100)), o = x.a === id ? x.b : x.a; if (part && qui(m, o).statut === "ACTIF") { points(m, id, -part, "partage", o, "DON"); points(m, o, part, "partage", id, "DON"); } }
-  if (actives(loisEnCours(m), "pacte").length) { const a = allianceDe(enJeu(m), id), q = partage(got, m.g.alliances.partage, a?.membres.length ?? 1); if (a && q) for (const k of a.membres) if (k !== id) points(m, k, q, "pacte", id); }
+  for (const x of m.accords) if (x.sorte === "partage" && !x.rompu && x.fin > t && (x.a === id || x.b === id)) { const part = Math.floor(got * (m.g.alliances.partage / 100)), o = x.a === id ? x.b : x.a; if (part && qui(m, o).statut === "ACTIF" && porte(m, id, [id, o])) { points(m, id, -part, "partage", o, "DON"); points(m, o, part, "partage", id, "DON"); } }
+  if (actives(loisEnCours(m), "pacte").length && porte(m, id)) { const a = allianceDe(enJeu(m), id), q = partage(got, m.g.alliances.partage, a?.membres.length ?? 1); if (a && q) for (const k of a.membres) if (k !== id) points(m, k, q, "pacte", id); }
   return got;
 }
 export const dire = (m: Monde, f: Fait) => { m.fil.push(f); };

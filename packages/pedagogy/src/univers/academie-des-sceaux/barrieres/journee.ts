@@ -69,13 +69,13 @@ function nouvelleMission(m: Monde, r: Rng, t: number): void {
 
 /** La journée des guerriers : assez pour faire vivre les colonies, jamais assez pour écraser un élève régulier. */
 function guerriers(m: Monde, h: Horloge, t: number, r: Rng): void {
-  let defis = 0; const humains = [...m.gens.values()].filter((j) => !j.guerrier && j.statut === "ACTIF").length;
+  let defis = 0; const humains = [...m.gens.values()].filter((j) => !j.guerrier && j.statut === "ACTIF").length, eveille = [...m.gens.values()].some((j) => !j.guerrier && j.stats.bon > 0 && j.stats.bon >= m.jour - 1);
   for (const j of r.shuffle([...m.gens.values()].filter((x) => x.guerrier && x.statut === "ACTIF").sort((a, b) => (a.id < b.id ? -1 : 1)))) {
     j.vuLe = t; const n = r.int(1, 3); if (j.zone === null) j.zone = r.pick(m.zones.map((_, i) => i).filter((i) => peutAller(m, j, i, t)));
     for (let k = 0; k < n; k++) {
       if (captif(j, t)) { jouerGuerrier(m, j, { sorte: "evasion" }, h.base, t, r); break; } const z = j.zone!, x = r.next(), jouer = (d: Demande) => { const e = jouerGuerrier(m, j, d, h.base, t, r); if (e?.defi) h.essais.push(e); };
-      if (m.roi && m.roi.vie > 0 && x < 0.35) { jouer({ sorte: "roi" }); continue; }
-      const go = m.zones.map((_, i) => i).filter((i) => peutAller(m, j, i, t)); if (go.length && x < 0.12) { jouer({ sorte: "aller", vers: r.pick(go) }); continue; }
+      if (m.roi && m.roi.vie > 0 && x < 0.35 && eveille) { jouer({ sorte: "roi" }); continue; }
+      /* le Roi ne recule que sous les coups de vrais élèves : les guerriers les accompagnent */ const go = m.zones.map((_, i) => i).filter((i) => peutAller(m, j, i, t)); if (go.length && x < 0.12) { jouer({ sorte: "aller", vers: r.pick(go) }); continue; }
       const cibles = presents(m, z).filter((o) => o.id !== j.id && !allianceDe(enJeu(m), j.id)?.membres.includes(o.id) && !auRepos(m, o, t)); if (cibles.length && defis < Math.max(1, Math.ceil(humains / 3)) && x < 0.24 && !treve(m, z)) { defis++; jouer({ sorte: "duel", contre: r.pick(cibles).id }); continue; }
       const mi = m.missions.find((q) => q.statut === "OUVERTE" && q.zone === z && (q.sorte !== "enquete" || !q.faits.includes(j.id))); if (mi && x < 0.4) { jouer({ sorte: mi.sorte, mission: mi.id }); continue; }
       if (m.zones[z]!.relique && !j.relique && x < 0.45) { jouer({ sorte: "capture" }); continue; } const l = (["territoire", "defense", "mosaique", "conditions", "survie", "embuscade"] as Epreuve[]).filter((q) => ouvert(m, q as "duel")), sorte: Epreuve = x > 0.75 && l.length ? r.pick(l) : "mission"; jouer({ sorte, ...(sorte === "conditions" ? { handicap: r.pick(HANDICAPS) } : {}) });

@@ -2,7 +2,7 @@
  * Tournoi des Écoles (ligue, deux camps). D'abord des épreuves de groupe, puis des duels.
  *
  * Une épreuve de groupe compte à sa façon : la masse additionne, la chaîne ne retient que la plus
- * longue suite de réussites, la justesse fait payer chaque erreur. On y donne de l'élan (question
+ * longue suite de réussites, la justesse compte double ce qui est réussi sans indice. On y donne de l'élan (question
  * dure, deux points) ou de l'appui (question facile, un point). L'école qui l'emporte donne un cœur
  * de plus à ses champions. En duel, les deux posent leur sceau en même temps ; un sceau posé à la
  * manche d'avant est encore chaud, et l'autre le sait. Les tailles d'école ne comptent pas.
@@ -14,7 +14,7 @@ import { N, TRIALS, beats, stars, type Trial } from "./souffle";
 
 export const TournoiRules = z.object({
   trials: z.int().min(1).max(5).default(3), shortTrials: z.int().min(1).max(3).default(2), duels: z.int().min(2).max(8).default(5), shortDuels: z.int().min(2).max(5).default(3),
-  hearts: z.int().min(3).max(12).default(6), bonus: z.int().min(0).max(4).default(1), penalty: z.number().min(0).max(3).default(1.5),
+  hearts: z.int().min(3).max(12).default(6), bonus: z.int().min(0).max(4).default(1), /** Épreuve de justesse : ce que vaut une réussite sans indice. */ clean: z.number().min(1).max(4).default(2),
 });
 type R = z.infer<typeof TournoiRules>;
 type Duel = { a: number; b: number; ha: number; hb: number; /** Sceaux posés à la dernière manche. */ sa: number | null; sb: number | null };
@@ -65,7 +65,7 @@ export const tournoi: Engine<TournoiState, TournoiChoice, TournoiView, R> = {
         const seats = s.team.flatMap((x, i) => (x === side ? [i] : [])), ms = seats.map((i) => moves.find((m) => m.seat === i)), worth = (m: (typeof ms)[number]) => (m?.choice && "act" in m.choice && hit(m) ? (m.choice.act === "elan" ? 2 : 1) * m.strength : 0);
         let total = sum(ms.map(worth));
         if (t.kind === "chaine") { let run = 0; total = 0; for (const m of ms) { const w = worth(m); run = w ? run + w : 0; total = Math.max(total, run); } }
-        if (t.kind === "justesse") total = Math.max(0, total - s.r.penalty * ms.filter((m) => m?.choice && !hit(m)).length);
+        if (t.kind === "justesse") total = sum(ms.map((m) => worth(m) * (m && m.score >= 1 && m.strength >= m.score ? s.r.clean : 1)));
         return Math.round((total / Math.max(1, seats.length)) * 100) / 10;
       }) as [number, number];
       for (const m of moves) if (m.choice && "act" in m.choice) { if (hit(m)) { s.right[m.seat]!++; s.points[m.seat]! += Math.round(6 * m.strength * (m.choice.act === "elan" ? 2 : 1)); } ev.push({ k: hit(m) ? m.choice.act : "faux-pas", s: m.seat, t: s.team[m.seat]! }); }

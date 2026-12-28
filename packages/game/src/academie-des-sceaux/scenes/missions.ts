@@ -33,13 +33,15 @@ export class MissionsScene extends SceauxScene {
     this.jauge(12, 12, this.W * 0.4, w.calm / w.calmMax, w.calm <= w.calmMax / 3 ? T.corail : T.brume, 9).setDepth(300); this.jauge(this.W * 0.6 - 12, 12, this.W * 0.4, w.cleared / w.quota, T.citron, 9).setDepth(300);
   }
   protected async tell(ev: SceneEvent[], next: SceneModel) {
-    const go = ev.filter((e) => e.k === "noeud" || e.k === "blesse"), rest = ev.filter((e) => ["souffle", "souffle-rate", "retour"].includes(e.k)), base = { x: this.W / 2, y: this.H + 20 };
+    const go = ev.filter((e) => e.k === "noeud" || e.k === "rate"), coups = ev.filter((e) => e.k === "blesse"), rest = ev.filter((e) => ["souffle", "souffle-rate", "retour"].includes(e.k)), base = { x: this.W / 2, y: this.H + 20 };
     await Promise.all(rest.map(async (e, i) => { await this.pas(i, rest.length); const x = this.W * (0.3 + 0.4 * ((i * 0.37) % 1)), y = this.H - 30; this.tete(this.m.seats[e.s!]!, x, y, 15).forEach((o) => o.setDepth(600)); this.chiffre(x, y - 22, e.k === "souffle" ? "+2" : e.k === "retour" ? "…" : "×", e.k === "souffle-rate" ? T.corail : T.citron, 18); }));
     await Promise.all(go.map(async (e, i) => {
       await this.pas(i, go.length); const p = this.spots[e.t!]!, s = this.m.seats[e.s!]!, tx = p.x + ((i % 3) - 1) * p.r * 0.9, ty = p.y + p.r * 0.5, parts = this.tete(s, base.x, base.y, this.W < 520 ? 14 : 20); parts.forEach((o) => o.setDepth(650));
       await this.move([...parts], { x: tx, y: (o: unknown, _k: unknown, _v: unknown, n: number) => (n ? ty + (this.W < 520 ? 14 : 20) * 0.98 : ty) }, 420);
-      if (e.k === "noeud") { this.o.sound("frappe"); this.onde(p.x, p.y, p.r * 2, T.citron); this.eclats(p.x, p.y, "c", 7); } else { this.o.sound("rate"); this.chiffre(tx, ty - 18, `-${e.n}`, T.corail, 22); this.onde(p.x, p.y, p.r * 1.6, T.orchidee); await this.move([...parts], { alpha: 0.35 }, 200); }
+      if (e.k === "noeud") { this.o.sound("frappe"); this.onde(p.x, p.y, p.r * 2, T.citron); this.eclats(p.x, p.y, "c", 7); } else this.rate({ x: tx, y: ty - 18 });
     }));
+    // ensuite, et seulement là où personne n'a réussi, le fléau du lieu frappe
+    if (coups.length) { await this.wait(260); this.o.sound("assaut"); for (const t of new Set(coups.map((e) => e.t!))) { const p = this.spots[t]!, l = coups.filter((e) => e.t === t); this.onde(p.x, p.y, p.r * 2.2, T.orchidee, 560); this.eclats(p.x, p.y, "o", 8); this.chiffre(p.x, p.y - p.r, `-${l[0]!.n}`, T.corail, 24); } await this.wait(420); }
     for (const e of ev) {
       const p = e.t === undefined ? null : this.spots[e.t]!;
       if (e.k === "lieu-calme" && p) { this.o.sound("apaise"); const c = RANG[Math.min(3, e.n! - 1)]!; this.onde(p.x, p.y, p.r * 4, c, 620); this.eclats(p.x, p.y, "c", 14); this.chiffre(p.x, p.y - 10, `+${e.n}`, T.citron, 30); await this.wait(440); }

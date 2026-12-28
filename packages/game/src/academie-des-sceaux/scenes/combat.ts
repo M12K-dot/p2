@@ -41,8 +41,8 @@ export class CombatScene extends SceauxScene {
     await Promise.all(acts.map(async (e, i) => {
       await this.pas(i, acts.length); const a = of(e.s), ram = this.w.foes.findIndex((f) => f.job === "belier"), at = e.t ?? ram, b = heart(at), j = ((i * 37) % 50) - 25, seal = (e.s ?? 0) % 5;
       if (e.k === "dresse") { const s = this.img("sceau-3-on", a.x, a.y - 20, u).setDepth(690); this.o.sound("pose"); await this.move(s, { x: (a.x + b.x) / 2, y: this.H * 0.76, scale: s.scale * 1.5 }, 320); await this.wait(420); s.destroy(); return; }
-      if (e.k === "bouscule") { this.o.sound("rate"); this.chiffre(a.x, a.y, "×", T.corail, 24); return; }
-      await this.lancer(`sceau-${seal}-on`, a, { x: b.x + j, y: b.y + j / 2 }, { c: String(seal), u, ok: e.k === "frappe" }); if (e.k !== "frappe") return;
+      if (e.k === "bouscule") return this.rate(a); if (e.k === "manque") return this.rate(a, `sceau-${seal}`, u);
+      await this.lancer(`sceau-${seal}-on`, a, { x: b.x + j, y: b.y + j / 2 }, { c: String(seal), u });
       this.o.sound("frappe"); this.onde(b.x + j, b.y, 60, T.citron); this.eclats(b.x + j, b.y, String(seal), 7); this.chiffre(b.x + j, b.y - 24, String(e.n), T.porcelaine, 22); const f = this.foes[at]; if (f) this.tweens.add({ targets: f, x: f.x + 7, duration: 50, yoyo: true, repeat: 1 });
     }));
     for (const e of ev) {

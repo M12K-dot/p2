@@ -30,7 +30,7 @@ export class TransfigurationScene extends SceauxScene {
   protected async tell(ev: SceneEvent[], next: SceneModel) {
     const of = (s = 0) => this.crew.get(s) ?? { x: this.W / 2, y: this.H }, b = { x: this.W / 2, y: this.sol - this.h * 0.4 }, acts = ev.filter((e) => ["suit", "devance", "pari-rate", "glisse"].includes(e.k)), u = Math.min(0.5, this.W / 1100 + 0.14), k = sceaux.FORMS.indexOf(this.w.form);
     await Promise.all(acts.map(async (e, i) => {
-      await this.pas(i, acts.length); const j = ((i * 37) % 60) - 30, good = e.k === "devance"; await this.lancer(`forme-${this.w.form}-on`, of(e.s), { x: b.x + j, y: b.y + j / 2 }, { c: String(k), u: good ? u * 1.4 : u, ok: e.k !== "glisse" }); if (e.k === "glisse") return;
+      await this.pas(i, acts.length); const j = ((i * 37) % 60) - 30, good = e.k === "devance"; if (e.k === "glisse") return this.rate(of(e.s), `forme-${this.w.form}`, u); await this.lancer(`forme-${this.w.form}-on`, of(e.s), { x: b.x + j, y: b.y + j / 2 }, { c: String(k), u: good ? u * 1.4 : u });
       this.o.sound(good ? "forte" : "frappe"); this.onde(b.x + j, b.y, good ? 130 : 56, good ? T.citron : C[this.w.form]); this.eclats(b.x + j, b.y, good ? "c" : String(k), good ? 14 : 6); this.chiffre(b.x + j, b.y - 20, String(e.n), good ? T.citron : T.porcelaine, good ? 34 : e.k === "pari-rate" ? 16 : 22); if (good) this.secoue(7);
     }));
     for (const e of ev) {

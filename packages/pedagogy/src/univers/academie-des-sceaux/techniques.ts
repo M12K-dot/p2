@@ -42,7 +42,7 @@ export const techniques: Engine<TechniquesState, TechniquesChoice, TechniquesVie
     if (tech >= 0 && !ready(a, tech)) throw new RuleError(a.bound ? "serment" : "sel-froid");
     return { tech, on };
   },
-  demand: (s, i, c) => (c.tech < 0 ? { topic: null, difficulty: levelOf(s.base - 1) } : { topic: s.agents[i]!.techs[c.tech]!.topic.id, difficulty: s.base }),
+  demand: (s, i, c) => (c.tech < 0 ? { topic: null, difficulty: levelOf(s.base - 1) } : { topic: s.agents[i]!.techs[c.tech]!.topic.id, difficulty: levelOf(s.base + Number(s.agents[i]!.techs[c.tech]!.id === "pari")) }),
   bot(s, i, r) {
     const a = s.agents[i]!, up = s.agents.map((_, k) => k).filter((k) => k !== i && !s.agents[k]!.out), pool = up.length ? up : s.agents.map((_, k) => k).filter((k) => k !== i);
     const low = [...pool].sort((x, y) => s.agents[x]!.life - s.agents[y]!.life)[0]!, on = r.next() < 0.35 ? low : r.pick(pool);
@@ -62,13 +62,13 @@ export const techniques: Engine<TechniquesState, TechniquesChoice, TechniquesVie
       const c = m.choice; if (!c) continue;
       const a = s.agents[m.seat]!, id = c.tech < 0 ? null : a.techs[c.tech]!.id, power = c.tech < 0 ? s.r.strike : force(prev.agents[m.seat]!, c.tech), ok = hit(m);
       a.salt = Math.max(0, a.salt - 1);
-      // le prix se paie que l'on réussisse ou non
+      // ratée, une technique ne part pas : elle ne coûte rien non plus
+      if (!ok) { ev.push({ k: "technique-ratee", s: m.seat, x: id ?? "frappe" }); continue; }
       if (id === "brule-vie") { a.life -= 2; ev.push({ k: "prix", s: m.seat, n: 2, x: id }); }
       if (id === "serment") a.bound = true;
       if (id === "sel") a.salt = 1;
-      if (id === "montee") a.climbs = ok ? a.climbs + 1 : 0;
+      if (id === "montee") a.climbs++;
       a.last = c.tech < 0 ? null : c.tech;
-      if (!ok) { ev.push({ k: "technique-ratee", s: m.seat, x: id ?? "frappe" }); if (id === "pari") { a.life -= 4; ev.push({ k: "prix", s: m.seat, n: 4, x: id }); } continue; }
       if (id === "miroir") { mirrors.push({ seat: m.seat, on: c.on, strength: m.strength }); continue; }
       if (id === "silence" && m.strength < m.score) { blow(m.seat, c.on, 2, id); continue; }
       blow(m.seat, c.on, Math.max(1, Math.round(power * m.strength)), id ?? "frappe");

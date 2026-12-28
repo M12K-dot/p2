@@ -12,8 +12,8 @@ import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine
 import { JOBS, together, type Job } from "./souffle";
 
 export const CombatRules = z.object({
-  rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(10).default(7), /** Vie de chaque fléau, par joueur. */ toughness: z.number().min(5).max(40).default(13), shortToughness: z.number().min(3).max(30).default(9),
-  power: z.int().min(5).max(20).default(10), group: z.number().min(1).max(2).default(1.2), circle: z.number().min(1).max(10).default(4.5), charge: z.number().min(0.2).max(3).default(0.7), mend: z.number().min(0).max(1).default(0.22),
+  rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(10).default(7), /** Vie de chaque fléau, par joueur. */ toughness: z.number().min(5).max(40).default(8.5), shortToughness: z.number().min(3).max(30).default(6.5),
+  power: z.int().min(5).max(20).default(10), group: z.number().min(1).max(2).default(1.2), circle: z.number().min(1).max(10).default(4.5), charge: z.number().min(0.2).max(3).default(0.5), mend: z.number().min(0).max(1).default(0.22),
 });
 type R = z.infer<typeof CombatRules>;
 type Foe = { job: Job; topic: Topic; hp: number; max: number; /** Manche où il est tombé. */ fell: number | null };
@@ -29,7 +29,7 @@ const rams = (s: CombatState) => s.foes.some((f) => f.job === "belier" && f.hp >
 export const combat: Engine<CombatState, CombatChoice, CombatView, R> = {
   rules: CombatRules, variants: ["trio", "jumeaux"], seats: { min: 1, max: 40, fill: 3 }, teams: 0,
   setup(o) {
-    const r = new Rng(o.seed), n = o.seats.length, hp = Math.round(n * (o.short ? o.rules.shortToughness : o.rules.toughness)), jobs = r.shuffle(JOBS), topics = drawTopics(o.topics, 3, r), circle = Math.round(3 + n * o.rules.circle);
+    const r = new Rng(o.seed), n = o.seats.length, /* une classe entière se couvre mieux que trois joueurs : la vie monte un peu plus vite que le nombre */ hp = Math.round(n * (o.short ? o.rules.shortToughness : o.rules.toughness) * (1 + 0.4 * Math.max(0, 1 - 3 / n))), jobs = r.shuffle(JOBS), topics = drawTopics(o.topics, 3, r), circle = Math.round(3 + n * o.rules.circle);
     return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, foes: jobs.map((job, i) => ({ job, topic: topics[i]!, hp, max: hp, fell: null })), circle, circleMax: circle, agents: o.seats.map(() => ({ points: 0, right: 0, guards: 0 })) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
@@ -56,13 +56,13 @@ export const combat: Engine<CombatState, CombatChoice, CombatView, R> = {
     for (const m of moves) if (m.choice?.how === "frappe" && hit(m)) struck.add(m.choice.at);
     const veil = s.foes.findIndex((f, i) => f.job === "ecran" && f.hp > 0 && !struck.has(i));
     if (veil >= 0 && [...struck].some((x) => x !== veil)) ev.push({ k: "voile", t: veil });
-    for (const m of bars) { const a = s.agents[m.seat]!; if (hit(m)) { a.right++; a.guards++; a.points += Math.round(8 * m.strength); ev.push({ k: "dresse", s: m.seat, t: m.choice!.at }); } else { s.circle--; ev.push({ k: "bouscule", s: m.seat }); } }
+    for (const m of bars) { const a = s.agents[m.seat]!; if (hit(m)) { a.right++; a.guards++; a.points += Math.round(8 * m.strength); ev.push({ k: "dresse", s: m.seat, t: m.choice!.at }); } else ev.push({ k: "bouscule", s: m.seat }); }
     s.foes.forEach((f, at) => {
       const here = moves.filter((m) => m.choice?.how === "frappe" && m.choice.at === at), good = here.filter(hit);
       if (good.length >= 2) ev.push({ k: "ensemble", t: at, n: good.length });
       for (const m of here) {
         const a = s.agents[m.seat]!;
-        if (!hit(m)) { s.circle--; ev.push({ k: "manque", s: m.seat, t: at }); continue; }
+        if (!hit(m)) { ev.push({ k: "manque", s: m.seat, t: at }); continue; }
         const d = Math.round(s.r.power * m.strength * (good.length >= 2 ? s.r.group : 1) * (veil >= 0 && veil !== at ? 0.5 : 1));
         a.right++; a.points += d; f.hp = Math.max(0, f.hp - d); ev.push({ k: "frappe", s: m.seat, t: at, n: d });
       }

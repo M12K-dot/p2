@@ -25,7 +25,7 @@ export type Accord = (typeof ACCORDS)[number];
 /** Les façons d'ouvrir une campagne. */
 export const FORMATS = ["AMIS", "CLASSE", "INTERCLASSES", "ETABLISSEMENTS", "OUVERTE"] as const;
 export type Format = (typeof FORMATS)[number];
-export const HANDICAPS = ["sans-indice", "plus-dur", "mise"] as const;
+export const HANDICAPS = ["sans-indice", "plus-dur", "les-deux"] as const;
 export type Handicap = (typeof HANDICAPS)[number];
 /** Les modèles de règles qu'un joueur peut proposer. Jamais de texte libre. */
 export const LOIS = ["transfert", "passage", "pacte", "registre", "mission", "seuil", "epreuves", "treve", "prime", "victoire"] as const;

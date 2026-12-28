@@ -15,7 +15,7 @@ import { parGroupe } from "./classements";
 import { controler, actives, proposer, type LoiActive, type Contexte, type Valeurs } from "./lois";
 import { AFFRONTEMENTS, COLONIES, EVENEMENTS, HANDICAPS, LOIS, OBJECTIFS, PROFILS, type Acte, type Affrontement, type Colonie, type Evenement, type Handicap, type Loi, type Objectif, type Profil } from "./noms";
 import { CIBLE, atteint, avancee, compteurs, noter, type Compteurs } from "./objectifs";
-import { conditions, duel, gain, part, reussi, valeur, type Reponse } from "./points";
+import { HANDICAP, conditions, duel, gain, part, reussi, valeur, type Reponse } from "./points";
 import { Reglages } from "./reglages";
 
 export const BarrieresRules = z.object({
@@ -26,7 +26,7 @@ type R = z.infer<typeof BarrieresRules>;
 type Zone = { code: Colonie; difficulte: Difficulty; seuil: number; topics: Topic[]; fermee: boolean; relique: boolean; /** Réussites de territoire, par camp : `a3` une alliance, `j2` un joueur. */ prises: Record<string, number>; tenue: string | null };
 type Joueur = { profil: Profil; objectif: Objectif; colonie: number; points: number; depense: number; serie: number; cagnotte: number; relique: boolean; c: Compteurs; ecrites: number };
 type Alerte = { k: Evenement; colonie: number };
-export type BarrieresState = { r: R; g: Reglages; variant: string; base: Difficulty; round: number; rounds: number; zones: Zone[]; joueurs: Joueur[]; alliances: Alliance[]; offres: Offre[]; lois: LoiActive[]; pieges: { par: number; colonie: number }[]; evenement: Alerte | null; annonce: Alerte | null };
+export type BarrieresState = { r: R; g: Reglages; variant: string; base: Difficulty; round: number; rounds: number; zones: Zone[]; /** Places tenues par un guerrier de l'arène. */ guerriers: boolean[]; joueurs: Joueur[]; alliances: Alliance[]; offres: Offre[]; lois: LoiActive[]; pieges: { par: number; colonie: number }[]; evenement: Alerte | null; annonce: Alerte | null };
 export type Politique = { k: "inviter" | "accepter"; on: number } | { k: "rompre" };
 export type BarrieresChoice = { act: Acte; on?: number; to?: number; handicap?: Handicap; pol?: Politique; loi?: { code: Loi; v: Valeurs }; don?: { to: number; n: number } };
 export type BarrieresView = {
@@ -92,7 +92,7 @@ export const barrieres: Engine<BarrieresState, BarrieresChoice, BarrieresView, R
     for (const x of LOIS) g.lois[x].cout = Math.round(g.lois[x].cout * o.rules.prix);
     const topics = drawTopics(o.topics, k * 3, r), codes = r.shuffle(COLONIES).slice(0, k), hard = r.int(0, k - 1), rounds = o.short ? o.rules.shortRounds : o.rules.rounds;
     const s: BarrieresState = {
-      r: o.rules, g, variant: o.variant, base: o.difficulty, round: 1, rounds, alliances: [], offres: [], lois: [], pieges: [], evenement: null, annonce: null,
+      r: o.rules, g, variant: o.variant, base: o.difficulty, round: 1, rounds, alliances: [], offres: [], lois: [], pieges: [], evenement: null, annonce: null, guerriers: o.seats.map((x) => x.bot),
       zones: codes.map((code, i) => ({ code, difficulte: i === hard ? 3 : ((1 + (i % 2)) as Difficulty), seuil: i === hard ? 40 : 0, topics: [0, 1, 2].map((q) => topics[i + q * k]!), fermee: false, relique: true, prises: {}, tenue: null })), joueurs: [],
     };
     const profils = r.shuffle(PROFILS), objectifs = r.shuffle(OBJECTIFS.filter((x) => x !== "polymathe" || new Set(topics.map((t) => t.subject)).size >= CIBLE.polymathe)), start = codes.map((_, i) => i).filter((i) => i !== hard);
@@ -107,7 +107,7 @@ export const barrieres: Engine<BarrieresState, BarrieresChoice, BarrieresView, R
     const z = s.joueurs[i]!.colonie, d = diff(s, z);
     if (c.act === "aller") return { topic: null, difficulty: levelOf(s.base - 1) };
     if (c.act === "mosaique") return { topic: null, difficulty: d };
-    return { topic: sujet(s, z).id, difficulty: c.act === "defense" || (c.act === "conditions" && c.handicap === "plus-dur") ? levelOf(d + 1) : c.act === "survie" ? levelOf(d + (s.joueurs[i]!.serie > 1 ? 1 : 0)) : d };
+    return { topic: sujet(s, z).id, difficulty: c.act === "defense" || (c.act === "conditions" && HANDICAP[c.handicap!].dur) ? levelOf(d + 1) : c.act === "survie" ? levelOf(d + (s.joueurs[i]!.serie > 1 ? 1 : 0)) : d };
   },
   bot(s, i, r) {
     const j = s.joueurs[i]!, z = j.colonie, here = s.joueurs.map((_, k) => k).filter((k) => k !== i && s.joueurs[k]!.colonie === z && !allies(s.alliances, i, k)), mates = s.joueurs.map((_, k) => k).filter((k) => s.joueurs[k]!.colonie === z && allies(s.alliances, i, k)), out: BarrieresChoice = { act: "mission" };
@@ -147,7 +147,9 @@ function resoudre(prev: BarrieresState, moves: Move<BarrieresChoice>[], r: Rng):
   const s = clone(prev), ev: Ev[] = [], J = s.joueurs, rep = new Map<number, Reponse>(), choix = new Map<number, BarrieresChoice>();
   for (const m of moves) if (m.choice) { choix.set(m.seat, m.choice); rep.set(m.seat, { score: m.score, force: m.strength }); }
   const ok = (i: number) => { const x = rep.get(i); return !!x && reussi(x); };
-  const plus = (i: number, n: number) => { const j = J[i]!; j.points = Math.max(0, j.points + n); if (n > 0 && actives(s.lois, "pacte").length) { const a = allianceDe(s.alliances, i), q = partage(n, s.g.alliances.partage, a?.membres.length ?? 1); if (a && q) for (const k of a.membres) if (k !== i) J[k]!.points += q; } };
+  /** Un guerrier allié n'apporte rien à son camp tant qu'aucun vrai élève du camp n'a réussi cette manche. */
+  const porte = (i: number, l: readonly number[] = allianceDe(s.alliances, i)?.membres ?? []) => { const vrais = l.filter((k) => !s.guerriers[k]); return !s.guerriers[i] || !vrais.length || vrais.some(ok); };
+  const plus = (i: number, n: number) => { const j = J[i]!; j.points = Math.max(0, j.points + n); if (n > 0 && porte(i) && actives(s.lois, "pacte").length) { const a = allianceDe(s.alliances, i), q = partage(n, s.g.alliances.partage, a?.membres.length ?? 1); if (a && q) for (const k of a.membres) if (k !== i) J[k]!.points += q; } };
 
   // ── accords : ruptures d'abord, puis acceptations, puis invitations nouvelles
   for (const [i, c] of choix) if (c.pol?.k === "rompre") { const a = allianceDe(s.alliances, i); if (!a) continue; const x = rompre(s.alliances, i); if (typeof x === "string") continue; s.alliances = x; J[i]!.c.trahi = true; J[i]!.points = Math.max(0, J[i]!.points - s.g.alliances.rupture); ev.push({ k: c.on !== undefined && a.membres.includes(c.on) ? "trahison" : "rupture", s: i, n: s.g.alliances.rupture }); }
@@ -178,18 +180,20 @@ function resoudre(prev: BarrieresState, moves: Move<BarrieresChoice>[], r: Rng):
   // ── duels : tous lus sur la même photo de la manche
   const garde = new Set([...choix].filter(([i, c]) => c.act === "defense" && ok(i)).map(([i]) => i)), fois = s.evenement?.k === "eclipse" ? 1.5 : 1, values = J.map((_, i) => vaut(s, i)), seen = new Set<string>(), subis = new Map<number, number>();
   const camps = new Map<string, number[]>(); for (const [i, c] of choix) if ((c.act === "duel" || c.act === "equipe") && c.on !== undefined) { const key = c.act === "equipe" ? `${camp(s, i)}>${c.on}` : `s${i}>${c.on}`; camps.set(key, [...(camps.get(key) ?? []), i]); }
-  for (const [key, team] of camps) {
-    const on = Number(key.split(">")[1]), z = J[on]!.colonie, first = team[0]!; if (treve(s, z)) continue; for (const i of team) piege(i, z);
-    if (!rep.has(on)) { ev.push({ k: "absent", s: first, o: on }); for (const i of team) if (ok(i)) plus(i, Math.round(s.g.gains.duel / 4)); continue; }
-    const back = choix.get(on); if (back?.act === "duel" && back.on === first && team.length === 1) { const pair = [first, on].sort((a, b) => a - b).join(); if (seen.has(pair)) continue; seen.add(pair); }
+  for (const key of camps.keys()) {
+    const on = Number(key.split(">")[1]), z = J[on]!.colonie, tous = camps.get(key)!; if (treve(s, z)) continue;
+    // qui rate n'attaque pas : seuls ceux qui ont réussi portent le coup
+    const team = tous.filter((i) => ok(i) && porte(i, tous)), first = team[0]; for (const i of tous) if (!team.includes(i)) { J[i]!.c.duelsJoues++; ev.push({ k: "rate", s: i, t: z }); } if (first === undefined) continue; for (const i of team) piege(i, z);
+    if (!rep.has(on)) { ev.push({ k: "absent", s: first, o: on }); for (const i of team) plus(i, Math.round(s.g.gains.duel / 4)); continue; }
+    const back = choix.get(on); if (back?.act === "duel" && back.on === first && team.length === 1 && ok(on)) { const pair = [first, on].sort((a, b) => a - b).join(); if (seen.has(pair)) continue; seen.add(pair); }
     // assailli de partout, on ne tient tête qu'à deux : les suivants ne font que passer
-    subis.set(on, (subis.get(on) ?? 0) + 1); if (subis.get(on)! > 2) { ev.push({ k: "melee", s: first, o: on }); for (const i of team) if (ok(i)) plus(i, Math.round(s.g.gains.duel / 4)); continue; }
+    subis.set(on, (subis.get(on) ?? 0) + 1); if (subis.get(on)! > 2) { ev.push({ k: "melee", s: first, o: on }); for (const i of team) plus(i, Math.round(s.g.gains.duel / 4)); continue; }
     if (garde.has(on)) { for (const i of team) { J[i]!.c.duelsJoues++; ev.push({ k: "pare", s: on, o: i }); } continue; }
-    const help = team.length > 1 ? J.map((_, k) => k).filter((k) => k !== on && allies(s.alliances, k, on) && J[k]!.colonie === z && ok(k)) : [], power = (l: number[]) => l.reduce((a, k) => a + part(rep.get(k)!), 0) / Math.sqrt(l.length);
-    const A: Reponse = team.length > 1 ? { score: power(team) > 0 ? 1 : 0, force: Math.min(1, power(team)) } : rep.get(first)!, B: Reponse = help.length ? { score: 1, force: Math.min(1, power([on, ...help])) } : rep.get(on)!;
+    const help = team.length > 1 ? J.map((_, k) => k).filter((k) => k !== on && allies(s.alliances, k, on) && J[k]!.colonie === z && ok(k)).filter((k, _, l) => porte(k, [on, ...l])) : [], power = (l: number[]) => l.reduce((a, k) => a + part(rep.get(k)!), 0) / Math.sqrt(l.length);
+    const tient = [on, ...help].filter(ok), A: Reponse = team.length > 1 ? { score: 1, force: Math.min(1, power(team)) } : rep.get(first)!, B: Reponse = help.length ? { score: 1, force: Math.min(1, power(tient)) } : rep.get(on)!;
     const d = duel(s.g, { rep: A, valeur: Math.max(...team.map((i) => values[i]!)), points: J[first]!.points, profil: J[first]!.profil }, { rep: B, valeur: values[on]!, points: J[on]!.points, profil: J[on]!.profil }), got = Math.round(d.points[0] * (d.points[0] > 0 ? fois / Math.sqrt(team.length) : 1));
     for (const i of team) { plus(i, got); J[i]!.c.duelsJoues++; if (d.gagne === 1) J[i]!.c.duelsPerdus++; if (d.gagne === 0) noter(J[i]!.c.gagnes, team.length > 1 ? "equipe" : "duel"); }
-    plus(on, Math.round(d.points[1] * (d.points[1] > 0 ? fois : 1))); J[on]!.c.duelsJoues++; if (d.gagne === 0) J[on]!.c.duelsPerdus++; if (d.gagne === 1) noter(J[on]!.c.gagnes, "duel");
+    if (d.points[1] > 0) for (const i of tient) plus(i, Math.round((d.points[1] * fois) / Math.sqrt(tient.length))); else plus(on, d.points[1]); J[on]!.c.duelsJoues++; if (d.gagne === 0) J[on]!.c.duelsPerdus++; if (d.gagne === 1) noter(J[on]!.c.gagnes, "duel");
     ev.push(d.gagne === null ? { k: "egalite", s: first, o: on } : { k: team.length > 1 && d.gagne === 0 ? "duel-equipe" : "duel", s: d.gagne === 0 ? first : on, o: d.gagne === 0 ? on : first, n: Math.round(Math.max(...d.points) * (d.gagne === 0 ? fois / Math.sqrt(team.length) : fois)) });
     const win = d.gagne === 0 ? first : on, lose = d.gagne === 0 ? on : first; if (d.gagne !== null && J[lose]!.relique && !J[win]!.relique) { J[lose]!.relique = false; J[win]!.relique = true; ev.push({ k: "relique-volee", s: win, o: lose }); }
   }
@@ -200,11 +204,11 @@ function resoudre(prev: BarrieresState, moves: Move<BarrieresChoice>[], r: Rng):
     const j = J[i]!, z = j.colonie, a = rep.get(i)!, d = diff(prev, z), good = ok(i), won = (k: Affrontement, n: number, e = k as string) => { plus(i, n); noter(j.c.gagnes, k); ev.push({ k: e, s: i, t: z, n }); };
     if (good && c.act !== "aller" && c.act !== "mosaique") noter(j.c.matieres, sujet(prev, z).subject);
     if (["duel", "equipe", "aller"].includes(c.act)) continue;
-    if (c.act === "conditions") { const n = conditions(s.g, c.handicap!, c.handicap === "plus-dur" ? levelOf(d + 1) : d, a, j.profil); if (n > 0) won("conditions", n); else { plus(i, n); ev.push({ k: "conditions-ratees", s: i, t: z, n: -n }); } continue; }
-    if (c.act === "survie") { if (good) { j.serie++; j.cagnotte += gain(s.g, "survie", d, a) * j.serie; ev.push({ k: "survit", s: i, n: j.cagnotte }); } else { ev.push({ k: "chute", s: i, n: j.cagnotte }); j.serie = 0; j.cagnotte = 0; } continue; }
+    if (c.act === "conditions") { const n = conditions(s.g, c.handicap!, HANDICAP[c.handicap!].dur ? levelOf(d + 1) : d, a, j.profil); if (n > 0) won("conditions", n); else ev.push({ k: "conditions-ratees", s: i, t: z }); continue; }
+    if (c.act === "survie") { if (good) { j.serie++; j.cagnotte += gain(s.g, "survie", d, a) * j.serie; ev.push({ k: "survit", s: i, n: j.cagnotte }); } else { ev.push({ k: "chute", s: i, n: j.cagnotte }); j.serie = 0; } continue; }
     if (!good) { ev.push({ k: "rate", s: i, t: z }); continue; }
     if (c.act === "mission") { let n = gain(s.g, "mission", d, a) * (actives(s.lois, "mission").some((l) => l.v.a === z) ? 1.5 : 1); if (s.evenement?.k === "offrande" && s.evenement.colonie === z && !offert) { offert = true; n += 15; ev.push({ k: "offrande", s: i, t: z, n: 15 }); } n = Math.round(n); plus(i, n); ev.push({ k: "mission", s: i, t: z, n }); }
-    if (c.act === "territoire") { const zone = s.zones[z]!, key = camp(s, i); zone.prises[key] = (zone.prises[key] ?? 0) + (j.profil === "batisseur" ? 2 : 1); won("territoire", gain(s.g, "territoire", d, a, { profil: j.profil })); }
+    if (c.act === "territoire") { const zone = s.zones[z]!, key = porte(i) ? camp(s, i) : `j${i}`; zone.prises[key] = (zone.prises[key] ?? 0) + (j.profil === "batisseur" ? 2 : 1); won("territoire", gain(s.g, "territoire", d, a, { profil: j.profil })); }
     if (c.act === "defense") won("defense", gain(s.g, "defense", levelOf(d + 1), a));
     if (c.act === "mosaique") won("mosaique", gain(s.g, "mosaique", d, a, { profil: j.profil }));
     if (c.act === "embuscade") { s.pieges = s.pieges.filter((p) => p.par !== i); s.pieges.push({ par: i, colonie: z }); plus(i, 3); ev.push({ k: "piege", s: i, t: z, to: [i, ...(allianceDe(s.alliances, i)?.membres ?? [])] }); }
@@ -215,13 +219,13 @@ function resoudre(prev: BarrieresState, moves: Move<BarrieresChoice>[], r: Rng):
   // ── déplacements : la barrière se juge à l'arrivée
   for (const [i, c] of choix) if (c.act === "aller") { const to = c.to!; if (!ok(i)) { ev.push({ k: "barriere", s: i, t: to }); continue; } if (!passe(prev, i, to)) continue; J[i]!.colonie = to; noter(J[i]!.c.colonies, to); ev.push({ k: "franchit", s: i, t: to }); piege(i, to); }
 
-  // ── territoires et reliques rapportent à la fin de la manche
+  // ── territoires et reliques rapportent à la fin de la manche, à qui l'a réussie
   s.zones.forEach((z, t) => {
     for (const k of Object.keys(z.prises)) if (!duCamp(s, k).length) delete z.prises[k];
     const top = Object.entries(z.prises).sort((a, b) => b[1] - a[1]), now = top.length && (top.length < 2 || top[0]![1] > top[1]![1]) ? top[0]![0] : z.tenue && z.prises[z.tenue] !== undefined ? z.tenue : null;
-    if (now && now !== z.tenue) ev.push({ k: "tenue", s: duCamp(s, now)[0]!, t }); z.tenue = now; if (now) for (const i of duCamp(s, now)) J[i]!.points += s.r.territoire;
+    if (now && now !== z.tenue) ev.push({ k: "tenue", s: duCamp(s, now)[0]!, t }); z.tenue = now; if (now) for (const i of duCamp(s, now)) if (ok(i)) J[i]!.points += s.r.territoire;
   });
-  for (const j of J) if (j.relique) j.points += s.r.relique;
+  for (const [i, j] of J.entries()) if (j.relique && ok(i)) j.points += s.r.relique;
 
   // ── fin, ou manche suivante
   if (s.round >= s.rounds) {

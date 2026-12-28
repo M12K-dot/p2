@@ -15,10 +15,10 @@ export const ExorcismeRules = z.object({
   rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(10).default(7),
   plagues: z.int().min(2).max(5).default(3), shortPlagues: z.int().min(1).max(3).default(2),
   /** Vie d'un fléau, par joueur. */
-  toughness: z.number().min(8).max(60).default(31), power: z.int().min(5).max(20).default(10),
+  toughness: z.number().min(8).max(60).default(26), power: z.int().min(5).max(20).default(10),
   accord: z.number().min(1).max(2).default(1.25), aura: z.number().min(1).max(2).default(1.4),
   /** Cercle de protection, par joueur. */
-  circle: z.number().min(1).max(8).default(3), feed: z.int().min(0).max(20).default(5),
+  circle: z.number().min(1).max(8).default(3), feed: z.int().min(0).max(20).default(5), /** Ce qu'une attaque enlève au cercle, par joueur. */ assault: z.number().min(0.1).max(2).default(0.5),
 });
 type R = z.infer<typeof ExorcismeRules>;
 type Plague = { nature: number; hp: number; max: number; signs: number[]; tried: Tried[]; changed: boolean };
@@ -66,7 +66,8 @@ export const exorcisme: Engine<ExorcismeState, ExorcismeChoice, ExorcismeView, R
       if (ok.length >= 2) ev.push({ k: "accord", t: seal, n: ok.length });
       for (const m of here) {
         const a = s.agents[m.seat]!;
-        if (!hit(m)) { a.aura = false; s.circle--; ev.push({ k: "sceau-brise", s: m.seat, t: seal }); continue; }
+        // un sceau raté s'éteint dans la main : rien ne part, rien ne se perd
+        if (!hit(m)) { ev.push({ k: "sceau-brise", s: m.seat, t: seal }); continue; }
         const d = Math.round(s.r.power * m.strength * eff * (ok.length >= 2 ? s.r.accord : 1) * (a.aura ? s.r.aura : 1));
         a.aura = false; a.right++; a.points += d; p.hp -= d;
         ev.push({ k: eff === 2 ? "frappe-juste" : eff === 1 ? "frappe" : "frappe-avalee", s: m.seat, t: seal, n: d });
@@ -79,12 +80,12 @@ export const exorcisme: Engine<ExorcismeState, ExorcismeChoice, ExorcismeView, R
     }
     let done = false, won = false;
     if (p.hp <= 0) {
-      p.hp = 0; for (const a of s.agents) a.points += 6;
+      p.hp = 0; for (const m of moves) if (hit(m)) s.agents[m.seat]!.points += 6;
       ev.push({ k: "apaise", t: p.nature, n: s.at + 1 });
       if (s.at + 1 >= s.plagues.length) done = won = true;
       else { s.at++; s.circle = Math.min(s.circleMax, s.circle + Math.ceil(n / 2)); ev.push({ k: "arrive", n: s.at + 1 }); }
     } else {
-      if (!stunned) { const d = Math.max(1, Math.round(n / 3)); s.circle -= d; ev.push({ k: "assaut", n: d }); } else ev.push({ k: "etourdi" });
+      if (!stunned) { const d = Math.max(1, Math.round(n * s.r.assault)); s.circle -= d; ev.push({ k: "assaut", n: d }); } else ev.push({ k: "etourdi" });
       if (s.variant === "changeant" && !p.changed && p.hp <= p.max / 2) { p.changed = true; p.nature = (p.nature + 2) % N; p.signs = [signsOf(p.nature)[s.round % 2]!]; p.tried = []; ev.push({ k: "change" }); }
     }
     s.circle = Math.max(0, s.circle);

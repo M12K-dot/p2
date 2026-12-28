@@ -91,7 +91,7 @@ export class BarrieresScene extends SceauxScene {
     const solo = ev.filter((e) => ["mission", "territoire", "defense", "mosaique", "conditions", "conditions-ratees", "survit", "chute", "encaisse", "rate", "capture", "trop-tard", "piege", "offrande", "relique-volee", "survie", "chantier", "enquete", "sauvetage", "coup-au-roi", "evasion"].includes(e.k));
     await Promise.all(solo.map(async (e, i) => {
       await this.pas(i, solo.length); const a = of(e.s), close = near(e.s), bad = ["rate", "chute", "conditions-ratees", "trop-tard"].includes(e.k);
-      if (bad) { if (close) { this.o.sound("rate"); this.chiffre(a.x, a.y, "×", T.corail, 20); } return; }
+      if (bad) { if (close) this.rate(a); return; }
       if (e.k === "capture" && close) { this.o.sound("apaise"); const g = this.img("eclat", this.W * 0.93, this.sol, 0.5).setDepth(690); await this.move(g, { x: a.x, y: a.y }, 380, "Quad.easeIn"); g.destroy(); }
       if (e.k === "relique-volee" && close) { this.o.sound("forte"); const b = of(e.o), g = this.img("eclat", b.x, b.y, 0.4).setDepth(690); await this.move(g, { x: a.x, y: a.y }, 320); g.destroy(); return; }
       if (e.k === "coup-au-roi") { const top = { x: this.W / 2, y: this.sol - Math.min(this.H * 0.56, this.W * 0.62) * 0.4 }; await this.lancer(`sceau-${(e.s ?? 0) % 5}-on`, a, top, { u, c: String((e.s ?? 0) % 5) }); this.o.sound("forte"); this.onde(top.x, top.y, 80, T.orchidee); this.eclats(top.x, top.y, "o", 12); this.chiffre(top.x, top.y - 10, `-${e.n}`, "#ff9ad0", 30); if (e.s === me) this.secoue(6); return; }

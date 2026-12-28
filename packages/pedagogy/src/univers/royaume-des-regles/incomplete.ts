@@ -43,7 +43,7 @@ export const incomplete = mode<IncompleteState, IncompleteChoice, IncompleteView
   rules: Rules, variants: ["classique", "indiscret"], seats: { min: 1, max: 30, fill: 3 },
   setup(o, r, b) { const n = o.short ? o.rules.shortAvis : o.rules.avis; return { ...b, r: o.rules, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topics: drawTopics(o.topics, DONNEES + 1, r), cas: r.shuffle(range(DOSSIERS.length)).slice(0, n).map((d) => cas(d, r)), b: o.seats.map(() => ({ k: 0, vues: o.variant === "indiscret" ? [r.int(0, DONNEES - 1)] : [], justes: 0, pts: 0, avis: [] })) }; },
   active: (s, i) => s.b[i]!.k < s.cas.length,
-  check(s, i, raw) { if (field(raw, "tranche") !== undefined) return { tranche: nombre(raw, "tranche", 0, CHOIX - 1) }; const demande = nombre(raw, "demande", 0, DONNEES - 1); if (s.b[i]!.vues.includes(demande)) throw new RuleError("deja-connu"); return { demande }; },
+  check(s, i, raw) { if (field(raw, "tranche") !== undefined) return { tranche: nombre(raw, "tranche", 0, CHOIX - 1) }; const demande = nombre(raw, "demande", 0, DONNEES - 1); if (s.b[i]!.vues.includes(demande)) throw new RuleError("donnee-connue"); return { demande }; },
   demand: (s, _i, c) => ({ topic: s.topics["demande" in c ? c.demande : DONNEES]!.id, difficulty: s.base }),
   bot(s, i, r) {
     const me = s.b[i]!, c = s.cas[me.k]!, u = DOSSIERS[c.d]!.utiles.filter((x) => !me.vues.includes(x)), presse = s.rounds - s.round < (s.cas.length - me.k) * 2;

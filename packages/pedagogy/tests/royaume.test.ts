@@ -110,6 +110,10 @@ describe("Le Créateur de jeu", () => {
     s = go(e, s, [mv(3, { defi: 1 }), mv(2, { defi: 1 }), mv(1, { defi: 2 }, 1, 0.5)]).state; expect(s.pts[3]).toBe(3); expect(s.pts[1]).toBe(2 * 4 + 2); s = go(e, s, [mv(3, { defi: 0 })]).state; expect(s.pts[3]).toBe(3 + 4);
     expect(() => e.check(s, 0, { voix: 0 })).toThrow("ton-defi"); const before = s.pts[1]!, r = go(e, s, [mv(0, { voix: 1 }), mv(2, { voix: 1 }), mv(3, { voix: 0 })]); expect(r.state.pts[1]).toBe(before + 6); expect(kinds(r.events)).toEqual(expect.arrayContaining(["defi-prefere", "defi-aime"]));
   });
+  it("« exposition » : rien ne trahit l'auteur d'un défi avant le vote", () => {
+    let s = start<CreateurState>(e, 3, { variant: "exposition" }); const p = go(e, s, [mv(0, bloc()), mv(1, bloc({ niveau: 3 })), mv(2, bloc({ niveau: 1, part: 2 }))]); s = p.state; expect(p.events.every((x) => x.n === undefined)).toBe(true); const k = s.defis.findIndex((d) => d.de === 1); expect(V<royaume.CreateurView>(e, s).defis[k]!.de).toBe(-1);
+    const r = go(e, s, [mv(0, { defi: k })]); expect(r.state.pts).toEqual([3, 0, 0]); expect(r.events[0]).not.toHaveProperty("o"); s = go(e, r.state, []).state; const f = go(e, s, []); expect(f.state.pts[1]).toBe(5); expect(kinds(f.events)).toContain("auteur");
+  });
   it("une part ne dépasse jamais le budget des blocs", () => { const s = start<CreateurState>(e, 2); expect(() => e.check(s, 0, bloc({ part: 6 }))).toThrow(RuleError); expect(() => e.check(s, 0, bloc({ part: 6, piege: "sans-indice" }))).not.toThrow(); expect(() => e.check(s, 0, bloc({ part: 0 }))).toThrow(RuleError); });
 });
 
@@ -176,7 +180,7 @@ describe("Le Jeu à information incomplète", () => {
     for (const [d, x] of DOSSIERS.entries()) for (let i = 1; i < 60; i++) { const c = cas(d, new Rng(i * 13 + d)), v = c.x.map(x.vaut); expect(v.filter((y) => y === Math.max(...v))).toHaveLength(1); expect(v[c.bon]).toBe(Math.max(...v)); expect(c.x.every((o) => o.length === 5 && o.every((n) => Number.isInteger(n) && n >= 0))).toBe(true); const flou = c.x.map((o) => x.vaut(o.map((n, k) => (x.utiles.includes(k) ? n : 1)))); expect(flou.indexOf(Math.max(...flou))).toBe(c.bon); }
   });
   it("une donnée demandée n'est montrée qu'à soi ; moins on demande, plus l'avis vaut", () => {
-    let s = start<IncompleteState>(e, 2); s = go(e, s, [mv(0, { demande: 2 }), mv(1, { demande: 0 }, 0)]).state; const v = V<royaume.IncompleteView>(e, s); expect(v.donnees.map((x) => x !== null)).toEqual([false, false, true, false, false]); expect(V<royaume.IncompleteView>(e, s, 1).donnees.every((x) => x === null)).toBe(true); expect(v.vaut).toBe(12); expect(() => e.check(s, 0, { demande: 2 })).toThrow("deja-connu"); expect(JSON.stringify(v)).not.toMatch(/bon":\d/);
+    let s = start<IncompleteState>(e, 2); s = go(e, s, [mv(0, { demande: 2 }), mv(1, { demande: 0 }, 0)]).state; const v = V<royaume.IncompleteView>(e, s); expect(v.donnees.map((x) => x !== null)).toEqual([false, false, true, false, false]); expect(V<royaume.IncompleteView>(e, s, 1).donnees.every((x) => x === null)).toBe(true); expect(v.vaut).toBe(12); expect(() => e.check(s, 0, { demande: 2 })).toThrow("donnee-connue"); expect(JSON.stringify(v)).not.toMatch(/bon":\d/);
     const r = go(e, s, [mv(0, { tranche: s.cas[0]!.bon }), mv(1, { tranche: (s.cas[0]!.bon + 1) % 4 })]); expect(r.state.b.map((b) => [b.pts, b.k, b.justes])).toEqual([[12, 1, 1], [0, 1, 0]]);
   });
   it("deux avis justes sur trois gagnent", () => { let s = start<IncompleteState>(e, 1); const bon = (k: number, ok: boolean) => ({ tranche: (s.cas[k]!.bon + (ok ? 0 : 1)) % 4 }); s = go(e, s, [mv(0, bon(0, true))]).state; s = go(e, s, [mv(0, bon(1, false))]).state; const r = go(e, s, [mv(0, bon(2, true))]); expect(r.outcome).toMatchObject({ won: true, reason: "reine-conseillee" }); });

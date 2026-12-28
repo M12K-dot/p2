@@ -1,0 +1,70 @@
+/** Textes du Royaume des Règles. Même règle que univers.ts : l'anglais fournit les mêmes clés. */
+import { dossiersEn, dossiersFr, mondesEn, mondesFr } from "./royaume-mondes";
+import { modesEn, modesFr } from "./royaume-modes";
+
+type L = readonly string[];
+const s = (n: number, one = "", many = "s") => (n > 1 ? many : one);
+const pl = (n: number, one = "", many = "s") => (n === 1 ? one : many);
+
+export const royaumeFr = {
+  lang: "fr" as "fr" | "en", colon: " : ", name: "Le Royaume des Règles", tag: "Un royaume de bois peint où chaque porte a sa loi, et où l'on a le droit de changer les lois.",
+  ranks: ["Pion", "Page", "Cavalier", "Fou du roi", "Tour", "Régent", "Maître des règles"] as L, queen: "Dame Oblique", nul: "Nul",
+  intro: [
+    { t: "Le Royaume des Règles", x: "Au milieu d'un damier sans fin, il y a un royaume de bois peint. Ici, rien n'est interdit sans raison." },
+    { t: "Dame Oblique", x: "Sa reine marche toujours en diagonale. Elle dit que la ligne droite manque d'idées." },
+    { t: "Nul", x: "Nul est un dé sans aucun point. On peut le lancer autant qu'on veut : ici, rien n'arrive par hasard." },
+    { t: "Ton pion", x: "Tu entres comme tout le monde, par la première case. Lis la règle, joue avec, puis change-la." },
+  ],
+  skip: "Passer", next: "Suite", replayIntro: "Revoir l'arrivée au royaume",
+  sound: { title: "Son", effects: "Bruits", music: "Musique", ask: "Avec ou sans le son ?", on: "Avec le son", off: "Sans le son" },
+  hub: { hello: (n: string) => `Bienvenue, ${n}.`, pick: "Sur quelle case te poses-tu ?", live: "Parties en cours", resume: "Reprendre", waiting: "On t'attend", classMatch: (c: string) => `Partie de ${c}`, levelMatch: (n: number) => `${n} pion${s(n)} déjà en place`, join: "Entrer", played: (n: number, w: number) => (n ? `${n} partie${s(n)}, ${w} gagnée${s(w)}` : "Jamais jouée"), file: "Mon coffre", back: "Quitter le royaume", wall: "Les quinze cases du royaume", code: "J'ai un code de partie", codeLabel: "Code à 6 signes", joinCode: "Rejoindre", tour: "La case dorée" },
+  file: { title: "Mon coffre", points: (n: number) => `${n} point${s(n)} de malice`, next: (n: number, r: string) => `Encore ${n} pour devenir ${r}`, top: "Le plus haut rang. Le royaume joue selon tes règles.", items: "Pièces gagnées", noItems: "Une pièce t'attend pour chaque jeu gagné. Le coffre est vide pour l'instant.", how: "La malice compte chaque réponse donnée, chaque réponse juste, les parties gagnées et celles jouées à plusieurs. Elle ne baisse jamais.", stars: (n: number) => `${n} étoile${s(n)} sur 3` },
+  prep: {
+    title: "Préparer la partie", rules: "La règle du jeu", win: "Tu gagnes si", lose: "Tu perds si", who: "Avec qui ?", solo: "Seul", soloHint: "Sans horloge, à ton rythme.", level: "Avec ma classe de niveau", levelHint: (l: string) => `Un autre élève de ${l} peut te rejoindre. Départ dans 40 secondes.`, code: "Avec un code", codeHint: "Tu donnes le code à tes camarades.",
+    fill: "Des guerriers de l'arène prennent les places libres.", miss: "Une réponse ratée ne fait rien bouger et n'enlève aucun point.", missTeam: "En équipe, les guerriers de ton camp attendent qu'un élève réponde juste.", tokens: "Les jetons et les écus sont des points du jeu. Ils ne s'achètent pas.",
+    subjects: "Matières", all: "Toutes", chapters: (n: number) => (n ? `${n} chapitre${s(n)} choisi${s(n)}` : "Tous les chapitres"), pickChapters: "Choisir des chapitres", variant: "Variante", difficulty: "Difficulté", levels: ["Douce", "Franche", "Rude"] as L, length: "Durée", short: "Courte", long: "Complète", clock: "Temps par manche", clocks: { 0: "Sans limite", 90: "1 min 30", 150: "2 min 30", 240: "4 min" } as Record<number, string>,
+    start: "Jouer", open: "Ouvrir la partie", find: "Chercher des joueurs", soon: "On installe les pièces", more: "Régler la partie", noQuestion: "Ta classe n'a pas encore d'exercices pour jouer ici. Reviens bientôt.",
+  },
+  lobby: { title: "Autour du plateau", code: "Code à donner", copy: "Copier", copied: "Copié", waitHost: "La personne qui a ouvert la partie donne le départ.", teacher: "Ton enseignant donne le départ.", starts: "Départ dans", go: "Lancer la partie", change: "Changer de camp", count: (n: number) => `${n} pion${s(n)} en place`, leave: "Quitter", you: "Toi" },
+  camps: ["Camp Lagune", "Camp Mandarine"] as L, count: ["La règle", "3", "2", "1", "Jouez"] as L,
+  play: {
+    round: (a: number, b: number) => `Manche ${a} sur ${b}`, left: "Temps", notebook: "À toi de jouer", tap: "Touche le plateau, ou choisis ici.", confirm: "Valider", send: "Répondre", answer: "Réponds juste pour que ton coup compte", judging: "Correction", ok: "Réussi", half: "À moitié", ko: "Raté", seeRound: "Voir la manche", goOn: "Continuer", wait: "Ton coup est posé. On attend les autres.", ready: (a: number, b: number) => `${a} sur ${b} prêts`, out: "Tu as fini. Les autres jouent encore.", watch: "Tu regardes la partie.", report: "La manche", quiet: "Rien n'a bougé.", hurry: "À la fin du temps, ton tour passe.",
+    leave: "Quitter la partie", leaveSure: "Un guerrier de l'arène prendra ta suite, et ta place reste gardée. Quitter ?", leaveSolo: "Quitter arrête la partie pour de bon. Pour la reprendre plus tard, choisis la pause.", pause: "Faire une pause", stay: "Rester", yesLeave: "Quitter", cancelled: "Cette partie n'a pas pu commencer.", relayed: "Un guerrier a joué à ta place. Tu peux reprendre maintenant.", lost: "Connexion perdue. On réessaie.", signals: "Dire quelque chose", signal: ["Je m'en occupe", "Bien vu", "Attention", "On y est presque", "Merci"] as L, you: "Toi", missed: "Raté", held: "Ton camp attend",
+  },
+  end: {
+    win: "Partie gagnée", lose: "Partie perdue", draw: "Égalité", elsewhere: "Quelqu'un d'autre l'emporte cette fois.", xp: (n: number) => `${n} XP`, merit: (n: number) => `${n} de malice`, rankUp: (r: string) => `Nouveau rang : ${r}`, review: "Les notions vues", right: (a: number, b: number) => `${a} juste${s(a)} sur ${b}`, lesson: "Revoir la leçon", again: "Rejouer", other: "Une autre case", table: "Le classement", points: "points", loseNote: "Une partie perdue rapporte quand même : ce que tu as revu reste.", rest: "Tu joues depuis un bon moment. Une pause aide à retenir ce que tu viens d'apprendre.", solution: "Ce qui était caché", score: "Résultat",
+  },
+  ...modesFr, mondes: mondesFr, dossiers: dossiersFr,
+};
+export type RoyaumeTexte = typeof royaumeFr;
+
+export const royaumeEn: RoyaumeTexte = {
+  lang: "en", colon: ": ", name: "The Kingdom of Rules", tag: "A painted wooden kingdom where every door has its law, and where you are allowed to change the laws.",
+  ranks: ["Pawn", "Page", "Knight", "Jester", "Rook", "Regent", "Master of rules"], queen: "Dame Oblique", nul: "Nul",
+  intro: [
+    { t: "The Kingdom of Rules", x: "In the middle of an endless chequerboard stands a kingdom of painted wood. Nothing is forbidden here without a reason." },
+    { t: "Dame Oblique", x: "Its queen always walks on the diagonal. She says straight lines have no ideas." },
+    { t: "Nul", x: "Nul is a die without a single dot. Roll it as often as you like: nothing happens by chance here." },
+    { t: "Your pawn", x: "You come in like everyone else, by the first square. Read the rule, play with it, then change it." },
+  ],
+  skip: "Skip", next: "Next", replayIntro: "Watch the arrival again",
+  sound: { title: "Sound", effects: "Effects", music: "Music", ask: "With or without sound?", on: "With sound", off: "Without sound" },
+  hub: { hello: (n) => `Welcome, ${n}.`, pick: "Which square do you land on?", live: "Games in progress", resume: "Resume", waiting: "Waiting for you", classMatch: (c) => `${c} game`, levelMatch: (n) => `${n} pawn${pl(n)} already in place`, join: "Enter", played: (n, w) => (n ? `${n} game${pl(n)}, ${w} won` : "Never played"), file: "My chest", back: "Leave the kingdom", wall: "The fifteen squares of the kingdom", code: "I have a game code", codeLabel: "6-character code", joinCode: "Join", tour: "The golden square" },
+  file: { title: "My chest", points: (n) => `${n} wit point${pl(n)}`, next: (n, r) => `${n} more to become ${r}`, top: "The highest rank. The kingdom plays by your rules.", items: "Pieces won", noItems: "A piece is waiting for you for each game you win. The chest is empty for now.", how: "Wit counts every answer given, every right answer, games won, and games played with others. It never goes down.", stars: (n) => `${n} star${pl(n)} out of 3` },
+  prep: {
+    title: "Set up the game", rules: "The rule of the game", win: "You win if", lose: "You lose if", who: "With whom?", solo: "Alone", soloHint: "No clock, at your own pace.", level: "With my class level", levelHint: (l) => `Another ${l} student can join you. Starts in 40 seconds.`, code: "With a code", codeHint: "You give the code to your classmates.",
+    fill: "Arena warriors take the free seats.", miss: "A missed answer moves nothing and takes no points away.", missTeam: "In teams, the warriors on your side wait for a student to answer right.", tokens: "Tokens and crowns are points in the game. They can't be bought.",
+    subjects: "Subjects", all: "All", chapters: (n) => (n ? `${n} chapter${pl(n)} chosen` : "All chapters"), pickChapters: "Choose chapters", variant: "Variant", difficulty: "Difficulty", levels: ["Gentle", "Fair", "Tough"], length: "Length", short: "Short", long: "Full", clock: "Time per round", clocks: { 0: "No limit", 90: "1 min 30", 150: "2 min 30", 240: "4 min" },
+    start: "Play", open: "Open the game", find: "Look for players", soon: "Setting up the pieces", more: "Adjust the game", noQuestion: "Your class has no exercises to play here yet. Come back soon.",
+  },
+  lobby: { title: "Around the board", code: "Code to share", copy: "Copy", copied: "Copied", waitHost: "The person who opened the game starts it.", teacher: "Your teacher starts it.", starts: "Starts in", go: "Start the game", change: "Change sides", count: (n) => `${n} pawn${pl(n)} in place`, leave: "Leave", you: "You" },
+  camps: ["Team Lagoon", "Team Tangerine"], count: ["The rule", "3", "2", "1", "Play"],
+  play: {
+    round: (a, b) => `Round ${a} of ${b}`, left: "Time", notebook: "Your move", tap: "Touch the board, or choose here.", confirm: "Confirm", send: "Answer", answer: "Answer right so your move counts", judging: "Marking", ok: "Right", half: "Half right", ko: "Missed", seeRound: "See the round", goOn: "Continue", wait: "Your move is in. Waiting for the others.", ready: (a, b) => `${a} of ${b} ready`, out: "You are done. The others are still playing.", watch: "You are watching the game.", report: "The round", quiet: "Nothing moved.", hurry: "When time runs out, your turn passes.",
+    leave: "Leave the game", leaveSure: "An arena warrior will take over, and your seat stays yours. Leave?", leaveSolo: "Leaving ends the game for good. To pick it up later, choose the break.", pause: "Take a break", stay: "Stay", yesLeave: "Leave", cancelled: "This game couldn't start.", relayed: "A warrior played for you. You can take over now.", lost: "Connection lost. Trying again.", signals: "Say something", signal: ["I'll handle it", "Well spotted", "Watch out", "Nearly there", "Thanks"], you: "You", missed: "Missed", held: "Your side waits",
+  },
+  end: {
+    win: "Game won", lose: "Game lost", draw: "A tie", elsewhere: "Someone else takes it this time.", xp: (n) => `${n} XP`, merit: (n) => `${n} wit`, rankUp: (r) => `New rank: ${r}`, review: "What you practised", right: (a, b) => `${a} right out of ${b}`, lesson: "Go over the lesson", again: "Play again", other: "Another square", table: "The standings", points: "points", loseNote: "A lost game still pays: what you went over stays with you.", rest: "You have been playing for a good while. A break helps you remember what you have just learned.", solution: "What was hidden", score: "Result",
+  },
+  ...modesEn, mondes: mondesEn, dossiers: dossiersEn,
+};

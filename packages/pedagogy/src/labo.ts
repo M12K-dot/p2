@@ -22,8 +22,8 @@ export type LabGrade = { ok: boolean; score: number; given: string; expected: st
 const Tone = z.enum(["ink", "sun", "clay", "leaf", "mute", "line", "soft", "red", "blue", "white", "none"]);
 export type Tone = z.infer<typeof Tone>;
 const Shape = z.union([
-  z.object({ d: z.string().max(900), stroke: Tone.optional(), fill: Tone.optional(), w: z.number().optional(), dash: z.boolean().optional() }),
-  z.object({ text: z.string().max(60), x: z.number(), y: z.number(), size: z.number().optional(), at: z.enum(["start", "middle", "end"]).optional(), tone: Tone.optional() }),
+  z.object({ d: z.string().max(3200), stroke: Tone.optional(), fill: Tone.optional(), w: z.number().optional(), dash: z.boolean().optional() }),
+  z.object({ text: z.string().max(60), x: z.number(), y: z.number(), size: z.number().optional(), at: z.enum(["start", "middle", "end"]).optional(), tone: Tone.optional(), /** Liseré blanc : le mot se lit par-dessus un dessin. */ halo: z.boolean().optional() }),
 ]);
 export type Shape = z.infer<typeof Shape>;
 const Pic = z.array(Shape).max(80);
@@ -44,11 +44,14 @@ const Place = z.object({
   chips: z.array(z.object({ id: z.string().regex(/^[a-z]$/), label: z.string().min(1).max(80), color: z.string().max(9).optional() })).min(2).max(12),
   /** Zone → étiquettes. Une étiquette absente est un intrus. */
   expected: z.record(z.string(), z.string()),
+  /** Texte à trous : « {1} » est l'emplacement n° 1. Les zones se dessinent alors dans la phrase. */
+  text: z.string().max(1400).optional(),
   /** Une même étiquette peut servir plusieurs fois (anneaux de couleur). */
   reuse: z.boolean().default(false),
   /** Étiquette → pourquoi elle va là. */
   why: z.record(z.string(), z.string().max(220)).default({}),
-}).refine((s) => Object.entries(s.expected).every(([k, v]) => s.spots.some((p) => p.id === k) && v.split(",").filter(Boolean).every((c) => s.chips.some((x) => x.id === c))), "étiquette ou zone inconnue");
+}).refine((s) => Object.entries(s.expected).every(([k, v]) => s.spots.some((p) => p.id === k) && v.split(",").filter(Boolean).every((c) => s.chips.some((x) => x.id === c))), "étiquette ou zone inconnue")
+  .refine((s) => s.text === undefined || s.spots.every((p) => s.text!.split(`{${p.id}}`).length === 2), "texte à trous : chaque trou une fois");
 
 const parsePlace = (raw: string) => new Map(raw.split(";").filter(Boolean).map((p) => { const [k, v] = p.split("="); return [k ?? "", (v ?? "").split(",").filter(Boolean)] as const; }));
 function gradePlace(s: z.infer<typeof Place>, raw: string): LabGrade {
@@ -473,13 +476,33 @@ function gradeCells(s: z.infer<typeof Cells>, raw: string): LabGrade {
   return { ok: false, score: wrong === 1 ? 0.5 : 0, given: n(raw), expected: n(s.expected), fb: [`${wrong} case${wrong > 1 ? "s" : ""} à corriger.`, `${wrong} square${wrong > 1 ? "s" : ""} to fix.`] };
 }
 
+// ───────── 19. toucher les bons mots d'un texte ─────────
+
+const Touche = z.object({
+  type: z.literal("TOUCHE"),
+  /** Une ligne par phrase, un élément par mot ou groupe de mots à toucher d'un bloc. */
+  lines: z.array(z.array(z.string().min(1).max(60)).min(1)).min(1).max(8),
+  /** Un chiffre par mot, dans l'ordre de lecture : 1, il faut le toucher. */
+  expected: z.string().regex(/^[01]+$/).refine((x) => x.includes("1") && x.includes("0"), "rien à chercher"),
+}).refine((s) => s.expected.length === s.lines.flat().length && s.expected.length <= 120, "un chiffre par mot");
+const bare = (w: string) => w.replace(/^[«"“(\s]+|[»"”),.;:!?…\s]+$/g, "") || w;
+function gradeTouche(s: z.infer<typeof Touche>, raw: string): LabGrade {
+  if (!/^[01]+$/.test(raw) || raw.length !== s.expected.length || !raw.includes("1")) return { unreadable: ["Touche au moins un mot.", "Tap at least one word."] };
+  const words = s.lines.flat(), of = (v: string) => words.filter((_, i) => v[i] === "1").map(bare).join(" · "), given = of(raw), expected = of(s.expected);
+  const want = [...s.expected].filter((c) => c === "1").length, good = [...raw].filter((c, i) => c === "1" && s.expected[i] === "1").length, extra = [...raw].filter((c, i) => c === "1" && s.expected[i] === "0").length;
+  if (good === want && !extra) return { ok: true, score: 1, given, expected };
+  const miss = want - good, n = (k: number, one: string, many: string) => `${k} ${k > 1 ? many : one}`;
+  const fr = [miss ? `${n(miss, "réponse oubliée", "réponses oubliées")}` : "", extra ? `${n(extra, "mot touché en trop", "mots touchés en trop")}` : ""].filter(Boolean).join(", "), en = [miss ? `${n(miss, "answer missed", "answers missed")}` : "", extra ? `${n(extra, "word tapped by mistake", "words tapped by mistake")}` : ""].filter(Boolean).join(", ");
+  return { ok: false, score: Math.max(0, (good - extra) / want) * 0.98, given, expected, fb: [`${fr[0]!.toUpperCase()}${fr.slice(1)}.`, `${en[0]!.toUpperCase()}${en.slice(1)}.`] };
+}
+
 // ───────── ensemble ─────────
 
-const ALL = [Place, Gauge, Vect, Plot, Balance, Count, Molecule, Circuit, Lever, Optic, Angle, Wave, Levels, Logic, Moves, Lab, PTable, Cells] as const;
+const ALL = [Place, Gauge, Vect, Plot, Balance, Count, Molecule, Circuit, Lever, Optic, Angle, Wave, Levels, Logic, Moves, Lab, PTable, Cells, Touche] as const;
 export const LabSpec = z.union(ALL);
 export type LabSpec = z.infer<typeof LabSpec>;
 export type LabSpecIn = z.input<typeof LabSpec>;
-export const LAB_TYPES = ["PLACE", "GAUGE", "VECT", "PLOT", "BALANCE", "COUNT", "MOLECULE", "CIRCUIT", "LEVER", "OPTIC", "ANGLE", "WAVE", "LEVELS", "LOGIC", "MOVES", "LAB", "PTABLE", "CELLS"] as const;
+export const LAB_TYPES = ["PLACE", "GAUGE", "VECT", "PLOT", "BALANCE", "COUNT", "MOLECULE", "CIRCUIT", "LEVER", "OPTIC", "ANGLE", "WAVE", "LEVELS", "LOGIC", "MOVES", "LAB", "PTABLE", "CELLS", "TOUCHE"] as const;
 const TYPES = new Set<string>(LAB_TYPES);
 export const isLab = (s: { type: string }): s is LabSpec => TYPES.has(s.type);
 
@@ -503,6 +526,7 @@ export function gradeLab(s: LabSpec, raw: string, en: boolean): LabGrade {
     case "LAB": return gradeDials([s.answer], raw, en);
     case "PTABLE": return gradePTable(s, raw, en);
     case "CELLS": return gradeCells(s, raw);
+    case "TOUCHE": return gradeTouche(s, raw);
   }
 }
 
@@ -515,7 +539,7 @@ export function idealLab(s: LabSpec): string {
     case "PLOT": case "BALANCE": return s.expected.join(",");
     case "COUNT": return s.items.map((i) => i.expected).join(",");
     case "MOLECULE": return s.expected[0]!;
-    case "CIRCUIT": case "LEVER": case "LEVELS": case "LOGIC": case "MOVES": case "CELLS": return s.expected;
+    case "CIRCUIT": case "LEVER": case "LEVELS": case "LOGIC": case "MOVES": case "CELLS": case "TOUCHE": return s.expected;
     case "OPTIC": return `${s.img.x};${s.img.h}`;
     case "ANGLE": return String(s.expected);
     case "WAVE": return s.mode === "loops" ? String(s.loops) : [s.amp, s.per, ...(s.shift === undefined ? [] : [s.shift])].join(";");
@@ -529,7 +553,7 @@ export function idealLab(s: LabSpec): string {
 type DialView = Omit<Dial, "expected" | "tol" | "pit"> & { digits: number };
 const dialView = ({ expected: _e, tol: _t, pit: _p, ...g }: Dial): DialView => ({ ...g, digits: digitsOf(g.step, g.min) });
 export type LabView =
-  | ({ kind: "place" } & Pick<z.infer<typeof Place>, "w" | "h" | "pic" | "spots" | "chips" | "reuse">)
+  | ({ kind: "place" } & Pick<z.infer<typeof Place>, "w" | "h" | "pic" | "spots" | "chips" | "reuse" | "text">)
   | { kind: "gauge"; gauges: DialView[]; pic?: Shape[]; w: number; h: number }
   | { kind: "vect"; cols: number; rows: number; pic: Shape[]; scale: string; arrows: { label: string; x: number; y: number; dx: number; dy: number; fixed: boolean; tone: Tone }[] }
   | { kind: "plot"; xs: string[]; xTitle: string; yTitle: string; ymin: number; step: number; n: number; digits: number; fixed: (number | null)[]; join: "line" | "smooth" }
@@ -546,11 +570,12 @@ export type LabView =
   | { kind: "moves"; play: "nuclide" | "scale" | "route"; start: string; target: string; limit: number; readout: boolean; moves: { id: string; label: string; da: number; dz: number; n: number; d: number }[]; from?: { a: number; z: number }; to?: { a: number; z: number } }
   | { kind: "lab"; skin: (typeof LAB_SKINS)[number]; control: z.infer<typeof Lab>["control"]; reads: z.infer<typeof Lab>["reads"]; flip?: { at: number; before: string; after: string }; answer: DialView }
   | { kind: "ptable"; cells: { z: number; sym: string; col: number; row: number }[]; cols: number; many: boolean }
-  | { kind: "cells"; cols: number; rows: number; pic: Shape[]; w: number; h: number };
+  | { kind: "cells"; cols: number; rows: number; pic: Shape[]; w: number; h: number }
+  | { kind: "touche"; lines: string[][]; /** Combien de mots chercher. */ count: number };
 
 export function labView(s: LabSpec): LabView {
   switch (s.type) {
-    case "PLACE": return { kind: "place", w: s.w, h: s.h, pic: s.pic, spots: s.spots, chips: s.chips, reuse: s.reuse };
+    case "PLACE": return { kind: "place", w: s.w, h: s.h, pic: s.pic, spots: s.spots, chips: s.chips, reuse: s.reuse, ...(s.text === undefined ? {} : { text: s.text }) };
     case "GAUGE": return { kind: "gauge", gauges: s.gauges.map(dialView), ...(s.pic ? { pic: s.pic } : {}), w: s.w, h: s.h };
     case "VECT": return { kind: "vect", cols: s.cols, rows: s.rows, pic: s.pic, scale: s.scale, arrows: s.arrows.map(({ mode: _m, ...a }) => (a.fixed ? a : { ...a, dx: 0, dy: 0 })) };
     case "PLOT": return { kind: "plot", xs: s.xs, xTitle: s.xTitle, yTitle: s.yTitle, ymin: s.ymin, step: s.step, n: s.n, digits: digitsOf(s.step, s.ymin), fixed: s.expected.map((k, i) => (s.given[i] ? k : null)), join: s.join };
@@ -568,5 +593,6 @@ export function labView(s: LabSpec): LabView {
     case "LAB": return { kind: "lab", skin: s.skin, control: s.control, reads: s.reads, ...(s.flip ? { flip: s.flip } : {}), answer: dialView(s.answer) };
     case "PTABLE": return { kind: "ptable", many: s.many, cols: s.max === 20 ? 8 : 18, cells: ELEMENTS.slice(0, s.max).map((e, i) => { const c = cellOf(i + 1); return { z: i + 1, sym: s.blind ? "" : e[0], col: s.max === 20 && c.col > 2 ? c.col - 10 : c.col, row: c.row }; }) };
     case "CELLS": return { kind: "cells", cols: s.cols, rows: s.rows, pic: s.pic, w: s.w, h: s.h };
+    case "TOUCHE": return { kind: "touche", lines: s.lines, count: [...s.expected].filter((c) => c === "1").length };
   }
 }

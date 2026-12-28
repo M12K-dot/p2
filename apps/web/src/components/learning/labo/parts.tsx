@@ -33,7 +33,7 @@ export function nf(x: number, digits: number, lang: Lang): string {
 export function Pic({ shapes }: { shapes: readonly Shape[] }) {
   return shapes.map((s, i) => ("d" in s
     ? <path key={i} d={s.d} fill={tone(s.fill)} stroke={tone(s.stroke)} strokeWidth={s.w ?? 2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash ? "6 5" : undefined} />
-    : <text key={i} x={s.x} y={s.y} fontSize={s.size ?? 13} textAnchor={s.at ?? "middle"} fill={tone(s.tone, INK)} fontWeight={600} style={{ fontFamily: "var(--font-sans)" }}>{s.text}</text>));
+    : <text key={i} x={s.x} y={s.y} fontSize={s.size ?? 13} textAnchor={s.at ?? "middle"} fill={tone(s.tone, INK)} {...(s.halo ? { stroke: "#fff", strokeWidth: 3.5, strokeLinejoin: "round" as const, paintOrder: "stroke" } : {})} fontWeight={600} style={{ fontFamily: "var(--font-sans)" }}>{s.text}</text>));
 }
 
 export function T({ x, y, children, size = 12, at = "middle", fill = MUTE, bold = false }: { x: number; y: number; children: ReactNode; size?: number; at?: "start" | "middle" | "end"; fill?: string; bold?: boolean }) {

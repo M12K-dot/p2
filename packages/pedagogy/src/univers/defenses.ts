@@ -14,8 +14,8 @@ import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, levelOf, rank
 export const DefensesRules = z.object({
   rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(10).default(6),
   shields: z.int().min(3).max(5).default(5), shortShields: z.int().min(2).max(4).default(3),
-  /** Solidité d'un bouclier, par agent. */
-  toughness: z.number().min(2).max(20).default(8), damage: z.int().min(5).max(20).default(10),
+  /** Solidité d'un bouclier, par agent. À 7,5, trois coups justes suffisent à quatre : qui répond toujours juste atteint le cœur, même mal entouré. */
+  toughness: z.number().min(2).max(20).default(7.5), damage: z.int().min(5).max(20).default(10),
   study: z.number().min(0.1).max(1).default(0.5), studyMax: z.int().min(1).max(3).default(2),
   shard: z.int().min(5).max(80).default(30), core: z.int().min(5).max(60).default(20),
 });

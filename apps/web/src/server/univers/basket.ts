@@ -53,7 +53,7 @@ async function load(tx: Tx, st: Place): Promise<Pool> {
   return { rows: out, chapters: chapters.filter((c) => used.has(c.id)).map((c) => ({ id: c.id, title: c.title, subject: c.subject.code })) };
 }
 
-const PLACE = new Set(["PLACE", "CELLS", "PTABLE", "COUNT", "SPOTS", "LOGIC"]), BUILD = new Set(["CIRCUIT", "LAB", "MOLECULE", "BALANCE", "MOVES", "SHAPE", "TREE"]);
+const PLACE = new Set(["PLACE", "CELLS", "TOUCHE", "PTABLE", "COUNT", "SPOTS", "LOGIC"]), BUILD = new Set(["CIRCUIT", "LAB", "MOLECULE", "BALANCE", "MOVES", "SHAPE", "TREE"]);
 const shapes = new Map<string, AnswerShape>();
 /** La façon de répondre d'un exercice : on le regarde une fois, elle ne change pas d'une graine à l'autre. */
 export function shapeOf(g: GeneratorKey, d: Difficulty): AnswerShape {

@@ -16,6 +16,7 @@ export function labStart(b: LabView): string {
     case "angle": return String(b.start);
     case "wave": return b.mode === "loops" ? "1" : ["1", b.ref ? b.ref.per : 4, ...(b.shift ? [0] : [])].join(";");
     case "cells": return "0".repeat(b.cols * b.rows);
+    case "touche": return "0".repeat(b.lines.flat().length);
     default: return "";
   }
 }
@@ -35,7 +36,7 @@ export function labReady(b: LabView, v: string): boolean {
     case "moves": case "ptable": case "optic": return v !== "";
     case "levels": return /^\d>\d$/.test(v);
     case "molecule": return v !== "" && v !== "|";
-    case "cells": return v.includes("1");
+    case "cells": case "touche": return v.includes("1");
     case "balance": return v.split(",").every((k) => Number(k) > 0);
     // zéro partout, ou la première onde venue, peut être la bonne réponse
     case "count": case "vect": case "wave": return true;

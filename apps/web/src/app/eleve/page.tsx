@@ -21,6 +21,7 @@ import { studentSyllabi } from "@/server/content/programmes";
 import { getT } from "@/i18n/server";
 import { system } from "@/server/db";
 import { accessFor } from "@/server/billing/entitlements";
+import { listSubject } from "@/lib/matieres-courtes";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -115,7 +116,7 @@ export default async function EleveAccueil() {
       <section aria-labelledby="matieres">
         <h2 id="matieres" className="scroll-mt-20 text-2xl font-bold">{d.subjects}</h2>
         {subjects.length === 0 ? <p className="mt-2 text-encre-2">{d.empty}</p> : subjects.map((sub, i) => {
-          const name = locale === "en" ? sub.nameEn ?? sub.name : sub.name;
+          const name = listSubject(sub, locale);
           const chapters = (
             <ul className="divide-y divide-trait md:grid md:grid-cols-2 md:gap-x-10">
               {sub.chapters.map((c) => (

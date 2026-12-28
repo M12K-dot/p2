@@ -26,7 +26,7 @@ export default async function Carnet() {
         {h.modes.map((m) => <li key={m.code}><Link href={`${ICI}/${m.code}`} className="portail !flex items-center gap-4 rounded-full bg-[rgb(23_80_78/0.4)] py-2 pr-6 pl-2 !text-left"><span className="block w-20 shrink-0"><Portail mode={m.code} stars={m.stars} /></span><span className="min-w-0"><span className="ample block text-lg">{m.name}</span><span className="doux block text-sm">{t.hub.played(m.played, m.won)}</span><Fleurs n={m.stars} label={t.file.stars(m.stars)} /></span></Link></li>)}
       </ul>
       <h2 className="mt-12 text-3xl">{t.file.items}</h2>
-      {h.items.length ? <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-5">{h.items.map((i) => <li key={i} className="w-24 text-center text-sm leading-tight"><Art svg={relique(i)} className="mb-2" />{t.file.item[i] ?? i}</li>)}</ul> : <p className="doux mt-2">{t.file.noItems}</p>}
+      {h.items.length ? <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-5">{h.items.map((i) => <li key={i} className="w-24 text-center text-sm leading-tight"><Art svg={relique(i)} className="mb-2" />{t.file.item[i] ?? t.loi.campagne.titresNoms[i.replace("barrieres-", "")]?.[0] ?? i}</li>)}</ul> : <p className="doux mt-2">{t.file.noItems}</p>}
     </main>
   );
 }

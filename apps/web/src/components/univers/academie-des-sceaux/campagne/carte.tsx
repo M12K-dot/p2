@@ -9,7 +9,7 @@ import { Art, LUMIERE, T } from "../art";
 const CAMP = ["#59d2e0", "#ff8a4a", "#8fd35a", "#c9b8ff", "#ff9ad0", "#ffe27a"] as const;
 export const campDe = (v: CampagneVue, id: string | null | undefined): string => { const k = v.alliances.findIndex((a) => a.id === id); return k < 0 ? T.brume : CAMP[k % CAMP.length]!; };
 /** Où se pose chaque colonie, en pour cent : un anneau, puisque chacune touche ses deux voisines. */
-const POSE = (n: number) => Array.from({ length: n }, (_, i) => { const a = (-90 + (i * 360) / n) * (Math.PI / 180); return [50 + Math.cos(a) * (n > 7 ? 41 : 36), 49 + Math.sin(a) * 38] as const; });
+const POSE = (n: number) => Array.from({ length: n }, (_, i) => { const a = (-90 + (i * 360) / n) * (Math.PI / 180); return [50 + Math.cos(a) * (n > 7 ? 41 : 36), 50 + Math.sin(a) * (n > 4 ? 37 : 34)] as const; });
 /** La ville vue de haut : les colonies, les rues, qui tient quoi et où ça bouge. On touche une colonie pour la choisir. */
 export function Carte({ v, sel, pick, className }: { v: CampagneVue; sel: number | null; pick: (i: number) => void; className?: string }) {
   const t = useA(), l = t.loi, c = l.campagne, n = v.zones.length, at = POSE(n), w = n > 7 ? 21 : n > 4 ? 27 : 31, rues = [...v.zones.map((_, i) => [i, (i + 1) % n] as const), ...v.lois.filter((x) => x.code === "passage" && !x.relecture).map((x) => [x.v.a!, x.v.b!] as const)].filter(([a, b], i, all) => a !== b && all.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a)) === i);

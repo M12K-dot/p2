@@ -28,7 +28,7 @@ export const TRAITS: Readonly<Record<Temperament, Trait>> = {
 export type Esprit = { t: Temperament; a: number; n: 1 | 2 | 3 };
 /** Un esprit par siège : si un élève s'absente, le sien prend la suite. */
 export function esprits(o: Setup<unknown>, r: Rng, niveau: number): Esprit[] {
-  const bag = r.shuffle(TEMPERAMENTS), n = clamp(Math.round(niveau), 1, 3) as 1 | 2 | 3;
+  const permis = TEMPERAMENTS.filter((t) => !o.temperaments?.length || o.temperaments.includes(t)), bag = r.shuffle(permis.length ? permis : TEMPERAMENTS), n = clamp(Math.round(niveau), 1, 3) as 1 | 2 | 3;
   return o.seats.map((x, i) => ({ t: bag[i % bag.length]!, a: x.bot ? x.skill : 0.65, n }));
 }
 /** Le tempérament, brouillé quand l'adversaire est peu expérimenté. */

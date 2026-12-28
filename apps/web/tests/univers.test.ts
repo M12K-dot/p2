@@ -80,7 +80,7 @@ describe("ouverture", () => {
     await expect(open("awa", "la-cible")).rejects.toMatchObject({ status: 404 });
     expect(await cat.portals(u.awa!)).toEqual([]);
     const all = await cat.adminUniverses(), f = all.find((x) => x.code === F)!;
-    expect(all).toHaveLength(14); expect(all.flatMap((x) => x.modes)).toHaveLength(210); expect(f.built).toBe(6);
+    expect(all).toHaveLength(15); expect(all.flatMap((x) => x.modes)).toHaveLength(225); expect(f.built).toBe(6);
     await expect(cat.setModeStatus(u.admin!, f.modes.find((m) => !m.built)!.id, true)).rejects.toMatchObject({ status: 409 });
     await expect(cat.setUniverseStatus(u.admin!, f.id, true)).rejects.toMatchObject({ status: 409 });
     expect(await publishUnivers(db, F)).toBe(6);

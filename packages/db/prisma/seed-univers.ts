@@ -1,5 +1,5 @@
 /**
- * Fiches des 14 univers et des 210 modes. Idempotent : une fiche déjà en base n'est jamais
+ * Fiches des 15 univers et des 225 modes. Idempotent : une fiche déjà en base n'est jamais
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
@@ -11,7 +11,13 @@ const EN: Record<string, string> = {
   "classe-furtive": "The Stealth Class",
   "classe-furtive/la-cible": "The Target", "classe-furtive/les-defenses": "The Shields", "classe-furtive/classe-contre-classe": "Class against Class",
   "classe-furtive/les-deux-camps": "The Two Camps", "classe-furtive/la-mission-secrete": "The Secret Mission", "classe-furtive/infiltration": "Break-in",
+  "ecole-des-jeux": "Coldblood High",
+  "ecole-des-jeux/la-table-des-engagements": "The Table of Stakes", "ecole-des-jeux/le-bluff": "The Bluff", "ecole-des-jeux/la-main-secrete": "The Hidden Hand", "ecole-des-jeux/le-systeme-des-dettes": "The Debt System", "ecole-des-jeux/le-conseil-des-eleves": "The Student Council",
+  "ecole-des-jeux/la-revolution": "The Uprising", "ecole-des-jeux/le-jeu-des-mensonges": "The Game of Lies", "ecole-des-jeux/la-roue-des-contraintes": "The Wheel of Constraints", "ecole-des-jeux/les-encheres": "The Auction", "ecole-des-jeux/le-match-a-handicap": "The Handicap Match",
+  "ecole-des-jeux/la-bataille-des-alliances": "The Battle of Alliances", "ecole-des-jeux/le-jeu-a-information-cachee": "The Hidden Information Game", "ecole-des-jeux/double-ou-rien": "Double or Nothing", "ecole-des-jeux/le-defi-du-conseil": "The Council's Challenge", "ecole-des-jeux/la-reine-du-jeu": "Queen of the Game",
 };
+/** Univers à saisons et à bourse : une ligne de réglages, aux valeurs de départ du service. */
+const SEASONAL = ["ecole-des-jeux"];
 export const REWARDS = { base: 15, win: 35, star: 10 };
 
 export async function seedUnivers(db: Db) {
@@ -27,6 +33,7 @@ export async function seedUnivers(db: Db) {
       modes++;
     }
   }
+  for (const code of SEASONAL) { const row = await db.universe.findUniqueOrThrow({ where: { code }, select: { id: true } }); await db.universeSettings.createMany({ data: [{ universeId: row.id }], skipDuplicates: true }); }
   // un mode qui vient d'être construit reçoit sa première version de règles
   for (const [key, e] of Object.entries(ENGINES)) {
     const [u, code] = key.split("/") as [string, string], mode = await db.playMode.findFirstOrThrow({ where: { code, universe: { code: u } }, select: { id: true, _count: { select: { versions: true } } } });

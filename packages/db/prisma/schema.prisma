@@ -265,6 +265,7 @@ model User {
   createdStudents  Student[]            @relation("StudentCreatedBy")
   hostedMatches    Match[]
   modeVersions     PlayModeVersion[]
+  universeSettings UniverseSettings[]
   authoredChapters Chapter[]            @relation("ChapterAuthor")
   contentReviews   ContentReview[]      @relation("ContentReviewer")
   reviewedSyllabi  Syllabus[]           @relation("SyllabusReviewer")
@@ -489,6 +490,10 @@ model Student {
   matchSeats     MatchSeat[]
   matchTurns     MatchTurn[]
   universes      UniverseProgress[]
+  standings      UniverseStanding[]
+  wallets        UniverseWallet[]
+  ledger         UniverseLedger[]
+  watching       MatchWatcher[]
   consents       ParentalConsent[]
   seats          SubscriptionSeat[]
   examPapers     ExamPaper[]
@@ -742,6 +747,7 @@ model AcademicLevel {
   chapters         Chapter[]
   arenaTournaments ArenaTournament[]
   matches          Match[]
+  standings        UniverseStanding[]
   students         Student[]
   classes          Class[]
   tracks           LevelTrack[]
@@ -2007,6 +2013,10 @@ model Universe {
 
   modes    PlayMode[]
   progress UniverseProgress[]
+  settings UniverseSettings?
+  seasons  UniverseSeason[]
+  wallets  UniverseWallet[]
+  ledger   UniverseLedger[]
 
   @@map("universes")
 }
@@ -2105,6 +2115,8 @@ model Match {
   class         Class?         @relation("MatchClass", fields: [classId], references: [id], onDelete: SetNull)
   rivalClass    Class?         @relation("MatchRival", fields: [rivalClassId], references: [id], onDelete: SetNull)
   secret        MatchState?
+  watchers      MatchWatcher[]
+  ledger        UniverseLedger[]
   seats         MatchSeat[]
   turns         MatchTurn[]
 
@@ -2202,4 +2214,128 @@ model UniverseProgress {
   @@unique([studentId, universeId])
   @@index([universeId])
   @@map("universe_progress")
+}
+
+// ───────── Saisons, bourse et spectateurs (univers 15, réutilisable par tous) ─────────
+
+/// Réglages d'un univers que l'administration change sans code. Une ligne ici donne à l'univers saisons et bourse.
+model UniverseSettings {
+  universeId      String   @id @map("universe_id") @db.Uuid
+  config          Json     @default("{}")
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  universe  Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+  updatedBy User?    @relation(fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([updatedByUserId])
+  @@map("universe_settings")
+}
+
+/// Une saison classée. Elle se ferme à la première lecture après `endsAt`, et la suivante s'ouvre.
+model UniverseSeason {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  universeId String    @map("universe_id") @db.Uuid
+  number     Int
+  name       String
+  nameEn     String?   @map("name_en")
+  startsAt   DateTime  @map("starts_at") @db.Timestamptz(6)
+  endsAt     DateTime  @map("ends_at") @db.Timestamptz(6)
+  closedAt   DateTime? @map("closed_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  universe  Universe           @relation(fields: [universeId], references: [id], onDelete: Cascade)
+  standings UniverseStanding[]
+
+  @@unique([universeId, number])
+  @@index([universeId, endsAt])
+  @@map("universe_seasons")
+}
+
+/// Le classement d'un élève dans une saison, parmi ceux de son niveau. `rank` et `title` : écrits à la clôture.
+model UniverseStanding {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seasonId        String   @map("season_id") @db.Uuid
+  studentId       String   @map("student_id") @db.Uuid
+  academicLevelId String   @map("academic_level_id") @db.Uuid
+  points          Int      @default(0)
+  played          Int      @default(0)
+  won             Int      @default(0)
+  rank            Int?
+  title           String?
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  season        UniverseSeason @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  student       Student        @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  academicLevel AcademicLevel  @relation(fields: [academicLevelId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, studentId])
+  @@index([seasonId, academicLevelId, points])
+  @@index([academicLevelId])
+  @@index([studentId])
+  @@map("universe_standings")
+}
+
+/// Points virtuels d'un élève dans un univers : gagnés en jouant, jamais achetés ni convertis.
+model UniverseWallet {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId  String   @map("student_id") @db.Uuid
+  universeId String   @map("universe_id") @db.Uuid
+  balance    Int      @default(0)
+  /// Insigne porté, parmi ceux de la vitrine.
+  worn       String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  Student  @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  universe Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, universeId])
+  @@index([universeId])
+  @@map("universe_wallets")
+}
+
+/// Chaque mouvement de points virtuels, ajouté une seule fois et jamais modifié.
+model UniverseLedger {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId    String   @map("student_id") @db.Uuid
+  universeId   String   @map("universe_id") @db.Uuid
+  matchId      String?  @map("match_id") @db.Uuid
+  /// partie, titre, vitrine.
+  kind         String
+  /// Ce qui a causé le mouvement : avec `kind`, empêche de le compter deux fois.
+  ref          String
+  amount       Int
+  balanceAfter Int      @map("balance_after")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  Student  @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  universe Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+  match    Match?   @relation(fields: [matchId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, universeId, kind, ref])
+  @@index([studentId, universeId, createdAt])
+  @@index([universeId])
+  @@index([matchId])
+  @@map("universe_ledger")
+}
+
+/// Un élève admis à regarder une partie. Il voit ce que tout le monde voit, jamais un secret.
+model MatchWatcher {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matchId   String   @map("match_id") @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  match   Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+
+  @@unique([matchId, studentId])
+  @@index([studentId, createdAt])
+  @@map("match_watchers")
 }

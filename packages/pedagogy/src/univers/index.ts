@@ -18,6 +18,7 @@ export type { InfiltrationView } from "./infiltration";
 export { asFact, factsIn } from "./affirmations";
 export * as ecole from "./ecole-des-jeux/client";
 export { ECOLE, ECOLE_MODES, type EcoleMode } from "./ecole-des-jeux";
+export { TEMPERAMENTS, type Temperament } from "./ecole-des-jeux/adversaires";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {

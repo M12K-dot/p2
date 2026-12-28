@@ -47,3 +47,8 @@ export const domine = (a: number, b: number) => (a + 1) % 3 === b;
 export const PHASES = ["qualification", "individuelle", "cachee", "encheres", "alliance", "bluff1", "bluff2", "savoir", "demi1", "demi2", "finale1", "finale2"] as const;
 export type ReinePhase = (typeof PHASES)[number];
 export const PRIX = ["avance", "chance", "lecture"] as const;
+
+/** La vitrine : douze insignes gravés, à prix fixe et connu. On voit ce qu'on prend ; rien n'est tiré au sort. */
+export const INSIGNES = ["plume", "compas", "sablier", "clef", "chouette", "panthere", "calebasse", "balance", "lanterne", "tambour", "baobab", "couronne"] as const;
+export type Insigne = (typeof INSIGNES)[number];
+export const PRIX_INSIGNES: Readonly<Record<Insigne, number>> = { plume: 40, compas: 40, sablier: 60, clef: 60, lanterne: 80, calebasse: 80, chouette: 120, balance: 120, tambour: 160, panthere: 200, baobab: 260, couronne: 400 };

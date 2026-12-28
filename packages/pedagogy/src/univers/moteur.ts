@@ -20,7 +20,7 @@ export type AnswerShape = (typeof SHAPES)[number];
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
 export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
-export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Affirmations scolaires, pour les modes qui en demandent (`facts`). */ facts?: Fact[] };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Affirmations scolaires, pour les modes qui en demandent (`facts`). */ facts?: Fact[]; /** Tempéraments d'adversaires que l'administration laisse jouer ; tous par défaut. */ temperaments?: readonly string[] };
 /**
  * Une affirmation tirée d'un exercice publié : « `left` va avec `right` ». `wrong` : ce avec quoi on pourrait
  * la confondre. Le moteur sait laquelle est vraie ; il décide qui l'apprend.

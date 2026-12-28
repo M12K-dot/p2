@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { z } from "zod";
 import {
   FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, drawFighters, engineOf, fighterOf, generate, grade, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
-  type Engine, type Ev, type Look, type Move, type Outcome, type Topic, type Verdict,
+  type Engine, type Ev, type Fact, type Look, type Move, type Outcome, type Topic, type Verdict,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
@@ -14,6 +14,9 @@ import { award, loadRewardRules, lockStudent, type RewardSummary } from "../gami
 import { hintsOf, reviewOf, type Review } from "../learning/review";
 import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
 import { stableUuid } from "../learning/token";
+import { drawFacts } from "./affirmations";
+import { REFUS_ECOLE } from "./refus-ecole";
+import { classee, compterPartie, gains, reglagesDe, titreDe } from "./saisons";
 import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
 
 /**
@@ -47,8 +50,22 @@ export const Config = z.object({
   seconds: z.union([z.literal(0), z.literal(90), z.literal(150), z.literal(240)]).default(150),
   /** Équipes : au choix des joueurs, ou une classe contre ceux qui ont le code. */
   split: z.enum(["libre", "classes"]).default("libre"),
+  /** Règles changées pour cette partie, parmi celles que le mode ouvre (`tunable`). */
+  tune: z.record(z.string().max(30), z.number()).default({}),
+  /** Niveau choisi des guerriers de l'arène, de 1 à 3 ; 0 : variés. */
+  rivals: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).default(0),
+  /** Des spectateurs peuvent entrer. */
+  watch: z.boolean().default(false),
 });
 export type Config = z.infer<typeof Config>;
+/** Les règles d'une partie : celles du mode, plus les changements permis. Hors bornes : refusé. */
+export function tunedRules(e: Engine, base: unknown, tune: Config["tune"]): unknown {
+  if (Object.keys(tune).some((k) => !e.tunable?.includes(k))) throw new LearningError(422, "Cette règle ne se change pas ici.");
+  const r = e.rules.safeParse({ ...(base as object), ...tune });
+  if (!r.success) throw new LearningError(422, "Une règle sort des limites permises.");
+  return r.data;
+}
+const RIVALS = [null, [0.4, 0.55], [0.58, 0.72], [0.78, 0.92]] as const;
 
 type Log = { turn: number; events: Ev[] };
 /** Tout ce que le navigateur ne doit pas savoir. `skill` : niveau de chaque guerrier. */
@@ -98,12 +115,15 @@ export async function createMatch(userId: string, o: NewMatch, now = new Date(),
   if (!topics.length) throw new LearningError(404, t("Aucune question n'est prête avec ce choix. Prends une autre matière.", "No question is ready for that choice. Pick another subject."));
   const e = engineFor({ mode });
   if (config.variant && !e.variants.includes(config.variant)) throw new LearningError(422, t("Variante inconnue.", "Unknown variant."));
+  tunedRules(e, {}, config.tune);
+  if (e.facts) await enoughFacts(userId, st, basket, e, config, t);
+  if (o.access === "LEVEL" && Object.keys(config.tune).length) await onCouncil(userId, mode.universeId, st.academicLevelId, now, t);
   return system("ouverture d'une partie par l'élève connecté").$transaction(async (tx) => {
     // deux touchers sur « Jouer » : la partie en attente qu'on vient d'ouvrir sert
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`match-host:${userId}`}))::text`;
     const twin = await tx.match.findFirst({ where: { hostUserId: userId, modeId: mode.id, access: o.access, createdAt: { gt: new Date(now.getTime() - 3_000) }, status: { in: ["LOBBY", "PLAYING"] } }, select: { id: true } });
     if (twin) return twin.id;
-    if (o.access === "LEVEL") { const open = await joinOpen(tx, mode.id, st, now, lang); if (open) return open; }
+    if (o.access === "LEVEL" && !Object.keys(config.tune).length) { const open = await joinOpen(tx, mode.id, st, now, lang); if (open) return open; }
     await pay(tx, userId, now, lang);
     const m = await tx.match.create({
       data: {
@@ -115,14 +135,26 @@ export async function createMatch(userId: string, o: NewMatch, now = new Date(),
     return m.id;
   });
 }
+type Say = ReturnType<typeof T>;
+/** Un mode à affirmations a besoin d'assez de cartes : on le dit avant d'ouvrir, pas au départ. */
+async function enoughFacts(userId: string, st: Student, basket: Basket, e: Engine, c: Config, t: Say): Promise<void> {
+  const pool = await asUser(userId, (tx) => poolFor(tx, userId, st)), n = e.facts!({ seats: Math.max(e.seats.min, e.seats.fill), short: c.short, rules: tunedRules(e, {}, c.tune) });
+  if (drawFacts(pool, topicsOf(pool, basket, { whole: false, withShapes: false }), basket.difficulty, n, 1).length < n) throw new LearningError(404, t(...REFUS_ECOLE["sans-affirmation"]!));
+}
+/** Proposer ses règles à tout un niveau : le privilège de son conseil. */
+async function onCouncil(userId: string, universeId: string, levelId: string, now: Date, t: Say): Promise<void> {
+  const ok = await system("siège au conseil de l'élève connecté").$transaction(async (tx) => { const c = await reglagesDe(tx, universeId); return !!c && !!(await titreDe(tx, universeId, userId, levelId, c, now)); });
+  if (!ok) throw new LearningError(403, t("Seul le conseil de ton niveau propose ses règles à tout le monde. Joue-les avec un code.", "Only your level's council may offer house rules to everyone. Play yours with a code."));
+}
 async function freeCode(tx: Tx): Promise<string> {
   for (let i = 0; i < 20; i++) { const code = newCode(); if (!(await tx.match.count({ where: { code } }))) return code; }
   throw new Error("aucun code libre");
 }
 /** Une partie ouverte à ce niveau, dans ce mode, qui attend encore du monde. */
 async function joinOpen(tx: Tx, modeId: string, st: Student, now: Date, lang: Lang): Promise<string | null> {
-  const open = await tx.match.findMany({ where: { modeId, access: "LEVEL", status: "LOBBY", academicLevelId: st.academicLevelId, startsAt: { gt: new Date(now.getTime() + 2_000) } }, orderBy: { startsAt: "asc" }, take: 5, select: { id: true } });
-  for (const m of open) if (await sit(tx, m.id, st, now, lang)) return m.id;
+  const open = await tx.match.findMany({ where: { modeId, access: "LEVEL", status: "LOBBY", academicLevelId: st.academicLevelId, startsAt: { gt: new Date(now.getTime() + 2_000) } }, orderBy: { startsAt: "asc" }, take: 8, select: { id: true, config: true } });
+  // on ne tombe jamais par hasard dans une partie aux règles changées : on y entre en la choisissant
+  for (const m of open) if (!Object.keys((m.config as Partial<Config>).tune ?? {}).length) if (await sit(tx, m.id, st, now, lang)) return m.id;
   return null;
 }
 
@@ -135,6 +167,7 @@ async function sit(tx: Tx, id: string, st: Student, now: Date, lang: Lang, team?
   await pay(tx, st.userId, now, lang);
   const size = (t: number) => m.seats.filter((s) => s.team === t).length;
   await tx.matchSeat.create({ data: { matchId: id, position: Math.max(-1, ...m.seats.map((s) => s.position)) + 1, studentId: st.userId, fighterSeed: st.fighterSeed, lastSeenAt: now, team: e.teams ? team ?? (size(1) < size(0) ? 1 : 0) : 0 } });
+  await tx.matchWatcher.deleteMany({ where: { matchId: id, studentId: st.userId } });
   await tx.match.update({ where: { id }, data: { version: { increment: 1 } } });
   return true;
 }
@@ -154,6 +187,39 @@ export async function joinByCode(userId: string, raw: string, now = new Date(), 
   const ok = await db.$transaction((tx) => sit(tx, m.id, st, now, lang, config.split === "classes" ? (mine ? 0 : 1) : undefined));
   if (!ok) throw new LearningError(409, t("Cette partie est complète ou déjà commencée.", "This game is full or has already started."));
   return m.id;
+}
+
+// ───────── regarder ─────────
+
+export const WATCHERS = 40;
+/** Entre comme spectateur, par code : la partie doit l'accepter. Il ne voit que ce que tout le monde voit. */
+export async function watchByCode(userId: string, raw: string, now = new Date(), lang: Lang = "fr"): Promise<string> {
+  await studentOf(userId);
+  const t = T(lang), db = system("partie à regarder cherchée par son code, pour l'élève connecté");
+  try { await limitAttempts(db, `partie:${userId}`, now); } catch (e) { if (e instanceof AccountError) throw new LearningError(429, t("Trop d'essais. Réessaie dans un quart d'heure.", "Too many tries. Try again in fifteen minutes.")); throw e; }
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, ""), m = /^[A-Z2-9]{6}$/.test(code) ? await db.match.findUnique({ where: { code }, select: { id: true, status: true, config: true } }) : null;
+  if (!m || !(m.config as Partial<Config>).watch || (m.status !== "LOBBY" && m.status !== "PLAYING")) throw new LearningError(404, t("Aucune partie ouverte aux spectateurs avec ce code.", "No game open to spectators with that code."));
+  await seatWatcher(userId, m.id, t); return m.id;
+}
+/** Regarde une partie de son niveau, ou de sa classe, que son hôte a ouverte aux spectateurs. */
+export async function watchMatch(userId: string, id: string, lang: Lang = "fr"): Promise<void> {
+  const st = await studentOf(userId), t = T(lang), db = system("partie à regarder : niveau de l'élève vérifié ici");
+  const m = await db.match.findFirst({ where: { id, access: "LEVEL", academicLevelId: st.academicLevelId, status: { in: ["LOBBY", "PLAYING"] } }, select: { config: true } });
+  if (!m || !(m.config as Partial<Config>).watch) throw missing(lang);
+  await seatWatcher(userId, id, t);
+}
+async function seatWatcher(userId: string, id: string, t: Say): Promise<void> {
+  await system("place de spectateur pour l'élève connecté").$transaction(async (tx) => {
+    await lock(tx, id);
+    if (await tx.matchSeat.count({ where: { matchId: id, studentId: userId } })) return;
+    if (await tx.matchWatcher.count({ where: { matchId: id, studentId: userId } })) return;
+    if ((await tx.matchWatcher.count({ where: { matchId: id } })) >= WATCHERS) throw new LearningError(409, t("Il n'y a plus de place dans la tribune.", "The stands are full."));
+    await tx.matchWatcher.create({ data: { matchId: id, studentId: userId } });
+    await tx.match.update({ where: { id }, data: { version: { increment: 1 } } });
+  });
+}
+export async function stopWatching(userId: string, id: string): Promise<void> {
+  await system("départ d'un spectateur connecté").matchWatcher.deleteMany({ where: { matchId: id, studentId: userId } });
 }
 
 /** Rejoint la partie que l'enseignant a ouverte pour la classe de l'élève. */
@@ -251,13 +317,25 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
 
   const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses");
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
-  const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week });
+  const band = RIVALS[config.rivals], skill = seats.map(() => (band ? Math.round((band[0] + (band[1] - band[0]) * r.next()) * 1000) / 1000 : botSkill(r))), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
+  const rules = tunedRules(e, version.rules, config.tune) as { niveau?: number }, house = await reglagesDe(tx, m.mode.universeId);
+  if (config.rivals && typeof rules.niveau === "number") rules.niveau = config.rivals;
+  const facts = e.facts ? await matchFacts(tx, m, topics, basket, e.facts({ seats: seats.length, short: config.short, rules })) : null;
+  if (facts && !facts.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
+  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules, difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(facts ? { facts } : {}), ...(house ? { temperaments: house.adversaires } : {}) });
   const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
 const deadline = (m: { access: string }, present: number, c: Config, now: Date) => (c.seconds && (present > 1 || (m.access === "CLASS" && present > 0)) ? new Date(now.getTime() + c.seconds * 1000) : null);
 
+/** Les affirmations d'une partie, au programme du premier joueur ; vide si, même en élargissant, il en manque. */
+async function matchFacts(tx: Tx, m: MatchRow, topics: Topic[], basket: Basket, n: number): Promise<Fact[]> {
+  const first = m.seats.find((s) => s.studentId)!.studentId!, st = await tx.student.findUniqueOrThrow({ where: { userId: first }, select: { academicLevelId: true, trackId: true } }), pool = await poolFor(tx, first, { academicLevelId: st.academicLevelId!, trackId: st.trackId });
+  const got = drawFacts(pool, topics, basket.difficulty, n, m.seed); if (got.length >= n) return got;
+  // plus de joueurs que prévu pour un petit panier : on complète avec les autres matières de la classe
+  const more = drawFacts(pool, topicsOf(pool, { subjects: [], chapters: [], difficulty: basket.difficulty }, { whole: false, withShapes: false }), basket.difficulty, n, m.seed + 1);
+  const all = [...got, ...more.filter((x) => !got.some((g) => g.ask === x.ask && g.left === x.left))]; return all.length >= n ? all.slice(0, n) : [];
+}
 /** Les sujets de la partie : les chapitres d'un même niveau, ou les matières communes de plusieurs. */
 async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: boolean): Promise<Topic[]> {
   const people = await tx.student.findMany({ where: { userId: { in: m.seats.flatMap((s) => (s.studentId ? [s.studentId] : [])) } }, select: { userId: true, academicLevelId: true, trackId: true } });
@@ -299,7 +377,7 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
   for (let i = 0; i < n; i++) {
     if (!e.active(s.engine, i)) continue;
     const row = bySeat.get(m.seats[i]!.id);
-    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1 }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
+    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1, ...(row.question ? { ms: Math.max(0, row.answeredAt.getTime() - row.createdAt.getTime()) } : {}) }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
     if (m.seats[i]!.studentId && !s.away[i]) {
       // pas de réponse à temps : ni gain, ni faute ; au deuxième oubli, un guerrier prend le relais
       if (++s.misses[i]! >= AWAY_TURNS) s.away[i] = true;
@@ -334,6 +412,7 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "ressort-ferme": ["Le ressort est encore protégé : brise d'abord deux points.", "The mainspring is still covered: break two points first."], "deja-brise": ["Celui-là est déjà brisé.", "That one is already broken."],
   "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cette salle n'est pas voisine.", "That room isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
   "rien-a-fuir": ["Personne ne te cherche : avance.", "Nobody is looking for you: move on."], "soi-meme": ["Choisis quelqu'un d'autre que toi.", "Pick someone other than yourself."], "deja-connu": ["Tu connais déjà son camp.", "You already know their camp."],
+  ...REFUS_ECOLE,
 };
 
 type Ctx = { m: MatchRow; s: Secret; e: Engine; seat: number };
@@ -432,6 +511,7 @@ async function reward(id: string): Promise<void> {
       if (played.won && m.mode.code === "la-cible" && typeof kind?.kind === "number") items.add(`cible-${kind.kind}`);
       const data = { points: (old?.points ?? 0) + points, items: [...items], best: { ...best, [m.mode.code]: { played: b.played + 1, won: b.won + Number(played.won), stars: Math.max(b.stars, played.stars), score: Math.max(b.score, seat.score ?? 0) } } as Json };
       await tx.universeProgress.upsert({ where, create: { ...where.studentId_universeId, ...data }, update: data });
+      await compterPartie(tx, { studentId: seat.studentId!, universeId: m.mode.universeId, seatId: seat.id, matchId: m.id, classee: classee(Config.parse(m.config)), joue: { mode: m.mode.code, won: played.won, stars: played.stars, correct: played.correct, at: m.finishedAt ?? new Date() } }, rules);
     }, { timeout: 15_000 });
   }
 }
@@ -441,7 +521,7 @@ export type Best = Record<string, { played: number; won: number; stars: number; 
 
 export type SeatView = { i: number; name: string; short: string; look: Look; me: boolean; team: number; ready: boolean };
 export type ReviewLine = { skill: string; subject: string; right: number; asked: number; href: string | null };
-export type EndView = { won: boolean; mine: boolean; reason: string; stars: number; score: number; rank: number; xp: number; results: { seat: number; score: number; rank: number; won: boolean; stars: number }[]; merit: { points: number; gained: number }; review: ReviewLine[] };
+export type EndView = { won: boolean; mine: boolean; reason: string; stars: number; score: number; rank: number; xp: number; results: { seat: number; score: number; rank: number; won: boolean; stars: number }[]; merit: { points: number; gained: number }; review: ReviewLine[]; /** Saison de l'univers, s'il en a une. `classee` faux : partie aux règles changées, ou parties classées du jour déjà faites. */ saison: { classee: boolean; reglee: boolean; points: number; cauris: number } | null };
 export type MatchView = {
   id: string; version: number; status: "LOBBY" | "PLAYING" | "FINISHED" | "CANCELLED"; universe: string; mode: string; modeName: string; access: "SOLO" | "LEVEL" | "CODE" | "CLASS"; code: string | null; host: boolean; levelName: string | null;
   variant: string; short: boolean; difficulty: number; seconds: number; teams: 0 | 2; split: "libre" | "classes"; max: number; fill: number;
@@ -449,6 +529,8 @@ export type MatchView = {
   /** Ce siège joue-t-il cette manche ; a-t-il choisi ; a-t-il fini ? */
   step: "choose" | "answer" | "wait" | "out" | "watch"; choice: unknown; question: ExerciseView | null; picks: { seat: number; choice: unknown }[];
   signals: { seat: number; key: number }[]; relayed: boolean; world: unknown; log: Log[]; subjects: Record<string, string>; end: EndView | null;
+  /** Spectateurs présents ; la partie les accepte-t-elle ; suis-je l'un d'eux ? */
+  watchers: number; watchable: boolean; tuned: Config["tune"]; rivals: number;
 };
 
 const PUBLIC_LOG = 3;
@@ -474,7 +556,7 @@ export async function matchView(userId: string, id: string, o: { since?: number;
   const mayHear = (v: Ev) => !v.to || (me !== null && v.to.includes(me));
   const codes = [...new Set(s?.topics.map((t) => t.subject) ?? [])], names = codes.length ? await db.subject.findMany({ where: { code: { in: codes } }, select: { code: true, name: true, nameEn: true } }) : [];
   return {
-    id: m.id, version: m.version, status: m.status, universe: m.mode.universe.code, mode: m.mode.code, modeName: lang === "en" ? m.mode.nameEn ?? m.mode.name : m.mode.name, access: m.access, code: m.status === "LOBBY" ? m.code : null, host: m.hostUserId === userId, levelName: m.academicLevel?.name ?? null,
+    id: m.id, version: m.version, status: m.status, universe: m.mode.universe.code, mode: m.mode.code, modeName: lang === "en" ? m.mode.nameEn ?? m.mode.name : m.mode.name, access: m.access, code: m.status === "LOBBY" || (c.watch && m.status === "PLAYING" && me !== null) ? m.code : null, host: m.hostUserId === userId, levelName: m.academicLevel?.name ?? null,
     variant: c.variant || e.variants[0]!, short: c.short, difficulty: Basket.parse(m.basket).difficulty, seconds: c.seconds, teams: e.teams, split: c.split, max: e.seats.max, fill: Math.max(e.seats.min, e.seats.fill),
     me, seats, turn: m.turn, round: clock.round, rounds: clock.rounds, until: (m.status === "LOBBY" ? m.startsAt : live ? m.turnEndsAt : null)?.toISOString() ?? null, now: now.toISOString(),
     step: me === null ? "watch" : !live ? "wait" : !e.active(s.engine, me) ? "out" : !mine ? "choose" : mine.answeredAt ? "wait" : "answer", choice: mine?.choice ?? null,
@@ -484,6 +566,7 @@ export async function matchView(userId: string, id: string, o: { since?: number;
     relayed: me !== null && !!s?.away[me], world: s ? e.view(s.engine, me) : null, log: s ? s.log.slice(-PUBLIC_LOG).map((l) => ({ turn: l.turn, events: l.events.filter(mayHear).map(({ to: _to, ...v }) => v) })) : [],
     subjects: Object.fromEntries(names.map((n) => [n.code, subjectName(n, lang)])),
     end: m.status === "FINISHED" && s?.outcome ? await endView(m, s.outcome, me, userId, lang) : null,
+    watchers: c.watch ? await db.matchWatcher.count({ where: { matchId: id } }) : 0, watchable: c.watch, tuned: c.tune, rivals: c.rivals,
   };
 }
 async function comeBack(userId: string, id: string, now: Date): Promise<void> {
@@ -512,6 +595,13 @@ async function endView(m: MatchRow, o: Outcome, me: number | null, userId: strin
   return {
     won: o.won, mine: mine?.won ?? false, reason: o.reason, stars: mine?.stars ?? 0, score: mine?.score ?? 0, rank: mine?.rank ?? 0, xp: seat?.xp ?? 0,
     results: o.results.map((r) => ({ seat: r.seat, score: r.score, rank: r.rank, won: r.won, stars: r.stars })).sort((a, b) => a.rank - b.rank || b.score - a.score || a.seat - b.seat),
-    merit: { points: p?.points ?? 0, gained: me === null ? 0 : merit(played) }, review: review.sort((a, b) => a.right / a.asked - b.right / b.asked),
+    merit: { points: p?.points ?? 0, gained: me === null ? 0 : merit(played) }, review: review.sort((a, b) => a.right / a.asked - b.right / b.asked), saison: await saisonDe(m, me, played, lang),
   };
+}
+/** Ce que cette partie a rapporté à la saison et à la bourse ; null si l'univers n'en a pas. */
+async function saisonDe(m: MatchRow, me: number | null, played: { won: boolean; stars: number; correct: number }, _lang: Lang): Promise<EndView["saison"]> {
+  if (me === null) return null;
+  const db = system("saison et bourse de l'élève connecté"), c = await reglagesDe(db, m.mode.universeId); if (!c) return null;
+  const line = await db.universeLedger.findFirst({ where: { studentId: m.seats[me]!.studentId!, universeId: m.mode.universeId, kind: "partie", ref: m.seats[me]!.id }, select: { amount: true } }), g = gains(c, { mode: m.mode.code, won: played.won, stars: played.stars, correct: played.correct, at: m.finishedAt ?? new Date() });
+  return { classee: !!line, reglee: !classee(Config.parse(m.config)), points: line ? g.points : 0, cauris: line?.amount ?? 0 };
 }

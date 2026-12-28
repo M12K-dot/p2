@@ -50,6 +50,8 @@ export const ground = (x1: number, y1: number, x2: number, y2: number, side: 1 |
 
 /** [français, anglais, zone, pourquoi (fr), pourquoi (en)] */
 export type Item = readonly [fr: string, en: string, bin: number, whyFr?: string, whyEn?: string];
+/** « a, b, c. » ; des phrases entières gardent leur propre ponctuation. */
+const enum_ = (xs: readonly string[]) => (xs.some((x) => /[.!?…]$/.test(x)) ? xs.join(" ") : `${xs.join(", ")}.`);
 const letter = (i: number) => String.fromCharCode(97 + i);
 export function tri(r: Rng, d: Difficulty, c: Ctx, statement: Two, question: Two, bins: readonly Two[], items: readonly Item[], hints: Two[], sizes: readonly [number, number, number] = [4, 6, 8]): Body {
   const k = Math.min(items.length, Math.max(sizes[d - 1]!, bins.length)), deck = r.shuffle(items), pick: Item[] = bins.map((_, b) => deck.find((x) => x[2] === b)!);
@@ -60,7 +62,7 @@ export function tri(r: Rng, d: Difficulty, c: Ctx, statement: Two, question: Two
     type: "PLACE", w: 340, h: 200, spots: bins.map((b, i) => ({ id: String(i + 1), x: 0, y: 0, w: 1, h: 1, label: b[L], many: true })),
     chips: shown.map((x, i) => ({ id: letter(i), label: x[L] })), expected: Object.fromEntries(bins.map((_, b) => [String(b + 1), shown.flatMap((x, i) => (x[2] === b ? [letter(i)] : [])).join(",")])),
     why: Object.fromEntries(shown.flatMap((x, i) => { const w = L ? x[4] : x[3]; return w ? [[letter(i), w]] : []; })),
-  }), bins.flatMap((b, i): Two[] => (at(i).length ? [[`${b[0]} : ${at(i).map((x) => x[0]).join(", ")}.`, `${b[1]}: ${at(i).map((x) => x[1]).join(", ")}.`]] : [])), hints);
+  }), bins.flatMap((b, i): Two[] => (at(i).length ? [[`${b[0]} : ${enum_(at(i).map((x) => x[0]))}`, `${b[1]}: ${enum_(at(i).map((x) => x[1]))}`]] : [])), hints);
 }
 
 /** Légender un dessin : une étiquette par emplacement, plus des intrus aux niveaux 2 et 3. */
@@ -69,7 +71,7 @@ export function legende(r: Rng, d: Difficulty, c: Ctx, statement: Two, question:
   const L = c.l === "en" ? 1 : 0, n = d === 1 ? Math.min(3, spots.length) : d === 2 ? Math.min(4, spots.length) : spots.length;
   const keep = r.shuffle(spots.map((_, i) => i)).slice(0, n).sort((a, b) => a - b), given = spots.map((_, i) => i).filter((i) => !keep.includes(i));
   const labels: Two[] = [...keep.map((i): Two => [spots[i]![4], spots[i]![5]]), ...r.shuffle(extra).slice(0, d - 1)], shown = r.shuffle(labels), id = (t: Two) => letter(shown.indexOf(t));
-  const written = given.map((i): Shape => { const s = spots[i]!; return txt(s[0] + s[2] / 2, s[1] + s[3] / 2 + 4, s[4 + L] as string, 11); });
+  const written = given.map((i): Shape => { const s = spots[i]!; return { ...txt(s[0] + s[2] / 2, s[1] + s[3] / 2 + 4, s[4 + L] as string, 11), halo: true }; });
   return body(c, statement, question, lab({
     type: "PLACE", w: size[0], h: size[1], pic: [...pic, ...written], spots: keep.map((i, k) => { const s = spots[i]!; return { id: String(k + 1), x: s[0], y: s[1], w: s[2], h: s[3] }; }),
     chips: shown.map((t, i) => ({ id: letter(i), label: t[L] })), expected: Object.fromEntries(keep.map((_, k) => [String(k + 1), id(labels[k]!)])),
@@ -85,7 +87,7 @@ export function relier(r: Rng, d: Difficulty, c: Ctx, statement: Two, question: 
   return body(c, statement, question, lab({
     type: "PLACE", w: 340, h: 200, spots: asked.map((p, i) => ({ id: String(i + 1), x: 0, y: 0, w: 1, h: 1, label: p[0][L] })), chips: shown.map((p, i) => ({ id: letter(i), label: p[1][L] })),
     expected: Object.fromEntries(asked.map((p, i) => [String(i + 1), letter(shown.indexOf(p))])),
-  }), asked.map((p): Two => [`${p[0][0]} : ${p[1][0]}.`, `${p[0][1]}: ${p[1][1]}.`]), hints);
+  }), asked.map((p): Two => [`${p[0][0]} : ${enum_([p[1][0]])}`, `${p[0][1]}: ${enum_([p[1][1]])}`]), hints);
 }
 
 /** Remettre une suite d'étapes dans l'ordre. `must` : étapes toujours montrées, même au niveau 1. */

@@ -5,7 +5,7 @@
  */
 import { createPrisma, type RoleCode } from "../src/index";
 import { seedEq2 } from "./seed-content";
-import { seedCep, seedJeux, seedSciences } from "./seed-jeux";
+import { seedCep, seedJeux, seedSciences, seedSecondaire } from "./seed-jeux";
 import { seedUnivers } from "./seed-univers";
 import { seedReferentiel } from "./referentiel/seed-referentiel";
 import { seedProgrammes } from "./referentiel/seed-programmes";
@@ -60,9 +60,11 @@ async function main() {
     const jeux = await seedJeux(db);
     const sciences = await seedSciences(db);
     const cep = await seedCep(db);
+    const sec = await seedSecondaire(db);
+    console.log(`Secondaire : ${sec.chapters} chapitres, ${sec.lessons} leçons, ${sec.games} jeux ajoutés.`);
     // Univers de jeu : fiches en brouillon, ouvertes depuis Admin > Univers.
     const univers = await seedUnivers(db);
-    const skipped = [...new Set([...jeux.skipped, ...sciences.skipped, ...cep.skipped])];
+    const skipped = [...new Set([...jeux.skipped, ...sciences.skipped, ...cep.skipped, ...sec.skipped])];
     if (skipped.length) console.warn(`Classes absentes de la base, jeux non chargés : ${skipped.join(", ")}`);
     console.log(
       `Seed terminé : rôles ; ${ref.levels} classes, ${ref.tracks} séries, ${ref.subjects} matières, ${ref.offerings} lignes de carte ; ${prog.programmes} programmes (${prog.items} éléments, ${prog.offeringsCreated} lignes de carte ajoutées, ${prog.conflicts.length} conflits) ; 3 formules ; ${content} ; jeux ajoutés : ${jeux.games} (${jeux.chapters} chapitres, ${jeux.lessons} fiches, ${jeux.exercises} exercices) ; physique et chimie : ${sciences.games} (${sciences.chapters} chapitres, ${sciences.lessons} fiches, ${sciences.exercises} exercices) ; CEP : ${cep.games} (${cep.chapters} chapitres, ${cep.lessons} fiches, ${cep.exercises} exercices) ; univers : ${univers.universes} (${univers.modes} modes).`,

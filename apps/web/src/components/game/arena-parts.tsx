@@ -9,10 +9,11 @@ import { lessonsPath } from "@/lib/game-places";
 import { Gauge } from "@/components/ui/gauge";
 import { Board } from "@/components/figures/board";
 import { figureOf } from "@/components/figures/figure-of";
+import { listSubject } from "@/lib/matieres-courtes";
 import { SubjectMark } from "./subject-mark";
 
 type T = Messages["games"];
-export const subjectName = (s: { name: string; nameEn: string | null }, locale: string) => (locale === "en" ? s.nameEn ?? s.name : s.name);
+export const subjectName = listSubject;
 
 /** Étoiles gagnées, en barre et en chiffres. */
 export function StarBar({ stars, max, t, className }: { stars: number; max: number; t: T; className?: string }) {

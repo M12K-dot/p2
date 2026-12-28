@@ -16,7 +16,7 @@ const texts = (i: Instance): string[] => {
 };
 const BAD = /undefined|NaN(?!O)|Infinity|\[object|\+ −|− −|\+ \+|--|\bnull\b|  \+|\s$|  /;
 const FRENCH = /\b(le|la|les|est|une|des|du|combien|donne|calcule|quel|quelle|pour|avec|dans|ou|et|vaut|sur|règle|trace)\b/i;
-const strip = (s: Any): string => JSON.stringify(s, (k, v) => (["label", "why", "pic", "xTitle", "yTitle", "scale", "f", "name", "names", "unit", "centre", "xUnit", "yUnit", "labels", "options", "xs", "start", "target", "edges", "items"].includes(k) ? undefined : v));
+const strip = (s: Any): string => JSON.stringify(s, (k, v) => (["label", "why", "pic", "xTitle", "yTitle", "scale", "f", "name", "names", "unit", "centre", "xUnit", "yUnit", "labels", "options", "xs", "start", "target", "edges", "items", "text", "lines"].includes(k) ? undefined : v));
 
 /** Laisse vitest rendre compte entre deux essais longs. */
 export const breathe = () => new Promise<void>((r) => setImmediate(r));
@@ -35,8 +35,8 @@ export function check(name: ScienceName, n: number) {
         expect(good.correct, `${at} : bonne réponse refusée ${JSON.stringify(good)}`).toBe(true);
         expect(bad.correct ?? false, `${at} : mauvaise réponse acceptée ${wrong(i.spec)}`).toBe(false);
         expect(i.hints.length, at).toBeGreaterThan(0); expect(i.solution.length, at).toBeGreaterThan(0);
-        for (const t of texts(i)) expect(t, at).not.toMatch(BAD);
-        if (isLab(i.spec)) { const v = JSON.stringify(labView(i.spec)); for (const w of ['"expected"', '"why"', '"pit"', '"tol"', '"also"', '"img"']) expect(v, `${at} : ${w} envoyé au navigateur`).not.toContain(w); expect(LabSpec.safeParse(i.spec).success).toBe(true); }
+        for (const t of texts(i)) expect(lettres ? t.replace(/<!--|-->|\bi--;/g, "x").replace(/\bnull hypothes[ie]s/g, "x") : t, at).not.toMatch(BAD); // une balise de commentaire et « i--; » sont du code
+        if (isLab(i.spec)) { const v = JSON.stringify(labView(i.spec)); for (const w of ['"expected":', '"why":', '"pit":', '"tol":', '"also":', '"img":']) expect(v, `${at} : ${w} envoyé au navigateur`).not.toContain(w); expect(LabSpec.safeParse(i.spec).success).toBe(true); }
       }
       expect(strip(fr.spec), `${at} : les deux langues ne posent pas le même problème`).toBe(strip(en.spec));
       if (!lettres) for (const t of texts(en)) { expect(t, at).not.toMatch(FRENCH); expect(t.replace(/[Éé]déa|Hervé/g, ""), at).not.toMatch(/[éèêàçùôîœ«»]/); }

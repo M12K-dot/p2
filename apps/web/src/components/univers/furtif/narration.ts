@@ -14,6 +14,7 @@ export function narrate(v: MatchView, events: Ev[], t: T): string[] {
   const shield = (i?: number) => { const w = v.world as DefensesView; return v.subjects[w.shields[i ?? 0]?.subject ?? ""] ?? ""; };
   const line = (x: Ev): string | null => {
     const a = name(x.s), b = name(x.o), n = x.n ?? 0, k = x.t ?? 0;
+    if (x.k === "retenue") return e.retenue;
     switch (v.mode) {
       case "la-cible": switch (x.k) {
         case "touche": return e.touche(a, part(k), n); case "rate": return e.rate(a); case "riposte": return e.riposte(a); case "a-terre": return e["a-terre"](a); case "retour": return e.retour(a); case "abri": return e.abri(a); case "abri-rate": return e["abri-rate"](a);

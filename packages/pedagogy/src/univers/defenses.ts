@@ -9,13 +9,13 @@
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../rng";
-import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, levelOf, ranked, type Engine, type Ev, type Outcome, type AnswerShape, type Topic } from "./moteur";
+import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, levelOf, ranked, sum, type Engine, type Ev, type Outcome, type AnswerShape, type Topic } from "./moteur";
 
 export const DefensesRules = z.object({
   rounds: z.int().min(5).max(16).default(10), shortRounds: z.int().min(4).max(10).default(6),
   shields: z.int().min(3).max(5).default(5), shortShields: z.int().min(2).max(4).default(3),
-  /** Solidité d'un bouclier, par agent. */
-  toughness: z.number().min(2).max(20).default(8), damage: z.int().min(5).max(20).default(10),
+  /** Solidité d'un bouclier, par agent. Un guerrier compte pour moitié (`HELP`) : seul élève, deux coups justes ouvrent un bouclier. */
+  toughness: z.number().min(2).max(20).default(7.5), damage: z.int().min(5).max(20).default(10),
   study: z.number().min(0.1).max(1).default(0.5), studyMax: z.int().min(1).max(3).default(2),
   shard: z.int().min(5).max(80).default(30), core: z.int().min(5).max(60).default(20),
 });
@@ -29,6 +29,8 @@ export type DefensesView = {
   shields: { topic: string; subject: string; hp: number; max: number; shape: AnswerShape | null; next: AnswerShape | null; owner: number | null; mine: number }[];
   agents: { points: number; shards: number; study: number; full: boolean }[];
 };
+/** Un guerrier attend qu'un élève réussisse (`holdBack`) : il pèse moins qu'un élève dans la solidité des boucliers. */
+const HELP = 0.5;
 const up = (s: DefensesState) => s.shields.map((_, i) => i).filter((i) => s.shields[i]!.owner === null);
 /** Une forme possible pour ce sujet, différente de la précédente dès qu'il y en a plusieurs. */
 const roll = (t: Topic, last: AnswerShape | null, r: Rng): AnswerShape => { const p = t.shapes.filter((x) => x !== last); return r.pick(p.length ? p : t.shapes); };
@@ -36,7 +38,7 @@ const roll = (t: Topic, last: AnswerShape | null, r: Rng): AnswerShape => { cons
 export const defenses: Engine<DefensesState, DefensesChoice, DefensesView, R> = {
   rules: DefensesRules, variants: ["classique", "voile"], seats: { min: 1, max: 40, fill: 4 }, teams: 0,
   setup(o) {
-    const r = new Rng(o.seed), n = o.seats.length, k = o.short ? o.rules.shortShields : o.rules.shields, hp = Math.max(o.rules.damage, Math.round(n * o.rules.toughness));
+    const r = new Rng(o.seed), k = o.short ? o.rules.shortShields : o.rules.shields, hp = Math.max(o.rules.damage, Math.round(sum(o.seats.map((x) => (x.bot ? HELP : 1))) * o.rules.toughness));
     return {
       r: o.rules, variant: o.variant, kind: o.week % 4, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, core: false,
       shields: drawTopics(o.topics, k, r).map((topic) => { const shape = roll(topic, null, r); return { topic, hp, max: hp, shape, next: roll(topic, shape, r), dealt: o.seats.map(() => 0), owner: null }; }),

@@ -57,7 +57,7 @@ export const ressources: Engine<RessourcesState, RessourcesChoice, RessourcesVie
     const v = s.of[i]!;
     if (field(raw, "troc") !== undefined) { const k = asIndex(field(raw, "troc"), 4); if (!swaps(s, v).includes(k)) throw new RuleError("troc-impossible"); return { troc: k }; }
     const x = asIndex(field(raw, "at"), HEXES.length);
-    if (!reach(s, v).includes(x)) throw new RuleError(s.hexes[x]!.qty ? "hors-de-portee" : "epuise");
+    if (!reach(s, v).includes(x)) throw new RuleError(s.hexes[x]!.qty ? "trop-loin-a-pied" : "epuise");
     return { at: x };
   },
   demand: (s, _i, c) => ("troc" in c ? { topic: null, difficulty: levelOf(s.base - 1) } : { topic: s.topics[s.hexes[c.at]!.kind]!.id, difficulty: levelOf(s.base + (s.hexes[c.at]!.kind === 4 ? 1 : 0)) }),

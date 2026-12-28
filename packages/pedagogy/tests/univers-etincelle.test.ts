@@ -74,7 +74,7 @@ describe("La Course aux ressources", () => {
   });
   it("on creuse à côté de chez soi ; creuser plante un fanion et ouvre les terrains voisins", () => {
     const s = start<RessourcesState>(e, 3), at = v(s).reach[0]!, far = HEXES.map((_, i) => i).find((i) => !v(s).reach.includes(i) && s.hexes[i]!.qty)!;
-    expect(() => e.check(s, 0, { at: far })).toThrow("hors-de-portee");
+    expect(() => e.check(s, 0, { at: far })).toThrow("trop-loin-a-pied");
     const r = step(e, s, [mv(0, { at })]); expect(r.state.hexes[at]).toMatchObject({ qty: s.hexes[at]!.qty - 4, flags: [0] }); expect(v(r.state).reach.length).toBeGreaterThan(v(s).reach.length);
     expect(step(e, s, [mv(0, { at }, 0)]).state.hexes[at]!.qty).toBe(s.hexes[at]!.qty);
   });
@@ -104,7 +104,7 @@ describe("La Grande Expédition", () => {
   });
   it("le premier arrivé marque tout, le suivant la moitié ; on ne saute pas deux rangées", () => {
     const s = packed([10, 0, 0, 0]); s.map[0]![0]!.kind = 0; const a = step(e, s, [mv(0, { vers: 0 })]).state, b = step(e, a, [mv(1, { vers: 0 })]).state;
-    expect(b.walkers[1]!.points).toBe(Math.ceil(a.walkers[0]!.points / 2)); expect(v(a).map[0]![0]!.first).toBe(0); expect(() => e.check(a, 0, { vers: 2 })).toThrow("hors-de-portee");
+    expect(b.walkers[1]!.points).toBe(Math.ceil(a.walkers[0]!.points / 2)); expect(v(a).map[0]![0]!.first).toBe(0); expect(() => e.check(a, 0, { vers: 2 })).toThrow("trop-loin-a-pied");
   });
   it("sans vivre on rentre ; la région atteinte gagne ; dans la brume on ne voit que l'étape suivante", () => {
     const s = packed([10, 0, 0, 0]); s.walkers[0]!.bag[0] = 0; expect(step(e, s, []).state.walkers[0]!.state).toBe("route"); expect(step(e, s, [mv(0, { vers: 0 }, 0)]).state.walkers[0]!.state).toBe("route"); expect(step(e, s, [mv(0, { vers: 0 })]).state.walkers[0]!.state).toBe("rentre");

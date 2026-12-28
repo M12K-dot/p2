@@ -51,7 +51,7 @@ export const expedition: Engine<ExpeditionState, ExpeditionChoice, ExpeditionVie
       return { sac };
     }
     if (flag(raw, "cueillir")) return { cueillir: true };
-    const vers = asIndex(field(raw, "vers"), 3); if (!exits(s, s.walkers[i]!).includes(vers)) throw new RuleError("hors-de-portee");
+    const vers = asIndex(field(raw, "vers"), 3); if (!exits(s, s.walkers[i]!).includes(vers)) throw new RuleError("trop-loin-a-pied");
     return { vers };
   },
   demand(s, i, c) {

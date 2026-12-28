@@ -63,11 +63,12 @@ export class TargetScene extends Range {
     for (const e of ev.filter((x) => x.k === "retour" || x.k === "abri" || x.k === "abri-rate")) { const c = from(e.s!); this.pop(c.x, c.y - 10, e.k === "abri" ? "+1" : e.k === "retour" ? "!" : "x", e.k === "abri-rate" ? P.rouge : P.jade, 15); }
     const shots = ev.filter((x) => x.k === "touche" || x.k === "rate" || x.k === "riposte");
     await Promise.all(shots.map(async (e, i) => {
-      await this.wait(Math.min(i, 9) * 130); const a = from(e.s!), c = this.at(e.t!), good = e.k === "touche", j = ((i * 37) % 30) - 15; a.img?.setY(a.img.y);
+      await this.wait(Math.min(i, 9) * 130); const a = from(e.s!), c = this.at(e.t!), j = ((i * 37) % 30) - 15;
+      // un raté ne tire pas : l'automate, lui, peut riposter
+      if (e.k !== "touche") { this.missed(a); if (e.k === "riposte") { await this.wait(260); await this.shoot(c, { x: a.x, y: a.y + 10 }, { color: "rouge", ms: 260 }); this.shake(4); } return; }
       this.tweens.add({ targets: a.img, y: a.img.y - 12, duration: 110, yoyo: true });
-      await this.shoot(a, { x: c.x + (good ? j : j * 4), y: c.y + (good ? j / 2 : -30) }, { good });
-      if (good) { this.pop(c.x + j, c.y - 16, String(e.n), P.encre, 17); const body = [this.parts.body, this.parts.hatch, this.parts.spring]; this.tweens.add({ targets: body, x: `+=${j > 0 ? 4 : -4}`, duration: 50, yoyo: true }); }
-      if (e.k === "riposte") { await this.shoot(c, { x: a.x, y: a.y + 10 }, { color: "rouge", ms: 260 }); this.shake(4); }
+      await this.shoot(a, { x: c.x + j, y: c.y + j / 2 });
+      this.pop(c.x + j, c.y - 16 - (i % 3) * 20, this.by(e.s!, e.n!, shots.length), P.encre, 15); const body = [this.parts.body, this.parts.hatch, this.parts.spring]; this.tweens.add({ targets: body, x: `+=${j > 0 ? 4 : -4}`, duration: 50, yoyo: true });
     }));
     for (const e of ev) {
       if (e.k === "groupe") { const c = this.at(e.t!); this.pop(c.x, c.y - 40, `x${e.n}`, P.jaune, 24); this.flash(P.blanc); await this.wait(200); }
@@ -113,15 +114,19 @@ export class ShieldsScene extends Range {
   protected async tell(ev: SceneEvent[]) {
     const from = (s: number) => this.crew.get(s)!;
     for (const e of ev) if (e.k === "observe" || e.k === "observe-rate") { const c = from(e.s!); this.pop(c.x, c.y - 12, e.k === "observe" ? "+" : "x", e.k === "observe" ? P.jade : P.rouge, 16); }
-    await Promise.all(ev.filter((x) => x.k === "perce" || x.k === "ricochet").map(async (e, i) => {
-      await this.wait(Math.min(i, 9) * 120); const a = from(e.s!), p = this.place(e.t!), j = ((i * 41) % 36) - 18, good = e.k === "perce"; this.tweens.add({ targets: a.img, y: a.img.y - 10, duration: 100, yoyo: true });
-      await this.shoot(a, { x: p.x + j, y: p.y + j / 3 }, { good, color: good ? "blanc" : "encre" });
-      if (good) { this.pop(p.x + j, p.y - 24, String(e.n), P.encre, 17); this.tweens.add({ targets: this.plates[e.t!], angle: j > 0 ? 5 : -5, duration: 60, yoyo: true }); } else { this.o.sound("rate"); await this.shoot(p, { x: a.x + j * 3, y: this.H + 20 }, { good: false, ms: 220 }); }
+    const shots = ev.filter((x) => x.k === "perce" || x.k === "ricochet");
+    await Promise.all(shots.map(async (e, i) => {
+      await this.wait(Math.min(i, 9) * 120); const a = from(e.s!), p = this.place(e.t!), j = ((i * 41) % 36) - 18;
+      if (e.k !== "perce") return this.missed(a);
+      this.tweens.add({ targets: a.img, y: a.img.y - 10, duration: 100, yoyo: true });
+      await this.shoot(a, { x: p.x + j, y: p.y + j / 3 }, { color: "blanc" });
+      this.pop(p.x + j, p.y - 24 - (i % 3) * 20, this.by(e.s!, e.n!, shots.length), P.encre, 15); this.tweens.add({ targets: this.plates[e.t!], angle: j > 0 ? 5 : -5, duration: 60, yoyo: true });
     }));
     for (const e of ev) {
       if (e.k === "eclat") { const pl = this.plates[e.t!]!, a = from(e.s!); this.o.sound("brise"); this.shake(7); pl.setDepth(640); await this.move(pl, { angle: 95, y: this.H * 0.86, alpha: 0.9 }, 420, "Bounce.easeOut"); const s = this.img("eclat", pl.x, pl.y - 30, 1).setDepth(700); await this.move(s, { x: a.x, y: a.y, angle: 360, scale: s.scale * 0.5 }, 420); this.pop(a.x, a.y - 14, "+", P.jaune, 18); }
       if (e.k === "coeur-ouvert") { this.o.sound("ressort"); this.flash(P.blanc); this.parts.hatch.setVisible(false); this.parts.spring.setVisible(true); await this.wait(420); }
-      if (e.k === "coeur" || e.k === "coeur-rate") { const c = this.at(4); await this.shoot(from(e.s!), { x: c.x + ((e.s! * 13) % 30) - 15, y: c.y }, { good: e.k === "coeur", color: e.k === "coeur" ? "rouge" : "encre" }); if (e.k === "coeur") { this.pop(c.x, c.y - 30, String(e.n), P.jaune, 26); this.shake(12); } }
+      if (e.k === "coeur-rate") this.missed(from(e.s!));
+      if (e.k === "coeur") { const c = this.at(4); await this.shoot(from(e.s!), { x: c.x + ((e.s! * 13) % 30) - 15, y: c.y }, { color: "rouge" }); this.pop(c.x, c.y - 30, this.by(e.s!, e.n!, 1), P.jaune, 22); this.shake(12); }
     }
     if (ev.some((e) => e.k === "coeur")) await this.move(PIECES.map((p) => this.parts[p]), { angle: 80, y: this.H + 20 }, 600, "Bounce.easeOut");
     await this.wait(480);

@@ -9,6 +9,8 @@ export type Art = Record<string, string>;
 const COMMON: Art = { reticule: RETICLE, plomb: PELLET, "tache-encre": splatSvg(P.encre, 3), "tache-rouge": splatSvg(P.rouge, 8), "tache-jade": splatSvg(P.jade, 5), "tache-blanc": splatSvg(P.blanc, 6), etoile: STAR };
 export const FONT = '"Archivo Variable", system-ui, sans-serif';
 const lookKey = (s: SceneSeat, pose: string, tint: string) => `agent-${pose}-${tint}-${Object.values(s.look).join(".")}`;
+/** Une réponse ratée, dans chaque mode. */
+const MISS = new Set(["rate", "riposte", "ricochet", "coeur-rate", "abri-rate", "observe-rate", "rallie-rate", "cache-rate", "bruit"]);
 const TEAM = [P.rouge, P.jade] as const;
 
 /** Un dessin SVG devient une texture nette, à la densité de l'écran. Rien n'est demandé au réseau. */
@@ -58,7 +60,7 @@ export abstract class FurtiveScene extends Phaser.Scene {
     this.queue = this.queue.then(async () => {
       // le choix est derrière nous : plus de viseur pendant le récit
       this.m = { ...this.m, can: false, picks: [], pick: null };
-      if (this.up) { this.render(); if (this.sys?.isActive()) await this.tell(events, next); }
+      if (this.up) { this.render(); if (this.sys?.isActive()) { await this.first(events); await this.tell(events, next); } }
       this.m = next; if (this.up) { await this.ready(); this.render(); }
     }).catch(() => { this.m = next; });
     return this.queue;
@@ -97,6 +99,16 @@ export abstract class FurtiveScene extends Phaser.Scene {
   protected sway(targets: object | object[], o: { angle?: number; y?: string; ms?: number }) { if (!this.o.reduced) this.tweens.add({ targets, ...(o.angle ? { angle: { from: -o.angle, to: o.angle } } : {}), ...(o.y ? { y: o.y } : {}), duration: o.ms ?? 1600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); }
 
   // ───── outils de récit ─────
+  /** D'abord soi : un raté se voit seul, avant ce que font les autres. Ces mots restent lisibles même sans animation. */
+  private async first(events: SceneEvent[]) {
+    const say = async (t: string, bg: string, size: number) => { const l = this.tag(this.W / 2, this.H * 0.42, t, { size, bg, fg: P.blanc, max: this.W - 48 }).setDepth(895); if (!this.o.reduced) { l.setScale(1.5); this.tweens.add({ targets: l, scale: 1, duration: 180, ease: "Back.easeOut" }); } await new Promise<void>((r) => this.time.delayedCall(950, () => r())); l.destroy(); };
+    if (events.some((e) => MISS.has(e.k) && e.s !== undefined && e.s === this.m.me)) { this.o.sound("rate"); await say(this.m.words.miss, P.rouge, this.W > 640 ? 40 : 30); }
+    if (events.some((e) => e.k === "retenue")) await say(this.m.words.held, P.encre, this.W > 640 ? 22 : 15);
+  }
+  /** Le raté d'un agent, chez lui : rien ne part vers la cible. */
+  protected missed(a: { x: number; y: number }) { this.o.sound("rate"); this.pop(a.x, a.y - 12, "x", P.rouge, 15); }
+  /** Un chiffre, avec le nom de qui l'a fait. Dans une grande classe, seulement le sien. */
+  protected by(seat: number, n: number, shots: number) { const s = this.m.seats[seat]; return s && (s.me || shots <= 6) ? `${s.me ? this.m.words.you : s.short} ${n}` : String(n); }
   protected wait(ms: number) { return new Promise<void>((r) => this.time.delayedCall(this.o.reduced ? Math.min(60, ms) : ms, () => r())); }
   protected move(targets: object | object[], props: Record<string, unknown>, ms: number, ease = "Cubic.easeInOut") { return new Promise<void>((r) => { const t = this.tweens.add({ targets, ...props, duration: this.o.reduced ? 1 : ms, ease, onComplete: () => r() }); if (!t) r(); }); }
   /** Une boulette d'encre en cloche, puis sa tache. */

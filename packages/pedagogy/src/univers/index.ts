@@ -3,11 +3,13 @@ import { camps } from "./camps";
 import { cible } from "./cible";
 import { classes } from "./classes";
 import { defenses } from "./defenses";
+import { DOMAINE_ENGINES } from "./domaine";
 import { infiltration } from "./infiltration";
 import { mission } from "./mission";
 
 export * from "./moteur";
 export * from "./catalogue";
+export * as domaine from "./domaine";
 export { CIBLES, PARTS, type CibleView, type Part } from "./cible";
 export type { DefensesView } from "./defenses";
 export type { ClassesView } from "./classes";
@@ -23,5 +25,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   "classe-furtive/les-deux-camps": camps as unknown as Engine,
   "classe-furtive/la-mission-secrete": mission as unknown as Engine,
   "classe-furtive/infiltration": infiltration as unknown as Engine,
+  ...DOMAINE_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

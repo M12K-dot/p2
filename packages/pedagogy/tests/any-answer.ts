@@ -41,5 +41,13 @@ export function answerTo(key: GeneratorKey, seed: number, d: Difficulty, good: b
   // étiquettes posées : les mêmes, chacune à la place d'une autre
   if (/^\w+=[^;]+(;\w+=[^;]+)+$/.test(base)) { const p = base.split(";").map((x) => x.split("=")); for (let k = 1; k < p.length; k++) { const v = p.map((x, i) => `${x[0]}=${p[(i + k) % p.length]![1]}`).join(";"); if (bad(v)) return v; } }
   for (const v of [base.split("").reverse().join(""), base.replace(/\d/, (x) => String((Number(x) + 1) % 10)), base.replace(/1/g, "0"), base.replace(/0/, "1"), base.slice(0, -1), ""]) if (bad(v)) return v;
+  // montage : on essaie les pièces à chaque place libre, laissée vide ou non, jusqu'à un circuit lisible et faux
+  if (spec.type === "CIRCUIT") {
+    const c = spec as unknown as { slots: { id: string; fixed?: unknown }[]; palette: { id: string }[] }, free = c.slots.filter((x) => !x.fixed), kinds = [...c.palette.map((x) => x.id), ""];
+    for (let k = 0; k < Math.min(4000, kinds.length ** free.length); k++) { const v = free.map((x, i) => [x.id, kinds[Math.floor(k / kinds.length ** i) % kinds.length]!]).filter((x) => x[1]).map((x) => x.join("=")).join(","); if (bad(v)) return v; }
+  }
+  // courbe, comptage : chaque nombre libre décalé d'un cran ou deux, dans un sens puis dans l'autre ; porte logique : une autre pièce
+  if (/^\d+(,\d+)+$/.test(base)) { const n = base.split(",").map(Number), fixed = (spec as { given?: boolean[] }).given; for (const k of [1, -1, 2, -2]) for (const all of [true, false]) { const v = n.map((x, i) => (Array.isArray(fixed) && fixed[i] ? x : Math.max(0, all || i % 2 === 0 ? x + k : x - k))).join(","); if (bad(v)) return v; } }
+  const others = (spec as { palette?: unknown }).palette; if (Array.isArray(others)) for (const v of others) if (typeof v === "string" && bad(v)) return v;
   throw new Error(`pas de mauvaise réponse pour ${key}`);
 }

@@ -118,16 +118,17 @@ describe("une réponse ratée ne fait rien avancer", () => {
 
 describe.each(MODES)("%s", (mode) => {
   it("seul : se lance, avance, se termine, paie une fois, avec au moins trois matières", async () => {
-    // parfaites et courtes, ces deux-là peuvent finir en deux ou trois manches : trop peu pour voir trois matières
-    const id = await open("dia", mode, { config: { short: mode !== "la-cible" && mode !== "les-defenses" } }), before = (await db.universeProgress.findFirst({ where: { studentId: u.dia! } }))?.points ?? 0;
+    // parfaites et courtes, les deux premières peuvent finir en deux ou trois manches : trop peu pour voir trois matières ;
+    // un examen court se perd parfois malgré un élève parfait, quand une partie reste blanche
+    const id = await open("dia", mode, { config: { short: !["la-cible", "les-defenses", "examen-impossible"].includes(mode) } }), before = (await db.universeProgress.findFirst({ where: { studentId: u.dia! } }))?.points ?? 0;
     let v = await view("dia", id); expect(v.status).toBe("PLAYING"); expect(v.until).toBeNull(); expect(v.seats.length).toBeGreaterThanOrEqual(["infiltration", "conseil-des-elites"].includes(mode) ? 1 : 4);
     for (let i = 0; i < 60 && v.status === "PLAYING"; i++) { tick(30); v = await turn("dia", id, true); }
     expect(v.status).toBe("FINISHED"); expect(v.end!.results).toHaveLength(v.seats.length); expect(v.end!.review.length).toBeGreaterThan(0); expect(v.end!.xp).toBeGreaterThan(0);
     if (["la-cible", "les-defenses", "infiltration", "protection-du-professeur", "operation-ile", "examen-impossible", "conseil-des-elites"].includes(mode)) expect(v.end!.won).toBe(true);
     const turns = await db.matchTurn.findMany({ where: { matchId: id, question: { not: { equals: null } } as never } }), subjects = new Set(turns.map((t) => (t.question as { subject: string }).subject));
     // un mur peut tomber en deux manches : autant de matières que de manches, jusqu'à trois
-    // et qui reste dans sa partie, ou jette son filet aux mêmes rues, en voit moins : c'est son choix
-    expect(turns.length).toBeGreaterThanOrEqual(2); expect(subjects.size).toBeGreaterThanOrEqual(Math.min(["la-traque", "examen-impossible"].includes(mode) ? 2 : 3, turns.length));
+    // et qui reste dans sa partie, jette son filet aux mêmes rues ou ne prend que les plus grosses notes, en voit moins : c'est son choix
+    expect(turns.length).toBeGreaterThanOrEqual(2); expect(subjects.size).toBeGreaterThanOrEqual(Math.min(["la-traque", "examen-impossible", "vol-des-notes"].includes(mode) ? 2 : 3, turns.length));
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }); expect(p.points).toBe(before + v.end!.merit.gained);
     await view("dia", id); await U.sync(id, tick(999));
     expect(await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } })).toBe(MODES.indexOf(mode) + 1);

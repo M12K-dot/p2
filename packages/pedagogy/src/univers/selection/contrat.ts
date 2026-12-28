@@ -4,16 +4,16 @@
  *
  * Les jetons sont ceux de la partie : ils ne s'achètent pas et ne sortent pas d'ici. À chaque
  * vente, deux recrues, chacune forte dans une matière. On mise sur l'une d'elles et on répond dans
- * sa matière : juste, l'offre pèse moitié plus lourd ; faux, elle perd un quart. Seul qui gagne
- * paie. Ensuite, chaque match oppose deux clubs : on aligne une recrue, et sa force ne compte en
- * entier que si l'on répond juste.
+ * sa matière : juste, l'offre part ; faux, elle ne part pas et les jetons restent. Seul qui gagne
+ * paie. Ensuite, chaque match oppose deux clubs : on aligne une recrue, et elle n'entre sur le
+ * terrain que si l'on répond juste.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
 import { between, rankBy, stars } from "./commun";
 
-export const ContratRules = z.object({ sales: z.int().min(2).max(8).default(5), shortSales: z.int().min(2).max(6).default(3), games: z.int().min(3).max(9).default(6), shortGames: z.int().min(3).max(6).default(3), purse: z.int().min(6).max(99).default(24), young: z.int().min(1).max(6).default(3), talk: z.number().min(1).max(3).default(1.5) });
+export const ContratRules = z.object({ sales: z.int().min(2).max(8).default(5), shortSales: z.int().min(2).max(6).default(3), games: z.int().min(3).max(9).default(6), shortGames: z.int().min(3).max(6).default(3), purse: z.int().min(6).max(99).default(24), young: z.int().min(1).max(6).default(3) });
 type R = z.infer<typeof ContratRules>;
 type Recruit = { id: number; force: number; topic: Topic };
 type Club = { purse: number; team: (Recruit & { used: boolean })[]; points: number; right: number; best: number; spent: number; foe: number };
@@ -21,7 +21,7 @@ export type ContratState = { r: R; variant: string; base: Difficulty; phase: "ve
 export type ContratChoice = { lot: 0 | 1; mise: number } | { joue: number };
 type RecruitView = { id: number; force: number | null; topic: string; subject: string; used?: boolean };
 export type ContratView = {
-  phase: "vente" | "match"; round: number; sales: number; games: number; me: number | null; table: number[]; lots: RecruitView[]; purse: number; team: RecruitView[]; foe: number | null; /** Ce que l'autre club peut aligner. */ theirs: RecruitView[]; talk: number; clubs: { purse: number; points: number; size: number; power: number }[];
+  phase: "vente" | "match"; round: number; sales: number; games: number; me: number | null; table: number[]; lots: RecruitView[]; purse: number; team: RecruitView[]; foe: number | null; /** Ce que l'autre club peut aligner. */ theirs: RecruitView[]; clubs: { purse: number; points: number; size: number; power: number }[];
 };
 const tableOf = (s: ContratState, i: number) => { const a = i - (i % 4); return [a, a + 1, a + 2, a + 3].filter((k) => k < s.clubs.length); };
 /** Tour de rencontres à quatre : chacun voit les trois autres, puis on recommence. */
@@ -57,17 +57,18 @@ export const contrat: Engine<ContratState, ContratChoice, ContratView, R> = {
     for (const m of moves) if (m.choice && hit(m)) s.clubs[m.seat]!.right++;
     if (s.phase === "vente") {
       s.stalls.forEach((lots, t) => lots.forEach((lot, k) => {
-        const bids = tableOf(s, t * 4).flatMap((i) => { const c = by.get(i)?.choice; return c && "lot" in c && c.lot === k && c.mise > 0 ? [{ i, mise: c.mise, weight: c.mise * (ok(i) ? s.r.talk : 0.75) }] : []; }).sort((a, b) => b.weight - a.weight || b.mise - a.mise || a.i - b.i);
-        for (const b of bids) ev.push({ k: ok(b.i) ? "offre" : "offre-molle", s: b.i, n: b.mise, t: k });
+        const bids = tableOf(s, t * 4).flatMap((i) => { const c = by.get(i)?.choice; return c && "lot" in c && c.lot === k && c.mise > 0 && ok(i) ? [{ i, mise: c.mise }] : []; }).sort((a, b) => b.mise - a.mise || (by.get(b.i)!.strength - by.get(a.i)!.strength) || a.i - b.i);
+        for (const b of bids) ev.push({ k: "offre", s: b.i, n: b.mise, t: k });
+        for (const i of tableOf(s, t * 4)) { const c = by.get(i)?.choice; if (c && "lot" in c && c.lot === k && !ok(i)) ev.push({ k: "offre-ratee", s: i, t: k }); }
         const win = bids[0]; if (!win) { ev.push({ k: "invendue", t: k, n: lot.force }); return; }
         const c = s.clubs[win.i]!; c.purse -= win.mise; c.spent += win.mise; c.team.push({ ...lot, used: false }); c.best = Math.max(c.best, lot.force); ev.push({ k: "signe", s: win.i, n: lot.force, t: k, x: lot.topic.subject });
       }));
       if (s.round < s.sales) { s.round++; stock(s, r); } else { s.phase = "match"; s.round = 1; s.stalls = []; s.clubs.forEach((c, i) => { c.foe = foeOf(s, i, 1); }); ev.push({ k: "saison", n: s.games }); }
       return { state: s, events: ev, outcome: null };
     }
-    const line = prev.clubs.map((c, i) => { const x = by.get(i)?.choice, k = x && "joue" in x ? x.joue : Math.max(0, c.team.findIndex((y) => !y.used)), m = c.team[k]!; return { k, m, power: ok(i) ? m.force : m.force * 0.4 }; });
-    line.forEach((l, i) => { s.clubs[i]!.team[l.k]!.used = true; ev.push({ k: ok(i) ? "aligne" : "flotte", s: i, o: prev.clubs[i]!.foe, n: l.m.force, x: l.m.topic.subject }); });
-    prev.clubs.forEach((c, i) => { const f = c.foe, a = line[i]!.power, b = line[f]!.power, C = s.clubs[i]!; if (a > b) { C.points += 3; ev.push({ k: "bat", s: i, o: f }); } else if (a === b) { C.points++; if (i < f || prev.clubs[f]!.foe !== i) ev.push({ k: "nul", s: i, o: f }); } });
+    const line = prev.clubs.map((c, i) => { const x = by.get(i)?.choice, k = x && "joue" in x ? x.joue : Math.max(0, c.team.findIndex((y) => !y.used)), m = c.team[k]!; return { k, m, power: ok(i) ? m.force : 0 }; });
+    line.forEach((l, i) => { if (ok(i)) s.clubs[i]!.team[l.k]!.used = true; ev.push({ k: ok(i) ? "aligne" : "flotte", s: i, o: prev.clubs[i]!.foe, n: l.m.force, x: l.m.topic.subject }); });
+    prev.clubs.forEach((c, i) => { const f = c.foe, a = line[i]!.power, b = line[f]!.power, C = s.clubs[i]!; if (a > b) { C.points += 3; ev.push({ k: "bat", s: i, o: f }); } else if (a === b && a > 0) { C.points++; if (i < f || prev.clubs[f]!.foe !== i) ev.push({ k: "nul", s: i, o: f }); } });
     s.clubs.forEach(rest);
     if (s.round >= s.games) return { state: s, events: ev, outcome: end(s) };
     s.round++; s.clubs.forEach((c, i) => { c.foe = foeOf(s, i, s.round); });
@@ -75,7 +76,7 @@ export const contrat: Engine<ContratState, ContratChoice, ContratView, R> = {
   },
   view(s, seat) {
     const c = seat === null ? null : s.clubs[seat]!, hide = s.variant === "sans-force" && s.phase === "vente", one = (x: Recruit & { used?: boolean }, blind = false): RecruitView => ({ id: x.id, force: blind ? null : x.force, topic: x.topic.label, subject: x.topic.subject, ...(x.used === undefined ? {} : { used: x.used }) });
-    return { phase: s.phase, round: s.round, sales: s.sales, games: s.games, me: seat, table: tableOf(s, seat ?? 0), lots: s.phase === "vente" ? s.stalls[Math.floor((seat ?? 0) / 4)]!.map((x) => one(x, hide)) : [], purse: c?.purse ?? 0, team: c ? c.team.map((x) => one(x)) : [], foe: c && s.phase === "match" ? c.foe : null, theirs: c && s.phase === "match" ? s.clubs[c.foe]!.team.filter((x) => !x.used).map((x) => one(x)) : [], talk: s.r.talk, clubs: s.clubs.map((x) => ({ purse: x.purse, points: x.points, size: x.team.length, power: x.team.reduce((n, y) => n + y.force, 0) })) };
+    return { phase: s.phase, round: s.round, sales: s.sales, games: s.games, me: seat, table: tableOf(s, seat ?? 0), lots: s.phase === "vente" ? s.stalls[Math.floor((seat ?? 0) / 4)]!.map((x) => one(x, hide)) : [], purse: c?.purse ?? 0, team: c ? c.team.map((x) => one(x)) : [], foe: c && s.phase === "match" ? c.foe : null, theirs: c && s.phase === "match" ? s.clubs[c.foe]!.team.filter((x) => !x.used).map((x) => one(x)) : [], clubs: s.clubs.map((x) => ({ purse: x.purse, points: x.points, size: x.team.length, power: x.team.reduce((n, y) => n + y.force, 0) })) };
   },
 };
 

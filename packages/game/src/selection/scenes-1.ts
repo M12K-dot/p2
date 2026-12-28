@@ -74,12 +74,13 @@ export const centScene: Scene = {
   },
   tell(p, ev, next) {
     const b = frameOf(p), cell = b.s / 10, me = p.m.me, out: Beat[] = [], mine = ev.filter((e) => e.s === me), shot = mine.find((e) => e.k === "tir" || e.k === "enflamme" || e.k === "tir-rate"), w = p.m.world as CentView, nw = next.world as CentView;
-    if (shot && me !== null) {
-      const x = b.x + ((shot.t! % 10) + 0.5) * cell, y = b.y + (Math.floor(shot.t! / 10) + 0.5) * cell, good = shot.k !== "tir-rate", s = p.m.seats[me]!, area = good ? reach(shot.t!, Number(shot.x) as Shot, w.hot) : [shot.t!];
+    if (shot?.k === "tir-rate" && me !== null) out.push(pose(p.m.seats[me]!, { pose: "genou" }), { b: "sound", n: "rate" }, { b: "pop", at: { x: p.at("ballon").x, y: p.at("ballon").y - p.H * 0.16 }, t: "×", c: C.braise, size: 30 }, { b: "wait", ms: 240 });
+    else if (shot && me !== null) {
+      const x = b.x + ((shot.t! % 10) + 0.5) * cell, y = b.y + (Math.floor(shot.t! / 10) + 0.5) * cell, s = p.m.seats[me]!, area = reach(shot.t!, Number(shot.x) as Shot, w.hot);
       out.push(pose(s, { pose: "frappe", aura: w.hot ? 3 : 0, glow: C.braise }), { b: "sound", n: "tir" }, { b: "move", id: "ballon", to: { a: 0 }, ms: 1 }, { b: "ball", from: p.at("ballon"), to: { x, y }, hot: w.hot, size: cell * 1.5, ms: 360, high: 60 });
-      out.push({ b: "sound", n: good ? "impact" : "rate" }, { b: "ring", at: { x, y }, c: good ? C.citron : C.braise, size: good ? cell * (Number(shot.x) + 2) * 2.4 : cell * 2, with: true }, ...(good ? [{ b: "shake", n: 4 + Number(shot.x) * 3 } as Beat] : []));
+      out.push({ b: "sound", n: "impact" }, { b: "ring", at: { x, y }, c: C.citron, size: cell * (Number(shot.x) + 2) * 2.4, with: true }, { b: "shake", n: 4 + Number(shot.x) * 3 });
       for (const i of area) if (w.wall?.[i] === "1") out.push({ b: "move", id: `c${i}`, to: { y: p.H + 20, r: (i * 53) % 200, a: 0.2 }, ms: 420, ease: "Quad.easeIn", with: true });
-      out.push({ b: "pop", at: { x, y }, t: good ? `+${shot.n}` : "×", c: good ? C.citron : C.braise, size: 26 }, { b: "wait", ms: 200 });
+      out.push({ b: "pop", at: { x, y }, t: `+${shot.n}`, c: C.citron, size: 26 }, { b: "wait", ms: 200 });
     }
     if (mine.some((e) => e.k === "feu")) out.push({ b: "sound", n: "feu" }, { b: "cry", t: p.m.words.fire!, bg: C.braise, c: C.nuit });
     const lvl = mine.find((e) => e.k === "niveau"); if (lvl) out.push({ b: "sound", n: "victoire" }, { b: "cry", t: `${p.m.words.level} ${lvl.n}`, bg: C.citron, c: C.nuit });
@@ -120,12 +121,12 @@ export const troisScene: Scene = {
     for (const e of ev as SceneEvent[]) {
       const a = seatOf(p.m, e.s), b = seatOf(p.m, e.o);
       if (e.k === "passe" || e.k === "passe-lancee" || e.k === "controle-rate") out.push(run(a, "frappe"), { b: "sound", n: "tir" }, hide, { b: "ball", from: foot(a.i), to: foot(b.i), size: d, high: 26, ms: 420 }, ...(e.k === "controle-rate" ? [{ b: "pop", at: foot(b.i), t: "…", c: C.braise } as Beat] : [{ b: "ring", at: foot(b.i), c: BIB[w.side as 0 | 1], with: true } as Beat, { b: "pop", at: foot(b.i), t: `${e.n}/${w.need}`, c: BIB[w.side as 0 | 1] } as Beat]));
-      if (e.k === "interception" || e.k === "recupere") out.push(run(seatOf(p.m, from), "frappe"), hide, { b: "ball", from: foot(from), to: foot(a.i), size: d, high: 20, ms: 380 }, { b: "sound", n: "impact" }, { b: "ring", at: foot(a.i), c: BIB[a.team as 0 | 1], with: true }, { b: "cry", t: p.m.words.steal!, bg: BIB[a.team as 0 | 1], c: C.nuit });
-      if (e.k === "passe-ratee") out.push({ b: "sound", n: "rate" }, { b: "pop", at: foot(a.i), t: "×", c: C.braise });
+      if (e.k === "interception" || e.k === "recupere") out.push(...(e.k === "recupere" ? [run(a, "plonge"), { b: "move", id: `j${a.i}`, to: { x: foot(from).x + size * 0.2, y: foot(from).y }, ms: 280 } as Beat] : [run(seatOf(p.m, from), "frappe")]), hide, { b: "ball", from: foot(from), to: foot(a.i), size: d, high: 20, ms: 380 }, { b: "sound", n: "impact" }, { b: "ring", at: foot(a.i), c: BIB[a.team as 0 | 1], with: true }, { b: "cry", t: p.m.words.steal!, bg: BIB[a.team as 0 | 1], c: C.nuit });
+      if (e.k === "passe-ratee") out.push(run(a, "genou"), { b: "sound", n: "rate" }, { b: "pop", at: foot(a.i), t: "×", c: C.braise });
       if (e.k === "tir-ouvert") out.push({ b: "sound", n: "foule" });
       if (e.k === "but") out.push(run(a, "frappe"), { b: "sound", n: "tir" }, hide, { b: "ball", from: foot(a.i), to: goal, size: d, hot: true, high: 40, ms: 460 }, { b: "sound", n: "but" }, { b: "shake", n: 12 }, { b: "ring", at: goal, c: BIB[a.team as 0 | 1], size: p.W * 0.5, with: true }, { b: "flash", c: C.chaux }, run(a, "gagne"), { b: "cry", t: p.m.words.goal!, bg: BIB[a.team as 0 | 1], c: C.nuit });
       if (e.k === "arret") out.push(run(b, "frappe"), { b: "sound", n: "tir" }, hide, run(a, "plonge"), { b: "move", id: `j${a.i}`, to: { x: goal.x, y: y0 + 12 }, ms: 260, with: true }, { b: "ball", from: foot(b.i), to: goal, size: d, high: 40, ms: 420 }, { b: "sound", n: "impact" }, { b: "ring", at: goal, c: BIB[a.team as 0 | 1] }, { b: "cry", t: p.m.words.save!, bg: BIB[a.team as 0 | 1], c: C.nuit });
-      if (e.k === "tir-rate") out.push(run(a, "frappe"), { b: "sound", n: "tir" }, hide, { b: "ball", from: foot(a.i), to: { x: p.W * 0.86, y: 20 }, size: d, high: 60, ms: 480 }, { b: "sound", n: "rate" }, { b: "cry", t: p.m.words.wide!, bg: C.nuit, c: C.braise });
+      if (e.k === "tir-rate") out.push(run(a, "genou"), { b: "sound", n: "rate" }, { b: "pop", at: foot(a.i), t: "×", c: C.braise });
     }
     return out;
   },

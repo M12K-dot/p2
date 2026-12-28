@@ -44,7 +44,7 @@ export const classement: Engine<ClassementState, ClassementChoice, ClassementVie
     // du haut vers le bas ; deux challengers justes sur la même place : le plus fort passe d'abord
     prev.order.forEach((d, p) => {
       const rush = moves.filter((m) => m.choice && "defi" in m.choice && prev.order.indexOf(m.seat) - m.choice.defi === p), good = rush.filter(hit).sort((a, b) => b.strength + s.press[b.seat]! - a.strength - s.press[a.seat]! || prev.order.indexOf(a.seat) - prev.order.indexOf(b.seat)), g = by.get(d), holds = !!g?.choice && hit(g), guard = holds ? ("garde" in g.choice! ? 9 : 1) : 0;
-      for (const m of rush) if (!hit(m)) { s.press[m.seat] = 0; ev.push({ k: "defi-rate", s: m.seat, o: d }); }
+      for (const m of rush) if (!hit(m)) { ev.push({ k: "defi-rate", s: m.seat, o: d }); }
       if (!rush.length) { if (guard === 9) s.points[d]! += Math.round(s.r.hold / 2); return; }
       let taken = false;
       for (const m of good) {
@@ -54,7 +54,8 @@ export const classement: Engine<ClassementState, ClassementChoice, ClassementVie
       }
       if (guard === 9 && !taken) { s.points[d]! += s.r.hold; ev.push({ k: "tient", s: d, n: rush.length }); }
     });
-    s.order.forEach((i, p) => { s.points[i]! += Math.max(0, cutOf(s) + 1 - p); });
+    // sa place rapporte à qui a réussi quelque chose dans la manche
+    s.order.forEach((i, p) => { const m = by.get(i); if (m?.choice && hit(m)) s.points[i]! += Math.max(0, cutOf(s) + 1 - p); });
     if (s.round >= s.rounds) return { state: s, events: ev, outcome: end(s) };
     s.round++; if (s.variant === "themes") { s.topics = r.shuffle(s.topics); ev.push({ k: "themes" }); }
     return { state: s, events: ev, outcome: null };

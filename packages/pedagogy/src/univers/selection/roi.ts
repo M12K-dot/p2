@@ -48,14 +48,15 @@ export const roi: Engine<RoiState, RoiChoice, RoiView, R> = {
     const front = line(s), strikes = front.filter((i) => act(i) === "assaut" && good(i)), power = strikes.reduce((n, i) => n + 1 + s.players[i]!.elan, 0), kc = by.get(s.king)?.choice, wall = !good(s.king) ? 0 : act(s.king) === "defi" ? s.r.throneBold : s.r.throne;
     for (const i of front) if (act(i) === "assaut" && !good(i)) ev.push({ k: "assaut-rate", s: i });
     for (const i of strikes) { s.players[i]!.score += s.r.chip; ev.push({ k: "assaut", s: i, o: s.king, n: 1 + s.players[i]!.elan }); }
-    for (const i of front) if (act(i) === "assaut") s.players[i]!.elan = 0;
+    for (const i of front) if (act(i) === "assaut" && good(i)) s.players[i]!.elan = 0;
     const lost = power > wall ? clamp(power - wall, 1, 2) : 0;
     if (good(s.king)) ev.push({ k: act(s.king) === "defi" ? "defie" : "tient", s: s.king, n: wall, t: power }); else ev.push({ k: "vacille", s: s.king });
     if (lost) { s.shards = Math.max(0, s.shards - lost); ev.push({ k: "eclat", s: s.king, n: lost, t: s.shards }); }
     else if (good(s.king) && act(s.king) === "defi" && s.shards < s.r.shards) { s.shards++; ev.push({ k: "recolle", s: s.king, t: s.shards }); }
-    K.reign++; K.score += s.r.reign + (good(s.king) && act(s.king) === "defi" ? 5 : 0);
-    // la file bouge : une réussite fait remonter, un assaut raté recule d'une place
-    const from = [...s.queue], want = from.map((i, at) => { const ok = good(i), a = act(i), inFront = front.includes(i); if (a === "elan" && ok) s.players[i]!.elan = Math.min(s.r.elan, s.players[i]!.elan + 1); return { i, key: at + (a === "assaut" ? (ok ? (inFront ? 0 : -2.5) : 1.5) : ok ? -1.5 : a ? 0 : 1.2) }; });
+    // un tour de règne ne compte que si le roi a répondu juste
+    if (good(s.king)) { K.reign++; K.score += s.r.reign + (act(s.king) === "defi" ? 5 : 0); }
+    // la file bouge : une réussite fait remonter, un raté ne bouge pas
+    const from = [...s.queue], want = from.map((i, at) => { const ok = good(i), a = act(i), inFront = front.includes(i); if (a === "elan" && ok) s.players[i]!.elan = Math.min(s.r.elan, s.players[i]!.elan + 1); return { i, key: at + (a === "assaut" ? (ok && !inFront ? -2.5 : 0) : ok ? -1.5 : 0) }; });
     for (const i of from) if (act(i) === "elan" && good(i)) ev.push({ k: "elan", s: i, n: s.players[i]!.elan });
     s.queue = want.sort((a, b) => a.key - b.key).map((x) => x.i);
     if (s.shards === 0 && strikes.length) {
@@ -73,6 +74,6 @@ export const roi: Engine<RoiState, RoiChoice, RoiView, R> = {
 
 function end(s: RoiState): Outcome {
   // on gagne assis sur le trône, ou parce que personne n'a régné plus longtemps
-  const top = Math.max(...s.players.map((p) => p.reign)), won = s.players.map((p, i) => p.right > 0 && (i === s.king || p.reign === top)), ranks = rankBy(s.players.map((p, i) => [won[i] ? 1 : 0, p.reign, p.score]));
+  const top = Math.max(...s.players.map((p) => p.reign)), won = s.players.map((p, i) => p.right > 0 && (i === s.king || (top > 0 && p.reign === top))), ranks = rankBy(s.players.map((p, i) => [won[i] ? 1 : 0, p.reign, p.score]));
   return { won: won.some(Boolean), reason: "trone", results: s.players.map((p, i) => ({ seat: i, won: won[i]!, rank: ranks[i]!, score: p.score, stars: stars(won[i]!, i === s.king && p.reign === top, p.reign >= Math.ceil(s.rounds / 2)) })) };
 }

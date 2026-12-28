@@ -2,7 +2,7 @@
  * Zone des Repêchés (ligue). Tout le monde ici est déjà éliminé. Il reste un puits, une échelle de
  * roche, et quelques places en haut.
  *
- * Grimper est sûr, bondir gagne deux prises mais un raté en fait perdre une. Lancer une corde à
+ * Grimper gagne une prise, bondir deux, avec une question plus dure. Un raté laisse où l'on est. Lancer une corde à
  * quelqu'un plus bas le remonte, et vous remonte aussi s'il réussit son geste au même moment. La
  * cendre monte derrière. Elle vous rattrape une fois : on vous repêche. La deuxième, c'est fini.
  */
@@ -20,7 +20,7 @@ type Player = { at: number; lives: number; out: boolean; exit: number; right: nu
 export type PuitsState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; height: number; places: number; ash: number; loose: number; routes: Topic[]; pool: Topic[]; players: Player[] };
 export type PuitsChoice = { act: "grimper" | "bondir" } | { corde: number };
 export type PuitsView = {
-  round: number; rounds: number; height: number; places: number; left: number; ash: number; /** La cendre monte-t-elle à la fin de ce tour ? */ rising: boolean; /** Prise qui s'effrite, ou -1. */ loose: number;
+  round: number; rounds: number; height: number; places: number; left: number; ash: number; /** La cendre monte-t-elle à la fin de ce tour ? */ rising: boolean; /** Prise qui bascule et relance plus haut, ou -1. */ loose: number;
   routes: { topic: string; subject: string }[]; ropes: number[]; players: { at: number; lives: number; out: boolean; exit: number; helped: number }[];
 };
 const climbing = (p: Player) => !p.out && !p.exit;
@@ -54,8 +54,8 @@ export const puits: Engine<PuitsState, PuitsChoice, PuitsView, R> = {
         const o = s.players[c.corde]!; if (!ok) { ev.push({ k: "corde-ratee", s: m.seat, o: c.corde }); continue; }
         o.at++; p.helped++; const both = good(c.corde); if (both) p.at++; ev.push({ k: both ? "cordee" : "corde", s: m.seat, o: c.corde }); continue;
       }
-      if (ok) { const n = c.act === "bondir" ? 2 : 1; p.at += n; ev.push({ k: c.act === "bondir" ? "bond" : "grimpe", s: m.seat, n }); }
-      else { const slip = (c.act === "bondir" ? 1 : 0) + (prev.players[m.seat]!.at === s.loose ? 1 : 0); p.at = Math.max(0, p.at - slip); ev.push({ k: slip ? "glisse" : "rate", s: m.seat, n: slip }); }
+      if (ok) { const n = (c.act === "bondir" ? 2 : 1) + (prev.players[m.seat]!.at === s.loose ? 1 : 0); p.at += n; ev.push({ k: n > 1 ? "bond" : "grimpe", s: m.seat, n }); }
+      else ev.push({ k: "rate", s: m.seat });
     }
     // les premiers en haut sortent, tant qu'il reste des places
     const top = s.players.map((p, i) => ({ p, i })).filter(({ p }) => climbing(p) && p.at >= s.height).sort((a, b) => b.p.at - a.p.at || b.p.right - a.p.right || b.p.helped - a.p.helped || a.i - b.i);

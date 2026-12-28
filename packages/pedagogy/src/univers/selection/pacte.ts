@@ -4,7 +4,7 @@
  * Trois temps, plusieurs fois. Le pacte : on tend la main à quelqu'un, jamais deux fois de suite au
  * même. Le match : les alliés répondent ensemble et remplissent un pot. Le serment : fidèle, on
  * partage ; traître, on prend tout, à condition de réussir une question plus dure. Raté, le pot va
- * à celui qu'on voulait tromper. Et chacun voit combien de fois les autres ont trahi.
+ * à celui qu'on voulait tromper, s'il a répondu juste. Qui rate ne touche rien. Et chacun voit combien de fois les autres ont trahi.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
@@ -71,10 +71,10 @@ export const pacte: Engine<PacteState, PacteChoice, PacteView, R> = {
     const give = (i: number, g: number) => { s.players[i]!.score += Math.round(g); return Math.round(g); };
     for (let i = 0; i < n; i++) {
       const a = s.players[i]!.ally, pot = s.pots[i]!; if (home(s, i) !== i) continue;
-      if (a === null) { ev.push({ k: "seul-garde", s: i, n: give(i, ok(i) ? pot : pot / 2) }); continue; }
+      if (a === null) { if (ok(i)) ev.push({ k: "seul-garde", s: i, n: give(i, pot) }); else ev.push({ k: "mains-vides", s: i }); continue; }
       const T = [i, a].filter((k) => act(k) === "trahir"); for (const k of T) s.players[k]!.betrayals++;
-      if (!T.length) { for (const k of [i, a]) { s.players[k]!.loyal++; ev.push({ k: "partage", s: k, o: k === i ? a : i, n: give(k, (ok(k) ? pot / 2 : pot / 4) + s.r.honour) }); } }
-      else if (T.length === 1) { const t = T[0]!, l = t === i ? a : i; s.players[l]!.loyal++; if (ok(t)) ev.push({ k: "trahit", s: t, o: l, n: give(t, pot) }); else ev.push({ k: "demasque", s: l, o: t, n: give(l, pot) }); if (ok(t)) give(l, s.r.honour); }
+      if (!T.length) { for (const k of [i, a]) { s.players[k]!.loyal++; ev.push(ok(k) ? { k: "partage", s: k, o: k === i ? a : i, n: give(k, pot / 2 + s.r.honour) } : { k: "mains-vides", s: k }); } }
+      else if (T.length === 1) { const t = T[0]!, l = t === i ? a : i; s.players[l]!.loyal++; if (ok(t)) ev.push({ k: "trahit", s: t, o: l, n: give(t, pot) }); else if (ok(l)) ev.push({ k: "demasque", s: l, o: t, n: give(l, pot) }); else ev.push({ k: "pot-perdu", s: t, o: l }); if (ok(t) && ok(l)) give(l, s.r.honour); }
       else { const good = T.filter(ok); if (good.length === 1) ev.push({ k: "plus-rapide", s: good[0]!, o: good[0] === i ? a : i, n: give(good[0]!, pot / 2) }); else ev.push({ k: "pot-brise", s: i, o: a, n: pot }); }
     }
     for (const p of s.players) { p.last = p.ally; p.ally = null; }

@@ -38,7 +38,7 @@ export const roiScene: Scene = {
     let shards = w.shards;
     for (const e of ev) {
       const a = seatOf(p.m, e.s), main = a.me;
-      if (e.k === "assaut-rate") out.push({ b: "pop", at: head(a.i), t: "×", c: C.braise, with: !main });
+      if (e.k === "assaut-rate") out.push(pose(a, { pose: "genou", bib: a.me ? BIB[0] : BIB[1] }), { b: "pop", at: head(a.i), t: "×", c: C.braise, with: !main });
       if (e.k === "assaut") out.push(pose(a, { pose: "frappe", bib: a.me ? BIB[0] : BIB[1], aura: (e.n ?? 1) - 1, glow: C.braise }), { b: "sound", n: "tir" }, { b: "ball", from: head(a.i), to: king, hot: (e.n ?? 1) > 1, size: kh * 0.13, high: p.H * 0.12, ms: 340 }, { b: "ring", at: king, c: C.braise, with: true });
       if (e.k === "tient" || e.k === "defie") out.push({ b: "sound", n: "impact" }, { b: "ring", at: king, c: e.k === "defie" ? C.citron : C.ciel, size: kh * 1.1, with: true }, { b: "pop", at: king, t: `${e.n}`, c: e.k === "defie" ? C.citron : C.ciel });
       if (e.k === "vacille") out.push({ b: "sound", n: "rate" }, { b: "move", id: `j${w.king}`, to: { r: 7 }, ms: 110 }, { b: "move", id: `j${w.king}`, to: { r: 0 }, ms: 130 });
@@ -83,10 +83,8 @@ export const puitsScene: Scene = {
     for (const e of [...ev].sort((a, b) => Number(a.s === p.m.me || a.o === p.m.me) - Number(b.s === p.m.me || b.o === p.m.me) || 0)) {
       if (e.s !== undefined && !at.has(e.s)) continue; const s = seatOf(p.m, e.s), o = seatOf(p.m, e.o), main = s.me || o.me;
       if (e.k === "grimpe" || e.k === "bond") out.push(last({ b: "move", id: `j${s.i}`, to: { y: up(s.i, e.n ?? 1) }, ms: e.k === "bond" ? 420 : 300, ease: e.k === "bond" ? "Back.easeOut" : undefined }, main));
-      if (e.k === "rate") out.push({ b: "pop", at: mid(s.i), t: "×", c: C.braise, with: !main });
-      if (e.k === "glisse") out.push(last({ b: "move", id: `j${s.i}`, to: { y: up(s.i, -(e.n ?? 1)) }, ms: 260, ease: "Quad.easeIn" }, main), { b: "sound", n: "rate" });
+      if (e.k === "rate" || e.k === "corde-ratee") out.push({ b: "pop", at: mid(s.i), t: "×", c: C.braise, with: !main });
       if ((e.k === "corde" || e.k === "cordee") && at.has(o.i)) { out.push({ b: "ball", from: mid(s.i), to: mid(o.i), size: size * 0.16, high: 20, ms: 240, with: !main }); out.push(last({ b: "move", id: `j${o.i}`, to: { y: up(o.i, 1) }, ms: 320 }, main && e.k === "corde")); if (e.k === "cordee") out.push(last({ b: "move", id: `j${s.i}`, to: { y: up(s.i, 1) }, ms: 320 }, main)); }
-      if (e.k === "corde-ratee") out.push({ b: "pop", at: mid(s.i), t: "×", c: C.braise, with: !main });
       if (e.k === "sort") { const x = p.at(`porte${w.places - w.left + 0}`); late.push({ b: "sound", n: "foule" }, pose(s, climb(s, { pose: "gagne", aura: 3 })), { b: "move", id: `j${s.i}`, to: { x: x.x, y: y(w.height) - 4, s: 0.7 }, ms: 420, with: !s.me }); if (s.me) late.push({ b: "cry", t: p.m.words.escaped!, bg: C.citron, c: C.nuit }); }
       if (e.k === "plein" && s.me) late.push({ b: "pop", at: mid(s.i), t: p.m.words.full!, c: C.braise });
       if (e.k === "repeche") late.push({ b: "sound", n: "feu" }, pose(s, climb(s, { pose: "main", aura: 2, glow: C.ciel })), { b: "move", id: `j${s.i}`, to: { y: y(Math.min(w.height - 1, w.ash + 2)) + 2 }, ms: 420, with: !s.me }); if (e.k === "repeche" && s.me) late.push({ b: "cry", t: p.m.words.caught!, bg: C.ciel, c: C.nuit });
@@ -109,7 +107,7 @@ export const eveilScene: Scene = {
   draw(p) {
     const { w, cx, cy, rx, ry, at, spot, h } = iris(p), pick = p.m.pick as { act?: string; voie?: number } | null, m = w.mine;
     p.img("fond", `oeil:${p.W}:${p.H}:${w.top}:${w.goal}:${w.bare}`, eye(p.W, p.H, { cx, cy, rx, ry, top: w.top, goal: w.goal, bare: w.bare, at }), 0, 0, { w: p.W, ox: 0, oy: 0, z: 0 });
-    if (m && m.anchor > 0) { const q = spot(m.anchor); p.img("ancre", "talent:ancre:false", talentSvg("ancre"), q.x, q.y + 4, { h: p.small ? 26 : 46, z: 150 }); }
+    if (m && m.anchor > 0) { const q = spot(m.at); p.img("ancre", "talent:ancre:false", talentSvg("ancre"), q.x, q.y + 4, { h: p.small ? 26 : 46, z: 150 }); }
     // les autres montent aussi, chacun de son côté
     const rest = p.m.seats.filter((s) => !s.me).slice(0, p.small ? 7 : 13), b = p.small ? 25 : 42; rest.forEach((s, k) => { const e = w.players[s.i]!, side = k % 2 ? 1 : -1, q = spot(e.at, side * (0.2 + 0.09 * Math.floor(k / 2))); p.bust(s, Math.min(p.W - b * 0.6, Math.max(b * 0.6, q.x)), Math.min(p.H - b * 0.6, q.y), b, { bib: BIB[1], ring: e.awake ? C.citron : C.chaux, out: e.hearts <= 0, z: 200 + k }); if (p.m.me === null) p.tag(`best${s.i}`, String(e.best), Math.min(p.W - b * 0.6, Math.max(b * 0.6, q.x)), Math.min(p.H - b * 0.6, q.y) + b * 0.55, p.small ? 10 : 14, { z: 220 + k }); });
     const me = p.m.me === null ? null : p.m.seats[p.m.me]!;
@@ -131,7 +129,8 @@ export const eveilScene: Scene = {
       if (e.k === "souffle") out.push({ b: "sound", n: "pas" }, { b: "ring", at: chest(), c: C.ciel, size: h, with: true }, { b: "pop", at: p.at(`souffle${(e.n ?? 1) - 1}`), t: "+1", c: C.ciel });
       if (e.k === "eveil") out.push({ b: "sound", n: "feu" }, pose(s, { pose: "gagne", aura: 4, glow: C.citron }), { b: "ring", at: chest(), c: C.citron, size: p.W, with: true }, { b: "cry", t: p.m.words.awake!, bg: C.nuit, c: C.citron });
       if (e.k === "sommet") out.push({ b: "flash", c: C.chaux }, { b: "cry", t: p.m.words.summit!, bg: C.citron, c: C.nuit });
-      if (e.k === "redescend" || e.k === "tremble" || e.k === "indice") out.push({ b: "sound", n: "rate" }, pose(s, { pose: "genou" }), ...(e.n! !== k ? [go(e.n!, 380, "Quad.easeIn")] : []), { b: "shake", n: 6 }, { b: "pop", at: chest(), t: e.k === "indice" ? p.m.words.hint! : "×", c: C.braise, size: p.small ? 20 : 30 });
+      if (e.k === "ancre-tient") out.push({ b: "sound", n: "impact" }, pose(s, { pose: "garde", aura: 1, glow: C.ciel }), { b: "ring", at: spot(k), c: C.ciel, size: p.W * 0.4, with: true }, { b: "move", id: "ancre", to: { a: 0, y: p.H * 0.98 }, ms: 420 }, { b: "pop", at: chest(), t: "×", c: C.ciel, size: p.small ? 20 : 30 });
+      if (e.k === "tremble" || e.k === "indice") out.push({ b: "sound", n: "rate" }, pose(s, { pose: "genou" }), { b: "shake", n: 6 }, ...(p.has(`souffle${w.mine!.hearts - 1}`) ? [{ b: "move", id: `souffle${w.mine!.hearts - 1}`, to: { a: 0.15, s: 1.6 }, ms: 260, with: true } as Beat] : []), { b: "pop", at: chest(), t: e.k === "indice" ? p.m.words.hint! : "×", c: C.braise, size: p.small ? 20 : 30 });
       if (e.k === "limite") out.push({ b: "cry", t: `${p.m.words.limit} ${e.n}`, bg: C.nuit, c: C.braise });
     }
     return out;

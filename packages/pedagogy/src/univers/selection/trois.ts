@@ -66,13 +66,15 @@ export const trois: Engine<TroisState, TroisChoice, TroisView, R> = {
     const from = prev.ball, c = by.get(from)?.choice ?? null;
     if (c && "shoot" in c) {
       const push = foes(prev).filter((i) => i !== from && ok(i)), wall = moves.filter((m) => m.choice && "guard" in m.choice && hit(m)).map((m) => m.seat), power = 1 + push.length + (s.boost ? 1 : 0), heads = s.team.flatMap((t, i) => (t === def ? [i] : []));
-      if (!ok(from)) { ev.push({ k: "tir-rate", s: from }); take(r.pick(heads)); }
+      // raté : aucun tir ne part. Le ballon reste là, sauf si un défenseur a réussi son geste
+      if (!ok(from)) { ev.push({ k: "tir-rate", s: from }); const x = heads.find((i) => ok(i)); if (x !== undefined) { s.points[x]! += s.r.steal; ev.push({ k: "recupere", s: x, o: from }); take(x); } }
       else if (power > wall.length) { s.goals[atk as 0 | 1]++; s.points[from]! += s.r.goal; for (const i of push) s.points[i]! += Math.round(s.r.goal / 3); ev.push({ k: "but", s: from, t: atk, n: power }); take(r.pick(heads)); }
       else { for (const i of wall) s.points[i]! += s.r.save; ev.push({ k: "arret", s: wall[0]!, o: from, n: wall.length }); take(wall[0]!); }
     } else {
       const to = c && "pass" in c ? c.pass : null, near = marking(from);
       if (to === null || !ok(from)) {
-        if (near.length || (to !== null && s.variant === "une-touche")) { const x = near[0] ?? r.pick(s.team.flatMap((t, i) => (t === def ? [i] : []))); s.points[x]! += s.r.steal; ev.push({ k: "recupere", s: x, o: from }); take(x); } else ev.push({ k: to === null ? "temps" : "passe-ratee", s: from });
+        const x = near[0] ?? (to !== null && s.variant === "une-touche" ? s.team.findIndex((t, i) => t === def && ok(i)) : -1);
+        if (x >= 0) { s.points[x]! += s.r.steal; ev.push({ k: "recupere", s: x, o: from }); take(x); } else ev.push({ k: to === null ? "temps" : "passe-ratee", s: from });
       } else if (ok(to)) {
         s.ball = to; if (!s.chain.includes(to)) { s.chain.push(to); s.points[to]! += s.r.touch; } s.points[from]! += s.r.touch;
         const run = by.get(to)!.choice!; if ("act" in run && run.act === "course") s.boost = true;

@@ -51,7 +51,7 @@ export function MoreChoices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Dr
       const m = (v.world as EveilView).mine; if (!m) return null; const w = v.world as EveilView;
       return <><Rows wide label={t.play.list} set={set} list={m.ways.map((o, i) => ({ key: String(i), label: a.way(i), note: full(o), on: on("act", "monter") && on("voie", i), choice: { act: "monter", voie: i } }))} />
         <p className="text-sm font-bold">{[a.steps(m.awake ? 2 : 1), t.prep.levels[(w.level ?? 1) - 1]!.toLowerCase(), ...(m.bare ? [a.bare] : [])].join(", ")}</p>
-        {m.anchors ? <Rows wide label={a.anchor} set={set} list={[act("ancrer", a.anchor, `${full(m.rock)}. ${a.anchorHint}`, {}, m.anchor >= m.at), act("souffler", a.breathe, a.breatheHint(m.rests), {}, m.hearts >= w.hearts || m.rests <= 0)]} /> : null}</>;
+        {m.anchors ? <Rows wide label={a.anchor} set={set} list={[act("ancrer", a.anchor, `${full(m.rock)}. ${a.anchorHint}`, {}, m.anchor > 0 || m.at === 0), act("souffler", a.breathe, a.breatheHint(m.rests), {}, m.hearts >= w.hearts || m.rests <= 0)]} /> : null}</>;
     }
     case "vol-de-talent": {
       const w = v.world as VolView, tech = (d?.tech as string | null | undefined) ?? null, pick = (x: string | null) => set({ ...d, tech: x });

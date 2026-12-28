@@ -2,18 +2,18 @@
  * Duel 2 contre 2 (équipe). Le vainqueur recrute un joueur du camp battu.
  *
  * Quatre duos. À chaque tour, on attaque ou on soutient : une attaque soutenue vaut bien plus que
- * deux attaques seules, et une attaque ratée donne un point en face. Le duo gagnant choisit une
+ * deux attaques seules, avec une question un peu plus dure pour l'attaque. Le duo gagnant choisit une
  * recrue chez les battus et devient un trio, puis un quatuor. Ceux qui restent s'échauffent
  * (chaque réussite compte pour la fin), et
  * se retrouvent tous ensemble pour la dernière bataille : personne n'est jamais vraiment sorti.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
-import { RuleError, asIndex, clone, drawTopics, field, hit, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
+import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
 import { best, oneOf, rankBy, stars } from "./commun";
 
 export const DeuxRules = z.object({
-  legs: z.int().min(2).max(5).default(3), shortLegs: z.int().min(1).max(3).default(2), attack: z.int().min(1).max(6).default(3), support: z.int().min(0).max(4).default(1), combo: z.int().min(0).max(6).default(2), gift: z.int().min(0).max(4).default(1), warm: z.number().min(0).max(4).default(0.5), lead: z.int().min(0).max(12).default(4),
+  legs: z.int().min(2).max(5).default(3), shortLegs: z.int().min(1).max(3).default(2), attack: z.int().min(1).max(6).default(3), support: z.int().min(0).max(4).default(1), combo: z.int().min(0).max(6).default(2), warm: z.number().min(0).max(4).default(0.5), lead: z.int().min(0).max(12).default(4),
 });
 type R = z.infer<typeof DeuxRules>;
 type Player = { points: number; right: number; leg: number };
@@ -45,7 +45,7 @@ export const deux: Engine<DeuxState, DeuxChoice, DeuxView, R> = {
     if (s.phase === "duel") return { act: oneOf(raw, "act", ["attaque", "soutien"] as const) };
     const on = asIndex(field(raw, "recrue"), s.players.length); if (!offers(s, i).includes(on)) throw new RuleError("pas-battu"); return { recrue: on };
   },
-  demand: (s, _i, c) => ("recrue" in c ? null : { topic: s.topics[s.turn - 1]!.id, difficulty: s.base }),
+  demand: (s, _i, c) => ("recrue" in c ? null : { topic: s.topics[s.turn - 1]!.id, difficulty: levelOf(s.base + (c.act === "attaque" ? 1 : 0)) }),
   bot(s, i, r) {
     if (s.phase === "recrue") { const o = offers(s, i); return { recrue: [...o].sort((a, b) => s.players[b]!.points - s.players[a]!.points)[0]! }; }
     // un duo se règle sur sa position : le premier frappe, le dernier soutient, avec des surprises
@@ -78,7 +78,7 @@ export const deux: Engine<DeuxState, DeuxChoice, DeuxView, R> = {
       const A = got(q, "attaque", true), S = got(q, "soutien", true), X = got(q, "attaque", false), pairs = Math.min(A.length, S.length), n = Math.round(((A.length * s.r.attack + S.length * s.r.support + pairs * s.r.combo) * size) / q.length);
       for (const [j, i] of A.entries()) { const v = s.r.attack + (j < pairs ? s.r.combo : 0); s.players[i]!.points += v; ev.push({ k: j < pairs ? "duo" : "attaque", s: i, ...(j < pairs ? { o: S[j]! } : {}), t: k, n: v }); }
       for (const [j, i] of S.entries()) { s.players[i]!.points += s.r.support + (j < pairs ? s.r.combo : 0); if (j >= pairs) ev.push({ k: "soutien", s: i, t: k }); }
-      s.score[k]! += n; if (X.length) { s.score[foe(k)]! += X.length * s.r.gift; for (const i of X) ev.push({ k: "perdu", s: i, t: k, n: s.r.gift }); }
+      s.score[k]! += n; for (const i of X) ev.push({ k: "perdu", s: i, t: k });
     });
     const hot = moves.filter((m) => s.bench.includes(m.seat) && m.choice && hit(m)); if (hot.length) { s.warm += hot.length * s.r.warm; for (const m of hot) { s.players[m.seat]!.points += 1; ev.push({ k: "echauffe", s: m.seat }); } }
     if (s.leg < s.legs) { s.leg++; next(); return { state: s, events: ev, outcome: null }; }

@@ -69,11 +69,13 @@ export const egos: Engine<EgosState, EgosChoice, EgosView, R> = {
       s.players.forEach((p) => { p.hand[0]!.uses--; });
       s.round = 1; return { state: s, events: ev, outcome: null };
     }
-    const lost = s.players.map(() => 0);
+    const lost = s.players.map(() => 0), ok = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); };
     prev.players.forEach((p, i) => {
       if (p.out || !p.trap) return;
       const m = by.get(i), foe = s.rival[i]!, t = p.trap, good = !!m?.choice && hit(m);
       if (good) { s.players[i]!.right++; const n = s.r.back * t.stake; if (s.rival[foe] === i) lost[foe]! += n; ev.push({ k: "tient", s: i, o: foe, n, t: t.stake }); const c = s.players[foe]!.hand[t.card]!; if (t.forte && !c.pierced && s.rival[foe] === i) { c.pierced = true; s.players[i]!.pierced++; ev.push({ k: "percee", s: i, o: foe, x: t.topic.subject }); } }
+      // à deux ratés, rien ne part : seul un adversaire qui a réussi frappe
+      else if (!ok(foe)) ev.push({ k: "rate", s: i });
       else { const n = Math.round(s.r.hurt * t.stake * (t.forte ? s.r.strong : 1)); lost[i]! += n; ev.push({ k: "touche", s: foe, o: i, n, t: t.stake }); }
     });
     s.players.forEach((p, i) => { p.ego = Math.max(0, p.ego - lost[i]!); p.trap = null; });

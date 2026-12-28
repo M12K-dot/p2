@@ -53,16 +53,16 @@ export const vol: Engine<VolState, VolChoice, VolView, R> = {
   bot(s, i, r) { const p = s.players[i]!, free = p.bag.filter((t) => !p.used.includes(t)), act = r.next() < 0.68 ? "attaque" : "garde"; return { act, tech: free.length && r.next() < 0.6 ? r.pick(free) : null }; },
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map<number, Move<VolChoice>>(moves.map((m) => [m.seat, m])), foe = (i: number) => prev.players[i]!.foe, tech = (i: number) => by.get(i)?.choice?.tech ?? null;
-    // le brouillard passe en premier : il éteint la technique d'en face
-    const live = (i: number) => { const t = tech(i); return t && t !== "brouillard" && tech(foe(i)) === "brouillard" && foe(foe(i)) === i ? null : t; }, ok = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); }, act = (i: number) => by.get(i)?.choice?.act ?? null;
+    // une technique ne sert que si l'on répond juste ; ratée, on la garde. Le brouillard passe en premier
+    const ok = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); }, live = (i: number) => { const t = ok(i) ? tech(i) : null; return t && t !== "brouillard" && tech(foe(i)) === "brouillard" && ok(foe(i)) && foe(foe(i)) === i ? null : t; }, act = (i: number) => by.get(i)?.choice?.act ?? null;
     const gain = prev.players.map((p, i) => {
       const t = live(i), f = p.foe, pts = !ok(i) ? 0 : act(i) === "garde" ? s.r.kept : act(f) === "garde" && ok(f) && t !== "crochet" ? s.r.guarded : s.r.attack; let n = pts;
-      if (ok(i) && t === "seche" && act(i) === "attaque") n += 2; if (ok(i) && t === "rafale") n += p.streak + 1; if (!ok(i) && t === "souffle" && by.get(i)?.choice) n += 1;
+      if (ok(i) && t === "seche" && act(i) === "attaque") n += 2; if (ok(i) && t === "rafale") n += p.streak + 1; if (ok(i) && t === "souffle" && s.turn > 1 && p.streak === 0) n += 3;
       return act(i) === "attaque" && live(f) === "ancre" && foe(f) === i ? 0 : n;
     });
     prev.players.forEach((p, i) => { if (live(i) === "miroir" && ok(i) && ok(p.foe) && act(p.foe) === "attaque") gain[i]! += Math.max(1, gain[p.foe]!); });
     s.players.forEach((p, i) => {
-      const m = by.get(i), t = tech(i); if (t) { p.used.push(t); ev.push({ k: live(i) ? "technique" : "eteinte", s: i, o: p.foe, x: t }); }
+      const m = by.get(i), t = ok(i) ? tech(i) : null; if (t) { p.used.push(t); ev.push({ k: live(i) ? "technique" : "eteinte", s: i, o: p.foe, x: t }); }
       if (m?.choice && hit(m)) { p.right++; p.strong += m.strength; p.streak++; } else p.streak = 0;
       p.score += gain[i]!; p.points += gain[i]!;
       if (m?.choice) ev.push(gain[i]! > 0 ? { k: act(i) === "garde" ? "garde" : "touche", s: i, o: p.foe, n: gain[i]! } : { k: ok(i) ? "bloque" : "rate", s: i, o: p.foe });

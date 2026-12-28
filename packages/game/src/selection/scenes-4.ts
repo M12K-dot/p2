@@ -29,7 +29,7 @@ export const volScene: Scene = {
       if (e.k === "touche") out.push(look(s, { pose: "frappe" }), { b: "sound", n: "tir" }, { b: "ball", from: chest(s.i), to: chest(foe), hot: (e.n ?? 0) > 3, size: h * 0.13, high: 26, ms: 280 }, { b: "sound", n: "impact" }, { b: "ring", at: chest(foe), c: C.braise, with: true }, { b: "pop", at: chest(s.i), t: `+${e.n}`, c: bib(s.i), size: p.small ? 24 : 36 });
       if (e.k === "garde") out.push(look(s, { pose: "garde", aura: 2 }), { b: "pop", at: chest(s.i), t: `+${e.n}`, c: bib(s.i) });
       if (e.k === "bloque") out.push({ b: "sound", n: "impact" }, { b: "ring", at: chest(foe), c: C.ciel, with: true }, { b: "pop", at: chest(s.i), t: "0", c: C.chaux });
-      if (e.k === "rate") out.push({ b: "sound", n: "rate" }, { b: "pop", at: chest(s.i), t: "×", c: C.braise });
+      if (e.k === "rate") out.push(look(s, { pose: "genou" }), { b: "sound", n: "rate" }, { b: "pop", at: chest(s.i), t: "×", c: C.braise });
       if (e.k === "gagne") out.push({ b: "sound", n: "foule" }, look(s, { pose: "gagne", aura: 3 }), look(p.m.seats[foe]!, { pose: "genou" }), { b: "wait", ms: 220 });
       if (e.k === "vole") { const id = `t${s.i === a ? 1 : 0}${e.x}`; if (p.has(id)) out.push({ b: "move", id, to: { x: p.W / 2, y: p.H * 0.4, s: 2.6, a: 1, r: 0 }, ms: 420, ease: "Back.easeOut" }, { b: "sound", n: "monte" }, { b: "move", id, to: { x: chest(s.i).x, y: chest(s.i).y, s: 1.2 }, ms: 320 }); out.push({ b: "cry", t: s.i === a ? p.m.words.taken! : p.m.words.lost!, bg: bib(s.i), c: C.nuit }); }
       if (e.k === "nul") out.push({ b: "cry", t: p.m.words.tie!, bg: C.chaux, c: C.nuit });
@@ -70,13 +70,14 @@ export const doubleScene: Scene = {
       const mine = e.s === a, k = e.t ?? 1, saved = e.k === "arret" || e.k === "contre";
       // qui tire ? pour un arrêt, c'est l'autre
       const shooter = saved ? !mine : mine, to = shooter ? corner(k) : low(k), from = shooter ? foot : mid;
-      if (e.k === "but" || e.k === "but-appuye" || e.k === "a-cote" || saved) {
-        const hot = e.k === "but-appuye", wide = e.k === "a-cote" ? (shooter ? { x: corner(k).x + (k - 1 || 0.4) * g.w * 0.3, y: g.y - 14 } : { x: p.W * (k ? 1.05 : -0.05), y: p.H * 0.8 }) : to;
+      // raté : le ballon reste au pied, rien ne part
+      if (e.k === "a-cote") out.push(shooter ? pose(A, { pose: "genou", bib: BIB[0] }) : pose(B, { pose: "genou", bib: BIB[1], flip: true }), { b: "sound", n: "rate" }, { b: "pop", at: shooter ? { x: me.x, y: me.y - me.h * 0.6 } : { x: p.W * 0.7, y: p.H * 0.45 }, t: "×", c: C.braise, size: p.small ? 20 : 32 });
+      if (e.k === "but" || e.k === "but-appuye" || saved) {
+        const hot = e.k === "but-appuye";
         out.push(shooter ? pose(A, { pose: "frappe", bib: BIB[0], aura: hot ? 3 : 0, glow: C.braise }) : pose(B, { pose: "frappe", bib: BIB[1], flip: true }), { b: "sound", n: "tir" });
         if (saved) out.push(shooter ? pose(B, { pose: "plonge", bib: BIB[1], flip: k === 0 }) : pose(A, { pose: "plonge", bib: BIB[0], flip: k === 0 }), { b: "move", id: shooter ? `j${b}` : `j${a}`, to: { x: shooter ? to.x : p.W * (0.3 + k * 0.2) }, ms: 260, with: true });
-        out.push({ b: "ball", from, to: wide, hot, size: shooter ? me.h * 0.14 : me.h * 0.2, high: shooter ? 30 : 60, ms: 320 });
+        out.push({ b: "ball", from, to, hot, size: shooter ? me.h * 0.14 : me.h * 0.2, high: shooter ? 30 : 60, ms: 320 });
         if (saved) out.push({ b: "sound", n: "impact" }, { b: "ring", at: to, c: C.ciel, with: true }, { b: "pop", at: shooter ? to : { x: p.W * 0.7, y: p.H * 0.6 }, t: p.m.words.save!, c: C.ciel, size: p.small ? 22 : 34 });
-        else if (e.k === "a-cote") out.push({ b: "sound", n: "rate" }, { b: "pop", at: shooter ? corner(k) : { x: p.W * 0.7, y: p.H * 0.6 }, t: p.m.words.wide!, c: C.braise, size: p.small ? 16 : 26 });
         else out.push({ b: "sound", n: "but" }, { b: "ring", at: shooter ? to : { x: low(k).x, y: p.H * 0.92 }, c: BIB[shooter ? 0 : 1], size: g.w * 0.5, with: true }, { b: "pop", at: shooter ? to : { x: p.W * 0.7, y: p.H * 0.6 }, t: p.m.words.goal!, c: BIB[shooter ? 0 : 1], size: p.small ? 20 : 32 });
       }
       if (e.k === "gagne" || e.k === "au-souffle") out.push({ b: "sound", n: "foule" }, mine ? pose(A, { pose: "gagne", bib: BIB[0], aura: 3 }) : pose(B, { pose: "gagne", bib: BIB[1], aura: 3 }), { b: "cry", t: mine ? p.m.words.duel! : p.m.words.beaten!, bg: BIB[mine ? 0 : 1], c: C.nuit });
@@ -133,11 +134,12 @@ export const pacteScene: Scene = {
       }
       if (!mine) { if (e.k === "trahit" && at.has(o.i)) out.push({ b: "pop", at: chest(o.i), t: "!", c: C.braise, with: true }); continue; }
       if (e.k === "remplit") out.push(look(s, { pose: "frappe" }), { b: "sound", n: "tir" }, { b: "ball", from: chest(s.i), to: pot, hot: (e.n ?? 0) > 10, size: H1 * 0.13, high: 40, ms: 300 }, { b: "pop", at: pot, t: `+${e.n}`, c: C.citron, size: p.small ? 22 : 34 });
-      if (e.k === "vide") out.push({ b: "sound", n: "rate" }, { b: "pop", at: chest(s.i), t: "×", c: C.braise });
+      if (e.k === "vide" || e.k === "mains-vides") out.push(look(s, { pose: "genou" }), { b: "sound", n: "rate" }, { b: "pop", at: chest(s.i), t: "×", c: C.braise });
       if (e.k === "ensemble") out.push({ b: "sound", n: "feu" }, { b: "ring", at: pot, c: C.citron, size: H1 * 1.4, with: true }, { b: "cry", t: p.m.words.together!, bg: C.citron, c: C.nuit });
       if (e.k === "partage" || e.k === "seul-garde") out.push({ b: "sound", n: "monte" }, { b: "ball", from: pot, to: chest(s.i), size: H1 * 0.12, ms: 280 }, look(s, { pose: "gagne", aura: 2 }), { b: "pop", at: chest(s.i), t: `+${e.n}`, c: s.me ? BIB[0] : BIB[1] });
       if (e.k === "trahit") out.push({ b: "sound", n: "brise" }, look(s, { pose: "frappe", aura: 3, glow: C.braise }), { b: "ball", from: pot, to: chest(s.i), hot: true, size: H1 * 0.2, ms: 320 }, look(o, { pose: "genou" }), { b: "shake", n: 7 }, { b: "cry", t: s.me ? p.m.words.stolen! : p.m.words.betrayed!, bg: s.me ? C.citron : C.nuit, c: s.me ? C.nuit : C.braise });
       if (e.k === "demasque") out.push({ b: "sound", n: "foule" }, look(o, { pose: "genou" }), { b: "ball", from: pot, to: chest(s.i), size: H1 * 0.18, ms: 320 }, look(s, { pose: "gagne", aura: 3 }), { b: "cry", t: p.m.words.unmasked!, bg: s.me ? C.citron : C.nuit, c: s.me ? C.nuit : C.braise });
+      if (e.k === "pot-perdu") out.push(look(s, { pose: "genou" }), { b: "sound", n: "rate" }, { b: "move", id: "pot", to: { a: 0 }, ms: 340 }, { b: "pop", at: chest(s.i), t: "×", c: C.braise });
       if (e.k === "plus-rapide" || e.k === "pot-brise") out.push({ b: "sound", n: "brise" }, { b: "move", id: "pot", to: { r: 80, a: 0 }, ms: 340 }, { b: "shake", n: 8 }, { b: "pop", at: chest(s.i), t: e.k === "pot-brise" ? "0" : `+${e.n}`, c: C.braise, size: p.small ? 24 : 36 });
       if (e.k === "seul" && s.i === me) out.push({ b: "pop", at: chest(me), t: "1", c: C.chaux });
     }

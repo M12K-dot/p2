@@ -52,7 +52,8 @@ export const cent: Engine<CentState, CentChoice, CentView, R> = {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {
       const p = s.players[m.seat]!, c = m.choice; if (!c) { p.run = 0; p.hot = false; continue; }
-      const good = hit(m), w = [...p.wall], area = good ? reach(c.at, c.tir, p.hot) : [c.at]; let n = 0;
+      // raté : le ballon ne part pas, aucune cible ne bouge
+      const good = hit(m), w = [...p.wall], area = good ? reach(c.at, c.tir, p.hot) : []; let n = 0;
       for (const x of area) if (w[x] === "2") w[x] = "1"; else if (w[x] === "1") { w[x] = "0"; n++; }
       ev.push({ k: good ? (p.hot ? "enflamme" : "tir") : "tir-rate", s: m.seat, t: c.at, n, x: String(c.tir) });
       if (good) { p.right++; p.run++; } else p.run = 0;

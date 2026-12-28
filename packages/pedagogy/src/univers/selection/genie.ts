@@ -4,7 +4,7 @@
  * Un seul sujet pour toute la partie. Le masque a cinq faces, une par façon de répondre : ranger,
  * ordonner, régler, calculer, construire. Réussir sur une face la fissure, deux fois au plus. Quand
  * on se sent prêt, on affronte LA question : la même pour tout le monde, au plus haut niveau, deux
- * essais chacun. Plus il y a de fissures, plus le coup porte. Un essai manqué referme une fissure.
+ * essais chacun. Plus il y a de fissures, plus le coup porte. Un essai manqué est un essai de moins, rien d'autre.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
@@ -47,7 +47,7 @@ export const genie: Engine<GenieState, GenieChoice, GenieView, R> = {
         if (f.crack < s.r.depth) { f.crack++; p.cracks++; ev.push({ k: "fissure", s: m.seat, t: c.face, n: f.crack }); } else { const n = Math.min(s.hp, s.r.chipped); s.hp -= n; p.dealt += n; ev.push({ k: "ecaille", s: m.seat, t: c.face, n }); }
       } else {
         p.tries--; if (ok) { const n = Math.min(s.hp, power); s.hp -= n; p.dealt += n; ev.push({ k: "perce", s: m.seat, n: power, t: s.hp }); }
-        else { const open = s.faces.flatMap((f, k) => (f.crack > 0 ? [k] : [])); if (open.length) { const k = open.sort((a, b) => s.faces[b]!.crack - s.faces[a]!.crack)[0]!; s.faces[k]!.crack--; ev.push({ k: "referme", s: m.seat, t: k }); } else ev.push({ k: "silence", s: m.seat }); }
+        else ev.push({ k: "silence", s: m.seat });
       }
     }
     if (s.hp <= 0) { ev.push({ k: "brisee" }); return { state: s, events: ev, outcome: end(s) }; }

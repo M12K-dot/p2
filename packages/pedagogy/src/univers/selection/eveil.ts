@@ -1,9 +1,9 @@
 /**
  * Test d'Éveil (combat contre soi). Un escalier de douze paliers, et une seule question : jusqu'où ?
  *
- * Monter rend tout plus dur. On choisit entre deux voies, donc entre deux sujets. Rater fait
- * redescendre d'un palier et coûte un souffle. Poser une ancre (plus facile) protège le palier où
- * l'on est. À partir du septième, les indices ne comptent plus. Trois réussites de suite : l'éveil,
+ * Monter rend tout plus dur. On choisit entre deux voies, donc entre deux sujets. Rater coûte
+ * un souffle, et l'on reste où l'on est. Poser une ancre (plus facile) retient le prochain raté : il
+ * ne coûte rien. À partir du septième, les indices ne comptent plus. Trois réussites de suite : l'éveil,
  * et la montée suivante vaut deux paliers.
  */
 import { z } from "zod";
@@ -41,14 +41,14 @@ export const eveil: Engine<EveilState, EveilChoice, EveilView, R> = {
     const p = s.players[i]!, act = oneOf(raw, "act", ["monter", "ancrer", "souffler"] as const);
     if (act === "monter") return { act, voie: between(raw, "voie", 0, 1) as 0 | 1 };
     if (s.variant === "sans-filet") throw new RuleError("sans-filet");
-    if (act === "ancrer") { if (p.anchor >= p.at) throw new RuleError("deja-ancre"); return { act }; }
+    if (act === "ancrer") { if (p.anchor > 0 || p.at === 0) throw new RuleError("deja-ancre"); return { act }; }
     if (p.hearts >= s.r.hearts) throw new RuleError("souffle-plein"); if (p.rests <= 0) throw new RuleError("plus-de-pause"); return { act };
   },
   demand(s, i, c) { const p = s.players[i]!; return c.act === "souffler" ? null : c.act === "ancrer" ? { topic: p.rock.id, difficulty: clamp(stepLevel(p.at, s.base) - 1, 1, 3) as Difficulty } : { topic: p.ways[c.voie].id, difficulty: stepLevel(goalAt(p), s.base) }; },
   bot(s, i, r) {
     const p = s.players[i]!, free = s.variant !== "sans-filet";
     if (free && p.hearts === 1 && p.rests > 0 && r.next() < 0.7) return { act: "souffler" };
-    if (free && p.at - p.anchor >= 3 && r.next() < 0.45) return { act: "ancrer" };
+    if (free && p.at >= 3 && p.anchor === 0 && p.hearts < s.r.hearts && r.next() < 0.35) return { act: "ancrer" };
     return { act: "monter", voie: r.int(0, 1) as 0 | 1 };
   },
   resolve(prev, moves, r) {
@@ -67,8 +67,8 @@ export const eveil: Engine<EveilState, EveilChoice, EveilView, R> = {
         if (p.run >= need) { p.awake = true; p.run = 0; ev.push({ k: "eveil", s: i }); }
         if (p.at >= s.r.top) ev.push({ k: "sommet", s: i });
       } else {
-        const from = p.at; p.hearts--; p.run = 0; p.awake = false; if (c.act === "monter") p.at = Math.max(p.anchor, p.at - 1);
-        ev.push({ k: hit(m) ? "indice" : p.at < from ? "redescend" : "tremble", s: i, n: p.at }); if (p.hearts <= 0) ev.push({ k: "limite", s: i, n: p.best });
+        p.run = 0; p.awake = false; const held = p.anchor > 0; if (held) p.anchor = 0; else p.hearts--;
+        ev.push({ k: held ? "ancre-tient" : hit(m) ? "indice" : "tremble", s: i, n: p.at }); if (p.hearts <= 0) ev.push({ k: "limite", s: i, n: p.best });
       }
     }
     if (s.round >= s.rounds || s.players.every((p) => p.hearts <= 0 || p.at >= s.r.top)) return { state: s, events: ev, outcome: end(s) };

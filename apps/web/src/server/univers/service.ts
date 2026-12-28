@@ -326,7 +326,7 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
 function botMove(e: Engine, s: Secret, seed: number, turn: number, seat: number): Move<unknown> {
   const choice = botChoice(e, s, seed, turn, seat), d = e.demand(s.engine, seat, choice);
   const score = d ? botScore(s.skill[seat]!, d.difficulty, new Rng(arenaSeed(seed, "reussite", turn, seat))) : 1;
-  return { seat, choice, score, strength: score };
+  return { seat, choice, score, strength: score, bot: true };
 }
 const botChoice = (e: Engine, s: Secret, seed: number, turn: number, seat: number) => e.check(s.engine, seat, e.bot(s.engine, seat, new Rng(arenaSeed(seed, "choix", turn, seat))));
 

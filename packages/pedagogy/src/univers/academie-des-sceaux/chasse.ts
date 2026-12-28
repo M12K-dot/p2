@@ -14,7 +14,7 @@ import { CLAIRIERES, ESPECES, LARGE, distance, voisines } from "./noms";
 import { together } from "./souffle";
 
 export const ChasseRules = z.object({
-  rounds: z.int().min(6).max(20).default(14), shortRounds: z.int().min(5).max(14).default(8), goal: z.int().min(1).max(5).default(2), shortGoal: z.int().min(1).max(3).default(1), /** Joueurs pour un fléau de plus dans la forêt. */ pack: z.int().min(3).max(20).default(8),
+  rounds: z.int().min(6).max(20).default(14), shortRounds: z.int().min(5).max(14).default(8), goal: z.int().min(1).max(5).default(2), shortGoal: z.int().min(1).max(3).default(1), /** Joueurs pour un fléau de plus dans la forêt. */ pack: z.int().min(3).max(20).default(4),
   reach: z.int().min(1).max(4).default(3), /** Âge auquel une trace s'efface. */ fade: z.int().min(2).max(8).default(6), /** Manches où il reste acculé. */ held: z.int().min(1).max(3).default(3), /** Envie de continuer tout droit. */ straight: z.number().min(0).max(1).default(0.8),
   track: z.int().min(0).max(20).default(5), corner: z.int().min(0).max(30).default(10), named: z.int().min(1).max(40).default(14),
 });
@@ -26,6 +26,8 @@ export type ChasseChoice = { act: "fouiller"; at: number } | { act: "guetter" } 
 export type ChasseView = { round: number; rounds: number; goal: number; caught: number; topics: { topic: string; subject: string }[]; tracks: { cell: number; age: number; to: number | null; trait: number; b: number }[]; bare: number[]; beasts: { b: number; traits: number[]; cell: number | null; left: number; topic: string | null; subject: string | null }[]; agents: { at: number; points: number }[]; reach: number; fade: number };
 /** Une matière par colonne de clairières. */
 const topicOf = (s: ChasseState, cell: number) => s.topics[cell % LARGE]!;
+/** Bêtes à la fois : jamais plus de cinq, il n'y a que six espèces. */
+const packsOf = (n: number, r: R) => Math.min(5, Math.max(1, Math.round(n / r.pack)));
 const live = (s: ChasseState) => s.beasts.filter((b) => !b.gone);
 
 function spawn(s: ChasseState, r: Rng): void {
@@ -45,7 +47,7 @@ function walk(s: ChasseState, b: Beast, r: Rng, round: number): void {
 export const chasse: Engine<ChasseState, ChasseChoice, ChasseView, R> = {
   rules: ChasseRules, variants: ["lune", "sans-lune"], seats: { min: 1, max: 40, fill: 3 }, teams: 0,
   setup(o) {
-    const r = new Rng(o.seed), n = o.seats.length, packs = Math.max(1, Math.round(n / o.rules.pack)), topics = drawTopics(o.topics, LARGE, r);
+    const r = new Rng(o.seed), n = o.seats.length, packs = packsOf(n, o.rules), topics = drawTopics(o.topics, LARGE, r);
     const s: ChasseState = { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, goal: (o.short ? o.rules.shortGoal : o.rules.goal) * packs, caught: 0, next: 0, topics, pool: drawTopics(o.topics, 12, r), beasts: [], known: [], bare: [], agents: o.seats.map((_, i) => ({ at: [17, 15, 19, 16, 18][i % 5]!, points: 0, right: 0, found: 0 })) };
     for (let i = 0; i < packs; i++) spawn(s, r); return s;
   },
@@ -86,7 +88,7 @@ export const chasse: Engine<ChasseState, ChasseChoice, ChasseView, R> = {
     s.known = s.known.filter((k) => s.round + 1 - k.round <= s.r.fade && live(s).some((b) => b.id === k.b));
     const won = s.caught >= s.goal, last = s.round >= s.rounds;
     if (won || last) { if (!won) ev.push({ k: "aube" }); const mean = s.agents.reduce((n, a) => n + a.points, 0) / s.agents.length; return { state: s, events: ev, outcome: together(s.agents.map((a) => a.points), won, won ? "foret-calme" : "aube", (i) => Number(s.agents[i]!.points >= mean * 0.8) + Number(s.rounds - s.round >= 2)) }; }
-    s.round++; const want = Math.min(Math.max(1, Math.round(s.agents.length / s.r.pack)), s.goal - s.caught); while (live(s).length < want) { spawn(s, r); ev.push({ k: "arrive" }); }
+    s.round++; const want = Math.min(packsOf(s.agents.length, s.r), s.goal - s.caught); while (live(s).length < want) { spawn(s, r); ev.push({ k: "arrive" }); }
     return { state: s, events: ev, outcome: null };
   },
   view: (s) => ({

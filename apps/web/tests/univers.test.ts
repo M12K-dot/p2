@@ -104,17 +104,30 @@ describe("ouverture", () => {
   });
 });
 
+describe("une réponse ratée ne fait rien avancer", () => {
+  it("deux élèves : celui qui réussit touche, celui qui rate ne fait rien ; tous deux ratent, rien ne baisse", async () => {
+    const id = await open("awa", "la-cible", { access: "CODE", config: { seconds: 90 } }); await U.joinByCode(u.ben!, (await view("awa", id)).code!, now()); await U.startMatch(u.awa!, id, now());
+    const hp = (v: V) => (v.world as CibleView).hp, full = hp(await view("awa", id));
+    await turn("awa", id, false); let v = await turn("ben", id, false);
+    expect(v.turn).toBe(2); expect(hp(v)).toBe(full); expect(v.log.at(-1)!.events.map((e) => e.k)).toContain("retenue"); expect(v.log.at(-1)!.events.map((e) => e.k)).not.toContain("touche");
+    await turn("awa", id, true); v = await turn("ben", id, false);
+    const [a, b] = [(await view("awa", id)).me!, v.me!], hits = v.log.at(-1)!.events.filter((e) => e.k === "touche").map((e) => e.s);
+    expect(hits).toContain(a); expect(hits).not.toContain(b); expect(hp(v)).toBeLessThan(full); expect(v.log.at(-1)!.events.map((e) => e.k)).not.toContain("retenue");
+  }, 60_000);
+});
+
 describe.each(MODES)("%s", (mode) => {
   it("seul : se lance, avance, se termine, paie une fois, avec au moins trois matières", async () => {
-    const id = await open("dia", mode), before = (await db.universeProgress.findFirst({ where: { studentId: u.dia! } }))?.points ?? 0;
+    // parfaites et courtes, ces deux-là peuvent finir en deux ou trois manches : trop peu pour voir trois matières
+    const id = await open("dia", mode, { config: { short: mode !== "la-cible" && mode !== "les-defenses" } }), before = (await db.universeProgress.findFirst({ where: { studentId: u.dia! } }))?.points ?? 0;
     let v = await view("dia", id); expect(v.status).toBe("PLAYING"); expect(v.until).toBeNull(); expect(v.seats.length).toBeGreaterThanOrEqual(["infiltration", "conseil-des-elites"].includes(mode) ? 1 : 4);
     for (let i = 0; i < 60 && v.status === "PLAYING"; i++) { tick(30); v = await turn("dia", id, true); }
     expect(v.status).toBe("FINISHED"); expect(v.end!.results).toHaveLength(v.seats.length); expect(v.end!.review.length).toBeGreaterThan(0); expect(v.end!.xp).toBeGreaterThan(0);
     if (["la-cible", "les-defenses", "infiltration", "protection-du-professeur", "operation-ile", "examen-impossible", "conseil-des-elites"].includes(mode)) expect(v.end!.won).toBe(true);
     const turns = await db.matchTurn.findMany({ where: { matchId: id, question: { not: { equals: null } } as never } }), subjects = new Set(turns.map((t) => (t.question as { subject: string }).subject));
-    expect(turns.length).toBeGreaterThanOrEqual(3);
-    // qui reste dans sa partie, ou jette son filet aux mêmes rues, voit moins de matières : c'est son choix
-    expect(subjects.size).toBeGreaterThanOrEqual(["la-traque", "examen-impossible"].includes(mode) ? 2 : 3);
+    // un mur peut tomber en deux manches : autant de matières que de manches, jusqu'à trois
+    // et qui reste dans sa partie, ou jette son filet aux mêmes rues, en voit moins : c'est son choix
+    expect(turns.length).toBeGreaterThanOrEqual(2); expect(subjects.size).toBeGreaterThanOrEqual(Math.min(["la-traque", "examen-impossible"].includes(mode) ? 2 : 3, turns.length));
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }); expect(p.points).toBe(before + v.end!.merit.gained);
     await view("dia", id); await U.sync(id, tick(999));
     expect(await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } })).toBe(MODES.indexOf(mode) + 1);
@@ -125,10 +138,13 @@ describe.each(MODES)("%s", (mode) => {
     const id = await open("eve", mode); let v = await view("eve", id);
     for (let i = 0; i < 60 && v.status === "PLAYING"; i++) { tick(30); v = await turn("eve", id, false); }
     expect(v.status).toBe("FINISHED");
-    // les camps et la classe peuvent gagner malgré soi ; les modes où l'on ne compte que sur soi se perdent
-    if (["les-defenses", "la-mission-secrete", "infiltration", "la-traque", "protection-du-professeur", "operation-ile", "examen-impossible", "dernier-survivant", "conseil-des-elites", "vol-des-notes"].includes(mode)) expect(v.end!.mine).toBe(false);
-    // la règle de maek, au bout du vrai service : un élève qui rate tout, sans aucun autre élève, n'a rien fait avancer
-    if (mode === "examen-impossible") expect((v.world as ExamenView).note).toBe(0); if (mode === "la-traque") expect((v.world as TraqueView).wheels).toBe(0); if (mode === "conseil-des-elites") expect(v.seats[v.me!] && (v.world as ConseilView).climbs[v.me!]!.points).toBe(0);
+    // personne ne gagne à sa place : ses coéquipiers n'avancent qu'avec lui
+    expect(v.end!.mine).toBe(false); expect(v.end!.stars).toBeLessThan(2);
+    if (mode === "la-cible") { const w = v.world as CibleView; expect(w.hp).toBe(w.max); expect(w.points.every((x) => x.hp === x.max)).toBe(true); }
+    if (mode === "les-defenses") expect((v.world as DefensesView).shields.every((x) => x.hp === x.max)).toBe(true);
+    if (mode === "classe-contre-classe") expect((v.world as ClassesView).sides[v.seats[v.me!]!.team]!.flags).toBe(0);
+    if (mode === "examen-impossible") expect((v.world as ExamenView).note).toBe(0); if (mode === "la-traque") expect((v.world as TraqueView).wheels).toBe(0); if (mode === "eleve-traitre" && !(v.world as TraitreView).traitor) expect((v.world as TraitreView).total).toBe(0);
+    if (mode === "conseil-des-elites") expect((v.world as ConseilView).climbs[v.me!]!.points).toBe(0); if (mode === "bataille-generale") expect((v.world as BatailleView).held[v.seats[v.me!]!.team]).toBe(0);
     if (v.end!.mine) expect(v.end!.stars).toBeLessThan(3);
   }, 60_000);
   it("à deux élèves : même partie, manche fermée quand les deux ont répondu, coupure puis retour", async () => {
@@ -144,7 +160,8 @@ describe.each(MODES)("%s", (mode) => {
     expect(await U.matchView(u.ben!, id, { since: b.version, now: now() })).toBeNull();
     // ben disparaît : deux manches sans lui, puis un guerrier tient sa place, sans qu'awa le voie
     let last = await view("awa", id);
-    for (let i = 0; i < 2 && last.status === "PLAYING"; i++) { await turn("awa", id, mode !== "la-cible"); tick(100); last = await view("awa", id); expect(last.turn).toBe(3 + i); }
+    for (let i = 0; i < 2 && last.status === "PLAYING"; i++) { await turn("awa", id, mode !== "la-cible"); tick(100); last = await view("awa", id); if (last.status === "PLAYING") expect(last.turn).toBe(3 + i); }
+    if (last.status !== "PLAYING") return; // un mur peut tomber tôt
     last = await turn("awa", id, true); if (last.status !== "PLAYING") return; expect(last.turn).toBe(5);
     expect((await view("ben", id)).relayed).toBe(true);
     const back = await view("ben", id, true); expect(back.relayed).toBe(false); expect(back.status).toBe("PLAYING");

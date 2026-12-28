@@ -20,6 +20,13 @@
 Tout est arbitré par le serveur. La vue envoyée au navigateur ne contient ni bonne réponse, ni place d'un guerrier, ni nom réel.
 Une partie se reprend après une coupure : l'état est en base, chaque lecture fait avancer les manches dont le temps est passé.
 
+## Une réponse ratée ne fait rien avancer
+Règle de tous les univers, demandée après une partie de La Cible où les coéquipiers frappaient malgré l'erreur du joueur.
+- `resolve` n'accorde rien à une réponse ratée : ni dégât, ni point, ni pas. La scène ne lance aucun projectile et montre d'abord ce raté, seul.
+- `holdBack` (`moteur.ts`), appelé par le serveur avant `resolve` : les guerriers du camp d'un élève n'agissent que si un vrai élève de ce camp a réussi dans la manche. Un élève absent, remplacé, ne compte pas comme une réussite. Un camp sans élève joue normalement ; un choix sans question aussi.
+- Un mode dit qui avance ensemble par `camp` : l'équipe par défaut, `null` quand chacun joue pour soi.
+- Un guerrier pèse donc moins qu'un élève dans la vie de la cible (`HELP`). Refaire les simulations avec `holdBack` pour tout nouveau mode.
+
 ## Matières
 
 Une partie tire ses questions des exercices publiés du niveau de l'élève, dans les matières et chapitres choisis. Les matières

@@ -37,7 +37,7 @@ describe.each(NEW)("%s : une réponse ratée ne fait rien", (mode) => {
         // les points d'un vol ne partent que parce qu'un autre a réussi ; ailleurs, rien ne bouge
         if (mode !== "vol-des-notes" && mode !== "eleve-traitre") expect(points(e, s)[0]).toBe(first[0]);
       }
-      const me = out!.results[0]!; if (mode !== "eleve-traitre" || !out!.won) expect(me.won, `${mode} graine ${seed}`).toBe(false); expect(me.stars).toBeLessThanOrEqual(1);
+      const me = out!.results[0]!; expect(me.won, `${mode} graine ${seed}`).toBe(false); expect(me.stars).toBeLessThanOrEqual(1);
     }
   });
   it("deux élèves, l'un juste, l'autre faux : seul le premier agit", () => {
@@ -153,6 +153,13 @@ describe("Élève Traître", () => {
     let s = start(e, 6, { short: true }), t = spy(s); for (let k = 0; k < 2; k++) s = step(e, s, [0, 1, 2, 3, 4, 5].filter((i) => i !== t).map((i) => mv(i, { at: i % 3 }))).state; expect(W(s, 0).vote).toBe(true);
     const other = (t + 1) % 6, not = (x: number) => [0, 1, 2, 3, 4, 5].filter((i) => i !== x), good = step(e, s, not(t).map((i) => mv(i, { vote: t }))); expect(good.events).toContainEqual({ k: "demasque", s: t, n: 5 }); expect(() => e.check(good.state, t, { at: 0, sab: true })).toThrow(RuleError); expect(() => e.check(good.state, t, { at: 0 })).not.toThrow();
     const bad = step(e, s, not(other).map((i) => mv(i, { vote: other }))); expect(kinds(bad.events)).toContain("innocent"); expect(W(bad.state, 0).total).toBeLessThan(W(s, 0).total); expect(kinds(step(e, s, [mv(0, { vote: 1 }), mv(1, { vote: 0 })]).events)).toContain("partage");
+  });
+  it("démasqué, il ne gagne avec la classe que s'il l'a aidée depuis", () => {
+    for (const helps of [true, false]) {
+      let s = start(e, 6, { short: true }), out = null as ReturnType<Engine["resolve"]>["outcome"]; const t = spy(s), all = [0, 1, 2, 3, 4, 5];
+      for (let k = 1; k <= 6; k++) { const vote = v<TraitreView>(e, s).vote, r = step(e, s, all.map((i) => (vote ? mv(i, i !== t && k < 4 ? { vote: t } : { blank: true }) : mv(i, { at: i % 3 }, i === t && (k < 4 || !helps) ? 0 : 1)))); s = r.state; out = r.outcome; }
+      expect(out!.reason).toBe("planeur-envole"); expect(out!.results[t]!.won).toBe(helps); expect(out!.results[(t + 1) % 6]!.won).toBe(true);
+    }
   });
   it("un guerrier traître retient son geste avec les autres : rien ne le trahit", () => {
     for (let seed = 1; seed < 40; seed++) { const s = start(e, 6, { seed, pupils: [0] }), t = spy(s); if (t === 0) continue; const who = [0, 1, 2, 3, 4, 5].map((i) => ({ student: i === 0, real: i === 0, team: 0 })), k = holdBack(e, s, [mv(0, { at: 0 }, 0), ...[1, 2, 3, 4, 5].map((i) => mv(i, i === t ? { at: 1, sab: true } : { at: 1 }))], who); expect(k.moves.filter((m) => m.choice)).toHaveLength(1); }

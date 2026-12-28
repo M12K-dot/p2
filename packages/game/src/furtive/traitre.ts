@@ -56,8 +56,8 @@ export class GliderScene extends SecondScene {
     const bx = W / 2, by = H - 24 * u; this.quad(bx - 58 * u, by - 17 * u, 116 * u, 34 * u, pick?.blank ? P.rouge : P.encre, 4).setDepth(250); this.img("bulletin", bx - 42 * u, by, 0.6 * u).setDepth(251); this.text(bx + 14 * u, by, this.say("blank"), 12.5 * u, P.blanc, { w: 78 * u }).setDepth(251); this.hot(bx, by, 124 * u, 42 * u, { blank: true });
   }
   protected async tell(ev: SceneEvent[], next: SceneModel) {
-    const u = this.u, W = this.W, H = this.H, me = (s: number) => this.crew.get(s), to = next.world as TraitreView, own = ev.find((e) => e.k === "rate");
-    if (own) { this.o.sound("rate"); const c = me(own.s!)!; this.pop(c.x, c.y - 12, "x", P.rouge, 24); await this.wait(520); }
+    const u = this.u, W = this.W, H = this.H, me = (s: number) => this.crew.get(s), to = next.world as TraitreView;
+    await this.misses(ev, me);
     if (this.w.vote) {
       await this.each(ev.filter((e) => e.k === "voix"), async (e) => { const a = me(e.s!)!, b = me(e.o!)!, i = this.img("bulletin", a.x, a.y, 0.6 * u).setDepth(600); this.o.sound("papier"); this.sign(e, a.x, a.y - 16 * u); await this.move(i, { x: b.x + (((e.s! * 7) % 5) - 2) * 7 * u, y: b.y + (((e.s! * 3) % 3) - 1) * 8 * u, angle: ((e.s! * 13) % 40) - 20 }, 460); }, 190); await this.wait(420);
       for (const e of ev.filter((x) => x.k === "demasque" || x.k === "innocent")) { const c = me(e.s!)!, ok = e.k === "demasque"; this.o.sound(ok ? "victoire" : "alerte"); this.flash(ok ? P.jaune : P.rouge); this.shake(8); this.pop(c.x, c.y - 8 * u, this.say(ok ? "caught" : "cleared"), ok ? P.rouge : P.jade, 20 * u); await this.wait(900); }

@@ -6,8 +6,8 @@ type Img = Phaser.GameObjects.Image;
 export type Spot = { x: number; y: number };
 
 /**
- * Base des neuf derniers modes. Ce qu'ils ont en commun : on montre d'abord sa propre erreur,
- * seule et sans aucun projectile, puis celles des autres d'un bloc, puis les gestes réussis, signés.
+ * Base des neuf derniers modes. Ce qu'ils ont en commun : les erreurs d'abord,
+ * sans aucun projectile, puis les gestes réussis, signés de celui qui les a faits.
  */
 export abstract class SecondScene extends FurtiveScene {
   protected get big() { return this.W > 640; }
@@ -30,9 +30,8 @@ export abstract class SecondScene extends FurtiveScene {
   }
   protected override poses(): { pose: "face" | "dos"; team: boolean }[] { return []; }
   protected async misses(ev: SceneEvent[], at: (s: number) => Spot | undefined) {
-    const bad = ev.filter((e) => e.k === "rate"), show = (s: number, big: boolean) => { const c = at(s); if (c) this.pop(c.x, c.y - 12, "x", P.rouge, big ? 24 : 14); };
-    if (bad.some((e) => e.s === this.m.me)) { this.o.sound("rate"); show(this.m.me!, true); await this.wait(520); }
-    const rest = bad.filter((e) => e.s !== this.m.me); if (rest.length) { rest.forEach((e) => show(e.s!, false)); await this.wait(240); }
+    // le sien vient d'être dit en grand par la base ; ici, une croix chez chacun, et rien ne part
+    const bad = ev.filter((e) => e.k === "rate"); for (const e of bad) { const c = at(e.s!); if (c) this.pop(c.x, c.y - 12, "x", P.rouge, e.s === this.m.me ? 20 : 14); } if (bad.length) await this.wait(260);
   }
   /** Les gestes d'une même sorte, l'un après l'autre mais sans traîner : jamais plus de deux secondes et demie. */
   protected async each(list: SceneEvent[], f: (e: SceneEvent, i: number) => Promise<unknown>, gap = 150) { await Promise.all(list.map(async (e, i) => { await this.wait(Math.min(gap, 1600 / Math.max(1, list.length)) * i); await f(e, i); })); }

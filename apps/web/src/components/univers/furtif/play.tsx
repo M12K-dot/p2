@@ -47,7 +47,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const stamp = `${v.turn}/${v.step === "answer"}`;
   useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); setDraft(forced(v)); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const model = useMemo((): SceneModel => ({ mode: v.mode as FurtiveMode, world: v.world, seats: v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready })), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words: { you: p.you, unknown: "?", exit: p.exit, more: t.neuf.scene } }), [v, draft, busy, p, t, lang]);
+  const model = useMemo((): SceneModel => ({ mode: v.mode as FurtiveMode, world: v.world, seats: v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready })), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words: { you: p.you, unknown: "?", exit: p.exit, miss: p.ko, held: t.ev.retenue, more: t.neuf.scene } }), [v, draft, busy, p, t, lang]);
   const behind = lastTurn(v) > told, hold = behind || busy, told0 = useRef(initial);
   // l'en-tête ne dévance pas le récit : il garde l'état d'avant tant que la manche n'est pas racontée
   if (!hold) told0.current = v;

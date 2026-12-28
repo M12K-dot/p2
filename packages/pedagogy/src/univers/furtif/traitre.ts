@@ -22,7 +22,7 @@ export const TraitreRules = z.object({
 type R = z.infer<typeof TraitreRules>;
 export const SHOPS = ["ailes", "moteur", "gouvernail"] as const;
 export type Shop = (typeof SHOPS)[number];
-type Agent = { points: number; traitor: boolean; caught: boolean; cleared: boolean; right: number };
+type Agent = { points: number; traitor: boolean; caught: boolean; cleared: boolean; right: number; /** Réussites depuis qu'il est démasqué. */ since: number };
 type Page = { round: number; shops: { who: number[]; placed: number; broken: number }[] };
 export type TraitreState = { r: R; bot: boolean[]; variant: string; base: Difficulty; round: number; work: number; topics: Topic[]; need: number; placed: number[]; broken: number[]; agents: Agent[]; pages: Page[]; over: boolean };
 export type TraitreChoice = { at: number; sab?: true } | { watch: number } | { vote: number } | { blank: true };
@@ -43,7 +43,7 @@ export const traitre: Engine<TraitreState, TraitreChoice, TraitreView, R> = {
     const r = new Rng(o.seed), n = o.seats.length, work = o.short ? o.rules.shortWork : o.rules.work, spies = new Set(r.shuffle(o.seats.map((_, i) => i)).slice(0, o.variant === "duo" && n >= 6 ? 2 : 1));
     return {
       r: o.rules, bot: o.seats.map((x) => x.bot), variant: o.variant, base: o.difficulty, round: 1, work, topics: drawTopics(o.topics, 6, r), need: Math.max(3, Math.round((n - spies.size) * 2 * work * o.rules.goal)),
-      placed: [0, 0, 0], broken: [0, 0, 0], agents: o.seats.map((_, i) => ({ points: 0, traitor: spies.has(i), caught: false, cleared: false, right: 0 })), pages: [], over: false,
+      placed: [0, 0, 0], broken: [0, 0, 0], agents: o.seats.map((_, i) => ({ points: 0, traitor: spies.has(i), caught: false, cleared: false, right: 0, since: 0 })), pages: [], over: false,
     };
   },
   clock: (s) => ({ round: s.round, rounds: last(s) }),
@@ -90,11 +90,11 @@ export const traitre: Engine<TraitreState, TraitreChoice, TraitreView, R> = {
       // la présence est publique ; les ratés aussi, sans dire ce qu'on tentait
       for (const m of moves) if (m.choice && "at" in m.choice) page.shops[m.choice.at]!.who.push(m.seat);
       for (const m of moves) if (m.choice && "watch" in m.choice) page.shops[m.choice.watch]!.who.push(m.seat);
-      for (const m of done) if ("at" in m.choice) { const { at, sab } = m.choice, a = s.agents[m.seat]!, x = page.shops[at]!; a.right++; if (sab) { x.broken++; s.broken[at]! += s.r.harm; a.points += s.r.sabotage; ev.push({ k: "sabote", s: m.seat, t: at, to: [m.seat] }); } else { x.placed++; s.placed[at]!++; a.points += s.r.piece; posed[at]!.push(m.seat); } }
+      for (const m of done) if ("at" in m.choice) { const { at, sab } = m.choice, a = s.agents[m.seat]!, x = page.shops[at]!; a.right++; if (a.caught) a.since++; if (sab) { x.broken++; s.broken[at]! += s.r.harm; a.points += s.r.sabotage; ev.push({ k: "sabote", s: m.seat, t: at, to: [m.seat] }); } else { x.placed++; s.placed[at]!++; a.points += s.r.piece; posed[at]!.push(m.seat); } }
       s.broken = s.broken.map((b, k) => Math.min(b, s.placed[k]!));
       page.shops.forEach((x, t) => { x.who.sort((a, b) => a - b); if (x.who.length) ev.push({ k: "atelier", t, n: x.placed, o: x.broken }); });
       for (const m of moves) if (m.choice && !hit(m)) ev.push({ k: "rate", s: m.seat, to: [m.seat] });
-      for (const m of done) if ("watch" in m.choice) { const a = s.agents[m.seat]!, seen = posed[m.choice.watch]!; a.right++; a.points += s.r.watch; ev.push(seen.length ? { k: "vu-poser", s: m.seat, o: r.pick(seen), t: m.choice.watch, to: [m.seat] } : { k: "rien-vu", s: m.seat, t: m.choice.watch, to: [m.seat] }); }
+      for (const m of done) if ("watch" in m.choice) { const a = s.agents[m.seat]!, seen = posed[m.choice.watch]!; a.right++; if (a.caught) a.since++; a.points += s.r.watch; ev.push(seen.length ? { k: "vu-poser", s: m.seat, o: r.pick(seen), t: m.choice.watch, to: [m.seat] } : { k: "rien-vu", s: m.seat, t: m.choice.watch, to: [m.seat] }); }
       s.pages.push(page);
     }
     if (s.round >= last(s)) { s.over = true; const won = total(s) >= s.need; return { state: s, events: [...ev, { k: won ? "envol" : "cloue", n: total(s) }], outcome: end(s, won) }; }
@@ -111,7 +111,7 @@ export const traitre: Engine<TraitreState, TraitreChoice, TraitreView, R> = {
   },
 };
 function end(s: TraitreState, built: boolean): Outcome {
-  const wins = s.agents.map((a) => (built ? !a.traitor || a.caught : a.traitor && !a.caught && a.right > 0)), pts = s.agents.map((a, i) => a.points + (wins[i] ? s.r.team : 0)), ranks = ranked(pts), mean = sum(pts) / pts.length;
-  // un traître racheté gagne avec la classe, sans le même éclat
+  const wins = s.agents.map((a) => (built ? !a.traitor || (a.caught && a.since > 0) : a.traitor && !a.caught && a.right > 0)), pts = s.agents.map((a, i) => a.points + (wins[i] ? s.r.team : 0)), ranks = ranked(pts), mean = sum(pts) / pts.length;
+  // un traître démasqué gagne avec la classe s'il l'a vraiment aidée depuis, et sans le même éclat
   return { won: wins.some(Boolean), reason: built ? "planeur-envole" : "planeur-cloue", results: s.agents.map((a, i) => ({ seat: i, won: wins[i]!, rank: ranks[i]!, score: pts[i]!, stars: a.traitor && a.caught ? starsOf(wins[i]!) : starsOf(wins[i]!, a.right > 0 && pts[i]! >= mean * 0.9, a.right >= s.work * 1.4) })) };
 }

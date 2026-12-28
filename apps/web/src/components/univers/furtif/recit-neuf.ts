@@ -9,7 +9,6 @@ type Ev = MatchView["log"][number]["events"][number];
 export function tellNeuf(v: MatchView, x: Ev, t: T): string | null {
   const n = t.neuf, e = n.ev, name = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? ""), a = name(x.s), b = name(x.o), k = x.t ?? 0, q = x.n ?? 0, own = x.s === v.me && v.me !== null, team = (i: number) => t.lobby.team[i]!.toLowerCase();
   // une erreur ne lance rien et ne retire rien : c'est écrit tel quel
-  if (x.k === "retenue") return e.held;
   if (x.k === "rate") return own ? e.missOwn : e.miss(a);
   switch (v.mode) {
     case "la-traque": switch (x.k) {

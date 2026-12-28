@@ -20,3 +20,5 @@ export { PARTS } from "./univers/cible";
 export { SHAPES } from "./univers/moteur";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
 export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";
+// Le Grand Plateau : formes des plateaux et vues, sans aucun moteur.
+export * as plateau from "./univers/grand-plateau/client";

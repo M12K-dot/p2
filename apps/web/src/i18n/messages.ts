@@ -274,7 +274,7 @@ const fr = {
     bossGate: (a: number, b: number) => `${a} / ${b} jeux gagnés pour ouvrir ce combat`,
     lessons: (a: number, b: number) => `Fiches méthode : ${a} / ${b}`,
     // rangement : matière, leçon, type
-    backLesson: "Retour à la leçon", subjectsTitle: "Choisis ta matière", lessonsTitle: "Choisis ta leçon", lessonsHint: "Chaque leçon a sa page : tu n'y vois que ses exercices.",
+    backLesson: "Retour à la leçon", subjectsTitle: "Choisis ta matière", bossesTitle: "Les boss de ta classe", lessonsTitle: "Choisis ta leçon", lessonsHint: "Chaque leçon a sa page : tu n'y vois que ses exercices.",
     allSubjects: "Toutes les matières", subjectsNav: "Matières", exercises: (n: number) => `${n} exercice${s(n, "", "s")}`, lessonCount: (n: number) => `${n} leçon${s(n, "", "s")}`,
     lessonOf: (i: number, n: number) => `Leçon ${i} sur ${n}`, methodSheet: (a: number, b: number) => `Réviser la méthode (${a}/${b})`,
     types: { exercices: "S'exercer", quetes: "Quêtes en cinq étapes", manipuler: "Manipuler", etapes: "La méthode, étape par étape", calcul: "Calcul malin", cartes: "Cartes mémo", boss: "Le boss" },
@@ -623,7 +623,7 @@ const en: Messages = {
     arenaWon: (a, b) => `${a} of ${b} games won`,
     bossGate: (a, b) => `${a} / ${b} games won to open this fight`,
     lessons: (a, b) => `Method sheets: ${a} / ${b}`,
-    backLesson: "Back to the lesson", subjectsTitle: "Choose your subject", lessonsTitle: "Choose your lesson", lessonsHint: "Each lesson has its own page: you only see its exercises there.",
+    backLesson: "Back to the lesson", subjectsTitle: "Choose your subject", bossesTitle: "Your class bosses", lessonsTitle: "Choose your lesson", lessonsHint: "Each lesson has its own page: you only see its exercises there.",
     allSubjects: "All subjects", subjectsNav: "Subjects", exercises: (n) => `${n} ${pl(n, "exercise", "exercises")}`, lessonCount: (n) => `${n} ${pl(n, "lesson", "lessons")}`,
     lessonOf: (i, n) => `Lesson ${i} of ${n}`, methodSheet: (a, b) => `Review the method (${a}/${b})`,
     types: { exercices: "Practise", quetes: "Five-step quests", manipuler: "Hands-on", etapes: "The method, step by step", calcul: "Clever maths", cartes: "Memo cards", boss: "The boss" },

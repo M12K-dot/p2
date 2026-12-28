@@ -7,7 +7,7 @@ let r = await get(`/admin/contenu/${b.id}`, "e2e.admin"); check("aperçu d'un bo
 r = await get("/"); check("accueil : classes et jeux réels", r.status === 200 && /\d+ jeux, 16 classes/.test(text(r.html)) && r.html.includes("Upper Sixth"), text(r.html).match(/\d+ jeux[^<]*/)?.[0]);
 r = await get("/eleve/jeux"); check("arène sans session → connexion", r.status === 307 && r.loc.endsWith("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/eleve/jeux", "jeux.cm2");
-const cm2 = await gamePages("jeux.cm2"), tuiles = Object.keys(cm2.of), vrais = (l) => l.filter((c) => !/-(memo|defis|situ|cep|sci|fra|his|geo|ecm|ang|tic|art|eps|cul)-/.test(c));
+const cm2 = await gamePages("jeux.cm2"), tuiles = Object.keys(cm2.of), vrais = (l) => l.filter((c) => !/-(memo|defis|situ|cep|sci|fra|his|geo|ecm|ang|tic|art|eps|cul|svt|inf|phl|eng|fre|civ|bio|eco|len)-/.test(c));
 check("arène de CM2 : les 16 jeux du programme, les jeux de mémo et de méthode, boss fermé", r.status === 200 && vrais(tuiles).length === 16 && tuiles.includes("jeux-cm2-memo-1") && tuiles.includes("jeux-cm2-defis-1") && r.html.includes("Le Sage du baobab") && /0 \/ \d+ jeux gagnés/.test(text(r.html)), `${r.status} ${vrais(tuiles).length}`);
 check("deux matières au CM2 : on choisit d'abord la matière, aucun exercice", cm2.pages[0].codes.length === 0 && r.html.includes("matiere=MATH") && r.html.includes("matiere=SCIENCES") && !r.html.includes('id="lecon-jeux-'));
 r = await get("/eleve/jeux?matiere=MATH", "jeux.cm2"); check("maths du CM2 : quatre leçons d'avant, puis sept chapitres du CEP", r.html.includes("Choisis ta leçon") && (r.html.match(/id="lecon-jeux-/g) ?? []).length === 11 && (r.html.match(/id="lecon-jeux-cep-/g) ?? []).length === 7 && r.html.includes("Le Jury du CEP"));

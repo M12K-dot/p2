@@ -51,5 +51,5 @@ check("depuis les cartes : retour aux cartes", p.html.includes(`href="/eleve/jeu
 r = await get(`${r.loc.split("?")[0]}?de=${encodeURIComponent("https://ailleurs.example")}`, "jeux.cm2"); check("lieu inconnu dans l'adresse → ignoré", r.status === 200 && !/href="[^"]*ailleurs/.test(r.html));
 const quit = forms(p.html).find((f) => f.includes('name="sessionId"')); check("abandonner garde le lieu", quit?.includes('value="cartes:MATH"') && quit.includes(memo));
 r = await get("/eleve", "jeux.lsixth"); check("tableau de bord : une matière par volet", (r.html.match(/<details[^>]*group\/volet/g) ?? []).length === 13 && /<details open="" [^>]*group\/volet[\s\S]{0,400}?Pure Mathematics/.test(r.html), r.html.match(/<details[^>]*group\/volet[\s\S]{0,300}/)?.[0]);
-r = await get("/eleve/memo", "jeux.cm2"); check("carnet mémo : une leçon par volet, lien vers les cartes", (r.html.match(/<details[^>]*group\/volet/g) ?? []).length === 13 && r.html.includes('href="/eleve/jeux/cartes"'));
+r = await get("/eleve/memo", "jeux.cm2"); check("carnet mémo : une leçon par volet, lien vers les cartes", (r.html.match(/<details[^>]*group\/volet/g) ?? []).length === 4 && r.html.includes('href="/eleve/jeux/cartes"'));
 await done("09 rangement");

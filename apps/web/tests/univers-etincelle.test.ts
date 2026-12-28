@@ -9,6 +9,7 @@ import { villeDe } from "@/server/univers/monde";
 import { surplus } from "@/components/univers/age-de-l-etincelle/choices-cites";
 import { hud, narrate } from "@/components/univers/age-de-l-etincelle/narration";
 import { PIECE, VIGNETTE } from "@/components/univers/age-de-l-etincelle/dessins";
+import { ETINCELLE_LABELS } from "@/lib/regles-etincelle";
 import { RULE_LABELS } from "@/lib/regles-univers";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
@@ -139,7 +140,7 @@ describe.each(MODES)("%s", (mode) => {
   }, 60_000);
   it("a ses textes, son image, son objet et ses réglages, en français et en anglais", async () => {
     for (const t of [etincelleFr, etincelleEn]) { const m = t.modes[mode]!; expect(m.steps).toHaveLength(3); expect([m.short, m.brief, m.win, m.lose].every((x) => x.length > 5)).toBe(true); expect(t.book.item[mode]).toBeTruthy(); }
-    expect(VIGNETTE[mode]).toContain("<svg"); expect(PIECE[mode]).toContain("<svg"); expect(Object.keys(ENGINES[`${F}/${mode}`]!.rules.parse({}) as object).filter((k) => !RULE_LABELS[k])).toEqual([]);
+    expect(VIGNETTE[mode]).toContain("<svg"); expect(PIECE[mode]).toContain("<svg"); expect(Object.keys(ENGINES[`${F}/${mode}`]!.rules.parse({}) as object).filter((k) => !ETINCELLE_LABELS[k] && !RULE_LABELS[k])).toEqual([]);
     expect((await db.playMode.findFirstOrThrow({ where: { code: mode, universe: { code: F } } })).nameEn).toBeTruthy();
   });
 });

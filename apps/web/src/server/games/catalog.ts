@@ -19,13 +19,13 @@ import { LearningError, forStudent, loadRules, toState } from "../learning/servi
 
 export type Lang = "fr" | "en";
 /** Matières dont le boss ne dépend que de leurs propres jeux. */
-const SCIENCES = new Set(["PHYSICS", "CHEMISTRY", "PCT", "SCIENCES", "LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES", "ENGLISH_LANGUAGE", "FRENCH", "CITIZENSHIP"]);
+const SCIENCES = new Set(["PHYSICS", "CHEMISTRY", "PCT", "SCIENCES", "LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES", "ENGLISH_LANGUAGE", "FRENCH", "CITIZENSHIP", "SVTEEHB", "COMPUTER_SCIENCE", "PHILOSOPHY", "LITTERATURE", "BIOLOGY", "ECONOMICS", "LITERATURE_ENGLISH", "ACCOUNTING", "COMMERCE", "GEOLOGY", "RELIGIOUS_STUDIES", "LOGIC", "FOOD_NUTRITION", "HUMAN_BIOLOGY"]);
 type GameConfig = { pitch: string; unlockAfter: string[]; scene: string; /** Part des jeux de la classe à gagner avant ce boss. */ unlockShare: number | null };
 export const configOf = (c: unknown): GameConfig => {
   const o = (c ?? {}) as Partial<GameConfig>;
   const share = Number(o.unlockShare);
   return {
-    pitch: plainPitch(String(o.pitch ?? "")), unlockAfter: Array.isArray(o.unlockAfter) ? o.unlockAfter.map(String) : [], scene: String(o.scene ?? "portes"),
+    pitch: plainPitch(String(o.pitch ?? "")).replace(/ (?=[:;!?])/g, "\u00a0"), unlockAfter: Array.isArray(o.unlockAfter) ? o.unlockAfter.map(String) : [], scene: String(o.scene ?? "portes"),
     unlockShare: o.unlockShare != null && share > 0 && share <= 1 ? share : null,
   };
 };

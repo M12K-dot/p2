@@ -35,6 +35,6 @@ export function wrongLab(s: Any): string {
     case "MOVES": { const a = s.moves.find((m) => !s.expected.split(",").every((e) => e === m.id))!; return a.id; }
     case "LAB": { const g = s.answer; return String(g.expected > g.n / 2 ? 0 : g.n); }
     case "PTABLE": return s.expected.map((z) => (z === 1 ? 2 : z - 1)).join(",");
-    case "CELLS": return [...s.expected].map((c) => (c === "1" ? "0" : "1")).join("");
+    case "CELLS": case "TOUCHE": return [...s.expected].map((c) => (c === "1" ? "0" : "1")).join("");
   }
 }

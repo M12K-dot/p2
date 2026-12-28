@@ -68,26 +68,31 @@ import { SC2, SC2_CAS } from "./cep/sc2";
 import { SC3, SC3_CAS } from "./cep/sc3";
 import { FSLC } from "./cep/fslc";
 import { LETTRES } from "./cep/lettres";
+import { SECONDAIRE } from "./secondaire";
 import { QUETES_CEP_MATHS } from "./cep/quetes-maths";
 import { QUETES_CEP_SCIENCES } from "./cep/quetes-sciences";
 
 const LETTRES_DEFS: Record<string, SciDef> = Object.assign({}, ...LETTRES.map((x) => x.defs)), LETTRES_CAS: Scenes = Object.assign({}, ...LETTRES.map((x) => x.scenes));
 /** Notion de français, d'histoire, de géographie… : l'exercice est en français (ou dans la langue étudiée) quelle que soit la langue demandée. */
-export const isLettres = (n: string): boolean => Object.hasOwn(LETTRES_DEFS, n.replace(/^cas-(.+)-\d+$/, "$1"));
+export const isLettres = (n: string): boolean => { const x = n.replace(/^cas-(.+)-\d+$/, "$1"); return Object.hasOwn(LETTRES_DEFS, x) || Object.hasOwn(SECONDAIRE_DEFS, x); };
+/** Français, histoire, SVT, informatique… de la 6e à la Terminale : fiches écrites dans une seule langue. */
+const SECONDAIRE_DEFS: Record<string, SciDef> = Object.assign({}, ...SECONDAIRE.map((x) => x.defs)), SECONDAIRE_CAS: Scenes = Object.assign({}, ...SECONDAIRE.map((x) => x.scenes));
+export const isSecondaire = (n: string): boolean => Object.hasOwn(SECONDAIRE_DEFS, n.replace(/^cas-(.+)-\d+$/, "$1"));
+if (Object.keys(SECONDAIRE_DEFS).length !== SECONDAIRE.reduce((n, x) => n + Object.keys(x.defs).length, 0)) throw new Error("Secondaire : deux notions portent le même nom");
 /** Class 6, sous-système anglophone : notions que le CM2 ne travaille pas, et fiches écrites en anglais. */
 const FSLC_DEFS: Record<string, SciDef> = Object.assign({ ...MT1, ...MT2, ...CX1, ...CX2, ...SC1, ...SC2, ...SC3 }, ...FSLC.map((x) => x.defs)), FSLC_CAS: Scenes = Object.assign({ ...MT1_CAS, ...MT2_CAS, ...CX1_CAS, ...CX2_CAS, ...SC1_CAS, ...SC2_CAS, ...SC3_CAS }, ...FSLC.map((x) => x.scenes));
 /** Notion (ou scène) écrite pour Class 6. */
 export const isFslc = (n: string): boolean => Object.hasOwn(FSLC_DEFS, n.replace(/^cas-(.+)-\d+$/, "$1"));
 /** CM2, préparation au CEP : notions de maths et de sciences du primaire. */
 const CEP = { ...CM1, ...CM2, ...CM3, ...CM4, ...CM5, ...CM6, ...SV1, ...SV2, ...SV3, ...SV4, ...SV5, ...SV6, ...LETTRES_DEFS, ...CM7, ...SV7, ...FSLC_DEFS } satisfies Record<string, SciDef>;
-const ALL = { ...mesureMeca, ...elec, ...ondesOptique, ...thermoModerne, ...techno, ...chimieMatiere, ...chimieReactions, ...chimiePhysique, ...chimieOrganique, ...complements, ...CEP } satisfies Record<string, SciDef>;
+const ALL = { ...mesureMeca, ...elec, ...ondesOptique, ...thermoModerne, ...techno, ...chimieMatiere, ...chimieReactions, ...chimiePhysique, ...chimieOrganique, ...complements, ...CEP, ...SECONDAIRE_DEFS } satisfies Record<string, SciDef>;
 type BaseScience = keyof typeof ALL & string;
 /** Les scènes « en situation » (cas/*.ts) et les étapes de quête (quetes/*.ts) ont un nom formé sur leur notion ou leur histoire. */
 export type ScienceName = BaseScience | `cas-${string}` | `quete-sc-${string}`;
 export const isNotion = (n: string): n is BaseScience => Object.hasOwn(ALL, n);
 export const NOTION_NAMES = Object.keys(ALL) as BaseScience[];
 
-const PREMIERES: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5, ...CM1_CAS, ...CM2_CAS, ...CM3_CAS, ...CM4_CAS, ...CM5_CAS, ...CM6_CAS, ...SV1_CAS, ...SV2_CAS, ...SV3_CAS, ...SV4_CAS, ...SV5_CAS, ...SV6_CAS, ...LETTRES_CAS, ...CM7_CAS, ...SV7_CAS, ...FSLC_CAS };
+const PREMIERES: Scenes = { ...CAS_MODELE, ...CAS_PH1, ...CAS_PH2, ...CAS_PH3, ...CAS_PH4, ...CAS_PH5, ...CAS_PH6, ...CAS_PH7, ...CAS_PH8, ...CAS_PH9, ...CAS_CH1, ...CAS_CH2, ...CAS_CH3, ...CAS_CH4, ...CAS_CH5, ...CM1_CAS, ...CM2_CAS, ...CM3_CAS, ...CM4_CAS, ...CM5_CAS, ...CM6_CAS, ...SV1_CAS, ...SV2_CAS, ...SV3_CAS, ...SV4_CAS, ...SV5_CAS, ...SV6_CAS, ...LETTRES_CAS, ...CM7_CAS, ...SV7_CAS, ...FSLC_CAS, ...SECONDAIRE_CAS };
 /** La suite vient toujours après : le rang d'une scène fait partie de son nom, et les premières sont déjà en ligne. */
 const SUITE: Scenes = { ...SUITE_PH1, ...SUITE_PH2, ...SUITE_PH3, ...SUITE_PH4, ...SUITE_PH5, ...SUITE_PH6, ...SUITE_PH7, ...SUITE_PH8, ...SUITE_PH9, ...SUITE_CH1, ...SUITE_CH2, ...SUITE_CH3, ...SUITE_CH4, ...SUITE_CH5 };
 const CAS: Scenes = Object.fromEntries([...new Set([...Object.keys(PREMIERES), ...Object.keys(SUITE)])].map((n) => [n, [...(PREMIERES[n] ?? []), ...(SUITE[n] ?? [])]]));

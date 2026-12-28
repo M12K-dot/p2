@@ -29,14 +29,18 @@ import { etat, pl, raconter, releveDe } from "./narration";
 import { Stage, type StageRef } from "./stage";
 
 type Outcome = { verdict: Verdict; solution: string[]; review: Review };
+/** Un brouillon ne vaut que pour la manche où il a été commencé. */
+const manche = (v: MatchView) => `${v.status}/${v.turn}`;
 const lastTurn = (v: MatchView) => v.log.at(-1)?.turn ?? 0;
 
 /** Une partie, du salon à la fin. Le serveur arbitre ; cette page montre, demande et raconte. */
 export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const lang = useLocale(), t = useE(), p = t.play, all = useT(), tp = all.player, a = useAmbiance(), router = useRouter(), [pending, go] = useTransition();
   const [v, setV] = useState(initial), [told, setTold] = useState(() => lastTurn(initial)), [busy, setBusy] = useState(false), [report, setReport] = useState<string[]>([]);
-  const [draft, setDraft] = useState<Draft>(() => debut(initial)), [question, setQuestion] = useState(initial.question), [values, setValues] = useState(() => initialValues(initial.question)), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [garde, setGarde] = useState<{ de: string; d: Draft }>(() => ({ de: manche(initial), d: debut(initial) })), [question, setQuestion] = useState(initial.question), [values, setValues] = useState(() => initialValues(initial.question)), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notice, setNotice] = useState<{ tone: "attention" | "erreur"; text: string } | null>(null), [lost, setLost] = useState(false), [leaving, setLeaving] = useState(false), [counting, setCounting] = useState(initial.status === "PLAYING" && initial.turn === 1 && initial.step === "choose");
+  const cle = manche(v), draft = useMemo(() => (garde.de === cle ? garde.d : debut(v)), [garde, cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setDraft = (x: Draft | ((d: Draft) => Draft)) => setGarde((g) => ({ de: cle, d: typeof x === "function" ? x(g.de === cle ? g.d : debut(v)) : x }));
   const stage = useRef<StageRef>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), ver = useRef(initial.version), polls = useRef(0), sending = useRef(false), was = useRef(initial.status);
 
   const accept = useCallback((n: MatchView) => {
@@ -47,7 +51,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   }, []);
   // nouvelle manche ou nouvelle question : on repart d'un ordre vierge, jamais pendant une correction
   const stamp = `${v.turn}/${v.step === "answer"}`;
-  useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); setDraft(debut(v)); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const model = useMemo((): SceneModel => ({ mode: v.mode as ModeEcole, world: v.world, seats: v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready })), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), mots: t.mots }), [v, draft, busy, t, lang]);
   const behind = lastTurn(v) > told, hold = behind || busy, told0 = useRef(initial);
@@ -178,7 +182,7 @@ function Phrases({ v, send, busy }: { v: MatchView; send: (k: number) => void; b
   return (
     <div>
       {v.signals.length ? <ul className="mb-2 space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="pose flex items-center gap-2 text-sm"><Visage look={v.seats[s.seat]!.look} className="w-7" /><span><b>{s.seat === v.me ? p.you : v.seats[s.seat]!.short}</b> « {p.signal[s.key]} »</span></li>)}</ul> : null}
-      <details><summary className="lien">{p.signals}</summary><div className="mt-1 flex flex-wrap gap-1.5">{p.signal.map((x, k) => <button key={x} type="button" disabled={busy || sent >= 2} onClick={() => send(k)} className="jeton petit">{x}</button>)}</div></details>
+      <details className="signaux"><summary className="lien">{p.signals}</summary><div className="mt-1 flex flex-wrap gap-1.5">{p.signal.map((x, k) => <button key={x} type="button" disabled={busy || sent >= 2} onClick={() => send(k)} className="jeton petit">{x}</button>)}</div></details>
     </div>
   );
 }

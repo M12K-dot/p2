@@ -66,7 +66,7 @@ export class SceneConseil extends SceneEcole {
     this.cartouche(W * 0.86, H * 0.075, this.mot(`phase-${v.phase}`), { size: p ? 11 : 15, max: W * 0.26 });
     for (const s of this.m.seats) {
       const j = v.joueurs[s.i]!, at = this.place(j.rang, n), row = j.rang === 0 ? 1.1 : j.rang <= 3 ? 0.96 : Math.min(0.96, (W * 0.72) / Math.max(3, n - 4) / h * 1.1); this.portrait(s, at.x, at.y, h * row);
-      this.cartouche(at.x, at.y + h * row * 0.46, `${j.prestige}`, { size: p ? 11 : 15, bg: s.me ? G.or : G.papier, fg: G.encre }); this.texte(at.x, at.y + h * row * 0.46 + (p ? 13 : 19), s.me ? this.mot("toi") : s.short, p ? 10.5 : 14, s.me ? G.or : G.craie, { w: W * 0.16 });
+      this.cartouche(at.x, at.y + h * row * 0.46, `${j.prestige}`, { size: p ? 11 : 15, bg: s.me ? G.or : G.papier, fg: G.encre }); this.texte(at.x, at.y + h * row * 0.46 + (p ? 13 : 19), s.me ? this.mot("toi") : s.short, p ? 10.5 : 14, s.me ? G.or : G.craie, { w: W * (j.rang > 3 ? Math.min(0.16, 0.7 / Math.max(3, n - 4)) : 0.16) });
       if (j.rang === 0) this.emb("couronne:or", at.x, at.y - h * 0.62, p ? 20 : 36);
       if (v.phase === "vote" && v.candidats.includes(s.i)) { this.anneau(at.x, at.y, h * row * 0.45, h * row * 0.54, G.or, 3); if (!s.me) this.touche(at.x - h / 2, at.y - h / 2, h, h * 1.2, { vote: s.i }); }
       if (v.moi?.cibles.includes(s.i) && v.phase.startsWith("defi")) { this.emb("assaut:prune", at.x + h * 0.32, at.y - h * 0.35, p ? 18 : 30); this.touche(at.x - h / 2, at.y - h / 2, h, h * 1.2, { defi: s.i }); }

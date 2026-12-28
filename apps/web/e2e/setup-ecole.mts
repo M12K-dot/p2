@@ -22,6 +22,7 @@ const solo = await createMatch(one, { universe: U, mode: "double-ou-rien", acces
 if ((await matchView(one, solo))!.status === "LOBBY") await startMatch(one, solo);
 for (let k = 0; k < 40 && (await coup(one, solo)).status !== "FINISHED"; k++);
 const level = await createMatch(two, { universe: U, mode: "la-table-des-engagements", access: "LEVEL", basket: {}, config: { watch: true, seconds: 0 } });
+await startMatch(two, level);
 const classe = await createClassMatch({ id: prof, roles: ["TEACHER"] } as never, { classId: klass.id, universe: U, mode: "les-encheres", basket: { subjects: [], chapters: [], difficulty: 1 }, config: { short: true, seconds: 0, watch: true, tune: { budget: 120 } } } as never);
 writeFileSync(file, JSON.stringify({ ...prev, ecole: { solo, level, classe, univers: (await db.universe.findUniqueOrThrow({ where: { code: U } })).id } }, null, 1));
 await db.$disconnect(); process.exit(0);

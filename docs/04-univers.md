@@ -4,8 +4,10 @@
 
 - **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
-- **Univers ouvert** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
-  La Mission Secrète, Infiltration. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+- **Univers ouvert** : La Classe Furtive, quinze modes construits. Six ouverts le 27 décembre 2026 : La Cible, Les Défenses,
+  Classe contre classe, Les Deux Camps, La Mission Secrète, Infiltration. Neuf construits ensuite, fermés tant que
+  l'administration ne les ouvre pas : La Traque, Protection du Professeur, Opération Île, Examen Impossible, Élève Traître,
+  Dernier Survivant, Conseil des Élites, Vol des Notes, Bataille Générale. Leurs moteurs sont dans `univers/furtif/`.
 
 ## Une partie
 
@@ -33,6 +35,8 @@ enregistrement crée une version ; les parties commencées gardent la leur, et o
 1. Écrire son moteur dans `packages/pedagogy/src/univers` : `setup`, `view`, `check`, `demand`, `resolve`, `bot`, bornes des règles.
 2. Le déclarer construit dans le catalogue et ajouter ses essais (`tests/univers.test.ts` : gagner, perdre, reprendre, variantes).
 3. Dessiner sa scène dans `packages/game/src/<univers>` et la regarder dans le banc (`npm -w @p2/game run dev`).
+   Sans navigateur : `packages/game/dev/banc/furtif.mts` photographie une scène, `furtif-essai.mts` joue des parties entières et
+   montre les erreurs que le jeu cacherait.
 4. Ajouter ses textes français et anglais dans `apps/web/src/i18n/univers.ts`, ses choix et son récit dans les composants de l'univers.
 5. Relancer les essais du serveur (`apps/web/tests/univers.test.ts`) et le parcours `e2e/16-univers.mjs`.
 
@@ -40,3 +44,6 @@ enregistrement crée une version ; les parties commencées gardent la leur, et o
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.
 Sauvegarder la base avant.
+
+Envoyer le code n'ouvre aucun mode : un mode nouvellement construit attend `seedUnivers`, qui lui donne sa première version de
+règles, puis son ouverture dans l'administration ou `publishUnivers`.

@@ -7,17 +7,17 @@ import type { ChapterInfo, Question } from "./basket";
  * exercice ne sert deux fois que si le programme choisi en a trop peu.
  */
 type Row = Omit<Question, "seed">;
-const mute = new Set<GeneratorKey>(); // exercices dont on ne tire rien : dessin nécessaire, texte trop long
 const TRIES = 900;
 
 export function drawFacts(pool: { rows: readonly Row[]; chapters: readonly ChapterInfo[] }, topics: readonly Topic[], difficulty: Difficulty, n: number, seed: number): Fact[] {
   const r = new Rng(arenaSeed(seed, "affirmations")), title = new Map(pool.chapters.map((c) => [c.id, c.title])), out: Fact[] = [], seen = new Set<string>();
+  // exercices dont on ne tire rien (dessin nécessaire, texte trop long) : retenus pour ce tirage seulement, sinon la même graine ne redonnerait pas les mêmes cartes
+  const mute = new Set<GeneratorKey>();
   const wanted = (x: Row) => topics.some((t) => (t.id.startsWith("c:") ? t.id.slice(2) === x.chapterId : t.subject === x.subject));
   const chosen = pool.rows.filter((x) => wanted(x)), piles = r.shuffle([...new Set(chosen.map((x) => x.subject))].sort()).map((s) => r.shuffle(chosen.filter((x) => x.subject === s)).sort((a, b) => Math.abs(a.difficulty - difficulty) - Math.abs(b.difficulty - difficulty)));
   for (let k = 0, tries = 0; out.length < n && tries < TRIES && piles.some((p) => p.length); k++) {
     const pile = piles[k % piles.length]!, x = pile[Math.floor(k / piles.length) % Math.max(1, pile.length)];
     if (!x) continue;
-    // un muet déjà connu suit le même chemin, sans être regénéré : même graine, mêmes cartes
     if (mute.has(x.generator)) { pile.splice(pile.indexOf(x), 1); continue; }
     tries++;
     const rows = factsIn(generate(x.generator, arenaSeed(seed, "fait", k), x.difficulty));

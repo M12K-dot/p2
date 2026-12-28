@@ -2,10 +2,12 @@
 
 ## Ce qui existe
 
-- **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
+- **Catalogue** : 15 univers, 225 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
 - **Univers ouvert** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
   La Mission Secrète, Infiltration. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+
+- **Le Lycée Sang-Froid** (`ecole-des-jeux`) : quinze modes de bluff, d'enchères, de contrats et d'alliances. Voir plus bas.
 
 ## Une partie
 
@@ -40,3 +42,27 @@ enregistrement crée une version ; les parties commencées gardent la leur, et o
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.
 Sauvegarder la base avant.
+
+## Le Lycée Sang-Froid
+
+Une académie de jeux de stratégie, en plus des quatorze autres univers. Les quinze modes ont chacun leur moteur dans
+`packages/pedagogy/src/univers/ecole-des-jeux`, sur un cadre commun (`commun.ts`) : jetons de partie, prêts, contrats, bluff,
+cartes tirées des vrais exercices (`Fact`), neuf tempéraments d'adversaires. Un adversaire décide depuis sa propre vue : il ne lit
+jamais un secret.
+
+- **Le hasard ne décide pas** : les tirages sont les mêmes pour tous ou tournent entre les places ; seule une épreuve réussie fait agir.
+- **Une réponse ratée** ne lance rien, ne rapporte rien et n'enlève rien aux autres (`holdBack`). Dans un camp, les guerriers
+  attendent l'élève. Un camp sans élève suit sa première place (`meneur`), pour que les deux côtés aient la même règle.
+- **Points virtuels seulement** : jetons (dans la partie), points de saison et cauris (`universe_wallets`, `universe_ledger`). Aucun
+  achat, retrait ou tirage payant. Les prix de la vitrine sont affichés. Cinq parties classées par jour : jouer plus ne donne pas d'avantage.
+- **Saisons** (`saisons.ts`) : une saison se ferme à la première lecture après sa fin. La présidence et le conseil de chaque niveau
+  peuvent ouvrir des parties de niveau aux règles changées.
+- **Spectateurs** : l'hôte l'autorise ; quarante au plus ; ils ne voient que ce que tout le monde voit.
+- **Règles d'hôte** (`tunable`, `Config.tune`) : bornes vérifiées par le serveur ; une partie changée n'est pas classée.
+- **Administration** : règles et versions de chaque mode, et la page « Saison, bourse, vitrine, adversaires et événements ».
+
+Un autre univers a ses saisons, sa bourse et sa vitrine dès qu'il a une ligne dans `universe_settings`.
+
+Essais : `packages/pedagogy/tests/univers-ecole.test.ts` (règles), `apps/web/tests/ecole.test.ts` (service, droits, base),
+`apps/web/tests/ecole-ecrans.test.ts` (chaque écran, touché comme un élève), `apps/web/e2e/23-ecole.mjs` (site entier).
+Mise en ligne : migration `20261228000015_ecole_des_jeux`, `seedUnivers`, puis `publishUnivers("ecole-des-jeux")`.

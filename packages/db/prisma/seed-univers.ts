@@ -25,7 +25,8 @@ export async function seedUnivers(db: Db) {
     if (!had) universes++;
     const have = new Set((await db.playMode.findMany({ where: { universeId: row.id }, select: { code: true } })).map((m) => m.code));
     for (const [k, m] of u.modes.entries()) {
-      if (have.has(m.code)) continue;
+      // une fiche déjà là reste telle quelle ; seul un nom anglais encore vide est complété
+      if (have.has(m.code)) { const en = EN[`${u.code}/${m.code}`]; if (en) await db.playMode.updateMany({ where: { universeId: row.id, code: m.code, nameEn: null }, data: { nameEn: en } }); continue; }
       await db.playMode.create({ data: { universeId: row.id, code: m.code, name: m.name, nameEn: EN[`${u.code}/${m.code}`] ?? null, families: m.families, rule: m.rule, order: k + 1 } });
       modes++;
     }

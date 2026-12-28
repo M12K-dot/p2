@@ -31,7 +31,7 @@ export class BridgeScene extends SecondScene {
     const fell = this.m.seats.filter((s) => w.agents[s.i]!.out !== null).map((s) => s.i); if (fell.length) for (const [i, c] of this.pack(fell, W / 2, pool + 17 * u, 30 * u, this.big ? 16 : 10, { depth: 220 })) this.crew.set(i, c);
     // les trois pas
     if (!down) [0, 1, 2].forEach((k) => { const x = W * (0.5 + (k - 1) * 0.32), y = H - 32 * u, on = pick?.risk === k, bg = [P.jade, P.jaune, P.rouge][k]!, shut = k === 2 && !!me?.coat; this.quad(x - 57 * u, y - 23 * u, 114 * u, 47 * u, on ? P.blanc : bg, 4, shut ? 0.35 : 1).setDepth(300); this.img(`pas-${k}`, x - 33 * u, y, 0.72 * u).setDepth(301); this.text(x + 21 * u, y, this.say(`step${k}`), 12.5 * u, on ? P.encre : k === 1 ? P.encre : P.blanc, { w: 66 * u }).setDepth(302); if (on) this.quad(x - 57 * u, y + 20 * u, 114 * u, 5 * u, P.rouge, 1).setDepth(303); if (!shut) this.hot(x, y, W * 0.32, 56 * u, { risk: k }); });
-    else this.tag(W / 2, H - 30 * u, this.say("out"), { size: 15 * u, bg: P.jaune }).setDepth(300);
+    else this.tag(W / 2, H - 30 * u, this.say("out"), { size: 13.5 * u, bg: P.jaune, max: W * 0.9 }).setDepth(300);
   }
   private person(i: number, x: number, y: number, h: number, depth: number, gap: number, pick: { risk?: number; ink?: number; aid?: number } | null, down: boolean) {
     const u = this.u, a = this.w.agents[i]!, s = this.m.seats[i]!, top = y - h; if (a.coat) this.img("cape", x, y - h * 0.42, (h / 92) * 1.5).setDepth(depth - 1);

@@ -11,6 +11,9 @@ const EN: Record<string, string> = {
   "classe-furtive": "The Stealth Class",
   "classe-furtive/la-cible": "The Target", "classe-furtive/les-defenses": "The Shields", "classe-furtive/classe-contre-classe": "Class against Class",
   "classe-furtive/les-deux-camps": "The Two Camps", "classe-furtive/la-mission-secrete": "The Secret Mission", "classe-furtive/infiltration": "Break-in",
+  "classe-furtive/la-traque": "The Hunt", "classe-furtive/protection-du-professeur": "Protect the Teacher", "classe-furtive/operation-ile": "Operation Island",
+  "classe-furtive/examen-impossible": "The Impossible Exam", "classe-furtive/eleve-traitre": "The Traitor", "classe-furtive/dernier-survivant": "Last One Standing",
+  "classe-furtive/conseil-des-elites": "The Elite Council", "classe-furtive/vol-des-notes": "Note Heist", "classe-furtive/bataille-generale": "All-out Battle",
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 

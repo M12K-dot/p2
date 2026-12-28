@@ -36,7 +36,7 @@ export class HuntScene extends SecondScene {
     const by = new Map<number, number[]>(); w.agents.forEach((x, i) => by.set(x.at, [...(by.get(x.at) ?? []), i])); this.crew = new Map();
     for (const [i, list] of by) { const p = this.at(i); for (const [k, v] of this.pack(list, p.x + 3 * u, p.y - 22 * u, 27 * u, 4, { depth: 300 })) this.crew.set(k, v); }
     for (const x of this.m.picks) { const ch = x.choice as { go?: number; net?: number }, i = ch.net ?? ch.go; if (i === undefined) continue; const p = this.at(i); this.head(x.seat, p.x + 26 * u - (x.seat % 3) * 9 * u, p.y + 12 * u, 18 * u).setDepth(340); }
-    if (goal !== undefined) { const p = this.at(goal); if (pick?.net !== undefined) this.sway(this.img("filet", p.x, p.y - 4 * u, 0.62 * u).setDepth(420), { angle: 4, ms: 700 }); else this.aim(p.x, p.y, 72 * u); }
+    if (typeof goal === "number") { const p = this.at(goal); if (pick?.net !== undefined) this.sway(this.img("filet", p.x, p.y - 4 * u, 0.62 * u).setDepth(420), { angle: 4, ms: 700 }); else this.aim(p.x, p.y, 72 * u); }
     const me = this.m.me === null ? undefined : this.crew.get(this.m.me); if (me) this.tag(me.x, me.y - 21 * u, this.m.words.you, { size: Math.max(9, 10 * u), bg: P.jaune }).setDepth(345);
     if (pick?.listen && this.m.me !== null) { const p = this.crew.get(this.m.me)!; this.sway(this.img("oreille", p.x + 20 * u, p.y - 6 * u, 0.62 * u).setDepth(420), { angle: 8, ms: 500 }); }
     // roues prises, et le vrai chemin quand tout est fini

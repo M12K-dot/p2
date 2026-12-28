@@ -34,7 +34,7 @@ export class LessonScene extends SecondScene {
       this.tag(g.x, g.y + 27 * u, this.sub(w.lanes[l]!.subject), { size: Math.max(9, 11 * u), max: W * 0.21, bg: on ? P.rouge : P.blanc, fg: on ? P.blanc : P.encre }).setDepth(300);
       if (w.lanes[l]!.bar) { const c = this.spot(l, 1.3); this.img("barriere", c.x, c.y, 0.5 * u).setDepth(180); this.tag(c.x, c.y + 13 * u, String(w.lanes[l]!.bar), { size: Math.max(9, 10 * u), bg: P.kraft }).setDepth(181); }
       const next = w.coming.filter((c) => c.lane === l); next.forEach((c, k) => { const r = this.img(`machine-${c.kind}`, g.x + (k - (next.length - 1) / 2) * 24 * u, g.y - (low ? 46 : -46) * u, 0.24 * u).setDepth(50).setAlpha(0.55); this.sway(r, { angle: 6, ms: 500 }); });
-      const line = w.foes.filter((f) => f.lane === l); if (line.length) this.hot((g.x + b.x) / 2, (g.y + b.y) / 2, Math.abs(b.x - g.x) + 60 * u, 96 * u, { at: l }); else this.hot(g.x, g.y, 90 * u, 90 * u, w.lanes[l]!.bar ? null : { bar: l });
+      const line = w.foes.filter((f) => f.lane === l); if (line.length) this.hot((g.x + b.x) / 2, (g.y + b.y) / 2, Math.abs(b.x - g.x) + 60 * u, 96 * u, { at: l }); else if (!w.lanes[l]!.bar) this.hot(g.x, g.y, 90 * u, 90 * u, { bar: l });
     });
     if (w.coming.length && w.coming.every((c) => c.lane === null)) this.tag(W / 2, H * 0.72, `${this.say("coming")} ${w.coming.length}`, { size: Math.max(10, 11 * u), bg: P.encre, fg: P.jaune }).setDepth(300);
     this.foes = new Map();

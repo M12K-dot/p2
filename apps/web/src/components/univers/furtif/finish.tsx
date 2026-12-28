@@ -7,6 +7,7 @@ import { useU } from "@/i18n/univers-client";
 import { cn } from "@/lib/cn";
 import type { MatchView } from "@/server/univers/service";
 import { useAmbiance } from "./ambiance";
+import { AfterNeuf } from "./fin-neuf";
 import { Agent, Art, Lettres, PIECE, Star, dummySvg, frame } from "./art";
 
 const SINCE = "p2-furtif-depuis";
@@ -45,6 +46,7 @@ export function Finish({ v }: { v: MatchView }) {
         {rest ? <p className="feuille mt-6 px-5 py-3 font-bold [--papier:#c0e6da]">{e.rest}</p> : null}
         <div className="mt-7 flex flex-wrap gap-3"><Link href={href} className="ticket !min-h-14 !text-2xl" data-suite>{e.again}</Link><Link href="/univers/classe-furtive" className="ticket encre !min-h-14">{e.other}</Link></div>
         {v.mode === "les-deux-camps" ? <Dilemma v={v} /> : null}
+        <AfterNeuf v={v} />
 
         {end.review.length ? <><h2 className="mt-9 text-3xl">{e.review}</h2><ul className="mt-2 border-t-2 border-encre">{end.review.map((r) => <li key={r.skill} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b-2 border-encre py-2.5"><span className="min-w-48 flex-1 leading-snug"><MathText>{r.skill}</MathText><span className="block text-sm text-encre-2">{r.subject}</span></span><span className={cn("font-bold", r.right === r.asked ? "text-[#0a5748]" : "text-[#a92412]")}>{e.right(r.right, r.asked)}</span>{r.href && r.right < r.asked ? <Link href={r.href} className="min-h-11 content-center font-bold underline decoration-2 underline-offset-4">{e.lesson}</Link> : null}</li>)}</ul></> : null}
 

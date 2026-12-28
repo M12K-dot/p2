@@ -13,8 +13,8 @@ import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, ranked, sum
 import { done as doneOf, starsOf } from "./equipe";
 
 export const TraqueRules = z.object({
-  rounds: z.int().min(6).max(20).default(14), shortRounds: z.int().min(5).max(14).default(8),
-  wheels: z.int().min(1).max(5).default(2), shortWheels: z.int().min(1).max(4).default(1),
+  rounds: z.int().min(6).max(20).default(14), shortRounds: z.int().min(5).max(14).default(11),
+  wheels: z.int().min(1).max(5).default(2), shortWheels: z.int().min(1).max(4).default(2),
   /** Manches pendant lesquelles une trace reste lisible, dans la variante « brume ». */
   fog: z.int().min(1).max(5).default(2),
   trace: z.int().default(5), seen: z.int().default(12), net: z.int().default(30), listen: z.int().default(4),

@@ -1,6 +1,7 @@
 import type { CampsView, CibleView, ClassesView, DefensesView, InfiltrationView, MissionView } from "@p2/pedagogy/client";
 import type { universFr } from "@/i18n/univers";
 import type { MatchView } from "@/server/univers/service";
+import { MINOR_NEUF, hudNeuf, tellNeuf } from "./recit-neuf";
 
 type T = (typeof universFr)["f"];
 type Ev = MatchView["log"][number]["events"][number];
@@ -31,15 +32,16 @@ export function narrate(v: MatchView, events: Ev[], t: T): string[] {
       case "la-mission-secrete": switch (x.k) {
         case "bruit": return e.bruit(a, t.rooms[k]!); case "trace": return e.trace(t.rooms[k]!); case "croise": return e.croise(n); case "mission-avance": return e["mission-avance"]; case "mission-faite": return e["mission-faite"]; case "conseil": return e.conseil; case "perce-a-jour": return e["perce-a-jour"](a, b, (t.missions[x.x ?? ""] ?? "").toLowerCase()); case "fausse-piste": return e["fausse-piste"](a, b);
       } return null;
-      default: switch (x.k) {
+      case "infiltration": switch (x.k) {
         case "leurre": return e.leurre; case "bruit": return e.bruitSeul(a); case "cache": return e.cache(a); case "cache-rate": return e["cache-rate"](a); case "crochete": return e.crochete(a); case "avance": return e.avance(a); case "indice": return e.indice(a); case "dossier": return e.dossier(a); case "repere": return e.repere(a); case "alerte": return e.alerte(n, (v.world as InfiltrationView).alertMax); case "sorti": return e.sorti; case "lumieres": return e.lumieres; case "aube": return e.aube;
       } return null;
+      default: return tellNeuf(v, x, t);
     }
   };
   // dans une grande classe, dix fois « X attaque » n'apprend rien : on garde ce qui change la partie, puis le joueur
   const all = events.map((x) => ({ x, l: line(x) })).filter((r): r is { x: Ev; l: string } => !!r.l);
   if (all.length <= 9) return all.map((r) => r.l);
-  const minor = new Set(["touche", "rate", "assaut", "bouclier", "abri", "abri-rate", "perce", "ricochet", "trace", "observe", "observe-rate"]);
+  const minor = new Set(["touche", "rate", "assaut", "bouclier", "abri", "abri-rate", "perce", "ricochet", "trace", "observe", "observe-rate", ...MINOR_NEUF]);
   return all.filter((r) => !minor.has(r.x.k) || r.x.s === v.me).slice(0, 12).map((r) => r.l);
 }
 
@@ -53,6 +55,6 @@ export function hud(v: MatchView, t: T): string[] {
     case "les-deux-camps": { const w = v.world as CampsView, g = Math.abs(w.gauge); return w.phase === "camp" ? [] : [g ? `${t.camps[w.gauge > 0 ? 1 : 0]} +${dec(t, g)}` : `${h.gauge} 0`]; }
     case "la-mission-secrete": { const w = v.world as MissionView; return [...(w.council ? [h.council] : []), ...(v.me === null ? [] : [`${w.agents[v.me]!.points} ${t.end.points}`])]; }
     case "infiltration": { const w = v.world as InfiltrationView; return [`${h.alert} ${w.alert}/${w.alertMax}`, w.carrier === null ? h.find : w.carrier === v.me ? h.carrierMe : h.carrier(v.seats[w.carrier]!.short), `${h.clues} ${w.clues.filter((c) => c.by !== null).length}/${w.clues.length}`]; }
-    default: return [];
+    default: return hudNeuf(v, t);
   }
 }

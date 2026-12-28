@@ -36,7 +36,7 @@ export class FrontsScene extends SecondScene {
       const red = this.rect(a, y, lx - a, h, P.rouge, blind ? 0.22 : 0.42).setDepth(20); this.rect(a, y, b - a, h, P.jade, blind ? 0.16 : 0.34).setDepth(19); const front = this.img("ligne", lx, y + h / 2, h / 64).setDepth(60).setAlpha(blind ? 0.45 : 1); this.lines[f] = { img: front, zone: red };
       for (let i = -2; i <= 2; i++) this.rect(this.lineX(i) - 1, y + h - 5 * u, 2, 5 * u, P.blanc, 0.8).setDepth(30); this.rect(a, y + h, b - a, 4 * u, P.encre).setDepth(31);
       this.quad(3 * u, y + 1, 66 * u, h, on ? P.rouge : P.blanc, 3).setDepth(40); this.text(36 * u, y + h * 0.31, this.say(FRONTS[f]!), 10.5 * u, on ? P.blanc : P.encre, { w: 61 * u }).setDepth(41); this.text(36 * u, y + h * 0.7, this.sub(x.subject), 11.5 * u, on ? P.jaune : P.brique, { w: 61 * u }).setDepth(41);
-      if (blind) this.tag((a + b) / 2, y + h / 2, `? ${this.say("old")} ${x.age}`, { size: 10 * u, bg: P.encre, fg: P.blanc }).setDepth(70);
+      if (blind) this.tag((a + b) / 2, y + h / 2, `? ${this.say("old")} ${w.round - x.age}`, { size: 10 * u, bg: P.encre, fg: P.blanc }).setDepth(70);
       const mine = [...people].filter(([, c]) => c.at === f).map(([i]) => i); if (mine.length) for (const [i, c] of this.pack(mine, (w.team ?? 0) ? Math.min(b - 34 * u, lx + 44 * u) : Math.max(a + 34 * u, lx - 44 * u), y + h / 2, h * 0.68, 4, { team: true, depth: 100 })) this.crew.set(i, c);
       if (on) { const px = (w.team ?? 0) ? a + 62 * u : b - 62 * u; void px; }
       this.hot(W / 2, y + h / 2, W, this.fh, { at: f, act: pick?.act ?? ACTS[0] });

@@ -47,7 +47,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const stamp = `${v.turn}/${v.step === "answer"}`;
   useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); setDraft(forced(v)); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const model = useMemo((): SceneModel => ({ mode: v.mode as FurtiveMode, world: v.world, seats: v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready })), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words: { you: p.you, unknown: "?", exit: p.exit } }), [v, draft, busy, p, lang]);
+  const model = useMemo((): SceneModel => ({ mode: v.mode as FurtiveMode, world: v.world, seats: v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready })), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words: { you: p.you, unknown: "?", exit: p.exit, more: t.neuf.scene } }), [v, draft, busy, p, t, lang]);
   const behind = lastTurn(v) > told, hold = behind || busy, told0 = useRef(initial);
   // l'en-tête ne dévance pas le récit : il garde l'état d'avant tant que la manche n'est pas racontée
   if (!hold) told0.current = v;
@@ -147,9 +147,9 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
                 <><Choices v={v} d={draft} set={(d) => { a.play("papier"); setDraft(d); }} />{alert}
                   <div className="sticky bottom-0 z-10 -mx-4 bg-[#fff8e8] px-4 pt-1 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6"><button type="button" data-valider className="ticket w-full !min-h-14 !text-2xl" disabled={pending || !complete(v, draft)} aria-busy={pending} onClick={() => run(() => chooseAction(v.id, v.turn, draft))}>{p.confirm}</button></div></>
               ) : (
-                <div aria-live="polite" className="space-y-3"><p className="affiche text-2xl">{v.step === "watch" ? p.watch : v.step === "out" ? p.out : p.wait}</p>{v.seats.length > 1 ? <p className="font-bold">{p.ready(ready, v.seats.length)}</p> : null}
+                <div aria-live="polite" className="space-y-3"><p className="affiche text-2xl">{v.step === "watch" ? p.watch : v.step === "out" ? (v.mode === "conseil-des-elites" ? t.neuf.hud.topped : p.out) : p.wait}</p>{v.seats.length > 1 ? <p className="font-bold">{p.ready(ready, v.seats.length)}</p> : null}
                   <ul className="flex flex-wrap gap-2">{v.seats.slice(0, 24).map((s) => <li key={s.i} className={cn("w-14 text-center text-[0.68rem] leading-tight font-bold transition-opacity", s.ready ? "" : "opacity-40")}><Agent look={s.look} team={v.teams ? s.team : undefined} />{s.me ? p.you : s.short}</li>)}</ul>
-                  {v.mode === "la-mission-secrete" && v.me !== null ? <Orders v={v} /> : null}{alert}</div>
+                  {(v.mode === "la-mission-secrete" || v.mode === "eleve-traitre") && v.me !== null ? <Orders v={v} /> : null}{alert}</div>
               )}
               {v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null}
               {report.length ? <details><summary className="min-h-11 cursor-pointer py-2 font-bold underline decoration-2 underline-offset-4">{p.report}</summary><ul className="space-y-1">{report.map((x, i) => <li key={i} className="text-sm leading-snug">{x}</li>)}</ul></details> : v.until ? <p className="text-sm text-encre-2">{p.hurry}</p> : null}

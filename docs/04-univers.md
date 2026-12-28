@@ -4,9 +4,9 @@
 
 - **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
-- **Univers ouvert** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
+- **Univers ouverts** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
   La Mission Secrète, Infiltration.
-- **Univers prêt à ouvrir** : Les Trois Épreuves, ses douze modes. Voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+  Les Trois Épreuves, ses douze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 ## Une partie
 
@@ -67,4 +67,5 @@ Grande Promotion). Huit modes se jouent par équipes de trois, avec l'écharpe p
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.
-Sauvegarder la base avant.
+Sauvegarder la base avant. Un univers de plus sans migration : `trois-epreuves-au-deploiement.ts` sert de modèle, à brancher au build
+le temps d'un envoi, puis à retirer.

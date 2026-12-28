@@ -8,7 +8,7 @@ export type SceneModel = {
   mode: FurtiveMode; world: unknown; seats: SceneSeat[]; me: number | null;
   /** Vrai quand le joueur peut toucher la scène pour choisir. */
   can: boolean; /** Choix en cours ou confirmé du joueur. */ pick: unknown; /** Choix visibles des coéquipiers. */ picks: { seat: number; choice: unknown }[];
-  /** Noms des matières, par code. */ subjects: Record<string, string>; words: { you: string; unknown: string; exit: string };
+  /** Noms des matières, par code. */ subjects: Record<string, string>; words: { you: string; unknown: string; exit: string; /** « Raté », au-dessus de soi. */ miss: string; /** Personne du camp n'a trouvé : rien n'avance. */ held: string };
 };
 export type FurtiveSound = (name: SoundName) => void;
 export type SoundName = "touche" | "rate" | "tir" | "tache" | "brise" | "ressort" | "alerte" | "pas" | "papier" | "tampon" | "cloche" | "balance" | "victoire" | "defaite" | "compte" | "indice";

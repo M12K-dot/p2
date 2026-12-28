@@ -4,7 +4,7 @@
  *
  * L'annexe a neuf salles. À chaque manche on va dans une salle voisine, ou on reste. Bonne
  * réponse : on fouille sans bruit ; les autres savent seulement que la salle a été visitée.
- * Mauvaise réponse : on se fait entendre, et tout le monde sait où l'on est. On voit qui est
+ * Mauvaise réponse : on ne bouge pas, on se fait entendre, et tout le monde sait où l'on est. On voit qui est
  * dans la même salle que soi. Deux conseils, au milieu et à la fin : chacun peut accuser un
  * agent d'une mission. Bien vu, sa mission est grillée ; mal vu, on perd des points.
  */
@@ -73,6 +73,8 @@ export const mission: Engine<MissionState, MissionChoice, MissionView, R> = {
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,
+  // chacun a son ordre : personne n'avance pour un autre
+  camp: () => null,
   check(s, i, raw) {
     if (s.council) {
       if (field(raw, "pass") === true) return { pass: true };
@@ -122,8 +124,8 @@ export const mission: Engine<MissionState, MissionChoice, MissionView, R> = {
     for (const m of moves) {
       const a = s.agents[m.seat]!;
       if (!m.choice || !("to" in m.choice)) continue;
-      a.at = m.choice.to;
-      if (hit(m)) { good.add(m.seat); trail.add(a.at); a.right++; a.points += Math.round(s.r.search * m.strength); }
+      // une réponse ratée ne fait pas un pas : on reste où l'on est, et on se fait entendre
+      if (hit(m)) { a.at = m.choice.to; good.add(m.seat); trail.add(a.at); a.right++; a.points += Math.round(s.r.search * m.strength); }
       else { s.noises.push({ round: s.round, who: m.seat, at: a.at }); ev.push({ k: "bruit", s: m.seat, t: a.at }); }
     }
     s.traces.push({ round: s.round, rooms: [...trail].sort((x, y) => x - y) });

@@ -19,7 +19,7 @@ export const CampsRules = z.object({
 type R = z.infer<typeof CampsRules>;
 /** Dilemmes possibles ; les phrases sont dans l'interface. */
 export const DILEMMAS = 4;
-type Agent = { camp: 0 | 1 | null; shown: boolean; points: number; right: number; knows: Record<number, 0 | 1>; double: boolean };
+type Agent = { camp: 0 | 1 | null; shown: boolean; points: number; right: number; knows: Record<number, 0 | 1>; double: boolean; /** Rallié par le camp d'en face. */ turned?: boolean };
 export type CampsState = { r: R; variant: string; base: Difficulty; dilemma: number; /** 0 : choix des camps. */ round: number; rounds: number; gauge: number; history: number[]; agents: Agent[] };
 export type CampsChoice = { camp: 0 | 1 } | { act: "peser" } | { act: "observer" | "rallier"; on: number };
 export type CampsView = {
@@ -38,6 +38,7 @@ export const camps: Engine<CampsState, CampsChoice, CampsView, R> = {
   },
   clock: (s) => ({ round: s.round + 1, rounds: s.rounds + 1 }),
   active: () => true,
+  camp: (s, i) => s.agents[i]!.camp,
   check(s, i, raw) {
     if (phase(s) === "camp") return { camp: asIndex(field(raw, "camp"), 2) as 0 | 1 };
     if (phase(s) === "final") return { act: "peser" };
@@ -70,7 +71,8 @@ export const camps: Engine<CampsState, CampsChoice, CampsView, R> = {
       s.round = 1; ev.push({ k: "camps-choisis" });
       return { state: s, events: ev, outcome: null };
     }
-    const before = s.agents.map((a) => a.camp!), sizes = [size(s, 0), size(s, 1)], good = new Map(moves.map((m) => [m.seat, hit(m)]));
+    const before = s.agents.map((a) => a.camp!), sizes = [size(s, 0), size(s, 1)], // qui n'a pas joué ne s'est pas trompé : on ne le rallie pas
+      safe = new Map(moves.map((m) => [m.seat, m.choice === null || hit(m)]));
     let push = 0;
     for (const m of moves) {
       const a = s.agents[m.seat]!, c = m.choice, camp = before[m.seat]!;
@@ -83,11 +85,11 @@ export const camps: Engine<CampsState, CampsChoice, CampsView, R> = {
         else ev.push({ k: "observe-rate", s: m.seat, to: [m.seat] });
       } else {
         const them = s.agents[c.on]!;
-        if (before[c.on] === camp) { a.shown = true; ev.push({ k: "demasque", s: m.seat, t: camp }); }
-        else if (!hit(m)) ev.push({ k: "rallie-rate", s: m.seat, to: [m.seat] });
+        if (!hit(m)) ev.push({ k: "rallie-rate", s: m.seat, to: [m.seat] });
+        else if (before[c.on] === camp) { a.shown = true; ev.push({ k: "demasque", s: m.seat, t: camp }); }
         // un camp ne disparaît jamais : le dernier fidèle ne change pas de bord
-        else if (good.get(c.on) || size(s, before[c.on]!) <= 1 || them.camp === camp) ev.push({ k: "resiste", s: m.seat, o: c.on, to: [m.seat, c.on] });
-        else { them.camp = camp; them.knows[m.seat] = camp; a.knows[c.on] = camp; a.points += s.r.convert; ev.push({ k: "rallie", s: m.seat, o: c.on, t: camp, to: [m.seat, c.on] }, { k: "ralliement", t: camp }); }
+        else if (safe.get(c.on) || size(s, before[c.on]!) <= 1 || them.camp === camp) ev.push({ k: "resiste", s: m.seat, o: c.on, to: [m.seat, c.on] });
+        else { them.camp = camp; them.turned = true; them.knows[m.seat] = camp; a.knows[c.on] = camp; a.points += s.r.convert; ev.push({ k: "rallie", s: m.seat, o: c.on, t: camp, to: [m.seat, c.on] }, { k: "ralliement", t: camp }); }
       }
     }
     // qui savait un camp l'apprend de nouveau s'il a changé en sa présence ; les autres gardent une vieille information
@@ -111,5 +113,5 @@ export const camps: Engine<CampsState, CampsChoice, CampsView, R> = {
 function end(s: CampsState): Outcome {
   const team = s.gauge === 0 ? null : s.gauge > 0 ? 1 : 0;
   const pts = s.agents.map((a) => a.points + (a.camp === team ? s.r.camp : 0)), ranks = ranked(pts);
-  return { won: team !== null, reason: team === null ? "egalite" : team ? "camp-1" : "camp-0", results: s.agents.map((a, i) => { const won = a.camp === team; return { seat: i, won, rank: ranks[i]!, score: pts[i]!, stars: (team === null ? 1 : won ? clamp(1 + Number(a.right >= s.rounds * 0.6) + Number(a.right >= s.rounds - 1), 1, 3) : 0) as 0 | 1 | 2 | 3 }; }) };
+  return { won: team !== null, reason: team === null ? "egalite" : team ? "camp-1" : "camp-0", results: s.agents.map((a, i) => { /* rallié sans jamais avoir trouvé : on ne gagne pas avec le camp qui vous a pris */ const won = a.camp === team && !(a.turned && !a.right); return { seat: i, won, rank: ranks[i]!, score: pts[i]!, stars: (team === null ? 1 : won ? clamp(1 + Number(a.right >= s.rounds * 0.6) + Number(a.right >= s.rounds - 1), 1, 3) : 0) as 0 | 1 | 2 | 3 }; }) };
 }

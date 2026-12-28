@@ -74,7 +74,7 @@ export abstract class SceneEcole extends Phaser.Scene {
     this.seen = JSON.stringify(next);
     this.queue = this.queue.then(async () => {
       this.m = { ...this.m, can: false, picks: [], pick: null };
-      if (this.up) { this.render(); if (this.sys?.isActive()) await this.tell(events, next); }
+      if (this.up) { this.render(); if (this.sys?.isActive() && this.m.me !== null && events.some((e) => e.k === "retenue")) { const c = this.cartouche(this.W / 2, this.H * 0.5, this.mot("retenue"), { size: this.petit ? 13 : 19, max: this.W * 0.86, bg: G.prune, fg: G.craie }).setDepth(900); this.o.sound("rate"); await this.wait(950); c.destroy(); } if (this.sys?.isActive()) await this.tell(events, next); }
       this.m = next; if (this.up) { await this.ready(); this.render(); }
     }).catch(() => { this.m = next; });
     return this.queue;

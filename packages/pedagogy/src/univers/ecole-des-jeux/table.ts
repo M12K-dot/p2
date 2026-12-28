@@ -41,6 +41,7 @@ export const table = mode<S, TableChoice, TableView, R>({
     return { mise: nombre(raw, "mise", min, max), niveau: nombre(raw, "niveau", 1, 3) as 1 | 2 | 3 };
   },
   demand: (s, i, c) => ("geste" in c && c.geste !== "retirer" ? { topic: s.sujets[s.round - 1]!.id, difficulty: s.offres![s.equipe[i]!]!.niveau } : null),
+  meneur: (s, i) => s.equipe[i]!,
   shares: (s, a, b) => s.equipe[a] === s.equipe[b],
   cerveau(v, t) {
     const k = trait(t.esprit, t.r), me = v.camps[v.mine!]!, foe = v.camps[1 - v.mine!]!;

@@ -3,8 +3,8 @@
  *
  * Quatre avantages sont posés à chaque manche. Le camp qui coupe les répartit en deux lots ; l'autre prend
  * celui qu'il préfère. Couper de travers, c'est offrir le bon côté. Pendant qu'un camp décide, l'autre
- * s'échauffe sur le sujet et gagne de l'élan. Puis les deux répondent, chacun avec ses conditions. Avance et
- * élan ne comptent qu'avec au moins une bonne réponse du camp.
+ * s'échauffe sur le sujet et gagne de l'élan. Puis les deux répondent, chacun avec ses conditions. Avance,
+ * élan et filet ne comptent qu'avec au moins une bonne réponse du camp.
  */
 import { RuleError, drawTopics, field, hit, type Topic } from "../moteur";
 import { trait } from "./adversaires";
@@ -12,12 +12,11 @@ import { bilan, majorite, mode, moyenne, nombre, plus, range, sujet, z, type Bas
 import { AVANTAGES, type Avantage } from "./regles";
 
 const Rules = z.object({
-  niveau: z.int().min(0).max(3).default(0), rounds: z.int().min(2).max(8).default(4), shortRounds: z.int().min(2).max(5).default(2), points: z.int().min(5).max(60).default(20), avance: z.int().min(0).max(30).default(5), dur: z.int().min(0).max(40).default(9), facile: z.int().min(0).max(2).default(1), filet: z.int().min(0).max(100).default(45), elan: z.int().min(0).max(20).default(3), temps: z.int().min(20).max(180).default(75), bonusTemps: z.int().min(0).max(30).default(5),
+  niveau: z.int().min(0).max(3).default(0), rounds: z.int().min(2).max(8).default(4), shortRounds: z.int().min(2).max(5).default(2), points: z.int().min(5).max(60).default(20), avance: z.int().min(0).max(30).default(5), dur: z.int().min(0).max(40).default(9), facile: z.int().min(0).max(2).default(1), filet: z.int().min(0).max(100).default(80), elan: z.int().min(0).max(20).default(3), temps: z.int().min(20).max(180).default(75), bonusTemps: z.int().min(0).max(30).default(5),
 });
 type R = z.infer<typeof Rules>;
 export type HandicapPhase = "partage" | "choix" | "match";
 /** À partir de là, une réponse est à moitié juste. */
-const DEMI = 0.3;
 type Passe = { lots: [Avantage[], Avantage[]]; points: [number, number] };
 type S = Base & { r: R; phase: HandicapPhase; equipe: number[]; coupeur: 0 | 1; pose: Avantage[]; coupe: boolean[]; pris: number | null; elan: [number, number]; total: [number, number]; sujets: Topic[]; passe: Passe[] };
 export type HandicapChoice = { coupe: boolean[] } | { lot: 0 | 1 } | { echauffe: true } | { niveau: 1 | 2 };
@@ -43,9 +42,10 @@ export const handicap = mode<S, HandicapChoice, HandicapView, R>({
     if (!("niveau" in c)) return null;
     const own = du(s, s.equipe[i]!); return { topic, difficulty: plus(plus(s.base, c.niveau - 1), (own.includes("dur") ? 1 : 0) - (own.includes("facile") ? s.r.facile : 0)) };
   },
+  meneur: (s, i) => s.equipe[i]!,
   shares: (s, a, b) => s.equipe[a] === s.equipe[b],
   cerveau(v, t) {
-    const k = trait(t.esprit, t.r), a = t.esprit.a, cuts = v.mine === v.coupeur, value = (x: Avantage) => ({ avance: v.bareme.avance, facile: 4 * (1.2 - a) + 1, dur: a * v.bareme.dur - (1 - a) * 6, filet: (1 - a) * v.points * (v.bareme.filet / 200), indice: 2.5, temps: v.bareme.bonusTemps * 0.6 })[x], sum = (l: readonly Avantage[]) => l.reduce((n, x) => n + value(x), 0);
+    const k = trait(t.esprit, t.r), a = t.esprit.a, cuts = v.mine === v.coupeur, value = (x: Avantage) => ({ avance: v.bareme.avance, facile: 4 * (1.2 - a) + 1, dur: a * v.bareme.dur - (1 - a) * 6, filet: (1.1 - a) * v.points * (v.bareme.filet / 400), indice: 2.5, temps: v.bareme.bonusTemps * 0.6 })[x], sum = (l: readonly Avantage[]) => l.reduce((n, x) => n + value(x), 0);
     if (v.phase === "match") return { niveau: a + k.audace * 0.25 > 0.85 ? 2 : 1 };
     if (v.phase === "partage" && cuts) {
       // il cherche la coupe la plus égale ; un hésitant se contente d'une coupe approchante
@@ -67,9 +67,10 @@ export const handicap = mode<S, HandicapChoice, HandicapView, R>({
     }
     const pts = [0, 1].map((c) => {
       const own = du(s, c), who = of(c); if (!who.length) return 0;
-      const each = who.map((m) => { const lvl = (m.choice as { niveau: 1 | 2 }).niveau, P = s.r.points * (lvl === 2 ? 1.35 : 1) + (own.includes("dur") ? s.r.dur : 0), q = own.includes("indice") ? m.score : m.strength; return (m.score >= 0.6 ? P * q + (own.includes("temps") && (m.ms === undefined || m.ms <= s.r.temps * 1000) ? s.r.bonusTemps : 0) : own.includes("filet") && m.score >= DEMI ? (P * s.r.filet) / 100 : 0); }), juste = who.some(hit);
-      // avance et élan s'ajoutent à une réussite du camp : ils ne rapportent rien à eux seuls
-      return Math.round(moyenne(each) + (juste ? (own.includes("avance") ? s.r.avance : 0) + s.elan[c as 0 | 1] : 0));
+      const each = who.map((m) => { const lvl = (m.choice as { niveau: 1 | 2 }).niveau, P = s.r.points * (lvl === 2 ? 1.35 : 1) + (own.includes("dur") ? s.r.dur : 0), q = own.includes("indice") ? m.score : m.strength; return (m.score >= 0.6 ? P * q + (own.includes("temps") && (m.ms === undefined || m.ms <= s.r.temps * 1000) ? s.r.bonusTemps : 0) : 0); }), juste = who.some(hit);
+      // avance, élan et filet s'ajoutent à une réussite du camp : ils ne rapportent rien à eux seuls
+      const filet = juste && own.includes("filet") ? ((s.r.points + (own.includes("dur") ? s.r.dur : 0)) * s.r.filet) / 100 : 0;
+      return Math.round(Math.max(moyenne(each), filet) + (juste ? (own.includes("avance") ? s.r.avance : 0) + s.elan[c as 0 | 1] : 0));
     }) as [number, number];
     pts.forEach((n, t) => { s.total[t as 0 | 1] += n; ev.push({ k: "points", t, n }); }); ev.push(pts[0] === pts[1] ? { k: "manche-nulle" } : { k: "manche", t: pts[0] > pts[1] ? 0 : 1 });
     s.passe.push({ lots: [du(s, 0), du(s, 1)], points: pts });

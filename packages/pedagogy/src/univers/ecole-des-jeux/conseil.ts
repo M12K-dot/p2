@@ -79,10 +79,10 @@ export const conseil = mode<S, ConseilChoice, ConseilView, R>({
       for (const j of range(s.rang.length).sort((a, b) => before[b]! - before[a]!)) {
         const foes = moves.filter((m) => m.choice && "defi" in m.choice && m.choice.defi === j).sort((a, b) => b.strength - a.strength || before[b.seat]! - before[a.seat]!), best = foes[0];
         if (!best) continue;
-        for (const f of foes) ev.push({ k: "defie", s: f.seat, o: j });
+        for (const f of foes) ev.push({ k: hit(f) ? "defie" : "defi-rate", s: f.seat, o: j }); // un défi raté ne part pas
         // il faut répondre mieux que lui, ou aussi bien quand la place est convoitée par plusieurs
         if (hit(best) && (best.strength > force(j) || (best.strength === force(j) && (s.variant === "contestation" || foes.filter(hit).length > 1)))) { swap(s, best.seat, j); s.victoires[best.seat]!++; ev.push({ k: "renverse", s: best.seat, o: j }); gain(best.seat, s.r.defi * twice, "defi"); }
-        else { ev.push({ k: "resiste", s: j, o: best.seat }); if ((by.get(j)?.score ?? 0) >= PASS && by.get(j)?.choice) gain(j, s.r.defense * twice, "defense"); for (const f of foes) if (hit(f)) gain(f.seat, 2, "etude"); }
+        else { if (hit(best)) ev.push({ k: "resiste", s: j, o: best.seat }); if ((by.get(j)?.score ?? 0) >= PASS && by.get(j)?.choice) gain(j, s.r.defense * twice, "defense"); for (const f of foes) if (hit(f)) gain(f.seat, 2, "etude"); }
       }
       if (s.phase === "defi1") { s.phase = "defi2"; return null; }
       if (s.round >= s.rounds) { s.phase = "motion"; ev.push({ k: "motion" }); return null; }

@@ -5,14 +5,19 @@ import { RuleError, clamp, clone, field, hit, ranked, type Demand, type Engine, 
 import { esprits, savoir, type Esprit } from "./adversaires";
 import { force } from "./regles";
 
-/** Ce que tout état de partie contient. `bien`, `faits` : épreuves réussies et tentées, par siège. */
-export type Base = { base: Difficulty; variant: string; round: number; rounds: number; seed: number; ia: Esprit[]; bien: number[]; faits: number[] };
+/** Ce que tout état de partie contient. `bien`, `faits` : épreuves réussies et tentées, par siège ; `eleves` : places d'élèves. */
+export type Base = { base: Difficulty; variant: string; round: number; rounds: number; seed: number; ia: Esprit[]; bien: number[]; faits: number[]; eleves: boolean[] };
 /** Ce qu'un adversaire a dans la tête quand il joue. `sait` : ce qu'il croit d'une affirmation, par sa clé. */
 export type Tete = { me: number; esprit: Esprit; r: Rng; sait(key: string): boolean | null };
 
 type Def<S extends Base, C, V, R> = {
   rules: z.ZodType<R>; variants: readonly string[]; seats: Engine["seats"]; teams?: 0 | 2; tunable?: readonly string[];
-  facts?: Engine<S, C, V, R>["facts"]; shares?: Engine<S, C, V, R>["shares"];
+  facts?: Engine<S, C, V, R>["facts"];
+  /** Le camp d'un siège, si ce n'est pas son équipe. Sans équipes, chacun joue pour lui : null. */
+  camp?(s: S, i: number): number | null;
+  /** Mode de camps : un camp sans élève suit sa première place, comme celui d'un élève suit l'élève. */
+  meneur?: (s: S, i: number) => number | null;
+  shares?: Engine<S, C, V, R>["shares"];
   setup(o: Setup<R>, r: Rng, base: Omit<Base, "rounds">): S;
   active?(s: S, i: number): boolean;
   check(s: S, i: number, raw: unknown): C;
@@ -27,11 +32,11 @@ type Def<S extends Base, C, V, R> = {
 export function mode<S extends Base, C, V, R extends { niveau: number }>(d: Def<S, C, V, R>): Engine<S, C, V, R> {
   const active = d.active ?? (() => true);
   return {
-    rules: d.rules, variants: d.variants, seats: d.seats, teams: d.teams ?? 0, ...(d.tunable ? { tunable: d.tunable } : {}), ...(d.facts ? { facts: d.facts } : {}), ...(d.shares ? { shares: d.shares } : {}),
+    rules: d.rules, variants: d.variants, seats: d.seats, teams: d.teams ?? 0, ...(d.tunable ? { tunable: d.tunable } : {}), ...(d.facts ? { facts: d.facts } : {}), ...(d.shares ? { shares: d.shares } : {}), ...(d.camp ? { camp: d.camp } : d.teams ? {} : { camp: () => null }),
     setup(o) {
       const r = new Rng(o.seed), n = o.seats.length, zero = () => o.seats.map(() => 0);
       if (!n) throw new RuleError("invalide");
-      return d.setup(o, r, { base: o.difficulty, variant: o.variant, round: 1, seed: o.seed, ia: esprits(o, r, o.rules.niveau || o.difficulty), bien: zero(), faits: zero() });
+      return d.setup(o, r, { base: o.difficulty, variant: o.variant, round: 1, seed: o.seed, ia: esprits(o, r, o.rules.niveau || o.difficulty), bien: zero(), faits: zero(), eleves: o.seats.map((x) => !x.bot) });
     },
     clock: (s) => ({ round: Math.min(s.round, s.rounds), rounds: s.rounds }),
     active, check: d.check, demand: d.demand,
@@ -41,11 +46,20 @@ export function mode<S extends Base, C, V, R extends { niveau: number }>(d: Def<
       // une épreuve ratée n'a aucune force, quoi qu'il en reste de juste : rien ne part, rien n'est gagné
       const moves = played.map((m) => (m.choice !== null && !hit(m) && d.demand(prev, m.seat, m.choice) ? { ...m, strength: 0 } : m));
       for (const m of moves) if (m.choice !== null && d.demand(prev, m.seat, m.choice)) { s.faits[m.seat]!++; if (hit(m)) s.bien[m.seat]!++; }
-      const outcome = d.resolve(s, moves, r, ev);
+      const outcome = d.resolve(s, d.meneur ? suivre(d.meneur, prev, moves, (m) => d.demand(prev, m.seat, m.choice!) !== null) : moves, r, ev);
       return { state: s, events: ev, outcome };
     },
     view: d.view,
   };
+}
+
+/** Sans élève dans un camp, son meneur fait foi : s'il rate, les siens retiennent leur coup. Les deux camps ont la même règle. */
+function suivre<S extends Base, C>(camp: (s: S, i: number) => number | null, s: S, moves: Move<C>[], asked: (m: Move<C>) => boolean): Move<C>[] {
+  const meneur = new Map<number, number>(), tenus = new Set<number>();
+  s.eleves.forEach((_, i) => { const c = camp(s, i); if (c !== null && !meneur.has(c)) meneur.set(c, i); });
+  s.eleves.forEach((e, i) => { const c = camp(s, i); if (e && c !== null) meneur.delete(c); });
+  for (const [c, i] of meneur) { const m = moves.find((x) => x.seat === i); if (m && m.choice !== null && asked(m) && !hit(m)) tenus.add(c); }
+  return moves.map((m) => { const c = camp(s, m.seat); return c !== null && tenus.has(c) && meneur.get(c) !== m.seat && m.choice !== null && asked(m) ? { ...m, choice: null, score: 0, strength: 0 } : m; });
 }
 
 export type Sujet = { topic: string; subject: string };

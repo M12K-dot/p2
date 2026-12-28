@@ -28,7 +28,7 @@ export type Contrainte = (typeof CONTRAINTES)[number];
 /** indice : les indices ne coûtent rien ; matiere : choisir sa matière ; chance : épreuve plus facile d'un cran ; double : points doublés ; brouillage : épreuve plus dure pour le premier ; temps : prime de rapidité assurée ; regle : une réussite à moitié suffit. */
 export const LOTS = ["indice", "matiere", "chance", "double", "brouillage", "temps", "regle"] as const;
 export type Lot = (typeof LOTS)[number];
-/** avance : points en plus d'une réussite ; facile : épreuve d'un niveau plus bas ; dur : plus haut mais plus payée ; filet : une réponse à moitié juste garde une part ; indice : indices gratuits ; temps : prime si la réponse est rapide. */
+/** avance : points en plus d'une réussite ; facile : épreuve d'un niveau plus bas ; dur : plus haut mais plus payée ; filet : si le camp réussit, il touche au moins cette part des points ; indice : indices gratuits ; temps : prime si la réponse est rapide. */
 export const AVANTAGES = ["avance", "facile", "dur", "filet", "indice", "temps"] as const;
 export type Avantage = (typeof AVANTAGES)[number];
 export const OBJECTIFS = ["fidele", "diplomate", "traitre", "solitaire"] as const;

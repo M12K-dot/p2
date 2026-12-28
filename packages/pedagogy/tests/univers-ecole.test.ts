@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Rng } from "../src/rng";
 import { generate, localeOfGenerator, type GeneratorKey } from "../src/generators";
 import { ARCADE_GENERATORS } from "../src/arcade/registry";
-import { RuleError, UNIVERSES, factsIn, type Engine, type Move } from "../src/univers";
+import { RuleError, UNIVERSES, factsIn, holdBack, type Engine, type Move } from "../src/univers";
 import { ECOLE_ENGINES, ECOLE_MODES, type EcoleMode } from "../src/univers/ecole-des-jeux";
 import { TEMPERAMENTS } from "../src/univers/ecole-des-jeux/adversaires";
 import type { AlliancesView, BluffView, CacheeView, ConseilView, DefiView, DettesView, DoubleView, EncheresView, HandicapView, MainView, MensongesView, ReineView, RevolutionView, RoueView, TableView } from "../src/univers/ecole-des-jeux/client";
@@ -330,4 +330,32 @@ describe("une réponse ratée n'attaque pas, ne rapporte rien et n'enlève rien 
     expect(rate("les-encheres", 4).filter((x) => x.k === "marque")).toEqual([]);
   });
   it("un verdict de la Voilée sans bonne réponse ne perce rien", () => { const d = ouvrirDuel("voile", TOPICS[0]!, 1, FACTS, new Rng(3)), c = (choix: unknown, score = 1) => ({ choix, score, force: score }); jouerDuel(d, [c({ dit: true, mise: 1 }), c({ dit: !d.cartes[1]!.vrai, mise: 1 })]); d.points = [10, 0]; const r = jouerDuel(d, [c({ accuse: true, mise: 2 }, 0), c(null, 0)]); expect(r.faits.map((x) => x.k)).toContain("d-sans-voix"); expect(d.points[0]).toBeLessThanOrEqual(10); });
+  // ───── les guerriers alliés (règle commune `holdBack`, puis `meneur` pour un camp sans élève) ─────
+  /** Une manche telle que le serveur la joue : `eleves` sont de vrais élèves, les autres des guerriers. */
+  const servie = (e: Engine, s: unknown, n: number, eleves: number[], score: (i: number) => number, choix: (i: number) => unknown) => {
+    const moves = Array.from({ length: n }, (_, i) => i).filter((i) => e.active(s, i)).map((i) => mv(i, e.check(s, i, choix(i)), score(i))), k = holdBack(e, s, moves, Array.from({ length: n }, (_, i) => ({ student: eleves.includes(i), real: eleves.includes(i), team: e.teams ? i % 2 : 0 })));
+    const r = step(e, s, k.moves); return { ...r, events: [...k.events, ...r.events] };
+  };
+  const partie = (e: Engine, n: number, eleves: number[], o: O = {}) => e.setup({ seed: o.seed ?? 5, seats: Array.from({ length: n }, (_, i) => ({ bot: !eleves.includes(i), skill: 0.6, team: e.teams ? i % 2 : 0 })), topics: TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: 2, variant: o.variant ?? e.variants[0]!, short: false, week: 1, facts: FACTS });
+  it("chacun pour soi : sans équipe, un guerrier n'est l'allié de personne", () => { for (const m of ECOLE_MODES) { const e = E(m); if (e.teams || m === "la-revolution" || m === "la-bataille-des-alliances") continue; expect(e.camp?.(start(e, Math.max(2, e.seats.min)), 0), m).toBeNull(); } });
+  it("La Table, 3 contre 3 : l'élève rate, ses guerriers infaillibles ne sauvent pas l'épreuve ; un élève juste suffit", () => {
+    const e = E("la-table-des-engagements"), jeu = (score: (i: number) => number, eleves = [0]) => { const s = servie(e, partie(e, 6, eleves), 6, eleves, () => 1, () => ({ mise: 20, niveau: 1 })).state; return servie(e, s, 6, eleves, score, () => ({ geste: "tenir" })); };
+    const ko = jeu((i) => (i === 0 ? 0 : 1)); expect(ko.events).toContainEqual({ k: "retenue", to: [0] }); expect(ko.events.find((x) => x.k === "echoue")?.t).toBe(0); expect((e.view(ko.state, 0) as TableView).camps[0]!.bourse).toBeLessThan((e.view(partie(e, 6, [0]), 0) as TableView).camps[0]!.bourse);
+    expect(jeu(() => 1).events.some((x) => x.k === "reussit" && x.t === 0)).toBe(true); expect(jeu((i) => (i === 0 ? 0 : 1), [0, 2]).events.some((x) => x.k === "retenue")).toBe(false);
+  });
+  it("Le Handicap, 3 contre 3 : un camp dont l'élève rate marque zéro, avec tous les avantages ; un camp de guerriers suit la même règle", () => {
+    const e = E("le-match-a-handicap"), jeu = (seed: number, score: (i: number) => number) => { let s: unknown = partie(e, 6, [0], { seed }); for (let k = 0; k < 2; k++) s = servie(e, s, 6, [0], () => 1, (i) => e.bot(s, i, new Rng(i))).state; return servie(e, s, 6, [0], score, () => ({ niveau: 1 })).events.filter((x) => x.k === "points").map((x) => x.n); };
+    for (let seed = 1; seed <= 20; seed++) { expect(jeu(seed, (i) => (i === 0 ? 0 : 1))[0]).toBe(0); expect(jeu(seed, (i) => (i === 0 ? 0 : 1))[1]).toBeGreaterThan(0); expect(jeu(seed, (i) => (i === 1 ? 0 : 1))[1]).toBe(0); }
+  });
+  it("La Révolution : l'élève rate, sa bannière n'attaque pas et il ne touche pas de rente ; deux élèves, seul celui qui réussit agit", () => {
+    const e = E("la-revolution"), sous = (eleves: number[]) => servie(e, partie(e, 6, eleves), 6, eleves, () => 1, (i) => ({ banniere: i < 4 ? 0 : 1 })).state;
+    const ko = servie(e, sous([0]), 6, [0], (i) => (i === 0 ? 0 : 1), () => ({ at: 1 })); expect(ko.events.filter((x) => x.k === "attaque").map((x) => x.s)).toEqual([4, 5]); expect(ko.events).toContainEqual({ k: "retenue", to: [0] });
+    const deux = servie(e, sous([0, 1]), 6, [0, 1], (i) => (i === 0 ? 0 : 1), () => ({ at: 1 })); expect(deux.events.filter((x) => x.k === "attaque").map((x) => x.s)).toEqual([1, 2, 3, 4, 5]); expect((e.view(deux.state, 0) as RevolutionView).joueurs[0]!.pouvoir).toBe(0);
+    const s = sous([0]) as { places: { tenu: number | null }[] }; s.places[0]!.tenu = 0; expect((e.view(servie(e, s, 6, [0], () => 0, () => ({ at: 1 })).state, 0) as RevolutionView).joueurs[0]!.pouvoir).toBe(0); expect((e.view(servie(e, s, 6, [0], () => 1, () => ({ at: 1 })).state, 0) as RevolutionView).joueurs[0]!.pouvoir).toBeGreaterThan(0);
+  });
+  it("Les Alliances : le guerrier du pacte attend l'élève ; l'œuvre n'avance pas par lui, chacun reprend sa garantie", () => {
+    const e = E("la-bataille-des-alliances"); let s: unknown = partie(e, 4, [0]); s = step(e, s, [mv(0, { a: 1, part: 50, garantie: 10 }), ...[1, 2, 3].map((i) => mv(i, { seul: true }))]).state; s = step(e, s, [mv(1, { signe: 0 }), ...[0, 2, 3].map((i) => mv(i, { seul: true }))]).state;
+    const ko = servie(e, s, 4, [0], (i) => (i === 0 ? 0 : 1), (i) => ({ act: i === 1 ? "trahir" : "tenir" })), v = e.view(ko.state, 0) as AlliancesView; expect(v.oeuvre).toBe(2); expect(v.joueurs[0]!.points).toBe(20); expect(v.joueurs[1]!.points).toBe(20); expect(ko.events.some((x) => x.k === "trahit")).toBe(false);
+  });
+  it("Le Conseil : un défi raté ne part pas, et ne bouscule personne", () => { const e = E("le-conseil-des-eleves"), s = start(e, 5), w = e.view(s, 4) as ConseilView, i = [0, 1, 2, 3, 4].find((k) => (e.view(s, k) as ConseilView).moi!.cibles.length)!, j = (e.view(s, i) as ConseilView).moi!.cibles[0]!, r = step(e, s, [mv(i, { defi: j }, 0)]); expect(w.joueurs).toHaveLength(5); expect(kinds(r)).toContain("defi-rate"); expect(kinds(r).filter((k) => ["defie", "resiste", "renverse"].includes(k))).toEqual([]); });
 });

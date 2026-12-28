@@ -48,6 +48,8 @@ export const alliances = mode<S, AlliancesChoice, AlliancesView, R>({
     }
   },
   demand: (s, _i, c) => ("act" in c ? { topic: s.sujets[s.round - 1]!.id, difficulty: s.base } : null),
+  // le camp, c'est le pacte : un guerrier allié n'agit que si l'élève a réussi
+  camp: (s, i) => { const p = s.phase === "action" ? pacteDe(s, i) : null; return p && s.pactes.indexOf(p); },
   shares: (s, a, b) => s.variant === "parole-publique" && s.phase === "action" && pacteDe(s, a) !== null && pacteDe(s, a) === pacteDe(s, b),
   cerveau(v, t) {
     const k = trait(t.esprit, t.r), me = v.moi!, J = v.joueurs, trust = (j: number) => (J[j]!.tenues + 1) / (J[j]!.tenues + J[j]!.trahies * 2 + 2), others = range(J.length).filter((j) => j !== t.me);
@@ -87,7 +89,7 @@ export const alliances = mode<S, AlliancesChoice, AlliancesView, R>({
         const give = (i: number, n: number) => { F[i]!.points += Math.round(n); ev.push({ k: "gagne", s: i, n: Math.round(n) }); };
         if (x && y) { for (const i of [p.a, p.b]) { F[i]!.trahies++; give(i, pot * 0.2); } ev.push({ k: "double-trahison", s: p.a, o: p.b }); }
         else if (x || y) { const t = x ? p.a : p.b, v = x ? p.b : p.a; F[t]!.trahies++; if (good(v)) F[v]!.tenues++; ev.push({ k: "trahit", s: t, o: v }); give(t, (pot * s.r.vol) / 100); give(v, (good(v) ? (pot * (100 - s.r.vol)) / 100 : 0) + p.garantie * 2); }
-        else { for (const i of [p.a, p.b]) { if (good(i)) F[i]!.tenues++; else ev.push({ k: "main-vide", s: i }); give(i, (good(i) ? (pot * partDe(p, i)) / 100 : 0) + p.garantie); } ev.push({ k: "tient", s: p.a, o: p.b }); }
+        else { for (const i of [p.a, p.b]) { if (good(i)) F[i]!.tenues++; else if (by.get(i)?.choice) ev.push({ k: "main-vide", s: i }); give(i, (good(i) ? (pot * partDe(p, i)) / 100 : 0) + p.garantie); } ev.push({ k: "tient", s: p.a, o: p.b }); }
       }
       for (const i of range(F.length)) if (!pacteDe(s, i)) { if (good(i)) { F[i]!.seul++; F[i]!.points += Math.round(s.r.seul * force(i)); ev.push({ k: "seul", s: i, n: Math.round(s.r.seul * force(i)) }); } else ev.push({ k: "seul-rate", s: i }); }
       ev.push({ k: "oeuvre", n: s.oeuvre }); s.pactes = []; s.offres = F.map(() => null); s.round++;
@@ -96,7 +98,7 @@ export const alliances = mode<S, AlliancesChoice, AlliancesView, R>({
       ev.push({ k: "oeuvre-manquee" }); return fin(s, ev);
     }
     const votes = moves.flatMap((m) => (m.choice && "vote" in m.choice ? [m.choice.vote] : [])), best = [...PARTAGES].sort((a, b) => votes.filter((v) => v === b).length - votes.filter((v) => v === a).length)[0]!, fund = s.r.fonds * F.length;
-    const w = F.map((f) => (best === "egal" ? 1 : best === "merite" ? f.bon : f.trahies ? 0 : 1)), sum = w.reduce((a, b) => a + b, 0) || 1; F.forEach((f, i) => { f.points += Math.round((fund * w[i]!) / sum); }); ev.push({ k: "partage", x: best });
+    const w = F.map((f) => (!f.bon ? 0 : best === "egal" ? 1 : best === "merite" ? f.bon : f.trahies ? 0 : 1)), sum = w.reduce((a, b) => a + b, 0) || 1; F.forEach((f, i) => { f.points += Math.round((fund * w[i]!) / sum); }); ev.push({ k: "partage", x: best });
     return fin(s, ev);
   },
   view(s, i) {

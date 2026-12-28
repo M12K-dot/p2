@@ -3,8 +3,8 @@
  * accepte ou que l'on refuse.
  *
  * Trois manches pour neuf questions : à trois, il faut se les partager sans se marcher dessus.
- * On peut aussi souffler à un équipier : s'il se trompe, sa question compte quand même à moitié ;
- * mais un souffle raté se fait entendre et coûte un point. Ensuite l'équipe vote. Acceptée, la
+ * On peut aussi souffler à un équipier : s'il se trompe, sa question compte quand même à moitié.
+ * Un guerrier de l'arène ne souffle jamais la réponse d'un élève. Ensuite l'équipe vote. Acceptée, la
  * dixième est la même pour les trois : deux réponses justes doublent les points, sinon ils sont
  * coupés en deux. Il faut atteindre la barre du maître pour être reçu,
  * et avoir écrit au moins une réponse juste : une copie blanche ne passe pas.
@@ -12,18 +12,18 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, sum, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, rangs } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, rangs, releve } from "./trio";
 
-export const EcritRules = z.object({ rounds: z.int().min(2).max(5).default(3), bar: z.int().min(4).max(24).default(13), whisper: z.number().min(0).max(1).default(0.5), warning: z.int().min(0).max(3).default(1), risk: z.number().min(1).max(3).default(2) });
+export const EcritRules = z.object({ rounds: z.int().min(2).max(5).default(3), bar: z.int().min(4).max(24).default(13), whisper: z.number().min(0).max(1).default(0.5), risk: z.number().min(1).max(3).default(2) });
 type R = z.infer<typeof EcritRules>;
 type Phase = "feuille" | "vote" | "dixieme";
-type Copie = { done: (number | null)[]; tries: number[]; points: number; warnings: number; vote: boolean | null; tenth: boolean | null };
+type Copie = { done: (number | null)[]; tries: number[]; points: number; vote: boolean | null; tenth: boolean | null };
 export type EcritState = { r: R; variant: string; base: Difficulty; round: number; phase: Phase; sheet: { topic: Topic; value: number }[]; tenth: Topic; teams: Copie[]; agents: { points: number; right: number }[] };
 export type EcritChoice = { q: number } | { souffle: number } | { accepte: boolean } | { dixieme: true };
 export type EcritView = {
   round: number; rounds: number; phase: Phase; bar: number; risk: number; tenth: { topic: string; subject: string };
   sheet: { topic: string; subject: string; value: number | null }[]; mine: number | null;
-  teams: { points: number; warnings: number; done: (number | null)[]; vote: boolean | null; tenth: boolean | null }[]; agents: { points: number }[];
+  teams: { points: number; done: (number | null)[]; vote: boolean | null; tenth: boolean | null }[]; agents: { points: number }[];
 };
 const need = (size: number) => Math.max(1, Math.ceil((size * 2) / 3));
 
@@ -33,7 +33,7 @@ export const ecrit: Engine<EcritState, EcritChoice, EcritView, R> = {
     const r = new Rng(o.seed), topics = drawTopics(o.topics, 10, r), values = r.shuffle([1, 1, 1, 2, 2, 2, 3, 3, 3]);
     return {
       r: o.rules, variant: o.variant, base: o.difficulty, round: 1, phase: "feuille", sheet: values.map((value, i) => ({ topic: topics[i]!, value })), tenth: topics[9]!,
-      teams: Array.from({ length: equipes(o.seats.length) }, () => ({ done: values.map(() => null), tries: values.map(() => 0), points: 0, warnings: 0, vote: null, tenth: null })), agents: o.seats.map(() => ({ points: 0, right: 0 })),
+      teams: Array.from({ length: equipes(o.seats.length) }, () => ({ done: values.map(() => null), tries: values.map(() => 0), points: 0, vote: null, tenth: null })), agents: o.seats.map(() => ({ points: 0, right: 0 })),
     };
   },
   clock: (s) => ({ round: s.phase === "feuille" ? s.round : s.phase === "vote" ? s.r.rounds + 1 : s.r.rounds + 2, rounds: s.r.rounds + 2 }),
@@ -63,29 +63,33 @@ export const ecrit: Engine<EcritState, EcritChoice, EcritView, R> = {
   },
   shares: memeEquipe,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [], n = s.agents.length;
+    const s = clone(prev), n = s.agents.length;
     if (s.phase === "feuille") {
+      const { joue, ev } = releve(moves, equipe, (k) => membres(n, k));
       s.teams.forEach((t, k) => {
-        const here = moves.filter((m) => equipe(m.seat) === k && m.choice), asked = here.filter((m) => "q" in m.choice!), whispers = here.filter((m) => "souffle" in m.choice!);
+        const here = joue.filter((m) => equipe(m.seat) === k && m.choice), asked = here.filter((m) => "q" in m.choice!), whispers = here.filter((m) => "souffle" in m.choice!);
         for (const m of asked) {
           const q = (m.choice as { q: number }).q, v = s.sheet[q]!.value, a = s.agents[m.seat]!; t.tries[q]!++;
           if (hit(m)) { a.right++; if (t.done[q] === null) { t.done[q] = m.seat; t.points += v; a.points += v; ev.push({ k: "juste", s: m.seat, t: q, n: v }); } else ev.push({ k: "doublon", s: m.seat, t: q }); }
-          else { const help = whispers.find((w) => hit(w) && (w.choice as { souffle: number }).souffle === m.seat), got = Math.ceil(v * s.r.whisper); if (help && got && t.done[q] === null) { t.done[q] = help.seat; t.points += got; s.agents[help.seat]!.points += got; ev.push({ k: "souffle", s: help.seat, o: m.seat, t: q, n: got }); } else ev.push({ k: "tache", s: m.seat, t: q }); }
+          else { const help = whispers.find((w) => hit(w) && (m.bot || !w.bot) && (w.choice as { souffle: number }).souffle === m.seat), got = Math.ceil(v * s.r.whisper); if (help && got && t.done[q] === null) { t.done[q] = help.seat; t.points += got; s.agents[help.seat]!.points += got; ev.push({ k: "souffle", s: help.seat, o: m.seat, t: q, n: got }); } else ev.push({ k: "tache", s: m.seat, t: q }); }
         }
-        for (const w of whispers) { if (hit(w)) { s.agents[w.seat]!.right++; continue; } t.warnings++; t.points = Math.max(0, t.points - s.r.warning); ev.push({ k: "surpris", s: w.seat, n: s.r.warning }); }
+        for (const w of whispers) { if (hit(w)) { s.agents[w.seat]!.right++; continue; } ev.push({ k: "surpris", s: w.seat }); }
       });
       if (s.round < s.r.rounds) { s.round++; return { state: s, events: ev, outcome: null }; }
       s.phase = "vote"; ev.push({ k: "dixieme" });
       return { state: s, events: ev, outcome: null };
     }
     if (s.phase === "vote") {
-      s.teams.forEach((t, k) => { const v = moves.filter((m) => equipe(m.seat) === k && m.choice && "accepte" in m.choice), yes = v.filter((m) => (m.choice as { accepte: boolean }).accepte).length; t.vote = yes * 2 > v.length; ev.push({ k: t.vote ? "accepte" : "refuse", t: k }); });
+      // quand il y a des élèves, eux seuls décident de risquer leurs points
+      const ev: Ev[] = [];
+      s.teams.forEach((t, k) => { const mine = moves.filter((m) => equipe(m.seat) === k), real = mine.filter((m) => !m.bot), v = (real.length ? real : mine).filter((m) => m.choice && "accepte" in m.choice), yes = v.filter((m) => (m.choice as { accepte: boolean }).accepte).length; t.vote = yes * 2 > v.length; ev.push({ k: t.vote ? "accepte" : "refuse", t: k }); });
       if (s.teams.some((t) => t.vote)) { s.phase = "dixieme"; return { state: s, events: ev, outcome: null }; }
       return { state: s, events: ev, outcome: end(s) };
     }
+    const { joue, ev } = releve(moves, equipe, (k) => membres(n, k));
     s.teams.forEach((t, k) => {
       if (!t.vote) return;
-      const good = moves.filter((m) => equipe(m.seat) === k && hit(m)); t.tenth = good.length >= need(membres(n, k).length); good.forEach((m) => { s.agents[m.seat]!.right++; s.agents[m.seat]!.points += 2; });
+      const good = joue.filter((m) => equipe(m.seat) === k && hit(m)); t.tenth = good.length >= need(membres(n, k).length); good.forEach((m) => { s.agents[m.seat]!.right++; s.agents[m.seat]!.points += 2; ev.push({ k: "dix-juste", s: m.seat }); });
       t.points = t.tenth ? Math.round(t.points * s.r.risk) : Math.floor(t.points / s.r.risk); ev.push({ k: t.tenth ? "double" : "moitie", t: k, n: t.points });
     });
     return { state: s, events: ev, outcome: end(s) };
@@ -96,7 +100,7 @@ export const ecrit: Engine<EcritState, EcritChoice, EcritView, R> = {
       round: s.round, rounds: s.r.rounds, phase: s.phase, bar: s.r.bar, risk: s.r.risk, tenth: { topic: s.tenth.label, subject: s.tenth.subject }, mine: seat === null ? null : equipe(seat),
       // en aveugle, la valeur d'une question se découvre quand on l'a réussie
       sheet: s.sheet.map((q, i) => ({ topic: q.topic.label, subject: q.topic.subject, value: blind && !(seat !== null && s.teams[equipe(seat)]!.done[i] !== null) ? null : q.value })),
-      teams: s.teams.map((t, k) => ({ points: t.points, warnings: t.warnings, done: seat !== null && equipe(seat) !== k ? t.done.map((d) => (d === null ? null : -1)) : [...t.done], vote: t.vote, tenth: t.tenth })), agents: s.agents.map((a) => ({ points: a.points })),
+      teams: s.teams.map((t, k) => ({ points: t.points, done: seat !== null && equipe(seat) !== k ? t.done.map((d) => (d === null ? null : -1)) : [...t.done], vote: t.vote, tenth: t.tenth })), agents: s.agents.map((a) => ({ points: a.points })),
     };
   },
 };

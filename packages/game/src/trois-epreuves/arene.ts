@@ -52,6 +52,12 @@ abstract class AreneScene extends EpreuveScene {
   /** Touches de chaque côté, en pastilles d'encre. */
   protected compte(x: number, y: number, n: number, c: string) { const l = this.plaque(x, y, String(n), { size: this.large ? 32 : 24, titre: true, bg: c }); return l; }
   protected bilan(x: number, y: number, wins: number, losses: number, u = 1) { for (let i = 0; i < wins + losses; i++) this.img(i < wins ? "sceau" : "sceau-non", x + (i - (wins + losses - 1) / 2) * 25 * u, y, 0.4 * u).setDepth(72); }
+  /** Ceux qui ont mal répondu dans mon duel : leur attaque ne part pas. */
+  protected ratees(ev: SceneEvent[], f: { me: Img | null; foe: Img | null }): Img[] {
+    const me = this.m.me; return ev.flatMap((e) => (!e.k.endsWith("-rate") ? [] : (e.k === "geste-rate" || e.k === "assaut-rate") && e.s === me ? [f.me] : e.o === me ? [f.foe] : [])).filter((x): x is Img => !!x);
+  }
+  /** Une réponse ratée : on reste sur place, rien ne part vers l'autre. */
+  protected async hesite(i: Img) { const x = i.x; this.o.sound("rate"); this.monte(x, i.y - i.displayHeight, "...", { bg: E.lin }); await this.move(i, { x: x - 6 }, 90); await this.move(i, { x: x + 6 }, 120); await this.move(i, { x }, 90); await this.wait(220); }
   /** Un échange : l'attaque part, touche ou glisse. */
   protected async echange(from: Img, to: Img, dir: 1 | -1, n: number, garde: boolean) {
     const x = from.x; await this.move(from, { x: x + dir * Math.abs(to.x - from.x) * 0.52, y: from.y - 10 }, 200, "Quad.easeIn"); const hx = to.x - dir * 14, hy = to.y - to.displayHeight * 0.5;
@@ -89,10 +95,11 @@ export class EliminatoiresScene extends AreneScene {
   }
   protected async tell(ev: SceneEvent[], _next: SceneModel) {
     const w = this.w, me = this.m.me, d = w.duels.find((x) => x.a === me || x.b === me); if (!d) { await this.wait(400); return; }
-    const imgs = this.children.list.filter((x): x is Img => (x as Img).depth === 60 && "texture" in x), f = { me: imgs[0] ?? null, foe: imgs[1] ?? null }, mine = ev.find((e) => e.k === "geste" && e.s === me), foe = ev.find((e) => (e.k === "geste" && e.o === me && e.s !== me) || (e.k === "maitre" && e.o === me));
+    const imgs = this.children.list.filter((x): x is Img => (x as Img).depth === 60 && "texture" in x), f = { me: imgs[0] ?? null, foe: imgs[1] ?? null }, mine = ev.find((e) => e.k === "geste" && e.s === me), foe = ev.find((e) => (e.k === "geste" && e.o === me && e.s !== me) || (e.k === "maitre" && e.o === me)), ratees = this.ratees(ev, f);
     const show = (e: SceneEvent | undefined, i: Img | null) => { if (!e?.x || !i) return null; const g = this.img(`g-${e.x}`, i.x, i.y - i.displayHeight * 1.05, this.large ? 1.1 : 0.78).setDepth(820), s = g.scale; g.setScale(0.01); void this.move(g, { scale: s }, 220, "Back.easeOut"); return g; };
     const a = show(mine, f.me), b = show(foe, f.foe); this.o.sound("tambour"); await this.wait(560);
     if (a && b && mine?.x && foe?.x) { const win = bat(mine.x as Geste, foe.x as Geste) ? b : bat(foe.x as Geste, mine.x as Geste) ? a : null; if (win) await this.move(win, { alpha: 0.25, scale: win.scale * 0.7 }, 240); }
+    for (const i of ratees) await this.hesite(i);
     if (f.me && f.foe) { if (mine) await this.echange(f.me, f.foe, 1, mine.n ?? 0, false); if (foe) await this.echange(f.foe, f.me, -1, foe.n ?? 0, false); }
     a?.destroy(); b?.destroy();
     for (const e of ev) { if (["vainqueur", "maitre-gagne", "nul"].includes(e.k)) await this.fin(e, f); else if ((e.k === "recu" || e.k === "arrete") && e.s === me) { this.o.sound(e.k === "recu" ? "gong" : "corne"); await this.wait(300); } else if (e.k === "tirage") { this.o.sound("tambour"); await this.wait(300); } }
@@ -139,6 +146,7 @@ export class TournoiScene extends AreneScene {
     for (const e of ev) {
       if (["entraine", "observe", "souffle", "prep-rate"].includes(e.k) && (my(e) || (e.k === "souffle" && e.s === foe))) { const i = my(e) ? f.me : f.foe; if (!i) continue; if (e.k === "prep-rate") { this.o.sound("rate"); this.monte(i.x, i.y - i.displayHeight, "...", { bg: E.lilas }); } else { this.o.sound(e.k === "souffle" ? "souffle" : "juste"); const p = this.img(e.k === "entraine" ? "mannequin" : e.k === "observe" ? "longuevue" : "volute", i.x, i.y - i.displayHeight * 1.05, 0.9).setDepth(820).setAlpha(0); await this.move(p, { alpha: 1, y: p.y - 12 }, 260); if (e.k === "souffle") this.monte(i.x, i.y - i.displayHeight, `+${e.n ?? 1}`, { bg: E.tendre }); void this.move(p, { alpha: 0 }, 500); } await this.wait(420); }
       else if (e.k === "gong") { this.o.sound("gong"); this.secoue(4); this.eclair(E.kaki, 0.3); await this.wait(420); }
+      else if (["assaut-rate", "maitre-rate"].includes(e.k)) { for (const i of this.ratees([e], f)) await this.hesite(i); }
       else if (e.k === "assaut" && my(e) && f.me && f.foe) await this.echange(f.me, f.foe, 1, e.n ?? 0, e.x === "garde");
       else if (((e.k === "assaut" && e.o === me && !my(e)) || (e.k === "maitre" && e.o === me)) && f.me && f.foe) await this.echange(f.foe, f.me, -1, e.n ?? 0, e.x === "garde");
       else if (e.k === "vainqueur" || e.k === "maitre-gagne") await this.fin(e, f);

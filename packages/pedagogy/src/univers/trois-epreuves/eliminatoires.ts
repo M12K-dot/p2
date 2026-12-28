@@ -58,8 +58,9 @@ export const eliminatoires: Engine<EliminatoiresState, EliminatoiresChoice, Elim
       const pa = points(a, gb), pb = d.b === null ? (r.next() < 0.55 ? s.r.touch : 0) : points(b, ga);
       d.sa += pa; d.sb += pb; d.fa += pa ? a!.strength : 0; d.fb += pb ? (b?.strength ?? 0.5) : 0;
       for (const [i, g, p, m] of [[d.a, ga, pa, a], [d.b, gb, pb, b]] as const) { if (i === null) continue; const f = s.fighters[i]!; if (g) f.past.push(g); f.touches += p; if (m?.choice && hit(m)) f.right++; }
-      if (ga) ev.push({ k: "geste", s: d.a, ...(d.b === null ? {} : { o: d.b }), x: ga, n: pa });
-      if (gb && d.b !== null) ev.push({ k: "geste", s: d.b, o: d.a, x: gb, n: pb }); else if (d.b === null) ev.push({ k: "maitre", o: d.a, x: gb!, n: pb });
+      const face = d.b === null ? {} : { o: d.b };
+      if (ga) ev.push(a && hit(a) ? { k: "geste", s: d.a, ...face, x: ga, n: pa } : { k: "geste-rate", s: d.a, ...face, x: ga });
+      if (gb && d.b !== null) ev.push(b && hit(b) ? { k: "geste", s: d.b, o: d.a, x: gb, n: pb } : { k: "geste-rate", s: d.b, o: d.a, x: gb }); else if (d.b === null) ev.push(pb ? { k: "maitre", o: d.a, x: gb!, n: pb } : { k: "maitre-rate", o: d.a, x: gb! });
     }
     if (s.exchange < s.exchanges) { s.exchange++; return { state: s, events: ev, outcome: null }; }
     for (const d of s.duels) {

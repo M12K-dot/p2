@@ -4,14 +4,15 @@
  * Chaque chose porte une copie. Une chose vraie porte une copie juste, l'illusion porte une copie
  * fausse. À chaque manche, on examine une chose, ou l'on désigne l'illusion. Bien juger la copie
  * apprend la vérité à toute l'équipe ; mal juger ne laisse qu'un trouble. Désigner juste déchire
- * le voile et découvre la scène suivante. Se tromper coûte un des trois regards.
+ * le voile et découvre la scène suivante. Répondre juste en désignant la mauvaise chose coûte un
+ * des trois regards ; répondre faux ne fait rien.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, memeEquipe, rangs } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, rangs, releve } from "./trio";
 
-export const VoileRules = z.object({ scenes: z.int().min(1).max(5).default(3), shortScenes: z.int().min(1).max(4).default(2), sights: z.int().min(1).max(6).default(3), pace: z.int().min(2).max(8).default(3) });
+export const VoileRules = z.object({ scenes: z.int().min(1).max(5).default(3), shortScenes: z.int().min(1).max(4).default(2), sights: z.int().min(1).max(6).default(3), pace: z.int().min(2).max(8).default(4) });
 type R = z.infer<typeof VoileRules>;
 export const CHOSES = 6;
 /** Ce qui peut se trouver dans la cour ; chaque scène en montre six. */
@@ -52,11 +53,11 @@ export const voile: Engine<VoileState, VoileChoice, VoileView, R> = {
   },
   shares: memeEquipe,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [];
-    for (const m of moves) if (m.choice && hit(m)) s.agents[m.seat]!.right++;
+    const s = clone(prev), { joue, ev } = releve(moves, equipe, (k) => membres(s.agents.length, k));
+    for (const m of joue) if (m.choice && hit(m)) s.agents[m.seat]!.right++;
     s.teams.forEach((t, k) => {
       if (t.done || t.out) return;
-      const here = moves.filter((m) => equipe(m.seat) === k && m.choice), sc = s.scenes[t.scene]!;
+      const here = joue.filter((m) => equipe(m.seat) === k && m.choice), sc = s.scenes[t.scene]!;
       for (const m of here) if ("examine" in m.choice!) { const x = m.choice!.examine; if (hit(m)) { t.known[x] = x === sc.fake ? "fausse" : "vraie"; ev.push({ k: x === sc.fake ? "vacille" : "solide", s: m.seat, t: x }); } else { t.doubt[x]!++; ev.push({ k: "trouble", s: m.seat, t: x }); } }
       const named = here.filter((m) => "designe" in m.choice!), good = named.find((m) => hit(m) && (m.choice as { designe: number }).designe === sc.fake);
       if (good) {
@@ -65,7 +66,7 @@ export const voile: Engine<VoileState, VoileChoice, VoileView, R> = {
         return;
       }
       // une seule erreur comptée par manche : l'équipe parle d'une voix
-      const wrong = named.find((m) => (m.choice as { designe: number }).designe !== sc.fake);
+      const wrong = named.find((m) => hit(m) && (m.choice as { designe: number }).designe !== sc.fake);
       if (wrong) { const x = (wrong.choice as { designe: number }).designe; t.sights--; t.known[x] = "vraie"; ev.push({ k: "erreur", s: wrong.seat, t: x }); if (t.sights <= 0) { t.out = true; ev.push({ k: "aveugle", t: k }); } }
       else if (named.length) ev.push({ k: "resiste", s: named[0]!.seat, t: (named[0]!.choice as { designe: number }).designe });
     });

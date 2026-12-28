@@ -11,7 +11,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, rangs } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, rangs, releve } from "./trio";
 
 export const ForetRules = z.object({ depth: z.int().min(4).max(10).default(7), shortDepth: z.int().min(3).max(8).default(5), food: z.int().min(0).max(8).default(1), berries: z.int().min(1).max(4).default(2), /** En dessous de cette part de réponses justes, la clairière prend des vivres. */ nerve: z.number().min(0.2).max(1).default(0.67), slack: z.int().min(2).max(10).default(5) });
 type R = z.infer<typeof ForetRules>;
@@ -64,10 +64,10 @@ export const foret: Engine<ForetState, ForetChoice, ForetView, R> = {
   },
   shares: memeEquipe,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [], n = s.agents.length;
+    const s = clone(prev), n = s.agents.length, { joue, ev } = releve(moves, equipe, (k) => membres(n, k));
     s.teams.forEach((t, k) => {
       if (t.arrived !== null || t.out) return;
-      const here = moves.filter((m) => equipe(m.seat) === k), good = here.filter((m) => m.choice && hit(m)), size = membres(n, k).length; good.forEach((m) => s.agents[m.seat]!.right++);
+      const here = joue.filter((m) => equipe(m.seat) === k), good = here.filter((m) => m.choice && hit(m)), size = membres(n, k).length; good.forEach((m) => s.agents[m.seat]!.right++);
       if (!good.length) { t.food--; ev.push({ k: "tourne", t: k }); }
       else {
         const key = (c: ForetChoice) => ("to" in c ? c.to : -1), votes = new Map<number, { n: number; w: number; first: number }>();
@@ -76,7 +76,7 @@ export const foret: Engine<ForetState, ForetChoice, ForetView, R> = {
         for (const m of good) if (key(m.choice!) === to) s.agents[m.seat]!.led++;
         if (to < 0) { t.picked.push(t.at); t.food += s.r.berries; ev.push({ k: "cueille", t: k, s: v.first, n: s.r.berries }); }
         else {
-          const d = s.map[to]!.danger, hurt = size > 1 && good.length / size < s.r.nerve - 0.01 ? d : 0; t.food -= 1 + hurt; t.at = to; t.path.push(to); ev.push({ k: "marche", t: k, s: v.first, o: to });
+          const d = s.map[to]!.danger, hurt = size > 1 && good.length / size < s.r.nerve - 0.01 ? d : 0; t.food -= 1 + hurt; t.at = to; t.path.push(to); for (const m of good) if (key(m.choice!) === to) ev.push({ k: "guide", s: m.seat }); ev.push({ k: "marche", t: k, s: v.first, o: to });
           if (hurt) ev.push({ k: "attaque", t: k, n: hurt }); else if (d) ev.push({ k: "evite", t: k });
           if (to === s.goal) { t.arrived = s.round; t.food = Math.max(0, t.food); ev.push({ k: "tour", t: k }); }
         }

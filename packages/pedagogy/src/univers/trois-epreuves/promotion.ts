@@ -9,7 +9,7 @@
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
-import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
+import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Move, type Outcome, type Topic } from "../moteur";
 import { etoiles } from "./trio";
 
 export const PromotionRules = z.object({ situations: z.int().min(1).max(5).default(3), shortSituations: z.int().min(1).max(4).default(2), pass: z.number().min(3).max(9).default(6), share: z.number().min(0.1).max(0.5).default(0.3) });
@@ -25,9 +25,9 @@ export const SITUATIONS = 4;
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
 export function noter(a: Candidat, turns: number, share: number): Notes {
-  const goal = Math.max(1, turns * share), n = (v: Voie) => a.log.filter((x) => x.voie === v), part = (v: Voie, miss: number) => Math.min(10, (10 * (n(v).filter((x) => x.ok).length + miss * n(v).filter((x) => !x.ok).length)) / goal);
+  const goal = Math.max(1, turns * share), n = (v: Voie) => a.log.filter((x) => x.voie === v), part = (v: Voie) => Math.min(10, (10 * n(v).filter((x) => x.ok).length) / goal);
   const fails = a.log.map((x, i) => (x.ok ? -1 : i)).filter((i) => i >= 0 && i < a.log.length - 1), back = fails.filter((i) => a.log[i + 1]!.ok).length, never = !a.log.length || a.log.every((x) => !x.ok);
-  return { justesse: r1((10 * a.log.filter((x) => x.ok).length + 4 * a.log.filter((x) => x.saved).length) / Math.max(1, turns)), audace: r1(part("audace", 0.4)), entraide: r1(part("entraide", 0.3)), rebond: never ? 0 : fails.length ? r1(4 + (6 * back) / fails.length) : a.log.length ? 9 : 0 };
+  return { justesse: r1((10 * a.log.filter((x) => x.ok).length + 4 * a.log.filter((x) => x.saved).length) / Math.max(1, turns)), audace: r1(part("audace")), entraide: r1(part("entraide")), rebond: never ? 0 : fails.length ? r1(4 + (6 * back) / fails.length) : a.log.length ? 10 : 0 };
 }
 export const moyenne = (n: Notes) => r1((2 * n.justesse + n.audace + n.entraide + n.rebond) / 5);
 const played = (s: PromotionState) => (s.trial - 1) * s.steps + s.step - 1;
@@ -55,11 +55,11 @@ export const promotion: Engine<PromotionState, PromotionChoice, PromotionView, R
   },
   shares: () => true,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [], helped = new Map<number, number>();
-    for (const m of moves) if (m.choice?.voie === "entraide" && hit(m)) helped.set(m.choice.avec, m.seat);
+    const s = clone(prev), ev: Ev[] = [], helped = new Map<number, Move<PromotionChoice>[]>();
+    for (const m of moves) if (m.choice?.voie === "entraide" && hit(m)) helped.set(m.choice.avec, [...(helped.get(m.choice.avec) ?? []), m]);
     for (const m of moves) {
       const a = s.agents[m.seat]!, c = m.choice; if (!c) { a.missed++; continue; }
-      const ok = hit(m), by = helped.get(m.seat), saved = !ok && by !== undefined; a.log.push({ voie: c.voie, ok, saved });
+      const ok = hit(m), by = helped.get(m.seat)?.find((h) => m.bot || !h.bot)?.seat, saved = !ok && by !== undefined; a.log.push({ voie: c.voie, ok, saved });
       ev.push({ k: ok ? c.voie : "trebuche", s: m.seat, ...(c.voie === "entraide" ? { o: c.avec } : {}) }); if (saved) ev.push({ k: "releve", s: by, o: m.seat });
     }
     if (s.step < s.steps) { s.step++; return { state: s, events: ev, outcome: null }; }

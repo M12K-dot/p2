@@ -13,7 +13,7 @@ export function tu(line: string): string {
   return s.replace(/^Le faux pas de \u0001/u, "Ton faux pas").replace(/\b(rattrape|relève|surprend) \u0001/gu, "te $1").replace(/\baide \u0001/gu, "t'aide").replace(/^\u0001/u, "Toi").replaceAll(MOI, "toi");
 }
 
-const EN: Record<string, string> = { is: "are", copies: "copy", catches: "catch", watches: "watch" };
+const EN: Record<string, string> = { is: "are", copies: "copy", carries: "carry", catches: "catch", watches: "watch" };
 const plain = (verb: string) => EN[verb] ?? (/[^s]s$/.test(verb) ? verb.slice(0, -1) : verb);
 export function you(line: string): string {
   let s = line.replace(/^\u0001 ([a-z]+)(?=[ ,:]|$)/, (_, verb: string) => `You ${verb === "and" ? verb : plain(verb)}`);

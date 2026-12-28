@@ -10,7 +10,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, releve } from "./trio";
 
 export const PiegesRules = z.object({ rows: z.int().min(3).max(10).default(6), shortRows: z.int().min(3).max(8).default(4), breath: z.int().min(1).max(5).default(3), slack: z.int().min(2).max(12).default(5) });
 type R = z.infer<typeof PiegesRules>;
@@ -57,8 +57,8 @@ export const pieges: Engine<PiegesState, PiegesChoice, PiegesView, R> = {
   },
   shares: memeEquipe,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [], n = s.agents.length;
-    for (const m of moves) {
+    const s = clone(prev), n = s.agents.length, { joue, ev } = releve(moves, equipe, (k) => membres(n, k));
+    for (const m of joue) {
       const c = m.choice; if (!c) continue;
       const a = s.agents[m.seat]!, k = equipe(m.seat), known = prev.seen[k]![c.pierre] === "sure", trap = s.trap[c.pierre]!, go = () => { a.row = Math.floor(c.pierre / LARGE); a.col = c.pierre % LARGE; };
       if (hit(m)) a.right++;

@@ -5,13 +5,14 @@
  * Chacun choisit : voler une équipe, garder le sien, ou épier pour savoir qui a quoi. Un vol
  * passe s'il est plus fort que la garde en face ; à trois sur la même équipe, il l'est bien
  * plus. L'équipe qui réunit la paire doit encore la garder une manche entière, le temps de
- * monter à la tour, et tout le monde la voit monter. La tour n'ouvre qu'à la troisième manche. Deux gardiens de la forêt ont une paire
+ * monter à la tour, et tout le monde la voit monter. La tour n'ouvre qu'à la troisième manche,
+ * et seulement si quelqu'un de l'équipe répond juste. Deux gardiens de la forêt ont une paire
  * de secours, bien défendue.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, sum, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, releve } from "./trio";
 
 export const ParcheminsRules = z.object({ rounds: z.int().min(4).max(14).default(9), shortRounds: z.int().min(3).max(10).default(6), ease: z.number().min(0).max(1).default(0.2), guard: z.number().min(0.5).max(3).default(1.2), sync: z.number().min(1).max(3).default(1.5), wardens: z.number().min(0).max(2).default(0.62) });
 type R = z.infer<typeof ParcheminsRules>;
@@ -65,30 +66,32 @@ export const parchemins: Engine<ParcheminsState, ParcheminsChoice, ParcheminsVie
   },
   shares: memeEquipe,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [], n = s.agents.length, W = s.teams.length, size = (t: number) => membres(n, t).length;
+    // des guerriers sans élève qui réussit gardent encore, mais ne volent pas et n'épient pas
+    const s = clone(prev), n = s.agents.length, { joue, reste, bloques, ev } = releve(moves, equipe, (k) => membres(n, k)), W = s.teams.length, size = (t: number) => membres(n, t).length;
     for (const m of moves) if (m.choice && hit(m)) { s.agents[m.seat]!.right++; s.agents[m.seat]!.points += 2; }
-    const of = (t: number, f: (c: ParcheminsChoice) => boolean) => moves.filter((m) => equipe(m.seat) === t && m.choice && f(m.choice) && hit(m));
-    for (const m of moves) if (m.choice && "epier" in m.choice) {
+    const of = (t: number, f: (c: ParcheminsChoice) => boolean) => moves.filter((m) => equipe(m.seat) === t && m.choice && f(m.choice) && hit(m) && (!reste.has(m.seat) || "garder" in m.choice));
+    for (const m of joue) if (m.choice && "epier" in m.choice) {
       const t = m.choice.epier, k = equipe(m.seat); if (!hit(m)) { ev.push({ k: "epie-rate", s: m.seat, to: membres(n, k) }); continue; }
       if (!s.teams[k]!.knows.includes(t)) s.teams[k]!.knows.push(t); s.agents[m.seat]!.points += 2; ev.push({ k: "epie", s: m.seat, t, to: membres(n, k) });
     }
     const guard = s.teams.map((_, t) => (sum(of(t, (c) => "garder" in c).map((m) => m.strength)) / Math.max(1, size(t))) * s.r.guard);
     const raids: { from: number; on: number; power: number; who: number[]; sync: boolean }[] = [];
-    s.teams.forEach((_, k) => { for (let on = 0; on <= W; on++) { const tried = moves.some((m) => equipe(m.seat) === k && m.choice && "voler" in m.choice && m.choice.voler === on); if (!tried) continue; const g = of(k, (c) => "voler" in c && c.voler === on), sync = g.length >= 2 && g.length === size(k); raids.push({ from: k, on, power: (sum(g.map((m) => m.strength)) / size(k)) * (sync ? s.r.sync : 1), who: g.map((m) => m.seat), sync }); } });
+    s.teams.forEach((_, k) => { for (let on = 0; on <= W; on++) { const tried = joue.some((m) => equipe(m.seat) === k && m.choice && "voler" in m.choice && m.choice.voler === on); if (!tried) continue; const g = of(k, (c) => "voler" in c && c.voler === on), sync = g.length >= 2 && g.length === size(k); raids.push({ from: k, on, power: (sum(g.map((m) => m.strength)) / size(k)) * (sync ? s.r.sync : 1), who: g.map((m) => m.seat), sync }); } });
     // les plus forts se servent d'abord ; tout se décide sur ce que chacun avait au début de la manche
     for (const a of raids.sort((x, y) => y.power - x.power || x.from - y.from)) {
       const them = a.on === W ? s.wardens : s.teams[a.on]!.has, wall = a.on === W ? s.r.wardens : s.r.ease + guard[a.on]!, me = s.teams[a.from]!, who = a.who[0];
+      if (!a.who.length) { ev.push({ k: "vol-rate", t: a.from, o: a.on }); continue; }
       if (a.sync) ev.push({ k: "synchro", t: a.from });
-      if (a.power <= wall || !total(them)) { ev.push({ k: total(them) ? "repousse" : "vide", t: a.from, o: a.on }); if (a.on < W && a.power > 0 && guard[a.on]! > 0) for (const m of of(a.on, (c) => "garder" in c)) s.agents[m.seat]!.points += 4; continue; }
+      if (a.power <= wall || !total(them)) { ev.push({ k: total(them) ? "repousse" : "vide", t: a.from, o: a.on, x: a.who.join() }); if (a.on < W && guard[a.on]! > 0) for (const m of of(a.on, (c) => "garder" in c)) s.agents[m.seat]!.points += 4; continue; }
       const need = wants(me.has), take: Signe = need && them[need] ? need : them.soleil ? "soleil" : "lune"; them[take]--; me.has[take]++; if (a.on < W) s.teams[a.on]!.lost++;
       for (const i of a.who) s.agents[i]!.points += 6; if (a.on < W && !me.knows.includes(a.on)) me.knows.push(a.on);
-      ev.push({ k: "vol", s: who, t: a.from, o: a.on }, { k: "prend", t: a.from, x: take, to: [...membres(n, a.from), ...(a.on < W ? membres(n, a.on) : [])] });
+      ev.push({ k: "vol", s: who, t: a.from, o: a.on, x: a.who.join() }, { k: "prend", t: a.from, x: take, to: [...membres(n, a.from), ...(a.on < W ? membres(n, a.on) : [])] });
     }
     const last = s.round >= s.rounds; let order = s.teams.filter((t) => t.order !== null).length;
     s.teams.forEach((t, k) => {
       if (t.order !== null) return;
       if (!pair(t.has)) { if (t.climbing) ev.push({ k: "redescend", t: k }); t.climbing = false; return; }
-      if ((t.climbing && s.round >= OUVRE) || last) { t.order = ++order; t.has = { soleil: 0, lune: 0 }; t.climbing = false; ev.push({ k: "tour", t: k }); } else if (!t.climbing) { t.climbing = true; ev.push({ k: "monte", t: k }); }
+      if ((t.climbing && s.round >= OUVRE && !bloques.has(k)) || last) { t.order = ++order; t.has = { soleil: 0, lune: 0 }; t.climbing = false; ev.push({ k: "tour", t: k }); } else if (!t.climbing) { t.climbing = true; ev.push({ k: "monte", t: k }); }
     });
     const live = s.teams.filter((t) => t.order === null), left = (x: Signe) => sum(live.map((t) => t.has[x])) + s.wardens[x];
     if (last || !live.length || !left("soleil") || !left("lune")) return { state: s, events: ev, outcome: end(s) };

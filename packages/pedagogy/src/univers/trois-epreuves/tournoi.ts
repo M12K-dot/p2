@@ -77,8 +77,8 @@ export const tournoi: Engine<TournoiState, TournoiChoice, TournoiView, R> = {
       const touch = (m: typeof ma, c: typeof A, who: number, other: typeof B) => (c && m && hit(m) ? Math.max(0, s.r.touch + (s.players[who]!.trained === c.at ? s.r.train : 0) - (other?.garde === c.at ? s.r.guard : 0)) : 0);
       const pa = touch(ma, A, d.a, B), pb = d.b === null ? (r.next() < 0.55 ? s.r.touch : 0) : touch(mb, B, d.b, A);
       d.sa += pa; d.sb += pb; d.fa += pa ? ma!.strength : 0; d.fb += pb ? (mb?.strength ?? 0.5) : 0; s.players[d.a]!.touches += pa; if (d.b !== null) s.players[d.b]!.touches += pb;
-      if (A) { s.players[d.a]!.lastGuard = A.garde; ev.push({ k: "assaut", s: d.a, ...(d.b === null ? {} : { o: d.b }), t: A.at, n: pa, ...(B?.garde === A.at ? { x: "garde" } : {}) }); }
-      if (B) { if (d.b !== null) s.players[d.b]!.lastGuard = B.garde; ev.push(d.b === null ? { k: "maitre", o: d.a, t: B.at, n: pb } : { k: "assaut", s: d.b, o: d.a, t: B.at, n: pb, ...(A?.garde === B.at ? { x: "garde" } : {}) }); }
+      if (A) { s.players[d.a]!.lastGuard = A.garde; const face = d.b === null ? {} : { o: d.b }; ev.push(ma && hit(ma) ? { k: "assaut", s: d.a, ...face, t: A.at, n: pa, ...(B?.garde === A.at ? { x: "garde" } : {}) } : { k: "assaut-rate", s: d.a, ...face, t: A.at }); }
+      if (B) { if (d.b !== null) s.players[d.b]!.lastGuard = B.garde; ev.push(d.b === null ? (pb ? { k: "maitre", o: d.a, t: B.at, n: pb } : { k: "maitre-rate", o: d.a, t: B.at }) : mb && hit(mb) ? { k: "assaut", s: d.b, o: d.a, t: B.at, n: pb, ...(A?.garde === B.at ? { x: "garde" } : {}) } : { k: "assaut-rate", s: d.b, o: d.a, t: B.at }); }
     }
     if (s.exchange < s.exchanges) { s.exchange++; return { state: s, events: ev, outcome: null }; }
     const next: number[] = [];

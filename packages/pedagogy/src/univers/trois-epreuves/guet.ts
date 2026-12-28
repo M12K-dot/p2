@@ -3,14 +3,15 @@
  * Il faut aller jusqu'à la salle des cartes, recopier l'information, et ressortir sans alerte.
  *
  * On choisit son allure : ramper d'un pas (question facile, aucun bruit), marcher de deux
- * (un faux pas s'entend), courir de trois (question dure, un faux pas s'entend de loin). Les
+ * (une erreur s'entend), courir de trois (question dure, une erreur s'entend de loin). Une
+ * erreur laisse toujours sur place. Les
  * lanternes montrent toujours où elles seront à la fin de la manche. S'y trouver hors d'un
  * buisson, c'est être vu. L'équipe partage la même réserve de discrétion : vide, c'est l'alerte.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, releve } from "./trio";
 
 export const GuetRules = z.object({ length: z.int().min(6).max(14).default(9), shortLength: z.int().min(5).max(12).default(7), calm: z.int().min(2).max(14).default(8), calmPerAgent: z.int().min(0).max(8).default(4), seen: z.int().min(1).max(4).default(1), slack: z.int().min(2).max(14).default(10) });
 type R = z.infer<typeof GuetRules>;
@@ -62,21 +63,21 @@ export const guet: Engine<GuetState, GuetChoice, GuetView, R> = {
   },
   shares: memeEquipe,
   resolve(prev, moves) {
-    const s = clone(prev), ev: Ev[] = [], n = s.agents.length;
+    const s = clone(prev), n = s.agents.length, { joue, reste, ev } = releve(moves, equipe, (k) => membres(n, k));
     const alarm = (k: number, by: number) => { const t = s.teams[k]!; t.calm = Math.max(0, t.calm - by); };
-    for (const m of moves) {
+    for (const m of joue) {
       const c = m.choice; if (!c) continue; const a = s.agents[m.seat]!, k = equipe(m.seat), t = s.teams[k]!; if (hit(m)) a.right++;
       if ("attendre" in c) { if (hit(m)) { t.calm = Math.min(s.calmMax, t.calm + 1); ev.push({ k: "guette", s: m.seat }); } continue; }
       if ("copier" in c) { if (hit(m) && t.done < s.need) { t.done++; a.pieces++; ev.push({ k: "copie", s: m.seat, n: t.done }); } else ev.push({ k: "copie-ratee", s: m.seat }); continue; }
-      const far = Math.abs(c.pas), dir = Math.sign(c.pas);
+      const far = Math.abs(c.pas);
       if (hit(m)) { a.at += c.pas; ev.push({ k: far === 1 ? "rampe" : far === 2 ? "marche" : "court", s: m.seat, t: a.at }); }
-      else if (far === 1) ev.push({ k: "immobile", s: m.seat }); else { a.at += dir; alarm(k, far - 1); ev.push({ k: "bruit", s: m.seat, t: a.at, n: far - 1 }); }
+      else if (far === 1) ev.push({ k: "immobile", s: m.seat }); else { alarm(k, far - 1); ev.push({ k: "bruit", s: m.seat, t: a.at, n: far - 1 }); }
     }
     for (const l of s.lamps) { const x = pas(l); l.at = x.at; l.dir = x.dir; }
     const lit = new Set(s.lamps.flatMap((l) => zone(l.at)));
     s.agents.forEach((a, i) => {
       const k = equipe(i), t = s.teams[k]!; if (a.out || t.state !== "dedans") return;
-      if (lit.has(a.at) && !s.bush[a.at]) { a.seen++; alarm(k, s.r.seen); ev.push({ k: "vu", s: i, t: a.at }); }
+      if (lit.has(a.at) && !s.bush[a.at] && !reste.has(i)) { a.seen++; alarm(k, s.r.seen); ev.push({ k: "vu", s: i, t: a.at }); }
       if (a.at === 0 && a.pieces) { t.brought += a.pieces; a.out = true; ev.push({ k: "rapporte", s: i, n: a.pieces }); }
     });
     s.teams.forEach((t, k) => {

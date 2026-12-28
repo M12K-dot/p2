@@ -11,6 +11,10 @@ export async function mountSceaux(parent: HTMLElement, m: SceneModel, o: SceauxO
     "techniques-maudites": () => import("./scenes/techniques").then((x) => x.TechniquesScene),
     "domaine-absolu": () => import("./scenes/domaine").then((x) => x.DomaineScene),
     "combat-des-fleaux": () => import("./scenes/combat").then((x) => x.CombatScene),
+    "reliques-maudites": () => import("./scenes/reliques").then((x) => x.ReliquesScene),
+    "eclair-noir": () => import("./scenes/eclair").then((x) => x.EclairScene),
+    transfiguration: () => import("./scenes/transfiguration").then((x) => x.TransfigurationScene),
+    "la-nuit-des-breches": () => import("./scenes/breches").then((x) => x.BrechesScene),
   }[m.mode];
   const [Phaser, Scene] = await Promise.all([import("phaser"), load(), document.fonts?.ready]);
   const w = parent.clientWidth, h = parent.clientHeight, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), scene = new Scene(m, o, w, h, k);

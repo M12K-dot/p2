@@ -7,7 +7,7 @@ import { useLocale } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
-import { Art, GESTE, LOI, LUMIERE, T, lignes, sceauSvg, traceSvg } from "./art";
+import { Art, FORME, FOUDRE, GESTE, LOI, LUMIERE, T, lignes, objet, sceauSvg, traceSvg } from "./art";
 
 export type Draft = Record<string, unknown> | null;
 const { N, answerTo, effect } = sceaux;
@@ -18,6 +18,7 @@ export function merge(v: MatchView, old: Draft, touch: unknown): Draft {
   if (v.mode === "techniques-maudites") return { tech: -1, ...old, ...c };
   if (v.mode === "domaine-absolu") return { act: "frapper", ...old, ...c };
   if (v.mode === "combat-des-fleaux" && "at" in c && !("how" in c)) return { how: old?.at === c.at ? old?.how : "frappe", ...c };
+  if (v.mode === "la-nuit-des-breches") return { how: "coudre", ...old, ...c };
   return c;
 }
 export function complete(v: MatchView, d: Draft): boolean {
@@ -25,7 +26,7 @@ export function complete(v: MatchView, d: Draft): boolean {
   switch (v.mode) {
     case "techniques-maudites": return typeof d.on === "number" && typeof d.tech === "number";
     case "domaine-absolu": return typeof d.at === "number" && (d.act !== "ouvrir" || typeof d.law === "string");
-    case "combat-des-fleaux": return typeof d.at === "number" && typeof d.how === "string";
+    case "combat-des-fleaux": case "la-nuit-des-breches": return typeof d.at === "number" && typeof d.how === "string";
     default: return true;
   }
 }
@@ -102,6 +103,33 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
       const w = v.world as sceaux.CombatView, at = typeof d?.at === "number" ? d.at : null, foe = at === null ? null : w.foes[at]!, how = d?.how as string | undefined;
       return <>{foe ? <Detail title={how === "barre" ? a.bar : a.jobs[foe.job]![0]} sub={how === "barre" ? undefined : sub(foe)}>{how === "barre" ? a.barHint(w.need) : a.jobs[foe.job]![1]}</Detail> : none}
         <Lignes set={set} label={t.play.list} list={w.foes.flatMap((f, k): Opt[] => [{ key: `f${k}`, label: a.jobs[f.job]![0], note: f.down ? a.fell : `${brief(f.subject)}. ${a.jobs[f.job]![1]}`, on: at === k && how === "frappe", choice: { at: k, how: "frappe" }, off: f.down, tag: f.down ? undefined : `${f.hp}`, c: "#ef7fb8" }, ...(f.job === "belier" && !f.down ? [{ key: "barre", label: a.bar, note: a.barHint(w.need), on: at === k && how === "barre", choice: { at: k, how: "barre" }, c: LUMIERE[0] }] : [])])} /></>;
+    }
+    case "reliques-maudites": {
+      const w = v.world as sceaux.ReliquesView, on = typeof d?.take === "number" ? w.altar[d.take]! : null, own = typeof d?.purify === "number" ? w.bag[d.purify]! : typeof d?.sell === "number" ? w.bag[d.sell]! : null, weight = (id: sceaux.Relic) => sceaux.RELIC[id].mal.poids ?? 1, heavy = (id: sceaux.Relic) => w.load + weight(id) > w.loadMax;
+      return <>{on ? <Detail title={a.relics[on.id]![0]} sub={sub(on)}>{a.relics[on.id]![1]} <span className="text-[#f4a9cb]">{on.known ? a.relics[on.id]![2] : a.hiddenCurse}</span></Detail> : own && d ? <Detail title={"purify" in d ? a.purify : a.sell} sub={"purify" in d ? sub(own) : undefined}>{"purify" in d ? a.purifyHint : a.sellHint(w.sell)}</Detail> : none}
+        <Lignes set={set} label={`${a.altar}. ${a.hands(w.copies)}`} list={w.altar.map((x, k): Opt => ({ key: `a${k}`, label: a.relics[x.id]![0], note: heavy(x.id) ? a.full : `${brief(x.subject)}. ${a.relics[x.id]![1]}`, icon: objet(x.id), on: d?.take === k, choice: { take: k }, off: heavy(x.id), c: "#ef7fb8" }))} />
+        <div><p className="doux mb-1.5 text-sm">{a.myBag}. {a.load(w.load, w.loadMax)}</p>{w.bag.length ? <ul className="space-y-2">{w.bag.map((x, k) => <li key={k} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl bg-[rgb(6_26_29/0.45)] py-1.5 pr-2 pl-1.5"><Art svg={objet(x.id, x.pure)} className="w-11 shrink-0" /><span className="min-w-32 flex-1 text-sm leading-snug"><b className="text-base">{a.relics[x.id]![0]}</b><span className="doux block">{a.relics[x.id]![1]} {x.pure ? <b className="text-[var(--citron)]">{a.pure}.</b> : <span className="text-[#f4a9cb]">{a.relics[x.id]![2]}</span>}</span></span><span className="flex gap-1.5">{x.pure ? null : <button type="button" className="grain" aria-pressed={d?.purify === k} onClick={() => set({ purify: k })}>{a.purify}</button>}<button type="button" className="grain" aria-pressed={d?.sell === k} onClick={() => set({ sell: k })}>{a.sell}</button></span></li>)}</ul> : <p className="doux text-sm">{a.noBag}</p>}</div></>;
+    }
+    case "eclair-noir": {
+      const w = v.world as sceaux.EclairView, me = w.agents[v.me ?? 0]!, act = d?.act as string | undefined, blow = act === "frapper" ? w.blows[(d!.force as number) - 1]! : null, prey = w.agents.flatMap((x, i) => (x.charged && i !== v.me ? [i] : []));
+      return <><p className="text-sm font-semibold text-[var(--aube)]">{a.streakLeft(me.charged ? 0 : w.need - me.streak)}</p>
+        {blow ? <Detail title={a.blow(blow.force)} sub={sub(blow)}>{me.charged ? a.bolt(blow.force * w.times) : a.blowHint(blow.force)}</Detail> : act === "tenir" ? <Detail title={a.holdOn}>{a.holdOnHint}</Detail> : act === "couper" ? <Detail title={`${a.cut}${t.colon}${name(d!.on as number)}`}>{a.cutHint}</Detail> : none}
+        <Lignes set={set} label={t.play.list} list={[...w.blows.map((b): Opt => ({ key: `m${b.force}`, label: a.blow(b.force), note: brief(b.subject), icon: cadreIcone(`M50 88V${66 - b.force * 14}M34 88H66${Array.from({ length: b.force }, (_, i) => `M38 ${76 - i * 14}H62`).join("")}`, me.charged ? "#ff9ad0" : LUMIERE[1]!), on: act === "frapper" && d?.force === b.force, choice: { act: "frapper", force: b.force }, tag: String(me.charged ? b.force * w.times : b.force), c: me.charged ? "#ff9ad0" : LUMIERE[1] })), ...(me.charged ? [{ key: "tenir", label: a.holdOn, note: a.holdOnHint, on: act === "tenir", choice: { act: "tenir" }, icon: cadreIcone(FOUDRE, LUMIERE[4]!), c: LUMIERE[4] }] : []), ...prey.map((i): Opt => ({ key: `c${i}`, label: `${a.cut}${t.colon}${name(i)}`, note: a.chargedNow, icon: cadreIcone(FOUDRE, "#ff9ad0"), on: act === "couper" && d?.on === i, choice: { act: "couper", on: i }, c: "#ff9ad0" }))]} /></>;
+    }
+    case "transfiguration": {
+      const w = v.world as sceaux.TransfigurationView, bet = d?.act === "devancer" ? (d.form as sceaux.Form) : null, tint = (f: sceaux.Form) => LUMIERE[sceaux.FORMS.indexOf(f)]!;
+      return <><p><span className="ample block text-xl">{w.topic}</span><span className="text-[0.95rem] text-[var(--aube)]">{v.subjects[w.subject] ?? w.subject}. {a.cycle(w.cycle)}{w.turned ? ` ${a.turned}` : ""}</span></p>
+        <ol className="flex flex-wrap items-center gap-1.5" aria-label={a.now}>{w.seen.map((f, i) => <li key={i} className={cn("flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-sm", i === w.seen.length - 1 ? "font-semibold shadow-[inset_0_0_0_1.5px_var(--porcelaine)]" : "doux")}><Art svg={cadreIcone(FORME[f]!, tint(f))} className="w-7" />{a.forms[f]}</li>)}</ol>
+        {bet ? <Detail title={`${a.ahead}${t.colon}${a.forms[bet]!.toLowerCase()}`}>{a.aheadHint}</Detail> : d ? <Detail title={`${a.follow}${t.colon}${a.forms[w.form]!.toLowerCase()}`}>{a.followHint}</Detail> : none}
+        <Lignes set={set} list={[{ key: "suivre", label: a.follow, note: a.forms[w.form], icon: cadreIcone(FORME[w.form]!, tint(w.form)), c: tint(w.form), on: d?.act === "suivre", choice: { act: "suivre" } }]} />
+        {w.forms.length > 1 ? <Lignes two set={set} label={a.next} list={w.forms.filter((f) => f !== w.form).map((f) => ({ key: f, label: a.forms[f]!, icon: cadreIcone(FORME[f]!, tint(f)), c: tint(f), on: bet === f, choice: { act: "devancer", form: f } }))} /> : null}</>;
+    }
+    case "la-nuit-des-breches": {
+      const w = v.world as sceaux.BrechesView, at = typeof d?.at === "number" ? d.at : null, p = at === null ? null : w.places[at]!, how = (d?.how as string | undefined) ?? "coudre", mine = v.me === null ? -1 : w.agents[v.me]!.at, far = w.places.flatMap((x, k) => (x.wide && !x.near && !x.lost ? [`${a.districts[k]} (${x.wide}/${w.drown})`] : []));
+      return <>{p ? <Detail title={cap(a.districts[at!]!)} sub={how === "coudre" ? sub(p) : undefined}>{p.wide ? `${a.wide(p.wide, w.drown)}. ` : ""}{how === "barrer" ? a.blockHint : p.wide ? a.sewHint(w.need - p.done) : a.quiet}</Detail> : none}<p className="doux text-sm">{a.waveIn(w.wave)}</p>
+        <div className="grid grid-cols-2 gap-2">{(["coudre", "barrer"] as const).map((k) => <button key={k} type="button" className="choix" aria-pressed={how === k && at !== null} disabled={at === null} onClick={() => set({ at, how: k })}><i aria-hidden className="anneau" /><span className="font-semibold">{k === "coudre" ? a.sew : a.block}</span></button>)}</div>
+        <Lignes set={set} label={a.where} list={w.places.flatMap((x, k): Opt[] => (x.near && !x.lost ? [{ key: String(k), label: cap(a.districts[k]!), note: [k === mine ? a.here : "", brief(x.subject), x.wide ? a.wide(x.wide, w.drown) : ""].filter(Boolean).join(", "), icon: x.wide ? cadreIcone("M52 6 34 40 60 52 40 94M34 40 12 34M60 52 88 58", "#ef7fb8") : cadreIcone("M50 10 14 58H86ZM26 58V90H74V58M44 90V72H56V90", "#8fc9b8"), on: at === k, choice: { how: x.wide === 0 ? "barrer" : how, at: k }, c: x.wide ? "#ef7fb8" : undefined }] : []))} />
+        {far.length ? <p className="doux text-sm">{a.tooFar}{t.colon}{far.join(", ")}.</p> : null}</>;
     }
     default: return null;
   }

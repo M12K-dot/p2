@@ -1,7 +1,7 @@
 import type { StudentLook } from "./eleves";
 
 /** Ce que la page donne à la scène. La scène montre et rend le choix touché ; elle ne décide de rien. */
-export type SceauxMode = "exorcisme" | "tournoi-des-ecoles" | "missions-d-exorcisme" | "techniques-maudites" | "domaine-absolu" | "combat-des-fleaux";
+export type SceauxMode = "exorcisme" | "tournoi-des-ecoles" | "missions-d-exorcisme" | "techniques-maudites" | "domaine-absolu" | "combat-des-fleaux" | "reliques-maudites" | "eclair-noir" | "transfiguration" | "la-nuit-des-breches";
 export type SceneSeat = { i: number; short: string; look: StudentLook; me: boolean; team: number; ready: boolean };
 export type SceneEvent = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string };
 export type SceneModel = {

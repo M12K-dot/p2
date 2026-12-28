@@ -249,7 +249,7 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   for (const s of seats) if (s.id && people[s.position]!.position !== s.position) await tx.matchSeat.update({ where: { id: s.id }, data: { position: s.position } });
   if (extra.length) await tx.matchSeat.createMany({ data: extra.map((x) => ({ ...x, matchId: m.id })) });
 
-  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses");
+  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || m.mode.code === "transfiguration");
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
   const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week });
@@ -338,6 +338,8 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "deja-lu": ["Tous ses signes sont déjà lus : trace un sceau.", "All its signs have been read: trace a seal."], "sceau-chaud": ["Ce sceau est encore chaud : prends-en un autre.", "That seal is still hot: pick another one."], "plein-souffle": ["Ton souffle est plein : choisis un lieu.", "Your breath is full: choose a place."],
   "lieu-calme": ["Ce lieu est calme pour le moment.", "That place is calm for now."], "trop-dangereux": ["Ce lieu est trop dangereux pour ton rang.", "That place is too dangerous for your rank."], "deja-a-terre": ["Cet élève est déjà à terre.", "That student is already down."],
   serment: ["Ton serment te tient : frappe simple seulement.", "Your oath holds you: simple strike only."], "sel-froid": ["Le mur de sel n'est pas prêt.", "The salt wall isn't ready."], "sans-domaine": ["Aucun domaine n'est ouvert.", "No domain is open."], "ton-domaine": ["C'est ton propre domaine.", "That is your own domain."],
+  "mains-pleines": ["Tes mains sont pleines : purifie ou rends une relique.", "Your hands are full: purify or give back a relic."], "deja-pure": ["Cette relique est déjà purifiée.", "That relic is already pure."], "pas-de-charge": ["Tu n'es pas encore chargé.", "You are not charged yet."], "rien-a-couper": ["Cet élève n'est pas chargé.", "That student is not charged."],
+  "une-seule-forme": ["Cette notion n'a qu'une forme : suis-la.", "This idea has only one shape: follow it."], "forme-du-moment": ["C'est déjà sa forme : parie sur une autre.", "That is its current shape: bet on another one."], "quartier-perdu": ["Ce quartier est submergé pour la nuit.", "That district is drowned for the night."], "quartier-loin": ["Ce quartier est trop loin : passe par un voisin.", "That district is too far: go through a neighbour."],
   emprise: ["Ton emprise n'est pas encore pleine.", "Your hold isn't full yet."], "deja-tombe": ["Ce fléau est déjà tombé.", "That plague has already fallen."], "rien-a-barrer": ["Seul le bélier charge : c'est devant lui qu'on se dresse.", "Only the ram charges: stand in front of that one."],
 };
 

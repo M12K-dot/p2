@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ENGINES, Rng, UNIVERSES, sceaux, type Topic } from "@p2/pedagogy";
 import { academieEn, academieFr } from "@/i18n/univers-academie";
 import { hud, narrate } from "@/components/univers/academie-des-sceaux/narration";
+import { RULE_LABELS } from "@/lib/regles-univers";
 import type { MatchView } from "@/server/univers/service";
 
 const A = "academie-des-sceaux", KEYS = Object.keys(ENGINES).filter((k) => k.startsWith(`${A}/`)), here = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -33,14 +34,15 @@ describe.each(KEYS)("%s", (key) => {
     expect([...missing]).toEqual([]); for (const r of reasons) expect(t.end.reasons[r]).toBeTruthy();
   });
 });
+it("chaque réglage a son nom pour l'administration", () => { for (const key of KEYS) for (const k of Object.keys(ENGINES[key]!.rules.parse({}) as object)) expect(RULE_LABELS[`${key.split("/")[1]}.${k}`] ?? RULE_LABELS[k], `${key}.${k}`).toBeTruthy(); });
 it("chaque refus d'un moteur a son message", () => {
   const dir = "../../../packages/pedagogy/src/univers/academie-des-sceaux", service = here("../src/server/univers/service.ts");
   for (const key of KEYS) void key;
-  const files = ["exorcisme", "tournoi", "missions", "techniques", "domaine", "combat"], codes = new Set(files.flatMap((f) => [...here(`${dir}/${f}.ts`).matchAll(/RuleError\(([^)]*)\)/g)].flatMap((m) => [...m[1]!.matchAll(/"([a-z-]+)"/g)].map((x) => x[1]!))));
+  const files = ["exorcisme", "tournoi", "missions", "techniques", "domaine", "combat", "reliques", "eclair", "transfiguration", "breches"], codes = new Set(files.flatMap((f) => [...here(`${dir}/${f}.ts`).matchAll(/RuleError\(([^)]*)\)/g)].flatMap((m) => [...m[1]!.matchAll(/"([a-z-]+)"/g)].map((x) => x[1]!))));
   codes.delete("invalide"); expect(codes.size).toBeGreaterThan(8); for (const c of codes) expect(service, c).toMatch(new RegExp(`(^|[\\s{,])"?${c}"?: \\[`, "m"));
 });
 it("les listes ont toutes leur texte, et le français ne porte ni tiret long ni émoji", () => {
   expect(UNIVERSES.find((x) => x.code === A)!.modes).toHaveLength(15);
-  for (const t of [academieFr, academieEn]) { expect(t.seals).toHaveLength(sceaux.SEALS.length); expect(t.signs).toHaveLength(sceaux.SIGNS.length); expect(t.act.places).toHaveLength(sceaux.PLACES.length); expect(t.ranks).toHaveLength(7); for (const k of sceaux.TECHS) expect(t.act.techs[k]).toBeTruthy(); for (const k of sceaux.LAWS) expect(t.act.laws[k]).toBeTruthy(); for (const k of sceaux.JOBS) expect(t.act.jobs[k]).toBeTruthy(); for (const k of sceaux.TRIALS) expect(t.act.trials[k]).toBeTruthy(); }
+  for (const t of [academieFr, academieEn]) { expect(t.seals).toHaveLength(sceaux.SEALS.length); expect(t.signs).toHaveLength(sceaux.SIGNS.length); expect(t.act.places).toHaveLength(sceaux.PLACES.length); expect(t.ranks).toHaveLength(7); for (const k of sceaux.TECHS) expect(t.act.techs[k]).toBeTruthy(); for (const k of sceaux.LAWS) expect(t.act.laws[k]).toBeTruthy(); for (const k of sceaux.JOBS) expect(t.act.jobs[k]).toBeTruthy(); for (const k of sceaux.RELICS) expect(t.act.relics[k]).toHaveLength(3); for (const k of sceaux.FORMS) expect(t.act.forms[k]).toBeTruthy(); expect(t.act.districts).toHaveLength(sceaux.DISTRICTS.length); for (const k of sceaux.TRIALS) expect(t.act.trials[k]).toBeTruthy(); }
   expect(here("../src/i18n/univers-academie.ts")).not.toMatch(/[—–]|\p{Extended_Pictographic}/u);
 });

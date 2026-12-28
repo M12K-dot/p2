@@ -22,3 +22,20 @@ export const LAWS = ["unique", "sommet", "tribut", "renverse", "silence", "faux-
 export type Law = (typeof LAWS)[number];
 export const JOBS = ["belier", "ravaudeur", "ecran"] as const;
 export type Job = (typeof JOBS)[number];
+
+export const RELICS = ["lampe", "miroir", "collier", "tambour", "masque", "sablier", "coupe", "plume"] as const;
+export type Relic = (typeof RELICS)[number];
+/** Le don d'une relique, puis sa malédiction. `rente` : par manche ; `juste` / `faux` : à chaque réponse ; `fin` : au dernier compte. */
+export const RELIC: Record<Relic, { don: { tout?: number; rente?: number; juste?: number; fin?: number; pile?: true; premier?: true }; mal: { rente?: number; faux?: number; dur?: true; tombe?: true; fin?: number; poids?: number } }> = {
+  lampe: { don: { rente: 3 }, mal: { dur: true } }, miroir: { don: { juste: 5 }, mal: { faux: 6 } }, collier: { don: { tout: 12 }, mal: { rente: 2 } }, tambour: { don: { pile: true }, mal: { poids: 2 } },
+  masque: { don: { premier: true, rente: 2 }, mal: { faux: 3 } }, sablier: { don: { fin: 22 }, mal: { fin: 8 } }, coupe: { don: { rente: 5 }, mal: { tombe: true } }, plume: { don: { juste: 4 }, mal: { rente: 1 } },
+};
+/** Force d'une frappe d'Éclair Noir, avant d'être décuplée. */
+export const BLOWS = [1, 2, 3] as const;
+export const FORMS = ["ranger", "ordonner", "regler", "calculer", "construire"] as const;
+export type Form = (typeof FORMS)[number];
+export const DISTRICTS = ["port", "marche", "gare", "palais", "stade", "lycee", "moulin", "cimetiere", "colline"] as const;
+/** Rues entre quartiers : un treillis troué, pour que chaque passage compte. */
+export const STREETS: readonly (readonly [number, number])[] = [[0, 1], [1, 2], [0, 3], [1, 4], [2, 5], [3, 4], [4, 5], [3, 6], [4, 7], [5, 8], [6, 7], [7, 8], [1, 3], [5, 7]];
+export const near = (a: number, b: number) => a === b || STREETS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+export const neighbours = (a: number) => STREETS.flatMap(([x, y]) => (x === a ? [y] : y === a ? [x] : []));

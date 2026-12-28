@@ -9,7 +9,7 @@ import type { MatchView } from "@/server/univers/service";
 import { useAmbiance } from "./ambiance";
 import { Art, Eleve, Fleur, paysage, plein, relique } from "./art";
 
-const SINCE = "p2-academie-depuis", ALONE = new Set(["techniques-maudites", "domaine-absolu"]);
+const SINCE = "p2-academie-depuis", ALONE = new Set(["techniques-maudites", "domaine-absolu", "reliques-maudites", "eclair-noir"]);
 /** La fin : la brume se lève ou elle gagne, puis ce que la soirée laisse. */
 export function Finish({ v, back }: { v: MatchView; back: string }) {
   const t = useA(), e = t.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = end.reason === "egalite", won = me ? end.mine : end.won, [rest, setRest] = useState(false);

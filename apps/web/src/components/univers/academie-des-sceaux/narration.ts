@@ -5,7 +5,7 @@ import type { MatchView } from "@/server/univers/service";
 type Ev = MatchView["log"][number]["events"][number];
 /** Remplit une phrase à trous. */
 const dire = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w)\}/g, (_, k: string) => String(v[k] ?? ""));
-const MINEURS = new Set(["frappe", "sceau-brise", "lit", "lit-rate", "frappe-juste", "frappe-avalee", "elan", "appui", "faux-pas", "touche", "duel-vide", "noeud", "blesse", "souffle", "souffle-rate", "retour", "technique", "technique-ratee", "prix", "garde", "debout", "frapper", "puiser", "rate", "manque", "dresse", "bouscule"]);
+const MINEURS = new Set(["frappe", "sceau-brise", "lit", "lit-rate", "frappe-juste", "frappe-avalee", "elan", "appui", "faux-pas", "touche", "duel-vide", "noeud", "blesse", "souffle", "souffle-rate", "retour", "technique", "technique-ratee", "prix", "garde", "debout", "frapper", "puiser", "rate", "manque", "dresse", "bouscule", "prend", "trop-tard", "purifie", "purifie-rate", "rend", "mord", "rente", "saigne", "tient", "serie-rompue", "suit", "devance", "pari-rate", "glisse", "coud", "barre", "veille", "vacille"]);
 
 /** Ce que `t` ou `x` désigne, selon le mode. */
 function cible(v: MatchView, x: Ev, t: AcademieText): string {
@@ -15,13 +15,14 @@ function cible(v: MatchView, x: Ev, t: AcademieText): string {
     case "tournoi-des-ecoles": return t.schools[k] ?? "";
     case "missions-d-exorcisme": return t.act.places[k] ?? "";
     case "combat-des-fleaux": return t.act.jobs[(v.world as sceaux.CombatView).foes[k]?.job ?? ""]?.[0] ?? "";
+    case "la-nuit-des-breches": return t.act.districts[k] ?? "";
     default: return "";
   }
 }
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function narrate(v: MatchView, events: Ev[], t: AcademieText): string[] {
   const name = (i?: number) => (i === undefined ? "" : (v.seats[i]?.short ?? "")), said = t.ev[v.mode] ?? {};
-  const all = events.flatMap((x) => { const s = said[x.k]; if (!s) return []; const w = x.x ?? ""; return [{ x, l: dire(s, { a: name(x.s), b: name(x.o), n: x.n ?? 0, t: cible(v, x, t), x: (t.act.techs[w]?.[0] ?? t.act.laws[w]?.[0] ?? (w === "frappe" ? t.act.simple : w)).toLowerCase() }).replace(/^\S/, (c) => c.toUpperCase()) }]; });
+  const all = events.flatMap((x) => { const s = said[x.k]; if (!s) return []; const w = x.x ?? ""; return [{ x, l: dire(s, { a: name(x.s), b: name(x.o), n: x.n ?? 0, t: cible(v, x, t), x: (t.act.techs[w]?.[0] ?? t.act.laws[w]?.[0] ?? t.act.relics[w]?.[0] ?? t.act.forms[w] ?? (w === "frappe" ? t.act.simple : w)).toLowerCase() }).replace(/^\S/, (c) => c.toUpperCase()) }]; });
   if (all.length <= 9) return all.map((r) => r.l);
   // à beaucoup, dix fois « X frappe » n'apprend rien : on garde ce qui change la partie, puis le joueur
   return all.filter((r) => !MINEURS.has(r.x.k) || r.x.s === v.me || r.x.o === v.me).slice(0, 12).map((r) => r.l);
@@ -38,6 +39,10 @@ export function hud(v: MatchView, t: AcademieText): string[] {
     case "techniques-maudites": { const w = v.world as sceaux.TechniquesView; return me === null ? [] : [h.life(w.agents[me]!.life, w.lifeMax), h.points(w.agents[me]!.points)]; }
     case "domaine-absolu": { const w = v.world as sceaux.DomaineView; return me === null ? [] : [h.hold(w.agents[me]!.hold, w.holdMax), h.points(w.agents[me]!.points)]; }
     case "combat-des-fleaux": { const w = v.world as sceaux.CombatView; return [h.circle(w.circle, w.circleMax)]; }
+    case "reliques-maudites": { const w = v.world as sceaux.ReliquesView; return me === null ? [] : [h.load(w.load, w.loadMax), h.points(w.agents[me]!.points)]; }
+    case "eclair-noir": { const w = v.world as sceaux.EclairView; return me === null ? [] : [h.streak(w.agents[me]!.streak, w.need), h.points(w.agents[me]!.points)]; }
+    case "transfiguration": { const w = v.world as sceaux.TransfigurationView; return [...(w.total > 1 ? [h.plague(w.at + 1, w.total)] : []), h.circle(w.circle, w.circleMax)]; }
+    case "la-nuit-des-breches": { const w = v.world as sceaux.BrechesView; return [h.lost(w.lost, w.lostMax)]; }
     default: return [];
   }
 }

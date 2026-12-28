@@ -49,3 +49,25 @@ export const medaillon = (d: string, c: string, on = false) => svg(120, 120, sce
 /** Étoile de fin : une fleur de lumière à cinq pointes courbes. */
 export const FLEUR = "M50 8C54 30 62 40 90 40 68 50 62 58 72 86 58 70 42 70 28 86 38 58 32 50 10 40 38 40 46 30 50 8Z";
 export const fleurSvg = (on: boolean, c: string = T.citron) => svg(100, 100, on ? fill(FLEUR, c, 0.28) + lueur(FLEUR, c, 4) : trait(FLEUR, "#8fc0b2", 3, 0.55));
+
+/** Les cinq formes que prend une même notion : ranger, ordonner, régler, calculer, construire. */
+export const FORME: Record<string, string> = {
+  ranger: "M14 18H42V46H14ZM58 18H86V46H58ZM14 58H42V86H14ZM58 58H86V86H58ZM22 32H34M66 32H78M22 72H34", ordonner: "M18 84V62M38 84V48M58 84V34M78 84V18M12 84H88M64 20 78 10 90 22", regler: "M12 30H88M12 52H88M12 74H88M34 22V38M64 44V60M46 66V82",
+  calculer: "M24 22V46M12 34H36M62 34H88M14 62 34 82M34 62 14 82M62 66H88M62 78H88", construire: "M50 12 86 46H14ZM22 46V86H78V46M22 66H78M50 46V66M36 66V86M64 66V86",
+};
+/** Les huit reliques : l'objet, sa matière, et ce qui brille dedans. */
+const OBJET: Record<string, (c: string) => string> = {
+  lampe: (c) => fill("M34 40H66L74 84H26Z", "#7c4a2a") + fill("M38 46H62L67 78H33Z", "#ffb35c") + fill("M50 50C60 62 58 74 50 76 42 74 40 62 50 50Z", "#fffef2") + trait("M36 40C34 14 66 14 64 40M26 84H74", c, 3.4),
+  miroir: (c) => fill(rond(50, 40, 27, 29), "#3f8fb8") + fill("M32 48C36 26 52 18 66 24 56 30 44 42 40 60Z", "#d8f4ff", 0.8) + trait(rond(50, 40, 29, 31), c, 4) + fill("M45 70H55L58 94H42Z", "#7c4a2a") + trait("M42 94H58", c, 3),
+  collier: (c) => trait("M18 22C20 66 80 66 82 22", "#e0b47c", 4) + [[20, 38], [30, 53], [44, 61], [58, 61], [71, 53], [80, 38]].map(([x, y], i) => fill(rond(x!, y!, 6), i % 2 ? "#d9483b" : "#f6c9a0")).join("") + fill("M50 62 64 78 50 94 36 78Z", c) + trait("M50 62V94M36 78H64", "#fffef2", 1.6, 0.7),
+  tambour: (c) => fill("M22 28H78L68 88H32Z", "#8a4a2c") + trait("M24 34 40 84M40 34 32 80M50 34V88M60 34 68 80M76 34 60 84", "#f6c9a0", 2.2) + fill(rond(50, 28, 29, 10), "#f3e2c4") + trait(rond(50, 28, 29, 10), c, 3.4),
+  masque: (c) => fill("M24 22C36 10 64 10 76 22 82 54 70 84 50 92 30 84 18 54 24 22Z", "#4d2d20") + fill("M32 42C38 34 46 38 46 46 40 50 34 48 32 42ZM68 42C62 34 54 38 54 46 60 50 66 48 68 42ZM40 72C46 66 54 66 60 72 54 78 46 78 40 72Z", "#fffef2") + trait("M50 16V62M30 28C38 22 44 24 48 30M70 28C62 22 56 24 52 30M28 58 38 60M72 58 62 60", c, 3),
+  sablier: (c) => fill("M28 18H72C72 40 56 44 56 50S72 60 72 82H28C28 60 44 56 44 50S28 40 28 18Z", "#17504e") + fill("M34 32H66C62 42 54 44 52 50H48C46 44 38 42 34 32ZM32 82C34 68 44 66 50 58 56 66 66 68 68 82Z", "#f6c9a0") + trait("M22 14H78M22 86H78M28 18C28 40 44 44 44 50S28 60 28 82M72 18C72 40 56 44 56 50S72 60 72 82", c, 3.4),
+  coupe: (c) => fill("M20 26H80C80 54 66 64 56 66V80H70V90H30V80H44V66C34 64 20 54 20 26Z", "#b8863c") + fill("M26 26H74C74 34 26 34 26 26Z", "#5a1a34") + trait("M20 26H80C80 54 66 64 50 66 34 64 20 54 20 26ZM50 66V80M30 90H70M34 38C36 48 42 54 48 56", c, 3),
+  plume: (c) => fill("M82 10C40 14 22 44 26 74 52 74 78 52 82 10Z", "#c2477f") + fill("M82 10C62 22 42 44 26 74 52 74 78 52 82 10Z", "#7a2f5c") + trait("M82 10C56 26 36 52 18 92M58 32 46 32M48 44 36 46M40 58 30 60M64 30 66 42M54 42 56 56M44 54 46 68", c, 2.8),
+};
+/** Une relique : maudite, elle fume ; purifiée, elle brille. */
+export const objet = (id: string, pure = false) => { const g = fondu([[0, pure ? T.citron : T.orchidee, 0.5], [1, pure ? T.citron : T.orchidee, 0]], { r: true, rr: 50 }); return svg(140, 140, `<defs>${g.def}</defs>` + fill(rond(70, 70, 69), g.url) + pose(20, 20, OBJET[id]!(pure ? T.citron : "#f0a8cc")) + (pure ? "" : trait("M34 26C26 18 38 12 30 2M104 30C112 20 100 14 108 4M112 108C122 102 116 92 128 88", T.orchidee, 2.4, 0.8))); };
+/** L'éclair noir : un cœur sombre cerné de lumière. */
+export const FOUDRE = "M58 4 26 54H46L32 96 76 40H54L70 4Z";
+export const foudreSvg = svg(100, 100, trait(FOUDRE, T.orchidee, 12, 0.35) + trait(FOUDRE, "#ff9ad0", 6) + fill(FOUDRE, "#0a0410"));

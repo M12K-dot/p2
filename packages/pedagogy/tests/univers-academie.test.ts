@@ -5,6 +5,10 @@ import type { CombatState } from "../src/univers/academie-des-sceaux/combat";
 import type { DomaineState } from "../src/univers/academie-des-sceaux/domaine";
 import type { ExorcismeState } from "../src/univers/academie-des-sceaux/exorcisme";
 import type { MissionsState } from "../src/univers/academie-des-sceaux/missions";
+import type { BrechesState } from "../src/univers/academie-des-sceaux/breches";
+import type { EclairState } from "../src/univers/academie-des-sceaux/eclair";
+import type { ReliquesState } from "../src/univers/academie-des-sceaux/reliques";
+import type { TransfigurationState } from "../src/univers/academie-des-sceaux/transfiguration";
 import type { TechniquesState } from "../src/univers/academie-des-sceaux/techniques";
 import type { TournoiState } from "../src/univers/academie-des-sceaux/tournoi";
 import { TOPICS } from "./univers-sim";
@@ -168,5 +172,80 @@ describe("Combat des Fléaux", () => {
     const s = start<CombatState>(e, 3); s.foes.forEach((f) => { f.hp = 4; }); expect(step(e, s, [0, 1, 2].map((i) => mv(i, { at: i, how: "frappe" }))).outcome).toMatchObject({ won: true, reason: "trio-tombe" });
     let t = start<CombatState>(e, 3, { variant: "jumeaux" }); t.foes[at(t, "belier")]!.hp = 1; t = step(e, t, [mv(0, hitOn(t, "belier")), mv(1, hitOn(t, "ecran"))]).state;
     expect(t.foes[at(t, "belier")]!.hp).toBe(0); t = step(e, step(e, t, []).state, []).state; expect(t.foes[at(t, "belier")]!.hp).toBeGreaterThan(0);
+  });
+});
+
+describe("Reliques Maudites", () => {
+  const e = E("reliques-maudites"), v = (s: unknown, i = 0) => e.view(s, i) as sceaux.ReliquesView;
+  const give = (s: ReliquesState, i: number, id: sceaux.Relic, pure = false) => { s.agents[i]!.bag.push({ id, topic: s.topics[0]!, pure, seen: true }); return s; };
+  it("trop de mains pour une relique : les réponses les plus nettes d'abord ; le masque passe devant tout le monde", () => {
+    const s = start<ReliquesState>(e, 4); s.copies = 1; s.altar[0]!.id = "lampe";
+    const r = step(e, s, [mv(0, { take: 0 }, 1, 0.8), mv(1, { take: 0 }, 1, 1), mv(2, { take: 0 }, 0)]); expect(r.state.agents.map((a) => a.bag.length)).toEqual([0, 1, 0, 0]); expect(kinds(r.events)).toEqual(expect.arrayContaining(["trop-tard", "rate"]));
+    give(s, 0, "masque"); expect(step(e, s, [mv(0, { take: 0 }, 1, 0.8), mv(1, { take: 0 }, 1, 1)]).state.agents[0]!.bag).toHaveLength(2);
+  });
+  it("trois charges au plus ; purifier allège, arrête le mal et garde le don", () => {
+    const s = start<ReliquesState>(e, 2); s.altar[0]!.id = "plume"; give(give(s, 0, "miroir"), 0, "tambour"); expect(v(s).load).toBe(3); expect(() => e.check(s, 0, { take: 0 })).toThrow("mains-pleines");
+    const r = step(e, s, [mv(0, { purify: 1 })]); expect(v(r.state).load).toBe(1); expect(() => e.check(r.state, 0, { purify: 1 })).toThrow("deja-pure");
+    const cup = give(start<ReliquesState>(e, 2), 0, "coupe"), pure = give(start<ReliquesState>(e, 2), 0, "coupe", true);
+    expect(step(e, cup, [mv(0, { sell: 0 }, 0)]).state.agents[0]!.bag).toHaveLength(0); expect(step(e, pure, [mv(0, { sell: 0 }, 0)]).state.agents[0]!.bag).toHaveLength(1);
+  });
+  it("le sablier paie à la fin s'il est pur, et coûte sinon ; au tombeau, la malédiction ne se lit pas d'avance", () => {
+    const end = (pure: boolean) => { const s = give(start<ReliquesState>(e, 2), 0, "sablier", pure); s.round = s.rounds; s.agents[0]!.points = 20; return step(e, s, []); };
+    expect(end(true).state.agents[0]!.points).toBe(42); expect(end(false).state.agents[0]!.points).toBe(12); expect(end(true).outcome).toMatchObject({ reason: "autel-vide" });
+    expect(v(start(e, 2, { variant: "tombeau" })).altar.every((x) => !x.known)).toBe(true); expect(v(start(e, 2)).altar.every((x) => x.known)).toBe(true);
+  });
+});
+
+describe("Éclair Noir", () => {
+  const e = E("eclair-noir"), hitWith = (force: number) => ({ act: "frapper", force }), full = (s: EclairState, i: number) => { s.agents[i]!.streak = s.r.streak; return s; };
+  it("trois parfaits de suite chargent ; un indice ralentit, une erreur éteint tout ; la frappe d'après vaut dix fois plus", () => {
+    let s = start<EclairState>(e, 2); for (let i = 0; i < 3; i++) s = step(e, s, [mv(0, hitWith(1))]).state; expect(s.agents[0]).toMatchObject({ streak: 3, points: 3 });
+    const r = step(e, s, [mv(0, hitWith(3))]); expect(r.state.agents[0]).toMatchObject({ streak: 0, points: 33, bolts: 1 });
+    s.agents[0]!.streak = 2; expect(step(e, s, [mv(0, hitWith(1), 1, 0.8)]).state.agents[0]!.streak).toBe(1); expect(step(e, s, [mv(0, hitWith(1), 0)]).state.agents[0]!.streak).toBe(0);
+  });
+  it("détourner prend une part de l'éclair ; tenir ruine la série du voleur", () => {
+    const s = full(start<EclairState>(e, 2), 0), cut = { act: "couper", on: 0 }; s.agents[1]!.streak = 2;
+    expect(step(e, s, [mv(0, hitWith(2)), mv(1, cut)]).state.agents.map((a) => a.points)).toEqual([10, 10]);
+    const r = step(e, s, [mv(0, { act: "tenir" }), mv(1, cut)]); expect(r.state.agents.map((a) => a.streak)).toEqual([3, 0]); expect(kinds(r.events)).toContain("feinte");
+    const t = full(start<EclairState>(e, 2, { variant: "tempete" }), 0); expect(step(e, t, [mv(0, hitWith(2)), mv(1, cut)]).state.agents.map((a) => a.points)).toEqual([0, 20]);
+  });
+  it("on ne tient pas une charge qu'on n'a pas, on ne détourne ni rien ni soi-même", () => {
+    const s = full(start<EclairState>(e, 3), 0); expect(() => e.check(s, 1, { act: "tenir" })).toThrow("pas-de-charge"); expect(() => e.check(s, 1, { act: "couper", on: 2 })).toThrow("rien-a-couper"); expect(() => e.check(s, 0, { act: "couper", on: 0 })).toThrow("soi-meme"); expect(() => e.check(s, 0, hitWith(4))).toThrow("invalide");
+  });
+});
+
+describe("Transfiguration", () => {
+  const e = E("transfiguration"), v = (s: unknown) => e.view(s, 0) as sceaux.TransfigurationView;
+  const known = (o: Parameters<typeof start>[2] = {}) => { const s = start<TransfigurationState>(e, 3, o); s.foes[0]!.order = ["ranger", "calculer", "ordonner", "calculer"]; s.seen = ["ranger"]; s.step = 0; return s; };
+  it("la question vient de la même leçon, dans la forme choisie", () => {
+    const s = known(), t = s.foes[0]!.topic.id; expect(e.demand(s, 0, { act: "suivre" })).toMatchObject({ topic: t, shape: "ranger" }); expect(e.demand(s, 0, { act: "devancer", form: "calculer" })).toMatchObject({ topic: t, shape: "calculer" });
+    expect(() => e.check(s, 0, { act: "devancer", form: "ranger" })).toThrow("forme-du-moment"); expect(() => e.check(s, 0, { act: "devancer", form: "regler" })).toThrow("invalide");
+  });
+  it("devancer juste : le triple et pas d'attaque ; faux pari : la moitié et l'assaut ; la suite ne se dit pas", () => {
+    const s = known(), good = step(e, s, [mv(0, { act: "devancer", form: "calculer" })]), bad = step(e, s, [mv(0, { act: "devancer", form: "ordonner" })]);
+    expect(s.foes[0]!.hp - good.state.foes[0]!.hp).toBe(30); expect(good.state.circle).toBe(s.circle); expect(s.foes[0]!.hp - bad.state.foes[0]!.hp).toBe(5); expect(bad.state.circle).toBe(s.circle - 1);
+    expect(v(s)).not.toHaveProperty("order"); expect(v(s).seen).toEqual(["ranger"]); expect(v(good.state).seen).toEqual(["ranger", "calculer"]);
+  });
+  it("en volte, il repart à l'envers à mi-vie ; figer le dernier gagne", () => {
+    const s = known({ variant: "volte" }); s.foes[0]!.hp = Math.ceil(s.foes[0]!.max / 2) + 5; const r = step(e, s, [mv(0, { act: "suivre" })]); expect(kinds(r.events)).toContain("volte"); expect(v(r.state)).toMatchObject({ turned: true, form: "calculer" });
+    const last = known(); last.at = last.foes.length - 1; last.foes[last.at]!.hp = 1; expect(step(e, last, [mv(0, { act: "suivre" })]).outcome).toMatchObject({ won: true, reason: "transfigure" });
+  });
+});
+
+describe("La Nuit des Brèches", () => {
+  const e = E("la-nuit-des-breches"), v = (s: unknown, i = 0) => e.view(s, i) as sceaux.BrechesView, sew = (at: number) => ({ at, how: "coudre" }), bar = (at: number) => ({ at, how: "barrer" });
+  const calm = (n = 1, o: Parameters<typeof start>[2] = {}) => { const s = start<BrechesState>(e, n, o); for (const p of s.places) p.wide = 0; return s; };
+  it("on n'agit que chez soi ou chez un voisin, jamais dans un quartier perdu", () => {
+    const s = calm(); s.agents[0]!.at = 0; expect(() => e.check(s, 0, sew(8))).toThrow("quartier-loin"); expect(e.check(s, 0, sew(1))).toEqual(sew(1)); s.places[1]!.lost = true; expect(() => e.check(s, 0, sew(1))).toThrow("quartier-perdu");
+  });
+  it("recoudre referme ; laissée seule, la brèche s'élargit puis submerge ; barrer l'empêche de passer", () => {
+    const s = calm(); s.places[4]!.wide = 1; expect(step(e, s, [mv(0, sew(4))]).state.places[4]!.wide).toBe(0); expect(step(e, s, []).state.places[4]!.wide).toBe(2);
+    s.round = 2; s.places[4]!.wide = 2; expect(kinds(step(e, s, []).events)).toContain("passe"); const held = step(e, s, [mv(0, bar(4))]); expect(kinds(held.events)).not.toContain("passe"); expect(kinds(held.events)).toContain("contenue");
+    s.places[4]!.wide = s.r.drown - 1; expect(step(e, s, []).state.places[4]!.lost).toBe(true);
+  });
+  it("tenir jusqu'à l'aube gagne, trop de quartiers perdus fait perdre ; la lune noire cache le lointain", () => {
+    const s = calm(); s.round = s.rounds; expect(step(e, s, []).outcome).toMatchObject({ won: true, reason: "nuit-tenue" });
+    const d = calm(); for (let i = 0; i < d.limit; i++) d.places[i]!.wide = d.r.drown - 1; expect(step(e, d, []).outcome).toMatchObject({ won: false, reason: "ville-noyee" });
+    const n = calm(1, { variant: "lune-noire" }); n.agents[0]!.at = 0; n.places[8]!.wide = 2; expect(v(n).places[8]!.wide).toBeNull(); expect(v(n).places[1]!.wide).toBe(0);
   });
 });

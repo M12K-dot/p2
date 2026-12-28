@@ -1,10 +1,14 @@
 import type { Engine } from "../moteur";
+import { breches } from "./breches";
 import { combat } from "./combat";
 import { domaine } from "./domaine";
+import { eclair } from "./eclair";
 import { exorcisme } from "./exorcisme";
 import { missions } from "./missions";
+import { reliques } from "./reliques";
 import { techniques } from "./techniques";
 import { tournoi } from "./tournoi";
+import { transfiguration } from "./transfiguration";
 
 export * from "./souffle";
 export type * from "./vues";
@@ -17,4 +21,8 @@ export const SCEAUX_ENGINES = {
   "academie-des-sceaux/techniques-maudites": techniques,
   "academie-des-sceaux/domaine-absolu": domaine,
   "academie-des-sceaux/combat-des-fleaux": combat,
+  "academie-des-sceaux/reliques-maudites": reliques,
+  "academie-des-sceaux/eclair-noir": eclair,
+  "academie-des-sceaux/transfiguration": transfiguration,
+  "academie-des-sceaux/la-nuit-des-breches": breches,
 } as unknown as Readonly<Record<string, Engine>>;

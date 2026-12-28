@@ -13,7 +13,7 @@ const Rules = z.object({ rounds: z.int().min(5).max(16).default(10), shortRounds
 type R = z.infer<typeof Rules>;
 type S = Socle & { r: R; pool: Topic[]; reserve: number[]; tombe: number[]; envois: number[]; recues: number[] };
 export type SolvableChoice = { act: "tache" | "effort" } | { act: "envoi"; a: number } | { act: "rachat" };
-export type SolvableView = { round: number; rounds: number; facture: number; prochaine: number; surplus: number; rachat: number; reserve: number; dette: boolean; sujets: Sujet[]; debout: number; joueurs: { reserve: number; dette: boolean }[] };
+export type SolvableView = { round: number; rounds: number; facture: number; prochaine: number; surplus: number; rachat: number; reserve: number; dette: boolean; sujets: Sujet[]; /** Peut-on faire suivre sa facture ? */ envoi: boolean; debout: number; joueurs: { reserve: number; dette: boolean }[] };
 const facture = (s: S, round = s.round) => s.r.facture + s.r.hausse * (round - 1), dette = (s: S, i: number) => s.reserve[i]! < 0;
 const sujets = (s: S) => rang(3).map((k) => s.pool[(3 * (s.round - 1) + k) % s.pool.length]!);
 
@@ -41,5 +41,5 @@ export const solvable = jeu<S, SolvableChoice, SolvableView, R>({
   },
   finie: (s) => s.reserve.filter((x) => x >= 0).length <= 1,
   bilan(s) { const up = s.reserve.map((x) => x >= 0), alone = up.filter(Boolean).length === 1; return bilan(s, { reason: !up.some(Boolean) ? "tous-en-dette" : alone ? "dernier-debout" : "encore-debout", scores: s.reserve.map((x, i) => (!s.bien[i] ? 0 : up[i] ? 100 + x : Math.max(0, 6 * s.tombe[i]!))), won: (i) => up[i]!, exploit: (i) => up[i]! && s.tombe[i] === 0 && s.reserve[i]! >= s.r.reserve }); },
-  view: (s, i) => ({ round: s.round, rounds: s.rounds, facture: facture(s), prochaine: facture(s, s.round + 1), surplus: s.r.surplus, rachat: s.r.rachat, reserve: i === null ? 0 : s.reserve[i]!, dette: i !== null && dette(s, i), sujets: sujets(s).map(sujet), debout: s.reserve.filter((x) => x >= 0).length, joueurs: s.reserve.map((reserve) => ({ reserve, dette: reserve < 0 })) }),
+  view: (s, i) => ({ round: s.round, rounds: s.rounds, facture: facture(s), prochaine: facture(s, s.round + 1), surplus: s.r.surplus, rachat: s.r.rachat, reserve: i === null ? 0 : s.reserve[i]!, dette: i !== null && dette(s, i), sujets: sujets(s).map(sujet), envoi: s.variant !== "sans-envoi", debout: s.reserve.filter((x) => x >= 0).length, joueurs: s.reserve.map((reserve) => ({ reserve, dette: reserve < 0 })) }),
 });

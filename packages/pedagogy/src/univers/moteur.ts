@@ -20,7 +20,7 @@ export type AnswerShape = (typeof SHAPES)[number];
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
 export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
-export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Monde partagé tel qu'il est au départ ; null : encore vide ; absent : cette partie ne le touche pas. */ world?: unknown };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
 export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty };
@@ -50,6 +50,11 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   resolve(s: S, moves: Move<C>[], r: Rng): { state: S; events: Ev[]; outcome: Outcome | null };
   /** Vrai si `viewer` voit, avant la fin de la manche, ce que `seat` a choisi : c'est ce qui permet de se coordonner. */
   shares?(s: S, viewer: number, seat: number): boolean;
+  /**
+   * Un mode dont les parties d'un même niveau bâtissent un seul monde. `season` : le monde de cette semaine-là ;
+   * `gift` : ce qu'une partie finie y laisse ; `add` : l'ajoute, sans dépendre de l'ordre des parties.
+   */
+  shared?: { season(week: number): number; gift(s: S): unknown; add(world: unknown, gift: unknown): unknown };
   /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
   view(s: S, seat: number | null): V;
 }

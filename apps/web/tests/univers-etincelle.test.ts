@@ -2,9 +2,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
-import { ENGINES, EXPERIENCES, beats, type generate, type EnergieView, type ExpeditionView, type InventionsView, type LaboratoireView, type RenaissanceView, type RessourcesView } from "@p2/pedagogy";
+import { ENGINES, EXPERIENCES, beats, type generate, type EnergieView, type ExpeditionView, type InventionsView, type LaboratoireView, type RenaissanceView, type RessourcesView, type CatastropheView, type ChaineView, type CivilisationView, type CommerceView, type ConseilView, type GrandeInventionView, type IndustrieView, type MarcheView, type RevolutionView } from "@p2/pedagogy";
 import { etincelleEn, etincelleFr } from "@/i18n/etincelle";
 import { complete, forced, merge } from "@/components/univers/age-de-l-etincelle/choices";
+import { villeDe } from "@/server/univers/monde";
+import { surplus } from "@/components/univers/age-de-l-etincelle/choices-cites";
 import { hud, narrate } from "@/components/univers/age-de-l-etincelle/narration";
 import { PIECE, VIGNETTE } from "@/components/univers/age-de-l-etincelle/dessins";
 import { RULE_LABELS } from "@/lib/regles-univers";
@@ -59,10 +61,19 @@ function pick(v: V): Record<string, unknown> {
     case "la-grande-expedition": { const w = v.world as ExpeditionView; if (w.packing) { const food = Math.min(w.bagMax - 3, w.steps + 1), rest = w.bagMax - food; return { sac: [food, Math.ceil(rest / 3), Math.ceil((rest - 1) / 3), Math.floor(rest / 3)] }; } const m = w.mine!; if (m.bag[0]! <= 1) return { cueillir: true }; const col = w.map[w.walkers[v.me!]!.at + 1]!; return { vers: m.exits.find((r) => { const k = col[r]!.kind; return k === null || k < 2 || k === 5 || m.bag[k - 1]! > 0; }) ?? m.exits[0]! }; }
     case "la-crise-energetique": { const w = v.world as EnergieView; return { source: top(w.sources.map((x, i) => (x.closed ? -1 : x.out - (i === 3 ? w.smoke : 0)))) }; }
     case "la-guerre-des-inventions": { const w = v.world as InventionsView, me = v.seats[v.me!]!.team, mine = w.machines[me]!.levels, foe = top(w.machines[1 - me]!.levels), k = [0, 1, 2].find((x) => beats(x, foe) && mine[x]! > 0) ?? top(mine); return w.duel ? { lancer: k } : { monter: top(mine) }; }
+    case "la-revolution-scientifique": { const m = (v.world as RevolutionView).mine!; if (m.open.includes(12)) return { vers: 12 }; return { vers: [...m.open].sort((a, b) => m.done[b]! - m.done[a]! || a % 4 - b % 4 || a - b)[0]! }; }
+    case "la-grande-invention": { const w = v.world as GrandeInventionView; return w.weak !== w.mine && w.pieces[w.mine!]!.quality >= w.effort ? { aider: w.weak } : { precision: true }; }
+    case "la-chaine-de-production": { const w = v.world as ChaineView, jam = w.stations.findIndex((x) => x.state < 0); if (jam >= 0) return { regler: jam }; const k = [4, 3, 2, 1, 0].filter((x) => !w.stations[x]!.idle && !w.stations[x]!.blocked); return k.length ? { poste: [...k].sort((a, b) => (w.stations[b]!.stock ?? 2.5) - (w.stations[a]!.stock ?? 2.5) || b - a)[0]! } : { regler: w.stations.findIndex((x) => x.state < 1) }; }
+    case "le-commerce-des-civilisations": { const w = v.world as CommerceView, me = w.traders[w.mine!]!; if (w.ready) return { batir: true }; const want = [0, 1, 2, 3, 4].filter((g) => g !== me.good && me.stock[g]! < w.need![1]), open = v.picks.flatMap((p) => { const c = p.choice as { donne?: number; veut?: number } | null; return c?.donne !== undefined && c.veut !== undefined && want.includes(c.donne) && me.stock[c.veut]! >= w.deal ? [{ donne: c.veut, veut: c.donne }] : []; }); if (open.length) return open[0]!; const give = want.length ? surplus(w, want[0]!) : null; return give === null ? { produire: true } : { donne: give, veut: want[0]! }; }
+    case "le-conseil-scientifique": { const w = v.world as ConseilView, p = w.projects[w.mine!]!; if (w.phase === "projet") return { besoin: 0, moyen: 1 }; if (w.phase === "vote") return { vote: w.projects.map((_, k) => k).filter((k) => k !== w.mine).sort((a, b) => w.projects[a]!.solid - w.projects[b]!.solid)[0]! }; const q = p.doubt.indexOf(true); return q >= 0 ? { repondre: q } : { argument: p.pillars.indexOf(Math.min(...p.pillars)) }; }
+    case "la-catastrophe": { const w = v.world as CatastropheView; return { proteger: top(w.town.map((b) => (b.hp <= 0 ? -1 : Math.max(0, b.now + (b.next ?? 0) * 0.4 - b.shield) * b.worth))) }; }
+    case "l-industrialisation": { const w = v.world as IndustrieView, low = Math.min(w.forest, w.river); return low < 30 && w.round < w.rounds - 1 ? { replanter: true } : { produire: low > 50 ? "fort" : "doux" }; }
+    case "le-marche-des-inventions": { const w = v.world as MarcheView, m = w.mine!, own = [0, 1, 2, 3].filter((k) => m.plan[k]); return own.length ? { fabriquer: own.sort((a, b) => w.fields[b]!.quote - w.fields[a]!.quote)[0]! } : { etudier: top(w.fields.map((f, k) => m.study[k]! * 10 + f.quote + (f.author === null ? 3 : 0))) }; }
+    case "la-civilisation-ultime": { const w = v.world as CivilisationView; if (w.spirit < w.spiritMax * 0.4) return { soigner: true }; if (w.stock[0]! < w.meal * 1.3) return { recolter: 0 }; const open = w.quarters.map((q, k) => ({ q, k })).filter((x) => x.q.to !== null); return Math.min(w.stock[1]!, w.stock[2]!) >= w.cost * 2 && open.length ? { batir: open.sort((a, b) => a.q.to! - a.q.work - (b.q.to! - b.q.work))[0]!.k } : { recolter: w.stock[1]! < w.stock[2]! ? 1 : 2 }; }
     default: throw new Error(v.mode);
   }
 }
-const reply = async (who: string, id: string, good: boolean): Promise<unknown> => { const t = await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } }), q = t.question as { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3 }; return answerTo(q.generator, q.seed, q.difficulty, good); };
+const reply = async (who: string, id: string, good: boolean): Promise<{ good: boolean; x: unknown }> => { const t = await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } }), q = t.question as { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3 }; try { return { good, x: answerTo(q.generator, q.seed, q.difficulty, good) }; } catch (e) { if (good) throw e; return { good: true, x: answerTo(q.generator, q.seed, q.difficulty, true) }; /* quelques exercices n'ont pas de mauvaise réponse fabriquée */ } };
 /** Une manche complète d'un joueur : regarder, choisir, répondre. Chaque vue doit pouvoir se raconter en deux langues. */
 async function turn(who: string, id: string, good: boolean, choice?: unknown): Promise<V> {
   let v = await view(who, id); speak(v);
@@ -70,7 +81,7 @@ async function turn(who: string, id: string, good: boolean, choice?: unknown): P
   if (v.step === "answer") {
     // la bonne réponse et la solution restent au serveur tant que l'élève n'a pas répondu
     expect(JSON.stringify(v)).not.toMatch(/"(expected|solution|correct|seed|skill|bot|studentId|generator)":/);
-    const out = await U.answer(u[who]!, id, v.turn, await reply(who, id, good), 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(good); v = await view(who, id); speak(v);
+    const a = await reply(who, id, good), out = await U.answer(u[who]!, id, v.turn, a.x, 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(a.good); v = await view(who, id); speak(v);
   }
   return v;
 }
@@ -131,6 +142,17 @@ describe("le reste du parcours", () => {
     for (const w of ["tom", "kim"]) { const id = await open(w, "la-crise-energetique"); expect((await turn(w, id, true)).turn).toBe(2); }
     const h = await cat.universeHub(u.kim!, F, now(), "en"); expect(h.name).toBe("The Age of the Spark"); expect(h.modes[0]!.name).toBe("The Rebirth");
   });
+  it("la ville du niveau : deux parties s'y ajoutent une seule fois chacune, un autre niveau garde la sienne", async () => {
+    const mode = "la-civilisation-ultime", town = async (w: string) => (await villeDe(u[w]!, F, mode, now()))!, sum = (x: number[]) => x.reduce((a, b) => a + b, 0), before = await town("cid"), last: { gift: number }[] = [];
+    for (const w of ["cid", "eve"]) { const { id, v } = await alone(w, mode, true); last.push(v.world as CivilisationView); await U.sync(id, tick(5)); await view(w, id); }
+    const after = await town("awa"); expect(after.city.games).toBe(before.city.games + 2); expect(sum(after.city.work) - sum(before.city.work)).toBeCloseTo(sum(last.map((x) => x.gift)), 1); expect(sum(last.map((x) => x.gift))).toBeGreaterThan(0);
+    // la partie suivante part de cette ville ; la Troisième a la sienne, vide ; une saison plus tard, une ville neuve
+    const id = await open("dia", mode), next = (await view("dia", id)).world as CivilisationView; expect(next.city.games).toBe(after.city.games); expect(sum(next.quarters.map((q) => q.work))).toBeCloseTo(sum(after.city.work), 1); expect((await town("tom")).city.games).toBe(0);
+    expect((await villeDe(u.awa!, F, mode, new Date(clock + 29 * 86_400_000)))!.city.games).toBe(0); expect(await villeDe(u.awa!, F, "la-renaissance", now())).toBeNull();
+    // droits : un élève lit la ville de son niveau et n'y écrit jamais
+    const { asUser } = await import("@p2/db"); expect(await asUser(db, u.awa!, (tx) => tx.sharedWorld.count())).toBeGreaterThan(0); expect(await asUser(db, u.tom!, (tx) => tx.sharedWorld.count())).toBe(0);
+    const row = await db.sharedWorld.findFirstOrThrow(); expect((await asUser(db, u.awa!, (tx) => tx.sharedWorld.updateMany({ where: { id: row.id }, data: { matches: 999 } }))).count).toBe(0); await expect(asUser(db, u.awa!, (tx) => tx.sharedWorld.create({ data: { modeId: row.modeId, academicLevelId: row.academicLevelId, season: 1, state: {} } }))).rejects.toThrow(); await expect(asUser(db, u.awa!, (tx) => tx.sharedWorld.deleteMany())).resolves.toMatchObject({ count: 0 });
+  }, 60_000);
   it("le sac : on part des vivres du chemin, on ajoute, et il faut le remplir", async () => {
     const id = await open("dia", "la-grande-expedition"), v = await view("dia", id), w = v.world as ExpeditionView; let d = forced(v); expect(complete(v, d)).toBe(false);
     for (let i = 0; i < 40; i++) d = merge(v, d, { ajoute: i % 4 });

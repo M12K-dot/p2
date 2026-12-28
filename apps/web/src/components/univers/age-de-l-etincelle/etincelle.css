@@ -4,7 +4,7 @@
  * d'autres couleurs : seules les variables changent. Toutes les classes d'ici commencent par « e- ».
  */
 .etincelle {
-  --basalte: #20242d; --craie-e: #f1f4ea; --ciel: #bfe0d4; --cuivre: #a94b1b; --soufre: #f3cf3c; --cinabre: #a32a22; --cobalt: #274b9f; --malachite: #17604f; --argile: #dba67c;
+  --basalte: #20242d; --craie-e: #f1f4ea; --ciel: #bfe0d4; --cuivre: #a94b1b; --soufre: #f3cf3c; --cinabre: #a32a22; --cobalt: #274b9f; --fonte: #4b515d; --malachite: #17604f; --argile: #dba67c;
   --color-white: #fbfcf6; --color-craie: #f1f4ea; --color-craie-2: #dfe8da; --color-encre: #20242d; --color-encre-2: #3a404c; --color-encre-3: #525a68; --color-trait: #a9b6a6; --color-carreau: #cfdccb; --color-marge: #a32a22;
   --color-ndop-50: #e6edf8; --color-ndop-100: #ccd9f0; --color-ndop-200: #a8bde3; --color-ndop-300: #7d99d0; --color-ndop-400: #4d6db6; --color-ndop-500: #274b9f; --color-ndop-600: #203f87; --color-ndop-700: #1a336d;
   --color-ndop-800: #20242d; --color-ndop-900: #191c24; --color-ndop-950: #12151b; --color-tableau: #20242d; --color-tableau-2: #3a404c; --color-craie-blanche: #f1f4ea; --color-craie-jaune: #f3cf3c; --color-craie-bleue: #9fc3ec; --color-craie-rose: #f0a08a;

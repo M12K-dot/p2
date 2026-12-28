@@ -7,11 +7,12 @@
 - **Univers ouvert** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
   La Mission Secrète, Infiltration. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
-- **L'Âge de l'Étincelle** (construit, pas encore ouvert) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
+- **L'Âge de l'Étincelle** (quinze modes construits, pas encore ouvert) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
   dans `packages/game/src/age-de-l-etincelle`, écrans dans `apps/web/src/components/univers/age-de-l-etincelle`, textes dans
   `apps/web/src/i18n/etincelle.ts`. Le banc `packages/game/dev/banc/scenes.mts` photographie ses scènes sans navigateur, à partir de
   vraies parties. Essais : `packages/pedagogy/tests/univers-etincelle.test.ts`, `apps/web/tests/univers-etincelle.test.ts`,
-  `apps/web/e2e/22-etincelle.mjs`. Ouverture : `publishUnivers("age-de-l-etincelle")`.
+  `apps/web/e2e/22-etincelle.mjs`. Ouverture : migration
+  `20261228060000_monde_partage`, `seedUnivers`, puis `publishUnivers("age-de-l-etincelle")`.
 
 ## Une partie
 
@@ -23,6 +24,14 @@
 
 Tout est arbitré par le serveur. La vue envoyée au navigateur ne contient ni bonne réponse, ni place d'un guerrier, ni nom réel.
 Une partie se reprend après une coupure : l'état est en base, chaque lecture fait avancer les manches dont le temps est passé.
+
+## Un monde partagé
+
+Un moteur peut déclarer `shared` : toutes les parties d'un mode, pour un même niveau et une même saison, bâtissent alors un seul
+monde (table `shared_worlds`). La partie le lit au départ et y ajoute ce que les élèves ont bâti quand elle finit, dans la même
+transaction que la fin : une seule fois, dans n'importe quel ordre. `La Civilisation ultime` s'en sert, avec des saisons de quatre
+semaines. Une nouvelle saison ouvre une ville neuve ; l'ancienne reste en base. Un élève ne lit que le monde de son niveau et n'y
+écrit jamais. Une partie qui réunit plusieurs niveaux ne touche aucun monde.
 
 ## Matières
 

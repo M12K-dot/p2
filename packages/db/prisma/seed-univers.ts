@@ -14,6 +14,8 @@ const EN: Record<string, string> = {
   "age-de-l-etincelle": "The Age of the Spark",
   "age-de-l-etincelle/la-renaissance": "The Rebirth", "age-de-l-etincelle/le-laboratoire": "The Laboratory", "age-de-l-etincelle/la-course-aux-ressources": "The Race for Resources",
   "age-de-l-etincelle/la-grande-expedition": "The Great Expedition", "age-de-l-etincelle/la-crise-energetique": "The Energy Crisis", "age-de-l-etincelle/la-guerre-des-inventions": "The War of Inventions",
+  "age-de-l-etincelle/la-revolution-scientifique": "The Scientific Revolution", "age-de-l-etincelle/la-grande-invention": "The Great Invention", "age-de-l-etincelle/la-chaine-de-production": "The Production Line",
+  "age-de-l-etincelle/le-commerce-des-civilisations": "The Trade of Civilisations", "age-de-l-etincelle/le-conseil-scientifique": "The Scientific Council", "age-de-l-etincelle/la-catastrophe": "The Catastrophe", "age-de-l-etincelle/l-industrialisation": "Industrialisation", "age-de-l-etincelle/le-marche-des-inventions": "The Market of Inventions", "age-de-l-etincelle/la-civilisation-ultime": "The Ultimate Civilisation",
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 

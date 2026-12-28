@@ -60,3 +60,6 @@ export function beams(word: string, o: { u?: number; fill?: string; ink?: string
   const line = (color: string, k: number) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f(k * u)}" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="2.2"/>`;
   return { body: line(ink, 1.75) + line(fill, 1.15) + dots.filter(([a, z]) => { const k = `${f(a)}/${f(z)}`; return seen.has(k) ? false : !!seen.add(k); }).map(([a, z]) => c(a, z, u * 0.26, rivet, 0)).join(""), w, h: 10.6 * u };
 }
+
+/** Une fente dans un mur ou une colonne, à poser par-dessus : rien d'autre que la cassure. */
+export const FENTE = svg(100, 100, b("M54 2 40 30 56 44 38 66 52 78 44 98 60 76 47 65 66 44 50 30Z", M.basalte, 2) + t("M56 44 74 52M38 66 22 62M40 30 28 24", M.basalte, 4) + g(52, 8, 45, 26, 2) + g(60, 46, 48, 60, 2));

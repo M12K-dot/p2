@@ -1,9 +1,10 @@
 import type { EnergieView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "@p2/pedagogy/client";
 import type { etincelleFr } from "@/i18n/etincelle";
 import type { MatchView } from "@/server/univers/service";
+import { MINOR_SUITE, hudSuite, lineSuite } from "./narration-suite";
 
 export type T = typeof etincelleFr;
-type Ev = MatchView["log"][number]["events"][number];
+export type Ev = MatchView["log"][number]["events"][number];
 /** 1,4 en français, 1.4 en anglais. */
 export const dec = (t: T, n: number) => { const x = String(Math.round(n * 10) / 10); return t.colon.startsWith(":") ? x : x.replace(".", ","); };
 /** L'énergie se compte en dizaines : 35 se lit mieux que 3,5. */
@@ -34,7 +35,7 @@ export function narrate(v: MatchView, events: Ev[], t: T): string[] {
       case "la-guerre-des-inventions": { const team = t.lobby.team[o]!; switch (x.k) {
         case "monte": return e.monte(a, t.mechs[k]!); case "arme": return e.arme(a, t.mechs[k]!); case "blinde": return e.blinde(a); case "grippe": return e.grippe(a); case "niveau": return e.niveau(team, t.mechs[k]!, n); case "muet": return e.muet(team); case "lance": return e.lance(team, t.mechs[k]!); case "domine": return e.domine(team, t.mechs[k]!); case "choc": return e.choc(team, n); case "duel": return e.duel;
       } return null; }
-      default: return null;
+      default: return lineSuite(v, x, a, t);
     }
   };
   // dans une grande classe, dix fois « X rapporte du bois » n'apprend rien : on garde ce qui change la partie, puis le joueur
@@ -43,7 +44,7 @@ export function narrate(v: MatchView, events: Ev[], t: T): string[] {
   return all.filter((r) => !MINOR.has(r.x.k) || r.x.s === v.me).slice(0, 12).map((r) => r.l);
 }
 const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
-const MINOR = new Set(["recolte", "recolte-rate", "souffle", "souffle-rate", "marteau", "marteau-rate", "geste", "geste-rate", "deborde", "recule", "lecture", "lecture-ratee", "creuse", "creuse-rate", "troc", "troc-rate", "fanion", "attend", "cueille", "cueille-rate", "egare", "outil", "sans-outil", "avance", "courant", "panne", "economie", "economie-ratee", "monte", "arme", "blinde", "grippe"]);
+const MINOR = new Set(["recolte", "recolte-rate", "souffle", "souffle-rate", "marteau", "marteau-rate", "geste", "geste-rate", "deborde", "recule", "lecture", "lecture-ratee", "creuse", "creuse-rate", "troc", "troc-rate", "fanion", "attend", "cueille", "cueille-rate", "egare", "outil", "sans-outil", "avance", "courant", "panne", "economie", "economie-ratee", "monte", "arme", "blinde", ...MINOR_SUITE]);
 
 /** L'état de la partie en deux ou trois mesures, sous le nom du mode. */
 export function hud(v: MatchView, t: T): string[] {
@@ -56,6 +57,6 @@ export function hud(v: MatchView, t: T): string[] {
     case "la-grande-expedition": { const w = v.world as ExpeditionView; return w.packing ? [h.packing] : me === null || !w.mine ? [] : [`${h.food} ${w.mine.bag[0]}`, h.stage(w.walkers[me]!.at + 1, w.steps + 1)]; }
     case "la-crise-energetique": { const w = v.world as EnergieView; return [`${h.moral} ${w.moral}/${w.moralMax}`, h.need(watt(w.need)), h.stored(watt(w.stored))]; }
     case "la-guerre-des-inventions": { const w = v.world as InventionsView, mine = me === null ? 0 : v.seats[me]!.team; return [w.duel ? h.duel : h.shop, ...[mine, 1 - mine].map((k) => `${t.lobby.team[k]!.split(" ").at(t.colon.startsWith(":") ? 0 : -1)} ${w.machines[k]!.hull}`)]; }
-    default: return [];
+    default: return hudSuite(v, t);
   }
 }

@@ -1,25 +1,31 @@
 "use client";
-import type { ReactNode } from "react";
-import type { EnergieView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "@p2/pedagogy/client";
+import type { CommerceView, EnergieView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "@p2/pedagogy/client";
 import type { Objet as ObjetKey } from "@p2/game/src/age-de-l-etincelle/objets";
 import { useLocale } from "@/i18n/client";
 import { useE } from "@/i18n/etincelle-client";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
 import { Objet } from "./art";
+import { Detail, Keys, type Draft, type Opt } from "./choices-outils";
+import { surplus } from "./choices-cites";
+import { choicesSuite } from "./choices-suite";
 import { cap } from "./mots";
 import { dec, watt } from "./narration";
 
-export type Draft = Record<string, unknown> | null;
+export type { Draft };
 const full = (x: number[]) => x.reduce((a, b) => a + b, 0);
 /** Ce que la scène a touché, complété par ce qui était déjà choisi. */
 export function merge(v: MatchView, old: Draft, touch: unknown): Draft {
   const c = touch as Record<string, unknown>;
   if (v.mode === "la-grande-expedition" && "ajoute" in c) { const w = v.world as ExpeditionView, bag = [...((old?.sac as number[] | undefined) ?? [0, 0, 0, 0])]; if (full(bag) < w.bagMax) bag[c.ajoute as number]!++; return { sac: bag }; }
+  // au port, la scène montre ce qu'on veut : on donne d'abord ce qu'on a le plus ; au conseil, le projet se compose en deux touches
+  if (v.mode === "le-commerce-des-civilisations" && "veut" in c && !("donne" in c)) return { veut: c.veut, donne: surplus(v.world as CommerceView, c.veut as number) ?? (v.world as CommerceView).mine };
+  if (v.mode === "le-conseil-scientifique" && ("besoin" in c || "moyen" in c)) return { ...(old && ("besoin" in old || "moyen" in old) ? old : {}), ...c };
   return c;
 }
 export function complete(v: MatchView, d: Draft): boolean {
   if (!d) return false;
+  if (v.mode === "le-conseil-scientifique" && ("besoin" in d || "moyen" in d)) return "besoin" in d && "moyen" in d;
   return "sac" in d ? full(d.sac as number[]) === (v.world as ExpeditionView).bagMax : true;
 }
 /** Le choix de départ : rien, sauf pour le sac, où les vivres du chemin sont déjà posés. */
@@ -28,19 +34,6 @@ export function forced(v: MatchView): Draft {
   const w = v.world as ExpeditionView; return w.packing ? { sac: [Math.min(w.steps, w.bagMax), 0, 0, 0] } : null;
 }
 
-type Opt = { key: string; label: string; note?: string; on: boolean; choice: Draft; off?: boolean; icon?: ObjetKey };
-function Keys({ list, set, label }: { list: Opt[]; set: (d: Draft) => void; label?: string }) {
-  return (
-    <div>{label ? <p className="mb-1.5 text-sm font-bold text-encre-2">{label}</p> : null}
-      <div role="group" aria-label={label} className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
-        {list.map((o) => <button key={o.key} type="button" disabled={o.off} aria-pressed={o.on} onClick={() => set(o.choice)} className="e-touche">{o.icon ? <Objet k={o.icon} className="w-9 shrink-0" /> : null}<span className="min-w-0">{o.label}{o.note ? <span className="block text-xs leading-tight font-normal">{o.note}</span> : null}</span></button>)}
-      </div></div>
-  );
-}
-/** Ce que l'on s'apprête à faire : le geste, la leçon demandée, et ce que ça change. */
-const Detail = ({ icon, title, sub, children }: { icon?: ObjetKey; title: string; sub?: string; children?: ReactNode }) => (
-  <div key={title} className="e-dalle e-leve flex min-h-[5.2rem] items-center gap-3 px-4 py-2.5">{icon ? <Objet k={icon} className="w-14 shrink-0" /> : null}<div className="min-w-0"><p className="e-titre text-xl">{title}</p>{sub ? <p className="leading-snug font-bold text-[var(--cobalt)]">{sub}</p> : null}{children ? <p className="text-sm leading-snug">{children}</p> : null}</div></div>
-);
 const MAT: ObjetKey[] = ["bois", "pierre", "argile"], WORK: ObjetKey[] = ["foyer", "abri", "outils", "four", "phare"], KIND: ObjetKey[] = ["bois", "cuivre", "charbon", "sel", "etincelite"], BAG: ObjetKey[] = ["vivres", "cordes", "lampes", "remedes"], LIEU: ObjetKey[] = ["plaine", "foret", "gorge", "grotte", "marais", "region"], SRC: ObjetKey[] = ["moulin", "miroirs", "barrage", "centrale"], TOWN: ObjetKey[] = ["marche", "ateliers", "maisons", "ecole", "puits", "hopital"], MECH: ObjetKey[] = ["levier", "engrenage", "vapeur"];
 /** Rang et place d'un terrain, pour le nommer sans voir la carte. */
 const spot = (i: number) => { let k = i, row = 0; for (const n of [3, 4, 5, 4, 3]) { if (k < n) break; k -= n; row++; } return [row + 1, k + 1] as const; };
@@ -94,7 +87,7 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
         <Keys label={t.play.list} set={set} list={[...t.mechs.map((x, i): Opt => ({ key: String(i), icon: MECH[i], label: cap(x), note: `${brief(w.mechs[i]!.subject)}, ${low(a.level(dec(t, levels[i]!)))}`, on: (w.duel ? l : m) === i, choice: w.duel ? { lancer: i } : { monter: i } })), ...(w.duel ? [{ key: "p", icon: "blindage" as const, label: a.parry, note: brief(w.shield.subject), on: !!d?.parer, choice: { parer: true } }] : [])]} />
         <p className="text-sm leading-snug"><b>{t.lobby.team[1 - me]}{t.colon}</b>{t.mechs.map((x, i) => `${x} ${dec(t, foe[i]!)}`).join(", ")}.</p></>;
     }
-    default: return null;
+    default: return choicesSuite({ v, d, set, t, brief, sub, tap });
   }
 }
 const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);

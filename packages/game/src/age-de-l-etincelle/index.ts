@@ -9,6 +9,15 @@ const SCENES = {
   "la-grande-expedition": () => import("./route").then((x) => x.RouteScene),
   "la-crise-energetique": () => import("./reseau").then((x) => x.ReseauScene),
   "la-guerre-des-inventions": () => import("./duel").then((x) => x.DuelScene),
+  "la-revolution-scientifique": () => import("./arbre").then((x) => x.ArbreScene),
+  "la-grande-invention": () => import("./machine").then((x) => x.MachineScene),
+  "la-chaine-de-production": () => import("./chaine").then((x) => x.ChaineScene),
+  "le-commerce-des-civilisations": () => import("./port").then((x) => x.PortScene),
+  "le-conseil-scientifique": () => import("./conseil").then((x) => x.ConseilScene),
+  "la-catastrophe": () => import("./ville").then((x) => x.VilleScene),
+  "l-industrialisation": () => import("./vallee").then((x) => x.ValleeScene),
+  "le-marche-des-inventions": () => import("./halle").then((x) => x.HalleScene),
+  "la-civilisation-ultime": () => import("./cite").then((x) => x.CiteScene),
 } as const;
 
 /** Monte la scène d'un mode dans `parent`. Phaser et la scène ne sont chargés qu'ici, à la demande. */

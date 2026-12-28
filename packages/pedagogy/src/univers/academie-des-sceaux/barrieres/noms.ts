@@ -13,6 +13,18 @@ export type Affrontement = (typeof AFFRONTEMENTS)[number];
 export type Acte = Affrontement | "mission" | "aller";
 /** Ceux qui visent quelqu'un. */
 export const VISE: readonly Acte[] = ["duel", "equipe"];
+/** Ce qu'on ne fait qu'en campagne. */
+export const MISSIONS = ["chantier", "enquete", "sauvetage"] as const;
+export type Mission = (typeof MISSIONS)[number];
+/** Toutes les épreuves d'une campagne. */
+export const EPREUVES = ["mission", ...AFFRONTEMENTS, "aller", ...MISSIONS, "evasion", "roi"] as const;
+export type Epreuve = (typeof EPREUVES)[number];
+/** Ce que deux joueurs peuvent se proposer, sans messagerie. */
+export const ACCORDS = ["alliance", "treve", "partage"] as const;
+export type Accord = (typeof ACCORDS)[number];
+/** Les façons d'ouvrir une campagne. */
+export const FORMATS = ["AMIS", "CLASSE", "INTERCLASSES", "ETABLISSEMENTS", "OUVERTE"] as const;
+export type Format = (typeof FORMATS)[number];
 export const HANDICAPS = ["sans-indice", "plus-dur", "mise"] as const;
 export type Handicap = (typeof HANDICAPS)[number];
 /** Les modèles de règles qu'un joueur peut proposer. Jamais de texte libre. */

@@ -3,17 +3,20 @@
  * qui refuse ce qui est contraire, impossible à appliquer ou trop tardif.
  */
 import { AFFRONTEMENTS, LOIS, VICTOIRES, type Affrontement, type Loi, type Victoire } from "./noms";
+import type { Rng } from "../../../rng";
 import type { Reglages } from "./reglages";
 
 export type Valeurs = { /** Colonies, par place dans la liste. */ a?: number; b?: number; /** Nombre : plafond de don, seuil d'entrée. */ n?: number; epreuve?: Affrontement; victoire?: Victoire };
+/** Ce qu'une loi en vigueur a de commun, en partie rapide comme en campagne. */
+export type LoiLue = { code: Loi; v: Valeurs };
 export type LoiActive = { code: Loi; v: Valeurs; par: number; /** Dernière manche ou dernier jour ; null : jusqu'à la fin. */ fin: number | null };
 export type Contexte = {
-  reglages: Pick<Reglages, "lois" | "ouverts">; actives: readonly LoiActive[]; colonies: number; /** Rues qui existent déjà. */ relie(a: number, b: number): boolean;
+  reglages: Pick<Reglages, "lois" | "ouverts">; actives: readonly LoiLue[]; colonies: number; /** Rues qui existent déjà. */ relie(a: number, b: number): boolean;
   /** Points que l'auteur peut dépenser. */ dispo: number; /** Meilleur total de la partie. */ sommet: number; /** Manches ou jours restants. */ reste: number; /** Le plus petit reste où écrire a un sens. */ tard: number; /** Remise de l'auteur. */ remise?: number;
 };
 export type RefusLoi = "loi-fermee" | "points-insuffisants" | "loi-trop-tard" | "loi-valeurs" | "loi-deja" | "loi-contraire" | "loi-impossible";
 export const cout = (c: Pick<Contexte, "reglages" | "remise">, code: Loi) => Math.max(0, c.reglages.lois[code].cout - (c.remise ?? 0));
-export const actives = (l: readonly LoiActive[], code: Loi) => l.filter((x) => x.code === code);
+export const actives = <T extends LoiLue>(l: readonly T[], code: Loi) => l.filter((x) => x.code === code);
 export const DON_MAX = 50, SEUIL_MAX = 150;
 const place = (x: unknown, n: number): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0 && x < n;
 
@@ -46,4 +49,13 @@ export function controler(code: unknown, raw: unknown, c: Contexte): { ok: true;
   // une porte que personne ne pourrait passer, ou plus aucune colonie libre d'accès
   if (k === "seuil" && (v.n! > c.sommet || new Set([...same.filter((x) => x.v.n! > 0).map((x) => x.v.a), v.a]).size >= c.colonies)) return non("loi-impossible");
   return { ok: true, code: k, v, cout: cout(c, k), relire: r.relire };
+}
+
+/** Une règle qu'un guerrier de l'arène peut écrire : au hasard, parmi celles que le contrôle accepte. */
+export function proposer(c: Contexte, ici: number, r: Rng): { code: Loi; v: Valeurs } | undefined {
+  for (const code of r.shuffle(LOIS)) {
+    const v: Valeurs = { a: code === "passage" || code === "mission" ? ici : r.int(0, c.colonies - 1), b: r.int(0, c.colonies - 1), n: code === "transfert" ? 20 : 20 * r.int(1, 4), epreuve: r.pick(AFFRONTEMENTS), victoire: r.pick(VICTOIRES) }, x = controler(code, v, c);
+    if (x.ok) return { code: x.code, v: x.v };
+  }
+  return undefined;
 }

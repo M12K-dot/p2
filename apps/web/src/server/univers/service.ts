@@ -75,7 +75,7 @@ export async function openMode(tx: Tx, universe: string, code: string) {
   if (!mode || !engineOf(universe, code)) throw new LearningError(404, "Mode introuvable.");
   return mode;
 }
-async function pay(tx: Tx, userId: string, now: Date, lang: Lang) {
+export async function pay(tx: Tx, userId: string, now: Date, lang: Lang) {
   try { await consumeActivity(tx, userId, now); } catch (e) { if (e instanceof QuotaExceeded) throw new LearningError(402, quotaMessage(e, lang)); throw e; }
 }
 
@@ -330,7 +330,7 @@ const botChoice = (e: Engine, s: Secret, seed: number, turn: number, seat: numbe
 // ───────── jouer ─────────
 
 const refuse = (e: unknown, lang: Lang): never => { if (e instanceof RuleError) throw new LearningError(409, RULE_TEXT[e.code]?.[lang === "en" ? 1 : 0] ?? T(lang)("Ce choix n'est pas possible maintenant.", "That choice isn't possible right now.")); throw e; };
-const RULE_TEXT: Record<string, [string, string]> = {
+export const RULE_TEXT: Record<string, [string, string]> = {
   "ressort-ferme": ["Le ressort est encore protégé : brise d'abord deux points.", "The mainspring is still covered: break two points first."], "deja-brise": ["Celui-là est déjà brisé.", "That one is already broken."],
   "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cette salle n'est pas voisine.", "That room isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
   "rien-a-fuir": ["Personne ne te cherche : avance.", "Nobody is looking for you: move on."], "soi-meme": ["Choisis quelqu'un d'autre que toi.", "Pick someone other than yourself."], "deja-connu": ["Tu connais déjà son camp.", "You already know their camp."],

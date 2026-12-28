@@ -1,11 +1,13 @@
 /** Alliances et accords : des propositions toutes prêtes, que l'autre accepte ou refuse. */
+/** Le strict nécessaire : la partie rapide compte des sièges, la campagne des identifiants. */
+export type Groupe<J> = { membres: J[] };
 export type Alliance = { id: number; membres: number[]; /** Manche ou jour de création. */ depuis: number };
 export type Offre = { de: number; a: number; /** Expire après cette manche. */ jusqua: number };
-export const allianceDe = (all: readonly Alliance[], i: number) => all.find((a) => a.membres.includes(i)) ?? null;
-export const allies = (all: readonly Alliance[], a: number, b: number) => a !== b && !!allianceDe(all, a)?.membres.includes(b);
+export const allianceDe = <J, A extends Groupe<J>>(all: readonly A[], i: J): A | null => all.find((a) => a.membres.includes(i)) ?? null;
+export const allies = <J>(all: readonly Groupe<J>[], a: J, b: J): boolean => a !== b && !!allianceDe(all, a)?.membres.includes(b);
 export type Refus = "soi-meme" | "deja-allies" | "alliance-pleine" | "offre-absente" | "sans-alliance" | "deux-alliances";
 /** `a` peut-il inviter `b` ? */
-export function peutInviter(all: readonly Alliance[], a: number, b: number, max: number): Refus | null {
+export function peutInviter<J>(all: readonly Groupe<J>[], a: J, b: J, max: number): Refus | null {
   if (a === b) return "soi-meme"; if (allies(all, a, b)) return "deja-allies";
   const mine = allianceDe(all, a), his = allianceDe(all, b);
   if (mine && his) return "deux-alliances";

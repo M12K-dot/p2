@@ -12,7 +12,7 @@ import { RuleError, asIndex, clone, drawTopics, field, levelOf, type Engine, typ
 import { alone } from "../souffle";
 import { allianceDe, allies, conclure, partage, peutInviter, rompre, type Alliance, type Offre } from "./alliances";
 import { parGroupe } from "./classements";
-import { controler, actives, type LoiActive, type Contexte, type Valeurs } from "./lois";
+import { controler, actives, proposer, type LoiActive, type Contexte, type Valeurs } from "./lois";
 import { AFFRONTEMENTS, COLONIES, EVENEMENTS, HANDICAPS, LOIS, OBJECTIFS, PROFILS, type Acte, type Affrontement, type Colonie, type Evenement, type Handicap, type Loi, type Objectif, type Profil } from "./noms";
 import { CIBLE, atteint, avancee, compteurs, noter, type Compteurs } from "./objectifs";
 import { conditions, duel, gain, part, reussi, valeur, type Reponse } from "./points";
@@ -82,16 +82,6 @@ function verifier(s: BarrieresState, i: number, raw: unknown): BarrieresChoice {
 }
 const contexteCout = (s: BarrieresState, i: number, code: Loi) => Math.max(0, s.g.lois[code].cout - (contexte(s, i).remise ?? 0));
 
-/** Des règles à essayer, pour un guerrier de l'arène. */
-function idee(s: BarrieresState, i: number, r: Rng): BarrieresChoice["loi"] | undefined {
-  const n = s.zones.length, here = s.joueurs[i]!.colonie;
-  for (const code of r.shuffle(LOIS)) {
-    const v: Valeurs = { a: code === "passage" || code === "mission" ? here : r.int(0, n - 1), b: r.int(0, n - 1), n: code === "transfert" ? 20 : 20 * r.int(1, 4), epreuve: r.pick(AFFRONTEMENTS), victoire: r.pick(["territoires", "alliance", "savoir"] as const) }, c = controler(code, v, contexte(s, i));
-    if (c.ok) return { code: c.code, v: c.v };
-  }
-  return undefined;
-}
-
 export const barrieres: Engine<BarrieresState, BarrieresChoice, BarrieresView, R> = {
   rules: BarrieresRules, variants: ["barrieres", "brouillard"], seats: { min: 2, max: 40, fill: 9 }, teams: 0,
   setup(o) {
@@ -125,7 +115,7 @@ export const barrieres: Engine<BarrieresState, BarrieresChoice, BarrieresView, R
     if (offer && r.next() < 0.6) out.pol = { k: "accepter", on: offer.de };
     else if (!allianceDe(s.alliances, i) && here.length && r.next() < 0.2) { const on = r.pick(here); if (!peutInviter(s.alliances, i, on, s.g.alliances.membres)) out.pol = { k: "inviter", on }; }
     else if (allianceDe(s.alliances, i) && s.round > s.rounds * 0.6 && r.next() < 0.06) out.pol = { k: "rompre" };
-    if (dispo(j) >= 80 && r.next() < 0.55) { const l = idee(s, i, r); if (l) out.loi = l; }
+    if (dispo(j) >= 80 && r.next() < 0.55) { const l = proposer(contexte(s, i), s.joueurs[i]!.colonie, r); if (l) out.loi = l; }
     const alone_ = !here.length && !mates.length, go = s.zones.map((_, k) => k).filter((k) => k !== z && passe(s, i, k)), rich = [...here].sort((a, b) => vaut(s, b) - vaut(s, a))[0], calm = treve(s, z), x = r.next();
     if (go.length && (s.zones[z]!.fermee || (s.annonce?.k === "maree" && s.annonce.colonie === z) || (alone_ && x < 0.35) || x < 0.1)) return { ...out, act: "aller", to: r.pick(go) };
     if (s.zones[z]!.relique && !j.relique && x < 0.3) return { ...out, act: "capture" };

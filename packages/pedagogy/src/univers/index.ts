@@ -31,7 +31,7 @@ export { SHOPS, type Shop, type TraitreView } from "./furtif/traitre";
 export type { SurvivantView } from "./furtif/survivant";
 export { CHAMPIONS, MOVES, STANCES, worth, type ConseilView, type Stance, type Thrust } from "./furtif/conseil";
 export type { VolView } from "./furtif/vol";
-export { ACTS, EDGE, FRONTS, type BatailleView, type Front } from "./furtif/bataille";
+export { ACTS, EDGE, FRONTS, type BatailleChoice, type BatailleView, type Front } from "./furtif/bataille";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {

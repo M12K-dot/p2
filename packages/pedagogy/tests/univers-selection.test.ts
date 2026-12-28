@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "../src/rng";
 import { ENGINES, RuleError, SELECTION, engineOf, reach, type Engine, type Ev, type Move } from "../src/univers";
-import type { CentView, ClassementView, DeuxView, EgosView, PremiereView, TroisView } from "../src/univers";
+import { stepLevel } from "../src/univers";
+import type { CentView, ClassementView, DeuxView, DoubleView, EgosView, EveilView, PacteView, PremiereView, PuitsView, RoiView, TroisView, VolView } from "../src/univers";
 import { TOPICS, play } from "./univers-sim";
 
 const get = (m: string) => engineOf("selection", m)!;
@@ -107,6 +108,103 @@ describe("Classement des Égos", () => {
     expect([1, 2, 3].map((d) => e.demand(s, 0, { defi: d })!.difficulty)).toEqual([1, 2, 3]);
   });
   it("seul le haut de l'échelle est qualifié", () => { for (let seed = 1; seed < 9; seed++) { const { outcome } = play(e, { seed, seats: 10, skill: 0.6 }); expect(outcome.results.filter((r) => r.won)).toHaveLength(3); expect(outcome.results.map((r) => r.rank).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); } });
+});
+
+describe("Roi contre Tous", () => {
+  const e = get("roi-contre-tous"), v = (s: unknown, i: number | null = 0) => e.view(s, i) as RoiView, hold = (t = 0) => ({ act: "garde", terrain: t }), storm = { act: "assaut" }, wind = { act: "elan" };
+  it("un guerrier règne d'abord, le joueur est en tête de file ; avec la couronne, c'est lui le roi", () => {
+    const s = setup(e, 8); expect(v(s).king).not.toBe(0); expect(v(s)).toMatchObject({ role: "ligne", shards: 3, front: 3, offers: [] }); expect(v(s).queue[0]).toBe(0);
+    const k = setup(e, 8, { variant: "couronne" }); expect(v(k)).toMatchObject({ role: "roi", king: 0 }); expect(v(k).offers).toHaveLength(3); expect(code(() => e.check(k, 0, { act: "assaut" }))).toBe("invalide"); expect(code(() => e.check(k, 0, { act: "garde" }))).toBe("invalide");
+  });
+  it("le roi choisit le prochain terrain ; juste, il tient ; faux, sa couronne se casse, et le premier assaut réussi prend le trône", () => {
+    let s = setup(e, 8, { variant: "couronne" }); const next = v(s).offers[2]!, [a, b, c] = v(s).queue as [number, number, number];
+    const one = step(e, s, { 0: [hold(2), true], [a]: [storm, true], [b]: [storm, true], [c]: [storm, true] }); expect(v(one.state).shards).toBe(3); expect(v(one.state).topic).toBe(next.topic); expect(has(one.events, "tient", 0)).toBe(true);
+    s = step(e, s, { 0: [hold(), false], [a]: [storm, false], [b]: [storm, true], [c]: [storm, true] }).state; expect(v(s).shards).toBe(1);
+    const [x, y] = v(s).queue as [number, number], end = step(e, s, { 0: [hold(), false], [x]: [storm, true], [y]: [storm, true] }); expect(has(end.events, "sacre", x)).toBe(true); expect(v(end.state)).toMatchObject({ king: x, shards: 3, role: "file" }); expect(v(end.state).queue.at(-1)).toBe(0);
+  });
+  it("l'élan rend l'assaut plus fort et la question plus facile ; un défi réussi recolle une pointe", () => {
+    let s = setup(e, 8, { variant: "couronne" }); const [a] = v(s).queue as [number]; expect([wind, storm].map((c) => e.demand(s, a, c)!.difficulty)).toEqual([1, 1]); expect(e.demand(s, 0, { act: "defi", terrain: 0 })!.difficulty).toBe(2);
+    s = step(e, s, { 0: [hold(), true], [a]: [wind, true] }).state; expect(v(s).players[a]!.elan).toBe(1); s = step(e, s, { 0: [hold(), false], [a]: [storm, true] }).state; expect(v(s).shards).toBe(1);
+    const m = step(e, s, { 0: [{ act: "defi", terrain: 0 }, true] }); expect(v(m.state).shards).toBe(2); expect(has(m.events, "recolle", 0)).toBe(true);
+  });
+});
+
+describe("Zone des Repêchés", () => {
+  const e = get("zone-des-repeches"), v = (s: unknown, i: number | null = 0) => e.view(s, i) as PuitsView, up = { act: "grimper" }, leap = { act: "bondir" };
+  it("grimper vaut une prise, bondir deux ; un bond raté en fait perdre une ; la corde fait monter les deux si l'autre réussit", () => {
+    const s = setup(e, 4), at = (r: { state: unknown }, i: number) => v(r.state).players[i]!.at, go = (p: Record<number, [unknown, boolean]>) => step(e, s, { 1: [up, false], 2: [up, false], 3: [up, false], ...p });
+    expect([at(go({ 0: [up, true] }), 0), at(go({ 0: [leap, true] }), 0), at(go({ 0: [leap, false] }), 0), at(go({ 0: [up, false] }), 0)]).toEqual([2, 3, 0, 1]);
+    const alone = go({ 0: [{ corde: 1 }, true] }), both = go({ 0: [{ corde: 1 }, true], 1: [up, true] }); expect([at(alone, 0), at(alone, 1)]).toEqual([1, 2]); expect([at(both, 0), at(both, 1)]).toEqual([2, 3]);
+    expect(code(() => e.check(go({ 1: [leap, true] }).state, 0, { corde: 1 }))).toBe("au-dessus"); expect(code(() => e.check(s, 0, { corde: 0 }))).toBe("soi-meme");
+  });
+  it("la cendre repêche une fois, puis engloutit ; les portes sont comptées", () => {
+    let s = setup(e, 8); const seen: string[] = []; for (let i = 0; i < 9 && e.active(s, 0); i++) { const r = step(e, s, { 0: [up, false] }, i + 1); s = r.state; seen.push(...r.events.filter((x) => x.s === 0).map((x) => x.k)); if (r.outcome) break; }
+    expect(seen.filter((k) => k === "repeche")).toHaveLength(1); expect(seen).toContain("englouti");
+    s = setup(e, 8); expect(v(s).places).toBe(3); const all = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i, [leap, true] as [unknown, boolean]])); let out = null; for (let i = 0; i < 9 && !out; i++) { const r = step(e, s, all); s = r.state; out = r.outcome; } expect(out!.results.filter((r) => r.won)).toHaveLength(3);
+  });
+});
+
+describe("Test d'Éveil", () => {
+  const e = get("test-d-eveil"), v = (s: unknown, i: number | null = 0) => e.view(s, i) as EveilView, go = { act: "monter", voie: 0 };
+  it("plus haut, plus dur ; trois réussites de suite éveillent, et la montée suivante vaut deux paliers", () => {
+    expect([1, 5, 8, 12].map((k) => stepLevel(k, 1))).toEqual([1, 2, 2, 3]); expect(stepLevel(6, 3)).toBe(3);
+    let s = setup(e, 1); for (let i = 0; i < 3; i++) s = step(e, s, { 0: [go, true] }).state; expect(v(s).mine).toMatchObject({ at: 3, awake: true }); s = step(e, s, { 0: [go, true] }).state; expect(v(s).mine).toMatchObject({ at: 5, awake: false });
+  });
+  it("un raté coûte un souffle et fait reculer, jamais sous l'ancre ; à zéro, c'est la limite", () => {
+    let s = setup(e, 1); expect(code(() => e.check(s, 0, { act: "ancrer" }))).toBe("deja-ancre"); expect(code(() => e.check(s, 0, { act: "souffler" }))).toBe("souffle-plein");
+    for (const c of [go, go, { act: "ancrer" }]) s = step(e, s, { 0: [c, true] }).state; expect(v(s).mine).toMatchObject({ at: 2, anchor: 2, awake: true });
+    const r = step(e, s, { 0: [go, false] }); expect(v(r.state).mine).toMatchObject({ at: 2, hearts: 2, awake: false }); const rest = step(e, r.state, { 0: [{ act: "souffler" }, true] }); expect(e.demand(r.state, 0, { act: "souffler" })).toBeNull(); expect(v(rest.state).mine).toMatchObject({ hearts: 3, rests: 1 });
+    const end = step(e, step(e, r.state, { 0: [go, false] }).state, { 0: [go, false] }); expect(has(end.events, "limite", 0)).toBe(true); expect(end.outcome).not.toBeNull();
+  });
+  it("au-dessus du sixième palier, une réponse juste avec indice ne passe pas", () => {
+    let s = setup(e, 1); while (v(s).mine!.at < 6) s = step(e, s, { 0: [go, true] }).state; expect(v(s).mine!.bare).toBe(true);
+    const r = e.resolve(s, [{ seat: 0, choice: go, score: 1, strength: 0.75 }], new Rng(1)); expect(has(r.events, "indice", 0)).toBe(true); expect((r.state as { players: { hearts: number }[] }).players[0]!.hearts).toBe(2);
+  });
+});
+
+describe("Vol de Talent", () => {
+  const e = get("vol-de-talent"), v = (s: unknown, i = 0) => e.view(s, i) as VolView, hit1 = (tech: string | null = null) => ({ act: "attaque", tech }), block = (tech: string | null = null) => ({ act: "garde", tech });
+  const rig = (mine: string, theirs: string) => { const s = setup(e, 8) as { players: { sign: string; bag: string[]; foe: number }[] }, foe = s.players[0]!.foe; Object.assign(s.players[0]!, { sign: mine, bag: [mine] }); Object.assign(s.players[foe]!, { sign: theirs, bag: [theirs] }); return { s, foe }; };
+  const pts = (mine: string, theirs: string, a: [unknown, boolean], b: [unknown, boolean]) => { const { s, foe } = rig(mine, theirs), r = v(step(e, s, { 0: a, [foe]: b }).state); return [r.players[0]!.score, r.players[foe]!.score]; };
+  it("chaque technique fait ce qu'elle promet", () => {
+    expect(pts("seche", "plane", [hit1(), true], [hit1(), false])).toEqual([3, 0]); expect(pts("seche", "plane", [hit1("seche"), true], [hit1(), false])).toEqual([5, 0]); expect(pts("seche", "plane", [hit1(), true], [block(), true])).toEqual([1, 1]);
+    expect(pts("crochet", "plane", [hit1("crochet"), true], [block(), true])).toEqual([3, 1]); expect(pts("miroir", "plane", [block("miroir"), true], [hit1(), true])[0]).toBe(2); expect(pts("ancre", "plane", [hit1("ancre"), false], [hit1(), true])).toEqual([0, 0]);
+    expect(pts("souffle", "plane", [hit1("souffle"), false], [hit1(), false])).toEqual([1, 0]); expect(pts("seche", "brouillard", [hit1("seche"), true], [hit1("brouillard"), false])).toEqual([3, 0]);
+    const { s } = rig("plane", "seche"); s.players[0]!.bag = ["plane"]; expect(e.demand({ ...s, base: 2 }, 0, hit1("plane"))!.difficulty).toBe(1);
+  });
+  it("gagner un match copie la technique d'en face, une technique sert une fois par match, et l'on change d'adversaire", () => {
+    const { s: s0, foe } = rig("seche", "ancre"); let s: unknown = s0; s = step(e, s, { 0: [hit1("seche"), true], [foe]: [hit1(), false] }).state; expect(code(() => e.check(s, 0, hit1("seche")))).toBe("deja-servie"); expect(code(() => e.check(s, 0, hit1("miroir")))).toBe("pas-ta-technique");
+    for (let i = 0; i < 2; i++) s = step(e, s, { 0: [hit1(), true], [foe]: [hit1(), false] }).state;
+    expect(v(s).match).toBe(2); expect(v(s).bag).toEqual([{ id: "seche", used: false }, { id: "ancre", used: false }]); expect(v(s).players[0]!.wins).toBe(1); expect(v(s).foe).not.toBe(foe); expect(v(s, foe).bag.map((x) => x.id)).toContain("ancre");
+  });
+});
+
+describe("Double Élimination", () => {
+  const e = get("double-elimination"), v = (s: unknown, i: number | null = 0) => e.view(s, i) as DoubleView, shot = (tir: number, garde: number, fort = false) => ({ tir, garde, fort });
+  it("un tir juste rentre, sauf si le gardien a choisi ce coin et répond juste ; un tir appuyé passe toujours et coûte plus cher", () => {
+    const s = setup(e, 8), foe = v(s).foe!, res = (a: [unknown, boolean], b: [unknown, boolean]) => v(step(e, s, { 0: a, [foe]: b }).state).score;
+    expect(res([shot(0, 1), true], [shot(2, 1), false])).toEqual([1, 0]); expect(res([shot(0, 1), true], [shot(2, 0), true])).toEqual([0, 1]); expect(res([shot(0, 1), true], [shot(2, 0), false])).toEqual([1, 0]); expect(res([shot(0, 1, true), true], [shot(2, 0), true])).toEqual([1, 1]);
+    expect([false, true].map((f) => e.demand(s, 0, shot(0, 0, f))!.difficulty)).toEqual([1, 2]); expect(e.demand(s, 0, shot(2, 0))!.topic).toBe(TOPICS.find((t) => t.label === v(s).corners[2]!.topic)!.id);
+  });
+  it("une défaite fait descendre, deux font sortir, et il ne reste qu'une personne", () => {
+    let s = setup(e, 8), out = null, last = -1; const lost: Record<number, number> = {};
+    for (let i = 0; i < 60 && !out; i++) { const n = v(s); expect(n.high.length + n.low.length + n.gone.length).toBe(8); for (const x of n.high) expect(n.players[x]!.losses).toBe(0); for (const x of n.low) expect(n.players[x]!.losses).toBe(1); const r = step(e, s, Object.fromEntries(n.players.map((_, k) => [k, [shot(k % 3, (k + i) % 3), (k * 7 + i) % 3 > 0] as [unknown, boolean]]).filter(([k]) => e.active(s, k as number))), i + 1); for (const x of r.events) if (x.k === "gagne" || x.k === "au-souffle") { lost[x.o!] = (lost[x.o!] ?? 0) + 1; last = x.s!; } s = r.state; out = r.outcome; }
+    expect(out!.results.filter((r) => r.rank === 1).map((r) => r.seat)).toEqual([last]); expect(Object.values(lost).filter((n) => n === 2)).toHaveLength(7); expect(Math.max(...Object.values(lost))).toBe(2);
+  });
+});
+
+describe("Alliance Temporaire", () => {
+  const e = get("alliance-temporaire"), v = (s: unknown, i = 0) => e.view(s, i) as PacteView, pact = (s: unknown, i: number) => step(e, s, { 0: [{ avec: i }, true], [i]: [{ avec: 0 }, true] }).state;
+  it("deux mains tendues font un pacte sans question, et pas deux fois de suite avec la même personne", () => {
+    let s = setup(e, 6); expect(e.demand(s, 0, { avec: 2 })).toBeNull(); s = pact(s, 2); expect(v(s)).toMatchObject({ phase: "match", ally: 2 }); expect(e.shares!(s, 0, 2)).toBe(true); expect(e.shares!(s, 0, 1)).toBe(false);
+    s = step(e, s, {}).state; s = step(e, s, {}).state; expect(v(s).phase).toBe("pacte"); expect(v(s).hands).not.toContain(2); expect(code(() => e.check(s, 0, { avec: 2 }))).toBe("deja-allies");
+  });
+  it("fidèles, on partage ; un traître juste prend tout ; un traître qui se trompe donne tout ; deux traîtres brisent le pot", () => {
+    const full = step(e, pact(setup(e, 6), 2), { 0: [{ act: "ose" }, true], 2: [{ act: "ose" }, true] }).state, F = { act: "fidele" }, T = { act: "trahir" }, pot = v(full).pot, r = (a: [unknown, boolean], b: [unknown, boolean]) => { const s = step(e, full, { 0: a, 2: b }).state; return [v(s).players[0]!.score, v(s).players[2]!.score]; };
+    expect(pot).toBe(42); expect(r([F, true], [F, true])).toEqual([25, 25]); expect(r([T, true], [F, true])).toEqual([42, 4]); expect(r([T, false], [F, false])).toEqual([0, 42]); expect(r([T, true], [T, true])).toEqual([0, 0]); expect(r([T, true], [T, false])).toEqual([21, 0]);
+    expect(e.demand(full, 0, T)!.difficulty).toBe(2); expect(v(step(e, full, { 0: [T, true], 2: [F, true] }).state).players[0]!.betrayals).toBe(1);
+  });
+  it("dans l'ombre, personne ne voit qui a trahi", () => { expect(v(setup(e, 6, { variant: "ombre" })).players.every((p) => p.betrayals === null)).toBe(true); });
 });
 
 describe("La Sélection entière", () => {

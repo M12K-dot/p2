@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
-import { ENGINES, type generate, type CentView, type ClassementView, type DeuxView, type EgosView, type PremiereView, type TroisView } from "@p2/pedagogy";
+import { ENGINES, type generate, type CentView, type ClassementView, type DeuxView, type EgosView, type PremiereView, type TroisView, type DoubleView, type EveilView, type PacteView, type PuitsView, type RoiView, type VolView } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
@@ -52,18 +52,26 @@ const PICK: Record<string, (v: V) => unknown> = {
   "duel-2-contre-2": (v) => { const w = v.world as DeuxView; return w.offers.length ? { recrue: w.offers[0] } : { act: "attaque" }; },
   "duel-des-egos": (v) => { const w = v.world as EgosView; return w.phase === "forte" ? { forte: 0 } : w.phase === "dernier" ? { dernier: true } : { impose: w.hand.findIndex((c) => c.uses > 0), mise: 1 }; },
   "classement-des-egos": (v) => { const w = v.world as ClassementView; return w.mine! < w.cut ? { garde: true } : { defi: 1 }; },
+  "roi-contre-tous": (v) => { const w = v.world as RoiView; return w.role === "roi" ? { act: "garde", terrain: w.offers.length - 1 } : { act: "assaut" }; },
+  "zone-des-repeches": (v) => { const w = v.world as PuitsView; return w.ropes.length && v.turn % 3 === 0 ? { corde: w.ropes[0] } : { act: v.turn % 2 ? "bondir" : "grimper" }; },
+  "test-d-eveil": (v) => { const m = (v.world as EveilView).mine!; return m.anchors && m.at - m.anchor > 2 ? { act: "ancrer" } : { act: "monter", voie: v.turn % 2 }; },
+  "vol-de-talent": (v) => { const w = v.world as VolView; return { act: v.turn % 3 ? "attaque" : "garde", tech: w.bag.find((x) => !x.used)?.id ?? null }; },
+  "double-elimination": (v) => ({ tir: v.turn % 3, garde: (v.world as DoubleView).shot % 3, fort: v.turn % 2 === 0 }),
+  "alliance-temporaire": (v) => { const w = v.world as PacteView; return w.phase === "pacte" ? { avec: w.hands[0] } : w.phase === "match" ? { act: "ose" } : { act: "fidele" }; },
 };
-async function reply(who: string, id: string, good: boolean): Promise<unknown> {
+/** La réponse voulue ; quelques exercices n'ont pas de mauvaise réponse à inventer : on y répond juste. */
+async function reply(who: string, id: string, good: boolean): Promise<{ answer: unknown; good: boolean }> {
   const t = await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } }), q = t.question as { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3 };
-  return answerTo(q.generator, q.seed, q.difficulty, good);
+  try { return { answer: answerTo(q.generator, q.seed, q.difficulty, good), good }; } catch (x) { if (good) throw x; return { answer: answerTo(q.generator, q.seed, q.difficulty, true), good: true }; }
 }
 /** Regarder, choisir, répondre ; et vérifier au passage que rien de secret n'arrive et que tout se raconte. */
 async function turn(who: string, id: string, good: boolean): Promise<V> {
   let v = await view(who, id);
   if (v.step === "choose") { await U.choose(u[who]!, id, v.turn, PICK[v.mode]!(v), tick()); v = await view(who, id); }
   if (v.step === "answer") {
-    expect(JSON.stringify(v)).not.toMatch(/Vrainom|"skill"|"expected"|"seed"|studentId|"bot"|"solution"/i);
-    const out = await U.answer(u[who]!, id, v.turn, await reply(who, id, good), 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(good); v = await view(who, id);
+    // des clés, pas des mots : un énoncé a le droit de parler de « solution »
+    expect(JSON.stringify(v)).not.toMatch(/Vrainom|"(skill|expected|seed|studentId|bot|solution)":/);
+    const r = await reply(who, id, good), out = await U.answer(u[who]!, id, v.turn, r.answer, 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(r.good); v = await view(who, id);
   }
   for (const t of [selFr, selEn]) { hud(v, t); for (const l of v.log) { for (const e of l.events) expect(Object.keys(t.ev[v.mode]!), `${v.mode} : ${e.k}`).toContain(e.k); for (const line of narrate(v, l.events, t)) { expect(line).not.toMatch(/undefined|NaN|\bnull\b/); expect(line.trim()).not.toBe(""); } } }
   return v;
@@ -75,7 +83,7 @@ async function finish(who: string, id: string, good: (i: number) => boolean): Pr
 describe("textes", () => {
   it("chaque mode construit a sa règle, sa médaille et son couloir, dans les deux langues", () => {
     const lanes = GROUPS.flatMap(([, c]) => [...c]); expect(new Set(lanes).size).toBe(18);
-    for (const m of MODES) { expect(lanes).toContain(m); for (const t of [selFr, selEn]) { expect(t.modes[m]!.steps).toHaveLength(3); expect(t.items[m]).toBeTruthy(); expect(t.ev[m]).toBeTruthy(); for (const v of ENGINES[`${S}/${m}`]!.variants) expect(t.variants[v], `${m}/${v}`).toHaveLength(2); } }
+    for (const m of MODES) { expect(lanes).toContain(m); for (const t of [selFr, selEn]) { expect([3, 4]).toContain(t.modes[m]!.steps.length); expect(t.items[m]).toBeTruthy(); expect(t.ev[m]).toBeTruthy(); for (const v of ENGINES[`${S}/${m}`]!.variants) expect(t.variants[v], `${m}/${v}`).toHaveLength(2); } }
     // une ligne des règles le dit, et une seule : des guerriers complètent
     expect(selFr.prep.fill).toBe("Des guerriers de l'arène prennent les places libres."); expect(JSON.stringify([selFr, selEn])).not.toMatch(/\bbots?\b|blue ?lock|—|–/i);
   });

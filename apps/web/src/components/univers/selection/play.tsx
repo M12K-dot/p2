@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Verdict } from "@p2/pedagogy";
+import type { DoubleView } from "@p2/pedagogy/client";
 import type { SceneModel, SelectionMode } from "@p2/game/src/selection/plan";
 import { answerAction, chooseAction, leaveMatchAction, signalAction, startMatchAction, switchTeamAction } from "@/app/actions/univers";
 import { Countdown } from "@/components/arena/countdown";
@@ -109,7 +110,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const alert = notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null, done = v.status === "FINISHED" && !behind && !busy && !outcome, ready = v.seats.filter((s) => s.ready).length;
   const good = outcome ? outcome.verdict.score >= 0.6 : false;
   // sorti pour de bon, ou seulement en attente de ce tour : ce n'est pas la même phrase
-  const gone = v.mode === "premiere-selection" || v.mode === "duel-des-egos";
+  const gone = ["premiere-selection", "duel-des-egos", "zone-des-repeches", "test-d-eveil"].includes(v.mode) || (v.mode === "double-elimination" && (v.world as DoubleView | null)?.mine?.losses === 2);
 
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-5 py-16"><p className="large text-4xl">{p.cancelled}</p><Link href={back} className="depart mt-8">{t.end.other}</Link></main>;
   if (done) return <main><Finish v={v} /></main>;

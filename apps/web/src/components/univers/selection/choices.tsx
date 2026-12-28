@@ -1,5 +1,4 @@
 "use client";
-import type { ReactNode } from "react";
 import type { CentView, ClassementView, DeuxView, EgosView, PremiereView, Shot, TroisView } from "@p2/pedagogy/client";
 import { SIDE, WALL, reach } from "@p2/pedagogy/client";
 import { useLocale } from "@/i18n/client";
@@ -7,40 +6,32 @@ import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
 import { Bust, COLORS } from "./art";
+import { MoreChoices, forcedMore, mergeMore, readyMore } from "./choices-2";
+import { Detail, Rows, type Draft } from "./rows";
 import { useS } from "./text";
 
-export type Draft = Record<string, unknown> | null;
+export type { Draft };
 /** Ce que la scène a touché, complété par ce qui était déjà choisi. */
 export function merge(v: MatchView, old: Draft, touch: unknown): Draft {
   const c = touch as Record<string, unknown>;
   if (v.mode === "selection-des-100") return { tir: 1, ...old, ...c };
-  return c;
+  return mergeMore(v, old, c);
 }
 export function complete(v: MatchView, d: Draft): boolean {
   if (!d) return false;
   if (v.mode === "selection-des-100") return typeof d.at === "number" && typeof d.tir === "number";
   if (v.mode === "duel-des-egos") return "forte" in d || "dernier" in d || (typeof d.impose === "number" && typeof d.mise === "number");
-  return Object.keys(d).length > 0;
+  return readyMore(v, d);
 }
 /** Ce qui est déjà réglé en arrivant : un choix imposé, ou un point de départ à ajuster. */
 export function forced(v: MatchView): Draft {
   if (!v.world || v.step !== "choose") return null;
   if (v.mode === "selection-des-100") { const w = (v.world as CentView).wall; return w ? { at: aimed(w), tir: 1 } : null; }
   if (v.mode === "duel-des-egos") { const w = v.world as EgosView; if (w.phase === "dernier") return { dernier: true }; if (w.phase === "echange") { const k = w.hand.findIndex((c) => c.uses > 0); return { impose: Math.max(0, k), mise: 1 }; } }
-  return null;
+  return forcedMore(v);
 }
 /** Une visée de départ sensée : au milieu de ce qui tient encore. */
 function aimed(w: string): number { const up = Array.from({ length: WALL }, (_, i) => i).filter((i) => w[i] !== "0"); if (!up.length) return 44; const mx = up.reduce((n, i) => n + (i % SIDE), 0) / up.length, my = up.reduce((n, i) => n + Math.floor(i / SIDE), 0) / up.length; return up.sort((a, b) => Math.hypot((a % SIDE) - mx, Math.floor(a / SIDE) - my) - Math.hypot((b % SIDE) - mx, Math.floor(b / SIDE) - my))[0]!; }
-
-type Opt = { key: string; label: string; note?: string; on: boolean; choice: Draft; off?: boolean; mark?: ReactNode };
-function Rows({ list, set, label, wide, three }: { list: Opt[]; set: (d: Draft) => void; label?: string; wide?: boolean; three?: boolean }) {
-  return (
-    <div role="group" aria-label={label} className={cn("grid gap-2", wide ? "grid-cols-1" : three ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]")}>
-      {list.map((o) => <button key={o.key} type="button" disabled={o.off} aria-pressed={o.on} onClick={() => set(o.choice)} className={cn("flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-1.5 text-left leading-tight font-bold", o.on ? "bg-encre text-craie-jaune" : "bg-white shadow-[inset_0_0_0_2px_var(--color-trait)]", o.off && "opacity-40")}>{o.mark}<span className="min-w-0">{o.label}{o.note ? <span className={cn("block text-[0.82rem] leading-snug font-normal", o.on ? "text-craie-blanche" : "text-encre-2")}>{o.note}</span> : null}</span></button>)}
-    </div>
-  );
-}
-const Detail = ({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) => <div key={title} className="entre min-h-[4.4rem]"><p className="large text-2xl">{title}</p>{sub ? <p className="font-bold text-laterite-600">{sub}</p> : null}{children ? <p className="mt-0.5 text-[0.95rem] leading-snug">{children}</p> : null}</div>;
 
 /** Le panneau de jeu : ce que le joueur a touché dans la scène, ses autres gestes, et la même chose au clavier. */
 export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft) => void }) {
@@ -92,6 +83,6 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
         <Rows label={t.play.list} set={set} list={[...w.reach.map((k) => ({ key: String(k), label: `${name(w.order[at - k]!)}, ${t.hud.rank(at - k + 1)}`, note: brief(w.places[at - k]!.subject), on: to === k, choice: { defi: k }, mark: face(w.order[at - k]!) })), { key: "garde", label: a.hold, note: brief(here.subject), on: !!d?.garde, choice: { garde: true } }]} />
         {v.me !== null && w.press[v.me] ? <p className="text-sm font-bold">{a.press(w.press[v.me]!)}</p> : null}</>;
     }
-    default: return null;
+    default: return <MoreChoices v={v} d={d} set={set} />;
   }
 }

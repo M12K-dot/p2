@@ -5,10 +5,11 @@
  * essais, eux, lisent le même plan sans navigateur.
  */
 import type { Look } from "./athlete";
-import { athlete, bust, type AthleteOptions, FRAME } from "./athlete";
+import { bust, framed, type AthleteOptions, FRAME } from "./athlete";
 import { BALL, BIB, C, HOTBALL, ledSvg, wordSvg } from "./piste";
 
-export type SelectionMode = "premiere-selection" | "selection-des-100" | "match-3-contre-3" | "duel-2-contre-2" | "duel-des-egos" | "classement-des-egos";
+export type SelectionMode = "premiere-selection" | "selection-des-100" | "match-3-contre-3" | "duel-2-contre-2" | "duel-des-egos" | "classement-des-egos"
+  | "roi-contre-tous" | "zone-des-repeches" | "test-d-eveil" | "vol-de-talent" | "double-elimination" | "alliance-temporaire";
 export type SceneSeat = { i: number; short: string; look: Look; me: boolean; team: number; ready: boolean };
 export type SceneEvent = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string };
 export type SceneModel = {
@@ -75,7 +76,7 @@ export class Plan {
   ball(id: string, x: number, y: number, h: number, o: { hot?: boolean; z?: number } = {}) { this.img(id, o.hot ? "ballon-feu" : "ballon", o.hot ? HOTBALL : BALL, x, y, { h: o.hot ? h * 1.5 : h, z: o.z ?? 400, oy: o.hot ? 0.66 : 0.5 }); }
   /** Un joueur en pied ; (x, y) sont ses pieds. */
   body(s: SceneSeat, x: number, y: number, h: number, o: AthleteOptions & { id?: string; z?: number; a?: number } = {}) {
-    const { id, z, a, ...look } = o, full = { bib: BIB[0], n: s.i + 1, ...look }; this.img(id ?? `j${s.i}`, bodyKey(s.look, full), athlete(s.look, full), x, y, { h, ox: 0.5, oy: FRAME.foot, z: z ?? 300 + Math.round(y / 10), a });
+    const { id, z, a, ...look } = o, full = { bib: BIB[0], n: s.i + 1, ...look }; this.img(id ?? `j${s.i}`, bodyKey(s.look, full), framed(s.look, full), x, y, { h: h * FRAME.grow, ox: 0.5, oy: FRAME.foot, z: z ?? 300 + Math.round(y / 10), a });
   }
   bust(s: SceneSeat, x: number, y: number, h: number, o: { bib?: string; ring?: string; back?: string; out?: boolean; flip?: boolean; id?: string; z?: number; a?: number } = {}) {
     const { id, z, a, ...look } = o; this.img(id ?? `b${s.i}`, `buste:${lookKey(s.look)}:${JSON.stringify(look)}`, bust(s.look, look), x, y, { h, z: z ?? 200, a });
@@ -85,6 +86,6 @@ export class Plan {
 }
 export const bodyKey = (l: Look, o: AthleteOptions) => `corps:${lookKey(l)}:${JSON.stringify(o)}`;
 /** Change la pose d'un joueur pendant le récit. */
-export const pose = (s: SceneSeat, o: AthleteOptions, id = `j${s.i}`): Beat => { const full = { bib: BIB[0], n: s.i + 1, ...o }; return { b: "skin", id, key: bodyKey(s.look, full), svg: athlete(s.look, full) }; };
+export const pose = (s: SceneSeat, o: AthleteOptions, id = `j${s.i}`): Beat => { const full = { bib: BIB[0], n: s.i + 1, ...o }; return { b: "skin", id, key: bodyKey(s.look, full), svg: framed(s.look, full) }; };
 export type Scene = { draw(p: Plan): void; tell(p: Plan, ev: SceneEvent[], next: SceneModel): Beat[] };
 export const seatOf = (m: SceneModel, i: number | undefined) => m.seats[i ?? 0] ?? m.seats[0]!;

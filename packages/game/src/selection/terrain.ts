@@ -1,10 +1,10 @@
 import { C, fill, inner, lanes, oval, put, ringSvg, stroke, svg } from "./piste";
 
 /** Les lieux du Cratère. Chacun se dessine à la taille de l'écran, en une seule image de fond. */
-const night = (W: number, H: number) => fill(`M0 0H${W}V${H}H0Z`, C.nuit);
+export const night = (W: number, H: number) => fill(`M0 0H${W}V${H}H0Z`, C.nuit);
 /** Gradins : des anneaux de nuit, avec leurs projecteurs. */
-const stands = (W: number, cx: number, cy: number, rx: number, ry: number, n: number) => Array.from({ length: n }, (_, i) => fill(oval(cx, cy, rx + (n - i) * W * 0.075, ry + (n - i) * W * 0.045), i % 2 ? C.nuit : C.nuit2)).join("");
-const lamps = (W: number, y: number, n = 4) => Array.from({ length: n }, (_, i) => { const x = (W * (i + 0.5)) / n, s = Math.min(1, W / 700); return fill(`M${x} ${y}L${x - 60 * s} ${y + 260 * s}H${x + 60 * s}Z`, C.chaux, 0.05) + put(x, y, fill("M-17 -6H17V7H-17Z", C.nuit3) + [-11, 0, 11].map((k) => fill(oval(k, 0, 4), C.chaux)).join(""), { s: 0.6 + s * 0.6 }); }).join("");
+export const stands = (W: number, cx: number, cy: number, rx: number, ry: number, n: number) => Array.from({ length: n }, (_, i) => fill(oval(cx, cy, rx + (n - i) * W * 0.075, ry + (n - i) * W * 0.045), i % 2 ? C.nuit : C.nuit2)).join("");
+export const lamps = (W: number, y: number, n = 4) => Array.from({ length: n }, (_, i) => { const x = (W * (i + 0.5)) / n, s = Math.min(1, W / 700); return fill(`M${x} ${y}L${x - 60 * s} ${y + 260 * s}H${x + 60 * s}Z`, C.chaux, 0.05) + put(x, y, fill("M-17 -6H17V7H-17Z", C.nuit3) + [-11, 0, 11].map((k) => fill(oval(k, 0, 4), C.chaux)).join(""), { s: 0.6 + s * 0.6 }); }).join("");
 
 /** Salle ronde : un anneau fermé, une seule porte. */
 export function room(W: number, H: number, c: { cx: number; cy: number; rx: number; ry: number }): string {

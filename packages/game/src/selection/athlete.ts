@@ -2,7 +2,7 @@ import { BIB, C, fill, lanes, oval, put, stroke, svg, word } from "./piste";
 
 /** Le même combattant que dans l'arène, dessiné pour le stade : chasuble, dossard, corps en mouvement. */
 export type Look = { hair: number; hairColor: number; skin: number; eyes: number; mark: number; outfit: number };
-export type Pose = "pret" | "course" | "frappe" | "garde" | "plonge" | "gagne" | "genou" | "balle" | "bras";
+export type Pose = "pret" | "course" | "frappe" | "garde" | "plonge" | "gagne" | "genou" | "balle" | "bras" | "assis" | "grimpe" | "main";
 const SKIN = [["#8a5230", "#643719"], ["#6b3e26", "#472514"], ["#a9683f", "#7f4826"], ["#4f2d1e", "#321a0f"]] as const;
 const HAIR = ["#17131f", "#f7f5ef", "#ff7a35", "#e9c13b", "#5a4fd0", "#1f8f86"] as const;
 /** Short, chaussettes, chaussures. */
@@ -21,6 +21,9 @@ const RIG: Record<Pose, Rig> = {
   gagne: { hip: [70, 104], neck: [70, 58], armL: [[42, 44], [36, 14]], armR: [[98, 44], [106, 16]], legL: [[56, 134], [48, 164]], legR: [[84, 134], [92, 164]] },
   genou: { hip: [70, 124], neck: [76, 82], armL: [[52, 104], [58, 128]], armR: [[98, 108], [90, 134]], legL: [[50, 142], [48, 166]], legR: [[92, 150], [66, 164]], turn: 14 },
   balle: { hip: [68, 104], neck: [70, 58], armL: [[46, 78], [62, 92]], armR: [[98, 74], [88, 94]], legL: [[54, 134], [50, 164]], legR: [[84, 132], [90, 164]] },
+  assis: { hip: [70, 120], neck: [70, 74], armL: [[44, 96], [38, 118]], armR: [[96, 96], [102, 118]], legL: [[52, 134], [46, 164]], legR: [[88, 134], [94, 164]] },
+  grimpe: { hip: [72, 108], neck: [68, 62], armL: [[46, 46], [52, 14]], armR: [[94, 80], [104, 58]], legL: [[46, 116], [54, 144]], legR: [[84, 138], [86, 168]], turn: -6 },
+  main: { hip: [68, 104], neck: [70, 58], armL: [[46, 82], [50, 104]], armR: [[104, 74], [132, 68]], legL: [[54, 134], [48, 164]], legR: [[84, 134], [92, 164]] },
 };
 /** Coiffures : derrière, puis devant ; tête centrée en (0, 0), rayon 19. */
 const HAIRS: readonly (readonly [string, string])[] = [
@@ -77,7 +80,10 @@ export function athlete(l: Look, o: AthleteOptions = {}): string {
   ].join("");
   return svg(156, 196, put(o.flip ? 148 : 8, 12, body, { sx: o.flip ? -1 : 1 }));
 }
-export const FRAME = { w: 156, h: 196, foot: 184 / 196 } as const;
+/** Marge autour du corps dans les scènes : l'ego rayonne sans être coupé, et le cadre ne change pas d'une pose à l'autre. */
+const PAD = 20;
+export const FRAME = { grow: (196 + 2 * PAD) / 196, foot: (184 + PAD) / (196 + 2 * PAD) } as const;
+export const framed = (l: Look, o: AthleteOptions) => athlete(l, o).replace(/width="156" height="196" viewBox="0 0 156 196"/, `width="${156 + 2 * PAD}" height="${196 + 2 * PAD}" viewBox="${-PAD} ${-PAD} ${156 + 2 * PAD} ${196 + 2 * PAD}"`);
 
 /** Portrait serré : visage, col de chasuble, cadre rond d'un anneau du Cratère. 100 sur 100. */
 export function bust(l: Look, o: { bib?: string; ring?: string; back?: string; out?: boolean; flip?: boolean } = {}): string {

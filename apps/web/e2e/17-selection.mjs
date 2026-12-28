@@ -1,7 +1,7 @@
 // La Sélection : portail, stade, feuilles de match, dossard, partie, salon, anglais, et rien de cassé dans l'autre univers.
 import { check, done, get, post, state, text } from "./lib.mjs";
 
-const HUB = "/univers/selection", { solo, coded, code } = state().selection, MODES = ["premiere-selection", "selection-des-100", "match-3-contre-3", "duel-2-contre-2", "duel-des-egos", "classement-des-egos"];
+const HUB = "/univers/selection", { solo, coded, code } = state().selection, MODES = ["premiere-selection", "selection-des-100", "match-3-contre-3", "duel-2-contre-2", "duel-des-egos", "classement-des-egos", "roi-contre-tous", "zone-des-repeches", "test-d-eveil", "vol-de-talent", "double-elimination", "alliance-temporaire"];
 let r = await get(HUB); check("stade sans session → connexion", r.status === 307 && r.loc.includes("/connexion"), `${r.status} ${r.loc}`);
 r = await get("/univers", "jeux.cm2"); check("portail : les deux univers ouverts", r.status === 200 && r.html.includes(`href="${HUB}"`) && r.html.includes('href="/univers/classe-furtive"'), String(r.status));
 r = await get(HUB, "jeux.cm2"); check("stade : chaque mode a son couloir", r.status === 200 && MODES.every((m) => r.html.includes(`href="${HUB}/${m}"`)), String(r.status));

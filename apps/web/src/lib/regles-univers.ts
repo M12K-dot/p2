@@ -13,4 +13,10 @@ export const RULE_LABELS: Record<string, string> = {
   legs: "Tours par duel, partie complète", shortLegs: "Tours par duel, partie courte", attack: "Points d'une attaque", support: "Points d'un soutien", combo: "Prime d'une attaque soutenue", gift: "Points donnés par une attaque ratée", warm: "Échauffement gagné par réussite", lead: "Élan des recruteurs en finale, par recrue",
   ego: "Ego de départ", hurt: "Ego perdu sur une erreur", back: "Ego perdu quand le piège échoue", strong: "Multiplicateur de la matière forte", uses: "Fois où une matière peut être imposée", nerve: "Cran de départ, par tour",
   share: "Part des qualifiés", press: "Pression cumulable", hold: "Points d'une place gardée", climb: "Points par marche gagnée",
+  shards: "Pointes de la couronne", front: "Places en première ligne", throne: "Élan qu'un roi en garde arrête", throneBold: "Élan qu'un roi en défi arrête", elan: "Élan cumulable", reign: "Points par tour de règne", chip: "Points d'un assaut réussi",
+  height: "Hauteur du puits, partie complète", shortHeight: "Hauteur du puits, partie courte", exits: "Part de ceux qui peuvent sortir", calm: "Tours avant que la cendre monte", lives: "Repêchages par personne",
+  top: "Dernier palier", line: "Palier à atteindre, partie complète", shortLine: "Palier à atteindre, partie courte", hearts: "Souffles au départ", awake: "Réussites de suite pour l'éveil", bare: "Premier palier sans indice", rests: "Pauses possibles",
+  matches: "Matchs, partie complète", shortMatches: "Matchs, partie courte", exchanges: "Échanges par match", guarded: "Points d'une attaque bien gardée", kept: "Points d'une garde réussie",
+  shots: "Tirs par match, partie complète", shortShots: "Tirs par match, partie courte", stopped: "Buts d'un arrêt en contre-attaque",
+  cycles: "Pactes, partie complète", shortCycles: "Pactes, partie courte", pot: "Pot de départ", sure: "Mise d'un jeu sûr", bold: "Mise d'un jeu osé", both: "Prime quand les deux réussissent", honour: "Prime d'honneur",
 };

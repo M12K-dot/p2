@@ -13,7 +13,7 @@ export function Lobby({ v, busy, onStart, onSwitch, onLeave, onEnd }: { v: Match
   const groups = trio ? Array.from({ length: Math.ceil(v.seats.length / 3) }, (_, k) => ({ title: l.team(k + 1), seats: v.seats.filter((s) => Math.floor(s.i / 3) === k), free: 3 - v.seats.filter((s) => Math.floor(s.i / 3) === k).length })) : v.teams ? [0, 1].map((k) => ({ title: l.camp[k]!, seats: v.seats.filter((s) => s.team === k), free: 0 })) : [{ title: "", seats: v.seats, free: 0 }];
   return (
     <section aria-live="polite">
-      <div className="relative -mx-4 h-44 overflow-hidden border-b-4 border-encre sm:h-60">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={image(v.mode)} alt="" className="size-full object-cover" /></div>
+      <div className="relative -mx-4 h-44 overflow-hidden border-b-4 border-encre sm:mx-0 sm:h-64 sm:rounded-b-3xl sm:border-x-4">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={image(v.mode)} alt="" className="size-full object-cover sm:object-[50%_92%]" /></div>
       <div className="rouleau relative mx-3 -mt-12 sm:mx-8">
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <div className="min-w-56 flex-1"><h1 className="text-5xl sm:text-6xl">{v.modeName}</h1><p className="mt-1 text-lg font-bold">{l.title}. {l.count(v.seats.length)}</p><p className="text-sm">{t.prep.fill}</p></div>

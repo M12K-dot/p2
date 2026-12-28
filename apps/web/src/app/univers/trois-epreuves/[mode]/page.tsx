@@ -19,7 +19,7 @@ export default async function Etape({ params }: { params: Promise<{ mode: string
     <main className="pb-14">
       <div className="relative isolate h-64 overflow-hidden border-b-4 border-encre sm:h-[24rem]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image(mode)} alt="" fetchPriority="high" className="apparait absolute inset-0 -z-10 size-full object-cover" />
+        <img src={image(mode)} alt="" fetchPriority="high" className="apparait absolute inset-0 -z-10 size-full object-cover sm:object-[50%_92%]" />
         <div className="mx-auto flex max-w-5xl items-center px-4 pt-3"><Link href="/univers/trois-epreuves" className="galet nuit petit">{t.name}</Link><span className="tablette ml-auto px-1"><SoundSwitch /></span></div>
       </div>
       <div className="mx-auto grid max-w-5xl gap-x-10 px-5 lg:grid-cols-[1fr_25rem] lg:items-start">

@@ -7,7 +7,7 @@ type L = readonly string[];
 export type FicheMode = { short: string; brief: string; steps: string[]; win: string; lose: string };
 
 export const epreuvesFr = {
-  colon: " : ", name: "Les Trois Épreuves", tag: "Un val dans la brume, trois tours, trois maîtres. Et ton équipe.",
+  colon: " : ", quote: (x: string) => `« ${x} »`, name: "Les Trois Épreuves", tag: "Un val dans la brume, trois tours, trois maîtres. Et ton équipe.",
   ranks: ["Aspirant", "Porte-écharpe", "Candidat", "Premier de cordée", "Lauréat", "Bras droit des maîtres", "Gardien des Tours"] as L,
   masters: ["Maître Nkolo", "Dame Yandé", "Grand Bako"] as L, messenger: "Écaille",
   acts: [
@@ -95,7 +95,7 @@ export const epreuvesFr = {
 export type Epreuves = typeof epreuvesFr;
 
 export const epreuvesEn: Epreuves = {
-  colon: ": ", name: "The Three Trials", tag: "A valley in the mist, three towers, three masters. And your team.",
+  colon: ": ", quote: (x) => `“${x}”`, name: "The Three Trials", tag: "A valley in the mist, three towers, three masters. And your team.",
   ranks: ["Hopeful", "Scarf Bearer", "Candidate", "Rope Leader", "Laureate", "Masters' Right Hand", "Keeper of the Towers"], masters: ["Master Nkolo", "Lady Yandé", "Grand Bako"], messenger: "Écaille",
   acts: [
     { t: "The writing hall", x: "Here you win sitting down. Read, doubt, then decide.", modes: epreuvesFr.acts[0]!.modes },

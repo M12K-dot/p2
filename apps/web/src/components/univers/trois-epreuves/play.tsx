@@ -184,10 +184,10 @@ function Copie({ lines, fair, set, off, t }: { lines: { gauche: string; droite: 
 
 /** Des phrases toutes prêtes, visibles des autres élèves : pas de messagerie à surveiller. */
 function Signals({ v, send, busy }: { v: MatchView; send: (k: number) => void; busy: boolean }) {
-  const p = useE().play, sent = v.signals.filter((s) => s.seat === v.me).length;
+  const { play: p, quote: q } = useE(), sent = v.signals.filter((s) => s.seat === v.me).length;
   return (
     <div>
-      {v.signals.length ? <ul className="mb-2 space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="leve flex items-center gap-2 text-sm"><Tete look={v.seats[s.seat]!.look} echarpe={echarpeDe(v, v.seats[s.seat]!)} className="w-9" /><span><b>{s.seat === v.me ? p.you : v.seats[s.seat]!.short}</b> « {p.signal[s.key]} »</span></li>)}</ul> : null}
+      {v.signals.length ? <ul className="mb-2 space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="leve flex items-center gap-2 text-sm"><Tete look={v.seats[s.seat]!.look} echarpe={echarpeDe(v, v.seats[s.seat]!)} className="w-9" /><span><b>{s.seat === v.me ? p.you : v.seats[s.seat]!.short}</b> {q(p.signal[s.key]!)}</span></li>)}</ul> : null}
       <details><summary className="min-h-11 cursor-pointer py-2 font-bold underline decoration-2 underline-offset-4">{p.signals}</summary><div className="flex flex-wrap gap-1.5">{p.signal.map((x, k) => <button key={x} type="button" disabled={busy || sent >= 2 || v.step === "watch"} onClick={() => send(k)} className="jeton">{x}</button>)}</div></details>
     </div>
   );

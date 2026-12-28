@@ -29,7 +29,7 @@ export default async function Val({ searchParams }: { searchParams: Promise<{ er
         <img src={image("val")} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-[36%_40%] sm:object-[50%_40%]" />
         <div className="mx-auto max-w-5xl px-4 pt-3 pb-8">
           <div className="flex items-center gap-2"><Link href="/univers" className="galet nuit petit">{t.hub.back}</Link><span className="tablette ml-auto px-1"><SoundSwitch /></span></div>
-          <h1 className="mt-10 max-w-[9ch] text-[clamp(3.4rem,17vw,8rem)] leading-[0.86] [text-shadow:0_0_1.2rem_#dfeadb,0_0_0.5rem_#dfeadb]">{t.name}</h1>
+          <h1 className="tablette mt-8 w-fit max-w-[9.6ch] px-4 pt-1 pb-4 text-[clamp(3.2rem,15vw,7rem)] leading-[0.86] sm:px-6 sm:pb-6">{t.name}</h1>
           <div className="mt-24 grid gap-x-8 gap-y-6 sm:mt-28 sm:grid-cols-[1fr_auto] sm:items-end">
             <div className="rouleau max-w-xl"><p className="pinceau text-3xl">{t.hub.hello(h.me.name)}</p><p className="mt-1 leading-snug">{t.tag} {t.hub.pick}</p></div>
             <Link href={`${HOME}/carnet`} className="tablette group flex items-end gap-3 py-2 pr-5 pl-2">
@@ -58,7 +58,7 @@ export default async function Val({ searchParams }: { searchParams: Promise<{ er
               <div className="mx-auto max-w-5xl px-4 pt-6 pb-10">
                 <div className="flex items-end gap-1">
                   <Maitre i={k as 0 | 1 | 2} className="w-28 shrink-0 sm:w-36" />
-                  <div className="tablette mb-3 max-w-md flex-1 px-4 py-2.5"><p className="text-sm font-bold">{t.hub.act[k]}</p><h2 className="text-4xl sm:text-5xl">{act.t}</h2><p className="mt-1 leading-snug">« {act.x} »</p><p className="mt-0.5 text-sm">{t.masters[k]}</p></div>
+                  <div className="tablette mb-3 max-w-md flex-1 px-4 py-2.5"><p className="text-sm font-bold">{t.hub.act[k]}</p><h2 className="text-4xl sm:text-5xl">{act.t}</h2><p className="mt-1 leading-snug">{t.quote(act.x)}</p><p className="mt-0.5 text-sm">{t.masters[k]}</p></div>
                 </div>
                 <div className="relative mt-3">
                   <svg viewBox={`0 0 100 ${list.length * 100}`} preserveAspectRatio="none" className="absolute inset-0 -z-10 size-full lg:hidden" aria-hidden><Sentier d={haut(list.length)} /></svg>

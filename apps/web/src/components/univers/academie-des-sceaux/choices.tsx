@@ -8,6 +8,8 @@ import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
 import { Art, FORME, FOUDRE, GESTE, LOI, LUMIERE, T, lignes, objet, sceauSvg, traceSvg } from "./art";
 import { Loi } from "./barrieres";
+import { EMPREINTE, lanterne } from "@p2/game/src/academie-des-sceaux/lieux";
+import { clairiere } from "./narration";
 import { Detail, Grains, Lignes, cadreIcone, type Draft, type Opt } from "./lignes";
 
 export type { Draft };
@@ -20,6 +22,8 @@ export function merge(v: MatchView, old: Draft, touch: unknown): Draft {
   if (v.mode === "domaine-absolu") return { act: "frapper", ...old, ...c };
   if (v.mode === "combat-des-fleaux" && "at" in c && !("how" in c)) return { how: old?.at === c.at ? old?.how : "frappe", ...c };
   if (v.mode === "la-nuit-des-breches") return { how: "coudre", ...old, ...c };
+  if (v.mode === "entrainement-des-exorcistes") { const x = (v.world as sceaux.EntrainementView).spots[c.spot as number]; return { spot: c.spot, way: x?.left === 0 ? "ancrer" : (old?.way === "vif" ? "vif" : "lent") }; }
+  if (v.mode === "chasse-aux-fleaux" && c.act === "nommer") return { ...(old?.act === "nommer" && old.b === c.b ? { species: old.species } : {}), ...c };
   // un accord, une loi ou un don partent avec l'action : changer d'action ne les efface pas
   if (v.mode === "la-loi-des-barrieres") return { ...pick(old, ["pol", "loi", "don"]), ...c };
   return c;
@@ -31,6 +35,7 @@ export function complete(v: MatchView, d: Draft): boolean {
     case "techniques-maudites": return typeof d.on === "number" && typeof d.tech === "number";
     case "domaine-absolu": return typeof d.at === "number" && (d.act !== "ouvrir" || typeof d.law === "string");
     case "combat-des-fleaux": case "la-nuit-des-breches": return typeof d.at === "number" && typeof d.how === "string";
+    case "chasse-aux-fleaux": return d.act !== "nommer" || typeof d.species === "number";
     case "la-loi-des-barrieres": return typeof d.act === "string" && (!["duel", "equipe"].includes(d.act) || typeof d.on === "number") && (d.act !== "aller" || typeof d.to === "number") && (d.act !== "conditions" || typeof d.handicap === "string");
     default: return true;
   }
@@ -117,6 +122,34 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
         <div className="grid grid-cols-2 gap-2">{(["coudre", "barrer"] as const).map((k) => <button key={k} type="button" className="choix" aria-pressed={how === k && at !== null} disabled={at === null} onClick={() => set({ at, how: k })}><i aria-hidden className="anneau" /><span className="font-semibold">{k === "coudre" ? a.sew : a.block}</span></button>)}</div>
         <Lignes set={set} label={a.where} list={w.places.flatMap((x, k): Opt[] => (x.near && !x.lost ? [{ key: String(k), label: cap(a.districts[k]!), note: [k === mine ? a.here : "", brief(x.subject), x.wide ? a.wide(x.wide, w.drown) : ""].filter(Boolean).join(", "), icon: x.wide ? cadreIcone("M52 6 34 40 60 52 40 94M34 40 12 34M60 52 88 58", "#ef7fb8") : cadreIcone("M50 10 14 58H86ZM26 58V90H74V58M44 90V72H56V90", "#8fc9b8"), on: at === k, choice: { how: x.wide === 0 ? "barrer" : how, at: k }, c: x.wide ? "#ef7fb8" : undefined }] : []))} />
         {far.length ? <p className="doux text-sm">{a.tooFar}{t.colon}{far.join(", ")}.</p> : null}</>;
+    }
+    case "echange-entre-ecoles": {
+      const w = v.world as sceaux.EchangeView, p = a.pont, mate = w.partner === null ? "" : name(w.partner), team = v.me === null ? 0 : v.seats[v.me]!.team, tint = (k: number) => (k ? "#ff9ad0" : "#7de3c8"), k = typeof d?.card === "number" ? d.card : null, mine = d?.from === "mien", card = k === null ? null : (mine ? w.mine : w.theirs)[k]!, crew = w.crew === null ? null : w.crews[w.crew]!;
+      return <>{crew ? <p className="text-sm font-semibold text-[var(--aube)]">{p.crew(mate)}{t.colon}{p.knots(crew.knots).toLowerCase()}.{w.turn ? <span className="doux block font-normal">{p.turn(w.turn)}</span> : null}</p> : null}
+        {card ? <Detail title={mine ? p.light : card.lit ? p.takeLit : p.takeDark} sub={sub(card)}>{mine ? p.lightHint : card.lit ? p.takeLitHint : p.takeDarkHint}</Detail> : none}
+        <Lignes set={set} label={p.theirs(mate)} list={w.theirs.map((c, i): Opt => ({ key: `a${i}`, label: brief(c.subject), note: `${c.topic}. ${c.lit ? p.lit : p.dark}`, icon: lanterne(c.lit, tint(1 - team)), on: !mine && k === i, choice: { from: "autre", card: i }, c: tint(1 - team) }))} />
+        <Lignes set={set} label={p.mine} list={w.mine.map((c, i): Opt => ({ key: `m${i}`, label: brief(c.subject), note: `${c.topic}. ${c.lit ? p.waits : p.dark}`, icon: lanterne(c.lit, tint(team)), on: mine && k === i, choice: { from: "mien", card: i }, off: c.lit, c: tint(team) }))} /></>;
+    }
+    case "entrainement-des-exorcistes": {
+      const w = v.world as sceaux.EntrainementView, g = a.salle, at = typeof d?.spot === "number" ? d.spot : null, x = at === null ? null : w.spots[at]!, way = d?.way as string | undefined, state = (q: (typeof w.spots)[number]) => (q.anchored ? g.anchored : q.left === 0 ? (q.ripeIn ? g.ripe(q.ripeIn) : g.ready) : !q.open ? g.hidden : q.weak ? g.weak : q.left === 1 ? g.half : g.open);
+      return <>{x ? <Detail title={way === "ancrer" ? g.anchor : way === "vif" ? g.quick : g.slow} sub={sub(x)}>{way === "ancrer" ? g.anchorHint : way === "vif" ? g.quickHint : g.slowHint}{x.weak ? ` ${g.weak}.` : ""}</Detail> : none}
+        {x && x.left > 0 ? <div className="grid grid-cols-2 gap-2">{(["lent", "vif"] as const).map((k) => <button key={k} type="button" className="choix" aria-pressed={way === k} onClick={() => set({ spot: at, way: k })}><i aria-hidden className="anneau" /><span className="font-semibold">{k === "lent" ? g.slow : g.quick}</span></button>)}</div> : null}
+        <Lignes set={set} label={v.me === null ? t.play.list : g.spots(w.agents[v.me]!.shut, w.total)} list={w.spots.map((q, i): Opt => ({ key: String(i), label: brief(q.subject), note: `${q.topic}. ${state(q)}`, on: at === i, choice: merge(v, d, { spot: i }), off: !q.open, c: q.anchored ? T.citron : q.weak ? T.corail : LUMIERE[i % 5] }))} /></>;
+    }
+    case "chasse-aux-fleaux": {
+      const w = v.world as sceaux.ChasseView, f = a.foret, act = d?.act as string | undefined, me = v.me === null ? null : w.agents[v.me]!, at = act === "fouiller" ? (d!.at as number) : null, held = act === "nommer" ? w.beasts.find((b) => b.b === d!.b) : undefined, fit = (b: { traits: number[] }) => sceaux.ESPECES.flatMap((e, k) => (b.traits.every((x) => e.includes(x)) ? [k] : [])), says = (b: { traits: number[] }) => { const l = fit(b).map((k) => f.beasts[k]!); return l.length === 1 ? f.sure(l[0]!) : f.maybe(l.join(", ")); };
+      const best = (c: number) => w.tracks.filter((x) => x.cell === c).sort((x, y) => x.age - y.age)[0], near = me ? Array.from({ length: sceaux.CLAIRIERES }, (_, k) => k).filter((c) => sceaux.distance(me.at, c) <= w.reach) : [];
+      return <>{act === "nommer" && held ? <Detail title={f.name} sub={held.subject ? sub({ subject: held.subject, topic: held.topic ?? "" }) : undefined}>{f.nameHint}</Detail> : at !== null ? <Detail title={`${f.search}${t.colon}${clairiere(at)}`} sub={sub(w.topics[at % sceaux.LARGE]!)}>{best(at) ? `${f.track(f.traits[best(at)!.trait]!, best(at)!.age)}.` : w.bare.includes(at) ? `${f.bare}.` : f.searchHint}</Detail> : act === "guetter" ? <Detail title={f.watch} sub={me ? sub(w.topics[me.at % sceaux.LARGE]!) : undefined}>{f.watchHint}</Detail> : none}
+        <ul className="space-y-1.5">{w.beasts.map((b) => <li key={b.b} className="flex items-center gap-3 rounded-3xl bg-[rgb(6_26_29/0.5)] py-2 pr-4 pl-2.5"><span className="flex gap-1">{[0, 1].map((k) => <Art key={k} svg={cadreIcone(b.traits[k] === undefined ? "M36 38C36 18 66 18 66 38 66 52 50 50 50 64M50 78V80" : EMPREINTE[b.traits[k]!]!, b.traits[k] === undefined ? T.brume : T.aube)} className="w-9" />)}</span><span className="min-w-0 flex-1 text-sm leading-snug"><b className="block text-base">{b.cell === null ? f.beast(b.b + 1) : f.cornered(b.left)}</b><span className="doux">{f.seen}{t.colon}{b.traits.map((x) => f.traits[x]).join(", ") || f.none}. {says(b)}.</span></span></li>)}</ul>
+        {w.beasts.filter((b) => b.cell !== null).map((b) => <Lignes key={b.b} two set={set} label={f.which} list={sceaux.ESPECES.map((e, k): Opt => ({ key: String(k), label: f.beasts[k]!.replace(/^\S/, (c) => c.toUpperCase()), note: e.map((x) => f.traits[x]).join(", "), on: act === "nommer" && d!.b === b.b && d!.species === k, choice: { act: "nommer", b: b.b, species: k }, c: fit(b).includes(k) ? T.corail : T.brume }))} />)}
+        <Lignes set={set} list={[{ key: "guetter", label: f.watch, note: f.watchHint, on: act === "guetter", choice: { act: "guetter" }, c: T.aube }]} />
+        <Grains label={f.near} set={set} list={near.map((c) => ({ key: String(c), label: clairiere(c), note: [c === me!.at ? f.here.toLowerCase() : "", brief(w.topics[c % sceaux.LARGE]!.subject), best(c) ? f.track(f.traits[best(c)!.trait]!, best(c)!.age).toLowerCase() : ""].filter(Boolean).join(", "), on: at === c, choice: { act: "fouiller", at: c } }))} /></>;
+    }
+    case "les-vingt-fragments": {
+      const w = v.world as sceaux.FragmentsView, g = a.cloche, on = w.phase === "combat", at = typeof d?.at === "number" ? d.at : null, x = at === null ? null : w.seals[at]!;
+      return <>{x ? <Detail title={on ? g.force(x.force) : g.search} sub={sub(x)}>{on ? "" : `${g.searchHint(w.need)} `}{g.gift}{t.colon}{a.cloche.gifts[at!]}</Detail> : d?.act === "defier" ? <Detail title={g.call}>{g.callHint(w.ready, w.foreseen)}</Detail> : none}
+        {on ? null : <p className="doux text-sm">{g.wakes(w.wakes)}</p>}
+        <Lignes set={set} label={t.play.list} list={[...w.seals.map((q, k): Opt => ({ key: String(k), label: t.seals[k]!, note: `${brief(q.subject)}. ${on && w.dull === k ? g.dull : q.frags >= 4 ? g.full : g.frags(q.frags)}`, icon: sceauSvg(k, at === k), c: LUMIERE[k], on: at === k, choice: { act: on ? "frapper" : "chercher", at: k }, off: on ? w.dull === k : q.frags >= 4, tag: on ? String(Math.round(q.force)) : undefined })), ...(on ? [] : [{ key: "sonner", label: g.call, note: g.callHint(w.ready, w.foreseen), on: d?.act === "defier", choice: { act: "defier" }, off: !w.total, c: T.aube }])]} /></>;
     }
     case "la-loi-des-barrieres": return <Loi key={v.turn} v={v} d={d} set={set} touch={(c) => set(merge(v, d, c))} />;
     default: return null;

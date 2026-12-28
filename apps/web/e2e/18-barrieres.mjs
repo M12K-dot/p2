@@ -18,8 +18,10 @@ r = await get(ICI, "jeux.class6"); check("campagnes en anglais", r.status === 20
 for (const p of [ADMIN, `${ADMIN}/reglages`, `${ADMIN}/${campagne}`, "/enseignant/parties/barrieres"]) { r = await get(p, "jeux.cm2"); check(`élève refusé : ${p}`, r.status !== 200, String(r.status)); }
 r = await get(ADMIN, "e2e.admin"); check("admin : toutes les campagnes", r.status === 200 && r.html.includes(`${ADMIN}/${campagne}`), String(r.status));
 r = await get(`${ADMIN}/${campagne}`, "e2e.admin"); check("admin : le bilan", r.status === 200 && text(r.html).includes("Élèves inscrits"), String(r.status));
-const regler = (n) => post(`${ADMIN}/reglages`, "e2e.admin", (f) => f.includes('name="n.points.territoire"') || f.includes('name="n.campagne.jours"') || f.includes('name="n.elan.jour"'), { "n.elan.jour": String(n), note: "essai" });
-r = await regler(7); check("admin : un réglage changé sans toucher au code", r.status === 200 && /Version \d+ enregistrée/.test(text(r.html)), text(r.html).match(/Version[^<]{0,60}|Vérifiez[^<]{0,80}/)?.[0] ?? String(r.status));
+// l'outil commun lit les cases et les champs ; les listes déroulantes, il faut lui dire leur valeur
+r = await get(`${ADMIN}/reglages`, "e2e.admin"); const listes = Object.fromEntries([...r.html.matchAll(/<select[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)].map((m) => [m[1], (m[2].match(/<option[^>]*value="([^"]*)"[^>]*selected|<option[^>]*selected[^>]*value="([^"]*)"/) ?? []).slice(1).find(Boolean) ?? "1"]));
+const regler = (n) => post(`${ADMIN}/reglages`, "e2e.admin", (f) => f.includes('name="n.points.territoire"') || f.includes('name="n.campagne.jours"') || f.includes('name="n.elan.jour"'), { ...listes, "n.elan.jour": String(n), note: "essai" });
+r = await regler(7); check("admin : un réglage changé sans toucher au code", r.status === 200 && /Version \d+ enregistrée/.test(text(r.html)), r.html.match(/role="(?:alert|status)"[^>]*>[^<]{0,120}/)?.[0] ?? String(r.status));
 r = await get(`${ADMIN}/reglages`, "e2e.admin"); check("le nouveau nombre est en service", /name="n\.elan\.jour"[^>]*value="7"|value="7"[^>]*name="n\.elan\.jour"/.test(r.html));
 r = await regler(999); check("un nombre hors bornes est refusé", r.status === 200 && !/enregistrée/.test(text(r.html).match(/role="(alert|status)"[^>]*>[^<]*/)?.[0] ?? ""), String(r.status));
 r = await get(`${ADMIN}/reglages`, "e2e.admin"); check("et rien n'a changé", /name="n\.elan\.jour"[^>]*value="7"|value="7"[^>]*name="n\.elan\.jour"/.test(r.html));

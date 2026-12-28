@@ -48,12 +48,14 @@ export abstract class SceauxScene extends Phaser.Scene {
   /** Tenue quand la scène est dessinée pour la première fois. */
   readonly prete = new Promise<void>((r) => { this.ouvrir = r; });
   private get big() { return this.W > 620; }
+  /** Pixels de texture par pixel d'écran : pour poser une image à la taille exacte d'une autre. */
+  protected get dens() { return this.big ? this.res * 1.5 : this.res; }
 
   create() { this.cam(); void this.ready().then(() => { this.up = true; this.render(); this.ouvrir(); }).catch((e) => console.error(e)); }
   private cam() { this.cameras.main.setOrigin(0).setZoom(this.k).setScroll(0).setBackgroundColor(T.nuit); }
   private async ready(): Promise<void> {
     const want: Art = { ...COMMUN, ...this.art() };
-    for (const s of this.m.seats) for (const v of this.vues()) want[cle(s, v.vu, v.camp)] = eleveSvg(s.look, v.vu, v.camp ? ECOLE[s.team as 0 | 1] : undefined);
+    for (const s of this.m.seats) for (const v of [...this.vues(), { vu: "face" as const, camp: false }]) want[cle(s, v.vu, v.camp)] = eleveSvg(s.look, v.vu, v.camp ? ECOLE[s.team as 0 | 1] : undefined);
     for (const f of this.fleaux()) want[cleFleau(f)] = fleauSvg(f);
     // les fonds sont à la taille de l'écran : leur nom la porte
     await Promise.all(Object.entries(want).filter(([key]) => !this.textures.exists(this.nom(key))).map(async ([key, s]) => { const c = await texture(s, key.startsWith("fond") ? this.k : this.big ? this.res * 1.5 : this.res); if (this.sys?.isActive() && !this.textures.exists(this.nom(key))) this.textures.addCanvas(this.nom(key), c); }));

@@ -76,8 +76,8 @@ export const infiltre: Engine<InfiltreState, InfiltreChoice, InfiltreView, R> = 
     if (spy) ev.push({ k: steady ? "leurre-pose" : "leurre-rate", s: s.spy, t: s.lure, to: [s.spy] });
     for (const m of moves) {
       const c = m.choice; if (!c || !("consult" in c)) continue;
-      if (s.variant !== "silence") ev.push({ k: "consulte", s: m.seat, o: c.consult });
       if (!hit(m)) { ev.push({ k: "muet", s: m.seat, o: c.consult, to: [m.seat] }); continue; }
+      if (s.variant !== "silence") ev.push({ k: "consulte", s: m.seat, o: c.consult });
       const bent = c.consult === s.spy && steady, tip = tipFrom(s, c.consult, m.seat, bent, r); s.tips[m.seat]!.push(tip); s.points[m.seat]! += s.r.tip; if (bent) s.points[s.spy]! += s.r.lie;
       ev.push({ k: "renseignement", s: m.seat, o: c.consult, t: tip.a, n: tip.v, x: tip.op, to: [m.seat] });
     }

@@ -48,14 +48,15 @@ export const course: Engine<CourseState, CourseChoice, CourseView, R> = {
   },
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], took = new Set<number>(); s.shut = [];
-    for (const m of moves) if (m.choice && "go" in m.choice) { if (s.at[m.seat] !== m.choice.go) ev.push({ k: "marche", s: m.seat, t: m.choice.go }); s.at[m.seat] = m.choice.go; }
+    // une réponse ratée ne fait rien partir : on ne bouge pas, on ne fouille pas
+    for (const m of moves) if (m.choice && "go" in m.choice && hit(m)) { if (s.at[m.seat] !== m.choice.go) ev.push({ k: "marche", s: m.seat, t: m.choice.go }); s.at[m.seat] = m.choice.go; }
     // au même endroit, la réponse la plus nette fouille d'abord ; à égalité, le hasard
     for (const m of r.shuffle(moves).sort((a, b) => b.strength - a.strength)) {
       const c = m.choice, t = s.team[m.seat]! as 0 | 1, spot = s.at[m.seat]!; if (!c) continue;
-      if (hit(m)) s.right[m.seat]!++;
-      if ("seal" in c) { if (hit(m)) { s.seals[m.seat]!--; if (!s.shut.some((x) => x.spot === spot && x.team === t)) s.shut.push({ spot, team: t }); ev.push({ k: "scelles", s: m.seat, t: spot }); } else ev.push({ k: "scelles-rates", s: m.seat, to: [m.seat] }); continue; }
+      if (!hit(m)) { ev.push("seal" in c ? { k: "scelles-rates", s: m.seat, to: [m.seat] } : { k: "fouille-vaine", s: m.seat, t: spot }); continue; }
+      s.right[m.seat]!++;
+      if ("seal" in c) { s.seals[m.seat]!--; if (!s.shut.some((x) => x.spot === spot && x.team === t)) s.shut.push({ spot, team: t }); ev.push({ k: "scelles", s: m.seat, t: spot }); continue; }
       if (shutTo(prev, spot, t)) { ev.push({ k: "sous-scelles", s: m.seat, t: spot, to: [m.seat] }); continue; }
-      if (!hit(m)) { ev.push({ k: "fouille-vaine", s: m.seat, t: spot }); continue; }
       if (!s.stock[spot]!.length) { ev.push({ k: "deja-vide", s: m.seat, t: spot }); if (prev.stock[spot]!.length) took.add(m.seat); continue; }
       // on prend d'abord ce qui manque à l'agence
       const held = s.held[t], best = [...s.stock[spot]!.keys()].sort((a, b) => held[s.stock[spot]![a]!]! - held[s.stock[spot]![b]!]!)[0]!, kind = s.stock[spot]!.splice(best, 1)[0]!, sets = Math.min(...held);

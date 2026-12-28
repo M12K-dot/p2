@@ -3,6 +3,7 @@ import type { Look } from "@p2/pedagogy/client";
 import { TEINTE_LOI, caseHaute, ciel, colline, cour, fromager, plateau, quartiers, sanctuaire, stade, terrain, ville } from "@p2/game/src/academie-des-sceaux/decor";
 import { ECOLE, directeur, eleve, eleveSvg } from "@p2/game/src/academie-des-sceaux/eleves";
 import { fleau } from "@p2/game/src/academie-des-sceaux/fleaux";
+import { colonie, domeSvg } from "@p2/game/src/academie-des-sceaux/colonies";
 import { FORME, FOUDRE, GESTE, LOI, fleurSvg, glypheSvg, lignes, medaillon, objet, sceau, sceauSvg, traceSvg } from "@p2/game/src/academie-des-sceaux/signes";
 import { LUMIERE, TEINTE as T, fill, lueur, pose, rond, svg, trait } from "@p2/game/src/academie-des-sceaux/trait";
 import { cn } from "@/lib/cn";
@@ -38,12 +39,14 @@ export const VUE: Record<string, string> = {
   "eclair-noir": svg(S, S, coupe(plateau(S, S, 118), 0, 0) + pose(28, -6, trait(FOUDRE, T.orchidee, 12, 0.35) + trait(FOUDRE, "#ff9ad0", 6) + fill(FOUDRE, "#0a0410"), { s: 1.46 }) + who(L(7, 1, 1, 4, 3, 2), 50, 88, 0.86)),
   transfiguration: svg(S, S, coupe(cour(S, S, 132, "nuit"), 0, 0) + foe({ forme: "protee", nature: 4 }, 41, 20, 0.5) + (["ranger", "ordonner", "calculer", "regler"] as const).map((f, i) => pose([12, 146, 4, 152][i]!, [44, 44, 104, 104][i]!, seul(medaillon(FORME[f]!, LUMIERE[i]!, true)), { s: 0.34 })).join("")),
   "la-nuit-des-breches": svg(S, S, coupe(quartiers(S * 1.7, S * 1.7, [[0, 1], [1, 2], [0, 3], [1, 4], [2, 5], [3, 4], [4, 5], [3, 6], [4, 7], [5, 8]]), -70, -70) + trait("M34 62 62 84 78 66 104 98 122 74 168 104", T.orchidee, 16, 0.3) + fill("M34 62 62 78 80 56 106 86 122 62 168 104 124 88 106 114 78 82 60 96Z", "#0a0410") + trait("M34 62 62 78 80 56 106 86 122 62 168 104 124 88 106 114 78 82 60 96Z", "#ff9ad0", 2.6) + who(L(2, 3, 2, 0), 62, 122, 0.62, "dos")),
+  "la-loi-des-barrieres": svg(S, S, coupe(colonie("observatoire", S, S, 130), 0, 0) + pose(-6, 34, seul(domeSvg("marche")), { s: 0.78 }) + pose(112, 34, seul(domeSvg("racines")), { s: 0.78 }) + pose(40, 62, seul(domeSvg("toits", { ici: true })), { s: 1 }) + who(L(3, 1, 2, 4), 34, 128, 0.58, "dos") + who(L(6, 0, 1, 2), 96, 128, 0.58, "dos")),
 };
 /** Ce qu'on rapporte d'un mode gagné. */
 const RELIQUE: Record<string, readonly [string, string]> = {
   exorcisme: ["M12 46C28 66 72 66 88 46M26 58 20 70M42 63 39 77M58 63 61 77M74 58 80 70", LUMIERE[4]], "tournoi-des-ecoles": ["M24 14V90M24 18H80L68 36 80 54H24M34 28H58M34 42H52", T.citron], "missions-d-exorcisme": ["M36 34C36 10 64 10 64 34M28 34H72L66 82H34ZM50 46C58 56 58 68 50 70 42 68 42 56 50 46Z", LUMIERE[1]],
   "techniques-maudites": ["M34 88C30 70 18 60 18 48 24 44 30 50 34 56V24C34 16 44 16 44 24V46M44 22C44 12 54 12 54 22V46M54 24C54 16 64 16 64 26V50M64 34C64 26 74 28 74 36V60C74 74 68 80 66 88", T.orchidee], "domaine-absolu": ["M24 90V34C24 6 76 6 76 34V90ZM38 38C44 34 56 42 62 38M38 54C44 50 56 58 62 54M38 70C44 66 50 72 56 70", LUMIERE[3]], "combat-des-fleaux": ["M20 84C60 84 86 62 82 34 79 16 56 14 54 32 53 44 68 46 68 36M30 80 28 68M46 76 42 64M60 67 53 57M71 53 62 47", LUMIERE[0]],
   "reliques-maudites": ["M50 18A32 32 0 1 1 49.900 18ZM36 40C40 30 48 28 54 30M50 6V12M88 50H94M6 50H12", LUMIERE[0]], "eclair-noir": [FOUDRE, "#ff9ad0"], transfiguration: ["M24 22C36 10 64 10 76 22 80 54 68 84 50 90 32 84 20 54 24 22ZM34 44H44M56 44H66M40 68H60", T.porcelaine], "la-nuit-des-breches": ["M84 12 26 74M84 12C92 14 88 22 80 22L30 78M26 74C14 78 12 92 30 88S60 74 72 86", T.citron],
+  "la-loi-des-barrieres": ["M14 62C14 14 86 14 86 62ZM30 62C30 34 40 24 50 24 60 24 70 34 70 62M50 26V92M50 78H64M50 90H60", T.citron],
 };
 export const relique = (k: string) => { const r = RELIQUE[k]; return medaillon(r?.[0] ?? "", r?.[1] ?? T.aube, true); };
 

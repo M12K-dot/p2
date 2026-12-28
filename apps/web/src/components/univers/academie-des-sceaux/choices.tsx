@@ -1,5 +1,4 @@
 "use client";
-import type { ReactNode } from "react";
 import { sceaux } from "@p2/pedagogy/client";
 import type { AcademieText } from "@/i18n/univers-academie";
 import { useA } from "@/i18n/univers-academie-client";
@@ -8,8 +7,10 @@ import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
 import { Art, FORME, FOUDRE, GESTE, LOI, LUMIERE, T, lignes, objet, sceauSvg, traceSvg } from "./art";
+import { Loi } from "./barrieres";
+import { Detail, Grains, Lignes, cadreIcone, type Draft, type Opt } from "./lignes";
 
-export type Draft = Record<string, unknown> | null;
+export type { Draft };
 const { N, answerTo, effect } = sceaux;
 
 /** Ce que la scène a touché, complété par ce qui était déjà choisi. */
@@ -19,14 +20,18 @@ export function merge(v: MatchView, old: Draft, touch: unknown): Draft {
   if (v.mode === "domaine-absolu") return { act: "frapper", ...old, ...c };
   if (v.mode === "combat-des-fleaux" && "at" in c && !("how" in c)) return { how: old?.at === c.at ? old?.how : "frappe", ...c };
   if (v.mode === "la-nuit-des-breches") return { how: "coudre", ...old, ...c };
+  // un accord, une loi ou un don partent avec l'action : changer d'action ne les efface pas
+  if (v.mode === "la-loi-des-barrieres") return { ...pick(old, ["pol", "loi", "don"]), ...c };
   return c;
 }
+const pick = (d: Draft, keys: string[]) => Object.fromEntries(Object.entries(d ?? {}).filter(([k]) => keys.includes(k)));
 export function complete(v: MatchView, d: Draft): boolean {
   if (!d) return false;
   switch (v.mode) {
     case "techniques-maudites": return typeof d.on === "number" && typeof d.tech === "number";
     case "domaine-absolu": return typeof d.at === "number" && (d.act !== "ouvrir" || typeof d.law === "string");
     case "combat-des-fleaux": case "la-nuit-des-breches": return typeof d.at === "number" && typeof d.how === "string";
+    case "la-loi-des-barrieres": return typeof d.act === "string" && (!["duel", "equipe"].includes(d.act) || typeof d.on === "number") && (d.act !== "aller" || typeof d.to === "number") && (d.act !== "conditions" || typeof d.handicap === "string");
     default: return true;
   }
 }
@@ -37,24 +42,6 @@ export function forced(v: MatchView): Draft {
   return v.seats.length === 2 ? { tech: -1, on: 1 - v.me } : null;
 }
 
-type Opt = { key: string; label: string; note?: string; on: boolean; choice: Draft; off?: boolean; icon?: string; c?: string; tag?: string };
-/** Des lignes à toucher, chacune avec son dessin. */
-function Lignes({ list, set, label, two }: { list: Opt[]; set: (d: Draft) => void; label?: string; two?: boolean }) {
-  return (
-    <div role="group" aria-label={label}>{label ? <p className="doux mb-1.5 text-sm" aria-hidden>{label}</p> : null}
-      <div className={cn("grid gap-2", two && "grid-cols-2")}>
-        {list.map((o) => <button key={o.key} type="button" disabled={o.off} aria-pressed={o.on} onClick={() => set(o.choice)} className="choix" style={o.c ? ({ "--c": o.c } as React.CSSProperties) : undefined}>
-          {o.icon ? <Art svg={o.icon} className="w-10 shrink-0" /> : <i aria-hidden className="anneau" />}<span className="min-w-0 flex-1"><span className="font-semibold">{o.label}</span>{o.note ? <span className="doux block text-[0.82rem]">{o.note}</span> : null}</span>{o.tag ? <span className="shrink-0 text-sm font-semibold text-[var(--aube)]">{o.tag}</span> : null}</button>)}
-      </div>
-    </div>
-  );
-}
-/** Des galets courts, pour désigner quelqu'un ou une stèle. */
-function Grains({ list, set, label }: { list: Opt[]; set: (d: Draft) => void; label: string }) {
-  return <div role="group" aria-label={label}><p className="doux mb-1.5 text-sm" aria-hidden>{label}</p><div className="flex flex-wrap gap-2">{list.map((o) => <button key={o.key} type="button" disabled={o.off} aria-pressed={o.on} onClick={() => set(o.choice)} className="grain disabled:opacity-40">{o.label}{o.note ? <span className="ml-1.5 text-sm font-normal opacity-80">{o.note}</span> : null}</button>)}</div></div>;
-}
-const Detail = ({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) => <div key={title} className="leve min-h-[4.9rem]"><p className="ample text-[1.45rem]">{title}</p>{sub ? <p className="mt-1 text-[0.95rem] leading-snug text-[var(--aube)]">{sub}</p> : null}{children ? <p className="doux mt-0.5 text-[0.95rem] leading-snug">{children}</p> : null}</div>;
-const cadreIcone = (d: string, c: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 144 144"><circle cx="50" cy="50" r="68" fill="#061a1d" stroke="${c}" stroke-width="4"/><path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const OEIL = "M12 50C30 24 70 24 88 50 70 76 30 76 12 50ZM50 38C58 38 62 44 62 50S58 62 50 62 38 56 38 50 42 38 50 38Z";
 
 /** Le panneau de choix : ce que le joueur a visé dans la scène, ses autres actions, et la même chose au clavier. */
@@ -131,6 +118,7 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
         <Lignes set={set} label={a.where} list={w.places.flatMap((x, k): Opt[] => (x.near && !x.lost ? [{ key: String(k), label: cap(a.districts[k]!), note: [k === mine ? a.here : "", brief(x.subject), x.wide ? a.wide(x.wide, w.drown) : ""].filter(Boolean).join(", "), icon: x.wide ? cadreIcone("M52 6 34 40 60 52 40 94M34 40 12 34M60 52 88 58", "#ef7fb8") : cadreIcone("M50 10 14 58H86ZM26 58V90H74V58M44 90V72H56V90", "#8fc9b8"), on: at === k, choice: { how: x.wide === 0 ? "barrer" : how, at: k }, c: x.wide ? "#ef7fb8" : undefined }] : []))} />
         {far.length ? <p className="doux text-sm">{a.tooFar}{t.colon}{far.join(", ")}.</p> : null}</>;
     }
+    case "la-loi-des-barrieres": return <Loi key={v.turn} v={v} d={d} set={set} touch={(c) => set(merge(v, d, c))} />;
     default: return null;
   }
 }

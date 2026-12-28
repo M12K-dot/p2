@@ -38,7 +38,7 @@ export function usePartie(initial: MatchView, back: string) {
   const stamp = `${v.turn}/${v.step === "answer"}`;
   useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); setDraft(forced(v)); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const model = useMemo((): SceneModel => ({ mode: v.mode as SceauxMode, world: v.world, seats: v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready })), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words: { you: t.play.you, calm: t.play.calm } }), [v, draft, busy, t, lang]);
+  const model = useMemo((): SceneModel => ({ mode: v.mode as SceauxMode, world: v.world, seats: v.seats.map(({ i, short, look, me, team, ready }) => ({ i, short, look, me, team, ready })), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words: { you: t.play.you, calm: t.play.calm, colonies: Object.fromEntries(Object.entries(t.loi.colonies).map(([k, x]) => [k, x[0]])) } }), [v, draft, busy, t, lang]);
   const behind = lastTurn(v) > told, hold = behind || busy, before = useRef(initial);
   // l'en-tête ne devance pas le récit : il garde l'état d'avant tant que la manche n'est pas racontée
   if (!hold) before.current = v;

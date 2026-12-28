@@ -1,4 +1,5 @@
 /** Ce que voit un joueur dans chaque mode : les seules formes que le navigateur connaisse. */
+export type { BarrieresChoice, BarrieresView } from "./barrieres/partie";
 export type { BrechesView } from "./breches";
 export type { CombatView } from "./combat";
 export type { DomaineView } from "./domaine";

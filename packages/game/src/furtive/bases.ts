@@ -41,10 +41,11 @@ export class BasesScene extends FurtiveScene {
     const after = next.world as ClassesView;
     for (const e of ev) if (e.k === "synchro") { const c = this.mid(e.t!); this.o.sound("cloche"); this.pop(c.x, c.y - 60, "x1,25", P.jaune, 22); }
     await Promise.all(ev.filter((e) => e.k === "assaut" || e.k === "bouclier" || e.k === "rate").map(async (e, i) => {
-      await this.wait(Math.min(i, 11) * 110); const a = this.crew.get(e.s!)!, t = e.t!, foe = this.mid(1 - t); this.tweens.add({ targets: a.img, y: a.img.y - 10, duration: 100, yoyo: true });
+      await this.wait(Math.min(i, 11) * 110); const a = this.crew.get(e.s!)!, t = e.t!, foe = this.mid(1 - t);
+      if (e.k === "rate") return this.missed(a);
+      this.tweens.add({ targets: a.img, y: a.img.y - 10, duration: 100, yoyo: true });
       if (e.k === "assaut") await this.shoot(a, { x: foe.x + ((i * 43) % 70) - 35, y: foe.y + ((i * 29) % 40) - 20 }, { color: t ? "jade" : "rouge", ms: 420 });
       else if (e.k === "bouclier") { const c = this.mid(t); this.o.sound("papier"); const s = this.img(`drapeau-${t}`, c.x + ((i * 37) % 90) - 45, c.y, 0.5).setDepth(440); this.tweens.add({ targets: s, y: s.y - 24, alpha: 0, delay: 300, duration: 500 }); }
-      else { this.o.sound("rate"); this.pop(a.x, a.y - 16, "x", P.rouge, 13); }
     }));
     for (const e of ev) {
       if (e.k === "renvoi") { const c = this.mid(e.t!); this.flash(P.blanc); this.pop(c.x, c.y - 40, `-${e.n}`, P.jaune, 20); await this.shoot(c, this.mid(1 - e.t!), { color: "blanc", ms: 300 }); }

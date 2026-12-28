@@ -11,6 +11,10 @@ import type { ReliquesState } from "../src/univers/academie-des-sceaux/reliques"
 import type { TransfigurationState } from "../src/univers/academie-des-sceaux/transfiguration";
 import type { TechniquesState } from "../src/univers/academie-des-sceaux/techniques";
 import type { TournoiState } from "../src/univers/academie-des-sceaux/tournoi";
+import type { ChasseState } from "../src/univers/academie-des-sceaux/chasse";
+import type { EchangeState } from "../src/univers/academie-des-sceaux/echange";
+import type { EntrainementState } from "../src/univers/academie-des-sceaux/entrainement";
+import type { FragmentsState } from "../src/univers/academie-des-sceaux/fragments";
 import { TOPICS } from "./univers-sim";
 
 const E = (m: string) => engineOf("academie-des-sceaux", m)!;
@@ -300,5 +304,86 @@ describe("une réponse ratée ne fait rien", () => {
   it("Éclair Noir : aucune foudre ; une charge attend au lieu de se perdre", () => {
     const { s, tous } = rate<EclairState>("eclair-noir", 3, (x, i) => E("eclair-noir").check(x, i, E("eclair-noir").bot(x, i, new Rng(4))), (x) => { x.agents[0]!.streak = x.r.streak; });
     expect(tous.state.agents.map((a) => a.points)).toEqual(s.agents.map((a) => a.points)); expect(tous.state.agents[0]!.streak).toBe(s.agents[0]!.streak);
+  });
+});
+
+describe("Échange entre Écoles", () => {
+  const e = E("echange-entre-ecoles"), v = (s: EchangeState, i = 0) => e.view(s, i) as sceaux.EchangeView;
+  it("chaque binôme mêle les deux écoles ; on voit la main de l'autre, jamais celle des autres binômes", () => {
+    const s = start<EchangeState>(e, 6); expect(s.crews).toHaveLength(3); for (const c of s.crews) expect(new Set(c.map((i) => i % 2)).size).toBe(2);
+    const w = v(s); expect(w.mine).toHaveLength(3); expect(w.theirs).toHaveLength(3); expect(w.partner! % 2).toBe(1); expect(e.shares!(s, 0, w.partner!)).toBe(true); expect(JSON.stringify(e.view(s, null))).not.toContain('"lit":true');
+    const seven = start<EchangeState>(e, 7); expect(seven.crews.flat().sort()).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+  it("éclairer, puis prendre : la leçon éclairée est plus facile et paie bien plus ; elle laisse sa place", () => {
+    const s = start<EchangeState>(e, 4), p = v(s).partner!, r = step(e, s, [mv(p, { from: "mien", card: 0 })]).state; expect(v(r).theirs[0]!.lit).toBe(true); expect(() => e.check(r, p, { from: "mien", card: 0 })).toThrow("deja-eclairee");
+    expect(e.demand(r, 0, { from: "autre", card: 0 })!.difficulty).toBeLessThan(e.demand(r, 0, { from: "autre", card: 1 })!.difficulty);
+    const lit = step(e, r, [mv(0, { from: "autre", card: 0 })]).state, dark = step(e, r, [mv(0, { from: "autre", card: 1 })]).state; expect(lit.agents[0]!.points).toBeGreaterThan(dark.agents[0]!.points); expect(v(lit).theirs[0]!.lit).toBe(false); expect(lit.agents[p]!.given).toBe(1);
+  });
+  it("les deux prennent chez l'autre : la corde fait un nœud ; en ronde, les mains changent de côté", () => {
+    const s = start<EchangeState>(e, 4), p = v(s).partner!, r = step(e, s, [mv(0, { from: "autre", card: 0 }), mv(p, { from: "autre", card: 0 })]); expect(kinds(r.events)).toContain("noue"); expect(kinds(step(e, s, [mv(0, { from: "autre", card: 0 }), mv(p, { from: "autre", card: 0 }, 0)]).events)).not.toContain("noue");
+    let t = start<EchangeState>(e, 4, { variant: "ronde" }); const q = v(t).partner!, his = t.agents[q]!.hand.map((x) => x.topic.id); for (let i = 0; i < 3; i++) t = step(e, t, []).state; expect(t.agents[0]!.hand.map((x) => x.topic.id)).toEqual(his);
+  });
+  it("rater ne coûte rien, et le binôme d'un guerrier attend l'élève", () => {
+    const s = start<EchangeState>(e, 4), p = v(s).partner!, r = step(e, s, [mv(0, { from: "autre", card: 0 }, 0)]).state; expect(r.agents.map((a) => a.points)).toEqual([0, 0, 0, 0]); expect(r.agents[p]!.hand).toEqual(s.agents[p]!.hand); expect(e.camp!(s, 0)).toBe(e.camp!(s, p)); expect(e.camp!(s, 0)).not.toBe(e.camp!(s, [1, 2, 3].find((x) => x !== p)!));
+  });
+});
+
+describe("Entraînement des Exorcistes", () => {
+  const e = E("entrainement-des-exorcistes"), v = (s: EntrainementState, i = 0) => e.view(s, i) as sceaux.EntrainementView;
+  it("lent : la moitié, facile ; vif : tout d'un coup, plus dur", () => {
+    const s = start<EntrainementState>(e, 1); expect(e.demand(s, 0, { spot: 0, way: "vif" })!.difficulty).toBeGreaterThan(e.demand(s, 0, { spot: 0, way: "lent" })!.difficulty);
+    expect(v(step(e, s, [mv(0, { spot: 0, way: "lent" })]).state).spots[0]!.left).toBe(1); const r = step(e, s, [mv(0, { spot: 0, way: "vif" })]).state; expect(v(r).spots[0]).toMatchObject({ left: 0, ripeIn: 2 }); expect(() => e.check(r, 0, { spot: 0, way: "vif" })).toThrow("deja-ferme"); expect(() => e.check(r, 0, { spot: 0, way: "ancrer" })).toThrow("pas-mur");
+  });
+  it("rater ne coûte rien : un ruban marque le point, et le réussir ensuite vaut double", () => {
+    const s = start<EntrainementState>(e, 1), r = step(e, s, [mv(0, { spot: 1, way: "vif" }, 0)]); expect(r.state.agents[0]).toMatchObject({ points: 0 }); expect(v(r.state).spots[1]).toMatchObject({ left: 2, weak: true }); expect(kinds(r.events)).toEqual(["rate", "ruban"]);
+    const w = step(e, r.state, [mv(0, { spot: 1, way: "vif" })]); expect(w.state.agents[0]!.points).toBe(2 * step(e, s, [mv(0, { spot: 1, way: "vif" })]).state.agents[0]!.points); expect(kinds(w.events)).toContain("faiblesse-vaincue");
+  });
+  it("mûr, un point s'ancre ; tous fermés : séance tenue, chacun pour la sienne", () => {
+    let s = start<EntrainementState>(e, 2, { short: true }); for (const k of [0, 1, 2]) s = step(e, s, [mv(0, { spot: k, way: "vif" })]).state; expect(v(s).spots[0]!.ripeIn).toBe(0); s = step(e, s, [mv(0, { spot: 0, way: "ancrer" })]).state; expect(v(s).spots[0]!.anchored).toBe(true);
+    let out = null; while (!out) { const x = step(e, s, []); s = x.state; out = x.outcome; } expect(out.results.map((r) => r.won)).toEqual([true, false]); expect(out.results[0]!.stars).toBeGreaterThanOrEqual(2);
+  });
+  it("sous le regard du maître, deux points au plus, les rubans d'abord", () => {
+    let s = start<EntrainementState>(e, 1, { variant: "regard" }); const open = () => v(s).spots.flatMap((x, k) => (x.open ? [k] : [])); expect(open()).toHaveLength(2); const k = open()[0]!; s = step(e, s, [mv(0, { spot: k, way: "lent" }, 0)]).state; expect(open()).toContain(k); expect(() => e.check(s, 0, { spot: [0, 1, 2, 3, 4].find((x) => !open().includes(x)), way: "lent" })).toThrow("pas-montre");
+  });
+});
+
+describe("Chasse aux Fléaux", () => {
+  const e = E("chasse-aux-fleaux"), v = (s: ChasseState) => e.view(s, 0) as sceaux.ChasseView;
+  const pose = (n = 3) => { const s = start<ChasseState>(e, n); s.agents.forEach((a) => { a.at = s.beasts[0]!.cell; }); return s; };
+  it("sa clairière ne se dit jamais avant qu'il soit acculé", () => {
+    const s = start<ChasseState>(e, 3); expect(v(s).beasts[0]).toMatchObject({ cell: null, topic: null }); expect(JSON.stringify(v(s))).not.toMatch(/"(species|path|from)"/); expect(v(s).tracks).toHaveLength(1); expect(v(s).beasts[0]!.traits).toHaveLength(1);
+  });
+  it("fouiller une trace donne son âge et un caractère ; fouiller sa clairière l'accule", () => {
+    const s = pose(), b = s.beasts[0]!, t = b.path.at(-1)!, r = step(e, s, [mv(0, { act: "fouiller", at: t.cell })]); expect(kinds(r.events)).toContain("trace"); expect(v(r.state).beasts[0]!.traits).toHaveLength(2); expect(v(r.state).tracks.some((k) => k.cell === t.cell && k.age === 2)).toBe(true);
+    const h = step(e, s, [mv(0, { act: "fouiller", at: b.cell })]); expect(kinds(h.events)).toContain("debusque"); expect(v(h.state).beasts[0]!.cell).toBe(b.cell); expect(h.state.beasts[0]!.cell).toBe(b.cell);
+    const w = step(e, s, [mv(0, { act: "fouiller", at: b.cell }, 0)]); expect(v(w.state).beasts[0]!.cell).toBeNull(); expect(w.state.agents[0]!.points).toBe(0);
+  });
+  it("le bon nom l'apaise ; le mauvais le délivre ; une réponse ratée ne le délivre pas", () => {
+    const s = pose(); s.goal = 1; const h = step(e, s, [mv(0, { act: "fouiller", at: s.beasts[0]!.cell })]).state, sp = h.beasts[0]!.species, id = h.beasts[0]!.id, dire = (species: number, score = 1) => step(e, h, [mv(1, { act: "nommer", b: id, species }, score)]);
+    expect(dire(sp).outcome).toMatchObject({ won: true, reason: "foret-calme" }); expect(kinds(dire((sp + 1) % 6).events)).toContain("mauvais-nom"); expect(v(dire((sp + 1) % 6).state).beasts[0]!.cell).toBeNull(); expect(v(dire(sp, 0).state).beasts[0]!.cell).toBe(h.beasts[0]!.cell); expect(() => e.check(s, 0, { act: "nommer", b: id, species: 0 })).toThrow("pas-accule");
+  });
+  it("le guetter là où il va entrer l'accule ; trop loin, on n'y va pas", () => {
+    let ok = false; for (let k = 0; k < 20 && !ok; k++) { const s = start<ChasseState>(e, 3, { seed: k + 1 }), next = step(e, s, [], 9).state.beasts[0]!.cell; s.agents[0]!.at = next; const r = step(e, s, [mv(0, { act: "guetter" })]); ok = kinds(r.events).includes("tombe-dedans"); } expect(ok).toBe(true);
+    const s = start<ChasseState>(e, 1); s.agents[0]!.at = 0; expect(() => e.check(s, 0, { act: "fouiller", at: 19 })).toThrow("trop-loin");
+  });
+  it("sans lune, la direction manque", () => { expect(v(start(e, 3, { variant: "sans-lune" })).tracks.every((t) => t.to === null)).toBe(true); expect(v(start(e, 3)).tracks.every((t) => t.to !== null)).toBe(true); });
+});
+
+describe("Les Vingt Fragments", () => {
+  const e = E("les-vingt-fragments"), v = (s: FragmentsState) => e.view(s, 0) as sceaux.FragmentsView;
+  it("chaque fragment renforce son sanctuaire et le Sonneur à la fois", () => {
+    const s = start<FragmentsState>(e, 3), a = v(s), b = v(step(e, s, [mv(0, { act: "chercher", at: 2 })]).state); expect(b.total).toBe(1); expect(b.seals[2]!.force).toBeGreaterThan(a.seals[2]!.force); expect(b.foreseen).toBeGreaterThan(a.foreseen); expect(b.seals[0]!.force).toBe(a.seals[0]!.force);
+  });
+  it("on le défie à plusieurs, ou il s'éveille seul ; il faut au moins un fragment", () => {
+    const s = start<FragmentsState>(e, 4); expect(() => e.check(s, 0, { act: "defier" })).toThrow("aucun-fragment"); s.frags[0] = 2; const D = { act: "defier" }; expect(step(e, s, [mv(0, D)]).state.phase).toBe("quete"); expect(step(e, s, [mv(0, D), mv(1, D, 0)]).state.phase).toBe("quete"); expect(step(e, s, [mv(0, D), mv(1, D)]).state.phase).toBe("combat");
+    let t = start<FragmentsState>(e, 1), n = 0; while (t.phase === "quete" && n++ < 30) t = step(e, t, []).state; expect(t.phase).toBe("combat"); expect(t.round).toBeLessThanOrEqual(t.rounds - 4);
+  });
+  it("il assourdit le dernier sanctuaire frappé ; rater ne le touche pas ; à zéro la cloche est refondue", () => {
+    const s = start<FragmentsState>(e, 3); s.frags = [4, 4, 0, 0, 0]; s.phase = "combat"; s.hp = s.max = 60; const F = (at: number) => ({ act: "frapper", at }), r = step(e, s, [mv(0, F(1))]); expect(r.state.hp).toBeLessThan(60); expect(r.state.dull).toBe(1); expect(() => e.check(r.state, 0, F(1))).toThrow("assourdi");
+    const w = step(e, s, [mv(0, F(1), 0), mv(1, F(0), 0)]); expect(w.state.hp).toBe(60); expect(w.state.agents.map((a) => a.points)).toEqual([0, 0, 0]); expect(w.state.dull).toBeNull(); s.hp = 3; expect(step(e, s, [mv(2, F(0))]).outcome).toMatchObject({ won: true, reason: "cloche-refondue" });
+  });
+  it("les dons : l'onde referme le cercle, le souffle rend les questions plus faciles, la racine le retient", () => {
+    const s = start<FragmentsState>(e, 3); s.frags[0] = 3; s.circle = 2; expect(step(e, s, [mv(0, { act: "chercher", at: 0 })]).state.circle).toBeGreaterThan(s.circleMax); s.phase = "combat"; s.hp = s.max = 999; s.circle = 10; s.base = 2; const d = e.demand(s, 0, { act: "frapper", at: 1 })!.difficulty; s.frags[4] = 4; expect(e.demand(s, 0, { act: "frapper", at: 1 })!.difficulty).toBe(d - 1);
+    s.r = { ...s.r, assault: 2 }; const lost = (k: number) => { s.frags[2] = k; return 10 - step(e, s, []).state.circle; }; expect(lost(4)).toBeLessThan(lost(3));
   });
 });

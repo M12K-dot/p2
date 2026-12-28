@@ -39,3 +39,13 @@ export const DISTRICTS = ["port", "marche", "gare", "palais", "stade", "lycee", 
 export const STREETS: readonly (readonly [number, number])[] = [[0, 1], [1, 2], [0, 3], [1, 4], [2, 5], [3, 4], [4, 5], [3, 6], [4, 7], [5, 8], [6, 7], [7, 8], [1, 3], [5, 7]];
 export const near = (a: number, b: number) => a === b || STREETS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 export const neighbours = (a: number) => STREETS.flatMap(([x, y]) => (x === a ? [y] : y === a ? [x] : []));
+
+// ── Chasse aux Fléaux : une forêt de vingt clairières, cinq de large
+export const LARGE = 5, HAUT = 4, CLAIRIERES = LARGE * HAUT;
+export const distance = (a: number, b: number) => Math.max(Math.abs((a % LARGE) - (b % LARGE)), Math.abs(Math.floor(a / LARGE) - Math.floor(b / LARGE)));
+/** Les clairières qu'un pas relie : haut, bas, gauche, droite. */
+export const voisines = (c: number) => { const x = c % LARGE, y = Math.floor(c / LARGE); return [...(x > 0 ? [c - 1] : []), ...(x < LARGE - 1 ? [c + 1] : []), ...(y > 0 ? [c - LARGE] : []), ...(y < HAUT - 1 ? [c + LARGE] : [])]; };
+export const CARACTERES = ["griffe", "plume", "bave", "corne"] as const;
+export const BETES = ["hurleur", "limier", "cornu", "rapace", "tourmente", "enlise"] as const;
+/** Chaque espèce porte deux caractères sur quatre : un seul laisse trois noms possibles. */
+export const ESPECES: readonly (readonly [number, number])[] = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];

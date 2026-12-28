@@ -10,3 +10,7 @@ export type { ReliquesView } from "./reliques";
 export type { TechniquesView } from "./techniques";
 export type { TournoiView } from "./tournoi";
 export type { TransfigurationView } from "./transfiguration";
+export type { ChasseView } from "./chasse";
+export type { EchangeView } from "./echange";
+export type { EntrainementView } from "./entrainement";
+export type { FragmentsView } from "./fragments";

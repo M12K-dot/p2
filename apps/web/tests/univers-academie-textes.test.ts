@@ -38,7 +38,7 @@ it("chaque réglage a son nom pour l'administration", () => { for (const key of 
 it("chaque refus d'un moteur a son message", () => {
   const dir = "../../../packages/pedagogy/src/univers/academie-des-sceaux", service = here("../src/server/univers/service.ts");
   for (const key of KEYS) void key;
-  const files = ["exorcisme", "tournoi", "missions", "techniques", "domaine", "combat", "reliques", "eclair", "transfiguration", "breches", "barrieres/partie", "barrieres/alliances", "barrieres/lois"], codes = new Set(files.flatMap((f) => [...here(`${dir}/${f}.ts`).matchAll(/(?:RuleError|non)\(([^)]*)\)|return ("(?:soi-meme|deja-allies|deux-alliances|sans-alliance)"|[^;]*"alliance-pleine")/g)].map((m) => [m[0], m[1] ?? m[2]!]).flatMap((m) => [...m[1]!.matchAll(/"([a-z-]+)"/g)].map((x) => x[1]!))));
+  const files = ["exorcisme", "tournoi", "missions", "techniques", "domaine", "combat", "reliques", "eclair", "transfiguration", "breches", "barrieres/partie", "barrieres/alliances", "barrieres/lois"], codes = new Set(files.flatMap((f) => [...here(`${dir}/${f}.ts`).matchAll(/(?:RuleError|non)\(([^)]*)\)|return ("(?:soi-meme|alliance-existante|deux-alliances|sans-alliance)"|[^;]*"alliance-pleine")/g)].map((m) => [m[0], m[1] ?? m[2]!]).flatMap((m) => [...m[1]!.matchAll(/"([a-z-]+)"/g)].map((x) => x[1]!))));
   codes.delete("invalide"); expect(codes.size).toBeGreaterThan(8); for (const c of codes) expect(service, c).toMatch(new RegExp(`(^|[\\s{,])"?${c}"?: \\[`, "m"));
 });
 it("les listes ont toutes leur texte, et le français ne porte ni tiret long ni émoji", () => {

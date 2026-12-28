@@ -5,10 +5,10 @@ export type Alliance = { id: number; membres: number[]; /** Manche ou jour de cr
 export type Offre = { de: number; a: number; /** Expire après cette manche. */ jusqua: number };
 export const allianceDe = <J, A extends Groupe<J>>(all: readonly A[], i: J): A | null => all.find((a) => a.membres.includes(i)) ?? null;
 export const allies = <J>(all: readonly Groupe<J>[], a: J, b: J): boolean => a !== b && !!allianceDe(all, a)?.membres.includes(b);
-export type Refus = "soi-meme" | "deja-allies" | "alliance-pleine" | "offre-absente" | "sans-alliance" | "deux-alliances";
+export type Refus = "soi-meme" | "alliance-existante" | "alliance-pleine" | "offre-absente" | "sans-alliance" | "deux-alliances";
 /** `a` peut-il inviter `b` ? */
 export function peutInviter<J>(all: readonly Groupe<J>[], a: J, b: J, max: number): Refus | null {
-  if (a === b) return "soi-meme"; if (allies(all, a, b)) return "deja-allies";
+  if (a === b) return "soi-meme"; if (allies(all, a, b)) return "alliance-existante";
   const mine = allianceDe(all, a), his = allianceDe(all, b);
   if (mine && his) return "deux-alliances";
   return ((mine ?? his)?.membres.length ?? 1) + 1 > max ? "alliance-pleine" : null;

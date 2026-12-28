@@ -364,7 +364,7 @@ describe("Chasse aux Fléaux", () => {
   });
   it("le guetter là où il va entrer l'accule ; trop loin, on n'y va pas", () => {
     let ok = false; for (let k = 0; k < 20 && !ok; k++) { const s = start<ChasseState>(e, 3, { seed: k + 1 }), next = step(e, s, [], 9).state.beasts[0]!.cell; s.agents[0]!.at = next; const r = step(e, s, [mv(0, { act: "guetter" })]); ok = kinds(r.events).includes("tombe-dedans"); } expect(ok).toBe(true);
-    const s = start<ChasseState>(e, 1); s.agents[0]!.at = 0; expect(() => e.check(s, 0, { act: "fouiller", at: 19 })).toThrow("trop-loin");
+    const s = start<ChasseState>(e, 1); s.agents[0]!.at = 0; expect(() => e.check(s, 0, { act: "fouiller", at: 19 })).toThrow("clairiere-loin");
   });
   it("sans lune, la direction manque", () => { expect(v(start(e, 3, { variant: "sans-lune" })).tracks.every((t) => t.to === null)).toBe(true); expect(v(start(e, 3)).tracks.every((t) => t.to !== null)).toBe(true); });
 });

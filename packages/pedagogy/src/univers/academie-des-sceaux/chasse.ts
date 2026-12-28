@@ -55,7 +55,7 @@ export const chasse: Engine<ChasseState, ChasseChoice, ChasseView, R> = {
   active: () => true,
   check(s, i, raw) {
     const act = field(raw, "act"); if (act === "guetter") return { act };
-    if (act === "fouiller") { const at = asIndex(field(raw, "at"), CLAIRIERES); if (distance(s.agents[i]!.at, at) > s.r.reach) throw new RuleError("trop-loin"); return { act, at }; }
+    if (act === "fouiller") { const at = asIndex(field(raw, "at"), CLAIRIERES); if (distance(s.agents[i]!.at, at) > s.r.reach) throw new RuleError("clairiere-loin"); return { act, at }; }
     if (act === "nommer") { const id = field(raw, "b"), b = live(s).find((x) => x.id === id); if (!b || !b.held) throw new RuleError("pas-accule"); return { act, b: b.id, species: asIndex(field(raw, "species"), ESPECES.length) }; }
     throw new RuleError("invalide");
   },

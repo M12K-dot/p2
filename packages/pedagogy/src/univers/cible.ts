@@ -34,6 +34,8 @@ export type CibleView = {
 };
 
 const HEART = 4;
+/** Un guerrier attend qu'un élève réussisse (`holdBack`) : il pèse moins qu'un élève dans la vie de l'automate. */
+const HELP = 0.66;
 const brokenCount = (s: CibleState) => s.points.filter((p) => p.broken).length;
 const heartOpen = (s: CibleState) => brokenCount(s) >= 2;
 const angry = (s: CibleState) => s.hp <= s.max / 2;
@@ -42,8 +44,8 @@ const targets = (s: CibleState) => s.points.map((p, i) => i).filter((i) => !s.po
 export const cible: Engine<CibleState, CibleChoice, CibleView, R> = {
   rules: CibleRules, variants: ["classique", "nuit"], seats: { min: 1, max: 40, fill: 4 }, teams: 0,
   setup(o) {
-    const r = new Rng(o.seed), n = o.seats.length, rounds = o.short ? o.rules.shortRounds : o.rules.rounds;
-    const max = Math.round(n * rounds * o.rules.toughness), topics = drawTopics(o.topics, 5, r), part = Math.max(o.rules.damage, Math.round(max * 0.17));
+    const r = new Rng(o.seed), rounds = o.short ? o.rules.shortRounds : o.rules.rounds;
+    const max = Math.round(sum(o.seats.map((x) => (x.bot ? HELP : 1))) * rounds * o.rules.toughness), topics = drawTopics(o.topics, 5, r), part = Math.max(o.rules.damage, Math.round(max * 0.17));
     const s: CibleState = {
       r: o.rules, kind: o.week % CIBLES, variant: o.variant, base: o.difficulty, round: 1, rounds, hp: max, max,
       points: topics.map((topic) => ({ topic, hp: part, max: part, broken: false })), guard: [],

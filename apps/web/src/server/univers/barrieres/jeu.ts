@@ -90,7 +90,7 @@ export async function repondre(userId: string, id: string, trial: string, rang: 
     await lockStudent(tx, userId); const live = await mienne(tx, id, moi.id, trial, lang); if ((live.answers as unknown[]).length !== rang) throw passe();
     const attempt = await tx.exerciseAttempt.create({ select: { id: true }, data: { studentId: userId, exerciseId: q.exerciseId, exerciseVersion: q.exerciseVersion, context: "GAME", contextId: id, params: { seed: q.seed, difficulty: q.difficulty, round: rang + 1, generator: q.generator, campaign: true }, answer: value as Json, isCorrect: result.correct, score: result.score, errorType: result.errorType, durationMs: ms, hintsUsed: hints, clientAttemptId: stableUuid(`campagne:${trial}:${rang}`) } });
     await recordMastery(tx, userId, q.skillId, result, hints, adaptive, now, ql); const rewards = await award(tx, userId, [{ kind: "answer", attemptId: attempt.id, skillId: q.skillId, difficulty: q.difficulty, score: result.score, correct: result.correct, hintsUsed: hints }], rules, now, lang);
-    const e = essai(live); e.rep.push({ score: result.score, force, ms }); const suite = L.encore(e) && !x.m.fini;
+    const e = essai(live); /* lire la correction d'avant ne coûte rien : une minute n'est pas comptée */ e.rep.push({ score: result.score, force, ms: Math.max(0, ms - (rang ? 60_000 : 0)) }); const suite = L.encore(e) && !x.m.fini;
     if (suite) { const n = await tirer(tx, userId, x, e, e.rep.length, [...(await dejaVus(tx, moi.id))], lang); await tx.barrierTrial.update({ where: { id: trial }, data: { answers: e.rep as unknown as Json, questions: [...questionsOf(live), n] as unknown as Json, askedAt: now } }); } else await regler(tx, x, e, now);
     return { rewards, suite };
   });

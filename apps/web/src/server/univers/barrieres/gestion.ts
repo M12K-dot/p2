@@ -80,9 +80,13 @@ export async function bilan(actor: Actor, id: string, now = new Date()) {
 
 // ───────── réglages ─────────
 
+type Noeud = { minimum?: number; maximum?: number; properties?: Record<string, Noeud>; items?: Noeud };
+/** Le plus petit et le plus grand de chaque nombre, par chemin : lus dans le schéma, jamais recopiés. */
+const bornes = (x: Noeud, at = ""): Record<string, [number, number]> => (x.properties ? Object.assign({}, ...Object.entries(x.properties).map(([k, y]) => bornes(y, at ? `${at}.${k}` : k))) : x.minimum !== undefined && x.maximum !== undefined ? { [at]: [x.minimum, x.maximum] } : {}) as Record<string, [number, number]>;
+const BORNES = bornes(z.toJSONSchema(L.Reglages, { io: "input" }) as Noeud);
 export async function reglages(actor: Actor) {
   assertRole(actor, "ADMIN"); const db = system("réglages des campagnes : administrateur vérifié"), rows = await db.barrierSetting.findMany({ orderBy: { version: "desc" }, take: 20, include: { author: { select: { profile: { select: { displayName: true } } } } } }), last = rows[0] ?? null;
-  return { version: last?.version ?? 0, g: L.Reglages.parse(last?.rules ?? {}), versions: rows.map((r) => ({ version: r.version, note: r.note, par: r.author?.profile?.displayName ?? "P2", le: r.createdAt })), matieres: (await db.subject.findMany({ orderBy: { name: "asc" }, select: { code: true, name: true } })) };
+  return { bornes: BORNES, version: last?.version ?? 0, g: L.Reglages.parse(last?.rules ?? {}), versions: rows.map((r) => ({ version: r.version, note: r.note, par: r.author?.profile?.displayName ?? "P2", le: r.createdAt })), matieres: (await db.subject.findMany({ orderBy: { name: "asc" }, select: { code: true, name: true } })) };
 }
 /** Enregistre une nouvelle version. Les campagnes commencées gardent la leur. */
 export async function enregistrer(actor: Actor, raw: unknown, note: string): Promise<number> {
@@ -90,3 +94,9 @@ export async function enregistrer(actor: Actor, raw: unknown, note: string): Pro
   return system("réglages des campagnes : administrateur vérifié").$transaction(async (tx) => { await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('barrieres-reglages'))::text`; const version = ((await tx.barrierSetting.aggregate({ _max: { version: true } }))._max.version ?? 0) + 1; await tx.barrierSetting.create({ data: { version, rules: r.data as unknown as Prisma.InputJsonValue, note: note.trim().slice(0, 200) || null, createdBy: actor.id } }); await tx.auditLog.create({ data: { actorUserId: actor.id, action: "barrieres.settings", entityType: "barrier_setting", entityId: null, metadata: { version } } }); return version; });
 }
 export async function reprendreVersion(actor: Actor, version: number): Promise<number> { assertRole(actor, "ADMIN"); const row = await system("version des réglages : administrateur vérifié").barrierSetting.findUnique({ where: { version } }); if (!row) throw new LearningError(404, "Version introuvable."); return enregistrer(actor, row.rules, `Retour à la version ${version}`); }
+
+/** Ce que l'administrateur peut choisir pour une grande campagne. */
+export async function choixGrande(actor: Actor) {
+  assertRole(actor, "ADMIN"); const db = system("choix d'une grande campagne : administrateur vérifié");
+  const [levels, schools, subjects] = await Promise.all([db.academicLevel.findMany({ orderBy: { order: "asc" }, select: { id: true, name: true } }), db.school.findMany({ orderBy: { name: "asc" }, take: 200, select: { id: true, name: true } }), db.subject.findMany({ where: { chapters: { some: {} } }, orderBy: { name: "asc" }, select: { code: true, name: true } })]); return { levels, schools, subjects };
+}

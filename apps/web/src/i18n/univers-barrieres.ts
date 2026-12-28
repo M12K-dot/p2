@@ -2,12 +2,15 @@
  * Textes de La Loi des Barrières, partie rapide et campagne. L'anglais fournit les mêmes clés.
  * Ils entrent dans ceux de L'Académie sous `loi`.
  */
+import { campagneEn, campagneFr } from "./univers-barrieres-campagne";
+
 const s = (n: number, one = "", many = "s") => (n > 1 ? many : one);
 const pl = (n: number, one = "", many = "s") => (n === 1 ? one : many);
 type P2 = Record<string, readonly [string, string]>;
 type P3 = Record<string, readonly [string, string, string]>;
 
 export const barrieresFr = {
+  campagne: campagneFr,
   /** Nom court, nom entier, ce qu'on y voit. */
   colonies: {
     marche: ["Marché", "Marché des Cordes", "Des étals pendus entre deux mâts, et des lampes à tous les étages."], racines: ["Racines", "Cité des Racines", "Des racines plus hautes que des maisons, et des lueurs dessous."], port: ["Port", "Port aux Pilotis", "Une ville les pieds dans l'eau, où tout s'échange."],
@@ -58,6 +61,7 @@ export const barrieresFr = {
   } as Record<string, string>,
 };
 export const barrieresEn: typeof barrieresFr = {
+  campagne: campagneEn,
   colonies: {
     marche: ["Market", "Rope Market", "Stalls hanging between two masts, and lamps on every floor."], racines: ["Roots", "City of Roots", "Roots taller than houses, with a glow underneath."], port: ["Harbour", "Stilt Harbour", "A town with its feet in the water, where everything is traded."],
     gare: ["Station", "Station without Trains", "A great glass roof, a stopped clock, rails running away."], toits: ["Roofs", "Sea of Roofs", "You get around over the roofs, between the washing lines."], cratere: ["Crater", "Glass Crater", "A hole in the night, bristling with shards."],

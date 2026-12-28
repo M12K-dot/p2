@@ -19,7 +19,7 @@ import type { MatchView } from "@/server/univers/service";
 process.env.DATABASE_URL = TEST_DB; process.env.TOTP_ENCRYPTION_KEY = randomBytes(32).toString("base64"); process.env.IP_HASH_SALT = "sel-de-test-0123456789";
 const { doc, body } = installDom(), g = globalThis as unknown as Record<string, unknown>, store = new Map<string, string>();
 const memory = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
-g.localStorage = memory; g.sessionStorage = memory; Object.assign(MiniNode.prototype, { scrollTo() { /* rien ne défile */ } }); Object.assign(doc, { visibilityState: "visible", hidden: false, title: "" });
+g.localStorage = memory; g.sessionStorage = memory; Object.assign(MiniNode.prototype, { scrollTo() { /* rien ne défile */ } }); g.FormData = class { /* React lit le formulaire ; ces pages gardent la réponse en mémoire */ }; Object.assign(doc, { visibilityState: "visible", hidden: false, title: "" });
 
 // ce que la page appelle d'ordinaire par le réseau, branché sur le vrai service
 const S = { who: "", lang: "fr" as "fr" | "en", clock: Date.now(), good: true, told: 0, pushed: [] as string[], models: 0 };

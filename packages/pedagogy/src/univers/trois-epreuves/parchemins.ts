@@ -5,7 +5,7 @@
  * Chacun choisit : voler une équipe, garder le sien, ou épier pour savoir qui a quoi. Un vol
  * passe s'il est plus fort que la garde en face ; à trois sur la même équipe, il l'est bien
  * plus. L'équipe qui réunit la paire doit encore la garder une manche entière, le temps de
- * monter à la tour, et tout le monde la voit monter. Deux gardiens de la forêt ont une paire
+ * monter à la tour, et tout le monde la voit monter. La tour n'ouvre qu'à la troisième manche. Deux gardiens de la forêt ont une paire
  * de secours, bien défendue.
  */
 import { z } from "zod";
@@ -25,6 +25,8 @@ export type ParcheminsView = {
   /** `has` : null tant que mon équipe ne le sait pas. La dernière place est celle des gardiens. */
   teams: { has: Main | null; count: number; climbing: boolean; order: number | null }[]; wardens: Main; agents: { points: number }[];
 };
+/** La manche où la tour ouvre : une paire réunie d'entrée se défend jusque-là. */
+const OUVRE = 3;
 const pair = (m: Main) => m.soleil > 0 && m.lune > 0;
 const wants = (m: Main): Signe | null => (m.soleil && !m.lune ? "lune" : m.lune && !m.soleil ? "soleil" : null);
 const total = (m: Main) => m.soleil + m.lune;
@@ -86,7 +88,7 @@ export const parchemins: Engine<ParcheminsState, ParcheminsChoice, ParcheminsVie
     s.teams.forEach((t, k) => {
       if (t.order !== null) return;
       if (!pair(t.has)) { if (t.climbing) ev.push({ k: "redescend", t: k }); t.climbing = false; return; }
-      if (t.climbing || last) { t.order = ++order; t.has = { soleil: 0, lune: 0 }; t.climbing = false; ev.push({ k: "tour", t: k }); } else { t.climbing = true; ev.push({ k: "monte", t: k }); }
+      if ((t.climbing && s.round >= OUVRE) || last) { t.order = ++order; t.has = { soleil: 0, lune: 0 }; t.climbing = false; ev.push({ k: "tour", t: k }); } else if (!t.climbing) { t.climbing = true; ev.push({ k: "monte", t: k }); }
     });
     const live = s.teams.filter((t) => t.order === null), left = (x: Signe) => sum(live.map((t) => t.has[x])) + s.wardens[x];
     if (last || !live.length || !left("soleil") || !left("lune")) return { state: s, events: ev, outcome: end(s) };

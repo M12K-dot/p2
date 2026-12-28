@@ -61,5 +61,5 @@ export const strategie: Engine<StrategieState, StrategieChoice, StrategieView, R
 
 function end(s: StrategieState): Outcome {
   const [a, b] = s.score, team = a === b ? null : a > b ? 0 : 1, pts = s.agents.map((x) => x.points * 2 + x.right * 3), rank = pts.map((p) => 1 + pts.filter((x) => x > p).length);
-  return { won: team !== null, reason: team === null ? "egalite" : "collines", results: s.agents.map((x, i) => { const won = team !== null && s.team[i] === team; return { seat: i, won, rank: rank[i]!, score: pts[i]!, stars: team === null ? (x.right ? 1 : 0) : etoiles(won && x.right > 0, x.right >= s.rounds * 0.6, x.right === s.rounds) }; }) };
+  return { won: team !== null, reason: team === null ? "egalite" : "collines", results: s.agents.map((x, i) => { const won = team !== null && s.team[i] === team && x.right > 0; return { seat: i, won, rank: rank[i]!, score: pts[i]!, stars: team === null ? (x.right ? 1 : 0) : etoiles(won, x.right >= s.rounds * 0.6, x.right === s.rounds) }; }) };
 }

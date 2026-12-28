@@ -10,14 +10,14 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, releve } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, campActif } from "./trio";
 
 export const PiegesRules = z.object({ rows: z.int().min(3).max(10).default(6), shortRows: z.int().min(3).max(8).default(4), breath: z.int().min(1).max(5).default(3), slack: z.int().min(2).max(12).default(5) });
 type R = z.infer<typeof PiegesRules>;
 export const LARGE = 4;
 type Vu = "sure" | "piege" | null;
 type Marcheur = { row: number; col: number; breath: number; found: number; right: number; out: boolean; arrived: number | null };
-export type PiegesState = { r: R; base: Difficulty; round: number; rounds: number; rows: number; topics: Topic[]; topicOf: number[]; trap: boolean[]; seen: Vu[][]; agents: Marcheur[] };
+export type PiegesState = { r: R; base: Difficulty; round: number; rounds: number; rows: number; topics: Topic[]; topicOf: number[]; trap: boolean[]; seen: Vu[][]; agents: Marcheur[]; /** Places tenues par des guerriers. */ bots: boolean[] };
 export type PiegesChoice = { pierre: number };
 export type PiegesView = {
   round: number; rounds: number; rows: number; width: number; mine: number | null; stones: { topic: string; subject: string; seen: Vu }[]; exits: number[];
@@ -35,7 +35,7 @@ export const pieges: Engine<PiegesState, PiegesChoice, PiegesView, R> = {
     for (let k = 0; k < 2; k++) { let c = r.int(0, LARGE - 1); for (let row = 0; row < rows; row++) { trap[cell(row, c)] = false; c = Math.max(0, Math.min(LARGE - 1, c + r.int(-1, 1))); } }
     // une rangée sans piège n'apprendrait rien
     for (let row = 0; row < rows; row++) if (![...Array(LARGE).keys()].some((c) => trap[cell(row, c)])) { const c = r.int(0, 1) * (LARGE - 1); if (row === 0 || row === rows - 1) trap[cell(row, c)] = true; }
-    return { r: o.rules, base: o.difficulty, round: 1, rounds: rows + o.rules.slack, rows, topics, topicOf: trap.map(() => r.int(0, topics.length - 1)), trap, seen: Array.from({ length: equipes(o.seats.length) }, () => trap.map(() => null)), agents: o.seats.map((_, i) => ({ row: -1, col: 1 + (i % 2), breath: o.rules.breath, found: 0, right: 0, out: false, arrived: null })) };
+    return { r: o.rules, base: o.difficulty, round: 1, rounds: rows + o.rules.slack, rows, topics, topicOf: trap.map(() => r.int(0, topics.length - 1)), trap, seen: Array.from({ length: equipes(o.seats.length) }, () => trap.map(() => null)), agents: o.seats.map((_, i) => ({ row: -1, col: 1 + (i % 2), breath: o.rules.breath, found: 0, right: 0, out: false, arrived: null })), bots: o.seats.map((x) => x.bot) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: (s, i) => !s.agents[i]!.out && s.agents[i]!.arrived === null,
@@ -56,9 +56,10 @@ export const pieges: Engine<PiegesState, PiegesChoice, PiegesView, R> = {
     return { pierre: sure.length && r.next() < 0.8 ? sure[0]! : near[(i + r.int(0, 1)) % near.length]! };
   },
   shares: memeEquipe,
+  camp: (s, i) => campActif(s.bots, i, (x) => pieges.active(s, x)),
   resolve(prev, moves) {
-    const s = clone(prev), n = s.agents.length, { joue, ev } = releve(moves, equipe, (k) => membres(n, k));
-    for (const m of joue) {
+    const s = clone(prev), n = s.agents.length, ev: Ev[] = [];
+    for (const m of moves) {
       const c = m.choice; if (!c) continue;
       const a = s.agents[m.seat]!, k = equipe(m.seat), known = prev.seen[k]![c.pierre] === "sure", trap = s.trap[c.pierre]!, go = () => { a.row = Math.floor(c.pierre / LARGE); a.col = c.pierre % LARGE; };
       if (hit(m)) a.right++;

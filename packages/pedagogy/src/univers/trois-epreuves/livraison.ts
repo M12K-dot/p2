@@ -10,7 +10,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, rangs, releve } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, rangs, campTrio } from "./trio";
 
 export const LivraisonRules = z.object({ steps: z.int().min(5).max(16).default(11), shortSteps: z.int().min(4).max(12).default(8), path: z.int().min(2).max(60).default(22), slope: z.int().min(2).max(60).default(32), ford: z.int().min(2).max(70).default(42), bridge: z.int().min(2).max(80).default(55), mend: z.int().min(0).max(30).default(5), slack: z.int().min(0).max(10).default(1) });
 type R = z.infer<typeof LivraisonRules>;
@@ -44,12 +44,13 @@ export const livraison: Engine<LivraisonState, LivraisonChoice, LivraisonView, R
     return { role: me === 0 ? "porter" : me === 1 ? "ouvrir" : t.state < 70 || t.pads === 0 ? (r.next() < 0.6 ? "caler" : "porter") : "porter" };
   },
   shares: memeEquipe,
+  camp: campTrio,
   resolve(prev, moves) {
-    const s = clone(prev), { joue, ev } = releve(moves, equipe, (k) => membres(s.agents.length, k));
-    for (const m of joue) if (m.choice && hit(m)) s.agents[m.seat]!.right++;
+    const s = clone(prev), ev: Ev[] = [];
+    for (const m of moves) if (m.choice && hit(m)) s.agents[m.seat]!.right++;
     s.teams.forEach((t, k) => {
       if (t.arrived !== null || t.broken) return;
-      const here = joue.filter((m) => equipe(m.seat) === k && m.choice), of = (x: RolePorteur, ok: boolean) => here.filter((m) => m.choice!.role === x && hit(m) === ok), up = of("porter", true), slip = of("porter", false), open = of("ouvrir", true), lost = of("ouvrir", false), mend = of("caler", true), harm = risk(s, s.way[Math.min(s.steps - 1, t.at)]!.land);
+      const here = moves.filter((m) => equipe(m.seat) === k && m.choice), of = (x: RolePorteur, ok: boolean) => here.filter((m) => m.choice!.role === x && hit(m) === ok), up = of("porter", true), slip = of("porter", false), open = of("ouvrir", true), lost = of("ouvrir", false), mend = of("caler", true), harm = risk(s, s.way[Math.min(s.steps - 1, t.at)]!.land);
       for (const m of open) ev.push({ k: "ouvre", s: m.seat, t: k });
       let shield = open.length;
       for (const m of slip) { if (shield > 0) { shield--; ev.push({ k: "sauve", s: m.seat, t: k }); } else if (t.pads > 0) { t.pads--; ev.push({ k: "tampon", s: m.seat, t: k }); } else { t.state = Math.max(0, t.state - harm); ev.push({ k: "fele", s: m.seat, t: k, n: harm }); } }

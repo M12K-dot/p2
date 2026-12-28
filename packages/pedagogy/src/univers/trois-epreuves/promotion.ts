@@ -18,7 +18,7 @@ export const VOIES = ["sure", "audace", "entraide"] as const;
 export type Voie = (typeof VOIES)[number];
 export type Notes = { justesse: number; audace: number; entraide: number; rebond: number };
 type Candidat = { log: { voie: Voie; ok: boolean; saved: boolean }[]; missed: number };
-export type PromotionState = { r: R; base: Difficulty; variant: string; trial: 1 | 2 | 3; step: number; steps: number; topics: Topic[]; scene: number[]; agents: Candidat[]; said: (Notes | null)[] };
+export type PromotionState = { r: R; base: Difficulty; variant: string; trial: 1 | 2 | 3; step: number; steps: number; topics: Topic[]; scene: number[]; agents: Candidat[]; said: (Notes | null)[]; /** Places tenues par des guerriers. */ bots: boolean[] };
 export type PromotionChoice = { voie: "sure" | "audace" } | { voie: "entraide"; avec: number };
 export type PromotionView = { trial: number; step: number; steps: number; /** Situation tirée, pour le décor et le récit. */ scene: number; topic: string; subject: string; pass: number; /** Avis des maîtres à la fin de la dernière épreuve jouée. */ notes: Notes | null; mean: number | null; agents: { turns: number; mean: number | null }[] };
 export const SITUATIONS = 4;
@@ -36,7 +36,7 @@ export const promotion: Engine<PromotionState, PromotionChoice, PromotionView, R
   rules: PromotionRules, variants: ["classique", "jury-muet"], seats: { min: 1, max: 40, fill: 6 }, teams: 0,
   setup(o) {
     const r = new Rng(o.seed), steps = o.short ? o.rules.shortSituations : o.rules.situations;
-    return { r: o.rules, base: o.difficulty, variant: o.variant, trial: 1, step: 1, steps, topics: drawTopics(o.topics, steps * 3, r), scene: Array.from({ length: 3 }, () => r.shuffle([0, 1, 2, 3])).flatMap((x) => Array.from({ length: steps }, (_, i) => x[i % 4]!)), agents: o.seats.map(() => ({ log: [], missed: 0 })), said: o.seats.map(() => null) };
+    return { r: o.rules, base: o.difficulty, variant: o.variant, trial: 1, step: 1, steps, topics: drawTopics(o.topics, steps * 3, r), scene: Array.from({ length: 3 }, () => r.shuffle([0, 1, 2, 3])).flatMap((x) => Array.from({ length: steps }, (_, i) => x[i % 4]!)), agents: o.seats.map(() => ({ log: [], missed: 0 })), said: o.seats.map(() => null), bots: o.seats.map((x) => x.bot) };
   },
   clock: (s) => ({ round: played(s) + 1, rounds: s.steps * 3 }),
   active: () => true,
@@ -54,12 +54,14 @@ export const promotion: Engine<PromotionState, PromotionChoice, PromotionView, R
     return { voie: x < 0.75 ? "audace" : "sure" };
   },
   shares: () => true,
+  // chacun joue pour lui seul
+  camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], helped = new Map<number, Move<PromotionChoice>[]>();
     for (const m of moves) if (m.choice?.voie === "entraide" && hit(m)) helped.set(m.choice.avec, [...(helped.get(m.choice.avec) ?? []), m]);
     for (const m of moves) {
       const a = s.agents[m.seat]!, c = m.choice; if (!c) { a.missed++; continue; }
-      const ok = hit(m), by = helped.get(m.seat)?.find((h) => m.bot || !h.bot)?.seat, saved = !ok && by !== undefined; a.log.push({ voie: c.voie, ok, saved });
+      const ok = hit(m), by = helped.get(m.seat)?.find((h) => s.bots[m.seat] || !s.bots[h.seat])?.seat, saved = !ok && by !== undefined; a.log.push({ voie: c.voie, ok, saved });
       ev.push({ k: ok ? c.voie : "trebuche", s: m.seat, ...(c.voie === "entraide" ? { o: c.avec } : {}) }); if (saved) ev.push({ k: "releve", s: by, o: m.seat });
     }
     if (s.step < s.steps) { s.step++; return { state: s, events: ev, outcome: null }; }

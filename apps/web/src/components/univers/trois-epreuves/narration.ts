@@ -22,7 +22,7 @@ export function narrate(v: MatchView, events: readonly Ev[], t: Epreuves, sub: (
   };
   const line = (x: Ev): string | null => {
     const a = name(x.s), b = name(x.o), n = x.n ?? 0, T = team(x.t ?? (x.s === undefined ? undefined : Math.floor(x.s / 3)));
-    if (x.k === "attente") return e.attente(v.mode === "test-de-strategie" ? camp(x.t ?? 0) : T);
+    if (x.k === "retenue") return e.retenue;
     switch (v.mode) {
       case "examen-ecrit": switch (x.k) { case "juste": return e.juste(a, n); case "doublon": return e.doublon(a); case "souffle": return e.souffleE(a); case "tache": return e.tache(a); case "surpris": return e.surpris(a); case "dix-juste": return e.dixJuste(a); case "accepte": return e.accepte(T); case "refuse": return e.refuse(T); case "double": return e.double(T); case "moitie": return e.moitie(T); } return null;
       case "foret-de-la-mort": switch (x.k) { case "tourne": return e.tourne(T); case "cueille": return e.cueille(a); case "guide": return e.guide(a); case "marche": return e.marche(T); case "attaque": return e.attaque(T, n); case "evite": return e.evite(T); case "tour": return e.tour(T); case "affame": return e.affame(T); case "nuit": return e.nuit; } return null;

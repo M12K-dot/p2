@@ -50,6 +50,8 @@ export const eliminatoires: Engine<EliminatoiresState, EliminatoiresChoice, Elim
     if (past.length && r.next() < 0.3) return { geste: GESTES.find((g) => bat(g, past.at(-1)!))! };
     return { geste: r.next() < 0.45 ? me.favori : r.pick(GESTES) };
   },
+  // chacun joue pour lui seul
+  camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], move = (i: number) => moves.find((m) => m.seat === i);
     const points = (mine: ReturnType<typeof move>, theirs: Geste | null) => { if (!mine?.choice || !hit(mine)) return 0; const g = mine.choice.geste; return Math.max(0, s.r.touch + (theirs === null ? 0 : bat(g, theirs) ? s.r.edge : bat(theirs, g) ? -s.r.edge : 0)); };

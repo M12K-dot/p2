@@ -10,7 +10,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, rangs, releve } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, rangs, campTrio } from "./trio";
 
 export const VoileRules = z.object({ scenes: z.int().min(1).max(5).default(3), shortScenes: z.int().min(1).max(4).default(2), sights: z.int().min(1).max(6).default(3), pace: z.int().min(2).max(8).default(4) });
 type R = z.infer<typeof VoileRules>;
@@ -52,12 +52,13 @@ export const voile: Engine<VoileState, VoileChoice, VoileView, R> = {
     return { examine: open[(i % 3) % open.length] ?? r.pick(open) };
   },
   shares: memeEquipe,
+  camp: campTrio,
   resolve(prev, moves) {
-    const s = clone(prev), { joue, ev } = releve(moves, equipe, (k) => membres(s.agents.length, k));
-    for (const m of joue) if (m.choice && hit(m)) s.agents[m.seat]!.right++;
+    const s = clone(prev), ev: Ev[] = [];
+    for (const m of moves) if (m.choice && hit(m)) s.agents[m.seat]!.right++;
     s.teams.forEach((t, k) => {
       if (t.done || t.out) return;
-      const here = joue.filter((m) => equipe(m.seat) === k && m.choice), sc = s.scenes[t.scene]!;
+      const here = moves.filter((m) => equipe(m.seat) === k && m.choice), sc = s.scenes[t.scene]!;
       for (const m of here) if ("examine" in m.choice!) { const x = m.choice!.examine; if (hit(m)) { t.known[x] = x === sc.fake ? "fausse" : "vraie"; ev.push({ k: x === sc.fake ? "vacille" : "solide", s: m.seat, t: x }); } else { t.doubt[x]!++; ev.push({ k: "trouble", s: m.seat, t: x }); } }
       const named = here.filter((m) => "designe" in m.choice!), good = named.find((m) => hit(m) && (m.choice as { designe: number }).designe === sc.fake);
       if (good) {

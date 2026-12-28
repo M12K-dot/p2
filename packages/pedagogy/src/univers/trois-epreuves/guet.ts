@@ -11,14 +11,14 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, releve } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, campActif } from "./trio";
 
 export const GuetRules = z.object({ length: z.int().min(6).max(14).default(9), shortLength: z.int().min(5).max(12).default(7), calm: z.int().min(2).max(14).default(8), calmPerAgent: z.int().min(0).max(8).default(4), seen: z.int().min(1).max(4).default(1), slack: z.int().min(2).max(14).default(10) });
 type R = z.infer<typeof GuetRules>;
 type Lanterne = { a: number; b: number; at: number; dir: 1 | -1; off: number };
 type Eclaireur = { at: number; pieces: number; out: boolean; right: number; seen: number };
 type Equipe = { calm: number; done: number; brought: number; state: "dedans" | "sortie" | "alerte" };
-export type GuetState = { r: R; base: Difficulty; variant: string; round: number; rounds: number; end: number; need: number; calmMax: number; topics: Topic[]; topicOf: number[]; bush: boolean[]; lamps: Lanterne[]; teams: Equipe[]; agents: Eclaireur[] };
+export type GuetState = { r: R; base: Difficulty; variant: string; round: number; rounds: number; end: number; need: number; calmMax: number; topics: Topic[]; topicOf: number[]; bush: boolean[]; lamps: Lanterne[]; teams: Equipe[]; agents: Eclaireur[]; /** Places tenues par des guerriers. */ bots: boolean[] };
 export type GuetChoice = { pas: number } | { attendre: true } | { copier: true };
 export type GuetView = {
   round: number; rounds: number; end: number; need: number; calmMax: number; mine: number | null; cells: { topic: string; subject: string; bush: boolean }[]; now: number[]; next: number[]; lamps: { at: number; next: number }[];
@@ -35,7 +35,7 @@ export const guet: Engine<GuetState, GuetChoice, GuetView, R> = {
     const r = new Rng(o.seed), end = o.short ? o.rules.shortLength : o.rules.length, topics = drawTopics(o.topics, 6, r), mid = Math.floor(end / 2), big = Math.min(3, o.seats.length), bush = Array.from({ length: end + 1 }, (_, i) => i === 0 || i === end);
     for (const i of r.shuffle(Array.from({ length: end - 1 }, (_, k) => k + 1)).slice(0, o.variant === "pleine-lune" ? 2 : Math.ceil(end / 3))) bush[i] = true;
     const lamp = (a: number, b: number): Lanterne => ({ a, b: b - WIDE + 1, at: r.int(a, b - WIDE + 1), dir: r.next() < 0.5 ? 1 : -1, off: 0 });
-    return { r: o.rules, base: o.difficulty, variant: o.variant, round: 1, rounds: end + big + o.rules.slack, end, need: big, calmMax: o.rules.calm + o.rules.calmPerAgent * (big - 1), topics, topicOf: bush.map(() => r.int(0, topics.length - 1)), bush, lamps: [lamp(1, mid), lamp(mid + 1, end - 1)], teams: Array.from({ length: equipes(o.seats.length) }, () => ({ calm: o.rules.calm + o.rules.calmPerAgent * (big - 1), done: 0, brought: 0, state: "dedans" })), agents: o.seats.map(() => ({ at: 0, pieces: 0, out: false, right: 0, seen: 0 })) };
+    return { r: o.rules, base: o.difficulty, variant: o.variant, round: 1, rounds: end + big + o.rules.slack, end, need: big, calmMax: o.rules.calm + o.rules.calmPerAgent * (big - 1), topics, topicOf: bush.map(() => r.int(0, topics.length - 1)), bush, lamps: [lamp(1, mid), lamp(mid + 1, end - 1)], teams: Array.from({ length: equipes(o.seats.length) }, () => ({ calm: o.rules.calm + o.rules.calmPerAgent * (big - 1), done: 0, brought: 0, state: "dedans" })), agents: o.seats.map(() => ({ at: 0, pieces: 0, out: false, right: 0, seen: 0 })), bots: o.seats.map((x) => x.bot) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: (s, i) => s.teams[equipe(i)]!.state === "dedans" && !s.agents[i]!.out,
@@ -62,10 +62,13 @@ export const guet: Engine<GuetState, GuetChoice, GuetView, R> = {
     return safe(a.at) || a.at === 0 ? { attendre: true } : { pas: a.at + dir >= 0 && a.at + dir <= s.end ? dir : -dir };
   },
   shares: memeEquipe,
+  camp: (s, i) => campActif(s.bots, i, (x) => guet.active(s, x)),
   resolve(prev, moves) {
-    const s = clone(prev), n = s.agents.length, { joue, reste, ev } = releve(moves, equipe, (k) => membres(n, k));
+    const s = clone(prev), n = s.agents.length, ev: Ev[] = [];
+    // un guerrier retenu ne bouge pas : la lumière ne lui coûte rien non plus
+    const still = new Set(moves.filter((m) => s.bots[m.seat] && !m.choice).map((m) => m.seat));
     const alarm = (k: number, by: number) => { const t = s.teams[k]!; t.calm = Math.max(0, t.calm - by); };
-    for (const m of joue) {
+    for (const m of moves) {
       const c = m.choice; if (!c) continue; const a = s.agents[m.seat]!, k = equipe(m.seat), t = s.teams[k]!; if (hit(m)) a.right++;
       if ("attendre" in c) { if (hit(m)) { t.calm = Math.min(s.calmMax, t.calm + 1); ev.push({ k: "guette", s: m.seat }); } continue; }
       if ("copier" in c) { if (hit(m) && t.done < s.need) { t.done++; a.pieces++; ev.push({ k: "copie", s: m.seat, n: t.done }); } else ev.push({ k: "copie-ratee", s: m.seat }); continue; }
@@ -77,7 +80,7 @@ export const guet: Engine<GuetState, GuetChoice, GuetView, R> = {
     const lit = new Set(s.lamps.flatMap((l) => zone(l.at)));
     s.agents.forEach((a, i) => {
       const k = equipe(i), t = s.teams[k]!; if (a.out || t.state !== "dedans") return;
-      if (lit.has(a.at) && !s.bush[a.at] && !reste.has(i)) { a.seen++; alarm(k, s.r.seen); ev.push({ k: "vu", s: i, t: a.at }); }
+      if (lit.has(a.at) && !s.bush[a.at] && !still.has(i)) { a.seen++; alarm(k, s.r.seen); ev.push({ k: "vu", s: i, t: a.at }); }
       if (a.at === 0 && a.pieces) { t.brought += a.pieces; a.out = true; ev.push({ k: "rapporte", s: i, n: a.pieces }); }
     });
     s.teams.forEach((t, k) => {

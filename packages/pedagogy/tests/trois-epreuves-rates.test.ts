@@ -4,7 +4,7 @@
  * c'est qu'ils ont joué à sa place.
  */
 import { describe, expect, it } from "vitest";
-import { ENGINES, type Ev, type Move } from "../src/univers";
+import { ENGINES, holdBack, type Ev, type Move } from "../src/univers";
 import { Rng } from "../src/rng";
 import { TOPICS } from "./univers-sim";
 import type { EcritState } from "../src/univers/trois-epreuves/ecrit";
@@ -27,8 +27,9 @@ function partie<S>(mode: string, seed: number, seats: number, eleves: Record<num
   let s = e.setup({ seed, seats: Array.from({ length: seats }, (_, i) => ({ bot: eleves[i] === undefined, skill: 1, team: e.teams ? i % 2 : 0 })), topics: TOPICS, rules: e.rules.parse({}), difficulty: 1, variant: e.variants[seed % e.variants.length]!, short: seed % 2 === 0, week: 1 });
   for (let k = 0; k < 200; k++) {
     const moves: Move<unknown>[] = [];
-    for (let i = 0; i < seats; i++) if (e.active(s, i)) { const c = e.check(s, i, e.bot(s, i, r)), real = eleves[i], score = e.demand(s, i, c) === null ? 1 : real ?? 1; moves.push({ seat: i, choice: c, score, strength: score, bot: real === undefined }); }
-    const res = e.resolve(s, moves, r); out.push({ before: s as S, after: res.state as S, events: res.events, moves }); s = res.state;
+    for (let i = 0; i < seats; i++) if (e.active(s, i)) { const c = e.check(s, i, e.bot(s, i, r)), real = eleves[i], score = e.demand(s, i, c) === null ? 1 : real ?? 1; moves.push({ seat: i, choice: c, score, strength: score }); }
+    const kept = holdBack(e, s, moves, Array.from({ length: seats }, (_, i) => ({ student: eleves[i] !== undefined, real: eleves[i] !== undefined, team: e.teams ? i % 2 : 0 })));
+    const res = e.resolve(s, kept.moves, r); out.push({ before: s as S, after: res.state as S, events: [...kept.events, ...res.events], moves }); s = res.state;
     if (res.outcome) { for (const [i, x] of Object.entries(eleves)) if (x === 0 && mode !== "la-grande-promotion") expect(res.outcome.results[Number(i)]!.won, `${mode} ${seed}`).toBe(false); return out; }
   }
   throw new Error("partie sans fin");
@@ -114,7 +115,7 @@ describe("Les Trois Épreuves : une réponse ratée ne lance rien, un guerrier n
     expect(arrive<RelaisState>("equipes-de-trois", 6, { 0: 0 }, (t) => t.after.teams[1]!.dist > 0)).toBe(true);
   });
   it("le camp qui attend l'apprend, lui seul", () => {
-    chaque<RelaisState>("equipes-de-trois", 6, { 0: 0 }, (t) => expect(faits(t, "attente")).toEqual([{ k: "attente", t: 0, to: [0, 1, 2] }]));
-    chaque<RelaisState>("equipes-de-trois", 6, { 0: 1 }, (t) => expect(faits(t, "attente")).toEqual([]));
+    chaque<RelaisState>("equipes-de-trois", 6, { 0: 0 }, (t) => expect(faits(t, "retenue")).toEqual([{ k: "retenue", to: [0] }]));
+    chaque<RelaisState>("equipes-de-trois", 6, { 0: 1 }, (t) => expect(faits(t, "retenue")).toEqual([]));
   });
 });

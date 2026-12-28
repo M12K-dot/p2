@@ -11,7 +11,7 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, rangs, releve } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, rangs, campTrio } from "./trio";
 
 export const ForetRules = z.object({ depth: z.int().min(4).max(10).default(7), shortDepth: z.int().min(3).max(8).default(5), food: z.int().min(0).max(8).default(1), berries: z.int().min(1).max(4).default(2), /** En dessous de cette part de réponses justes, la clairière prend des vivres. */ nerve: z.number().min(0.2).max(1).default(0.67), slack: z.int().min(2).max(10).default(5) });
 type R = z.infer<typeof ForetRules>;
@@ -63,11 +63,12 @@ export const foret: Engine<ForetState, ForetChoice, ForetView, R> = {
     return { to: r.next() < 0.88 ? [...here.next].sort((a, b) => cost(a) - cost(b) || a - b)[0]! : r.pick(here.next) };
   },
   shares: memeEquipe,
+  camp: campTrio,
   resolve(prev, moves) {
-    const s = clone(prev), n = s.agents.length, { joue, ev } = releve(moves, equipe, (k) => membres(n, k));
+    const s = clone(prev), n = s.agents.length, ev: Ev[] = [];
     s.teams.forEach((t, k) => {
       if (t.arrived !== null || t.out) return;
-      const here = joue.filter((m) => equipe(m.seat) === k), good = here.filter((m) => m.choice && hit(m)), size = membres(n, k).length; good.forEach((m) => s.agents[m.seat]!.right++);
+      const here = moves.filter((m) => equipe(m.seat) === k), good = here.filter((m) => m.choice && hit(m)), size = membres(n, k).length; good.forEach((m) => s.agents[m.seat]!.right++);
       if (!good.length) { t.food--; ev.push({ k: "tourne", t: k }); }
       else {
         const key = (c: ForetChoice) => ("to" in c ? c.to : -1), votes = new Map<number, { n: number; w: number; first: number }>();

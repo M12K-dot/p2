@@ -12,14 +12,14 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, sum, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { equipe, equipes, etoiles, membres, memeEquipe, releve } from "./trio";
+import { equipe, equipes, etoiles, membres, memeEquipe, campTrio, sansReussite } from "./trio";
 
 export const ParcheminsRules = z.object({ rounds: z.int().min(4).max(14).default(9), shortRounds: z.int().min(3).max(10).default(6), ease: z.number().min(0).max(1).default(0.2), guard: z.number().min(0.5).max(3).default(1.2), sync: z.number().min(1).max(3).default(1.5), wardens: z.number().min(0).max(2).default(0.62) });
 type R = z.infer<typeof ParcheminsRules>;
 export type Signe = "soleil" | "lune";
 type Main = { soleil: number; lune: number };
 type Equipe = { has: Main; climbing: boolean; order: number | null; topic: number; knows: number[]; lost: number };
-export type ParcheminsState = { r: R; base: Difficulty; variant: string; round: number; rounds: number; topics: Topic[]; teams: Equipe[]; wardens: Main; wardenTopic: number; agents: { points: number; right: number }[] };
+export type ParcheminsState = { r: R; base: Difficulty; variant: string; round: number; rounds: number; topics: Topic[]; teams: Equipe[]; wardens: Main; wardenTopic: number; agents: { points: number; right: number }[]; /** Places tenues par des guerriers. */ bots: boolean[] };
 export type ParcheminsChoice = { voler: number } | { garder: true } | { epier: number };
 export type ParcheminsView = {
   round: number; rounds: number; mine: number | null; places: { topic: string; subject: string }[];
@@ -36,7 +36,7 @@ export const parchemins: Engine<ParcheminsState, ParcheminsChoice, ParcheminsVie
   rules: ParcheminsRules, variants: ["classique", "decouvert"], seats: { min: 1, max: 30, fill: 12 }, by: 3, teams: 0,
   setup(o) {
     const r = new Rng(o.seed), n = equipes(o.seats.length), first = r.int(0, 1), topics = drawTopics(o.topics, n + 1, r);
-    return { r: o.rules, base: o.difficulty, variant: o.variant, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topics, wardens: { soleil: 1, lune: 1 }, wardenTopic: n, teams: Array.from({ length: n }, (_, t) => ({ has: (t + first) % 2 ? { soleil: 1, lune: 0 } : { soleil: 0, lune: 1 }, climbing: false, order: null, topic: t, knows: [], lost: 0 })), agents: o.seats.map(() => ({ points: 0, right: 0 })) };
+    return { r: o.rules, base: o.difficulty, variant: o.variant, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topics, wardens: { soleil: 1, lune: 1 }, wardenTopic: n, teams: Array.from({ length: n }, (_, t) => ({ has: (t + first) % 2 ? { soleil: 1, lune: 0 } : { soleil: 0, lune: 1 }, climbing: false, order: null, topic: t, knows: [], lost: 0 })), agents: o.seats.map(() => ({ points: 0, right: 0 })), bots: o.seats.map((x) => x.bot) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: (s, i) => s.teams[equipe(i)]!.order === null,
@@ -65,18 +65,18 @@ export const parchemins: Engine<ParcheminsState, ParcheminsChoice, ParcheminsVie
     return { voler: r.next() < 0.75 ? all[(s.round * 5 + k * 3) % all.length]! : r.pick(all) };
   },
   shares: memeEquipe,
+  camp: campTrio,
   resolve(prev, moves) {
-    // des guerriers sans élève qui réussit gardent encore, mais ne volent pas et n'épient pas
-    const s = clone(prev), n = s.agents.length, { joue, reste, bloques, ev } = releve(moves, equipe, (k) => membres(n, k)), W = s.teams.length, size = (t: number) => membres(n, t).length;
+    const s = clone(prev), n = s.agents.length, ev: Ev[] = [], W = s.teams.length, size = (t: number) => membres(n, t).length;
     for (const m of moves) if (m.choice && hit(m)) { s.agents[m.seat]!.right++; s.agents[m.seat]!.points += 2; }
-    const of = (t: number, f: (c: ParcheminsChoice) => boolean) => moves.filter((m) => equipe(m.seat) === t && m.choice && f(m.choice) && hit(m) && (!reste.has(m.seat) || "garder" in m.choice));
-    for (const m of joue) if (m.choice && "epier" in m.choice) {
+    const of = (t: number, f: (c: ParcheminsChoice) => boolean) => moves.filter((m) => equipe(m.seat) === t && m.choice && f(m.choice) && hit(m));
+    for (const m of moves) if (m.choice && "epier" in m.choice) {
       const t = m.choice.epier, k = equipe(m.seat); if (!hit(m)) { ev.push({ k: "epie-rate", s: m.seat, to: membres(n, k) }); continue; }
       if (!s.teams[k]!.knows.includes(t)) s.teams[k]!.knows.push(t); s.agents[m.seat]!.points += 2; ev.push({ k: "epie", s: m.seat, t, to: membres(n, k) });
     }
     const guard = s.teams.map((_, t) => (sum(of(t, (c) => "garder" in c).map((m) => m.strength)) / Math.max(1, size(t))) * s.r.guard);
     const raids: { from: number; on: number; power: number; who: number[]; sync: boolean }[] = [];
-    s.teams.forEach((_, k) => { for (let on = 0; on <= W; on++) { const tried = joue.some((m) => equipe(m.seat) === k && m.choice && "voler" in m.choice && m.choice.voler === on); if (!tried) continue; const g = of(k, (c) => "voler" in c && c.voler === on), sync = g.length >= 2 && g.length === size(k); raids.push({ from: k, on, power: (sum(g.map((m) => m.strength)) / size(k)) * (sync ? s.r.sync : 1), who: g.map((m) => m.seat), sync }); } });
+    s.teams.forEach((_, k) => { for (let on = 0; on <= W; on++) { const tried = moves.some((m) => equipe(m.seat) === k && m.choice && "voler" in m.choice && m.choice.voler === on); if (!tried) continue; const g = of(k, (c) => "voler" in c && c.voler === on), sync = g.length >= 2 && g.length === size(k); raids.push({ from: k, on, power: (sum(g.map((m) => m.strength)) / size(k)) * (sync ? s.r.sync : 1), who: g.map((m) => m.seat), sync }); } });
     // les plus forts se servent d'abord ; tout se décide sur ce que chacun avait au début de la manche
     for (const a of raids.sort((x, y) => y.power - x.power || x.from - y.from)) {
       const them = a.on === W ? s.wardens : s.teams[a.on]!.has, wall = a.on === W ? s.r.wardens : s.r.ease + guard[a.on]!, me = s.teams[a.from]!, who = a.who[0];
@@ -91,7 +91,7 @@ export const parchemins: Engine<ParcheminsState, ParcheminsChoice, ParcheminsVie
     s.teams.forEach((t, k) => {
       if (t.order !== null) return;
       if (!pair(t.has)) { if (t.climbing) ev.push({ k: "redescend", t: k }); t.climbing = false; return; }
-      if ((t.climbing && s.round >= OUVRE && !bloques.has(k)) || last) { t.order = ++order; t.has = { soleil: 0, lune: 0 }; t.climbing = false; ev.push({ k: "tour", t: k }); } else if (!t.climbing) { t.climbing = true; ev.push({ k: "monte", t: k }); }
+      if ((t.climbing && s.round >= OUVRE && !sansReussite(moves, s.bots, k)) || last) { t.order = ++order; t.has = { soleil: 0, lune: 0 }; t.climbing = false; ev.push({ k: "tour", t: k }); } else if (!t.climbing) { t.climbing = true; ev.push({ k: "monte", t: k }); }
     });
     const live = s.teams.filter((t) => t.order === null), left = (x: Signe) => sum(live.map((t) => t.has[x])) + s.wardens[x];
     if (last || !live.length || !left("soleil") || !left("lune")) return { state: s, events: ev, outcome: end(s) };

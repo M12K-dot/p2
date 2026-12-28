@@ -57,6 +57,8 @@ export const tournoi: Engine<TournoiState, TournoiChoice, TournoiView, R> = {
     if (s.phase === "prep") { const x = r.next(); return x < 0.6 ? { entraine: r.int(0, 2) } : x < 0.8 ? { observe: true } : { souffle: true }; }
     return { at: me.trained !== null && r.next() < 0.6 ? me.trained : r.int(0, 2), garde: me.watching && f?.trained !== null && f ? f.trained! : r.int(0, 2) };
   },
+  // chacun joue pour lui seul
+  camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], move = (i: number) => moves.find((m) => m.seat === i);
     for (const m of moves) if (m.choice && hit(m)) s.players[m.seat]!.right++;

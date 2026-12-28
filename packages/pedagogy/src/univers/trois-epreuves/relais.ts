@@ -12,12 +12,12 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { TRIO, equipe, equipes, etoiles, membres, memeEquipe, rangs, releve } from "./trio";
+import { TRIO, equipe, equipes, etoiles, membres, memeEquipe, rangs, campTrio } from "./trio";
 
 export const RelaisRules = z.object({ legs: z.int().min(1).max(5).default(3), shortLegs: z.int().min(1).max(4).default(2), two: z.number().min(1).max(3).default(2), three: z.number().min(1).max(5).default(3), par: z.int().min(1).max(20).default(6) });
 type R = z.infer<typeof RelaisRules>;
 type Equipe = { dist: number; drive: number; smooth: boolean; triples: number };
-export type RelaisState = { r: R; base: Difficulty; variant: string; leg: number; legs: number; step: number; topics: Topic[]; teams: Equipe[]; agents: { placed: boolean; points: number; right: number }[] };
+export type RelaisState = { r: R; base: Difficulty; variant: string; leg: number; legs: number; step: number; topics: Topic[]; teams: Equipe[]; agents: { placed: boolean; points: number; right: number }[]; /** Places tenues par des guerriers. */ bots: boolean[] };
 export type RelaisChoice = { foulee: 1 | 2 | 3 } | { epauler: true } | { placer: true } | { synchro: true };
 export type RelaisView = {
   leg: number; legs: number; /** 1 à 3 : relais ; 4 : synchro. */ step: number; topic: string; subject: string; sync: boolean; runner: number | null; mine: number | null; height: number;
@@ -31,7 +31,7 @@ export const relais: Engine<RelaisState, RelaisChoice, RelaisView, R> = {
   rules: RelaisRules, variants: ["classique", "rebours"], seats: { min: 1, max: 30, fill: 6 }, by: 3, teams: 0,
   setup(o) {
     const r = new Rng(o.seed), legs = o.short ? o.rules.shortLegs : o.rules.legs;
-    return { r: o.rules, base: o.difficulty, variant: o.variant, leg: 1, legs, step: 1, topics: drawTopics(o.topics, legs * STEPS, r), teams: Array.from({ length: equipes(o.seats.length) }, () => ({ dist: 0, drive: 0, smooth: false, triples: 0 })), agents: o.seats.map(() => ({ placed: false, points: 0, right: 0 })) };
+    return { r: o.rules, base: o.difficulty, variant: o.variant, leg: 1, legs, step: 1, topics: drawTopics(o.topics, legs * STEPS, r), teams: Array.from({ length: equipes(o.seats.length) }, () => ({ dist: 0, drive: 0, smooth: false, triples: 0 })), agents: o.seats.map(() => ({ placed: false, points: 0, right: 0 })), bots: o.seats.map((x) => x.bot) };
   },
   clock: (s) => ({ round: (s.leg - 1) * STEPS + s.step, rounds: s.legs * STEPS }),
   active: () => true,
@@ -54,19 +54,21 @@ export const relais: Engine<RelaisState, RelaisChoice, RelaisView, R> = {
     return !s.agents[i]!.placed && r.next() < 0.5 ? { placer: true } : { epauler: true };
   },
   shares: memeEquipe,
+  camp: campTrio,
   resolve(prev, moves) {
-    const s = clone(prev), n = s.agents.length, { joue, reste, ev } = releve(moves, equipe, (k) => membres(n, k));
-    for (const m of joue) if (m.choice && hit(m)) { s.agents[m.seat]!.right++; s.agents[m.seat]!.points += 2; }
+    const s = clone(prev), n = s.agents.length, ev: Ev[] = [];
+    for (const m of moves) if (m.choice && hit(m)) { s.agents[m.seat]!.right++; s.agents[m.seat]!.points += 2; }
     s.teams.forEach((t, k) => {
-      const team = membres(n, k), here = joue.filter((m) => equipe(m.seat) === k && m.choice), good = here.filter(hit);
+      const team = membres(n, k), here = moves.filter((m) => equipe(m.seat) === k && m.choice), good = here.filter(hit);
       if (sync(s)) {
         const all = good.length === team.length && team.length >= 2, x = all ? s.r.three : good.length >= 2 || (team.length === 1 && good.length) ? s.r.two : good.length ? 1 : 0, gain = Math.round(t.drive * x);
         for (const m of good) ev.push({ k: "frappe", s: m.seat, t: k }); t.dist += gain; if (all) t.triples++; ev.push({ k: all ? "unisson" : x ? "synchro" : "silence", t: k, n: gain, x: good.map((m) => m.seat).join() }); t.drive = 0; t.smooth = false; for (const i of team) s.agents[i]!.placed = false;
         return;
       }
-      const who = runner(s, k)!, run = here.find((m) => m.seat === who), eleve = moves.some((m) => m.seat === who && !m.bot), hands = good.filter((m) => "epauler" in m.choice!), saves = hands.filter((m) => !eleve || !m.bot), me = s.agents[who]!;
+      // un guerrier ne rattrape jamais un élève : seul un camarade le peut
+      const who = runner(s, k)!, run = here.find((m) => m.seat === who),  hands = good.filter((m) => "epauler" in m.choice!), saves = hands.filter((m) => s.bots[who] || !s.bots[m.seat]), me = s.agents[who]!;
       if (run && hit(run)) { const f = (run.choice as { foulee: number }).foulee + (me.placed ? 1 : 0) + (hands.length ? 1 : 0); t.drive += f; me.points += f; t.smooth = true; ev.push({ k: "relais", s: who, t: k, n: f }); }
-      else if (reste.has(who)) t.smooth = false;
+      else if (s.bots[who] && !run) t.smooth = false;
       else if (saves.length) { t.drive += 1; t.smooth = false; for (const h of saves) s.agents[h.seat]!.points += 2; ev.push({ k: "rattrape", s: saves[0]!.seat, o: who, t: k }); }
       else { t.smooth = false; ev.push({ k: "tombe", s: who, t: k }); }
       me.placed = false;

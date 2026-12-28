@@ -6,7 +6,7 @@
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
 - **Univers ouverts** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
   La Mission Secrète, Infiltration.
-  Les Trois Épreuves, ses douze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 ## Une partie
 

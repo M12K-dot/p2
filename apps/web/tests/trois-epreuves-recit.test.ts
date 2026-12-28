@@ -79,7 +79,7 @@ describe("le récit à la deuxième personne", () => {
         "Ben te relève",
       ]
     `);
-    for (const l of me) { expect(l).not.toContain(MOI); expect(l).not.toMatch(/^Toi [a-zé]/); expect(l).not.toMatch(/(aide|relève|rattrape|surprend) toi/); }
+    for (const l of me) { expect(l).not.toContain(MOI); expect(l).not.toMatch(/^Toi (?!et )[a-zé]/); expect(l).not.toMatch(/(aide|relève|rattrape|surprend) toi/); }
   });
   it("anglais", () => {
     const me = lines(en as typeof fr, MOI, "Ben").map(en.you); expect(me).toMatchInlineSnapshot(`

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "../src/rng";
-import { ENGINES, MISSIONS, RuleError, SHAPES, UNIVERSES, drawTopics, engineOf, type CampsView, type CibleView, type ClassesView, type DefensesView, type Engine, type InfiltrationView, type MissionView, type Move } from "../src/univers";
+import { ENGINES, MISSIONS, RuleError, SHAPES, UNIVERSES, drawTopics, engineOf, holdBack, type CampsView, type CibleView, type ClassesView, type DefensesView, type Engine, type InfiltrationView, type MissionView, type Move } from "../src/univers";
 import { route, type InfiltrationState } from "../src/univers/infiltration";
 import { nextTo, steps } from "../src/univers/mission";
 import { FACTS, TOPICS, play } from "./univers-sim";
@@ -62,6 +62,58 @@ describe.each(Object.entries(ENGINES))("%s", (_key, e) => {
     const m = (x: unknown, r: Rng) => [0, 1, 2, 3].map((i) => mv(i, e.check(x, i, e.bot(x, i, r))));
     expect(e.resolve(back, m(back, r1), r1)).toEqual(e.resolve(s, m(s, r2), r2));
   });
+});
+
+/** Une manche telle que le serveur la joue : `good[i]` pour un élève, null pour un guerrier (qui, ici, répond toujours juste). */
+const live = (e: Engine, s: unknown, good: (boolean | null)[], pick: (seat: number) => unknown, away: number[] = []) => {
+  const who = good.map((g, i) => ({ student: g !== null, real: g !== null && !away.includes(i), team: e.teams ? i % 2 : 0 }));
+  const kept = holdBack(e, s, good.map((g, i) => mv(i, away.includes(i) ? e.bot(s, i, new Rng(i + 1)) : pick(i), g === false && !away.includes(i) ? 0 : 1)), who), r = step(e, s, kept.moves);
+  return { state: r.state, events: [...kept.events, ...r.events] };
+};
+/** Tout ce qu'un camp peut faire baisser ou avancer, mode par mode, vu du siège 0. */
+const gains: Record<string, { pick: (seat: number) => unknown; world: (s: never) => unknown }> = {
+  "la-cible": { pick: () => ({ at: 1 }), world: (s: { hp: number; points: { hp: number }[]; agents: { bounty: number }[] }) => [s.hp, s.points.map((p) => p.hp), s.agents.map((a) => a.bounty)] },
+  "les-defenses": { pick: () => ({ at: 0 }), world: (s: { shields: { hp: number }[]; agents: { points: number }[] }) => [s.shields.map((x) => x.hp), s.agents.map((a) => a.points)] },
+  "classe-contre-classe": { pick: () => ({ act: "attaque" }), world: (s: { sides: { wall: number; flags: number }[]; points: number[] }) => [s.sides[1]!.wall, s.sides[0]!.flags, s.points.filter((_, i) => i % 2 === 0)] },
+  "les-deux-camps": { pick: () => ({ act: "peser" }), world: (s: { gauge: number; agents: { points: number }[] }) => [Math.max(0, s.gauge), s.agents.filter((_, i) => i % 2 === 0).map((a) => a.points)] },
+  "la-mission-secrete": { pick: () => ({ to: 4 }), world: (s: { agents: { at: number; points: number; missions: { done: number }[] }[] }) => [s.agents[0]!.at, s.agents[0]!.points, s.agents[0]!.missions.map((m) => m.done)] },
+  infiltration: { pick: () => ({ hide: true }), world: (s: { agents: unknown[]; clues: unknown[]; carrier: unknown }) => [s.agents.map((a) => (a as { at: number }).at), s.clues, s.carrier] },
+} as never;
+describe.each(Object.entries(ENGINES))("%s : une réponse ratée", (key, e) => {
+  const g = gains[key.split("/")[1]!]!, world = (s: unknown) => g.world(s as never);
+  // les deux camps se choisissent d'abord : pairs à droite de la balance, impairs à gauche
+  const open = (n: number) => { const s = start(e, n, { seed: 11 }); if (key.endsWith("la-mission-secrete")) (s as { agents: { at: number }[] }).agents.forEach((a) => { a.at = 1; }); return key.endsWith("les-deux-camps") ? step(e, s, Array.from({ length: n }, (_, i) => mv(i, { camp: i % 2 ? 0 : 1 }))).state : s; };
+  const pick = (s: unknown) => (i: number) => (key.endsWith("infiltration") ? e.bot(s, i, new Rng(2)) : g.pick(i));
+  it("l'élève rate : rien ne baisse et rien n'avance dans son camp, même avec des guerriers infaillibles", () => {
+    const s = open(6), r = live(e, s, [false, null, null, null, null, null], pick(s));
+    expect(world(r.state)).toEqual(world(s));
+    if (!key.endsWith("la-mission-secrete")) expect(r.events[0]).toEqual({ k: "retenue", to: [0] });
+    for (const x of r.events) if (x.s === 0) expect(["touche", "perce", "coeur", "assaut", "avance", "observe", "rallie"]).not.toContain(x.k);
+  });
+  it("l'élève absent, remplacé par un guerrier : rien n'avance à sa place", () => {
+    const s = open(6); if (key.endsWith("la-mission-secrete")) return;
+    expect(world(live(e, s, [true, null, null, null, null, null], pick(s), [0]).state)).toEqual(world(s));
+  });
+  it("deux élèves, l'un juste, l'autre faux : seul le premier agit, et ses guerriers le suivent", () => {
+    const s = open(6), r = live(e, s, [true, null, false, null, null, null], pick(s)), acts = r.events.filter((x) => ["touche", "perce", "assaut", "avance"].includes(x.k)).map((x) => x.s);
+    expect(world(r.state)).not.toEqual(world(s)); expect(kinds(r.events)).not.toContain("retenue"); expect(acts).not.toContain(2);
+    if (acts.length) expect(acts).toContain(0);
+  });
+});
+it.each([["la-cible", { toughness: 6.9 }], ["les-defenses", { toughness: 8 }]] as const)("%s, réglé comme en ligne : l'élève seul qui répond toujours juste gagne", (mode, rules) => {
+  const e = E(mode); let won = 0;
+  for (let g = 1; g <= 150; g++) {
+    const r = new Rng(g * 31), skill = Array.from({ length: 4 }, () => 0.45 + r.next() * 0.47), who = skill.map((_, i) => ({ student: !i, real: !i, team: 0 }));
+    let s = e.setup({ seed: g, seats: skill.map((k, i) => ({ bot: i > 0, skill: k, team: 0 })), topics: TOPICS, rules: e.rules.parse(rules), difficulty: 1, variant: "classique", short: g % 2 === 0, week: g });
+    for (let t = 0; t < 40; t++) { const moves = skill.flatMap((k, i) => (e.active(s, i) ? [mv(i, e.bot(s, i, r), i && r.next() > k ? 0 : 1)] : [])), o = e.resolve(s, holdBack(e, s, moves, who).moves, r); s = o.state; if (o.outcome) { won += Number(o.outcome.won); break; } }
+  }
+  expect(won).toBeGreaterThanOrEqual(149);
+});
+it("un camp sans élève joue normalement ; un choix sans question n'est jamais retenu", () => {
+  const e = E("classe-contre-classe"), s = start(e, 4), r = live(e, s, [false, null, null, null], () => ({ act: "attaque" }));
+  expect((r.state as { sides: { wall: number }[] }).sides[0]!.wall).toBeLessThan(100);
+  const c = E("les-deux-camps"), d = start(c, 4), who = [0, 1, 2, 3].map((i) => ({ student: i === 0, real: i === 0, team: 0 }));
+  expect(holdBack(c, d, [0, 1, 2, 3].map((i) => mv(i, { camp: 0 }, i ? 1 : 0)), who).events).toEqual([]);
 });
 
 describe("La Cible", () => {
@@ -172,6 +224,13 @@ describe("Les Deux Camps", () => {
     expect(v(step(e, s, [mv(0, on), mv(2, { act: "peser" })]).state, 2).mine).toBe(1);
     const bad = step(e, s, [mv(0, { act: "rallier", on: 1 })]);
     expect(kinds(bad.events)).toContain("demasque"); expect(v(bad.state, 3).agents[0]).toMatchObject({ camp: 0, shown: true });
+  });
+  it("rallié sans avoir jamais trouvé, on ne gagne pas avec le camp d'en face ; une bonne réponse suffit", () => {
+    for (const good of [0, 1]) {
+      let s: unknown = chosen([0, 0, 1, 1]), out = null; s = step(e, s, [mv(0, { act: "rallier", on: 2 }), mv(2, { act: "peser" }, 0)]).state; expect(v(s, 2).mine).toBe(0);
+      while (!out) { const r = step(e, s, [mv(0, { act: "peser" }), mv(1, { act: "peser" }), mv(2, { act: "peser" }, good)]); s = r.state; out = r.outcome; }
+      expect(out.results.map((r) => r.won)).toEqual([true, true, good === 1, false]);
+    }
   });
   it("à la dernière manche les masques tombent", () => {
     let s = chosen([0, 0, 1, 1]); while (v(s).phase !== "final") s = step(e, s, []).state;

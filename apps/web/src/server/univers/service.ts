@@ -250,10 +250,10 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   for (const s of seats) if (s.id && people[s.position]!.position !== s.position) await tx.matchSeat.update({ where: { id: s.id }, data: { position: s.position } });
   if (extra.length) await tx.matchSeat.createMany({ data: extra.map((x) => ({ ...x, matchId: m.id })) });
 
-  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses");
+  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || !!e.shapes);
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week });
+  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}) });
   const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
@@ -268,6 +268,13 @@ async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: bool
   // ce que tous ont à leur programme ; à défaut, ce que le premier a
   const [first = [], ...rest] = all, shared = first.filter((t) => rest.every((ts) => ts.some((x) => x.id === t.id)));
   return shared.length ? shared : first;
+}
+
+/** Les sujets où les élèves assis se sont trompés le plus ces trente derniers jours : de quoi prendre sa revanche. */
+async function missedTopics(tx: Tx, students: string[], topics: readonly Topic[], now: Date): Promise<string[]> {
+  const rows = await tx.exerciseAttempt.findMany({ where: { studentId: { in: students }, isCorrect: false, createdAt: { gte: new Date(now.getTime() - 30 * 86_400_000) } }, orderBy: { createdAt: "desc" }, take: 200, select: { exercise: { select: { chapterId: true, chapter: { select: { subject: { select: { code: true } } } } } } } });
+  const n = new Map<string, number>(); for (const { exercise: x } of rows) for (const id of [`c:${x.chapterId}`, `s:${x.chapter?.subject.code}`]) n.set(id, (n.get(id) ?? 0) + 1);
+  return topics.map((t) => t.id).filter((id) => n.has(id)).sort((a, b) => n.get(b)! - n.get(a)! || a.localeCompare(b));
 }
 
 // ───────── horloge ─────────
@@ -340,6 +347,7 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "pas-battu": ["Choisis quelqu'un que ton équipe vient de battre.", "Pick someone your team has just beaten."], "carte-usee": ["Tu as déjà trop imposé cette matière.", "You have used that subject too many times."], "plus-de-nerf": ["Il te reste trop peu de cran pour miser autant.", "You don't have enough nerve left for that stake."],
   "au-dessus": ["Cette personne est plus haut que toi, ou déjà sortie.", "That player is higher than you, or already out."], "deja-ancre": ["Tu as déjà une ancre ici.", "You already have an anchor here."], "souffle-plein": ["Tu as déjà tout ton souffle.", "You already have all your breath."], "plus-de-pause": ["Tu n'as plus de pause.", "You have no rests left."], "sans-filet": ["Sans filet : on monte, c'est tout.", "No net: you can only go up."],
   "pas-ta-technique": ["Tu n'as pas cette technique.", "You don't have that technique."], "deja-servie": ["Cette technique a déjà servi dans ce match.", "You have already used that technique this match."], "deja-allies": ["Vous étiez alliés juste avant : choisis quelqu'un d'autre.", "You were allies just before: choose someone else."],
+  "trop-cher": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."], "deja-aligne": ["Cette recrue a déjà joué : choisis-en une autre.", "That recruit has already played: choose another."], "plus-d-essai": ["Tu as utilisé tes essais. Il reste les faces du masque.", "You have used your attempts. The faces of the mask are left."], "face-lisse": ["Rien n'accroche sur cette face : choisis-en une autre.", "Nothing grips on that face: choose another."], "notion-fermee": ["Cette notion n'est pas à jouer maintenant.", "That topic isn't in play right now."],
   "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
 };
 
@@ -363,7 +371,10 @@ export async function choose(userId: string, id: string, turn: number, raw: unkn
     let question: Question | null = null;
     if (demand) {
       const used = (await tx.matchTurn.findMany({ where: { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
-      question = drawQuestion(await poolFor(tx, userId, st), Basket.parse(m.basket), demand, s.topics, arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
+      const pool = await poolFor(tx, userId, st), basket = Basket.parse(m.basket);
+      // une question commune : le même exercice toute la partie, les mêmes nombres pour tous à cette manche
+      question = demand.same ? { ...drawQuestion(pool, basket, demand, s.topics, arenaSeed(m.seed, "commune", demand.same), []), seed: arenaSeed(m.seed, "commune", demand.same, turn) }
+        : drawQuestion(pool, basket, demand, s.topics, arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
     }
     await tx.matchTurn.create({ data: { matchId: id, seatId: m.seats[seat]!.id, studentId: userId, turn, choice: choice as Json, ...(question ? { question: question as unknown as Json } : { answeredAt: now }), createdAt: now } });
     s.away[seat] = false; s.misses[seat] = 0;

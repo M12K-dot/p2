@@ -4,10 +4,16 @@ import { classement } from "./classement";
 import { deux } from "./deux";
 import { egos } from "./egos";
 import { premiere } from "./premiere";
+import { cinq } from "./cinq";
+import { contrat } from "./contrat";
+import { dernier } from "./dernier";
 import { double } from "./double";
 import { eveil } from "./eveil";
+import { genie } from "./genie";
+import { ligue } from "./ligue";
 import { pacte } from "./pacte";
 import { puits } from "./puits";
+import { revanche } from "./revanche";
 import { roi } from "./roi";
 import { trois } from "./trois";
 import { vol } from "./vol";
@@ -25,8 +31,14 @@ export { stepLevel, type EveilView } from "./eveil";
 export { TALENTS, type Talent, type VolView } from "./vol";
 export type { DoubleView } from "./double";
 export type { PacteView } from "./pacte";
+export { ACADEMIES, type LigueView } from "./ligue";
+export type { ContratView } from "./contrat";
+export type { CinqView } from "./cinq";
+export { HEATS, type DernierView, type Heat } from "./dernier";
+export type { GenieView } from "./genie";
+export type { RevancheView } from "./revanche";
 
-/** Les moteurs de La Sélection, par « univers/mode ». */
+/** Les dix-huit moteurs de La Sélection, par « univers/mode ». */
 export const SELECTION: Readonly<Record<string, Engine>> = {
   "selection/premiere-selection": premiere as unknown as Engine,
   "selection/selection-des-100": cent as unknown as Engine,
@@ -40,4 +52,10 @@ export const SELECTION: Readonly<Record<string, Engine>> = {
   "selection/vol-de-talent": vol as unknown as Engine,
   "selection/double-elimination": double as unknown as Engine,
   "selection/alliance-temporaire": pacte as unknown as Engine,
+  "selection/ligue-des-academies": ligue as unknown as Engine,
+  "selection/contrat-des-academies": contrat as unknown as Engine,
+  "selection/match-des-5-meilleurs": cinq as unknown as Engine,
+  "selection/dernier-ego": dernier as unknown as Engine,
+  "selection/defi-du-genie": genie as unknown as Engine,
+  "selection/revanche": revanche as unknown as Engine,
 };

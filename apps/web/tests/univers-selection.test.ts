@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import type { PrismaClient } from "@p2/db";
-import { ENGINES, type generate, type CentView, type ClassementView, type DeuxView, type EgosView, type PremiereView, type TroisView, type DoubleView, type EveilView, type PacteView, type PuitsView, type RoiView, type VolView } from "@p2/pedagogy";
+import { ENGINES, type generate, type CentView, type ClassementView, type DeuxView, type EgosView, type PremiereView, type TroisView, type DoubleView, type EveilView, type PacteView, type PuitsView, type RoiView, type VolView, type CinqView, type ContratView, type DernierView, type GenieView, type LigueView, type RevancheView } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
@@ -58,6 +58,12 @@ const PICK: Record<string, (v: V) => unknown> = {
   "vol-de-talent": (v) => { const w = v.world as VolView; return { act: v.turn % 3 ? "attaque" : "garde", tech: w.bag.find((x) => !x.used)?.id ?? null }; },
   "double-elimination": (v) => ({ tir: v.turn % 3, garde: (v.world as DoubleView).shot % 3, fort: v.turn % 2 === 0 }),
   "alliance-temporaire": (v) => { const w = v.world as PacteView; return w.phase === "pacte" ? { avec: w.hands[0] } : w.phase === "match" ? { act: "ose" } : { act: "fidele" }; },
+  "ligue-des-academies": (v) => { const w = v.world as LigueView; return w.phase === "choix" ? { academie: 2 } : { act: (["but", "style", "garde"] as const)[v.turn % 3] }; },
+  "contrat-des-academies": (v) => { const w = v.world as ContratView; return w.phase === "vente" ? { lot: v.turn % 2, mise: Math.min(w.purse, 5) } : { joue: w.team.findIndex((r) => !r.used) }; },
+  "match-des-5-meilleurs": (v) => { const w = v.world as CinqView; return w.phase === "course" ? { allure: 2 } : { couloir: v.turn % 3 }; },
+  "dernier-ego": (v) => { const w = v.world as DernierView; return { sprint: { allure: 3 }, briques: { brique: w.bricks }, duel: { sur: w.rivals[0] }, silence: { voie: 1 }, tir: { cible: 2 } }[w.heat]; },
+  "defi-du-genie": (v) => { const w = v.world as GenieView; return v.turn % 3 === 0 && w.tries ? { question: true } : { face: w.faces.findIndex((f) => f.open) }; },
+  revanche: (v) => { const w = v.world as RevancheView; return { notion: w.open[0]!.at, act: v.turn % 2 ? "place" : "force" }; },
 };
 /** La réponse voulue ; quelques exercices n'ont pas de mauvaise réponse à inventer : on y répond juste. */
 async function reply(who: string, id: string, good: boolean): Promise<{ answer: unknown; good: boolean }> {
@@ -120,6 +126,18 @@ describe.each(MODES)("%s", (mode) => {
 });
 
 describe("autour des parties", () => {
+  it("Défi du Génie : la même question pour tous ; au deuxième essai, le même exercice avec d'autres données, puisque la correction a été montrée", async () => {
+    const id = await open("awa", "defi-du-genie", { access: "CODE", config: { seconds: 90, short: false } }); await U.joinByCode(u.ben!, (await view("awa", id)).code!, now()); await U.startMatch(u.awa!, id, now());
+    const ask = async (who: string, choice: unknown) => { const v = await view(who, id); await U.choose(u[who]!, id, v.turn, choice, tick()); const q = (await view(who, id)).question!, r = await reply(who, id, false); await U.answer(u[who]!, id, v.turn, r.answer, 0, tick()); return JSON.stringify(q); };
+    const one = await ask("awa", { question: true }), two = await ask("ben", { question: true }); expect(two).toBe(one); await ask("awa", { question: true });
+    const mine = (await db.matchTurn.findMany({ where: { matchId: id, studentId: u.awa! } })).map((s) => s.question as { seed: number; exerciseId: string; generator: string }); expect(new Set(mine.map((q) => `${q.exerciseId}/${q.generator}`)).size).toBe(1); expect(new Set(mine.map((q) => q.seed)).size).toBe(2);
+  }, 60_000);
+  it("Revanche : les notions ratées ces derniers jours reviennent en premier, et rien de tel sans erreur", async () => {
+    const world = async (who: string) => (await view(who, await open(who, "revanche"))).world as RevancheView; expect((await world("kim")).known).toBe(0);
+    await finish("eve", await open("eve", "selection-des-100"), () => false); // l'horloge du test a beaucoup d'avance sur celle de la base
+    await db.exerciseAttempt.updateMany({ where: { studentId: u.eve! }, data: { createdAt: now() } });
+    expect((await world("eve")).known).toBeGreaterThan(0);
+  }, 60_000);
   it("portail, nom anglais, partie de classe ouverte par un enseignant et regardée depuis les gradins", async () => {
     expect((await cat.portals(u.awa!)).map((p) => [p.code, p.modes])).toEqual([[S, MODES.length]]); expect((await cat.universeHub(u.kim!, S, now(), "en")).modes.map((m) => m.name)).toContain("Three on Three");
     const klass = await db.class.create({ data: { name: "CM2 a", teacherId: u.prof!, academicLevelId: await levelId(db, "CM2"), schoolYear: "2026-2027", members: { create: ["awa", "ben"].map((w) => ({ studentId: u[w]!, status: "ACTIVE" as const })) } } }), boss = { id: u.prof!, roles: ["TEACHER"] } as never;

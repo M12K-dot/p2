@@ -19,4 +19,10 @@ export const RULE_LABELS: Record<string, string> = {
   matches: "Matchs, partie complète", shortMatches: "Matchs, partie courte", exchanges: "Échanges par match", guarded: "Points d'une attaque bien gardée", kept: "Points d'une garde réussie",
   shots: "Tirs par match, partie complète", shortShots: "Tirs par match, partie courte", stopped: "Buts d'un arrêt en contre-attaque",
   cycles: "Pactes, partie complète", shortCycles: "Pactes, partie courte", pot: "Pot de départ", sure: "Mise d'un jeu sûr", bold: "Mise d'un jeu osé", both: "Prime quand les deux réussissent", honour: "Prime d'honneur",
+  playTurns: "Tours par journée, partie complète", shortPlayTurns: "Tours par journée, partie courte", strike: "Force d'une attaque d'équipe", lock: "Force d'une garde d'équipe", breeze: "Style d'Harmattan", block: "Style de Monolithe", tide: "Style de Marée, par tour réussi de suite", storm: "Style de Foudre",
+  sales: "Ventes, partie complète", shortSales: "Ventes, partie courte", games: "Matchs après la vente, partie complète", shortGames: "Matchs après la vente, partie courte", purse: "Jetons de départ", young: "Force des deux recrues de départ", talk: "Poids d'une offre bien défendue",
+  heats: "Tours de course, partie complète", shortHeats: "Tours de course, partie courte", fights: "Tours de match, partie complète", shortFights: "Tours de match, partie courte", elite: "Nombre de meilleurs", sweep: "Prime pour les trois couloirs d'un coup",
+  each: "Tours par manche, partie complète", shortEach: "Tours par manche, partie courte", lastWorth: "Couronnes de la dernière manche", bricks: "Nombre de briques",
+  maskHeart: "Force du cœur du masque", perAgent: "Force du cœur en plus par joueur", hitBase: "Coup au cœur sans fissure", perCrack: "Coup au cœur en plus par fissure", attempts: "Essais par personne à la question", depth: "Fissures par face", chipped: "Éclat arraché à une face ouverte",
+  notions: "Notions, partie complète", shortNotions: "Notions, partie courte", placed: "Points d'un tir placé", forced: "Points d'un tir forcé", regain: "Multiplicateur d'une notion reprise",
 };

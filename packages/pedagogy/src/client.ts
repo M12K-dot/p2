@@ -21,5 +21,5 @@ export { SHAPES } from "./univers/moteur";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
 // La Sélection : portée des tirs, dessinée sous le doigt avant de tirer.
 export { SIDE, WALL, reach } from "./univers/selection/mur";
-export type { CentView, ClassementView, RoiView, PuitsView, EveilView, VolView, Talent, DoubleView, PacteView, DeuxView, EgosView, PremiereView, Shot, TroisView } from "./univers/selection";
+export type { CentView, ClassementView, RoiView, PuitsView, EveilView, VolView, Talent, DoubleView, PacteView, LigueView, ContratView, CinqView, DernierView, Heat, GenieView, RevancheView, DeuxView, EgosView, PremiereView, Shot, TroisView } from "./univers/selection";
 export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";

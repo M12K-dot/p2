@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
 import { Art, Bust } from "./art";
+import { LastChoices, forcedLast, mergeLast, readyLast } from "./choices-3";
 import { Detail, Rows, type Draft, type Opt } from "./rows";
 import { useS } from "./text";
 
@@ -15,18 +16,18 @@ export function mergeMore(v: MatchView, old: Draft, c: Record<string, unknown>):
   // toucher une technique la prend, la toucher encore la repose
   if (v.mode === "vol-de-talent") return { act: old?.act ?? c.act, tech: old?.tech === c.tech ? null : c.tech };
   if (v.mode === "double-elimination") return { garde: 1, fort: false, ...old, tir: c.tir };
-  return c;
+  return mergeLast(v, old, c);
 }
 export function readyMore(v: MatchView, d: NonNullable<Draft>): boolean {
   if (v.mode === "roi-contre-tous" && (v.world as RoiView).role === "roi") return typeof d.terrain === "number" && !!d.act;
   if (v.mode === "vol-de-talent") return !!d.act;
   if (v.mode === "double-elimination") return typeof d.tir === "number" && typeof d.garde === "number";
-  return Object.keys(d).length > 0;
+  return readyLast(v, d);
 }
 export function forcedMore(v: MatchView): Draft {
   if (v.mode === "roi-contre-tous" && (v.world as RoiView).role === "roi") return { act: "garde", terrain: 0 };
   if (v.mode === "double-elimination") return { garde: 1, fort: false };
-  return null;
+  return forcedLast(v);
 }
 
 type Place = { topic: string; subject: string };
@@ -72,6 +73,6 @@ export function MoreChoices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Dr
       if (w.phase === "match") return <>{head}<Rows wide label={t.play.list} set={set} list={[act("sur", a.sure, a.sureHint), act("ose", a.dareIt, a.dareItHint)]} /></>;
       return <>{head}<Rows wide label={t.play.list} set={set} list={[act("fidele", a.faithful, a.faithfulHint), act("trahir", a.betray, a.betrayHint)]} /></>;
     }
-    default: return null;
+    default: return <LastChoices v={v} d={d} set={set} />;
   }
 }

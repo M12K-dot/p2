@@ -9,7 +9,8 @@ import { bust, framed, type AthleteOptions, FRAME } from "./athlete";
 import { BALL, BIB, C, HOTBALL, ledSvg, wordSvg } from "./piste";
 
 export type SelectionMode = "premiere-selection" | "selection-des-100" | "match-3-contre-3" | "duel-2-contre-2" | "duel-des-egos" | "classement-des-egos"
-  | "roi-contre-tous" | "zone-des-repeches" | "test-d-eveil" | "vol-de-talent" | "double-elimination" | "alliance-temporaire";
+  | "roi-contre-tous" | "zone-des-repeches" | "test-d-eveil" | "vol-de-talent" | "double-elimination" | "alliance-temporaire"
+  | "ligue-des-academies" | "contrat-des-academies" | "match-des-5-meilleurs" | "dernier-ego" | "defi-du-genie" | "revanche";
 export type SceneSeat = { i: number; short: string; look: Look; me: boolean; team: number; ready: boolean };
 export type SceneEvent = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string };
 export type SceneModel = {

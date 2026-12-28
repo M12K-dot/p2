@@ -24,7 +24,7 @@ export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rule
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
 export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean };
-export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number; /** Joué par un guerrier de l'arène, pas par un élève. */ bot?: boolean };
+export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number };
 /** Un fait à raconter et à animer. `to` : seuls ces sièges l'apprennent. */
 export type Ev = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string; to?: number[] };
 export type SeatResult = { seat: number; won: boolean; rank: number; score: number; stars: 0 | 1 | 2 | 3 };

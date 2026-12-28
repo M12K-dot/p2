@@ -3,26 +3,26 @@ import { Rng } from "../src/rng";
 import { ENGINES, MISSIONS, RuleError, SHAPES, UNIVERSES, drawTopics, engineOf, type CampsView, type CibleView, type ClassesView, type DefensesView, type Engine, type InfiltrationView, type MissionView, type Move } from "../src/univers";
 import { route, type InfiltrationState } from "../src/univers/infiltration";
 import { nextTo, steps } from "../src/univers/mission";
-import { TOPICS, play } from "./univers-sim";
+import { FACTS, TOPICS, play } from "./univers-sim";
 
 const E = (m: string) => engineOf("classe-furtive", m)!;
 const seats = (n: number, teams = false) => Array.from({ length: n }, (_, i) => ({ bot: false, skill: 0, team: teams ? i % 2 : 0 }));
 const start = (e: Engine, n: number, o: { seed?: number; variant?: string; short?: boolean; rules?: object } = {}) =>
-  e.setup({ seed: o.seed ?? 5, seats: seats(n, e.teams === 2), topics: TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: 2, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: 1 });
+  e.setup({ seed: o.seed ?? 5, seats: seats(n, e.teams === 2), topics: TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: 2, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: 1, facts: FACTS });
 const mv = (seat: number, choice: unknown, score = 1): Move<unknown> => ({ seat, choice, score, strength: score });
 const step = (e: Engine, s: unknown, moves: Move<unknown>[]) => e.resolve(s, moves, new Rng(9));
 const kinds = (ev: { k: string }[]) => ev.map((x) => x.k);
 
 describe("catalogue", () => {
-  it("14 univers, 210 modes, codes uniques, chaque moteur rattaché à une fiche", () => {
-    expect(UNIVERSES).toHaveLength(14);
-    expect(UNIVERSES.map((u) => u.modes.length)).toEqual([15, 18, 12, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15]);
+  it("15 univers, 225 modes, codes uniques, chaque moteur rattaché à une fiche", () => {
+    expect(UNIVERSES).toHaveLength(15);
+    expect(UNIVERSES.map((u) => u.modes.length)).toEqual([15, 18, 12, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15]);
     for (const u of UNIVERSES) expect(new Set(u.modes.map((m) => m.code)).size).toBe(u.modes.length);
     const all = new Set(UNIVERSES.flatMap((u) => u.modes.map((m) => `${u.code}/${m.code}`)));
     for (const k of Object.keys(ENGINES)) expect(all.has(k), k).toBe(true);
   });
   it("aucun terme propre à une œuvre", () => {
-    expect(JSON.stringify(UNIVERSES)).not.toMatch(/ch[uū]nin|genjutsu|shibuya|sukuna|black flash|shokugeki|egoist|wild card|naruto|kaisen/i);
+    expect(JSON.stringify(UNIVERSES)).not.toMatch(/ch[uū]nin|genjutsu|shibuya|sukuna|black flash|shokugeki|egoist|wild card|naruto|kaisen|kakegurui|hyakkaou|momobami/i);
   });
   it("les sujets tirés alternent les matières", () => {
     for (let i = 1; i < 60; i++) { const t = drawTopics(TOPICS, 5, new Rng(i)); expect(t).toHaveLength(5); expect(new Set(t.map((x) => x.subject)).size).toBe(5); }

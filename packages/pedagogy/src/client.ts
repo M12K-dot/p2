@@ -20,3 +20,5 @@ export { PARTS } from "./univers/cible";
 export { SHAPES } from "./univers/moteur";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
 export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";
+// Le Lycée Sang-Froid : ses vues, ses noms de règles et les calculs que l'écran peut montrer.
+export * as ecole from "./univers/ecole-des-jeux/client";

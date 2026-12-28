@@ -20,11 +20,16 @@ export type AnswerShape = (typeof SHAPES)[number];
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
 export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
-export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Affirmations scolaires, pour les modes qui en demandent (`facts`). */ facts?: Fact[] };
+/**
+ * Une affirmation tirée d'un exercice publié : « `left` va avec `right` ». `wrong` : ce avec quoi on pourrait
+ * la confondre. Le moteur sait laquelle est vraie ; il décide qui l'apprend.
+ */
+export type Fact = { subject: string; topic: string; ask: string; left: string; right: string; wrong: string[] };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
 export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty };
-export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number };
+export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number; /** Temps de réponse, en millisecondes ; absent pour un guerrier. */ ms?: number };
 /** Un fait à raconter et à animer. `to` : seuls ces sièges l'apprennent. */
 export type Ev = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string; to?: number[] };
 export type SeatResult = { seat: number; won: boolean; rank: number; score: number; stars: 0 | 1 | 2 | 3 };
@@ -39,6 +44,10 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   seats: { min: number; max: number; fill: number };
   teams: 0 | 2;
   setup(o: Setup<R>): S;
+  /** Nombre d'affirmations scolaires dont une partie a besoin. */
+  facts?(o: { seats: number; short: boolean; rules: R }): number;
+  /** Réglages qu'un enseignant peut changer pour une partie, dans les bornes de `rules`. */
+  tunable?: readonly string[];
   /** Manche en cours (à partir de 1) et dernière manche. */
   clock(s: S): { round: number; rounds: number };
   /** Ce siège joue-t-il cette manche ? */

@@ -34,16 +34,16 @@ export const ligueScene: Scene = {
     for (const [i, a] of at) { const s = p.m.seats[i]!, c = a.flip ? other : mine; p.body(s, a.x, a.y, h * (s.me ? 1.06 : 1), { pose: s.me && pick?.act === "but" ? "course" : s.me && pick?.act === "garde" ? "garde" : s.me && pick?.act === "style" ? "gagne" : "pret", bib: CLUBS[c]!.c, flip: a.flip, aura: s.me && pick?.act === "style" ? 2 : 0, glow: CLUBS[c]!.c, z: s.me ? 380 : 300 + Math.round(a.y / 10) }); p.name1(s, a.x, a.y + 6, p.small ? 10 : 14, { max: p.small ? 62 : 120 }); }
   },
   tell(p, ev) {
-    const { w, mine, other, h, at } = squads(p), out: Beat[] = [], chest = (i: number) => { const a = at.get(i)!; return { x: a.x, y: a.y - h * 0.5 }; }, bib = (i: number) => CLUBS[at.get(i)?.flip ? other : mine]!.c;
+    const { w, mine, other, h, at } = squads(p), out: Beat[] = [], over = (i: number) => { const a = at.get(i)!; return { x: a.x, y: a.y - h * 1.04 }; }, chest = (i: number) => { const a = at.get(i)!; return { x: a.x, y: a.y - h * 0.5 }; }, bib = (i: number) => CLUBS[at.get(i)?.flip ? other : mine]!.c;
     if (w.phase === "choix") { const me = ev.find((e) => e.s === p.m.me), k = CLUBS.findIndex((c) => c.id === me?.x); if (k >= 0) out.push({ b: "sound", n: "foule" }, { b: "ring", at: p.at(`ban${k}`), c: CLUBS[k]!.c, size: p.W * 0.7, with: true }, { b: "move", id: `ban${k}`, to: { s: 1.2 }, ms: 260 }, { b: "cry", t: p.m.words[CLUBS[k]!.id]!, bg: CLUBS[k]!.c, c: C.nuit }); return out; }
-    for (const e of [...ev].sort((a, b) => Number(a.s === p.m.me) - Number(b.s === p.m.me))) {
+    for (const e of [...ev].sort((a, b) => Number(a.s === undefined) - Number(b.s === undefined) || Number(a.s === p.m.me) - Number(b.s === p.m.me))) {
       if (e.s !== undefined && at.has(e.s)) {
         const s = seatOf(p.m, e.s), quick = !s.me, look = (o: object) => pose(s, { bib: bib(s.i), flip: at.get(s.i)!.flip, ...o }), to = { x: p.W / 2 + (at.get(s.i)!.flip ? -1 : 1) * p.W * 0.12, y: p.H * 0.3 };
-        if (e.k === "frappe" || e.k === "style") out.push(look({ pose: "frappe", aura: e.k === "style" ? 3 : 0, glow: bib(s.i) }), { b: "sound", n: "tir" }, { b: "ball", from: chest(s.i), to, hot: e.k === "style", size: h * 0.13, high: 30, ms: quick ? 220 : 320, with: quick }, { b: "pop", at: chest(s.i), t: `+${Math.round((e.n ?? 0) / 10)}`, c: bib(s.i), with: quick });
-        if (e.k === "verrou") out.push(look({ pose: "garde", aura: 2, glow: C.ciel }), { b: "sound", n: "impact" }, { b: "pop", at: chest(s.i), t: `+${Math.round((e.n ?? 0) / 10)}`, c: C.ciel, with: quick });
-        if (e.k === "rate") out.push({ b: "pop", at: chest(s.i), t: "×", c: C.braise, with: quick });
+        if (e.k === "frappe" || e.k === "style") out.push(look({ pose: "frappe", aura: e.k === "style" ? 3 : 0, glow: bib(s.i) }), { b: "sound", n: "tir" }, { b: "ball", from: chest(s.i), to, hot: e.k === "style", size: h * 0.13, high: 30, ms: quick ? 220 : 320, with: quick }, { b: "pop", at: over(s.i), t: `+${Math.round((e.n ?? 0) / 10)}`, c: bib(s.i), with: quick });
+        if (e.k === "verrou") out.push(look({ pose: "garde", aura: 2, glow: C.ciel }), { b: "sound", n: "impact" }, { b: "pop", at: over(s.i), t: `+${Math.round((e.n ?? 0) / 10)}`, c: C.ciel, with: quick });
+        if (e.k === "rate") out.push({ b: "pop", at: over(s.i), t: "×", c: C.braise, with: quick });
       }
-      if ((e.k === "victoire" || e.k === "nul") && (e.t === mine || e.x?.split("/").includes(CLUBS[mine]!.id))) { const win = e.x?.split("/")[0] === CLUBS[mine]!.id; out.push({ b: "sound", n: e.k === "nul" ? "gong" : "foule" }, { b: "cry", t: `${e.k === "nul" ? p.m.words.tie : win ? p.m.words.duel : p.m.words.beaten} ${win || e.k === "nul" ? `${e.n}-${e.x!.split("/")[2]}` : `${e.x!.split("/")[2]}-${e.n}`}`, bg: e.k === "nul" ? C.chaux : win ? CLUBS[mine]!.c : CLUBS[other]!.c, c: C.nuit }); }
+      if ((e.k === "victoire" || e.k === "nul") && (e.t === mine || e.x?.split("/").includes(CLUBS[mine]!.id))) { const win = e.x?.split("/")[0] === CLUBS[mine]!.id; out.push({ b: "sound", n: e.k === "nul" ? "gong" : "foule" }, { b: "cry", t: `${e.k === "nul" ? p.m.words.tie : win ? p.m.words.won : p.m.words.defeat} ${win || e.k === "nul" ? `${e.n}-${e.x!.split("/")[2]}` : `${e.x!.split("/")[2]}-${e.n}`}`, bg: e.k === "nul" ? C.chaux : win ? CLUBS[mine]!.c : CLUBS[other]!.c, c: C.nuit }); }
     }
     return out;
   },
@@ -79,8 +79,8 @@ export const contratScene: Scene = {
         if (e.k === "saison") out.push({ b: "sound", n: "gong" }, { b: "cry", t: p.m.words.season!, bg: C.braise, c: C.nuit });
         if (e.k === "invendue" && me < 4) out.push({ b: "move", id: `lot${e.t}`, to: { a: 0.25 }, ms: 160, with: true });
         if (!here(e.s)) continue; const s = seatOf(p.m, e.s), q = club(s.i), L = { x: lot(e.t ?? 0).x, y: y - p.H * 0.2 };
-        if (e.k === "offre" || e.k === "offre-molle") out.push({ b: "ball", from: q, to: L, size: 16, high: 24, ms: s.me ? 260 : 170, hot: e.k === "offre" }, { b: "pop", at: { x: q.x, y: q.y - p.H * 0.09 }, t: String(e.n), c: e.k === "offre" ? C.citron : C.cendre, with: true });
-        if (e.k === "signe") out.push({ b: "sound", n: "impact" }, { b: "ring", at: L, c: C.citron, size: p.H * 0.5, with: true }, { b: "move", id: `lot${e.t}`, to: { x: q.x, y: q.y, s: 0.32, a: 0.2 }, ms: 460 }, ...(s.me ? [{ b: "cry", t: p.m.words.signed!, bg: C.citron, c: C.nuit } as Beat] : [{ b: "pop", at: { x: q.x, y: q.y - p.H * 0.09 }, t: "✓", c: C.ciel } as Beat]));
+        if (e.k === "offre" || e.k === "offre-molle") out.push({ b: "ball", from: q, to: L, size: 16, high: 24, ms: s.me ? 260 : 170, hot: e.k === "offre" }, { b: "pop", at: { x: q.x, y: p.H * 0.912 }, t: String(e.n), size: p.small ? 13 : 20, c: e.k === "offre" ? C.citron : C.cendre, with: true });
+        if (e.k === "signe") out.push({ b: "sound", n: "impact" }, { b: "ring", at: L, c: C.citron, size: p.H * 0.5, with: true }, { b: "move", id: `lot${e.t}`, to: { x: q.x, y: q.y, s: 0.32, a: 0.2 }, ms: 460 }, ...(s.me ? [{ b: "cry", t: p.m.words.signed!, bg: C.citron, c: C.nuit } as Beat] : [{ b: "pop", at: { x: q.x, y: p.H * 0.912 }, size: p.small ? 13 : 20, t: "✓", c: C.ciel } as Beat]));
       }
       return out;
     }
@@ -88,7 +88,7 @@ export const contratScene: Scene = {
     for (const e of ev) {
       const k = e.s === me ? 0 : e.s === f ? 1 : null; if (k === null || (e.o !== undefined && e.o !== me && e.o !== f)) continue;
       if (e.k === "aligne" || e.k === "flotte") { const used = k === 0 ? w.team.find((r) => !r.used && r.force === e.n && r.subject === e.x) : w.theirs.find((r) => r.force === e.n && r.subject === e.x), id = `${k ? "eux" : "nous"}${used?.id}`; if (used && p.has(id)) out.push({ b: "move", id, to: { ...spot(k), a: e.k === "flotte" ? 0.55 : 1 }, ms: 340 }); out.push({ b: "sound", n: e.k === "aligne" ? "impact" : "rate" }, { b: "pop", at: { x: spot(k).x, y: spot(k).y - p.H * 0.32 }, t: e.k === "aligne" ? String(e.n) : String(Math.round((e.n ?? 0) * 4) / 10), c: e.k === "aligne" ? BIB[k] : C.cendre, size: p.small ? 26 : 40 }); }
-      if (e.k === "bat") out.push({ b: "sound", n: "foule" }, { b: "ring", at: { x: spot(k).x, y: spot(k).y - p.H * 0.15 }, c: BIB[k], size: p.W * 0.5, with: true }, { b: "cry", t: k === 0 ? p.m.words.duel! : p.m.words.beaten!, bg: BIB[k], c: C.nuit });
+      if (e.k === "bat") out.push({ b: "sound", n: "foule" }, { b: "ring", at: { x: spot(k).x, y: spot(k).y - p.H * 0.15 }, c: BIB[k], size: p.W * 0.5, with: true }, { b: "cry", t: k === 0 ? p.m.words.won! : p.m.words.defeat!, bg: BIB[k], c: C.nuit });
       if (e.k === "nul") out.push({ b: "cry", t: p.m.words.tie!, bg: C.chaux, c: C.nuit });
     }
     return out;
@@ -130,14 +130,14 @@ export const cinqScene: Scene = {
       for (const e of [...ev].sort((a, b) => Number(a.s === p.m.me) - Number(b.s === p.m.me))) {
         if (e.s === undefined || !at.has(e.s)) continue; const s = seatOf(p.m, e.s), q = at.get(s.i)!, x = x0 + ((x1 - x0 - 14) * (w.players[s.i]!.heat + (e.n ?? 0))) / most;
         if (e.k === "court") out.push(pose(s, { pose: "course", ...side(s, false), aura: s.me ? e.n : 0, glow: C.braise }), { b: "move", id: `j${s.i}`, to: { x }, ms: 260 + (e.n ?? 1) * 120, with: !s.me });
-        if (e.k === "trebuche") out.push(pose(s, { pose: "genou", ...side(s, false) }), { b: "pop", at: { x: q.x, y: q.y - size * 0.6 }, t: "×", c: C.braise, with: !s.me, size: 14 });
+        if (e.k === "trebuche") out.push(pose(s, { pose: "genou", ...side(s, false) }), { b: "pop", at: { x: q.x + size * 0.3, y: q.y - size * 0.55 }, t: "×", c: C.braise, with: !s.me, size: 14 });
       }
       const n = ev.find((e) => e.k === "coup-d-envoi"); if (n) { const mine = ev.some((e) => e.k === "elite" && e.s === p.m.me); out.push({ b: "sound", n: "gong" }, { b: "cry", t: mine ? p.m.words.elite! : p.m.words.others!, bg: mine ? C.braise : BIB[1], c: C.nuit }); }
       return out;
     }
     const { y0, y1, lane, at, h } = duel(p), my = (y0 + y1) / 2;
     for (const e of ev) {
-      if (e.k === "pousse" && at.has(e.s!)) { const s = seatOf(p.m, e.s), q = at.get(s.i)!; out.push({ b: "ball", from: { x: q.x, y: q.y - h * 0.4 }, to: { x: lane(e.t!, 0.5), y: my }, size: 14, ms: 280, high: 10, with: true }); }
+      if (e.k === "pousse" && at.has(e.s!)) { const s = seatOf(p.m, e.s), q = at.get(s.i)!; out.push(pose(s, { pose: "frappe", ...side(s, w.elite.includes(s.i)), flip: lane(e.t!, 0.5) < q.x }), { b: "ball", from: { x: q.x, y: q.y - h * 0.4 }, to: { x: lane(e.t!, 0.5), y: my }, size: 14, ms: 280, high: 10, with: true }); }
       if (e.k === "cale" && e.s === p.m.me) out.push({ b: "sound", n: "rate" }, { b: "pop", at: { x: at.get(e.s!)!.x, y: at.get(e.s!)!.y - h }, t: "×", c: C.braise });
       if (e.k === "couloir-elite" || e.k === "couloir-reste") { const up = e.k === "couloir-reste", to = up ? y0 : y1; out.push({ b: "sound", n: "impact" }, { b: "move", id: `ballon${e.t}`, to: { y: to, s: 1.5 }, ms: 260 }, { b: "ring", at: { x: lane(e.t!, up ? 0 : 1), y: to }, c: up ? BIB[1] : C.braise, with: true }, { b: "pop", at: { x: lane(e.t!, up ? 0 : 1), y: to }, t: "+1", c: up ? BIB[1] : C.braise }); }
       if (e.k === "rafle-elite" || e.k === "rafle-reste") out.push({ b: "sound", n: "foule" }, { b: "cry", t: p.m.words.sweep!, bg: e.k === "rafle-elite" ? C.braise : BIB[1], c: C.nuit });

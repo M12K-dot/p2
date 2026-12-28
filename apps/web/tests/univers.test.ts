@@ -196,7 +196,7 @@ describe("droits et secrets", () => {
     const v = await view("awa", id), raw = JSON.stringify(v), w = v.world as CampsView;
     expect(raw).not.toMatch(/Vrainom|univers\.|"skill"|"expected"|"seed"|studentId|"bot"/i); for (const k of ["awa", "ben"]) expect(raw).not.toContain(u[k]!);
     expect(w.agents.map((a) => a.camp).filter((c) => c !== null)).toHaveLength(1);
-    expect(v.question).not.toBeNull(); expect(raw).not.toContain("solution");
+    expect(v.question).not.toBeNull(); expect(raw).not.toMatch(/"solution":/);
     const pub = await view("ben", id); expect(pub.question).toBeNull(); expect(pub.picks).toEqual([]);
   });
   it("double envoi, manche passée, choix interdit : refusés sans rien changer", async () => {

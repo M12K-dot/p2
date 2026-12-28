@@ -61,6 +61,10 @@ run 14-ouverture.mjs
 run 15-tournoi.mjs
 (cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-univers.mts)
 run 16-univers.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-trois-epreuves.mts)
+run 17-trois-epreuves.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-bureau.mts)
+run 17-bureau-des-ombres.mjs
 
 echo
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Tous les scénarios sont passés. Journaux : $WORK"; else echo "Scénarios en échec : ${FAILED[*]} (journaux : $WORK)"; exit 1; fi

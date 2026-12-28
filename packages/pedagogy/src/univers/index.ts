@@ -1,4 +1,5 @@
 import type { Engine } from "./moteur";
+import { BUREAU_ENGINES } from "./bureau-des-ombres";
 import { camps } from "./camps";
 import { cible } from "./cible";
 import { classes } from "./classes";
@@ -14,6 +15,7 @@ import { survivant } from "./furtif/survivant";
 import { conseil } from "./furtif/conseil";
 import { vol } from "./furtif/vol";
 import { bataille } from "./furtif/bataille";
+import { TROIS_EPREUVES } from "./trois-epreuves";
 
 export * from "./moteur";
 export * from "./catalogue";
@@ -32,6 +34,9 @@ export type { SurvivantView } from "./furtif/survivant";
 export { CHAMPIONS, MOVES, STANCES, worth, type ConseilView, type Stance, type Thrust } from "./furtif/conseil";
 export type { VolView } from "./furtif/vol";
 export { ACTS, EDGE, FRONTS, type BatailleChoice, type BatailleView, type Front } from "./furtif/bataille";
+export * from "./trois-epreuves";
+export { copiable, copieDe, type Copie, type Ligne } from "./copie";
+export * as ombres from "./bureau-des-ombres";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -50,5 +55,7 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   "classe-furtive/conseil-des-elites": conseil as unknown as Engine,
   "classe-furtive/vol-des-notes": vol as unknown as Engine,
   "classe-furtive/bataille-generale": bataille as unknown as Engine,
+  ...TROIS_EPREUVES,
+  ...BUREAU_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

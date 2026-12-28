@@ -13,7 +13,7 @@ import { PIECE, VIGNETTE } from "@/components/univers/furtif/art";
 import { Choices, complete, merge, type Draft } from "@/components/univers/furtif/choices";
 import { AfterNeuf } from "@/components/univers/furtif/fin-neuf";
 import { hud, narrate } from "@/components/univers/furtif/narration";
-import { RULE_LABELS } from "@/lib/regles-univers";
+import { ruleLabel } from "@/lib/regles-univers";
 import type { MatchView } from "@/server/univers/service";
 
 const NEUF = ["la-traque", "protection-du-professeur", "operation-ile", "examen-impossible", "eleve-traitre", "dernier-survivant", "conseil-des-elites", "vol-des-notes", "bataille-generale"] as const;
@@ -28,7 +28,7 @@ describe.each(NEUF)("%s", (mode) => {
       for (const v of e.variants) expect(t.variants[v]!.every(Boolean)).toBe(true);
     }
     expect(VIGNETTE[mode]).toMatch(/^<svg/); expect(PIECE[mode]).toMatch(/^<svg/);
-    for (const k of Object.keys(e.rules.parse({}) as object)) expect(RULE_LABELS[k], k).toBeTruthy();
+    for (const k of Object.keys(e.rules.parse({}) as object)) expect(ruleLabel("classe-furtive", k), k).not.toBe(k);
     expect(universFr.f.modes[mode]!.brief).not.toBe(universEn.f.modes[mode]!.brief);
   });
   it("des parties entières : panneau, récit, état et fin, sans un mot manquant ; ce que la scène touche est un choix valable", () => {

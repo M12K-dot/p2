@@ -2,8 +2,8 @@
  * L'Évasion ultime (événement de saison, coopératif). Quatre bâtiments, puis la grande grille.
  *
  * Le groupe se partage entre des bâtiments qui ont chacun leur caractère : au manoir, deux
- * bonnes réponses ensemble valent plus ; dans la serre, les plantes repoussent si personne ne
- * s'en occupe ; à l'observatoire, les questions sont plus simples et le terminer montre la
+ * bonnes réponses ensemble valent plus ; dans la serre, les plantes repoussent un peu à chaque
+ * manche ; à l'observatoire, les questions sont plus simples et le terminer montre la
  * route du phare ; au clocher, elles sont dures et rapportent plus. Le phare balaie un bâtiment
  * par manche : le travail y vaut moitié. Chaque semaine de la saison change une règle et la
  * grille finale, et laisse un sceau différent.
@@ -14,7 +14,7 @@ import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine
 import { agents, bilan, effectif, flag, lieu, rate, r2, tire, type Agent, type Lieu } from "./commun";
 
 export const UltimeRules = z.object({
-  rounds: z.int().min(5).max(20).default(13), shortRounds: z.int().min(4).max(14).default(8), /** Travail par étage, pour quatre. */ floor: z.number().min(0.5).max(6).default(1.7), floors: z.int().min(1).max(4).default(3), shortFloors: z.int().min(1).max(4).default(2), gate: z.number().min(0.5).max(12).default(4), beam: z.number().min(0).max(1).default(0.5), regrow: z.number().min(0).max(2).default(0.4),
+  rounds: z.int().min(5).max(20).default(13), shortRounds: z.int().min(4).max(14).default(8), /** Travail par étage, pour quatre. */ floor: z.number().min(0.5).max(6).default(1.7), floors: z.int().min(1).max(4).default(3), shortFloors: z.int().min(1).max(4).default(2), gate: z.number().min(0.5).max(12).default(4), beam: z.number().min(0).max(1).default(0.5), regrow: z.number().min(0).max(2).default(0.2),
 });
 type R = z.infer<typeof UltimeRules>;
 /** manoir, serre, observatoire, clocher. */
@@ -60,7 +60,7 @@ export const ultime: Engine<UltimeState, UltimeChoice, UltimeView, R> = {
       b.done = r2(Math.min(s.need, b.done + g * m.strength * (k === 0 && hands[i]! >= 2 ? 1.35 : k === 2 ? 0.85 : k === 3 ? 1.4 : 1) * (lit ? s.r.beam : 1))); a.given += lit ? 4 : 6; if (!a.places.includes(i)) a.places.push(i); ev.push({ k: "force", s: m.seat, t: i, n: lit ? 0 : 1 });
     }
     const regrow = s.week === 1 ? 0 : s.r.regrow;
-    s.buildings.forEach((b, i) => { if (s.list[i] === 1 && !hands[i] && b.done > 0 && !full(prev, i) && regrow) { const was = b.done; b.done = Math.max(0, r2(b.done - regrow)); if (b.done < was) ev.push({ k: "repousse", t: i }); } if (!full(prev, i) && full(s, i)) ev.push({ k: "ouvert", t: i }); });
+    s.buildings.forEach((b, i) => { if (s.list[i] === 1 && b.done > 0 && !full(s, i) && regrow) { const was = b.done; b.done = Math.max(0, r2(b.done - regrow)); if (b.done < was) ev.push({ k: "repousse", t: i }); } if (!full(prev, i) && full(s, i)) ev.push({ k: "ouvert", t: i }); });
     if (s.gate && s.gate.done >= gateNeed(s) - 0.01) { s.won = true; return { state: s, events: [...ev, { k: "grande-grille" }], outcome: end(s, true) }; }
     if (!s.gate && s.buildings.every((_, i) => full(s, i))) { s.gate = { topic: s.gateTopic, done: 0 }; ev.push({ k: "grille-parait" }); }
     if (s.round >= s.rounds) return { state: s, events: ev, outcome: end(s, false) };

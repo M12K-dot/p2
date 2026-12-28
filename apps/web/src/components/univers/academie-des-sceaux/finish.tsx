@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { sceaux } from "@p2/pedagogy/client";
 import { rankOf } from "@p2/pedagogy/client";
 import { MathText } from "@/components/learning/math-text";
 import { useA } from "@/i18n/univers-academie-client";
@@ -14,7 +15,7 @@ const SINCE = "p2-academie-depuis", ALONE = new Set(["techniques-maudites", "dom
 export function Finish({ v, back }: { v: MatchView; back: string }) {
   const t = useA(), e = t.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = end.reason === "egalite", won = me ? end.mine : end.won, [rest, setRest] = useState(false);
   const before = rankOf(end.merit.points - end.merit.gained), now = rankOf(end.merit.points), up = me && now.rank > before.rank, pct = (p: number) => (now.to ? Math.max(0, Math.min(100, ((p - now.from) / (now.to - now.from)) * 100)) : 100), solo = ALONE.has(v.mode), seance = v.mode === "entrainement-des-exorcistes";
-  const best = end.results[0], front = me ? [me, ...v.seats.filter((s) => !s.me && (!v.teams || s.team === me.team))] : best ? [v.seats[best.seat]!] : v.seats, group = (solo ? front.slice(0, 1) : front.slice(0, 3)), line = group.length === 3 ? [group[1]!, group[0]!, group[2]!] : group;
+  const best = end.results[0], crew = v.mode === "echange-entre-ecoles" && me ? ((v.world as sceaux.EchangeView | null)?.crews.find((c) => c.seats.includes(me.i))?.seats ?? null) : null, front = me ? [me, ...v.seats.filter((s) => !s.me && (crew ? crew.includes(s.i) : !v.teams || s.team === me.team))] : best ? [v.seats[best.seat]!] : v.seats, group = (solo ? front.slice(0, 1) : front.slice(0, 3)), line = group.length === 3 ? [group[1]!, group[0]!, group[2]!] : group;
   useEffect(() => {
     a.play(won ? "victoire" : "defaite");
     try { const n = Date.now(), from = Number(sessionStorage.getItem(SINCE)) || n; sessionStorage.setItem(SINCE, String(from)); setRest(n - from > 40 * 60_000); } catch { /* rien */ }

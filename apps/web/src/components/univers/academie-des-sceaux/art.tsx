@@ -5,7 +5,7 @@ import { PAILLE, beteSvg, cloche, foret, lanterne, mannequin, pont, ruban, salle
 import { ECOLE, directeur, eleve, eleveSvg } from "@p2/game/src/academie-des-sceaux/eleves";
 import { fleau } from "@p2/game/src/academie-des-sceaux/fleaux";
 import { colonie, domeSvg } from "@p2/game/src/academie-des-sceaux/colonies";
-import { FORME, FOUDRE, GESTE, LOI, fleurSvg, glypheSvg, lignes, medaillon, objet, sceau, sceauSvg, traceSvg } from "@p2/game/src/academie-des-sceaux/signes";
+import { FLEUR, FORME, FOUDRE, GESTE, LOI, fleurSvg, glypheSvg, lignes, medaillon, objet, sceau, sceauSvg, traceSvg } from "@p2/game/src/academie-des-sceaux/signes";
 import { LUMIERE, TEINTE as T, fill, lueur, pose, rond, svg, trait } from "@p2/game/src/academie-des-sceaux/trait";
 import { cn } from "@/lib/cn";
 
@@ -18,7 +18,7 @@ export const plein = (s: string, x = "xMidYMid") => s.replace("<svg ", `<svg pre
 export const Eleve = ({ look, vu = "face", team, className }: { look: Look; vu?: "face" | "dos"; team?: number; className?: string }) => <Art svg={eleveSvg(look, vu, team === undefined ? undefined : ECOLE[team as 0 | 1])} className={className} />;
 export const Maitre = ({ className }: { className?: string }) => <Art svg={directeur} className={className} />;
 export const Fleur = ({ on, className }: { on: boolean; className?: string }) => <Art svg={fleurSvg(on)} className={className} />;
-export { ECOLE, FORME, FOUDRE, GESTE, LOI, LUMIERE, T, glypheSvg, lignes, medaillon, objet, sceauSvg, traceSvg };
+export { ECOLE, FLEUR, FORME, FOUDRE, GESTE, LOI, LUMIERE, T, glypheSvg, lignes, medaillon, objet, sceauSvg, traceSvg };
 
 /** Nom d'un mode ou d'un lieu, posé dans un titre large. */
 export const Fleurs = ({ n, label, className }: { n: number; label: string; className?: string }) => <span className={cn("inline-flex items-center", className)}><span className="sr-only">{label}</span>{[1, 2, 3].map((k) => <Fleur key={k} on={n >= k} className="w-5" />)}</span>;

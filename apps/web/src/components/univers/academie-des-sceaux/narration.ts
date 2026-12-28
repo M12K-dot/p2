@@ -54,7 +54,7 @@ export function hud(v: MatchView, t: AcademieText): string[] {
     case "eclair-noir": { const w = v.world as sceaux.EclairView; return me === null ? [] : [h.streak(w.agents[me]!.streak, w.need), h.points(w.agents[me]!.points)]; }
     case "transfiguration": { const w = v.world as sceaux.TransfigurationView; return [...(w.total > 1 ? [h.plague(w.at + 1, w.total)] : []), h.circle(w.circle, w.circleMax)]; }
     case "la-nuit-des-breches": { const w = v.world as sceaux.BrechesView; return [h.lost(w.lost, w.lostMax)]; }
-    case "echange-entre-ecoles": { const w = v.world as sceaux.EchangeView, c = w.crew === null ? null : w.crews[w.crew]!; return c ? [h.rope(c.points), t.act.pont.knots(c.knots)] : []; }
+    case "echange-entre-ecoles": { const w = v.world as sceaux.EchangeView, c = w.crew === null ? null : w.crews[w.crew]!; return c ? [h.rope(c.points), ...(c.knots ? [t.act.pont.knots(c.knots)] : [])] : []; }
     case "entrainement-des-exorcistes": { const w = v.world as sceaux.EntrainementView; return me === null ? [] : [h.spots(w.agents[me]!.shut, w.total), h.points(w.agents[me]!.points)]; }
     case "chasse-aux-fleaux": { const w = v.world as sceaux.ChasseView; return [h.beasts(w.caught, w.goal)]; }
     case "les-vingt-fragments": { const w = v.world as sceaux.FragmentsView; return w.phase === "combat" ? [h.ringer(w.hp, w.max), h.circle(w.circle, w.circleMax)] : [h.frags(w.total, 20)]; }

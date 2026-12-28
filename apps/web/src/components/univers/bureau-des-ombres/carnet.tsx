@@ -7,24 +7,24 @@ import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
 import { Detective, Exhibit, Loot, Suspect, TraitIcon } from "./art";
+import { CarnetSuite, Crew, completeSuite, freshSuite, mergeSuite } from "./carnet-suite";
+import { H, Note, Tabs, num, type Draft, type Opt, type Say } from "./notes";
 import { clueText } from "./recit";
 
-/** Le choix en cours. Il peut contenir des notes (visages rayés, suspect regardé) avant d'être complet. */
-export type Draft = Record<string, unknown> | null;
-type Say = (number | null)[];
-const num = (x: unknown): number | null => (typeof x === "number" ? x : null);
+export type { Draft } from "./notes";
 
 /** Point de départ d'une manche : ce que le joueur avait noté reste noté. */
-export function fresh(v: MatchView): Draft {
+export function fresh(v: MatchView, old: Draft = null): Draft {
   if (!v.world) return null;
   if (v.mode === "la-liste-des-suspects") { const w = v.world as ombres.ListeView; return { strike: w.struck, ...(w.last ? { close: true } : {}) }; }
   if (v.mode === "le-temoin-mystere") { const w = v.world as ombres.TemoinView; return w.last ? { say: w.dims.map(() => null) } : null; }
   if (v.mode === "l-alibi-parfait") return { who: 0 };
-  return null;
+  return freshSuite(v, old);
 }
 /** Ce que la scène a touché, ajouté au choix en cours. */
 export function merge(v: MatchView, old: Draft, touch: unknown): Draft {
-  const c = touch as Record<string, unknown>;
+  const c = touch as Record<string, unknown>, more = mergeSuite(v, old, c);
+  if (more !== undefined) return more;
   if (typeof c.toggle === "number") { const s = (old?.strike as number[] | undefined) ?? [], n = c.toggle; return { ...old, strike: s.includes(n) ? s.filter((x) => x !== n) : [...s, n].sort((a, b) => a - b) }; }
   if (Array.isArray(c.mark)) { const [r, i] = c.mark as [number, number], w = v.world as ombres.TemoinView, say = [...((old?.say as Say | undefined) ?? w.dims.map(() => null))]; say[r] = say[r] === i ? null : i; return { say }; }
   if (v.mode === "le-criminel-cache" && "piste" in c) return { piste: c.piste, ...((v.world as ombres.CriminelView).mine === "criminel" && old?.piste === c.piste ? { v: old?.v } : {}) };
@@ -40,16 +40,9 @@ export function complete(v: MatchView, d: Draft): boolean {
     case "le-criminel-cache": return d.pass === true || num(d.vote) !== null || (num(d.piste) !== null && ((v.world as ombres.CriminelView).mine !== "criminel" || num(d.v) !== null));
     case "l-alibi-parfait": return (num(d.open) !== null && num(d.line) !== null) || (num(d.accuse) !== null && num(d.leg) !== null);
     case "le-tribunal": return num(d.verdict) !== null || (typeof d.act === "string" && num(d.on) !== null);
-    default: return true;
+    default: return completeSuite(v, d) ?? true;
   }
 }
-
-type Opt = { key: string; label: string; note?: string; on: boolean; pick: Draft; off?: boolean; icon?: React.ReactNode; red?: boolean };
-function Tabs({ list, set, label, cols = "grid-cols-2" }: { list: Opt[]; set: (d: Draft) => void; label?: string; cols?: string }) {
-  return <div role="group" aria-label={label} className={cn("grid gap-1.5", cols)}>{list.map((o) => <button key={o.key} type="button" className="fiche" style={o.red ? { borderLeftColor: "var(--rouge)" } : undefined} disabled={o.off} aria-pressed={o.on} onClick={() => set(o.pick)}>{o.icon}<span className="min-w-0">{o.label}{o.note ? <small>{o.note}</small> : null}</span></button>)}</div>;
-}
-const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-lg">{children}</h2>;
-const Note = ({ children }: { children: React.ReactNode }) => <p className="text-sm leading-snug text-encre-2">{children}</p>;
 
 /** Les indices déjà trouvés, écrits à la main dans le carnet. */
 function Clues({ list }: { list: ombres.Clue[] }) {
@@ -78,7 +71,7 @@ export function Carnet({ v, d, set, can }: { v: MatchView; d: Draft; set: (d: Dr
         <p className="deposition flex items-center gap-2 text-lg leading-snug"><Loot i={w.loot} className="w-9 shrink-0" />{a.stolen(b.loot[w.loot]!)}</p>
         {can && mine ? <><H>{a.follow}</H><Tabs label={a.follow} set={set} list={w.pistes.map((p, i): Opt => ({ key: `p${i}`, label: b.traits[i]!, note: `${sub(p.subject, p.topic)}. ${a.seen[p.seen]}`, icon: <TraitIcon t={i} v={0} className="w-8 shrink-0" />, on: d?.piste === i, pick: { piste: i }, off: p.seen >= 2 }))} />
           <Tabs set={set} cols="sm:grid-cols-2" list={[{ key: "ecoute", label: a.tap, note: leaks ? a.tapHint2 : a.tapHint, on: d?.tap === true, pick: { tap: true } }, { key: "arrete", label: num(d?.arrest) !== null ? `${a.arrest} ${b.names[w.suspects[d!.arrest as number]!.who]}` : a.arrest, note: mine.warrants ? (num(d?.arrest) !== null ? a.arrestHint(mine.warrants) : a.arrestPick) : a.noWarrant, on: num(d?.arrest) !== null, pick: { arrest: num(d?.arrest) ?? w.suspects.findIndex((_, i) => !mine.wrong.includes(i)) }, off: !mine.warrants, red: true }]} />
-          <Mates v={v} show={(c) => { const x = c as { piste?: number; tap?: boolean; arrest?: number }; return x.tap ? a.tap : x.arrest !== undefined ? `${a.arrest} ${b.names[w.suspects[x.arrest]!.who]}` : b.traits[x.piste ?? 0]!; }} /></> : null}
+          <Crew v={v} show={(c) => { const x = c as { piste?: number; tap?: boolean; arrest?: number }; return x.tap ? a.tap : x.arrest !== undefined ? `${a.arrest} ${b.names[w.suspects[x.arrest]!.who]}` : b.traits[x.piste ?? 0]!; }} /></> : null}
         <Clues list={w.clues} />
         <details><summary className="lien cursor-pointer">{a.strikeList}</summary><ul className="mt-1 space-y-1">{w.suspects.map((x, i) => { const out = mine?.wrong.includes(i); return <li key={x.who}><button type="button" className="fiche w-full" disabled={!can || out || !mine?.warrants} aria-pressed={d?.arrest === i} onClick={() => set({ arrest: i })}><span>{b.names[x.who]}{out ? `, ${a.released}` : ""}<small><Describe t={x.t} /></small></span></button></li>; })}</ul></details>
       </>;
@@ -129,8 +122,6 @@ export function Carnet({ v, d, set, can }: { v: MatchView; d: Draft; set: (d: Dr
         <details><summary className="lien cursor-pointer">{a.map}</summary><div className="overflow-x-auto"><table className="mt-1 w-full border-collapse text-center text-sm"><thead><tr><td />{b.placesShort.map((x) => <th key={x} scope="col" className="px-1 pb-1 align-bottom text-xs">{x}</th>)}</tr></thead><tbody>{b.placesShort.map((x, i) => <tr key={x}><th scope="row" className="pr-2 text-right text-xs">{x}</th>{b.placesShort.map((y, j) => <td key={y} className={cn("border border-[var(--color-trait)] py-1.5 tabular-nums", i === j && "bg-[var(--color-ndop-100)]")}>{i === j ? "" : ombres.walk(i, j)}</td>)}</tr>)}</tbody></table></div></details>
       </>;
     }
-    default: return null;
+    default: return <CarnetSuite v={v} d={d} set={set} can={can} />;
   }
 }
-/** Ce que choisissent les coéquipiers, pour ne pas suivre deux fois la même piste. */
-function Mates({ v, show }: { v: MatchView; show: (c: unknown) => string }) { return v.picks.length ? <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">{v.picks.map((p) => <li key={p.seat} className="flex items-center gap-1.5"><Detective look={v.seats[p.seat]!.look} team={v.seats[p.seat]!.team} className="w-7" /><span><b>{v.seats[p.seat]!.short}</b> {show(p.choice)}</span></li>)}</ul> : null; }

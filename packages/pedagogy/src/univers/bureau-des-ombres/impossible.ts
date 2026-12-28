@@ -60,7 +60,7 @@ function weave(grid: number[][], n: number, chapter: number, r: Rng): Link[] {
 }
 const same = (a: readonly number[][], b: readonly number[][]) => a.reduce((n, row, c) => n + row.filter((v, p) => v === b[c]![p]).length, 0);
 
-export const impossible: Engine<ImpossibleState, ImpossibleChoice, ImpossibleView, R> & { trophy(s: ImpossibleState): string } = {
+export const impossible: Engine<ImpossibleState, ImpossibleChoice, ImpossibleView, R> = {
   rules: ImpossibleRules, variants: ["classique", "nuit-blanche"], seats: { min: 1, max: 6, fill: 1 }, teams: 0,
   setup(o) {
     const week = Math.max(0, o.week), season = Math.floor(week / CHAPTERS), chapter = week % CHAPTERS, r = new Rng(o.seed), n = o.short || chapter === 0 ? 3 : 4, cats = chapter === 1 && o.short ? 2 : 3;

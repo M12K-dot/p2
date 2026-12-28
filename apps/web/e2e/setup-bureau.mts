@@ -8,6 +8,7 @@ import { answerTo } from "../../../packages/pedagogy/tests/any-answer";
 import { answer, choose, createMatch, matchView } from "../src/server/univers/service";
 import { createClassMatch } from "../src/server/univers/teacher";
 import { PLAYERS } from "../tests/bureau-joueur";
+import { outgoing } from "../src/components/univers/bureau-des-ombres/choix";
 
 const file = process.env.E2E_STATE!, db = createPrisma(process.env.E2E_DATABASE_URL), prev = JSON.parse(readFileSync(file, "utf8")), universe = ombres.BUREAU, modes = Object.keys(ombres.BUREAU_ENGINES).map((k) => k.split("/")[1]!);
 await publishUnivers(db, universe);
@@ -20,7 +21,7 @@ for (const k of ["first", "ask", "mid", "end"]) {
 }
 const step = async (u: string, id: string, good: boolean) => {
   const v = (await matchView(u, id))!;
-  if (v.step === "choose") return void (await choose(u, id, v.turn, PLAYERS[v.mode]!(v), new Date()));
+  if (v.step === "choose") return void (await choose(u, id, v.turn, outgoing(PLAYERS[v.mode]!(v) as never), new Date()));
   const q = (await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u }, orderBy: { turn: "desc" } })).question as { generator: never; seed: number; difficulty: 1 };
   await answer(u, id, v.turn, answerTo(q.generator, q.seed, q.difficulty, good), 0, new Date());
 };

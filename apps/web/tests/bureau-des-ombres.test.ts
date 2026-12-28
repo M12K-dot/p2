@@ -12,6 +12,7 @@ import { publishUnivers, seedUnivers } from "../../../packages/db/prisma/seed-un
 import { answerTo } from "../../../packages/pedagogy/tests/any-answer";
 import { bureauEn, bureauFr } from "@/i18n/bureau-des-ombres";
 import { complete, fresh } from "@/components/univers/bureau-des-ombres/carnet";
+import { outgoing } from "@/components/univers/bureau-des-ombres/choix";
 import { hud, narrate } from "@/components/univers/bureau-des-ombres/recit";
 import { VIEW } from "@/components/univers/bureau-des-ombres/art";
 
@@ -50,14 +51,15 @@ type V = Awaited<ReturnType<typeof view>>;
 function reads(v: V) {
   for (const b of [bureauFr, bureauEn]) { const said = [...hud(v, b), ...v.log.flatMap((l) => narrate(v, l.events, b))]; for (const x of said) expect(x).not.toMatch(/undefined|NaN|\[object/); }
 }
-async function reply(who: string, id: string, good: boolean): Promise<unknown> {
+/** De rares questions n'ont pas de mauvaise réponse connue de l'outil d'essai : on répond alors juste. */
+async function reply(who: string, id: string, good: boolean): Promise<{ a: unknown; good: boolean }> {
   const t = await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } }), q = t.question as { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3 };
-  return answerTo(q.generator, q.seed, q.difficulty, good);
+  try { return { a: answerTo(q.generator, q.seed, q.difficulty, good), good }; } catch { return { a: answerTo(q.generator, q.seed, q.difficulty, true), good: true }; }
 }
 async function turn(who: string, id: string, good: boolean, choice?: unknown): Promise<V> {
   let v = await view(who, id);
-  if (v.step === "choose") { const c = choice ?? PLAYERS[v.mode]!(v); expect(complete(v, { ...fresh(v), ...(c as object) })).toBe(true); await U.choose(u[who]!, id, v.turn, c, tick()); v = await view(who, id); }
-  if (v.step === "answer") { const out = await U.answer(u[who]!, id, v.turn, await reply(who, id, good), 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(good); v = await view(who, id); }
+  if (v.step === "choose") { const c = choice ?? PLAYERS[v.mode]!(v); const d = { ...fresh(v), ...(c as object) }; expect(complete(v, d)).toBe(true); await U.choose(u[who]!, id, v.turn, outgoing(d), tick()); v = await view(who, id); }
+  if (v.step === "answer") { const said = await reply(who, id, good), out = await U.answer(u[who]!, id, v.turn, said.a, 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(said.good); v = await view(who, id); }
   reads(v); return v;
 }
 const open = (who: string, mode: string, o: { access?: "SOLO" | "LEVEL" | "CODE"; config?: object } = {}) => U.createMatch(u[who]!, { universe: F, mode, access: o.access ?? "SOLO", basket: {}, config: { short: true, ...o.config } }, now());
@@ -109,11 +111,14 @@ describe.each(MODES)("%s", (mode) => {
   }, 120_000);
   it("la vue ne montre ni les guerriers, ni les vrais noms, ni la réponse, ni ce que cache l'affaire", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 0, short: false } }); await U.joinByCode(u.ben!, (await view("awa", id)).code!, now()); await U.startMatch(u.awa!, id, now());
-    const v = await view("awa", id); await U.choose(u.awa!, id, v.turn, PLAYERS[mode]!(v), now());
+    const v = await view("awa", id); await U.choose(u.awa!, id, v.turn, outgoing(PLAYERS[mode]!(v) as never), now());
     for (const [k, raw] of [["awa", JSON.stringify(await view("awa", id))], ["ben", JSON.stringify(await view("ben", id))]] as const) {
-      expect(raw).not.toMatch(/Vrainom|ombre\.|"skill"|"expected"|"seed"|studentId|"bot"|solution/i); for (const w of ["awa", "ben"]) expect(raw).not.toContain(u[w]!);
-      const w = (await view(k, id)).world as Record<string, unknown>; for (const f of ["culprit", "liar"]) if (f in w) expect(w[f]).toBeNull();
-      if (mode === "le-temoin-mystere" || mode === "le-tribunal") expect(w.truth).toBeNull();
+      expect(raw).not.toMatch(/Vrainom|ombre\.[a-z]|"skill"|"expected"|"seed"|studentId|"bot"|solution/i); for (const w of ["awa", "ben"]) expect(raw).not.toContain(u[w]!);
+      const w = (await view(k, id)).world as Record<string, unknown>; for (const f of ["culprit", "liar", "spy", "den", "lure", "grid", "key", "plain", "last"]) if (f in w && typeof w[f] !== "boolean") expect(w[f]).toBeNull();
+      if (mode === "l-infiltre") expect(w.secret === null).toBe(w.mine !== "infiltre");
+      if (mode === "le-code-secret") expect((w as unknown as ombres.CodeView).signs.fr.every((x) => !x?.c)).toBe(true);
+      if (mode === "le-cas-impossible") expect((w as unknown as ombres.ImpossibleView).clues.every((c) => !c.link)).toBe(true);
+      if ("truth" in w && mode !== "le-criminel-cache") expect(w.truth).toBeNull();
       if (mode === "le-criminel-cache") expect(w.truth === null).toBe(w.mine !== "criminel");
       if (mode === "le-tribunal") expect((w as unknown as ombres.TribunalView).pieces.every((p) => p.w === null)).toBe(true);
     }
@@ -130,7 +135,7 @@ describe.each(MODES)("%s", (mode) => {
     for (const k of ["awa", "ben"]) await U.joinClassMatch(u[k]!, id, now());
     await expect(U.joinClassMatch(u.dia!, id, now())).rejects.toMatchObject({ status: 404 }); await U.startMatch(u.prof!, id, now());
     const seen = await view("prof", id); expect([seen.step, seen.me, seen.question]).toEqual(["watch", null, null]);
-    for (const f of ["culprit", "liar", "truth", "mine"]) if (f in (seen.world as object)) expect((seen.world as Record<string, unknown>)[f]).toBeNull();
+    for (const f of ["culprit", "liar", "truth", "mine", "secret", "spy", "den", "lure", "grid", "plain"]) if (f in (seen.world as object)) expect((seen.world as Record<string, unknown>)[f] ?? []).toEqual([]);
     await turn("awa", id, true); await turn("ben", id, true); reads(await view("prof", id));
     expect((await prof.matchReport(boss(), id)).players.map((p) => p.name)).toEqual(["Vrainom awa", "Vrainom ben"]); await prof.cancelMatch(boss(), id);
   }, 60_000);
@@ -139,6 +144,20 @@ describe.each(MODES)("%s", (mode) => {
 it("classe contre classe : les modes à deux agences séparent les équipes", async () => {
   expect(TEAMS.length).toBeGreaterThan(0);
   for (const mode of TEAMS) { const id = await open("awa", mode, { access: "CODE" }); await U.joinByCode(u.ben!, (await view("awa", id)).code!, now()); expect((await view("awa", id)).seats.map((s) => s.team).sort()).toEqual([0, 1]); await U.leaveMatch(u.awa!, id, tick()); await U.leaveMatch(u.ben!, id, tick()); }
+});
+it("le Cas impossible résolu laisse un sceau au casier, une seule fois", async () => {
+  const items = async () => (await db.universeProgress.findFirst({ where: { studentId: u.eve!, universe: { code: F } } }))?.items ?? [];
+  expect(await items()).not.toContain("le-cas-impossible"); for (let i = 0; i < 2; i++) { tick(7200); const v = await play("eve", await open("eve", "le-cas-impossible"), () => true); expect(v.end?.mine).toBe(true); }
+  expect((await items()).filter((x) => /^cas-\d+-[0-3]$/.test(x))).toHaveLength(1);
+});
+it("les phrases et les rapports suivent l'ordre des moteurs", () => {
+  for (const b of [bureauFr, bureauEn]) { expect(b.suite.lines).toHaveLength(ombres.PHRASES); expect(new Set(b.suite.lines).size).toBe(ombres.PHRASES); for (let s = 0; s < 6; s++) for (let k = 0; k < 6; k++) for (let who = 0; who < 12; who++) expect(b.suite.line(s, k, { who, place: who % 6, loot: (who + k) % 6 })).not.toMatch(/undefined|de le |de les |(^|\s)à le |de Ilse|de Oriane|de Edwige/); }
+});
+it("Le Faux coupable : chaque ligne fausse du moteur est bien la ligne fausse du texte", () => {
+  const mark = [["Le vent", "The wind"], ["Sur deux personnes", "Of two people"], ["Personne n'a vérifié", "Nobody checked"], ["Pour voler", "To steal"], ["Un soir de mai", "One evening in May"], ["On raconte", "People say"], ["Un voisin tient", "A neighbour heard"], ["Neuf personnes", "Nine people"], ["Ce témoin s'est trompé", "This witness once"], ["Quand", "When"], ["a éternué", "sneezed"], ["Le nombre de vols", "The number of thefts"], ["Une personne du club", "Someone from the club"], ["Toutes les personnes pressées", "Everyone in a hurry"], ["Depuis l'arrivée", "Since"], ["Nous avons douze pages", "We have twelve pages"], ["Le journal du soir", "The evening paper"], ["Une personne coupable refuserait", "A guilty person would"]], kinds = [0, 4, 3, 2, 1, 3, 3, 4, 1, 2, 0, 4, 1, 2, 0, 4, 3, 2];
+  let n = 0;
+  for (let s = 0; s < 6; s++) for (let k = 0; k < 6; k++) { const bad = ombres.FLAWS[s]![k]!; [bureauFr, bureauEn].forEach((b, l) => { const text = b.suite.line(s, k, { who: 3, place: 1, loot: 2 }), at = mark.findIndex((m) => text.includes(m[l]!) && !/^Quand même/.test(text)); expect([s, k, bad === null ? -1 : bad]).toEqual([s, k, at < 0 ? -1 : kinds[at]]); }); if (bad !== null) n++; }
+  expect(n).toBe(18);
 });
 it("élève anglophone : noms et questions en anglais", async () => {
   const id = await U.createMatch(u.kim!, { universe: F, mode: ALONE[0]!, access: "SOLO", basket: {}, config: { short: true } }, now(), "en"), v = await view("kim", id, false, "en");

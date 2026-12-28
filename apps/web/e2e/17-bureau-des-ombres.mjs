@@ -11,7 +11,7 @@ r = await get(`${HUB}/dossier`, "jeux.cm2"); check("casier", r.status === 200 &&
 r = await get(`${HUB}/constructor`, "jeux.cm2"); check("mode inconnu → 404", r.status === 404, String(r.status));
 for (const m of modes) {
   r = await get(`${HUB}/${m}`, "jeux.cm2"); check(`${m} : dossier`, r.status === 200 && r.html.includes('id="ouvrir"') && words(r.html).includes("Des guerriers de l'arène prennent les places libres") && !bad.test(words(r.html)), String(r.status));
-  for (const [k, id] of Object.entries(played[m]).filter(([k]) => k !== "en")) { r = await get(`/univers/partie/${id}`, `ombre.${k}`); check(`${m} : ${k}`, r.status === 200 && r.html.includes('class="ombres"') && !bad.test(words(r.html)) && !(k === "end" ? /"(bot|expected|seed|studentId|userId)\\?":/ : /"(bot|skill|expected|seed|studentId|userId)\\?":/).test(r.html), `${r.status} ${words(r.html).match(bad) ?? ""}`); }
+  for (const [k, id] of Object.entries(played[m]).filter(([k]) => k !== "en")) { r = await get(`/univers/partie/${id}`, `ombre.${k}`); check(`${m} : ${k}`, r.status === 200 && r.html.includes('class="ombres"') && !bad.test(words(r.html)) && !(k === "end" || /status\\?":\\?"FINISHED/.test(r.html) ? /"(bot|expected|seed|studentId|userId)\\?":/ : /"(bot|skill|expected|seed|studentId|userId)\\?":/).test(r.html), `${r.status} ${words(r.html).match(bad) ?? ""}`); }
   r = await get(`/univers/partie/${played[m].en}`, "jeux.class6"); check(`${m} : en anglais`, r.status === 200 && r.html.includes('<html lang="en"') && !/Manche|Valider|Carnet|manche \d/.test(words(r.html)), String(r.status));
   r = await get(`/univers/partie/${played[m].first}`, "jeux.cm2bis"); check(`${m} : fermé aux autres élèves`, r.status === 404, String(r.status));
 }

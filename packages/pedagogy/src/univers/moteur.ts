@@ -52,6 +52,8 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   shares?(s: S, viewer: number, seat: number): boolean;
   /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
   view(s: S, seat: number | null): V;
+  /** Code d'un objet de collection de plus, gagné avec cette partie. Sans cette fonction : seulement celui du mode. */
+  trophy?(s: S): string;
 }
 
 export class RuleError extends Error { constructor(public code: string) { super(code); } }

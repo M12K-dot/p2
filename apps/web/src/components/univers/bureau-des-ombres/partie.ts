@@ -12,6 +12,7 @@ import type { Review } from "@/server/learning/review";
 import type { MatchView } from "@/server/univers/service";
 import { useAmbiance } from "./ambiance";
 import { fresh, merge, type Draft } from "./carnet";
+import { outgoing } from "./choix";
 import { narrate, sceneSeats, wordsFor } from "./recit";
 import type { StageRef } from "./stage";
 
@@ -36,7 +37,7 @@ export function usePartie(initial: MatchView, back: string) {
   }, []);
   // nouvelle manche ou nouvelle question : carnet propre, jamais pendant une correction
   const stamp = `${v.turn}/${v.step === "answer"}`;
-  useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); setDraft(fresh(v)); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); setDraft((d) => fresh(v, d)); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const words = useMemo(() => wordsFor(b), [b]);
   const model = useMemo((): OmbreModel => ({ mode: v.mode, world: v.world, seats: sceneSeats(v), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words }), [v, draft, busy, words, lang]);
@@ -47,7 +48,7 @@ export function usePartie(initial: MatchView, back: string) {
     if (!behind || busy || outcome || counting) return;
     const rounds = v.log.filter((l) => l.turn > told), lines = rounds.flatMap((l) => narrate(v, l.events, b));
     setBusy(true); setReport(lines.length ? lines : [b.play.quiet]);
-    const next: OmbreModel = { ...model, can: v.step === "choose", pick: v.step === "choose" ? fresh(v) : null };
+    const next: OmbreModel = { ...model, can: v.step === "choose", pick: v.step === "choose" ? fresh(v, draft) : null };
     void (stage.current?.play(rounds.at(-1)!.events, next) ?? Promise.resolve()).finally(() => { setTold(lastTurn(v)); setBusy(false); });
   }, [behind, busy, outcome, counting]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -90,10 +91,8 @@ export function usePartie(initial: MatchView, back: string) {
     b, a, v, head: hold ? shown.current : v, model, hold, behind, busy, pending, report, draft, question, values, setValues, hints, outcome, notice, lost, counting, stage, stamp,
     asking: !!question && (v.step === "answer" || !!outcome) && !busy, done: v.status === "FINISHED" && !behind && !busy && !outcome,
     hint: () => setHints((h) => h + 1), set: (d: Draft) => { a.play("papier"); setDraft(d); }, touch: (c: unknown) => setDraft((d) => merge(v, d ?? fresh(v), c)), next: () => setOutcome(null), counted: () => setCounting(false), poll, send,
-    confirm: () => run(() => chooseAction(v.id, v.turn, clean(draft))), start: () => run(() => startMatchAction(v.id)), swap: () => run(() => switchTeamAction(v.id)), signal: (k: number) => run(() => signalAction(v.id, v.turn, k)),
+    confirm: () => run(() => chooseAction(v.id, v.turn, outgoing(draft))), start: () => run(() => startMatchAction(v.id)), swap: () => run(() => switchTeamAction(v.id)), signal: (k: number) => run(() => signalAction(v.id, v.turn, k)),
     leave: () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(back); }),
   };
 }
 export type Partie = ReturnType<typeof usePartie>;
-/** `who` n'est qu'une note de lecture : elle ne part pas au serveur. */
-const clean = (d: Draft): Draft => { if (!d) return d; const { who: _who, ...rest } = d; return rest; };

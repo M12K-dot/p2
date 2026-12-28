@@ -33,7 +33,7 @@ export default async function Bureau({ searchParams }: { searchParams: Promise<{
       <section aria-label={t.wall} className="mt-8"><h2 className="text-2xl">{t.pick}</h2>
         <ul className="mur mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-9 sm:gap-y-12 lg:grid-cols-5">
           {h.modes.map((m, i) => <li key={m.code} className={cn(["sm:mt-0", "sm:mt-6", "sm:mt-2", "sm:mt-8", "sm:mt-1"][i % 5], i % 2 ? "max-sm:mt-6" : "")}>
-            {i < h.modes.length - 1 ? <svg className="corde top-0 left-1/2 h-8 w-[calc(100%+2.25rem)] max-sm:w-[calc(100%+1rem)]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line x1="0" y1="0" x2="100" y2={i % 2 ? -34 : 60} /></svg> : null}
+            {i < h.modes.length - 1 ? <svg className="corde top-0 left-1/2 h-8 w-[calc(100%+2.25rem)] max-sm:w-[calc(100%+1rem)]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line className="max-sm:hidden" x1="0" y1="0" x2="100" y2={[75, -50, 75, -88, -10][i % 5]} /><line className="sm:hidden" x1="0" y1="0" x2="100" y2={i % 2 ? -20 : 75} /></svg> : null}
             <i aria-hidden className="punaise" />
             <Link href={`/univers/bureau-des-ombres/${m.code}`} className="photo">
               <Art svg={VIEW[m.code] ?? ""} className="vue" />

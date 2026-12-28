@@ -6,12 +6,12 @@ import { course } from "./course";
 import { criminel } from "./criminel";
 import { dernier } from "./dernier";
 import { dossier } from "./dossier";
-import { faux } from "./faux";
+import { FLAWS, faux } from "./faux";
 import { guerre } from "./guerre";
 import { impossible } from "./impossible";
 import { infiltre } from "./infiltre";
 import { liste } from "./liste";
-import { presse } from "./presse";
+import { NATURE, presse } from "./presse";
 import { temoin } from "./temoin";
 import { tribunal } from "./tribunal";
 
@@ -23,6 +23,9 @@ export const BUREAU_ENGINES: Readonly<Record<string, Engine>> = Object.fromEntri
   "le-dernier-detective": dernier, "le-cas-impossible": impossible,
 }).map(([k, e]) => [`${BUREAU}/${k}`, e as unknown as Engine]));
 
+/** Nombre de phrases de La Conférence de presse : les textes en ont autant, dans le même ordre. */
+export { FLAWS };
+export const PHRASES = NATURE.length;
 export { BUREAU_EN } from "./noms";
 export type { Clue, Place, Suspect } from "./affaire";
 export type { AlibiView } from "./alibi";

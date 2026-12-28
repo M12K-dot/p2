@@ -28,6 +28,7 @@ export default async function FeuilleDeMatch({ params }: { params: Promise<{ mod
           <a href="#feuille" className="depart mt-6 ml-1.5 lg:!hidden">{t.prep.title}</a>
           <h2 className="mt-9 text-2xl">{t.prep.rules}</h2>
           <ol className="mt-3 max-w-prose">{text.steps.map((x, i) => <li key={x} className="flex gap-4 border-t border-[var(--nuit3)] py-3.5"><span className="large w-7 shrink-0 text-3xl text-craie-jaune">{i + 1}</span><span className="pt-1 leading-snug">{x}</span></li>)}</ol>
+          <p className="max-w-prose border-t border-[var(--nuit3)] py-3.5 leading-snug">{t.prep.miss} {t.prep.ally[mode] ?? ""}</p>
           <dl className="grid max-w-prose border-t border-[var(--nuit3)] sm:grid-cols-2 sm:gap-8"><div className="py-3.5"><dt className="large text-lg text-craie-jaune">{t.prep.win}</dt><dd className="mt-0.5 leading-snug">{text.win}</dd></div><div className="py-3.5"><dt className="large text-lg text-craie-rose">{t.prep.lose}</dt><dd className="mt-0.5 leading-snug">{text.lose}</dd></div></dl>
         </section>
         <Prepare mode={mode} level={st.levelName} subjects={subjects} variants={sheet.variants} solo={sheet.seats.max === 1} />

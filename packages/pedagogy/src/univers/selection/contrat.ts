@@ -52,6 +52,7 @@ export const contrat: Engine<ContratState, ContratChoice, ContratView, R> = {
     if (s.phase === "vente") { const lots = s.stalls[Math.floor(i / 4)]!, lot = (r.next() < 0.65 ? (lots[0].force > lots[1].force ? 0 : 1) : r.int(0, 1)) as 0 | 1, left = s.sales - s.round + 1, fair = Math.round((c.purse / left) * (0.55 + r.next() * 0.9) * (lots[lot].force / 6)); return { lot, mise: Math.min(c.purse, Math.max(1, fair)) * (c.purse > 0 ? 1 : 0) }; }
     const ok = c.team.map((_, k) => k).filter((k) => !c.team[k]!.used); return { joue: r.next() < 0.6 ? ok.sort((a, b) => c.team[b]!.force - c.team[a]!.force)[0]! : r.pick(ok) };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), ok = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); };
     for (const m of moves) if (m.choice && hit(m)) s.clubs[m.seat]!.right++;

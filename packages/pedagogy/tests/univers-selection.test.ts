@@ -1,7 +1,7 @@
 /** La Sélection : ce que chaque mode promet dans sa règle. Les garanties communes à tous les moteurs sont dans univers.test.ts. */
 import { describe, expect, it } from "vitest";
 import { Rng } from "../src/rng";
-import { ENGINES, RuleError, SELECTION, engineOf, reach, type Engine, type Ev, type Move } from "../src/univers";
+import { holdBack, ENGINES, RuleError, SELECTION, engineOf, reach, type Engine, type Ev, type Move } from "../src/univers";
 import { stepLevel } from "../src/univers";
 import type { CentView, ClassementView, DeuxView, DoubleView, EgosView, EveilView, PacteView, PremiereView, PuitsView, RoiView, TroisView, VolView, CinqView, ContratView, DernierView, GenieView, LigueView, RevancheView } from "../src/univers";
 import { TOPICS, play } from "./univers-sim";
@@ -242,7 +242,7 @@ describe("Match des 5 Meilleurs", () => {
   it("les cinq premiers de la course jouent ensemble contre tous les autres", () => { const w = v(race()); expect(w.elite).toEqual([0, 1, 2, 3, 4]); expect(w.rest).toHaveLength(5); expect(w.top).toBe(true); expect(v(race(), 7).top).toBe(false); });
   it("un couloir va au camp qui y réussit la plus grande part ; les trois d'un coup donnent une prime", () => {
     const s = race(), L = (k: number): [unknown, boolean] => [{ couloir: k }, true], one = step(e, s, { 0: L(0), 1: L(1), 2: L(2), 5: L(0), 6: L(0) }); expect(v(one.state).last).toEqual([1, 0, 0]); expect(v(one.state).score).toEqual([2, 1]);
-    const all = step(e, s, { 0: L(0), 1: L(1), 2: L(2) }); expect(v(all.state).score).toEqual([4, 0]); expect(has(all.events, "rafle-elite")).toBe(true);
+    const all = step(e, s, { 0: L(0), 1: L(1), 2: L(2), 5: [{ couloir: 0 }, true] }); expect(v(all.state).score).toEqual([4, 0]); expect(has(all.events, "rafle-elite")).toBe(true);
   });
   it("on voit où va son camp, jamais où va l'autre ; dans le brouillard, personne", () => { const s = race(); expect(e.shares!(s, 0, 3)).toBe(true); expect(e.shares!(s, 0, 7)).toBe(false); expect(e.shares!(race({ variant: "brouillard-de-guerre" }), 0, 3)).toBe(false); });
 });
@@ -324,6 +324,32 @@ describe("une réponse ratée ne fait rien partir", () => {
         const miss = e.resolve(s, [{ seat: 0, choice: c, score: 0, strength: 0 }, ...rest], new Rng(9)), gone = e.resolve(s, [{ seat: 0, choice: null, score: 0, strength: 0 }, ...rest], new Rng(9));
         // trahir sans réussir laisse le pot au fidèle qui a réussi : c'est lui qui agit
         if (asks && (c as { act?: string }).act !== "trahir") expect(others(e.view(miss.state, null)), `${mode} tour ${t}`).toBe(others(e.view(gone.state, null))); s = miss.state; if (miss.outcome) break;
+      }
+    }
+  });
+  it.each(Object.keys(SELECTION).map((k) => k.split("/").at(-1)!))("%s : je rate, mes alliés guerriers attendent ; je réussis, ils jouent", (mode) => {
+    const e = get(mode); let waited = 0;
+    for (let seed = 1; seed < 10; seed++) {
+      const n = e.room?.(e.seats.fill) ?? Math.max(e.seats.fill, 2), r = new Rng(seed), side = (i: number) => (e.teams ? i % 2 : 0), who = Array.from({ length: n }, (_, i) => ({ student: i === 0, real: i === 0, team: side(i) }));
+      let s = e.setup({ seed, topics: TOPICS, rules: e.rules.parse({}), difficulty: 1, variant: e.variants[0]!, short: false, week: seed, seats: who.map((w) => ({ bot: !w.student, skill: 0.7, team: w.team })) });
+      for (let t = 0; t < 40; t++) {
+        const ok = r.next() < 0.5, moves: Move<unknown>[] = []; for (let i = 0; i < n; i++) if (e.active(s, i)) { const c = e.check(s, i, e.bot(s, i, r)), v = i === 0 && !ok ? 0 : 1; moves.push({ seat: i, choice: c, score: v, strength: v }); }
+        const camp = (i: number) => (e.camp ? e.camp(s, i) : side(i)), mine = camp(0), crew = who.flatMap((_, i) => (i === 0 || (mine !== null && camp(i) === mine) ? [i] : [])), asks = moves.some((m) => m.seat === 0 && e.demand(s, 0, m.choice)), kept = holdBack(e, s, moves, who), out = e.resolve(s, kept.moves, r);
+        if (asks && !ok) { const acts = out.events.filter((x) => ACTS.has(x.k) && x.s !== undefined && crew.includes(x.s) && !["trahit", "tient", "elite"].includes(x.k)); expect(acts, `${mode} tour ${t}`).toEqual([]); if (kept.events.length) { waited++; expect(kept.events).toEqual([{ k: "retenue", to: [0] }]); } }
+        if (asks && ok) expect(kept.events).toEqual([]);
+        s = out.state; if (out.outcome) break;
+      }
+    }
+    expect(waited > 0, mode).toBe(["match-3-contre-3", "duel-2-contre-2", "alliance-temporaire", "ligue-des-academies", "match-des-5-meilleurs", "defi-du-genie"].includes(mode));
+  });
+  it.each(["match-3-contre-3", "duel-2-contre-2", "ligue-des-academies", "match-des-5-meilleurs", "defi-du-genie", "alliance-temporaire", "duel-des-egos", "dernier-ego"])("%s : deux élèves, un juste et un faux, seul le premier agit", (mode) => {
+    const e = get(mode);
+    for (let seed = 1; seed < 8; seed++) {
+      const n = e.room?.(e.seats.fill) ?? Math.max(e.seats.fill, 2), r = new Rng(seed); let s = e.setup({ seed, topics: TOPICS, rules: e.rules.parse({}), difficulty: 1, variant: e.variants[0]!, short: false, week: seed, seats: Array.from({ length: n }, (_, i) => ({ bot: i > 1, skill: 0.7, team: e.teams ? i % 2 : 0 })) });
+      for (let t = 0; t < 40; t++) {
+        const moves: Move<unknown>[] = []; let asked = false; for (let i = 0; i < n; i++) if (e.active(s, i)) { const c = e.check(s, i, e.bot(s, i, r)), v = i === 1 ? 0 : 1; if (i === 1) asked = !!e.demand(s, 1, c); moves.push({ seat: i, choice: c, score: v, strength: v }); }
+        const out = e.resolve(s, moves, r); if (asked) expect(out.events.filter((x) => ACTS.has(x.k) && x.s === 1 && !["trahit", "tient", "elite"].includes(x.k)), `${mode} tour ${t}`).toEqual([]);
+        s = out.state; if (out.outcome) break;
       }
     }
   });

@@ -24,3 +24,7 @@ export function rankBy(keys: readonly (readonly number[])[]): number[] {
   const beats = (a: readonly number[], b: readonly number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! > b[i]!; return false; };
   return keys.map((k) => 1 + keys.filter((x) => beats(x, k)).length);
 }
+/** Le camp à domicile : le seul des deux à compter un vrai élève. Ses guerriers attendent ses bonnes réponses, ceux d'en face non : les modes à deux camps lui rendent un avantage. */
+export const homeOf = (pupils: readonly boolean[], side: readonly number[]) => { const has = [0, 1].map((k) => side.some((t, i) => t === k && pupils[i])); return has[0] === has[1] ? null : has[0] ? 0 : 1; };
+/** La justesse d'un camp : celle de ses élèves s'il en compte, sinon celle de ses guerriers. */
+export const justeOf = (pupils: readonly boolean[], side: readonly number[], right: readonly number[], k: number) => { const all = side.flatMap((t, i) => (t === k ? [i] : [])), real = all.filter((i) => pupils[i]); return mean((real.length ? real : all).map((i) => right[i]!)); };

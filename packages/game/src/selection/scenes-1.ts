@@ -40,6 +40,7 @@ export const premiereScene: Scene = {
         else out.push({ b: "ring", at: hand(b.i), c: C.braise, with: true }, { b: "sound", n: "feu" }, { ...pose(b, { pose: "balle", bib: b.me ? BIB[0] : BIB[1], aura: 2, glow: C.braise }) }, { b: "wait", ms: 160 });
       }
       if (e.k === "rate") out.push({ b: "sound", n: "rate" }, { b: "pop", at: hand(a.i), t: "×", c: C.braise });
+      if (e.k === "loupe") out.push(pose(a, { pose: "genou", bib: a.me ? BIB[0] : BIB[1] }), { b: "pop", at: hand(a.i), t: "×", c: C.braise, with: !a.me });
       if (e.k === "provoque") out.push({ b: "pop", at: hand(a.i), t: `+${e.n}`, c: C.citron, with: true });
       if (e.k === "gong") out.push({ b: "sound", n: "gong" }, { b: "shake", n: 8 }, { b: "flash", c: C.braise }, { b: "wait", ms: 260 });
       if (e.k === "sorti") { const s = a; out.push(pose(s, { pose: "genou", bib: s.me ? BIB[0] : BIB[1] }), { b: "cry", t: `${s.me ? p.m.words.youOut : p.m.words.out}`, bg: C.nuit, c: C.braise }, { b: "move", id: `j${s.i}`, to: { x: p.W / 2, y: ringOf(p).cy - ringOf(p).ry + 6, a: 0, s: 0.3 }, ms: 520 }); }
@@ -117,16 +118,20 @@ export const troisScene: Scene = {
   },
   tell(p, ev) {
     const { at, size, y0, w } = pitch(p), out: Beat[] = [], foot = (i: number) => { const q = at.get(i) ?? { x: p.W / 2, y: p.H / 2, k: 1 }; return { x: q.x, y: q.y - size * q.k * 0.1 }; }, goal = { x: p.W / 2 + p.W * 0.07, y: y0 * 0.66 }, d = size * 0.16, from = w.ball, hide: Beat = { b: "move", id: "ballon", to: { a: 0 }, ms: 1 };
+    const over = (i: number) => { const q = at.get(i) ?? { x: p.W / 2, y: p.H / 2, k: 1 }; return { x: q.x, y: q.y - size * q.k * 0.74 }; };
     const run = (s: ReturnType<typeof seatOf>, k: "frappe" | "plonge" | "gagne" | "genou"): Beat => pose(s, { pose: k, bib: BIB[s.team as 0 | 1], flip: (at.get(s.i)?.x ?? 0) > p.W / 2 });
     for (const e of ev as SceneEvent[]) {
       const a = seatOf(p.m, e.s), b = seatOf(p.m, e.o);
       if (e.k === "passe" || e.k === "passe-lancee" || e.k === "controle-rate") out.push(run(a, "frappe"), { b: "sound", n: "tir" }, hide, { b: "ball", from: foot(a.i), to: foot(b.i), size: d, high: 26, ms: 420 }, ...(e.k === "controle-rate" ? [{ b: "pop", at: foot(b.i), t: "…", c: C.braise } as Beat] : [{ b: "ring", at: foot(b.i), c: BIB[w.side as 0 | 1], with: true } as Beat, { b: "pop", at: foot(b.i), t: `${e.n}/${w.need}`, c: BIB[w.side as 0 | 1] } as Beat]));
+      // celui qui rate se voit avant la suite : mauvais contrôle, passe ou tir manqué
+      if ((e.k === "interception" || e.k === "controle-rate" || e.k === "recupere") && e.o !== undefined) out.push(run(b, "genou"), { b: "pop", at: over(b.i), t: "×", c: C.braise, with: true });
       if (e.k === "interception" || e.k === "recupere") out.push(...(e.k === "recupere" ? [run(a, "plonge"), { b: "move", id: `j${a.i}`, to: { x: foot(from).x + size * 0.2, y: foot(from).y }, ms: 280 } as Beat] : [run(seatOf(p.m, from), "frappe")]), hide, { b: "ball", from: foot(from), to: foot(a.i), size: d, high: 20, ms: 380 }, { b: "sound", n: "impact" }, { b: "ring", at: foot(a.i), c: BIB[a.team as 0 | 1], with: true }, { b: "cry", t: p.m.words.steal!, bg: BIB[a.team as 0 | 1], c: C.nuit });
-      if (e.k === "passe-ratee") out.push(run(a, "genou"), { b: "sound", n: "rate" }, { b: "pop", at: foot(a.i), t: "×", c: C.braise });
+      if (e.k === "loupe") out.push(run(a, "genou"), { b: "pop", at: over(a.i), t: "×", c: C.braise, with: !a.me });
+      if (e.k === "passe-ratee") out.push(run(a, "genou"), { b: "sound", n: "rate" }, { b: "pop", at: over(a.i), t: "×", c: C.braise });
       if (e.k === "tir-ouvert") out.push({ b: "sound", n: "foule" });
       if (e.k === "but") out.push(run(a, "frappe"), { b: "sound", n: "tir" }, hide, { b: "ball", from: foot(a.i), to: goal, size: d, hot: true, high: 40, ms: 460 }, { b: "sound", n: "but" }, { b: "shake", n: 12 }, { b: "ring", at: goal, c: BIB[a.team as 0 | 1], size: p.W * 0.5, with: true }, { b: "flash", c: C.chaux }, run(a, "gagne"), { b: "cry", t: p.m.words.goal!, bg: BIB[a.team as 0 | 1], c: C.nuit });
       if (e.k === "arret") out.push(run(b, "frappe"), { b: "sound", n: "tir" }, hide, run(a, "plonge"), { b: "move", id: `j${a.i}`, to: { x: goal.x, y: y0 + 12 }, ms: 260, with: true }, { b: "ball", from: foot(b.i), to: goal, size: d, high: 40, ms: 420 }, { b: "sound", n: "impact" }, { b: "ring", at: goal, c: BIB[a.team as 0 | 1] }, { b: "cry", t: p.m.words.save!, bg: BIB[a.team as 0 | 1], c: C.nuit });
-      if (e.k === "tir-rate") out.push(run(a, "genou"), { b: "sound", n: "rate" }, { b: "pop", at: foot(a.i), t: "×", c: C.braise });
+      if (e.k === "tir-rate") out.push(run(a, "genou"), { b: "sound", n: "rate" }, { b: "pop", at: over(a.i), t: "×", c: C.braise });
     }
     return out;
   },

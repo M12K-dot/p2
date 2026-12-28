@@ -54,6 +54,7 @@ export const premiere: Engine<PremiereState, PremiereChoice, PremiereView, R> = 
     const x = r.next(), near = s.left <= 1;
     return { act: x < (near ? 0.6 : 0.45) ? "parer" : x < (near ? 0.95 : 0.78) ? "loin" : "provoquer" };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), act = (i: number) => { const c = by.get(i)?.choice; return c && "act" in c ? c.act : null; };
     for (const m of moves) if (m.choice && hit(m)) s.players[m.seat]!.right++;
@@ -70,6 +71,7 @@ export const premiere: Engine<PremiereState, PremiereChoice, PremiereView, R> = 
     for (const p of s.players) p.away = false;
     for (const m of moves) {
       const a = act(m.seat); if (!a) continue;
+      if (a !== "provoquer" && !hit(m)) ev.push({ k: "loupe", s: m.seat });
       if (a === "loin" && hit(m) && !s.balls.includes(m.seat)) { s.players[m.seat]!.away = true; ev.push({ k: "loin", s: m.seat }); }
       if (a === "provoquer") { if (hit(m)) { s.players[m.seat]!.ego += s.r.dare; ev.push({ k: "provoque", s: m.seat, n: s.r.dare }); } else ev.push({ k: "provoque-rate", s: m.seat }); }
     }

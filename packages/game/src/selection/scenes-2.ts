@@ -36,6 +36,7 @@ export const deuxScene: Scene = {
       if (e.k === "duo" && here) out.push(pose(b, { pose: "frappe", bib: bib(b.i), flip: at.get(b.i)?.flip }, `j${b.i}`), { b: "sound", n: "tir" }, { b: "ball", from: hand(b.i), to: hand(a.i), size: d, high: 30, ms: 260 }, pose(a, { pose: "frappe", bib: bib(a.i), flip: at.get(a.i)?.flip, aura: 2, glow: C.braise }), { b: "ball", from: hand(a.i), to: goal(a.i), size: d, hot: true, high: 40, ms: 320 }, { b: "sound", n: "impact" }, { b: "ring", at: goal(a.i), c: bib(a.i), with: true }, { b: "pop", at: goal(a.i), t: `+${e.n}`, c: bib(a.i), size: 24 });
       if (e.k === "attaque" && here) out.push(pose(a, { pose: "frappe", bib: bib(a.i), flip: at.get(a.i)?.flip }), { b: "sound", n: "tir" }, { b: "ball", from: hand(a.i), to: goal(a.i), size: d, high: 40, ms: 340 }, { b: "pop", at: goal(a.i), t: `+${e.n}`, c: bib(a.i) });
       if (e.k === "soutien" && here) out.push({ b: "pop", at: hand(a.i), t: "+1", c: bib(a.i), with: true });
+      if (e.k === "loupe") out.push(...(here ? [pose(a, { pose: "genou", bib: bib(a.i), flip: at.get(a.i)?.flip })] : []), { b: "pop", at: here ? hand(a.i) : p.at(`b${a.i}`), t: "×", c: C.braise, with: !a.me });
       if (e.k === "perdu" && here) out.push(pose(a, { pose: "genou", bib: bib(a.i), flip: at.get(a.i)?.flip }), { b: "sound", n: "rate" }, { b: "pop", at: hand(a.i), t: "×", c: C.braise, with: true });
       if (e.k === "echauffe" && a.me) out.push({ b: "pop", at: p.at(`b${a.i}`), t: "+", c: C.citron });
       if (e.k === "duel-gagne" && (e.t === left || e.t === (left ^ 1))) out.push({ b: "sound", n: "foule" }, { b: "cry", t: p.m.words.duel!, bg: BIB[e.t === left ? 0 : 1], c: C.nuit });
@@ -103,7 +104,7 @@ export const classementScene: Scene = {
       if (e.s === undefined || !seen(e.s)) continue; const s = seatOf(p.m, e.s), o = seatOf(p.m, e.o), main = s.me || o.me;
       if (e.k === "depasse" && seen(o.i)) { const A = p.at(`j${s.i}`), B = p.at(`j${o.i}`); out.push({ b: "sound", n: "monte" }, pose(s, { pose: "course", n: w.order.indexOf(s.i) + 1, bib: s.me ? BIB[0] : BIB[1], aura: main ? 2 : 0, glow: C.braise }), { b: "move", id: `j${s.i}`, to: { x: B.x, y: B.y }, ms: main ? 460 : 240, with: true }, { b: "move", id: `j${o.i}`, to: { x: A.x, y: A.y }, ms: main ? 460 : 240 }); if (main) out.push({ b: "ring", at: { x: B.x, y: B.y - h * 0.5 }, c: s.me ? C.citron : C.braise, size: p.W * 0.4, with: true }, { b: "cry", t: s.me ? `${p.m.words.rank} ${e.n}` : p.m.words.passed!, bg: s.me ? C.citron : C.nuit, c: s.me ? C.nuit : C.braise }); }
       if (e.k === "repousse" || e.k === "devance") out.push({ b: "sound", n: "impact" }, { b: "ring", at: head(o.i), c: C.ciel, with: true }, { b: "pop", at: head(s.i), t: "↑", c: C.citron, with: !main });
-      if (e.k === "defi-rate") out.push({ b: "pop", at: head(s.i), t: "×", c: C.braise, with: !main });
+      if (e.k === "defi-rate" || e.k === "loupe") out.push(pose(s, { pose: "genou", n: w.order.indexOf(s.i) + 1, bib: s.me ? BIB[0] : BIB[1] }), { b: "pop", at: head(s.i), t: "×", c: C.braise, with: !main });
       if (e.k === "tient" && s.me) out.push({ b: "sound", n: "foule" }, { b: "cry", t: p.m.words.holds!, bg: C.citron, c: C.nuit });
     }
     void at; return out;

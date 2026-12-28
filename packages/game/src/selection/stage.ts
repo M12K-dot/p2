@@ -126,7 +126,10 @@ export class SelectionScene extends Phaser.Scene {
         return Promise.all([this.to(r, { scale: end }, 340, "Cubic.easeOut"), this.to(r, { alpha: 0 }, 420, "Quad.easeIn")]).then(() => { r.destroy(); });
       }
       case "pop": {
-        const size = b.size ?? 20, c = b.c ?? C.citron, w = wide(b.t, size) + size, bg = this.add.rectangle(0, 0, w, size * 1.5, hex(C.nuit)), tx = this.add.text(0, 0, b.t, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: "900", color: c, resolution: this.k }).setOrigin(0.5); bg.width = Math.max(size * 1.4, tx.width + size * 0.8); bg.setOrigin(0.5);
+        const size = b.size ?? 20, c = b.c ?? C.citron, w = wide(b.t, size) + size, bg = this.add.rectangle(0, 0, w, size * 1.5, hex(C.nuit)), tx = this.add.text(0, 0, b.t, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: "900", color: c, resolution: this.k }).setOrigin(0.5);
+        // un signe seul (×, ↑) n'a pas d'étiquette : elle cacherait le personnage
+        if (b.t.length === 1) { bg.setVisible(false); tx.setFontSize(size * 1.5).setStroke(C.nuit, size * 0.42); }
+        bg.width = Math.max(size * 1.4, tx.width + size * 0.8); bg.setOrigin(0.5);
         const x = Math.min(this.W - bg.width / 2 - 4, Math.max(bg.width / 2 + 4, b.at.x)), box = this.add.container(x, Math.max(24, b.at.y), [bg, tx]).setDepth(860); if (this.o.reduced) return this.wait(60);
         box.setScale(0.3); this.tweens.add({ targets: box, alpha: 0, delay: 780, duration: 220, onComplete: () => box.destroy() }); return this.to(box, { scale: 1, y: box.y - 20 }, 220, "Back.easeOut");
       }

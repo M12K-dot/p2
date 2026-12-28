@@ -48,6 +48,7 @@ export const cent: Engine<CentState, CentChoice, CentView, R> = {
     // il vise bien, sans être parfait : le meilleur de douze essais
     return { at: Array.from({ length: 12 }, () => r.int(0, WALL - 1)).sort((a, b) => gain(b) - gain(a))[0]!, tir };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [];
     for (const m of moves) {

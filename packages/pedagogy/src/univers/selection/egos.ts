@@ -60,6 +60,7 @@ export const egos: Engine<EgosState, EgosChoice, EgosView, R> = {
     const ok = p.hand.map((_, k) => k).filter((k) => p.hand[k]!.uses > 0), strong = ok.find((k) => p.hand[k]!.forte && !p.hand[k]!.pierced), top = Math.min(3, 1 + p.nerve);
     return { impose: strong !== undefined && r.next() < 0.5 ? strong : r.pick(ok), mise: r.int(1, top) };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), ph = phase(s);
     if (ph === "forte") {

@@ -24,7 +24,7 @@ export const genie: Engine<GenieState, GenieChoice, GenieView, R> = {
   rules: GenieRules, variants: ["classique", "masque-vivant"], seats: { min: 1, max: 40, fill: 3 }, teams: 0, shapes: true,
   setup(o) {
     // le sujet qui offre le plus de façons de répondre fait le meilleur masque
-    const r = new Rng(o.seed), most = Math.max(...o.topics.map((t) => t.shapes.length)), rich = o.topics.filter((t) => t.shapes.length >= Math.min(3, most)), topic = r.pick(rich), n = o.seats.length, hp = o.rules.maskHeart + o.rules.perAgent * (n - 1);
+    const r = new Rng(o.seed), most = Math.max(...o.topics.map((t) => t.shapes.length)), rich = o.topics.filter((t) => t.shapes.length >= Math.min(3, most)), topic = r.pick(rich), hp = o.rules.maskHeart + Math.round(sum(o.seats.map((x) => (x.bot ? 0.7 : 1))) * o.rules.perAgent - o.rules.perAgent * (o.seats.some((x) => !x.bot) ? 1 : 0.7));
     return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, topic, faces: SHAPES.map((shape) => ({ shape, open: topic.shapes.includes(shape), crack: 0 })), hp, max: hp, players: o.seats.map(() => ({ tries: o.rules.attempts, cracks: 0, dealt: 0, right: 0 })) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),

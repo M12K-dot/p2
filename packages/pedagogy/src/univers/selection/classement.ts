@@ -38,9 +38,11 @@ export const classement: Engine<ClassementState, ClassementChoice, ClassementVie
   },
   demand(s, i, c) { const at = s.order.indexOf(i); return "garde" in c ? { topic: s.topics[at]!.id, difficulty: levelOf(s.base - 1) } : { topic: s.topics[at - c.defi]!.id, difficulty: levelOf(s.base + c.defi - 1) }; },
   bot(s, i, r) { const at = s.order.indexOf(i), x = r.next(); return at === 0 || x < (at < cutOf(s) ? 0.55 : 0.12) ? { garde: true } : { defi: Math.min(at, x < 0.6 ? 1 : x < 0.87 ? 2 : 3) }; },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), place = (i: number) => s.order.indexOf(i);
     for (const m of moves) if (m.choice && hit(m)) s.right[m.seat]!++;
+    for (const m of moves) if (m.choice && "garde" in m.choice && !hit(m)) ev.push({ k: "loupe", s: m.seat });
     // du haut vers le bas ; deux challengers justes sur la même place : le plus fort passe d'abord
     prev.order.forEach((d, p) => {
       const rush = moves.filter((m) => m.choice && "defi" in m.choice && prev.order.indexOf(m.seat) - m.choice.defi === p), good = rush.filter(hit).sort((a, b) => b.strength + s.press[b.seat]! - a.strength - s.press[a.seat]! || prev.order.indexOf(a.seat) - prev.order.indexOf(b.seat)), g = by.get(d), holds = !!g?.choice && hit(g), guard = holds ? ("garde" in g.choice! ? 9 : 1) : 0;

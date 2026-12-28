@@ -44,6 +44,7 @@ export const revanche: Engine<RevancheState, RevancheChoice, RevancheView, R> = 
   },
   demand: (s, i, c) => ({ topic: s.players[i]!.list[c.notion]!.topic.id, difficulty: levelOf(s.base + (c.act === "force" ? 1 : 0)) }),
   bot(s, i, r) { return { notion: r.pick(openOf(s, i)).at, act: r.next() < 0.4 ? "force" : "place" }; },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves) {
     const s = clone(prev), ev: Ev[] = [], leg = (s.leg - 1) as 0 | 1;
     s.players.forEach((p, i) => {

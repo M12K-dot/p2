@@ -46,6 +46,7 @@ export const pacte: Engine<PacteState, PacteChoice, PacteView, R> = {
     if (s.phase === "serment") { const a = s.players[i]!.ally, bad = a === null || s.variant === "ombre" ? 0 : s.players[a]!.betrayals; return { act: r.next() < 0.2 + 0.2 * bad + (s.cycle === s.cycles ? 0.12 : 0) ? "trahir" : "fidele" }; }
     const h = hands(s, i), w = r.shuffle(h).sort((a, b) => (s.variant === "ombre" ? 0 : s.players[a]!.betrayals - s.players[b]!.betrayals)); return { avec: r.next() < 0.6 ? w[0]! : r.pick(h) };
   },
+  /** Le pot se remplit à deux ; au serment, chacun pour soi. */ camp: (s, i) => (s.phase === "match" ? home(s, i) : null),
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), ok = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); }, act = (i: number) => { const c = by.get(i)?.choice; return c && "act" in c ? c.act : null; }, n = s.players.length;
     if (s.phase === "pacte") {

@@ -52,6 +52,7 @@ export const dernier: Engine<DernierState, DernierChoice, DernierView, R> = {
     if (h === "sprint") return { allure: r.int(1, 3) }; if (h === "briques") return { brique: r.int(1, s.r.bricks) }; if (h === "silence") return { voie: r.int(0, 1) }; if (h === "tir") return { cible: r.next() < 0.25 ? 1 : r.int(2, 3) };
     const foes = s.players.flatMap((_, k) => (k === i ? [] : [k])), lead = [...foes].sort((a, b) => s.players[b]!.crowns - s.players[a]!.crowns)[0]!; return { sur: r.next() < 0.45 ? lead : r.pick(foes) };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], h = now(s), good = (i: number) => { const m = moves.find((x) => x.seat === i); return !!m?.choice && hit(m); };
     const taken = new Map<number, number>(); if (h === "briques") for (const m of moves) if (m.choice && "brique" in m.choice && hit(m)) taken.set(m.choice.brique, (taken.get(m.choice.brique) ?? 0) + 1);

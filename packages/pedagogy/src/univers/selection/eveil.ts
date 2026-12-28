@@ -51,6 +51,7 @@ export const eveil: Engine<EveilState, EveilChoice, EveilView, R> = {
     if (free && p.at >= 3 && p.anchor === 0 && p.hearts < s.r.hearts && r.next() < 0.35) return { act: "ancrer" };
     return { act: "monter", voie: r.int(0, 1) as 0 | 1 };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], need = s.variant === "sans-filet" ? Math.max(2, s.r.awake - 1) : s.r.awake;
     for (const [i, p] of s.players.entries()) {

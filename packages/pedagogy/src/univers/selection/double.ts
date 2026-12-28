@@ -47,6 +47,7 @@ export const double: Engine<DoubleState, DoubleChoice, DoubleView, R> = {
   check: (_s, _i, raw) => ({ tir: between(raw, "tir", 0, 2), garde: between(raw, "garde", 0, 2), fort: field(raw, "fort") === true }),
   demand: (s, _i, c) => ({ topic: s.corners[c.tir]!.id, difficulty: levelOf(s.base + (c.fort ? 1 : 0)) }),
   bot: (_s, _i, r) => ({ tir: r.int(0, 2), garde: r.int(0, 2), fort: r.next() < 0.35 }),
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), ok = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); };
     for (const [i, p] of s.players.entries()) {

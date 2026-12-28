@@ -9,13 +9,13 @@
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, drawTopics, field, hit, levelOf, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
-import { oneOf, rankBy, stars } from "./commun";
+import { homeOf, justeOf, oneOf, rankBy, stars } from "./commun";
 
 export const TroisRules = z.object({
   rounds: z.int().min(6).max(20).default(12), shortRounds: z.int().min(4).max(12).default(8), goal: z.int().min(5).max(60).default(30), touch: z.int().min(0).max(20).default(5), steal: z.int().min(0).max(30).default(8), save: z.int().min(0).max(30).default(8),
 });
 type R = z.infer<typeof TroisRules>;
-export type TroisState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; team: number[]; ball: number; chain: number[]; boost: boolean; topics: Topic[]; pool: Topic[]; goals: [number, number]; hits: [number, number]; points: number[]; right: number[]; action: number };
+export type TroisState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; team: number[]; ball: number; chain: number[]; boost: boolean; topics: Topic[]; pool: Topic[]; goals: [number, number]; hits: [number, number]; points: number[]; right: number[]; action: number; /** Les places tenues par un vrai élève. */ pupils: boolean[] };
 export type TroisChoice = { pass: number } | { shoot: true } | { act: "appel" | "course" } | { mark: number } | { guard: true };
 export type TroisRole = "porteur" | "appui" | "defense";
 export type TroisView = {
@@ -28,6 +28,8 @@ const foes = (s: TroisState) => s.team.flatMap((t, k) => (t === side(s) ? [k] : 
 const needOf = (s: TroisState) => Math.min(3, s.team.filter((t) => t === side(s)).length);
 const ready = (s: TroisState) => s.chain.length >= needOf(s);
 const roleOf = (s: TroisState, i: number): TroisRole => (i === s.ball ? "porteur" : s.team[i] === side(s) ? "appui" : "defense");
+/** L'équipe à domicile : la seule qui compte un élève, face à des guerriers seulement. */
+const home = (s: TroisState) => homeOf(s.pupils, s.team);
 const stepOf = (s: TroisState) => Math.min(s.topics.length - 1, s.chain.length - 1);
 
 export const trois: Engine<TroisState, TroisChoice, TroisView, R> = {
@@ -35,7 +37,7 @@ export const trois: Engine<TroisState, TroisChoice, TroisView, R> = {
   setup(o) {
     const r = new Rng(o.seed), team = o.seats.map((x) => x.team), pool = drawTopics(o.topics, Math.min(12, Math.max(3, o.topics.length)), r), first = team.flatMap((t, i) => (t === 0 ? [i] : []));
     const ball = first.length ? r.pick(first) : 0;
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, team, ball, chain: [ball], boost: false, topics: r.shuffle(pool).slice(0, 3), pool, goals: [0, 0], hits: [0, 0], points: team.map(() => 0), right: team.map(() => 0), action: 1 };
+    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, team, ball, chain: [ball], boost: false, topics: r.shuffle(pool).slice(0, 3), pool, goals: [0, 0], hits: [0, 0], points: team.map(() => 0), right: team.map(() => 0), action: 1, pupils: o.seats.map((x) => !x.bot) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,
@@ -61,11 +63,13 @@ export const trois: Engine<TroisState, TroisChoice, TroisView, R> = {
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), ok = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); }, atk = side(prev), def = 1 - atk;
     for (const m of moves) if (m.choice && hit(m)) { s.right[m.seat]!++; s.hits[s.team[m.seat] as 0 | 1]++; }
+    // un geste raté loin du ballon se voit aussi
+    for (const m of moves) if (m.choice && !hit(m) && m.seat !== prev.ball && !("pass" in (by.get(prev.ball)?.choice ?? {}) && ok(prev.ball) && (by.get(prev.ball)!.choice as { pass: number }).pass === m.seat)) ev.push({ k: "loupe", s: m.seat });
     const marking = (on: number) => moves.filter((m) => m.choice && "mark" in m.choice && m.choice.mark === on && hit(m)).map((m) => m.seat);
     const take = (to: number) => { s.ball = to; s.chain = [to]; s.boost = false; s.action++; s.topics = r.shuffle(s.pool).slice(0, 3); };
     const from = prev.ball, c = by.get(from)?.choice ?? null;
     if (c && "shoot" in c) {
-      const push = foes(prev).filter((i) => i !== from && ok(i)), wall = moves.filter((m) => m.choice && "guard" in m.choice && hit(m)).map((m) => m.seat), power = 1 + push.length + (s.boost ? 1 : 0), heads = s.team.flatMap((t, i) => (t === def ? [i] : []));
+      const push = foes(prev).filter((i) => i !== from && ok(i)), wall = moves.filter((m) => m.choice && "guard" in m.choice && hit(m)).map((m) => m.seat), power = 1 + push.length + (s.boost ? 1 : 0) + (home(s) === atk ? 1 : 0), heads = s.team.flatMap((t, i) => (t === def ? [i] : []));
       // raté : aucun tir ne part. Le ballon reste là, sauf si un défenseur a réussi son geste
       if (!ok(from)) { ev.push({ k: "tir-rate", s: from }); const x = heads.find((i) => ok(i)); if (x !== undefined) { s.points[x]! += s.r.steal; ev.push({ k: "recupere", s: x, o: from }); take(x); } }
       else if (power > wall.length) { s.goals[atk as 0 | 1]++; s.points[from]! += s.r.goal; for (const i of push) s.points[i]! += Math.round(s.r.goal / 3); ev.push({ k: "but", s: from, t: atk, n: power }); take(r.pick(heads)); }
@@ -93,6 +97,6 @@ export const trois: Engine<TroisState, TroisChoice, TroisView, R> = {
 
 function end(s: TroisState): Outcome {
   // à égalité de buts, l'équipe qui a répondu le plus juste
-  const d = s.goals[0] - s.goals[1] || s.hits[0] - s.hits[1], team = d === 0 ? null : d > 0 ? 0 : 1, ranks = rankBy(s.points.map((p, i) => [s.team[i] === team ? 1 : 0, p, s.right[i]!]));
+  const d = s.goals[0] - s.goals[1] || justeOf(s.pupils, s.team, s.right, 0) - justeOf(s.pupils, s.team, s.right, 1), team = d === 0 ? null : d > 0 ? 0 : 1, ranks = rankBy(s.points.map((p, i) => [s.team[i] === team ? 1 : 0, p, s.right[i]!]));
   return { won: team !== null, reason: team === null ? "egalite" : s.goals[0] === s.goals[1] ? "au-plus-juste" : "match-gagne", results: s.points.map((p, i) => { const won = s.team[i] === team; return { seat: i, won, rank: ranks[i]!, score: p + 4 * s.right[i]!, stars: team === null ? 1 : stars(won, s.right[i]! >= s.rounds * 0.6, p >= s.r.goal) }; }) };
 }

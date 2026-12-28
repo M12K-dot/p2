@@ -51,6 +51,7 @@ export const vol: Engine<VolState, VolChoice, VolView, R> = {
   },
   demand: (s, _i, c) => ({ topic: s.topics[c.act === "attaque" ? 0 : 1].id, difficulty: levelOf(s.base - (c.tech === "plane" ? 1 : 0)) }),
   bot(s, i, r) { const p = s.players[i]!, free = p.bag.filter((t) => !p.used.includes(t)), act = r.next() < 0.68 ? "attaque" : "garde"; return { act, tech: free.length && r.next() < 0.6 ? r.pick(free) : null }; },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map<number, Move<VolChoice>>(moves.map((m) => [m.seat, m])), foe = (i: number) => prev.players[i]!.foe, tech = (i: number) => by.get(i)?.choice?.tech ?? null;
     // une technique ne sert que si l'on répond juste ; ratée, on la garde. Le brouillard passe en premier

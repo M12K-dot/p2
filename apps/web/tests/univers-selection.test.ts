@@ -54,7 +54,7 @@ const PICK: Record<string, (v: V) => unknown> = {
   "classement-des-egos": (v) => { const w = v.world as ClassementView; return w.mine! < w.cut ? { garde: true } : { defi: 1 }; },
   "roi-contre-tous": (v) => { const w = v.world as RoiView; return w.role === "roi" ? { act: "garde", terrain: w.offers.length - 1 } : { act: "assaut" }; },
   "zone-des-repeches": (v) => { const w = v.world as PuitsView; return w.ropes.length && v.turn % 3 === 0 ? { corde: w.ropes[0] } : { act: v.turn % 2 ? "bondir" : "grimper" }; },
-  "test-d-eveil": (v) => { const m = (v.world as EveilView).mine!; return m.anchors && m.at - m.anchor > 2 ? { act: "ancrer" } : { act: "monter", voie: v.turn % 2 }; },
+  "test-d-eveil": (v) => { const m = (v.world as EveilView).mine!; return m.anchors && m.anchor === 0 && m.at > 2 ? { act: "ancrer" } : { act: "monter", voie: v.turn % 2 }; },
   "vol-de-talent": (v) => { const w = v.world as VolView; return { act: v.turn % 3 ? "attaque" : "garde", tech: w.bag.find((x) => !x.used)?.id ?? null }; },
   "double-elimination": (v) => ({ tir: v.turn % 3, garde: (v.world as DoubleView).shot % 3, fort: v.turn % 2 === 0 }),
   "alliance-temporaire": (v) => { const w = v.world as PacteView; return w.phase === "pacte" ? { avec: w.hands[0] } : w.phase === "match" ? { act: "ose" } : { act: "fidele" }; },
@@ -79,7 +79,7 @@ async function turn(who: string, id: string, good: boolean): Promise<V> {
     expect(JSON.stringify(v)).not.toMatch(/Vrainom|"(skill|expected|seed|studentId|bot|solution)":/);
     const r = await reply(who, id, good), out = await U.answer(u[who]!, id, v.turn, r.answer, 0, tick()); if ("unreadable" in out) throw new Error(out.unreadable); expect(out.verdict.correct).toBe(r.good); v = await view(who, id);
   }
-  for (const t of [selFr, selEn]) { hud(v, t); for (const l of v.log) { for (const e of l.events) expect(Object.keys(t.ev[v.mode]!), `${v.mode} : ${e.k}`).toContain(e.k); for (const line of narrate(v, l.events, t)) { expect(line).not.toMatch(/undefined|NaN|\bnull\b/); expect(line.trim()).not.toBe(""); } } }
+  for (const t of [selFr, selEn]) { hud(v, t); for (const l of v.log) { for (const e of l.events) if (e.k !== "retenue" && e.k !== "loupe") expect(Object.keys(t.ev[v.mode]!), `${v.mode} : ${e.k}`).toContain(e.k); for (const line of narrate(v, l.events, t)) { expect(line).not.toMatch(/undefined|NaN|\bnull\b/); expect(line.trim()).not.toBe(""); } } }
   return v;
 }
 const open = (who: string, mode: string, o: { access?: "SOLO" | "LEVEL" | "CODE"; config?: object } = {}) => U.createMatch(u[who]!, { universe: S, mode, access: o.access ?? "SOLO", basket: {}, config: { short: true, ...o.config } }, now());
@@ -108,7 +108,7 @@ describe.each(MODES)("%s", (mode) => {
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }); expect(p.points).toBe(before + v.end!.merit.gained);
     const paid = await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } }); await view("dia", id); await U.sync(id, tick(999)); expect(await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } })).toBe(paid);
   }, 60_000);
-  it("en se trompant à chaque fois : la partie finit, sans exploit", async () => { const v = await finish("eve", await open("eve", mode), () => false); expect(v.status).toBe("FINISHED"); expect(v.end!.stars).toBeLessThan(3); }, 60_000);
+  it("en se trompant à chaque fois : la partie finit, sans exploit", async () => { const v = await finish("eve", await open("eve", mode), () => false); expect(v.status).toBe("FINISHED"); expect(v.end!.stars).toBeLessThan(2); expect(v.end!.stars, "une étoile sans une bonne réponse").toBeLessThan(2); if (selFr.prep.ally[mode]) expect(v.log.flatMap((l) => narrate(v, l.events, selFr))).toContain(selFr.held); }, 60_000);
   it("à deux élèves : même partie, coupure d'un joueur, un guerrier tient sa place, il revient, les deux finissent", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90, short: false } }), code = (await view("awa", id)).code!; expect(await U.joinByCode(u.ben!, code.toLowerCase(), now())).toBe(id);
     await expect(U.startMatch(u.ben!, id, now())).rejects.toMatchObject({ status: 403 }); await U.startMatch(u.awa!, id, now());

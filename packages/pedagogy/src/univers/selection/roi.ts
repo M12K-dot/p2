@@ -42,6 +42,7 @@ export const roi: Engine<RoiState, RoiChoice, RoiView, R> = {
     if (i === s.king) return { act: s.shards < s.r.shards && r.next() < 0.45 ? "defi" : "garde", terrain: r.int(0, s.offers.length - 1) };
     const p = s.players[i]!, at = line(s).includes(i); return { act: r.next() < (at ? (p.elan >= s.r.elan ? 0.95 : 0.62) : 0.4) ? "assaut" : "elan" };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), good = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); }, act = (i: number) => by.get(i)?.choice?.act ?? null, K = s.players[s.king]!;
     for (const m of moves) if (m.choice && hit(m)) { s.players[m.seat]!.right++; s.players[m.seat]!.score += 2; }

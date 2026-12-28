@@ -15,7 +15,7 @@ function about(v: MatchView, x: Ev, t: SelText): string {
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function narrate(v: MatchView, events: Ev[], t: SelText): string[] {
   const say = t.ev[v.mode] ?? {}, name = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? ""), mine = (x: Ev) => v.me !== null && (x.s === v.me || x.o === v.me);
-  const all = events.flatMap((x) => { const f = say[x.k]; return f ? [{ x, l: f({ a: name(x.s), me: x.s !== undefined && x.s === v.me, b: name(x.o), bme: x.o !== undefined && x.o === v.me, n: x.n ?? 0, t: x.t ?? 0, c: about(v, x, t) }) }] : []; });
+  const all = events.flatMap((x) => { if (x.k === "retenue") return v.me === null ? [] : [{ x: { ...x, s: v.me }, l: t.held }]; const f = say[x.k] ?? (x.k === "loupe" ? t.loupe : undefined); return f ? [{ x, l: f({ a: name(x.s), me: x.s !== undefined && x.s === v.me, b: name(x.o), bme: x.o !== undefined && x.o === v.me, n: x.n ?? 0, t: x.t ?? 0, c: about(v, x, t) }) }] : []; });
   if (all.length <= 9) return all.map((r) => r.l);
   // à beaucoup, on garde ce qui touche le joueur, puis ce qui change la partie
   const big = new Set(["sorti", "salle", "gong", "niveau", "duel-gagne", "recrute", "finale", "brise", "passe", "attrape", "sacre", "eclat", "englouti", "sommet", "trahit", "journee", "match", "rompu", "victoire", "nul", "signe", "saison", "coup-d-envoi", "couloir-elite", "couloir-reste", "rafle-elite", "rafle-reste", "couronne", "personne", "manche", "perce", "brisee", "cicatrise", "retour"]);

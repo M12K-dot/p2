@@ -52,6 +52,7 @@ export const deux: Engine<DeuxState, DeuxChoice, DeuxView, R> = {
     const q = s.squads[squadOf(s, i)] ?? s.bench, first = q.indexOf(i) % 2 === 0; return { act: r.next() < 0.78 === first ? "attaque" : "soutien" };
   },
   shares: (s, a, b) => squadOf(s, a) >= 0 && squadOf(s, a) === squadOf(s, b),
+  /** Une paire avance ensemble ; sur le banc, chacun pour soi. */ camp: (s, i) => { const k = squadOf(s, i); return k < 0 ? null : k; },
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [];
     const next = () => { s.turn++; };
@@ -80,6 +81,7 @@ export const deux: Engine<DeuxState, DeuxChoice, DeuxView, R> = {
       for (const [j, i] of S.entries()) { s.players[i]!.points += s.r.support + (j < pairs ? s.r.combo : 0); if (j >= pairs) ev.push({ k: "soutien", s: i, t: k }); }
       s.score[k]! += n; for (const i of X) ev.push({ k: "perdu", s: i, t: k });
     });
+    for (const m of moves) if (m.choice && !hit(m) && "act" in m.choice && (m.choice.act === "soutien" || s.bench.includes(m.seat))) ev.push({ k: "loupe", s: m.seat });
     const hot = moves.filter((m) => s.bench.includes(m.seat) && m.choice && hit(m)); if (hot.length) { s.warm += hot.length * s.r.warm; for (const m of hot) { s.players[m.seat]!.points += 1; ev.push({ k: "echauffe", s: m.seat }); } }
     if (s.leg < s.legs) { s.leg++; next(); return { state: s, events: ev, outcome: null }; }
     if (s.final) return { state: s, events: ev, outcome: end(s) };

@@ -46,6 +46,7 @@ export const puits: Engine<PuitsState, PuitsChoice, PuitsView, R> = {
     if (low.length && x < 0.18) return { corde: r.pick(low) };
     return { act: x > (risk <= 1 ? 0.45 : 0.62) ? "bondir" : "grimper" };
   },
+  /** Chacun joue pour lui seul. */ camp: () => null,
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = [], by = new Map(moves.map((m) => [m.seat, m])), good = (i: number) => { const m = by.get(i); return !!m?.choice && hit(m); };
     for (const m of moves) {

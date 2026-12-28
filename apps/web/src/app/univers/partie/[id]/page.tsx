@@ -1,5 +1,6 @@
 import "@/components/univers/furtif/furtif.css";
 import type { Viewport } from "next";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
@@ -9,6 +10,7 @@ import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { matchView } from "@/server/univers/service";
 
+const PartieEcole = dynamic(() => import("@/components/univers/ecole-des-jeux/partie"));
 export const viewport: Viewport = { themeColor: "#1d1420" };
 export async function generateMetadata() { const { u } = await getU(); return { title: u.f.name }; }
 
@@ -19,5 +21,6 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   const s = await requireUser({ roles: ["STUDENT", "TEACHER"] }), { locale } = await getU();
   // la partie d'un autre est traitée comme introuvable : on ne confirme pas qu'elle existe
   const v = await matchView(s.user.id, id, { lang: locale, open: true }).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
+  if (v!.universe === "ecole-des-jeux") return <PartieEcole initial={v!} teacher={!s.user.roles.includes("STUDENT")} />;
   return <AmbianceProvider><div className="furtif">{<Play key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/classe-furtive"} />}</div></AmbianceProvider>;
 }

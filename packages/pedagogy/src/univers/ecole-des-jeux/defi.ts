@@ -66,7 +66,7 @@ export const defi = mode<S, DefiChoice, DefiView, R>({
       for (const i of range(n)) {
         if (duo && s.pair[i]! < i) { s.choisi[i] = s.choisi[s.pair[i]!]!; s.duels[i] = null; continue; }
         const jeu = s.choisi[i]!, d = ouvrirDuel(jeu, s.sujets[((s.round - 1) * 5 + JEUX.indexOf(jeu)) % s.sujets.length]!, s.base, pull(FAITS_PAR_JEU[jeu]), r); s.duels[i] = d; ev.push({ k: "affronte", s: i, x: jeu });
-        for (const [k, c] of duo && s.pair[i] !== i ? ([[i, 0], [s.pair[i]!, 1]] as const) : ([[i, 0]] as const)) { const m = by.get(k); if (m && m.choice && hit(m)) { d.points[c] += s.r.avantage; ev.push({ k: "avantage", s: k, n: s.r.avantage }); } }
+        for (const [k, c] of duo && s.pair[i] !== i ? ([[i, 0], [s.pair[i]!, 1]] as const) : ([[i, 0]] as const)) { const m = by.get(k); if (m && m.choice && hit(m)) { d.points[c] += s.r.avantage; d.justes[c]++; ev.push({ k: "avantage", s: k, n: s.r.avantage }); } }
       }
       s.phase = "temps1"; return null;
     }

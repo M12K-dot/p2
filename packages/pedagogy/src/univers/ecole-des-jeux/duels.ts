@@ -16,7 +16,7 @@ import { JEUX, POSTURES, domine, type Jeu } from "./regles";
 export const FAITS_PAR_JEU: Readonly<Record<Jeu, number>> = { voile: 2, compas: 0, balance: 0, loupe: 4, couronne: 0 };
 
 type Cote = 0 | 1;
-export type Duel = { jeu: Jeu; temps: 1 | 2; topic: Topic; base: Difficulty; points: [number, number]; cartes: Affirmation[]; coups: unknown[][]; offres: number[][]; caisse: [number, number]; su: number[][]; postures: number[][] };
+export type Duel = { jeu: Jeu; temps: 1 | 2; topic: Topic; base: Difficulty; points: [number, number]; cartes: Affirmation[]; coups: unknown[][]; offres: number[][]; /** Argument réussi au premier temps d'un partage. */ argument: [boolean, boolean]; /** Bonnes réponses de chaque côté. */ justes: [number, number]; caisse: [number, number]; su: number[][]; postures: number[][] };
 export type DuelVue = {
   jeu: Jeu; temps: 1 | 2; sujet: Sujet; points: [number, number]; pot: number;
   carte: Enonce | null; vrai: boolean | null; saCarte: Enonce | null; saDit: boolean | null; saMise: number;
@@ -25,7 +25,7 @@ export type DuelVue = {
 const POT = 24, VALEURS: readonly (readonly number[])[] = [[8, 12, 16], [10, 14, 20]];
 export function ouvrirDuel(jeu: Jeu, topic: Topic, base: Difficulty, facts: readonly Fact[], r: Rng): Duel {
   const n = FAITS_PAR_JEU[jeu], lie = jeu === "loupe" ? r.int(0, 3) : -1;
-  return { jeu, temps: 1, topic, base, points: [0, 0], cartes: n ? affirmations(facts, n, r, (i) => (jeu === "loupe" ? i === lie : r.next() < 0.5)) : [], coups: [], offres: [], caisse: [30, 30], su: [[], []], postures: [[], []] };
+  return { jeu, temps: 1, topic, base, points: [0, 0], cartes: n ? affirmations(facts, n, r, (i) => (jeu === "loupe" ? i === lie : r.next() < 0.5)) : [], coups: [], offres: [], argument: [false, false], justes: [0, 0], caisse: [30, 30], su: [[], []], postures: [[], []] };
 }
 export function lireCoup(d: Duel, c: Cote, raw: unknown): unknown {
   switch (d.jeu) {
@@ -45,25 +45,28 @@ type Coup = { choix: unknown; score: number; force: number };
 /** Joue un temps. Rend les faits à raconter ; `fini` après le second. */
 export function jouerDuel(d: Duel, coups: [Coup, Coup]): { faits: { k: string; cote: Cote; n?: number; x?: string }[]; fini: boolean } {
   const f: { k: string; cote: Cote; n?: number; x?: string }[] = [], C = [0, 1] as const, get = (c: Cote, k: string) => field(coups[c].choix, k), num = (c: Cote, k: string, z: number) => { const x = get(c, k); return typeof x === "number" ? x : z; }, ok = (c: Cote) => coups[c].choix !== null && coups[c].score >= 0.6, add = (c: Cote, n: number) => { d.points[c] = Math.max(0, d.points[c] + Math.round(n)); };
+  if (epreuveDuel(d)) for (const c of C) if (ok(c)) d.justes[c]++;
   switch (d.jeu) {
     case "voile":
       if (d.temps === 2) for (const c of C) {
         const o = (1 - c) as Cote, prev = d.coups[0]![o] as { dit: boolean; mise: number } | null, dit = prev?.dit ?? d.cartes[o]!.vrai, lie = dit !== d.cartes[o]!.vrai, m = num(c, "mise", 0), pm = prev?.mise ?? 1;
         if (!m) { add(o, pm * 2); continue; }
+        // un verdict sans bonne réponse ne porte pas : il perd son assurance, et l'annonce d'en face tient
+        if (!ok(c)) { add(c, -3 * m); add(o, pm * 2); f.push({ k: "d-sans-voix", cote: c }); continue; }
         if ((get(c, "accuse") === true) === lie) { add(c, 6 + 4 * m * coups[c].force); f.push({ k: lie ? "d-perce" : "d-croit", cote: c }); if (!lie) add(o, 3 * pm); } else { add(c, -3 * m); add(o, 4 + 4 * pm); f.push({ k: lie ? "d-trompe" : "d-tort", cote: c }); }
       } else for (const c of C) f.push({ k: "d-annonce", cote: c, x: (get(c, "dit") ?? d.cartes[c]!.vrai) ? "vrai" : "faux" });
       break;
     case "compas": {
       const offres = C.map((c) => (get(c, "offres") as number[] | undefined) ?? [0, 0, 0]), rang = d.points[0] !== d.points[1] ? (d.points[0] < d.points[1] ? [0, 1] : [1, 0]) : d.caisse[0] >= d.caisse[1] ? [0, 1] : [1, 0], V = VALEURS[d.temps - 1]!;
-      adjuger(offres, rang).forEach((x, l) => { const a = offres[0]![l]!, b = offres[1]![l]!; if (x.gagnant === null || (a === b && rang[0] === 0 && d.points[0] === d.points[1] && d.caisse[0] === d.caisse[1])) { if (a) for (const c of C) { d.caisse[c] -= Math.min(d.caisse[c], Math.ceil(a / 2)); add(c, V[l]! / 2); f.push({ k: "d-partage-lot", cote: c, n: l }); } return; } const w = x.gagnant as Cote; d.caisse[w] -= x.prix; add(w, V[l]! * (d.temps === 2 ? 0.5 + coups[w].force * (ok(w) ? 1 : 0.3) * 0.7 : 1)); f.push({ k: "d-lot", cote: w, n: V[l]!, x: String(x.prix) }); });
+      adjuger(offres, rang).forEach((x, l) => { const a = offres[0]![l]!, b = offres[1]![l]!; if (x.gagnant === null || (a === b && rang[0] === 0 && d.points[0] === d.points[1] && d.caisse[0] === d.caisse[1])) { if (a) for (const c of C) { d.caisse[c] -= Math.min(d.caisse[c], Math.ceil(a / 2)); if (d.temps === 1 || ok(c)) add(c, V[l]! / 2); f.push({ k: "d-partage-lot", cote: c, n: l }); } return; } const w = x.gagnant as Cote; d.caisse[w] -= x.prix; add(w, V[l]! * (d.temps === 1 ? 1 : ok(w) ? 0.5 + coups[w].force * 0.7 : 0)); f.push({ k: d.temps === 1 || ok(w) ? "d-lot" : "d-lot-perdu", cote: w, n: V[l]!, x: String(x.prix) }); });
       if (d.temps === 2) for (const c of C) if (ok(c)) add(c, 4);
       break;
     }
     case "balance":
-      if (d.temps === 1) for (const c of C) { if (ok(c)) { add(c, 4 * coups[c].force); f.push({ k: "d-argument", cote: c }); } f.push({ k: "d-offre", cote: c, n: num(c, "part", 50) }); }
+      if (d.temps === 1) for (const c of C) { d.argument[c] = ok(c); if (ok(c)) { add(c, 4 * coups[c].force); f.push({ k: "d-argument", cote: c }); } f.push({ k: "d-offre", cote: c, n: num(c, "part", 50) }); }
       else for (const c of C) {
-        // chacun répond à l'offre de l'autre ; refuser prive les deux de cette moitié du pot
-        const o = (1 - c) as Cote, part = (d.coups[0]![o] as { part: number } | null)?.part ?? 50; if (get(c, "accepte") === true) { add(c, (POT * (100 - part)) / 100); add(o, (POT * part) / 100); f.push({ k: "d-accepte", cote: c }); } else f.push({ k: "d-refuse", cote: c });
+        // chacun répond à l'offre de l'autre ; refuser prive les deux de cette moitié du pot. Qui a raté son argument n'a pas sa part
+        const o = (1 - c) as Cote, part = (d.coups[0]![o] as { part: number } | null)?.part ?? 50; if (get(c, "accepte") === true) { add(c, (POT * (100 - part)) / 100); if (d.argument[o]) add(o, (POT * part) / 100); f.push({ k: "d-accepte", cote: c }); } else f.push({ k: "d-refuse", cote: c });
       }
       break;
     case "loupe":
@@ -78,6 +81,8 @@ export function jouerDuel(d: Duel, coups: [Coup, Coup]): { faits: { k: string; c
   }
   d.coups.push([coups[0].choix, coups[1].choix]); if (d.jeu === "compas") d.offres.push(...C.map((c) => (get(c, "offres") as number[] | undefined) ?? [0, 0, 0]));
   if (d.temps === 1) { d.temps = 2; return { faits: f, fini: false }; }
+  // sans une seule bonne réponse, un duel ne rapporte rien et ne se gagne pas
+  for (const c of C) if (!d.justes[c]) d.points[c] = 0;
   return { faits: f, fini: true };
 }
 /** Qui a gagné ; `null` à égalité de points. */

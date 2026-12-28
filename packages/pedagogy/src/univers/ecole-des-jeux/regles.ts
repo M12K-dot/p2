@@ -25,10 +25,10 @@ export const TABLE_MENSONGES = 5;
 /** discipline : matière imposée ; exigence : plus dur ; filet : rater coûte ; indice : sans indice ; inverse : le moindre effort gagne ; penurie : l'énergie coûte double et se regagne ; handicap : aide les derniers ; sablier : répondre vite. */
 export const CONTRAINTES = ["discipline", "exigence", "filet", "indice", "inverse", "penurie", "handicap", "sablier"] as const;
 export type Contrainte = (typeof CONTRAINTES)[number];
-/** indice : les indices ne coûtent rien ; matiere : choisir sa matière ; chance : une erreur garde la moitié ; double : points doublés ; brouillage : épreuve plus dure pour le premier ; temps : prime de rapidité assurée ; regle : une réussite à moitié suffit. */
+/** indice : les indices ne coûtent rien ; matiere : choisir sa matière ; chance : épreuve plus facile d'un cran ; double : points doublés ; brouillage : épreuve plus dure pour le premier ; temps : prime de rapidité assurée ; regle : une réussite à moitié suffit. */
 export const LOTS = ["indice", "matiere", "chance", "double", "brouillage", "temps", "regle"] as const;
 export type Lot = (typeof LOTS)[number];
-/** avance : points d'office ; facile : épreuve d'un niveau plus bas ; dur : plus haut mais plus payée ; filet : une erreur garde une part ; indice : indices gratuits ; temps : prime si la réponse est rapide. */
+/** avance : points en plus d'une réussite ; facile : épreuve d'un niveau plus bas ; dur : plus haut mais plus payée ; filet : une réponse à moitié juste garde une part ; indice : indices gratuits ; temps : prime si la réponse est rapide. */
 export const AVANTAGES = ["avance", "facile", "dur", "filet", "indice", "temps"] as const;
 export type Avantage = (typeof AVANTAGES)[number];
 export const OBJECTIFS = ["fidele", "diplomate", "traitre", "solitaire"] as const;

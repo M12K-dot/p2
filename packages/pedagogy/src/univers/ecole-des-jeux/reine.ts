@@ -6,7 +6,7 @@
  * les deux gagnants en finale. Les autres jouent les places d'honneur au même moment : personne n'attend.
  */
 import { Rng } from "../../rng";
-import { RuleError, drawTopics, hit, type Fact, type Move, type Topic } from "../moteur";
+import { RuleError, drawTopics, hit, type Demand, type Fact, type Move, type Topic } from "../moteur";
 import { dose, ose, trait } from "./adversaires";
 import { affirmations, bilan, enonce, liste, mode, nombre, parmi, plus, range, sujet, z, type Affirmation, type Base, type Enonce, type Sujet } from "./commun";
 import { cerveauDuel, epreuveDuel, jouerDuel, lireCoup, ouvrirDuel, vainqueur, veriteDuel, vueDuel, type Duel, type DuelVue } from "./duels";
@@ -47,10 +47,11 @@ export const reine = mode<S, ReineChoice, ReineView, R>({
     return { act: parmi(raw, "act", ["tenir", "trahir"] as const) };
   },
   demand(s, i, c) {
-    const p = phase(s), topic = s.sujets[s.round - 1]!.id;
-    if (enDuel(p)) { const x = duelDe(s, i); return x ? epreuveDuel(x.d) : { topic, difficulty: (c as { honneur: 1 | 2 | 3 }).honneur }; }
+    // le lot « allègement » rend toutes les épreuves suivantes plus faciles d'un cran
+    const p = phase(s), topic = s.sujets[s.round - 1]!.id, doux = (q: Demand | null) => (q && s.chance[i] ? { ...q, difficulty: plus(q.difficulty, -1) } : q);
+    if (enDuel(p)) { const x = duelDe(s, i); return doux(x ? epreuveDuel(x.d) : { topic, difficulty: (c as { honneur: 1 | 2 | 3 }).honneur }); }
     if (p === "cachee" || p === "encheres") return null;
-    return { topic, difficulty: "niveau" in c ? (c.niveau as 1 | 2 | 3) : p === "qualification" ? s.base : plus(s.base, 0) };
+    return doux({ topic, difficulty: "niveau" in c ? (c.niveau as 1 | 2 | 3) : s.base });
   },
   verite(s, key) { const [k, c, i] = key.split("/") as [string, string, string]; if (k === "t") return s.table[Number(i)]!.vrai; const d = s.duels[Number(k)]; return d ? veriteDuel(d, Number(c) as 0 | 1, i) : true; },
   cerveau(v, t) {
@@ -82,7 +83,7 @@ export const reine = mode<S, ReineChoice, ReineView, R>({
         if (p === "demi2") { s.finalistes.push(win); s.demis.push(lose); } else s.place = [win, lose];
       });
     } else if (p === "qualification") each<{ mise: number }>((m, c) => (hit(m) ? add(m.seat, 6 + c.mise * m.strength) : add(m.seat, -Math.floor(c.mise / 3))));
-    else if (p === "individuelle" || p === "savoir") each<{ niveau: number }>((m, c) => { const P = (p === "savoir" ? s.r.savoir : 10) * [1, 1.6, 2.2][c.niveau - 1]!; if (hit(m)) add(m.seat, P * m.strength); else if (s.chance[m.seat]) { s.chance[m.seat] = false; add(m.seat, P / 2, "sauve"); } else ev.push({ k: "echoue", s: m.seat }); });
+    else if (p === "individuelle" || p === "savoir") each<{ niveau: number }>((m, c) => { const P = (p === "savoir" ? s.r.savoir : 10) * [1, 1.6, 2.2][c.niveau - 1]!; if (hit(m)) add(m.seat, P * m.strength); else ev.push({ k: "echoue", s: m.seat }); });
     else if (p === "cachee") { each<{ at: number; mise: number }>((m, c) => (s.table[c.at]!.vrai ? add(m.seat, -2 * c.mise) : add(m.seat, 5 + 3 * c.mise, "devine"))); ev.push({ k: "revele", t: s.table.findIndex((x) => !x.vrai) }); }
     else if (p === "encheres") {
       const offres = range(n).map((i) => (by.get(i)?.choice as { offres?: number[] } | null | undefined)?.offres ?? [0, 0, 0]), o = ordre(s).reverse();
@@ -92,9 +93,9 @@ export const reine = mode<S, ReineChoice, ReineView, R>({
     } else if (p === "alliance") {
       const o = ordre(s), act = (i: number) => (by.get(i)?.choice as { act?: string } | null | undefined)?.act === "trahir", f = (i: number) => { const m = by.get(i); return m && m.choice && hit(m) ? m.strength : 0; };
       for (let k = 0; k < o.length; k += 2) {
-        const a = o[k]!, b = o[k + 1]; if (b === undefined) { add(a, s.r.pacte * 0.5 * f(a)); continue; } const pot = s.r.pacte * (f(a) + f(b)), [x, y] = [act(a), act(b)];
+        const a = o[k]!, b = o[k + 1]; if (b === undefined) { add(a, s.r.pacte * 0.5 * f(a)); continue; } const pot = s.r.pacte * (f(a) + f(b)), [x, y] = [act(a) && f(a) > 0, act(b) && f(b) > 0], won = (i: number, k: number) => { if (f(i) > 0) add(i, k); };
         s.paroles[a]![x ? "trahies" : "tenues"]++; s.paroles[b]![y ? "trahies" : "tenues"]++;
-        if (x && y) { ev.push({ k: "double-trahison", s: a, o: b }); add(a, pot * 0.15); add(b, pot * 0.15); } else if (x || y) { const [t, v] = x ? [a, b] : [b, a]; ev.push({ k: "trahit", s: t, o: v }); add(t, pot * 0.7); add(v, pot * 0.1); } else { ev.push({ k: "tient", s: a, o: b }); add(a, pot / 2); add(b, pot / 2); }
+        if (x && y) { ev.push({ k: "double-trahison", s: a, o: b }); won(a, pot * 0.15); won(b, pot * 0.15); } else if (x || y) { const [t, v] = x ? [a, b] : [b, a]; ev.push({ k: "trahit", s: t, o: v }); won(t, pot * 0.7); won(v, pot * 0.1); } else { ev.push({ k: "tient", s: a, o: b }); won(a, pot / 2); won(b, pot / 2); }
       }
     }
     if (s.round >= s.rounds) {

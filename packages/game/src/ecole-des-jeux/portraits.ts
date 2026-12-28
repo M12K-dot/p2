@@ -56,14 +56,14 @@ export function buste(v: Visage, o: { camp?: string; id?: string } = {}): string
     + YEUX(v.eyes % 4) + devant(cheveu, reflet) + MARQUES[v.mark % 5]!();
 }
 /** Le médaillon : un ovale perlé, une rosace derrière la tête. */
-export function medaillon(v: Visage, o: { camp?: string; fond?: string; bord?: string } = {}): string {
-  const id = `m${(serial = (serial + 1) % 1e6)}`, bord = o.bord ?? G.encre;
+export function medaillon(v: Visage, o: { camp?: string; fond?: string; bord?: string; id?: string } = {}): string {
+  const id = o.id ?? `m${(serial = (serial + 1) % 1e6)}`, bord = o.bord ?? G.encre;
   return svg(112, 136, `<defs><clipPath id="${id}"><ellipse cx="56" cy="68" rx="49" ry="61"/></clipPath></defs><ellipse cx="56" cy="68" rx="54" ry="66" fill="${bord}"/><ellipse cx="56" cy="68" rx="49" ry="61" fill="${o.fond ?? G.papier}"/><g clip-path="url(#${id})">${rosace(56, 60, 66, G.mousse, { p: 18, k: 6, a: 0.2, w: 0.6 })}${pose(-1, 15, buste(v, { ...(o.camp ? { camp: o.camp } : {}), id: `${id}b` }), { s: 0.95 })}</g><ellipse cx="56" cy="68" rx="51.500" ry="63.500" fill="none" stroke="${G.or}" stroke-width="1.8" stroke-dasharray=".1 4.4" stroke-linecap="round"/>`);
 }
 export type Humeur = "calme" | "dur" | "doute";
 /** Le bandeau de regards : deux yeux, plein cadre, à l'instant où l'on se découvre. 260 × 64. */
-export function regard(v: Visage, h: Humeur = "calme"): string {
-  const id = `r${(serial = (serial + 1) % 1e6)}`, [peau, creux] = PEAU[v.skin % 4]!, [cheveu] = CHEVEUX[v.hairColor % 6]!, k = h === "dur" ? 9 : h === "doute" ? -7 : 2;
+export function regard(v: Visage, h: Humeur = "calme", nom?: string): string {
+  const id = nom ?? `r${(serial = (serial + 1) % 1e6)}`, [peau, creux] = PEAU[v.skin % 4]!, [cheveu] = CHEVEUX[v.hairColor % 6]!, k = h === "dur" ? 9 : h === "doute" ? -7 : 2;
   const oeil = (x: number, s: 1 | -1) => { const lid = h === "doute" ? 15 : h === "dur" ? 10 : 12.500, d = `M${x - 34 * s} 38Q${x - 6 * s} ${38 - lid * 1.7} ${x + 34 * s} 34Q${x + 2 * s} ${38 + lid} ${x - 34 * s} 38Z`; return plein(d, G.craie) + `<clipPath id="${id}${s > 0 ? "d" : "g"}"><path d="${d}"/></clipPath><g clip-path="url(#${id}${s > 0 ? "d" : "g"})">${rond(x, 34, 14, G.vert)}${Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return trait(`M${x + Math.cos(a) * 6} ${34 + Math.sin(a) * 6}L${x + Math.cos(a) * 13.5} ${34 + Math.sin(a) * 13.5}`, G.encre, 1); }).join("")}${rond(x, 34, 6.5, G.encre)}${rond(x + 5, 29, 3, G.craie)}${plein(`M${x - 40} 10H${x + 40}V${h === "doute" ? 23 : 26}Q${x} ${h === "dur" ? 24 : 17} ${x - 40} 27Z`, creux, 0.55)}</g>` + trait(d.split("Q").slice(0, 2).join("Q"), G.encre, 4) + plein(`M${x - 40 * s} ${16 + k}Q${x - 4 * s} ${4 + k * 0.2} ${x + 42 * s} ${14 - k * 0.7}L${x + 40 * s} ${19 - k * 0.7}Q${x - 2 * s} ${13 + k * 0.3} ${x - 38 * s} ${24 + k}Z`, cheveu === "#c6d2c9" ? "#8fa198" : G.encre); };
   return svg(260, 64, `<defs>${tailles(id, creux, { a: 30, pas: 3, w: 1.1 })}</defs>${boite(0, 0, 260, 64, peau)}${ombre("M0 0H46L18 64H0ZM260 0H214L242 64H260ZM112 22 122 64H138L148 22 130 30Z", id)}${ombre("M34 50Q74 62 112 50L108 60H40ZM148 50Q186 62 226 50L220 60H152Z", id)}${v.mark % 5 === 1 ? cercle(74, 34, 42, G.laiton, 4) + cercle(186, 34, 42, G.laiton, 4) + trait("M116 32H144", G.laiton, 4) : ""}${oeil(74, -1)}${oeil(186, 1)}${v.mark % 5 === 3 ? trait("M214 40 200 64M202 46l14 6M198 54l14 6", G.craie, 2.4) : ""}`);
 }

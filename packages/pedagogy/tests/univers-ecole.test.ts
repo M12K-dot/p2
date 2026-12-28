@@ -147,7 +147,7 @@ describe("La Main Secrète", () => {
     expect(v(r.state).moi!.scelle[0]).toBe(1); expect(v(r.state).moi!.total).toBeGreaterThan(before); expect(() => e.check(r.state, 0, { geste: "suivre", carte: 0 })).toThrow("deja-scellee"); expect(e.active(r.state, 2)).toBe(false); expect(v(r.state, 2).joueurs[2]!.pose).toBe(4);
   });
   it("si tous les autres se couchent, le dernier emporte sans montrer ses cartes", () => {
-    const r = step(e, start(e, 3), [mv(0, { geste: "relancer", carte: 0 }, 0), mv(1, { geste: "coucher" }), mv(2, { geste: "coucher" })]); expect(r.events.find((x) => x.k === "emporte")!.s).toBe(0); expect(v(r.state).abat!.mains.every((m) => m.cartes === null)).toBe(true);
+    const r = step(e, start(e, 3), [mv(0, { geste: "relancer", carte: 0 }), mv(1, { geste: "coucher" }), mv(2, { geste: "coucher" })]); expect(r.events.find((x) => x.k === "emporte")!.s).toBe(0); expect(v(r.state).abat!.mains.every((m) => m.cartes === null)).toBe(true);
   });
 });
 
@@ -157,10 +157,10 @@ describe("Le Système des Dettes", () => {
     let s = step(e, start(e, 1), [mv(0, { ...idle, emprunt: 2 })]).state; expect(v(s).moi!.prets).toEqual([{ capital: 40, reste: 48, echeance: 4, retard: false, repris: false }]);
     for (let k = 0; k < 3; k++) s = step(e, s, [mv(0, idle)]).state; expect(v(s).moi!.prets).toEqual([]);
   });
-  it("un retard met sous tutelle, sans que la dette grossisse ; les missions l'effacent même ratées", () => {
+  it("un retard met sous tutelle, sans que la dette grossisse ; seules les missions réussies l'effacent", () => {
     let s = start(e, 1, { rules: { depart: 10, rounds: 14 } }); s = step(e, s, [mv(0, { emprunt: 1, act: "projet", projet: 2, somme: 30 }, 0)]).state; s = step(e, s, [mv(0, { act: "projet", projet: 2, somme: v(s).moi!.bourse }, 0)]).state; s = step(e, s, [mv(0, { act: "projet", projet: 2, somme: v(s).moi!.bourse }, 0)]).state;
     expect(v(s).moi!.tutelle).toBe(true); expect(() => e.check(s, 0, { ...idle, emprunt: 1 })).toThrow("sous-tutelle"); expect(() => e.check(s, 0, { ...idle, projet: 2 })).toThrow("sous-tutelle");
-    let last = v(s).moi!.prets[0]!.reste; for (let k = 0; k < 8 && v(s).moi!.prets.length; k++) { s = step(e, s, [mv(0, { act: "mission", pret: 0 }, 0)]).state; const now = v(s).moi!.prets[0]?.reste ?? 0; expect(now).toBeLessThan(last); last = now; } expect(last).toBe(0);
+    let last = v(s).moi!.prets[0]!.reste; for (let k = 0; k < 8 && v(s).moi!.prets.length; k++) { const cash = v(s).moi!.bourse, r = step(e, s, [mv(0, { act: "mission", pret: 0 }, 0)]); expect(kinds(r)).toContain("mission-ratee"); expect(v(r.state).moi!.prets[0]!.reste).toBeGreaterThanOrEqual(last - cash); s = step(e, s, [mv(0, { act: "mission", pret: 0 })]).state; const now = v(s).moi!.prets[0]?.reste ?? 0; expect(now).toBeLessThan(last); last = now; } expect(last).toBe(0);
   });
   it("aucune dette ne dépasse le capital et son intérêt plafonné, quoi qu'on fasse", () => {
     for (let seed = 1; seed <= 60; seed++) for (const s of play(e, { seed, seats: 4, skill: 0.2, variant: e.variants[seed % 2]!, rules: { interet1: 50, interet2: 50, interet3: 50, plafondInteret: 30 } }).states) for (const l of (s as { prets: { capital: number; reste: number }[][] }).prets) for (const p of l) expect(p.reste).toBeLessThanOrEqual(Math.round(p.capital * 1.3));
@@ -230,8 +230,11 @@ describe("Les Enchères", () => {
   it("en vente publique, les offres se montrent et ne peuvent que monter", () => {
     const s = step(e, start(e, 2, { variant: "publiques" }), [mv(0, { offres: [10, 0, 0] }), mv(1, { offres: [12, 0, 0] })]).state; expect(v(s).phase).toBe("surenchere"); expect(v(s).joueurs[1]!.offres).toEqual([12, 0, 0]); expect(() => e.check(s, 0, { offres: [5, 0, 0] })).toThrow("offre-baissee"); expect(v(step(e, s, [mv(0, { offres: [15, 0, 0] }), mv(1, { offres: [12, 0, 0] })]).state).ventes[0]).toMatchObject({ gagnant: 0, prix: 15 });
   });
-  it.each([["double", 1, 20], ["chance", 0, 5], ["regle", 0.5, 7]] as const)("l'avantage « %s » change le résultat", (lot, score, pts) => {
+  it.each([["double", 1, 20], ["regle", 0.5, 7]] as const)("l'avantage « %s » change le résultat", (lot, score, pts) => {
     const s = start(e, 2) as { lots: string[][] }; s.lots[0] = [lot, "temps", "indice"]; const r = step(e, step(e, s, [mv(0, { offres: [5, 0, 0] })]).state, [mv(0, { niveau: 1 }, score, 999_999), mv(1, { niveau: 1 }, score, 999_999)]).state; expect(v(r).joueurs[0]!.score).toBe(pts); expect(v(r).joueurs[1]!.score).toBe(score === 1 ? 10 : 0);
+  });
+  it("l'allègement rend l'épreuve plus facile, et ne paie jamais une erreur", () => {
+    const s = start(e, 2) as { lots: string[][] }; s.lots[0] = ["chance", "temps", "indice"]; const t = step(e, s, [mv(0, { offres: [5, 0, 0] })]).state; expect(e.demand(t, 0, { niveau: 3 })!.difficulty).toBe(2); expect(e.demand(t, 1, { niveau: 3 })!.difficulty).toBe(3); expect(v(step(e, t, [mv(0, { niveau: 3 }, 0)]).state).joueurs[0]!.score).toBe(0);
   });
 });
 
@@ -257,7 +260,7 @@ describe("Le Jeu à information cachée", () => {
   it("les indices de départ sont vrais ; fouiller en donne un nouveau, vrai aussi", () => { for (let seed = 1; seed <= 30; seed++) { let s = start(e, 4, { seed }); const code = (s as { code: number[] }).code; s = step(e, s, [mv(0, { act: "fouiller", f: 1 })]).state; for (const x of v(s).moi!.indices) expect(code[x.f]).not.toBe(x.o); for (let f = 0; f < 4; f++) expect(possibles(v(s).moi!.indices, f)).toContain(code[f]); } });
   it("un faux indice n'existe qu'en variante méfiance ; le vérifier démasque son auteur", () => {
     const calm = start(e, 2); expect(() => e.check(calm, 0, { act: "fouiller", f: 0, don: { indice: 0, a: 1, faux: true } })).toThrow("parole");
-    const s = step(e, start(e, 2, { variant: "mefiance" }), [mv(0, { act: "fouiller", f: 0, don: { indice: 0, a: 1, faux: true } }, 0)]).state, k = v(s, 1).moi!.indices.findIndex((x) => x.de === 0); expect(v(s, 1).moi!.indices[k]!.sur).toBe(false); const r = step(e, s, [mv(1, { act: "verifier", indice: k })]); expect(r.events).toContainEqual(expect.objectContaining({ k: "mensonge", s: 1, o: 0 })); expect(v(r.state, 1).moi!.indices.some((x) => x.de === 0)).toBe(false);
+    const s = step(e, start(e, 2, { variant: "mefiance" }), [mv(0, { act: "fouiller", f: 0, don: { indice: 0, a: 1, faux: true } })]).state, k = v(s, 1).moi!.indices.findIndex((x) => x.de === 0); expect(v(s, 1).moi!.indices[k]!.sur).toBe(false); const r = step(e, s, [mv(1, { act: "verifier", indice: k })]); expect(r.events).toContainEqual(expect.objectContaining({ k: "mensonge", s: 1, o: 0 })); expect(v(r.state, 1).moi!.indices.some((x) => x.de === 0)).toBe(false);
   });
   it("la bonne combinaison ouvre et retire du jeu ; une fausse coûte", () => { const s = start(e, 2), code = (s as { code: number[] }).code, r = step(e, s, [mv(0, { act: "conclure", code }), mv(1, { act: "conclure", code: code.map((x) => (x + 1) % 4) })]); expect(kinds(r)).toEqual(expect.arrayContaining(["ouvre", "bloque"])); expect(e.active(r.state, 0)).toBe(false); expect(v(r.state, 1).moi!.code).toBeNull(); });
 });
@@ -276,7 +279,7 @@ describe("duels, Défi du Conseil et Reine du jeu", () => {
   const coup = (choix: unknown, score = 1) => ({ choix, score, force: score }), duel = (j: Parameters<typeof ouvrirDuel>[0], seed = 3) => ouvrirDuel(j, TOPICS[0]!, 1, FACTS, new Rng(seed));
   it("la Couronne : chaque posture en bat une et perd contre une autre", () => { for (const a of [0, 1, 2]) expect(POSTURES.map((_, b) => domine(a, b)).filter(Boolean)).toHaveLength(1); const d = duel("couronne"); jouerDuel(d, [coup({ posture: 0, mise: 1 }), coup({ posture: 1, mise: 1 })]); expect(d.points[0]).toBeGreaterThan(d.points[1]); });
   it("la Voilée : la carte de l'autre se lit, sa vérité jamais ; la percer paie", () => { const d = duel("voile"); expect(vueDuel(d, 0).vrai).toBe(d.cartes[0]!.vrai); expect(vueDuel(d, 0).saDit).toBeNull(); jouerDuel(d, [coup({ dit: true, mise: 1 }), coup({ dit: !d.cartes[1]!.vrai, mise: 3 })]); expect(JSON.stringify(vueDuel(d, 0))).not.toContain('"saVrai"'); jouerDuel(d, [coup({ accuse: true, mise: 3 }), coup(null, 0)]); expect(vainqueur(d)).toBe(0); });
-  it("la Balance : refuser une offre prive les deux de sa part ; le Compas : à offres et bourses égales, on partage", () => { const d = duel("balance"); jouerDuel(d, [coup({ part: 50 }, 0), coup({ part: 70 }, 0)]); expect(vueDuel(d, 0).offre).toEqual({ part: 30 }); jouerDuel(d, [coup({ accepte: false }), coup({ accepte: true })]); expect(d.points).toEqual([12, 12]); const c = duel("compas"); jouerDuel(c, [coup({ offres: [4, 0, 0] }), coup({ offres: [4, 0, 0] })]); expect(c.points[0]).toBe(c.points[1]); });
+  it("la Balance : refuser une offre prive les deux de sa part ; le Compas : à offres et bourses égales, on partage", () => { const d = duel("balance"); jouerDuel(d, [coup({ part: 50 }), coup({ part: 70 }, 0)]); expect(vueDuel(d, 0).offre).toEqual({ part: 30 }); jouerDuel(d, [coup({ accepte: false }), coup({ accepte: true })]); expect(d.points).toEqual([16, 0]); const c = duel("compas"); jouerDuel(c, [coup({ offres: [4, 0, 0] }), coup({ offres: [4, 0, 0] })]); expect(c.points[0]).toBe(c.points[1]); });
   it("Défi : on choisit l'ordre ; la Couronne attend deux victoires, puis s'impose au dernier tour", () => {
     const e = E("le-defi-du-conseil"), v = (s: unknown) => e.view(s, 0) as DefiView; let s = start(e, 1); expect(v(s).ouverts).toEqual([0, 1, 2, 3]); expect(() => e.check(s, 0, { membre: 4 })).toThrow("couronne-fermee"); s = step(e, s, [mv(0, { membre: 3 })]).state; expect(v(s).moi!.duel!.jeu).toBe("loupe"); expect(v(s).moi!.duel!.points[0]).toBe(4);
     for (let k = 0; k < 2; k++) s = round(e, s, 1).state; expect(v(s).ouverts).not.toContain(3); const t = structuredClone(s) as { round: number; passes: { jeu: string; gagne: boolean; points: number[] }[][] }; t.round = 4; t.passes[0] = [{ jeu: "loupe", gagne: true, points: [9, 0] }, { jeu: "voile", gagne: true, points: [9, 0] }]; expect(v(t).ouverts).toEqual([4]); expect(() => e.check(t, 0, { membre: 1 })).toThrow("couronne-attend");
@@ -288,4 +291,43 @@ describe("duels, Défi du Conseil et Reine du jeu", () => {
     const e = E("la-reine-du-jeu"); for (const variant of e.variants) for (const short of [false, true]) for (let seed = 1; seed <= 12; seed++) { const p = play(e, { seed, seats: 8, skill: 0.7, variant, short }), last = p.states.at(-1) as { place: number[]; demis: number[] }; expect(p.outcome.results.filter((r) => r.won)).toHaveLength(1); expect(p.outcome.results.map((r) => r.rank).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]); expect(last.place).toHaveLength(2); expect(last.demis).toHaveLength(2); expect(p.states.slice(0, -1).every((s) => Array.from({ length: 8 }, (_, i) => e.active(s, i)).every(Boolean))).toBe(true); const byRank = [...p.outcome.results].sort((a, b) => a.rank - b.rank); expect(byRank[0]!.seat).toBe(last.place[0]); }
     const v = e.view(start(e, 8), 0) as ReineView; expect(v.phases).toHaveLength(12);
   });
+});
+
+describe("une réponse ratée n'attaque pas, ne rapporte rien et n'enlève rien aux autres", () => {
+  /** Ce que seule une bonne réponse a le droit de déclencher. */
+  const ACTIFS = ["relance", "scelle", "projet-reussi", "mission-reussie", "renegocie", "renverse", "attaque", "defend", "certifie", "decouvre", "trop-tard", "marque", "trahit", "double-trahison", "seul", "gagne-part", "trouve", "fouille", "confirme", "mensonge", "transmet", "monte", "avantage", "d-perce", "d-croit", "d-lot", "d-certifie", "d-argument", "honneur"];
+  /** Ce qui appartient au siège, lu dans sa vue. */
+  const avoir = (m: EcoleMode, w: never, i: number): number => {
+    const x = w as { camps: { bourse: number }[]; mine: number; joueurs: Record<string, number>[]; score: number[]; bourses: number[]; total: number[]; moi: { duel: { points: number[] } | null } };
+    return m === "la-table-des-engagements" ? x.camps[x.mine]!.bourse : m === "le-bluff" || m === "la-main-secrete" ? x.bourses[i]! : m === "le-jeu-des-mensonges" ? x.score[i]! : m === "le-match-a-handicap" ? x.total[x.mine]! : m === "le-systeme-des-dettes" ? x.joueurs[i]!.bourse! : m === "le-conseil-des-eleves" ? x.joueurs[i]!.prestige! : m === "la-revolution" ? x.joueurs[i]!.pouvoir! : m === "la-bataille-des-alliances" ? x.joueurs[i]!.points! : m === "double-ou-rien" ? x.joueurs[i]!.coffre! + x.joueurs[i]!.table! : x.joueurs[i]!.score!;
+  };
+  it.each(ECOLE_MODES)("%s : le siège qui rate tout", (m) => {
+    const e = E(m), n = Math.max(e.seats.fill, 2); let asked = 0;
+    for (let seed = 1; seed <= 25; seed++) for (const variant of e.variants) {
+      let s: unknown = start(e, n, { seed, variant, bots: true }), left = 80;
+      for (; left; left--) {
+        const seats = Array.from({ length: n }, (_, i) => i).filter((i) => e.active(s, i)), choix = new Map(seats.map((i) => [i, e.check(s, i, e.bot(s, i, new Rng(seed * 100 + left + i)))])), q = choix.has(0) && !!e.demand(s, 0, choix.get(0)!);
+        // les autres ratent aussi une fois sur deux : c'est là qu'un gain sans cause se verrait
+        const all = seed % 2 === 0, r = step(e, s, seats.map((i) => mv(i, choix.get(i), i === 0 || all ? 0 : 1))), before = avoir(m, e.view(s, 0) as never, 0);
+        if (q) {
+          asked++; const ko = r.events.filter((x) => x.s === 0 && ACTIFS.includes(x.k)); expect(ko, `${variant} graine ${seed}`).toEqual([]);
+          const now = avoir(m, e.view(r.state, 0) as never, 0) - (r.events.find((x) => x.s === 0 && x.k === "emprunte")?.n ?? 0), autres = r.events.filter((x) => ["secours", "rente", "soutient", "prestige", "retour", "objectif", "partage", "entraide", "tranquille"].includes(x.k)).length;
+          // la garantie rendue, la mise rendue ou une place tenue ne sont pas un gain de la réponse
+          if (!r.outcome && !autres && !["la-main-secrete", "la-bataille-des-alliances", "la-reine-du-jeu"].includes(m)) expect(now, `${variant} graine ${seed} : ${JSON.stringify(r.events)}`).toBeLessThanOrEqual(before);
+        }
+        s = r.state; if (r.outcome) break;
+      }
+      expect(left).toBeGreaterThan(0);
+    }
+    expect(asked).toBeGreaterThan(20);
+  });
+  it("aucune réponse juste dans la partie : personne n'emporte de main, de pacte, de bastion ni de duel de savoir", () => {
+    const rate = (m: EcoleMode, n: number) => { const e = E(m), ev: { k: string; n?: number }[] = []; for (let seed = 1; seed <= 12; seed++) { let s: unknown = start(e, n, { seed, bots: true }); for (let k = 0; k < 80; k++) { const seats = Array.from({ length: n }, (_, i) => i).filter((i) => e.active(s, i)), r = step(e, s, seats.map((i) => mv(i, e.check(s, i, e.bot(s, i, new Rng(seed + k + i))), 0))); ev.push(...r.events); s = r.state; if (r.outcome) break; } } return ev; };
+    expect(rate("la-main-secrete", 4).filter((x) => x.k === "emporte")).toEqual([]);
+    expect(rate("la-bataille-des-alliances", 6).filter((x) => x.k === "trahit" || x.k === "oeuvre-finie")).toEqual([]);
+    expect(rate("la-revolution", 6).filter((x) => /pris$|^attaque|^defend/.test(x.k))).toEqual([]);
+    expect(rate("le-match-a-handicap", 2).filter((x) => x.k === "points" && x.n)).toEqual([]);
+    expect(rate("les-encheres", 4).filter((x) => x.k === "marque")).toEqual([]);
+  });
+  it("un verdict de la Voilée sans bonne réponse ne perce rien", () => { const d = ouvrirDuel("voile", TOPICS[0]!, 1, FACTS, new Rng(3)), c = (choix: unknown, score = 1) => ({ choix, score, force: score }); jouerDuel(d, [c({ dit: true, mise: 1 }), c({ dit: !d.cartes[1]!.vrai, mise: 1 })]); d.points = [10, 0]; const r = jouerDuel(d, [c({ accuse: true, mise: 2 }, 0), c(null, 0)]); expect(r.faits.map((x) => x.k)).toContain("d-sans-voix"); expect(d.points[0]).toBeLessThanOrEqual(10); });
 });

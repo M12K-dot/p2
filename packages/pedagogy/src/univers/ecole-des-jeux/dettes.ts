@@ -3,8 +3,8 @@
  *
  * À chaque tour : emprunter si l'on veut, puis agir. Investir dans un projet (une épreuve décide du
  * résultat), remplir une mission de remboursement, ou renégocier un prêt. Garde-fous : l'intérêt est compté
- * une seule fois et plafonné, un retard retire des privilèges sans faire grossir la dette, et chaque mission,
- * même ratée, la fait baisser. Aucune dette ne peut donc devenir impossible à rembourser.
+ * une seule fois et plafonné, et un retard retire des privilèges sans faire grossir la dette. Elle ne monte
+ * donc jamais après l'emprunt, et chaque mission réussie la fait baisser : on peut toujours la rembourser.
  */
 import { RuleError, clamp, clone, drawTopics, field, hit, type Topic } from "../moteur";
 import { Rng } from "../../rng";
@@ -74,7 +74,7 @@ export const dettes = mode<S & { topics: Topic[] }, DettesChoice, DettesView, R>
         else ev.push({ k: "projet-rate", s: m.seat, t: c.projet, n: verser(s.caisse, s.round, m.seat, null, (c.somme * pertes(s.r)[p.niveau - 1]!) / 100, "perte") });
       } else {
         const p = mine[c.pret]!;
-        if (c.act === "mission") { const cut = Math.min(p.reste, Math.ceil(Math.max(10, (p.capital * s.r.mission) / 100) * (hit(m) ? 1 : 0.4))); p.reste -= cut; ev.push({ k: hit(m) ? "mission-reussie" : "mission-partielle", s: m.seat, n: cut }); }
+        if (c.act === "mission") { const cut = hit(m) ? Math.min(p.reste, Math.ceil(Math.max(10, (p.capital * s.r.mission) / 100))) : 0; p.reste -= cut; ev.push({ k: cut ? "mission-reussie" : "mission-ratee", s: m.seat, n: cut }); }
         else { p.repris = true; if (hit(m)) { const extra = Math.max(0, p.reste - p.capital); p.echeance += 2; p.retard = false; p.reste -= Math.floor(extra / 2); ev.push({ k: "renegocie", s: m.seat }); } else ev.push({ k: "refuse", s: m.seat }); }
       }
     }

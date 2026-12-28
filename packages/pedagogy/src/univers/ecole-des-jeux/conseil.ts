@@ -6,7 +6,7 @@
  * choisit la loi de la session suivante, parmi celles que l'administration permet. À la dernière session,
  * l'élection devient une motion de destitution. Le prestige accumulé donne la victoire.
  */
-import { RuleError, drawTopics, field, hit, type Topic } from "../moteur";
+import { PASS, RuleError, drawTopics, field, hit, type Topic } from "../moteur";
 import { trait } from "./adversaires";
 import { autre, bilan, mode, moyenne, nombre, oui, range, sujet, z, type Base, type Sujet } from "./commun";
 import { LOIS, type Loi, force } from "./regles";
@@ -82,7 +82,7 @@ export const conseil = mode<S, ConseilChoice, ConseilView, R>({
         for (const f of foes) ev.push({ k: "defie", s: f.seat, o: j });
         // il faut répondre mieux que lui, ou aussi bien quand la place est convoitée par plusieurs
         if (hit(best) && (best.strength > force(j) || (best.strength === force(j) && (s.variant === "contestation" || foes.filter(hit).length > 1)))) { swap(s, best.seat, j); s.victoires[best.seat]!++; ev.push({ k: "renverse", s: best.seat, o: j }); gain(best.seat, s.r.defi * twice, "defi"); }
-        else { ev.push({ k: "resiste", s: j, o: best.seat }); gain(j, s.r.defense * twice, "defense"); for (const f of foes) if (hit(f)) gain(f.seat, 2, "etude"); }
+        else { ev.push({ k: "resiste", s: j, o: best.seat }); if ((by.get(j)?.score ?? 0) >= PASS && by.get(j)?.choice) gain(j, s.r.defense * twice, "defense"); for (const f of foes) if (hit(f)) gain(f.seat, 2, "etude"); }
       }
       if (s.phase === "defi1") { s.phase = "defi2"; return null; }
       if (s.round >= s.rounds) { s.phase = "motion"; ev.push({ k: "motion" }); return null; }

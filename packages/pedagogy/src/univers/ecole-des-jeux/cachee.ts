@@ -54,7 +54,8 @@ export const cachee = mode<S, CacheeChoice, CacheeView, R>({
     const gifts: { a: number; x: Indice }[] = [];
     for (const m of moves) {
       const c = m.choice, mine = s.mains[m.seat]!; if (!c) continue;
-      if (c.don) {
+      // l'indice accompagne une action réussie : après une erreur, il reste dans la main
+      if (c.don && (c.act === "conclure" || hit(m))) {
         const x = mine[c.don.indice]!, to = c.don.a === -1 ? range(s.mains.length).filter((j) => j !== m.seat && s.ouvert[j] === null) : [c.don.a].filter((j) => s.ouvert[j] === null);
         // un faux indice écarte le bon cran : c'est le seul mensonge qui trompe vraiment
         const o = c.don.faux ? s.code[x.f]! : x.o; for (const a of to) gifts.push({ a, x: { f: x.f, o, de: m.seat, sur: false, vrai: o !== s.code[x.f] } });

@@ -3,6 +3,7 @@
  *
  * À chaque tour, on choisit la carte de sa main que l'on veut sceller, puis on suit, on relance ou on
  * abandonne. L'épreuve porte sur la matière de la carte : réussie, la carte est scellée et multiplie la main.
+ * Sans aucun sceau, une main ne peut rien emporter : le pot se gagne en répondant juste.
  * Les mains sont distribuées par force égale : chacun reçoit tour à tour les bonnes et les moins bonnes.
  */
 import { Rng } from "../../rng";
@@ -65,16 +66,18 @@ export const mainSecrete = mode<S, MainChoice, MainView, R>({
       const h = s.mains[m.seat]!, c = m.choice;
       // sans réponse à temps, la main est posée : rien de plus n'est perdu
       if (!c || c.geste === "coucher") { h.couche = true; ev.push({ k: "couche", s: m.seat }); continue; }
-      h.pose += verser(s.caisse, s.round, m.seat, null, c.geste === "relancer" ? s.r.relancer : s.r.suivre, c.geste);
-      ev.push({ k: c.geste === "relancer" ? "relance" : "suit", s: m.seat, n: h.pose });
+      // une relance ne part que sur une bonne réponse ; sinon la main suit seulement
+      const up = c.geste === "relancer" && hit(m); h.pose += verser(s.caisse, s.round, m.seat, null, up ? s.r.relancer : s.r.suivre, up ? "relancer" : "suivre");
+      ev.push({ k: up ? "relance" : "suit", s: m.seat, n: h.pose });
       if (hit(m)) { h.scelle[c.carte] = Math.round(m.strength * 100) / 100; ev.push({ k: "scelle", s: m.seat }); } else ev.push({ k: "sceau-rate", s: m.seat });
     }
     const live = range(s.mains.length).filter((i) => !s.mains[i]!.couche);
     if (s.tour === 1 && live.length > 1) { s.tour = 2; ev.push({ k: "decouvre" }); return null; }
-    // l'abattage : le gagnant prend à chacun au plus ce qu'il a lui-même posé ; le reste est rendu
-    const score = s.mains.map((m) => (m.couche ? -1 : total(s, m, s.communes))), top = Math.max(...score), win = live.filter((i) => score[i] === top), cap = win.length ? Math.max(...win.map((i) => s.mains[i]!.pose)) : 0, gain = s.mains.map(() => 0);
+    // l'abattage : le gagnant prend à chacun au plus ce qu'il a lui-même posé ; le reste est rendu.
+    // Une main sans aucun sceau, donc sans bonne réponse, ne peut rien emporter.
+    const score = s.mains.map((m) => (m.couche ? -1 : total(s, m, s.communes))), sealed = live.filter((i) => s.mains[i]!.scelle.some(Boolean)), top = Math.max(-1, ...sealed.map((i) => score[i]!)), win = sealed.filter((i) => score[i] === top), cap = win.length ? Math.max(...win.map((i) => s.mains[i]!.pose)) : 0, gain = s.mains.map(() => 0);
     let pot = 0;
-    s.mains.forEach((m, i) => { if (win.includes(i)) { gain[i]! += verser(s.caisse, s.round, null, i, m.pose, "retour") - m.pose; return; } const taken = win.length ? Math.min(cap, m.pose) : Math.ceil(m.pose / 2); pot += taken; gain[i] = -taken; if (m.pose > taken) verser(s.caisse, s.round, null, i, m.pose - taken, "retour"); });
+    s.mains.forEach((m, i) => { if (win.includes(i)) { gain[i]! += verser(s.caisse, s.round, null, i, m.pose, "retour") - m.pose; return; } const taken = win.length ? Math.min(cap, m.pose) : 0; pot += taken; gain[i] = -taken; if (m.pose > taken) verser(s.caisse, s.round, null, i, m.pose - taken, "retour"); });
     for (const i of win) gain[i]! += verser(s.caisse, s.round, null, i, Math.floor(pot / win.length) + 3 * s.mains[i]!.scelle.filter(Boolean).length, "abattage");
     s.abat = { round: s.round, communes: s.communes, mains: s.mains.map((m, i) => ({ cartes: live.length > 1 && !m.couche ? m.cartes : null, scelle: m.scelle, figure: live.length > 1 && !m.couche ? figure([...m.cartes, ...s.communes]) : null, total: Math.max(0, live.length > 1 ? score[i]! : 0), gain: gain[i]! })) };
     ev.push({ k: "abattage" }); for (const i of win) ev.push({ k: "emporte", s: i, n: gain[i], x: live.length > 1 ? figure([...s.mains[i]!.cartes, ...s.communes]) : "" });

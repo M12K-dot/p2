@@ -36,8 +36,10 @@ export function mode<S extends Base, C, V, R extends { niveau: number }>(d: Def<
     clock: (s) => ({ round: Math.min(s.round, s.rounds), rounds: s.rounds }),
     active, check: d.check, demand: d.demand,
     bot: (s, i, r) => d.cerveau(d.view(s, i), { me: i, esprit: s.ia[i]!, r, sait: (key) => (d.verite ? savoir(s.seed, i, key, d.verite(s, key), s.ia[i]!) : null) }),
-    resolve(prev, moves, r) {
+    resolve(prev, played, r) {
       const s = clone(prev), ev: Ev[] = [];
+      // une épreuve ratée n'a aucune force, quoi qu'il en reste de juste : rien ne part, rien n'est gagné
+      const moves = played.map((m) => (m.choice !== null && !hit(m) && d.demand(prev, m.seat, m.choice) ? { ...m, strength: 0 } : m));
       for (const m of moves) if (m.choice !== null && d.demand(prev, m.seat, m.choice)) { s.faits[m.seat]!++; if (hit(m)) s.bien[m.seat]!++; }
       const outcome = d.resolve(s, moves, r, ev);
       return { state: s, events: ev, outcome };

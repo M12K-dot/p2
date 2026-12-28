@@ -50,10 +50,10 @@ export const encheres = mode<S, EncheresChoice, EncheresView, R>({
     const niveau = nombre(raw, "niveau", 1, 3) as 1 | 2 | 3;
     return mine(s, i).includes("matiere") && typeof raw === "object" && raw !== null && "matiere" in raw ? { niveau, matiere: nombre(raw, "matiere", 0, 2) } : { niveau };
   },
-  demand: (s, i, c) => ("niveau" in c ? { topic: (c.matiere !== undefined ? s.choixSujets[s.round - 1]![c.matiere]! : s.sujets[s.round - 1]!).id, difficulty: plus(c.niveau, brouille(s, i) ? 1 : 0) } : null),
+  demand: (s, i, c) => ("niveau" in c ? { topic: (c.matiere !== undefined ? s.choixSujets[s.round - 1]![c.matiere]! : s.sujets[s.round - 1]!).id, difficulty: plus(c.niveau, (brouille(s, i) ? 1 : 0) - (mine(s, i).includes("chance") ? 1 : 0)) } : null),
   cerveau(v, t) {
     const k = trait(t.esprit, t.r), me = v.moi!, left = v.rounds - v.round + 1;
-    if (v.phase === "epreuve") { const p = v.points; return { niveau: ose(t.esprit, k, p.map((x) => x * (me.lots.includes("double") ? 2 : 1)), me.lots.includes("chance") ? p.map((x) => -x / 2) : [2, 3, 4]), ...(me.lots.includes("matiere") ? { matiere: t.r.int(0, 2) } : {}) }; }
+    if (v.phase === "epreuve") { const p = v.points; return { niveau: ose(t.esprit, k, p.map((x) => x * (me.lots.includes("double") ? 2 : 1)), me.lots.includes("chance") ? [1, 1, 1] : [2, 3, 4]), ...(me.lots.includes("matiere") ? { matiere: t.r.int(0, 2) } : {}) }; }
     const value = (l: Lot) => ({ double: 1, chance: 0.35 + (1 - t.esprit.a), indice: 0.4, matiere: 0.45, regle: 0.3 + (1 - t.esprit.a) * 0.6, temps: 0.3, brouillage: v.joueurs[t.me]!.score >= Math.max(...v.joueurs.map((j) => j.score)) ? 0.15 : 0.45 })[l];
     // il garde de quoi suivre les ventes restantes, sauf s'il est audacieux
     const envelope = Math.min(me.budget, (me.budget / left) * (0.7 + k.audace * 0.9)), w = v.lots.map((l) => value(l) * (0.75 + t.r.next() * 0.5)), sum = w.reduce((a, b) => a + b, 0), focus = t.esprit.n === 3 ? 1.6 : 1;
@@ -78,8 +78,8 @@ export const encheres = mode<S, EncheresChoice, EncheresView, R>({
     for (const m of moves) {
       if (!m.choice || !("niveau" in m.choice)) continue;
       const own = mine(s, m.seat), P = pts(s.r)[m.choice.niveau - 1]!, ok = m.score >= (own.includes("regle") ? 0.4 : 0.6), q = own.includes("indice") ? m.score : m.strength, quick = own.includes("temps") || (m.ms !== undefined && m.ms <= s.r.temps * 1000);
-      const won = Math.round((ok ? P * Math.max(q, own.includes("regle") ? 0.7 : 0) + (quick ? s.r.bonusTemps : 0) : own.includes("chance") ? P / 2 : 0) * (own.includes("double") ? 2 : 1));
-      s.score[m.seat]! += won; ev.push({ k: ok ? "marque" : won ? "sauve" : "echoue", s: m.seat, n: won });
+      const won = Math.round((ok ? P * Math.max(q, own.includes("regle") ? 0.7 : 0) + (quick ? s.r.bonusTemps : 0) : 0) * (own.includes("double") ? 2 : 1));
+      s.score[m.seat]! += won; ev.push({ k: ok ? "marque" : "echoue", s: m.seat, n: won });
     }
     if (s.round >= s.rounds) { const total = s.score.map((x, i) => x + Math.floor((s.caisse.soldes[i]! * s.r.reste) / 100)); return bilan(s, { reason: "derniere-vente", scores: total }); }
     s.round++; s.phase = "vente"; s.offres = s.offres.map(() => [0, 0, 0]); s.ventes = []; return null;

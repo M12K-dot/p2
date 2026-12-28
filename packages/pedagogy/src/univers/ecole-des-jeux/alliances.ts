@@ -80,14 +80,14 @@ export const alliances = mode<S, AlliancesChoice, AlliancesView, R>({
       s.phase = "action"; return null;
     }
     if (s.phase === "action") {
-      const good = (i: number) => { const m = by.get(i); return !!m && m.choice !== null && hit(m); }, force = (i: number) => (good(i) ? by.get(i)!.strength : 0), betray = (i: number) => { const c = by.get(i)?.choice; return !!c && "act" in c && c.act === "trahir"; };
+      const good = (i: number) => { const m = by.get(i); return !!m && m.choice !== null && hit(m); }, force = (i: number) => (good(i) ? by.get(i)!.strength : 0), veut = (i: number) => { const c = by.get(i)?.choice; return !!c && "act" in c && c.act === "trahir"; }, betray = (i: number) => veut(i) && good(i); // une trahison ratée ne part pas
       for (const i of range(F.length)) { if (good(i)) { F[i]!.bon++; s.oeuvre++; } }
       for (const p of s.pactes) {
         const pot = Math.round((s.r.pot * (force(p.a) + force(p.b))) / 2 + (good(p.a) && good(p.b) ? s.r.pot * 0.25 : 0)), [x, y] = [betray(p.a), betray(p.b)];
         const give = (i: number, n: number) => { F[i]!.points += Math.round(n); ev.push({ k: "gagne", s: i, n: Math.round(n) }); };
         if (x && y) { for (const i of [p.a, p.b]) { F[i]!.trahies++; give(i, pot * 0.2); } ev.push({ k: "double-trahison", s: p.a, o: p.b }); }
-        else if (x || y) { const t = x ? p.a : p.b, v = x ? p.b : p.a; F[t]!.trahies++; F[v]!.tenues++; ev.push({ k: "trahit", s: t, o: v }); give(t, (pot * s.r.vol) / 100); give(v, (pot * (100 - s.r.vol)) / 100 + p.garantie * 2); }
-        else { for (const i of [p.a, p.b]) { F[i]!.tenues++; give(i, (pot * partDe(p, i)) / 100 + p.garantie); } ev.push({ k: "tient", s: p.a, o: p.b }); }
+        else if (x || y) { const t = x ? p.a : p.b, v = x ? p.b : p.a; F[t]!.trahies++; if (good(v)) F[v]!.tenues++; ev.push({ k: "trahit", s: t, o: v }); give(t, (pot * s.r.vol) / 100); give(v, (good(v) ? (pot * (100 - s.r.vol)) / 100 : 0) + p.garantie * 2); }
+        else { for (const i of [p.a, p.b]) { if (good(i)) F[i]!.tenues++; else ev.push({ k: "main-vide", s: i }); give(i, (good(i) ? (pot * partDe(p, i)) / 100 : 0) + p.garantie); } ev.push({ k: "tient", s: p.a, o: p.b }); }
       }
       for (const i of range(F.length)) if (!pacteDe(s, i)) { if (good(i)) { F[i]!.seul++; F[i]!.points += Math.round(s.r.seul * force(i)); ev.push({ k: "seul", s: i, n: Math.round(s.r.seul * force(i)) }); } else ev.push({ k: "seul-rate", s: i }); }
       ev.push({ k: "oeuvre", n: s.oeuvre }); s.pactes = []; s.offres = F.map(() => null); s.round++;

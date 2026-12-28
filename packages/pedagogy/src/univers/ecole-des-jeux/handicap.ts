@@ -3,9 +3,10 @@
  *
  * Quatre avantages sont posés à chaque manche. Le camp qui coupe les répartit en deux lots ; l'autre prend
  * celui qu'il préfère. Couper de travers, c'est offrir le bon côté. Pendant qu'un camp décide, l'autre
- * s'échauffe sur le sujet et gagne de l'élan. Puis les deux répondent, chacun avec ses conditions.
+ * s'échauffe sur le sujet et gagne de l'élan. Puis les deux répondent, chacun avec ses conditions. Avance et
+ * élan ne comptent qu'avec au moins une bonne réponse du camp.
  */
-import { RuleError, drawTopics, field, type Topic } from "../moteur";
+import { RuleError, drawTopics, field, hit, type Topic } from "../moteur";
 import { trait } from "./adversaires";
 import { bilan, majorite, mode, moyenne, nombre, plus, range, sujet, z, type Base, type Sujet } from "./commun";
 import { AVANTAGES, type Avantage } from "./regles";
@@ -15,6 +16,8 @@ const Rules = z.object({
 });
 type R = z.infer<typeof Rules>;
 export type HandicapPhase = "partage" | "choix" | "match";
+/** À partir de là, une réponse est à moitié juste. */
+const DEMI = 0.3;
 type Passe = { lots: [Avantage[], Avantage[]]; points: [number, number] };
 type S = Base & { r: R; phase: HandicapPhase; equipe: number[]; coupeur: 0 | 1; pose: Avantage[]; coupe: boolean[]; pris: number | null; elan: [number, number]; total: [number, number]; sujets: Topic[]; passe: Passe[] };
 export type HandicapChoice = { coupe: boolean[] } | { lot: 0 | 1 } | { echauffe: true } | { niveau: 1 | 2 };
@@ -42,7 +45,7 @@ export const handicap = mode<S, HandicapChoice, HandicapView, R>({
   },
   shares: (s, a, b) => s.equipe[a] === s.equipe[b],
   cerveau(v, t) {
-    const k = trait(t.esprit, t.r), a = t.esprit.a, cuts = v.mine === v.coupeur, value = (x: Avantage) => ({ avance: v.bareme.avance, facile: 4 * (1.2 - a) + 1, dur: a * v.bareme.dur - (1 - a) * 6, filet: (1 - a) * v.points * (v.bareme.filet / 100), indice: 2.5, temps: v.bareme.bonusTemps * 0.6 })[x], sum = (l: readonly Avantage[]) => l.reduce((n, x) => n + value(x), 0);
+    const k = trait(t.esprit, t.r), a = t.esprit.a, cuts = v.mine === v.coupeur, value = (x: Avantage) => ({ avance: v.bareme.avance, facile: 4 * (1.2 - a) + 1, dur: a * v.bareme.dur - (1 - a) * 6, filet: (1 - a) * v.points * (v.bareme.filet / 200), indice: 2.5, temps: v.bareme.bonusTemps * 0.6 })[x], sum = (l: readonly Avantage[]) => l.reduce((n, x) => n + value(x), 0);
     if (v.phase === "match") return { niveau: a + k.audace * 0.25 > 0.85 ? 2 : 1 };
     if (v.phase === "partage" && cuts) {
       // il cherche la coupe la plus égale ; un hésitant se contente d'une coupe approchante
@@ -63,9 +66,10 @@ export const handicap = mode<S, HandicapChoice, HandicapView, R>({
       const chooser = (1 - s.coupeur) as 0 | 1; s.pris = majorite(of(chooser).flatMap((m) => ("lot" in m.choice! ? [m.choice.lot] : [])), [0, 1]); warm(s.coupeur); ev.push({ k: "prend", t: chooser, n: s.pris }); s.phase = "match"; return null;
     }
     const pts = [0, 1].map((c) => {
-      const own = du(s, c), who = of(c); if (!who.length) return own.includes("avance") ? s.r.avance : 0;
-      const each = who.map((m) => { const lvl = (m.choice as { niveau: 1 | 2 }).niveau, P = s.r.points * (lvl === 2 ? 1.35 : 1) + (own.includes("dur") ? s.r.dur : 0), q = own.includes("indice") ? m.score : m.strength; return (m.score >= 0.6 ? P * q + (own.includes("temps") && (m.ms === undefined || m.ms <= s.r.temps * 1000) ? s.r.bonusTemps : 0) : own.includes("filet") ? (P * s.r.filet) / 100 : 0); });
-      return Math.round(moyenne(each) + (own.includes("avance") ? s.r.avance : 0) + s.elan[c as 0 | 1]);
+      const own = du(s, c), who = of(c); if (!who.length) return 0;
+      const each = who.map((m) => { const lvl = (m.choice as { niveau: 1 | 2 }).niveau, P = s.r.points * (lvl === 2 ? 1.35 : 1) + (own.includes("dur") ? s.r.dur : 0), q = own.includes("indice") ? m.score : m.strength; return (m.score >= 0.6 ? P * q + (own.includes("temps") && (m.ms === undefined || m.ms <= s.r.temps * 1000) ? s.r.bonusTemps : 0) : own.includes("filet") && m.score >= DEMI ? (P * s.r.filet) / 100 : 0); }), juste = who.some(hit);
+      // avance et élan s'ajoutent à une réussite du camp : ils ne rapportent rien à eux seuls
+      return Math.round(moyenne(each) + (juste ? (own.includes("avance") ? s.r.avance : 0) + s.elan[c as 0 | 1] : 0));
     }) as [number, number];
     pts.forEach((n, t) => { s.total[t as 0 | 1] += n; ev.push({ k: "points", t, n }); }); ev.push(pts[0] === pts[1] ? { k: "manche-nulle" } : { k: "manche", t: pts[0] > pts[1] ? 0 : 1 });
     s.passe.push({ lots: [du(s, 0), du(s, 1)], points: pts });

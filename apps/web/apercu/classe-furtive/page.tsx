@@ -3,6 +3,7 @@ import "../../src/app/globals.css";
 import "../../src/components/univers/furtif/furtif.css";
 import { MODES_3D } from "../../../../packages/game/src/furtive-3d/types";
 import { UNIVERSES } from "../../../../packages/pedagogy/src/univers/catalogue";
+import { camps } from "../../../../packages/pedagogy/src/univers/camps";
 import { cible } from "../../../../packages/pedagogy/src/univers/cible";
 import { classes } from "../../../../packages/pedagogy/src/univers/classes";
 import { defenses } from "../../../../packages/pedagogy/src/univers/defenses";
@@ -11,7 +12,7 @@ import { AmbianceProvider, useAmbiance } from "../../src/components/univers/furt
 import { Play } from "../../src/components/univers/furtif/play";
 import { monteCopie, type JeuCopie } from "../outils/seuil";
 
-const moteurs = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "classe-furtive")!;
+const moteurs = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "classe-furtive")!;
 const tours: Record<string, JeuCopie["tour"]> = { "les-defenses": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "voile" : "classique" }), "la-cible": (n) => ({ semaine: n % 4, variante: n % 5 === 4 ? "nuit" : "classique" }) };
 const jeux = carte.modes.filter((m) => (MODES_3D as readonly string[]).includes(m.code) && moteurs[m.code]).map((m): JeuCopie => ({ code: m.code, nom: m.name, regle: m.rule, tour: tours[m.code] }));
 function Seuil({ jeux: l, entre, mesure, setMesure }: { jeux: JeuCopie[]; entre: (c: string) => void; mesure: boolean; setMesure: (b: boolean) => void }) {

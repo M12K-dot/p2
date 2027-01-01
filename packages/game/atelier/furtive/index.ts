@@ -3,6 +3,7 @@ import type { Fiche } from "../fiche";
 import { ombres } from "../paquet";
 import { AUTOMATES } from "./automates";
 import { LAMPE as LAMPE_CHAUFFERIE, chaufferie, cuitChaufferie, machine } from "./chaufferie";
+import { LAMPE as LAMPE_BALANCE, cuitBalance, masques, salleBalance } from "./balance";
 import { LAMPE as LAMPE_COUR, bataille, cour, cuitCour } from "./cour";
 import { eleves } from "./eleves";
 import { POURSUITE, cuitGymnase, gymnase } from "./gymnase";
@@ -13,6 +14,8 @@ export const FICHES: Record<string, Fiche> = {
   machine: () => { const j = machine(); ombres(j, 0.35, null, 196); return { jeu: j }; },
   cour: () => { const j = cour(); ombres(j, 0.8, null, 196); cuitCour(j); return { jeu: j, plus: { lampe: LAMPE_COUR } }; },
   bataille: () => { const j = bataille(); ombres(j, 0.3, null, 196); return { jeu: j }; },
+  balance: () => { const j = salleBalance(); ombres(j, 0.7, null, 196); cuitBalance(j); return { jeu: j, plus: { lampe: LAMPE_BALANCE } }; },
+  masques: () => { const j = masques(); ombres(j, 0.25, null, 196); return { jeu: j }; },
   eleves: () => { const j = eleves(); ombres(j, 0.35, null, 196); return { jeu: j }; },
   ...Object.fromEntries(AUTOMATES.map((f, k) => [`automate-${k}`, (): ReturnType<Fiche> => { const j = f(); ombres(j, 0.8, 0, 196); return { jeu: j }; }])),
 };

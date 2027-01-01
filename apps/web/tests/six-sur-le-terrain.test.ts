@@ -48,8 +48,15 @@ const view = async (who: string, id: string, open = false) => (await U.matchView
 type V = Awaited<ReturnType<typeof view>>;
 type Q = { generator: Parameters<typeof generate>[0]; seed: number; difficulty: 1 | 2 | 3; subject: string };
 const posee = async (who: string, id: string) => (await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } })).question as unknown as Q;
+/** Toute leçon montrée l'est avec sa propre matière : le couple doit exister dans le programme. */
+let lecons: Set<string> | undefined, vues = 0;
+async function couples(monde: unknown) {
+  lecons ??= new Set((await db.chapter.findMany({ select: { title: true, subject: { select: { code: true } } } })).map((c) => `${c.title} / ${c.subject.code}`));
+  const voir = (x: unknown): void => { if (!x || typeof x !== "object") return; const o = x as { topic?: unknown; subject?: unknown }; if (typeof o.topic === "string" && o.topic && typeof o.subject === "string") { vues++; expect(lecons).toContain(`${o.topic} / ${o.subject}`); } Object.values(x).forEach(voir); };
+  voir(monde);
+}
 async function tour(who: string, id: string, juste: boolean, choix?: unknown): Promise<V> {
-  let v = await view(who, id);
+  let v = await view(who, id); await couples(v.world);
   if (v.step === "choose") { await U.choose(u[who]!, id, v.turn, choix ?? malin(v), tick()); v = await view(who, id); }
   if (v.step === "answer") {
     const q = await posee(who, id), brut = JSON.stringify(v);
@@ -66,6 +73,7 @@ describe.each(MODES)("%s", (mode) => {
   it("seul : se gagne, paie une seule fois, pose des questions de plusieurs matières", async () => {
     let r = await entiere("dia", mode, () => true); const premiere = r;
     for (let i = 0; i < 9 && !r.v.end!.mine; i++) { tick(60); r = await entiere("dia", mode, () => true); }
+    expect(vues).toBeGreaterThan(0); vues = 0;
     expect(r.v.end!.mine).toBe(true); expect(r.v.end!.stars).toBeGreaterThanOrEqual(1); expect(r.v.end!.xp).toBeGreaterThan(0); expect(r.v.end!.results).toHaveLength(r.v.seats.length); expect(r.v.end!.review.length).toBeGreaterThan(0); expect(r.v.log.at(-1)!.events.length).toBeGreaterThan(0);
     const posees = await db.matchTurn.findMany({ where: { matchId: premiere.id, question: { not: { equals: null } } as never } }); expect(posees.length).toBeGreaterThanOrEqual(3); const matieres = new Set(posees.map((t) => (t.question as { subject: string }).subject)).size;
     // qui couvre une matière ne répond que sur elle ; partout ailleurs, plusieurs matières se mêlent

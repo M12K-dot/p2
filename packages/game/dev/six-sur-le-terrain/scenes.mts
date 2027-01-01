@@ -12,8 +12,8 @@ process.on("unhandledRejection", (e) => { console.error("ERREUR", e); });
 
 const [dir = "/tmp", only = "tous", size = "390x330", played = "2", count = ""] = process.argv.slice(2), [w, h] = size.split("x").map(Number) as [number, number], moi = Number(process.env.SIEGE ?? 0);
 const subjects = { MATH: "Maths", FRENCH: "Français", SCIENCE: "Sciences", HISTORY: "Histoire", ENGLISH: "Anglais", CIVICS: "Civisme" }, codes = Object.keys(subjects), tous = Object.keys(six.SIX_ENGINES).map((k) => k.split("/")[1] as SixMode);
-const titres = ["Les fractions", "L'accord du participe", "La germination", "Les grands fleuves"];
-const topics: Topic[] = codes.flatMap((s, i) => [0, 1].map((k) => ({ id: `c:${s}${k}`, subject: s, label: titres[(i + k * 2) % 4]!, shapes: ["calculer", "ranger", "ordonner", "regler", "construire"] })));
+const titres: Record<string, [string, string]> = { MATH: ["Les fractions", "Les périmètres"], FRENCH: ["L'accord du participe", "Les homonymes"], SCIENCE: ["La germination", "La digestion"], HISTORY: ["La réunification", "Les royaumes"], ENGLISH: ["Opposites", "The family"], CIVICS: ["Les droits", "Les élections"] };
+const topics: Topic[] = codes.flatMap((s) => [0, 1].map((k) => ({ id: `c:${s}${k}`, subject: s, label: titres[s]![k]!, shapes: ["calculer", "ranger", "ordonner", "regler", "construire"] })));
 const enonces: Enonce[] = Array.from({ length: 200 }, (_, k) => { const t = topics[k % topics.length]!; return { topic: t.id, subject: t.subject, texte: ["Quel fleuve traverse Édéa ?", "Combien font 7 × 8 ?"][k % 2]!, reponses: k % 2 ? ["56", "54", "63", "48,5"] : ["La Sanaga", "Le Wouri", "Nyong", "Ntem"], bon: 0 }; });
 for (const mode of only === "tous" ? tous : (only.split(",") as SixMode[])) {
   const e = engineOf("six-sur-le-terrain", mode)!, n = Number(count) || Math.max(e.seats.fill, 1), seed = Number(process.env.GRAINE ?? 7), r = new Rng(seed), people = Array.from({ length: n }, (_, i) => ({ ...fighterOf(seed * 31 + i * 977), skill: botSkill(r), team: e.teams ? i % 2 : 0 }));

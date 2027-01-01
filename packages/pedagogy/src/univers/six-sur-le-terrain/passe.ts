@@ -17,7 +17,7 @@ type Balle = { topic: Topic; hauteur: 0 | 1 | 2; coeur: boolean; de: number };
 type S = Socle & { r: R; offre: Topic[][]; coeur: number[]; menu: Topic[][]; recu: (Balle | null)[]; secours: Topic[]; rythme: boolean[]; points: number[]; pool: Topic[] };
 export type PasseChoice = { coeur: number } | { sujet: number; hauteur: number };
 type Paire = { points: number; sieges: number[] };
-export type PasseView = { round: number; rounds: number; phase: "coeur" | "jeu"; autre: number | null; offre: Sujet[]; /** Le sujet de frappe de mon partenaire. */ sonCoeur: Sujet | null; monCoeur: Sujet | null; /** Les trois sujets que je peux lui envoyer. */ menu: (Sujet & { coeur: boolean })[]; recu: (Sujet & { hauteur: number | null; vaut: number; coeur: boolean }) | null; rythme: boolean; vaut: readonly number[]; plus: number; paires: Paire[]; mienne: number | null };
+export type PasseView = { round: number; rounds: number; phase: "coeur" | "jeu"; autre: number | null; offre: Sujet[]; /** Le sujet de frappe de mon partenaire. */ sonCoeur: Sujet | null; monCoeur: Sujet | null; /** Les trois sujets que je peux lui envoyer. */ menu: (Sujet & { coeur: boolean })[]; recu: (Sujet & { hauteur: number | null; vaut: number; coeur: boolean }) | null; rythme: boolean; vaut: readonly number[]; /** La plus basse hauteur permise : filet haut, plus de passe facile. */ mini: 0 | 1; plus: number; paires: Paire[]; mienne: number | null };
 const paire = (i: number) => Math.floor(i / 2), autre = (i: number) => i ^ 1;
 const vaut = (s: S, i: number) => { const b = s.recu[i]; return b ? VAUT_PASSE[b.hauteur] + (b.coeur ? s.r.coeur : 0) : s.r.secours; };
 
@@ -61,6 +61,6 @@ export const passe = jeu<S, PasseChoice, PasseView, R>({
   view(s, i) {
     const a = i === null || autre(i) >= s.equipe.length ? null : autre(i), b = i === null ? null : s.recu[i]!, joue = s.round > 1;
     return { round: s.round, rounds: s.rounds, phase: joue ? "jeu" : "coeur", autre: a, offre: i === null || joue ? [] : s.offre[i]!.map(sujet), sonCoeur: joue && a !== null ? sujet(s.offre[a]![s.coeur[a]!]!) : null, monCoeur: joue && i !== null ? sujet(s.offre[i]![s.coeur[i]!]!) : null, menu: i === null || !joue ? [] : s.menu[i]!.map((t) => ({ ...sujet(t), coeur: a !== null && t.id === s.offre[a]![s.coeur[a]!]!.id })),
-      recu: i === null || !joue ? null : b ? { ...sujet(b.topic), hauteur: b.hauteur, vaut: vaut(s, i), coeur: b.coeur } : { ...sujet(s.secours[i]!), hauteur: null, vaut: s.r.secours, coeur: false }, rythme: a !== null && s.rythme[a]!, vaut: VAUT_PASSE, plus: s.r.coeur, paires: s.points.map((points, k) => ({ points, sieges: [2 * k, 2 * k + 1].filter((x) => x < s.equipe.length) })), mienne: i === null ? null : paire(i) };
+      recu: i === null || !joue ? null : b ? { ...sujet(b.topic), hauteur: b.hauteur, vaut: vaut(s, i), coeur: b.coeur } : { ...sujet(s.secours[i]!), hauteur: null, vaut: s.r.secours, coeur: false }, rythme: a !== null && s.rythme[a]!, vaut: VAUT_PASSE, mini: s.variant === "filet-haut" ? 1 : 0, plus: s.r.coeur, paires: s.points.map((points, k) => ({ points, sieges: [2 * k, 2 * k + 1].filter((x) => x < s.equipe.length) })), mienne: i === null ? null : paire(i) };
   },
 });

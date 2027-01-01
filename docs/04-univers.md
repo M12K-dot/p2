@@ -8,7 +8,7 @@
   Classe contre classe, Les Deux Camps, La Mission Secrète, Infiltration. Neuf construits ensuite, fermés tant que
   l'administration ne les ouvre pas : La Traque, Protection du Professeur, Opération Île, Examen Impossible, Élève Traître,
   Dernier Survivant, Conseil des Élites, Vol des Notes, Bataille Générale. Leurs moteurs sont dans `univers/furtif/`.
-  Les Trois Épreuves, ses douze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 ## Une partie
 

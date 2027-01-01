@@ -109,9 +109,9 @@ describe.each(MODES)("%s", (mode) => {
   it("à deux élèves : la manche attend les deux, l'absent est relayé puis reprend sa place, la partie finit", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90, short: false } }), code = (await view("awa", id)).code!;
     await U.joinByCode(u.ben!, code, now()); await U.startMatch(u.awa!, id, now());
-    const a = await turn("awa", id, false), b = await turn("ben", id, true);
+    const jeu = epreuveDe(await view("awa", id)).mode, a = await turn("awa", id, false), b = await turn("ben", id, true);
     // là où l'on joue chacun son tour, la manche n'attend que celui dont c'est le tour
-    if (!["le-defi-du-maitre-du-jeu", "le-jeu-sans-hasard"].includes(mode)) { expect([a.turn, a.step]).toEqual([1, "wait"]); expect(b.turn).toBe(2); }
+    if (!["le-defi-du-maitre-du-jeu", "le-jeu-sans-hasard"].includes(jeu)) { expect([a.turn, a.step]).toEqual([1, "wait"]); expect(b.turn).toBe(2); }
     for (let i = 0; i < 2; i++) { const x = await turn("awa", id, false); if (x.status !== "PLAYING") break; tick(100); await view("awa", id); }
     if ((await view("awa", id)).status === "PLAYING") { await turn("awa", id, false); const gone = await view("ben", id); if (gone.status === "PLAYING") { expect(gone.relayed).toBe(true); const back = await view("ben", id, true); expect(back.relayed).toBe(false); } }
     for (let i = 0; i < 60; i++) { tick(20); const x = await view("awa", id); if (x.status !== "PLAYING") break; for (const k of ["awa", "ben"]) { const y = await view(k, id); if (y.status === "PLAYING" && (y.step === "choose" || y.step === "answer")) await turn(k, id, i % 3 !== 0); } tick(100); await U.sync(id, now()); }

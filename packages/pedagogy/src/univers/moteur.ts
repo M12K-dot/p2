@@ -22,7 +22,7 @@ export type AnswerShape = (typeof SHAPES)[number];
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
 export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
-export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Sujets que les élèves assis ont manqués récemment, pour les moteurs qui les demandent (`recall`). */ missed?: string[]; /** Les cartes de la partie, pour les moteurs qui en demandent (`cartes`). */ paquet?: Paquet; /** Plus de temps pour regarder et pour toucher : la vitesse ne départage plus personne. */ calme?: boolean };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Sujets que les élèves assis ont manqués récemment, pour les moteurs qui les demandent (`recall`). */ missed?: string[]; /** Monde partagé tel qu'il est au départ ; null : encore vide ; absent : cette partie ne le touche pas. */ world?: unknown; /** Les cartes de la partie, pour les moteurs qui en demandent (`cartes`). */ paquet?: Paquet; /** Plus de temps pour regarder et pour toucher : la vitesse ne départage plus personne. */ calme?: boolean };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
 export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean; /** Une clé : le même exercice toute la partie, et les mêmes nombres pour tous ceux qui la demandent à la même manche. */ same?: string; /** Un défi de cartes, tout prêt, à la place d'un exercice. Jamais envoyé tel quel au navigateur. */ defi?: Defi };
@@ -67,6 +67,11 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   camp?(s: S, seat: number): number | null;
   /** Vrai si `viewer` voit, avant la fin de la manche, ce que `seat` a choisi : c'est ce qui permet de se coordonner. */
   shares?(s: S, viewer: number, seat: number): boolean;
+  /**
+   * Un mode dont les parties d'un même niveau bâtissent un seul monde. `season` : le monde de cette semaine-là ;
+   * `gift` : ce qu'une partie finie y laisse ; `add` : l'ajoute, sans dépendre de l'ordre des parties.
+   */
+  shared?: { season(week: number): number; gift(s: S): unknown; add(world: unknown, gift: unknown): unknown };
   /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
   view(s: S, seat: number | null): V;
   /** Code d'un objet de collection de plus, gagné avec cette partie. Sans cette fonction : seulement celui du mode. */

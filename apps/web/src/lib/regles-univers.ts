@@ -1,3 +1,5 @@
+import { ETINCELLE_LABELS } from "./regles-etincelle";
+
 /** Noms des réglages de modes, pour l'écran d'administration. */
 export const RULE_LABELS: Record<string, string> = {
   rounds: "Manches, partie complète", shortRounds: "Manches, partie courte", toughness: "Solidité par agent (plus haut : plus dur)", damage: "Force d'un coup réussi", group: "Multiplicateur du tir groupé", cover: "Abris par agent", aim: "Multiplicateur après s'être mis à l'abri", breakBonus: "Prime pour un point brisé", lastHit: "Prime du dernier tir",
@@ -15,6 +17,7 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  "age-de-l-etincelle": ETINCELLE_LABELS,
   "cent-cartes": {
     look: "Temps de regard, en secondes", small: "Points du petit plateau", mid: "Points du plateau moyen", big: "Points du grand plateau", pair: "Points en plus quand deux cartes s'envolent",
     cards: "Cartes sur la table, partie complète", shortCards: "Cartes sur la table, partie courte", sand: "Sable, partie complète, en secondes", shortSand: "Sable, partie courte, en secondes", clues: "Lectures par manche",

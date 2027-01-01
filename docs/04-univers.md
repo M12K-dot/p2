@@ -91,6 +91,25 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
+## Le Domaine
+
+Une grande maison et son parc, la nuit : préparer un plan, observer, partager, sortir ensemble. Quinze modes, chacun avec sa règle et
+sa scène. Personne n'est attrapé pour de bon : se faire voir par la lanterne renvoie au départ ou coûte du temps.
+
+- **Règles** : `packages/pedagogy/src/univers/domaine`, un fichier par mode, `commun.ts` pour ce qu'ils partagent. L'Évasion ultime
+  change de règle chaque semaine et range un sceau au trousseau (`Engine.trophy`).
+- **Secrets** : la taupe, le code de sa propre trappe, la couleur attendue par son propre groupe, la vraie sortie et la case de sortie ne sont
+  pas dans la vue envoyée tant que le joueur ne les a pas appris.
+- **Scènes** : `packages/game/src/domaine`, une maquette en volume dessinée en code. `vignettes.ts` dessine les images des pages, les
+  clés et les sceaux. Banc sans navigateur : `packages/game/dev/domaine/scenes.mts` et `vignettes.mts`.
+- **Pages et textes** : `apps/web/src/components/univers/domaine`, `apps/web/src/i18n/domaine*.ts`.
+- **Réponse ratée** : elle ne lance rien et n'enlève rien. Être vu, perdre des vivres ou voir descendre une porte vient de la règle du
+  mode ou du choix fait, jamais de l'erreur. Essais : `packages/pedagogy/tests/domaine-rate.test.ts`.
+- **Essais** : `packages/pedagogy/tests/domaine.test.ts` (règles), `packages/game/tests/domaine.test.ts` (images),
+  `apps/web/tests/univers-domaine.test.ts` (service), `domaine-ecrans.test.ts` et `domaine-joue.test.ts` (l'écran joué au doigt),
+  `e2e/17-domaine.mjs`. Équilibre : `npx tsx packages/pedagogy/tests/domaine-equilibre.ts`.
+- **Mise en ligne** : aucune migration. `packages/db/prisma/domaine-au-deploiement.ts`, le temps d'un envoi.
+
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.

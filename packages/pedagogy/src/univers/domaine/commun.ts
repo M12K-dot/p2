@@ -38,9 +38,9 @@ export function tire<T>(xs: readonly T[], w: (x: T) => number, next: number): T 
 
 /**
  * Le bilan. Une victoire donne une étoile, plus ce que `more` ajoute ; une défaite en laisse une
- * quand le but était proche.
+ * quand le but était proche. Qui n'a rien réussi ne reçoit jamais plus que celle de la victoire.
  */
 export function bilan(o: { reason: string; scores: readonly number[]; won: (seat: number) => boolean; more?: (seat: number) => number; close?: (seat: number) => boolean }): Outcome {
   const scores = o.scores.map((x) => Math.max(0, Math.round(x))), ranks = ranked(scores), wins = scores.map((_, i) => o.won(i));
-  return { won: wins.some(Boolean), reason: o.reason, results: scores.map((score, seat) => ({ seat, won: wins[seat]!, rank: ranks[seat]!, score, stars: (wins[seat] ? clamp(1 + (o.more?.(seat) ?? 0), 1, 3) : o.close?.(seat) ? 1 : 0) as 0 | 1 | 2 | 3 })) };
+  return { won: wins.some(Boolean), reason: o.reason, results: scores.map((score, seat) => ({ seat, won: wins[seat]!, rank: ranks[seat]!, score, stars: (wins[seat] ? clamp(1 + (score > 0 ? (o.more?.(seat) ?? 0) : 0), 1, 3) : o.close?.(seat) ? 1 : 0) as 0 | 1 | 2 | 3 })) };
 }

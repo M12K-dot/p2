@@ -17,6 +17,7 @@ export function Finish({ v }: { v: MatchView }) {
   const t = useD(), e = t.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, won = me ? end.mine : end.won, [rest, setRest] = useState(false);
   const before = rankOf(end.merit.points - end.merit.gained), now = rankOf(end.merit.points), up = me && now.rank > before.rank, pct = (p: number) => (now.to ? Math.max(0, Math.min(100, ((p - now.from) / (now.to - now.from)) * 100)) : 100);
   const best = end.results.find((r) => r.won) ?? end.results[0], star = me ?? v.seats[best?.seat ?? 0]!, week = v.mode === "l-evasion-ultime" ? (v.world as domaine.UltimeView).week : null;
+  const title = won ? e.win : v.seats.length === 1 ? e.loseSolo : e.lose;
   const mates = v.seats.filter((s) => s.i !== star.i).slice(0, 3);
   useEffect(() => {
     a.play(won ? "victoire" : "defaite");
@@ -25,9 +26,9 @@ export function Finish({ v }: { v: MatchView }) {
   return (
     <section aria-live="polite" className="pb-14">
       <div className={cn("relative isolate flex min-h-[64vh] flex-col items-center overflow-hidden px-4 pt-9 text-center", won ? "bg-[#ffd9c0]" : "d-sombre bg-[#2b2358] text-[#fff6ea]")}>
-        {won ? <><div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[38%] bg-[#a3c6ea]" /><div aria-hidden className="absolute inset-x-0 top-[38%] -z-10 h-[16%] bg-[#c9d5e8]" /><div aria-hidden className="absolute top-[30%] left-1/2 -z-10 size-72 -translate-x-1/2 rounded-full bg-[#ffe9a3]" /><div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[22%] bg-[#5fb89c]" /></>
+        {won ? <><div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[38%] bg-[#a3c6ea]" /><div aria-hidden className="absolute inset-x-0 top-[38%] -z-10 h-[16%] bg-[#c9d5e8]" /><div aria-hidden className="absolute bottom-[5%] left-1/2 -z-10 size-60 -translate-x-1/2 sm:left-[80%] sm:size-72 rounded-full bg-[#ffe9a3]" /><div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[22%] bg-[#5fb89c]" /></>
           : <><div aria-hidden className="d-rayon absolute top-0 left-1/2 -z-10 h-[90%] w-[120vw] max-w-4xl -translate-x-1/2 bg-[#ffe9a3]/16" style={{ clipPath: "polygon(50% 0, 88% 100%, 12% 100%)" }} /><div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[22%] bg-[#1f5a63]" /></>}
-        <h1 className="d-tombe text-[clamp(3.6rem,17vw,8rem)] !leading-[0.92]">{won ? e.win : v.seats.length === 1 ? e.loseSolo : e.lose}</h1>
+        <h1 className={cn("d-tombe !leading-[0.92]", title.length > 10 ? "text-[clamp(2.6rem,13.5vw,8rem)]" : "text-[clamp(3.6rem,17vw,8rem)]")}>{title}</h1>
         <p className="mt-4 max-w-lg text-xl leading-snug font-bold">{t.reasons[end.reason] ?? ""}</p>
         {me ? <div className="mt-4"><Phalenes pale={!won} n={end.stars} label={t.book.stars(end.stars)} className="w-16 sm:w-20" /></div> : null}
         <div className="mt-auto flex items-end justify-center gap-2 pt-6">

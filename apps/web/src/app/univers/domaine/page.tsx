@@ -25,7 +25,7 @@ export default async function Domaine({ searchParams }: { searchParams: Promise<
       <div className="d-sombre relative overflow-hidden bg-[#8a5fa3] text-[#fff6ea]">
         <Art svg={cover(panorama(), "xMidYMax")} className="h-[21rem] overflow-hidden sm:h-[28rem] [&>svg]:!h-full" />
         <div className={`${wrap} absolute inset-x-0 top-0`}>
-          <header className="flex items-center pt-3"><Link href="/univers" className="d-cle petit papier">{t.hub.back}</Link><span className="ml-auto"><SoundSwitch dark /></span></header>
+          <header className="flex items-center pt-3"><Link href="/univers" className="d-cle petit papier">{t.hub.back}</Link><span className="ml-auto rounded-full bg-[#2b1f47]/70 px-1"><SoundSwitch dark /></span></header>
         </div>
       </div>
       <div className="d-sombre bg-[#295c74] text-[#fff6ea]"><div className={`${wrap} pt-4 pb-12`}>

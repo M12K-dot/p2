@@ -1,11 +1,12 @@
 /** Textes du Domaine : l'habillage commun aux quinze modes. L'anglais fournit les mêmes clés. */
 import { jeuEn, jeuFr } from "./domaine-jeu";
+import { typographie } from "./typographie";
 
 const s = (n: number, one = "", many = "s") => (n > 1 ? many : one);
 const pl = (n: number, one = "", many = "s") => (n === 1 ? one : many);
 type L = readonly string[];
 
-export const domaineFr = {
+export const domaineFr = typographie({
   ...jeuFr,
   colon: " : ", lang: "fr", name: "Le Domaine", tag: "Chaque soir, le Domaine se referme tout seul. Prépare ton plan, et sors avant l'aube.",
   ranks: ["Bonnet de nuit", "Pied léger", "Guette-lune", "Porte-lanterne", "Passe-muraille", "Gant de velours", "Phalène"] as L,
@@ -44,7 +45,7 @@ export const domaineFr = {
   end: {
     win: "Dehors", lose: "Raccompagnés", loseSolo: "Raccompagné au salon", draw: "Égalité", points: "points", xp: (n: number) => `${n} XP`, merit: (n: number) => `${n} point${s(n)} de nuit`, rankUp: (r: string) => `Nouveau titre : ${r}`, review: "Les notions vues", right: (a: number, b: number) => `${a} juste${s(a)} sur ${b}`, lesson: "Revoir la leçon", again: "Rejouer", other: "Autre mode", table: "Le groupe", trace: "Ce qu'il en reste", loseNote: "Une nuit manquée rapporte quand même : ce que tu as revu reste.", rest: "Tu joues depuis un bon moment. Une pause aide à retenir ce que tu viens d'apprendre.",
   },
-};
+});
 
 export const domaineEn: typeof domaineFr = {
   ...jeuEn,

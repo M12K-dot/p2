@@ -70,7 +70,7 @@ function Collecte({ w, d, set, t, brief, sub, n }: Panel<domaine.CollecteView>) 
   const worth = m.notes.reduce((p, c) => p + c, 0) + w.trio * Math.min(...m.notes.map((k) => Math.min(3, Math.floor(k)))), row = (i: number) => t.mots.fenetre(3 - Math.floor(i / 4), (i % 4) + 1);
   return (
     <>
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">{a.notes}{t.colon}{m.notes.map((k, i) => <span key={i}>{n(k)} {t.mots.infosPl[i]}</span>)}</p>
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">{a.notes}{t.colon}{m.notes.map((k, i) => <span key={i}>{n(k)} {(t.lang === "fr" ? k < 2 : k === 1) ? t.mots.infos[i]!.replace(/^\S+ /, "") : t.mots.infosPl[i]}</span>)}</p>
       <Jauge part={m.attention / w.attentionMax} tint="#ef5b4c" label={cap(t.hud.attention(m.attention, w.attentionMax))} />
       {x ? (
         <><Detail icon={(["plan", "horaire", "cle"] as const)[x.kind]} title={cap(row(at!))} sub={sub(x)}>{pres ? a.nearHint(n(x.worth * 2), w.close) : a.farHint(n(x.worth), w.far)}{w.doubt.includes(at! % 4) ? ` ${a.doubt(w.watch)}` : ""}</Detail>

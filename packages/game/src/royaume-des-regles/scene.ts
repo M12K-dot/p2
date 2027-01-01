@@ -106,12 +106,12 @@ export abstract class RegleScene extends Phaser.Scene {
   protected hot(x: number, y: number, w: number, h: number, choice: unknown) { if (!this.m.can) return; const z = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(900); z.on("pointerdown", () => { this.o.sound("bois"); this.o.onPick(choice); }); }
   /** La table, rangée au bas de la scène. `note` : l'étiquette sous le pion, ou sa seconde ligne. */
   protected rang(y: number, h: number, o: { max?: number; note?: (s: RegleSeat) => string | null; hot?: (s: RegleSeat) => unknown; vise?: (s: RegleSeat) => boolean; x?: number; w?: number; flou?: (s: RegleSeat) => boolean } = {}): Map<number, { x: number; y: number; h: number; img: Img }> {
-    const all = this.m.seats, W = o.w ?? this.W, x0 = o.x ?? 0, lh = this.ts(9.5, 13) * 1.62, per = Math.min(all.length, o.max ?? Math.max(4, Math.floor(W / this.ts(56, 88)))), rows = Math.ceil(all.length / per), size = rows > 1 ? h / (1 + (rows - 1) * 0.5) : h, out = new Map<number, { x: number; y: number; h: number; img: Img }>();
+    const all = this.m.seats, W = o.w ?? this.W, x0 = o.x ?? 0, lh = this.ts(9.5, 13) * 1.62, per = Math.min(all.length, o.max ?? Math.max(4, Math.floor(W / (all.length > 12 ? this.ts(46, 88) : this.ts(56, 88))))), rows = Math.ceil(all.length / per), foule = rows > 1, pas = h / rows, size = foule ? pas * 1.06 : h, out = new Map<number, { x: number; y: number; h: number; img: Img }>();
     all.forEach((s, i) => {
-      const r = Math.floor(i / per), n = Math.min(per, all.length - r * per), gap = Math.min(size * 1.02, (W - 8) / per), x = x0 + W / 2 + ((i % per) - (n - 1) / 2) * gap, b = y - lh * 0.5 - (rows - 1 - r) * size * 0.5, d = 400 + r * 10, note = o.note?.(s) ?? null;
+      const r = Math.floor(i / per), n = Math.min(per, all.length - r * per), gap = foule ? (W - 8) / per : Math.min(size * 1.02, (W - 8) / per), x = x0 + W / 2 + ((i % per) - (n - 1) / 2) * gap, b = y - lh * 0.5 - (rows - 1 - r) * pas, d = 400 + r * 10, note = o.note?.(s) ?? null;
       this.ombrePied(x, b - size * 0.05, size * 0.6).setDepth(d - 1); const img = this.pion(s, x, b, size).setDepth(d); if (o.flou?.(s)) img.setAlpha(0.55); out.set(s.i, { x, y: b - size * 0.62, h: size, img }); this.places.set(s.i, { x, y: b - size * 1.02 });
       if (o.vise?.(s)) this.vise(x, b - size * 0.5, size * 0.42, d - 1);
-      this.plaque(x, b - lh * 0.12, note === null ? (s.me ? this.m.words.you : s.short) : note, { size: this.ts(9.5, 13), max: gap - 2, bg: s.me ? C.citron : this.enCamps() ? (s.team ? C.brique : C.lagon) : C.violet }).setDepth(d + 5);
+      this.plaque(x, b - lh * 0.12, note === null ? (s.me ? this.m.words.you : s.short) : note, { size: foule ? this.ts(8.5, 12) : this.ts(9.5, 13), max: gap - 2, bg: s.me ? C.citron : this.enCamps() ? (s.team ? C.brique : C.lagon) : C.violet }).setDepth(d + 5);
       const c = o.hot?.(s); if (c) this.hot(x - gap / 2, b - size, gap, size, c);
     });
     return out;

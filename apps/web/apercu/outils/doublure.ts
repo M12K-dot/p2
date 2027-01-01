@@ -14,4 +14,4 @@ async function double(el: HTMLElement, m: M, o: Options3D): Promise<Volume<M>> {
   };
 }
 // le nom de la fonction change d'un univers à l'autre
-export { double as monteFurtif, double as monteUnivers };
+export { double as monteFurtif, double as monteUnivers, double as monteAcademie };

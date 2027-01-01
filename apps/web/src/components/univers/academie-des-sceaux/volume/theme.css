@@ -16,6 +16,9 @@
 .academie-volume .cachet[aria-pressed="true"] { color: #171003; background: var(--v-accent); box-shadow: none; }
 .academie-volume .cachet.plein { font-size: 1.35rem; color: #fff6e4; background: var(--v-vif); box-shadow: inset 0 0 0 2px var(--v-accent), inset 0 0 0 5px #a62a1f, inset 0 0 0 6px rgb(242 207 122 / 0.45); } .academie-volume .cachet:disabled { opacity: 0.45; }
 
+/* Une rangée de choix : un dessin, un mot. */
+.academie-volume .jeton { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 3rem; padding: 0.3rem 0.55rem; border-radius: 1rem; text-align: left; font-size: 0.84rem; font-weight: 600; line-height: 1.08; color: var(--v-clair); background: rgb(4 14 15 / 0.82); box-shadow: inset 0 0 0 1px rgb(242 207 122 / 0.45); } .academie-volume .jeton[aria-pressed="true"] { color: #171003; background: var(--v-accent); box-shadow: none; } .academie-volume .jeton:disabled { opacity: 0.4; } @media (max-width: 420px) { .academie-volume .jeton { font-size: 0.76rem; gap: 0.3rem; padding-inline: 0.4rem; } }
+
 /* La question : une page claire qui monte devant les bougies. */
 .academie-volume .fiche { border-radius: 1.6rem 1.6rem 0 0; } @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .academie-volume .fiche { border-radius: 1.8rem 0 0 1.8rem; } }
 .academie-volume .fiche :focus-visible { outline-color: var(--lagune); }
@@ -24,6 +27,7 @@
 .academie-volume .dit { text-shadow: 0 0 0.08em #0008, 0 0.05em 0.35em #000c; letter-spacing: -0.03em; } .academie-volume .dit.mien { font-size: clamp(3.2rem, 15vw, 5.6rem); } .academie-volume .dit.double { font-size: clamp(4rem, 20vw, 7.6rem); color: #fff2c4; animation-duration: 1.45s; }
 .academie-volume .dit.groupe { color: var(--v-accent); } .academie-volume .dit.rate b { background: none; rotate: 0deg; padding: 0; color: #d9e2dc; } .academie-volume .dit.rate { text-shadow: 0 0 0.5em #000, 0 0 0.15em #000; } .academie-volume .dit.tenu b { border-radius: 1rem; background: rgb(4 9 10 / 0.86); }
 .academie-volume .dit.signe { font-size: 1.5rem; color: #ffd9a8; animation-duration: 1.6s; } .academie-volume .dit.nourri { font-size: clamp(2.2rem, 11vw, 3.6rem); color: #d9c4ff; } .academie-volume .dit.calme { font-size: clamp(2.2rem, 11vw, 3.8rem); color: var(--v-accent); }
+.academie-volume .dit.gain { font-size: clamp(2.8rem, 13vw, 5rem); color: var(--v-accent); } .academie-volume .dit.perte { font-size: clamp(2.4rem, 11vw, 4rem); color: var(--v-alerte); } .academie-volume .dit.mot { font-size: clamp(1.7rem, 8vw, 3rem); color: #fff2c4; animation-duration: 1.5s; }
 .academie-volume .compte { text-align: center; text-wrap: balance; padding-inline: 1rem; font-size: clamp(3.6rem, 17vw, 9rem); line-height: 1; letter-spacing: -0.04em; text-shadow: 0 0 0.5em #000, 0 0 0.12em #0009; }
 .academie-volume .fin .galet { --citron: #f2cf7a; }
 

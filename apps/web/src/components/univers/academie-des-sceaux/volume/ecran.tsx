@@ -5,6 +5,7 @@ import type { DitAcademie } from "@p2/game/src/academie-3d/types";
 import type { Options3D, Volume } from "@p2/game/src/trois-d/types";
 import { Countdown } from "@/components/arena/countdown";
 import { useLocale } from "@/i18n/client";
+import { MOTS } from "@/i18n/univers-academie-volume";
 import { useA } from "@/i18n/univers-academie-client";
 import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
@@ -12,7 +13,7 @@ import type { MatchView } from "@/server/univers/service";
 import { Bande, EcranVolume, auClavier } from "../../volume/ecran";
 import { aVise, saitViser, type ImageVoulue } from "../../volume/image";
 import { Son, useAmbiance } from "../ambiance";
-import { Eleve } from "../art";
+import { Art, Eleve } from "../art";
 import type { Draft } from "../lignes";
 import { hud } from "../narration";
 import type { StageRef } from "../stage";
@@ -33,11 +34,11 @@ export function EcranAcademie(p: Props) {
   // pendant le récit, la jauge baisse à chaque coup qui porte, pas après
   useEffect(() => { if (!p.hold) setPerte(0); }, [p.hold]);
   const sujet = useCallback((c: string) => shortSubject(c, v.subjects[c] ?? c, lang), [v.subjects, lang]);
-  const c = useMemo((): Ecrit => ({ v, head, d: p.draft, t, sujet, souris, lecon: (x) => [v.subjects[x.subject] ?? x.subject, x.topic].filter(Boolean).join(", "), nom: (i) => (i === v.me ? t.play.you : v.seats[i]!.short) }), [v, head, p.draft, t, sujet, souris]);
-  const points = mode.points(c), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], jauge = mode.jauge?.(c, perte), infos = jauge ? [] : hud(head, t), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
+  const c = useMemo((): Ecrit => ({ v, head, d: p.draft, t, sujet, souris, m: MOTS[lang === "en" ? "en" : "fr"], lecon: (x) => [v.subjects[x.subject] ?? x.subject, x.topic].filter(Boolean).join(", "), nom: (i) => (i === v.me ? t.play.you : v.seats[i]!.short) }), [v, head, p.draft, t, sujet, souris, lang]);
+  const points = mode.points(c), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], rang = mode.rang?.(c) ?? [], jauge = mode.jauge?.(c, perte), charge = mode.charge?.(c) ?? k.load, infos = jauge ? [] : hud(head, t), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
   const peut = v.step === "choose" && !p.busy && !p.hold && !p.pending, suspens = p.pending && v.step === "choose" && vise !== null, prets = v.seats.filter((s) => s.ready).length;
   const joue = (d: Draft) => { if (peut && d) p.joue(d); }, choisit = (i: number) => { a.play("geste"); p.set(points[i]!.choix); };
-  const dire = (x: { sorte: string; n?: number; qui?: number }) => { const s = x.sorte as DitAcademie, coup = s === "degats" || s === "mien" || s === "double"; if (coup) setPerte((n) => n + (x.n ?? 0)); else if (s === "nourri") setPerte((n) => n - (x.n ?? 0)); return mode.dire?.({ ...x, sorte: s }, c) ?? (coup ? `−${x.n ?? 0}` : s === "groupe" ? k.group(x.n ?? 2) : s === "rate" ? t.play.ko : s === "tenu" ? t.held : ""); };
+  const dire = (x: { sorte: string; n?: number; qui?: number }) => { const s = x.sorte as DitAcademie, coup = s === "degats" || s === "mien" || s === "double"; if (coup) setPerte((n) => n + (x.n ?? 0)); else if (s === "nourri") setPerte((n) => n - (x.n ?? 0)); return mode.dire?.({ ...x, sorte: s }, c) ?? (coup ? `−${x.n ?? 0}` : s === "groupe" ? k.group(x.n ?? 2) : s === "rate" ? t.play.ko : s === "tenu" ? t.held : s === "gain" ? `+${x.n ?? 0}` : s === "perte" ? `−${x.n ?? 0}` : ""); };
   return (
     <EcranVolume theme="academie-volume" ref={p.ref as never} peut={peut} raconte={p.busy} suspens={suspens} finie={p.done} recit={p.report.join(" ")} question={p.asking ? p.sheet : null} ficheRef={p.sheetRef} fin={p.finish} decompte={p.counting ? t.count : null} onCompte={p.onCounted} onMot={(_, dernier) => a.play(dernier ? "gong" : "compte")}
       onTouche={(e, can) => { if (!can) return; const i = auClavier(e, points, vise); if (i !== null) choisit(i); }}
@@ -57,8 +58,9 @@ export function EcranAcademie(p: Props) {
         <div style={{ "--teinte": choisi?.teinte ?? "var(--v-accent)" } as CSSProperties}>
           {p.signals}
           {v.relayed ? <p className="mb-1 text-[var(--v-accent)]">{t.play.relayed}</p> : null}
-          <div className="min-h-[4.9rem] leading-snug" aria-live="polite">{choisi ? <><p className="ample text-2xl text-[var(--teinte)]">{choisi.titre}</p>{choisi.sous ? <p className="mt-0.5 line-clamp-2 text-[0.95rem]">{choisi.sous}</p> : null}{choisi.note ? <p className="text-sm text-[#cfe0d6]">{choisi.note}</p> : null}</> : <><p className="ample text-2xl">{k.choose}</p>{mode.invite && (aide || head.round <= 1) ? <p className="mt-0.5 text-[0.95rem]">{mode.invite(c)}</p> : null}</>}</div>
+          <div className="min-h-[4.9rem] leading-snug" aria-live="polite">{choisi ? <><p className="ample text-2xl text-[var(--teinte)]">{choisi.titre}</p>{choisi.sous ? <p className="mt-0.5 line-clamp-2 text-[0.95rem]">{choisi.sous}</p> : null}{choisi.note ? <p className="text-sm text-[#cfe0d6]">{choisi.note}</p> : null}</> : <><p className="ample text-2xl">{mode.vide?.(c) ?? k.choose}</p>{mode.invite && (aide || head.round <= 1) ? <p className="mt-0.5 text-[0.95rem]">{mode.invite(c)}</p> : null}</>}</div>
           {p.alert}
+          {rang.length ? <div role="group" className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${rang.length > 4 ? 3 : rang.length}, minmax(0, 1fr))` }}>{rang.map((o) => <button key={o.key} type="button" className="jeton" aria-pressed={o.on} disabled={o.off} aria-label={[o.label, o.note].filter(Boolean).join(". ")} onClick={() => { a.play("geste"); p.set(o.choix); }}>{o.icone ? <Art svg={o.icone} className="w-7 shrink-0" /> : null}<span className="min-w-0">{o.label}</span></button>)}</div> : null}
           <div className="mt-2.5 flex items-stretch gap-2.5">
             {ordres.map((o) => <button key={o.key} type="button" className="cachet" aria-pressed={o.on} disabled={o.off} onClick={() => { a.play("geste"); p.set(o.on ? null : o.choix); }}>{o.label}{o.note ? <span className="block text-xs font-normal opacity-80">{o.note}</span> : null}</button>)}
             <button type="button" data-valider className="cachet plein flex-1" disabled={!p.complet} onClick={() => joue(p.draft)}>{mode.bouton(c)}</button>
@@ -68,7 +70,7 @@ export function EcranAcademie(p: Props) {
       attente={<div>{p.signals}<p className="ample text-xl">{v.step === "watch" ? t.play.watch : v.step === "out" ? t.play.out : t.play.wait}</p>{v.seats.length > 1 ? <p className="mt-0.5 text-[0.95rem]">{t.play.ready(prets, v.seats.length)}</p> : null}<ul className="mt-2 flex gap-2 overflow-x-auto pb-1">{v.seats.slice(0, 24).map((s) => <li key={s.i} className={cn("w-12 shrink-0 text-center text-[0.72rem] leading-tight transition-opacity", s.ready ? "" : "opacity-40")}><Medaillon v={v} i={s.i} on={s.ready} />{s.me ? t.play.you : s.short}</li>)}</ul></div>}
       chargement={(part) => <><p className="ample text-center text-[clamp(2.2rem,10.5vw,4.6rem)]">{v.modeName}</p>
         <ul className="flex flex-wrap justify-center gap-3">{[...v.seats].sort((x, y) => Number(y.me) - Number(x.me)).slice(0, 6).map((s) => <li key={s.i} className="w-14 text-center text-xs sm:w-16"><Medaillon v={v} i={s.i} on={s.me} />{s.me ? t.play.you : s.short}</li>)}</ul>
-        <div className="w-full max-w-xs text-center"><Bande part={part} label={k.load} role="progressbar" /><p className="mt-3">{k.load}</p></div></>}
+        <div className="w-full max-w-xs text-center"><Bande part={part} label={charge} role="progressbar" /><p className="mt-3">{charge}</p></div></>}
     />
   );
 }

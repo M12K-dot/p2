@@ -1,4 +1,4 @@
-import { Color, Group, Mesh, MeshBasicMaterial, Vector3, type Material } from "three";
+import { Color, Group, Mesh, MeshBasicMaterial, Vector3, type BufferGeometry, type Material } from "three";
 import { LUMIERE } from "../academie-des-sceaux/trait";
 import type { Pieces } from "../trois-d/lire";
 import { MOBILE, REFLETE } from "../trois-d/rendu";
@@ -14,6 +14,8 @@ export class Sceau {
     const m = (n: string, x: Material) => { const q = new Mesh(outils.geo[n]!, x); q.layers.enable(REFLETE); if (mobile) q.layers.enable(MOBILE); return q; }; this.feu = new MeshBasicMaterial({ toneMapped: false }); this.signe = m(`glyphe-${k}`, this.feu); this.anneau = m("anneau", mat); this.cercle = m("cercle", mat); this.d = disque(this.c, temps); this.d.m.layers.enable(REFLETE); this.d.m.position.z = -0.03; this.g.add(this.anneau, this.cercle, this.signe, this.d.m); this.devient(k);
   }
   devient(k: number) { this.k = k; this.signe.geometry = this.outils.geo[`glyphe-${k}`]!; this.c.copy(TEINTES[k]!); }
+  /** Un autre signe que les cinq sceaux : une technique, une loi, une épreuve. */
+  montre(g: BufferGeometry, c: Color) { this.signe.geometry = g; this.c.copy(c); }
   /** Posé d'un coup. */
   place(v: Vector3, r: number) { this.g.position.copy(v); this.vers.copy(v); this.taille = this.t = r; this.g.scale.setScalar(r); }
   get lueur() { return this.e; }

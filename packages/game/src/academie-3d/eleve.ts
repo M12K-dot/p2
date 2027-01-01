@@ -22,8 +22,8 @@ const s = (q: number, a = 1) => Math.sin(q * a), sm = (k: number) => k * k * (3 
  */
 export class Exorciste extends Personnage {
   readonly mat: MeshStandardMaterial; private cape: Mesh; private robe: Mesh; private rx = new Ressort(0, 46, 6); private rz = new Ressort(0, 40, 5); private dx = new Vector3(); private m: { k: number }; readonly corps_: ReturnType<typeof carrure>; /** Souffle qui prend les étoffes. */ vent = 0;
-  constructor(p: Pieces, look: StudentLook, c: Commun, fin: boolean, readonly i: number, hausse = 1) {
-    const m = { k: 0 }, K = carrure(look), B = K.garcon ? "-b" : "", e = look.eyes % 4, mk = look.mark % 5, [v, l] = CAPE[look.outfit % 5]!, mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(l), new Color(PEAU[look.skin % 4])] });
+  constructor(p: Pieces, look: StudentLook, c: Commun, fin: boolean, readonly i: number, hausse = 1, equipe?: readonly [string, string]) {
+    const m = { k: 0 }, K = carrure(look), B = K.garcon ? "-b" : "", e = look.eyes % 4, mk = look.mark % 5, [v, l] = equipe ?? CAPE[look.outfit % 5]!, mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(l), new Color(PEAU[look.skin % 4])] });
     const P: Record<string, Posture> = {
       // au repos : les paumes ouvertes devant soi, comme on présente une lampe
       pret: (o, { t, phase }) => { o.suit = 0.55; o.tangue = 0.02; o.coudes = 0.55; const y = 0.13 + s(t * 1.3 + phase) * 0.008; o.mg.set(-0.2, y, 0.3); o.md.set(0.2, y, 0.3); o.ag.set(0.3, 1, 0); o.ad.set(-0.3, 1, 0); },
@@ -38,6 +38,21 @@ export class Exorciste extends Personnage {
       // raté : la lumière lui file entre les doigts, il secoue la main
       rate: (o, { q }) => { o.suit = 0.5; o.tangue = 0.12; o.tete = [0.24, Math.sin(q * 11) * 0.16 * Math.exp(-q * 2), 0]; o.coudes = 0.7; o.mg.set(-0.13, 0.22, 0.3); o.md.set(0.15 + Math.sin(q * 26) * 0.035 * Math.exp(-q * 2.4), 0.25, 0.3); o.ag.set(0.5, 1, 0); o.ad.set(-0.5, 1, 0); },
       garde: (o, { t }) => { o.suit = 0.7; o.tangue = 0.2; o.recul = -0.1; o.coudes = 0.9; o.mg.set(0.07, 0.5 + s(t * 22) * 0.005, 0.27); o.md.set(-0.07, 0.43, 0.31); o.ag.set(0, 0.4, 1); o.ad.set(0, 0.4, 1); o.tete = [0.22, 0, 0]; },
+      // viser : le bras gauche tendu vers la cible, la main droite recule la lumière comme une corde
+      bande: (o, { t }) => { const k = sm(Math.min(1, m.k)); o.suit = 0.9; o.lacet = 0.42 * k; o.tangue = -0.04 * k; o.coudes = 0.9; o.mg.set(-0.1, 0.42, 0.5); o.md.set(0.1 + 0.16 * k, 0.43, 0.42 - 0.44 * k + s(t * 23) * 0.004 * k); o.ag.set(0, 1, 0); o.ad.set(0, 1, 0); o.pieds = [new Vector3(-0.1, 0.08, 0.16), new Vector3(0.12, 0.08, -0.2)]; },
+      decoche: (o, { q }) => { const k = Math.min(1, q / 0.1); o.suit = 0.9; o.vif = true; o.lacet = 0.34; o.tangue = 0.05; o.coudes = 0.9; o.mg.set(-0.1, 0.43, 0.53); o.md.set(0.26 + 0.1 * k, 0.45 + 0.08 * k, -0.06 - 0.18 * k); o.ag.set(0, 1, 0); o.ad.set(0, 1, 0); o.pieds = [new Vector3(-0.1, 0.08, 0.16), new Vector3(0.12, 0.08, -0.2)]; },
+      // lancer par-dessus l'épaule
+      recule: (o) => { const k = sm(Math.min(1, m.k)); o.suit = 0.8; o.lacet = 0.5 * k; o.tangue = -0.1 * k; o.coudes = 0.7; o.mg.set(-0.18, 0.3 + 0.16 * k, 0.36); o.md.set(0.2 + 0.06 * k, 0.3 + 0.46 * k, 0.3 - 0.5 * k); o.ad.set(0, 1, 0); },
+      jette: (o, { q }) => { const k = Math.min(1, q / 0.13); o.suit = 0.8; o.vif = true; o.lacet = 0.5 - k * 0.95; o.tangue = 0.24 * k; o.mg.set(-0.2, 0.34 - 0.2 * k, 0.3 - 0.2 * k); o.md.set(0.26 - 0.1 * k, 0.76 - 0.34 * k, -0.2 + 0.7 * k); o.pieds = [new Vector3(-0.1, 0.08, 0.24), new Vector3(0.1, 0.08, -0.22)]; },
+      // dénouer, recoudre : les mains vont et viennent devant soi
+      noue: (o, { t }) => { const k = 0.3 + m.k * 0.7, w = t * 13; o.suit = 0.85; o.tangue = 0.12; o.coudes = 0.75; o.tete = [0.12, 0, 0]; o.mg.set(-0.11 - s(w) * 0.07 * k, 0.36 + Math.cos(w) * 0.05 * k, 0.36); o.md.set(0.11 + s(w + 1.6) * 0.07 * k, 0.36 - Math.cos(w + 1.6) * 0.05 * k, 0.36); o.ag.set(0.4, 0.8, 0.3); o.ad.set(-0.4, 0.8, 0.3); },
+      // tenir un objet à deux mains devant le cœur
+      tientObjet: (o, { t }) => { o.suit = 0.5; o.tangue = -0.02; o.coudes = 0.6; const y = 0.24 + s(t * 1.7) * 0.008; o.mg.set(-0.13, y, 0.29); o.md.set(0.13, y, 0.29); o.ag.set(0.3, 1, 0); o.ad.set(-0.3, 1, 0); },
+      brandit: (o, { q, t }) => { const k = sm(Math.min(1, q * 2.4)); o.suit = 0.2; o.tangue = -0.1 * k; o.coudes = 0.5; o.tete = [-0.16 * k, 0, 0]; o.mg.set(-0.14, 0.24 + 0.56 * k, 0.28 - 0.08 * k); o.md.set(0.14, 0.24 + 0.56 * k + s(t * 2) * 0.01, 0.28 - 0.08 * k); o.ag.set(0, 1, 0); o.ad.set(0, 1, 0); },
+      // touché : il recule d'un pas, un bras devant le visage
+      touche: (o, { q }) => { const k = Math.exp(-q * 2.6); o.suit = 0.5; o.recul = -0.24 * k; o.tangue = -0.3 * k + 0.04; o.coudes = 0.8; o.tete = [-0.1 * k, 0.2 * k, 0]; o.mg.set(-0.12, 0.34 + 0.2 * k, 0.3); o.md.set(0.2 + 0.12 * k, 0.2, 0.1); },
+      // assis par terre, il souffle
+      souffle: (o, { t }) => { o.acc = 1.75; o.suit = 0.2; o.tangue = 0.16 + s(t * 2.6) * 0.03; o.tete = [0.2, 0, 0]; o.coudes = 0.3; o.mg.set(-0.22, 0.02, 0.2); o.md.set(0.22, 0.02, 0.2); },
       joie: (o, { q, phase }) => { o.suit = 0; o.tangue = -0.07; o.roulis = Math.sin(q * 2.6 + phase) * 0.035; o.coudes = 0.6; o.tete = [-0.1, 0, Math.sin(q * 2.6 + phase) * 0.06]; const k = Math.min(1, q * 2.2), w = Math.sin(q * 5.2 + phase); o.mg.set(-0.3 - 0.12 * k, 0.2 + 0.6 * k + w * 0.02, 0.12); o.md.set(0.3 + 0.12 * k, 0.2 + 0.6 * k - w * 0.02, 0.12); o.ag.set(0, 0.2, 1); o.ad.set(0, 0.2, 1); },
       salue: (o, { q }) => { const k = sm(Math.min(1, q * 1.8)); o.suit = 0; o.tangue = 0.42 * k; o.coudes = 0.8; o.mg.set(-0.025, 0.3, 0.2); o.md.set(0.025, 0.3, 0.2); o.ag.set(0, 0.8, 0.6); o.ad.set(0, 0.8, 0.6); o.tete = [0.3 * k, 0, 0]; },
       las: (o) => { o.suit = 0.1; o.tangue = 0.17; o.coudes = 0.35; o.tete = [0.34, 0, 0]; o.mg.set(-0.21, -0.1, 0.14); o.md.set(0.21, -0.1, 0.14); },

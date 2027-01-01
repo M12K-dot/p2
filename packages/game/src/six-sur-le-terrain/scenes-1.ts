@@ -8,7 +8,7 @@ import { attend, ballon, dit, plus, qui, rates, reussites, son, teinte, type Lie
 
 const POSTE = ["p0", "p1", "p2", "p3", "p4", "p5"] as const, FORME = ["f0", "f1", "f2", "f3", "f4", "f5"] as const, GESTE = ["g0", "g1", "g2", "g3", "g4"] as const;
 /** Où se tient chaque poste sur un demi-terrain : colonne, puis rang (0 : au filet). */
-const PLACE: readonly (readonly [number, 0 | 1])[] = [[0.84, 1], [0.52, 1], [0.2, 1], [0.5, 0], [0.17, 0], [0.83, 0]];
+const PLACE: readonly (readonly [number, 0 | 1])[] = [[0.9, 1], [0.62, 1], [0.33, 1], [0.46, 0], [0.13, 0], [0.78, 0]];
 const ATTITUDE: readonly Pose[] = ["attend", "pret", "attend", "attend", "pret", "attend"], ACTION: readonly Pose[] = ["sert", "releve", "passe", "bloque", "bloque", "frappe"];
 
 export const roles: Scene = {
@@ -25,7 +25,7 @@ export const roles: Scene = {
       const q = w.poste[s.i]!; if (q < 0) continue; const [cx, r] = PLACE[q]!, eux = p.camp(s.team) === 1, x = eux ? W * (0.5 + (0.5 - cx) * 0.66) : W * cx, y = eux ? net - S * (r ? 0.12 : 0.01) : S * (r ? 0.97 : 0.68);
       if (p.m.seats.some((o) => o.i !== s.i && w.poste[o.i] === q && o.team === s.team && (o.me || (!s.me && o.i < s.i)))) { p.situe(s.i, { x, y: y - jh * 0.6 }); continue; }
       p.joueur(s, x, y, eux ? jh * (r ? 0.46 : 0.56) : jh * (r ? 1 : 0.84), { pose: ATTITUDE[q]!, gauche: eux ? x > W / 2 : cx > 0.6, z: eux ? (r ? 110 : 130) : r ? 320 : 220 });
-      if (!eux) p.mot(`n${s.i}`, s.me ? `${p.mots.toi} : ${p.mots[POSTE[q]!]}` : p.mots[POSTE[q]!], x, r ? y - 5 : y - jh * 0.9, p.t(10, 13), { fond: s.me ? E.jaune : E.encre, c: s.me ? E.encre : "#ffffff", max: W * 0.32, z: r ? 330 : 230 });
+      if (!eux) p.mot(`n${s.i}`, s.me ? `${p.mots.toi}${p.mots.deux}${p.mots[POSTE[q]!]}` : p.mots[POSTE[q]!], x, y - 5, p.t(10, 13), { fond: s.me ? E.jaune : E.encre, c: s.me ? E.encre : "#ffffff", max: W * 0.3, z: r ? 332 : 331 });
     }
   },
   raconte(p, ev) {
@@ -58,16 +58,16 @@ export const passe: Scene = {
       if (!n) p.mot("att", "…", W / 2, S * 0.3, z * 2); return;
     }
     const a = { x: xa + jh * 0.2, y: sol - jh * 0.82 }, b = { x: xb - jh * 0.2, y: sol - jh * 0.7 }, sujet = k?.sujet ?? 0, haut = k?.hauteur;
-    w.menu.forEach((x, i) => { const cw = W / 3 - 6, ch = p.t(38, 56), cx = (W / 3) * (i + 0.5), cy = ch / 2 + 4, on = k?.sujet === i; p.box(`s${i}`, cx - cw / 2, cy - ch / 2, cw, ch, on ? E.jaune : E.encre, { z: 350 }); p.txt(`s-t${i}`, p.sujet(x), cx, cy - z * 0.66, z, { c: on ? E.encre : "#ffffff", max: cw - 8, z: 351 }); p.txt(`s-m${i}`, x.coeur ? `♥ ${plus(w.plus)}` : p.matiere(x.subject), cx, cy + z * 0.8, z * 0.95, { c: on ? E.encre : x.coeur ? E.jaune : E.ciel, max: cw - 8, z: 351 }); p.touche(cx, cy, W / 3, ch, { sujet: i, hauteur: haut ?? w.mini }); });
+    w.menu.forEach((x, i) => { const cw = W / 3 - 6, ch = p.t(38, 56), cx = (W / 3) * (i + 0.5), cy = ch / 2 + 4, on = k?.sujet === i; p.box(`s${i}`, cx - cw / 2, cy - ch / 2, cw, ch, on ? E.jaune : E.encre, { z: 350 }); p.txt(`s-t${i}`, p.sujet(x), cx, cy - z * 0.66, z, { c: on ? E.encre : "#ffffff", max: cw - 8, z: 351 }); p.txt(`s-m${i}`, x.coeur ? `${p.mots.prefere} ${plus(w.plus)}` : p.matiere(x.subject), cx, cy + z * 0.8, z * 0.95, { c: on ? E.encre : x.coeur ? E.jaune : E.ciel, max: cw - 8, z: 351 }); p.touche(cx, cy, W / 3, ch, { sujet: i, hauteur: haut ?? w.mini }); });
     for (const h of [0, 1, 2]) {
       if ((h === 2 && !w.rythme) || h < w.mini) continue; const { m } = arc(h, a, b, S), on = haut === h, y = Math.max(p.t(64, 92) + h * 2, m.y); for (const t of [0.12, 0.24, 0.36, 0.64, 0.76, 0.88]) { const u = 1 - t, cy = 2 * y - (a.y + b.y) / 2; p.img(`pt${h}-${t}`, on ? "point:r" : "point", () => point(on ? E.rouge : E.encre), u * u * a.x + 2 * u * t * W / 2 + t * t * b.x, u * u * a.y + 2 * u * t * cy + t * t * b.y, { h: on ? 9 : 6, z: 160, a: on ? 1 : 0.4 }); }
-      p.mot(`h${h}`, `${p.mots[HAUTE[h]!]} ${plus(w.vaut[h])}`, W / 2, y, p.t(13, 18), { fond: on ? E.jaune : E.encre, c: on ? E.encre : "#ffffff", z: 360 }); if (w.menu.length) p.touche(W / 2, y, W * 0.36, p.t(36, 48), { sujet, hauteur: h }, true);
+      p.mot(`h${h}`, `${p.mots[HAUTE[h]!]} ${plus(w.vaut[h])}`, W / 2, y, p.t(13, 18), { fond: on ? E.rouge : E.encre, c: "#ffffff", z: 360 }); if (w.menu.length) p.touche(W / 2, y, W * 0.36, p.t(36, 48), { sujet, hauteur: h }, true);
     }
     if (w.recu) p.mot("recu", `${w.recu.hauteur === null ? p.mots.secours : p.mots.recuPasse} ${plus(w.recu.vaut)}`, W / 2, sol - z * 0.9, z, { fond: w.recu.coeur ? E.rouge : E.papier, c: w.recu.coeur ? "#ffffff" : E.encre, max: W * 0.5, z: 361 });
     if (w.rythme && autre) p.mot("rythme", p.mots.rythme, xb, sol - jh * 1.04, z * 0.95, { fond: E.vert });
   },
   raconte(p, ev) {
-    const w = p.m.world as six.PasseView; if (w.phase === "coeur") return [son("semelle"), ...ev.filter((e) => e.k === "coeur").map((e) => dit(p.chez(e.s), `♥ ${p.matiere(e.x ?? "")}`, { avec: true })), attend(600)];
+    const w = p.m.world as six.PasseView; if (w.phase === "coeur") return [son("semelle"), ...ev.filter((e) => e.k === "coeur").map((e) => dit(p.chez(e.s), p.matiere(e.x ?? ""), { avec: true })), attend(600)];
     const nous = Math.floor((p.moi?.i ?? 0) / 2);
     return [...rates(p, ev), ...reussites(p, ev, ["frappe", "secours"], (e, moi): Temps[] => {
       const chez = p.chez(e.s), pp = ev.find((x) => x.k === "passe" && x.s === e.s); if (e.t !== nous) return [dit(chez, plus(e.n), { ...teinte(p, e.s), taille: p.t(12, 15), avec: true }), attend(110)];
@@ -83,7 +83,7 @@ export const combinaison: Scene = {
     const c = [0, 1, 2].map((i): readonly [number, number, number, number] => [g + i * (cw + g), cy, cw, ch]); p.fond("cases", (a, b) => L.cases(a, b, c));
     c.forEach(([x, y, a, b], i) => {
       const q = suite[i], sur = i < w.chaine.length, cx = x + a / 2; p.mot(`mes${i}`, p.mots[TEMPS[i]!], x + 2, y, z * 0.95, { ox: 0, fond: E.encre, c: E.jaune, z: 210 }); if (q === undefined) { p.gros(`v${i}`, "?", cx, y + b * 0.54, b * 0.32, { c: E.voile, sous: null, z: 120 }); return; }
-      p.img(`c${i}`, `geste:${q}`, geste(q), cx, y + b * 0.5, { h: Math.min(b * 0.8, a * 0.92), z: 130, a: sur ? 1 : 0.62 }); p.gros(`v${i}`, plus(v[i]), x + a - 6, y + b - p.t(18, 28), p.t(22, 36), { ox: 1, c: sur ? E.encre : E.magenta, z: 220, max: a * 0.6 }); p.mot(`g${i}`, p.mots[GESTE[q]!], cx, y + b - 2, z, { fond: sur ? E.encre : E.magenta, max: a, z: 215 });
+      p.img(`c${i}`, `geste:${q}`, geste(q), cx, y + b * 0.5, { h: Math.min(b * 0.8, a * 0.92), z: 130, a: sur ? 1 : 0.62 }); p.gros(`v${i}`, q === 2 ? "×2" : plus(v[i]), x + a - 6, y + b - p.t(18, 28), p.t(22, 36), { ox: 1, z: 220, max: a * 0.6 }); p.mot(`g${i}`, p.mots[GESTE[q]!], cx, y + b - 2, z, { fond: sur ? E.encre : E.magenta, max: a, z: 215 });
     });
     if (suite.length === 3) p.gros("total", `= ${v.reduce((a, b) => a + b, 0)}`, W / 2, cy + ch + p.t(20, 32), p.t(20, 32), { c: E.jaune, sous: E.encre });
     const n = w.gestes.length, bw = W / n, by = cy + ch + p.t(36, 56), bh = S - by - 4;

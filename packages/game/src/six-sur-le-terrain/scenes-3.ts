@@ -8,7 +8,7 @@ import { attend, ballon, dit, plus, rates, reussites, son, teinte, type Lieu, ty
 const ENCRES = [E.rouge, E.violet, E.vert, E.mer] as const;
 export const blocage: Scene = {
   dessine(p) {
-    const w = p.m.world as six.BlocageView, k = p.m.pick as { carte: number; bloc: number } | null, { W, H } = p, z = p.t(11, 15), S = H - p.ruban((s) => `${w.contres[s.i] ?? 0} ▣`), ch = S * 0.25, filet = S * 0.5, moi = p.moi ?? p.m.seats[0]!, face = w.face === null ? p.m.seats.find((s) => s.team !== moi.team) : p.siege(w.face), jh = S * 0.56;
+    const w = p.m.world as six.BlocageView, k = p.m.pick as { carte: number; bloc: number } | null, { W, H } = p, z = p.t(11, 15), S = H - p.ruban((s) => String(w.contres[s.i] ?? 0)), ch = S * 0.25, filet = S * 0.5, moi = p.moi ?? p.m.seats[0]!, face = w.face === null ? p.m.seats.find((s) => s.team !== moi.team) : p.siege(w.face), jh = S * 0.56;
     p.fond("contre-filet", (a, b) => L.contreFilet(a, b, filet, S * 0.12));
     if (face) p.joueur(face, W * 0.62, filet + S * 0.19, jh * 0.9, { pose: "frappe", gauche: true, z: 110 }); p.img("masque", `filet:${W}:${Math.round(S * 0.12)}`, () => L.bandeFilet(W, Math.round(S * 0.12)), 0, filet, { w: W, ox: 0, oy: 0, z: 150 }); p.joueur(moi, W * 0.4, S * 1.02, jh, { pose: "bloque", dos: true, camp: 0, z: 160 }); p.ballon("balle", W * 0.55, filet - S * 0.12, p.t(24, 40), { z: 155 });
     const rang = (l: typeof w.main, haut: boolean) => l.forEach((c, i) => {
@@ -34,7 +34,7 @@ export const blocage: Scene = {
 
 export const reception: Scene = {
   dessine(p) {
-    const w = p.m.world as six.ReceptionView, k = p.m.pick as { sauve?: number; attaque?: boolean } | null, { W, H } = p, z = p.t(11, 15), S = H - p.ruban((s) => `${w.sauves[s.i] ?? 0} ♥`), sol = S * 0.92, jh = Math.min(S * 0.42, W * 0.25), d = p.t(34, 56);
+    const w = p.m.world as six.ReceptionView, k = p.m.pick as { sauve?: number; attaque?: boolean } | null, { W, H } = p, z = p.t(11, 15), S = H - p.ruban((s) => String(w.sauves[s.i] ?? 0)), sol = S * 0.92, jh = Math.min(S * 0.48, W * 0.29), d = p.t(34, 56);
     p.fond("cotes", (a, b) => L.cotes(a, b, sol));
     for (const t of [0, 1] as const) { const eux = p.camp(t) === 1, l = p.siens(t).sort((a, b) => Number(b.me) - Number(a.me)), vus = l.slice(0, 3); vus.forEach((s, i) => p.joueur(s, W / 2 + (eux ? 1 : -1) * W * [0.1, 0.25, 0.4][i]!, sol + 4, jh * [1, 0.84, 0.74][i]!, { pose: s.me && k?.attaque ? "frappe" : "pret", gauche: eux, z: 260 - i * 10 })); for (const s of l.slice(3)) p.situe(s.i, { x: W / 2 + (eux ? 1 : -1) * W * 0.45, y: sol - jh * 0.5 }); }
     for (const cote of [0, 1] as const) {
@@ -44,7 +44,7 @@ export const reception: Scene = {
         if (!eux) { p.mot(`s${b.id}`, p.sujet(b), x, y + d * 0.78, z, { fond: on ? E.jaune : E.encre, c: on ? E.encre : "#ffffff", max: lw, z: 352 }); p.mot(`v${b.id}`, bas ? `${p.mots.dernier} ${plus(w.points.rattrape)}` : plus(w.points.releve), x, y - d * 0.75, z * 0.95, { fond: bas ? E.rouge : E.mer, max: lw, z: 352 }); p.touche(x, y, lw, d * 2.3, { sauve: b.id }); }
       });
     }
-    if (!w.plein && p.moi) { const on = !!k?.attaque, lw = Math.min(W * 0.34, p.t(128, 220)), y = S * 0.48; p.box("at", W / 2 - lw - 10, y, lw, z * 3.4, on ? E.jaune : E.rouge, { z: 360 }); p.txt("at-t", `${p.mots.attaque} ▸`, W / 2 - lw / 2 - 10, y + z * 0.95, z * 1.1, { c: on ? E.encre : "#ffffff", max: lw - 8, z: 361 }); p.txt("at-s", p.sujet(w.attaque), W / 2 - lw / 2 - 10, y + z * 2.4, z, { c: on ? E.encre : E.citron, max: lw - 8, z: 361 }); p.touche(W / 2 - lw / 2 - 10, y + z * 1.7, lw, z * 3.4, { attaque: true }); }
+    if (p.moi) { const on = !!k?.attaque, lw = Math.min(W * 0.34, p.t(128, 220)), y = S * 0.48; p.box("at", W / 2 - lw - 10, y, lw, z * 3.4, on ? E.jaune : w.plein ? E.gris : E.rouge, { z: 360 }); p.txt("at-t", p.mots.attaque, W / 2 - lw / 2 - 10, y + z * 0.95, z * 1.1, { c: on ? E.encre : "#ffffff", max: lw - 8, z: 361 }); p.txt("at-s", w.plein ? p.mots.plein : p.sujet(w.attaque), W / 2 - lw / 2 - 10, y + z * 2.4, z, { c: on ? E.encre : E.citron, max: lw - 8, z: 361 }); p.touche(W / 2 - lw / 2 - 10, y + z * 1.7, lw, z * 3.4, { attaque: true }); }
   },
   raconte(p, ev, apres) {
     const w = p.m.world as six.ReceptionView, sol = (p.H - p.bas) * 0.92, neuf = new Map((apres.world as six.ReceptionView).balles.map((b) => [b.id, b])), deja = (id: number | undefined) => p.a(`b${id}`), cote = (c: 0 | 1): number => (p.camp(c) ? p.W * 0.76 : p.W * 0.24);
@@ -57,8 +57,8 @@ export const reception: Scene = {
 const BANDES = [E.cyan, E.magenta, E.jaune] as const;
 export const synchro: Scene = {
   dessine(p) {
-    const w = p.m.world as six.SynchroView, k = p.m.pick as { vague: number } | null, { W, H } = p, z = p.t(12, 16), S = H - p.ruban((s) => `${w.leves[s.i] ?? 0} ▲`), mx = p.t(34, 60), mh = S - p.t(44, 62), my = p.t(30, 42), x0 = mx + p.t(20, 40), lw = W - x0 - 6, bh = (S - 10) / w.vagues.length, part = Math.min(1, w.hauteur / w.but);
-    p.fond("gradins", (a, b) => L.gradins(a, b)); p.box("m", p.t(10, 20), my, mx - p.t(8, 14), mh, "#ffffff", { z: 120 }); p.box("m-v", p.t(10, 20) + 3, my + mh - 3 - (mh - 6) * part, mx - p.t(8, 14) - 6, (mh - 6) * part, E.cyan, { z: 121 }); p.gros("m-n", String(w.hauteur), p.t(10, 20) + (mx - p.t(8, 14)) / 2, p.t(15, 21), p.t(18, 26), { c: E.jaune, sous: null, max: mx + 6 }); p.txt("m-b", String(w.but), p.t(10, 20) + (mx - p.t(8, 14)) / 2, S - p.t(7, 10), z, { c: "#ffffff", max: mx });
+    const w = p.m.world as six.SynchroView, k = p.m.pick as { vague: number } | null, { W, H } = p, z = p.t(12, 16), S = H - p.ruban((s) => String(w.leves[s.i] ?? 0)), mx = p.t(34, 60), mh = S - p.t(44, 62), my = p.t(30, 42), x0 = mx + p.t(20, 40), lw = W - x0 - 6, bh = (S - 10) / w.vagues.length, part = Math.min(1, w.hauteur / w.but);
+    p.fond("gradins", (a, b) => L.gradins(a, b)); p.box("m", p.t(10, 20), my, mx - p.t(8, 14), mh, "#ffffff", { z: 120 }); p.box("m-v", p.t(10, 20) + 3, my + mh - 3 - (mh - 6) * part, mx - p.t(8, 14) - 6, (mh - 6) * part, E.cyan, { z: 121 }); p.gros("m-n", String(w.hauteur), p.t(10, 20) + (mx - p.t(8, 14)) / 2, p.t(17, 24), p.t(18, 26), { c: E.jaune, sous: null, max: mx + 6 }); p.txt("m-b", String(w.but), p.t(10, 20) + (mx - p.t(8, 14)) / 2, S - p.t(7, 10), z, { c: "#ffffff", max: mx });
     const voix = [...p.m.picks.map((x) => ({ s: x.seat, v: (x.choice as { vague?: number } | null)?.vague })), ...(k && p.moi ? [{ s: p.moi.i, v: k.vague }] : [])];
     w.vagues.forEach((v, i) => {
       const r = w.vagues.length - 1 - i, y = 5 + bh * r, cx = x0 + lw / 2, on = k?.vague === i, c = BANDES[i % 3]!; p.box(`w${i}`, x0, y + 2, lw, bh - 6, on ? "#ffffff" : E.encre, { z: 130 }); p.img(`w-i${i}`, `vague:${i}`, () => vague(c), cx, y + bh - 4, { w: lw, oy: 1, z: 131 });
@@ -67,7 +67,7 @@ export const synchro: Scene = {
       for (let n = 0; n < Math.min(v.faut, 24); n++) { const s = qui[n]; if (s) p.tete(p.siege(s.s), g + n * pas, cy, th, { id: `w-q${i}-${n}`, z: 136 + n }); else p.box(`w-c${i}-${n}`, g + n * pas - Math.min(pas, th) * 0.36, cy - th * 0.36, Math.min(pas, th) * 0.72, th * 0.72, E.papier, { z: 136, a: 0.75 }); } p.mot(`w-f${i}`, `${v.faut} ${p.mots.ensemble}`, x0 + lw - 6, y + bh - z * 1.05 - 2, z * 0.9, { ox: 1, fond: E.encre, z: 160, max: lw * 0.42 });
       p.touche(cx, y + bh / 2, lw, bh, { vague: i }, true);
     });
-    if (w.bonus > 0) p.mot("cad", `${p.mots.cadence} ${plus(w.bonus)}`, W - 8, 4 + z, z, { ox: 1, fond: E.vert, z: 170 });
+    if (w.bonus > 0) p.mot("cad", `${p.mots.cadence} ${plus(w.bonus)}`, W - 12, 5 + bh * 0.52, z * 0.95, { ox: 1, fond: E.vert, z: 170 });
   },
   raconte(p, ev) {
     const part: Temps[] = [...rates(p, ev)], bonds = ev.filter((e) => e.k === "bond").slice(0, 8);

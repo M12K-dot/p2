@@ -7,6 +7,8 @@ export const ETOILE = svg(60, 60, p("M30 2L38 20L58 22L43 36L47 56L30 46L13 56L1
 /** L'ombre d'un ballon ou d'un joueur, au sol. */
 export const OMBRE = svg(100, 24, `<ellipse cx="50" cy="12" rx="49" ry="11" fill="${trame(E.encre, 6, 2.3)}"/>`);
 export const point = (c: string) => svg(20, 20, rond(10, 10, 10, c));
+/** Deux mains levées : une garde, un contre. */
+export const GARDE = svg(80, 60, [20, 60].map((x, k) => p(`M${x - 11} 14H${x + 11}V34L${x + 6} 44V60H${x - 6}V44L${x - 11} 34Z`, E.encre) + trait([-8, -2.700, 2.700, 8].map((q, i) => `M${x + q} 16V${[9, 4, 4, 8][i]}`).join(""), 5, E.encre) + trait(k ? `M${x - 10} 32L${x - 16} 22` : `M${x + 10} 32L${x + 16} 22`, 5, E.encre)).join(""));
 export const EPINGLE = svg(24, 24, rond(12, 12, 11, E.rouge) + rond(9, 9, 3.5, "#fff"));
 
 /** Une silhouette d'affiche : la même personne inventée pour chaque rôle, pas un élève. */
@@ -37,8 +39,8 @@ export const service = (k: number) => svg(200, 110, pave(0, 92, 200, 8, E.encre)
 
 /** Le mur d'en face, vu de face : trois mains fermées, deux, ou un passage. */
 export function mur(n: number, c: string = E.magenta): string {
-  const main = (x: number, y: number) => trait(`M${x} 120V${y + 20}`, 16, "#8c5130") + p(`M${x - 13} ${y + 26}V${y + 6}H${x + 13}V${y + 26}Z`, "#8c5130") + trait([-10, -3.300, 3.300, 10].map((d) => `M${x + d} ${y + 8}V${y - 8}`).join(""), 5.500, "#8c5130") + trait(`M${x} 120V96`, 24, c, "butt");
-  return svg(200, 120, (n === 2 ? [30, 64, 100, 136, 170] : n === 1 ? [30, 64, 170] : [22]).map((x, i) => main(x, 14 + (i % 2) * 8)).join("") + (n === 0 ? pose(104, 40, inner(ETOILE), { s: 0.9 }) : ""));
+  const main = (x: number, y: number) => trait(`M${x} 120V${y + 30}`, 15, "#8c5130") + p(`M${x - 14} ${y + 8}H${x + 14}V${y + 26}L${x + 7} ${y + 38}H${x - 7}L${x - 14} ${y + 26}Z`, "#8c5130") + trait([-10.500, -3.500, 3.500, 10.500].map((d, i) => `M${x + d} ${y + 10}V${y - [3, 9, 9, 4][i]!}`).join(""), 6.600, "#8c5130") + trait(`M${x + 12} ${y + 25}L${x + 20} ${y + 12}`, 6.600, "#8c5130") + trait(`M${x - 8} ${y + 24}Q${x} ${y + 18} ${x + 9} ${y + 24}`, 2, "#64341a") + trait(`M${x} 120V96`, 24, c, "butt");
+  return svg(200, 120, (n === 2 ? [22, 60, 98, 136, 174] : n === 1 ? [22, 60, 174] : [22]).map((x, i) => main(x, 14 + (i % 2) * 8)).join("") + (n === 0 ? pose(104, 40, inner(ETOILE), { s: 0.9 }) : ""));
 }
 /** Le panneau que le guide montre dans son dos. Un dessin par signe, le même pour tout le monde. */
 export function signe(k: string): string {

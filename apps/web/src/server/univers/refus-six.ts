@@ -13,5 +13,5 @@ export const REFUS_SIX: Record<string, [string, string]> = {
   "pas-au-filet": ["Tu es derrière : relance ou appuie.", "You're in the back row: return or support."],
   "au-filet": ["Tu es au filet : frappe ou bloque.", "You're at the net: hit or block."],
   "temps-mort-pris": ["Le temps mort est déjà pris.", "The time-out has already been used."],
-  "plus-d-elan": ["Tu n'as plus d'élan à donner.", "You have no power moves left."],
+  "plus-d-elan": ["Tu n'as plus d'élan à donner.", "You have no boosts left."],
 };

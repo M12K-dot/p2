@@ -14,6 +14,7 @@ import { Bande, EcranVolume, auClavier } from "../../volume/ecran";
 import { aVise, saitViser, type ImageVoulue } from "../../volume/image";
 import { Son, useAmbiance } from "../ambiance";
 import { Art, Eleve } from "../art";
+import { complete } from "../choices";
 import type { Draft } from "../lignes";
 import { hud } from "../narration";
 import type { StageRef } from "../stage";
@@ -42,7 +43,7 @@ export function EcranAcademie(p: Props) {
   return (
     <EcranVolume theme="academie-volume" ref={p.ref as never} peut={peut} raconte={p.busy} suspens={suspens} finie={p.done} recit={p.report.join(" ")} question={p.asking ? p.sheet : null} ficheRef={p.sheetRef} fin={p.finish} decompte={p.counting ? t.count : null} onCompte={p.onCounted} onMot={(_, dernier) => a.play(dernier ? "gong" : "compte")}
       onTouche={(e, can) => { if (!can) return; const i = auClavier(e, points, vise); if (i !== null) choisit(i); }}
-      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" || p.image === "dessin" ? undefined : p.image, points, vise, geste: mode.geste, sonGeste: mode.sonGeste, viseur: TRACE, dire, sound: (n) => a.play(n as SoundName), onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i) => { aVise(); joue(points[i]!.choix); }, onTouche: (i) => { if (vise === i) joue(points[i]!.choix); else choisit(i); }, onRepli: p.onRepli }}
+      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" || p.image === "dessin" ? undefined : p.image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, viseur: TRACE, dire, sound: (n) => a.play(n as SoundName), onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i, de) => { const x = mode.glisse ? (mode.glisse(i, de, c) ?? (de === null ? points[i]!.choix : null)) : points[i]!.choix; if (!x) return; aVise(); if (complete(v, x)) joue(x); else p.set(x); }, onTouche: (i) => { if (vise === i && complete(v, points[i]!.choix)) joue(points[i]!.choix); else choisit(i); }, onRepli: p.onRepli }}
       tete={(
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.35rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
           <button type="button" onClick={p.onLeave} aria-label={t.play.leave} className="pointer-events-auto grid size-12 shrink-0 place-items-center rounded-full"><svg viewBox="0 0 32 32" className="size-8" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 5.500A12 12 0 1 0 21 26.500" stroke="#8fc0b2" /><path d="M14 16H28M23 11 28 16 23 21" stroke="#f2cf7a" /></svg></button>

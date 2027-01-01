@@ -18,6 +18,8 @@ export class Sceau {
   montre(g: BufferGeometry, c: Color) { this.signe.geometry = g; this.c.copy(c); }
   /** Posé d'un coup. */
   place(v: Vector3, r: number) { this.g.position.copy(v); this.vers.copy(v); this.taille = this.t = r; this.g.scale.setScalar(r); }
+  /** Sans anneau ni signe : le mode montre autre chose à sa place. */ set nu(v: boolean) { this.seul = false; for (const o of [this.signe, this.anneau, this.cercle, this.d.m]) o.visible = !v; }
+  /** Le signe seul, détaché de son anneau. */ set seul(v: boolean) { this.signe.visible = true; for (const o of [this.anneau, this.cercle, this.d.m]) o.visible = !v; }
   get lueur() { return this.e; }
   avance(dt: number, t: number, b: number) {
     const q = 1 - Math.exp(-dt * 7); if (this.libre) { this.g.position.lerp(this.vers, q); this.t += (this.taille - this.t) * q; this.g.scale.setScalar(this.t); } this.e += (this.eclat - this.e) * (1 - Math.exp(-dt * 12)); const v = this.vacille ? Math.max(0, 1 - this.vacille * (0.5 + 0.5 * Math.sin(t * 61) * Math.sin(t * 37 + 1))) : 1;

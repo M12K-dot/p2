@@ -1,5 +1,5 @@
 import type { sceaux } from "@p2/pedagogy/client";
-import { Color, Euler, Quaternion, Vector3 } from "three";
+import { Color, Euler, MathUtils, Quaternion, Vector3 } from "three";
 import { LIEUX } from "../academie-des-sceaux/decor";
 import type { SceneEvent, SceneModel } from "../academie-des-sceaux/types";
 import { doux, droit, entre } from "../trois-d/anime";
@@ -37,10 +37,11 @@ export class MissionsScene extends ModeScene<Vue> {
   protected cadres(): { choix: Cadre; question: Cadre; fin?: Cadre } {
     const l = this.large, at = this.accroche, c = at === null ? V(0, Y, Z) : this.lieu8(at).lerp(V(0, Y, Z), 0.35); return { choix: { p: V(0, l ? 4.5 : 6.3, l ? 7 : 6.5), c: V(0, l ? 1.05 : 0.95, l ? 1.35 : 1.55), l: 2.3, h: l ? 1.95 : 2.9 }, question: { p: V(c.x * 0.8, 3.4, c.z + 3.1), c: V(c.x, 1.2, c.z), l: 0.95, h: 0.95 } };
   }
-  protected override cadreFete(): Cadre { const l = this.large; return { p: V(0, 1.75, 8.6), c: V(0, l ? 1.6 : 1.75, 4.7), l: l ? 1.9 : 1.2, h: 1.45 }; }
+  protected override cadreFete(): Cadre { const l = this.large; return { p: V(0, l ? 2.7 : 3.25, l ? -2 : -2.5), c: V(0, l ? 1.3 : 1.25, 2.5), l: l ? 2.3 : 1.35, h: l ? 1.25 : 1.9 }; }
   protected override bouge(dt: number, t: number) {
     super.bouge(dt, t); const b = this.o.reduced ? 0.25 : 1, at = this.accroche, k = this.viseur?.force ?? 0, w = this.w; if (this.mien.g.visible && !this.joue_) { this.mien.g.rotation.x = -Math.PI / 2 + 0.25; this.mien.taille *= 1.15; this.mien.fond = 0.15; }
     this.noeuds.debut(); w.places.forEach((p, i) => { const n = Math.min(6, this.nombre[i] ?? 0), c = this.lieu8(i), on = at === i && !this.issue, C = RANG[p.rank - 1]!; for (let j = 0; j < n; j++) { const d = this.defait === i && j === n - 1, q = (j / n) * 6.283 + t * 0.5 * b + i, R = n > 1 ? 0.19 : 0, f = on ? k : 0, s = (0.118 + 0.014 * p.rank) * (p.allowed ? 1 : 0.8), dk = d ? this.defaitK : 0; P.set(c.x + Math.cos(q) * R, Y + 0.44 + p.rank * 0.03 + Math.sin(t * 1.3 + j * 2 + i) * 0.03 * b + dk * 0.5, c.z + Math.sin(q) * R); if (on && f > 0) P.x += Math.sin(t * 38 + j) * 0.02 * f * b; Q.setFromEuler(E.set(t * 0.6 * b + j, t * (0.8 + f * 9 + dk * 20) + i, 0)); this.noeuds.pose(P, s * (1 - dk * 0.75), C, (p.allowed ? 0.95 : 0.22) * (on ? 1.35 : 1) * (1 - dk), Q, 1 + dk * 7); } }); this.noeuds.fin();
+    if (this.fleurs) { this.fleurs.debut(); for (let i = 0; i < 8; i++) { const q = MathUtils.clamp((this.t - this.fete0 - i * 0.15) * 2, 0, 1), c = this.lieu8(i); Q.setFromEuler(E.set(0, t * 0.9 * b + i, 0)); this.fleurs.pose(P.set(c.x, Y + 0.28 + q * 0.32 + Math.sin(t * 1.4 + i) * 0.03 * b, c.z), 0.12 * q, OR, 1.5, Q); if (q >= 1 && this.rnd(0, 1) < dt * 2) this.jette({ p: P.clone(), v: V(this.rnd(-0.1, 0.1), 0.35, 0), vie: 1.2, taille: 0.016, c: OR, sorte: 0, poids: -0.02 }); } this.fleurs.fin(); }
     this.cercles.forEach((d, i) => { const p = w.places[i]!, presse = p.wait <= 1; if (p.open) d.u.force.value = (p.allowed ? 0.75 : 0.18) * (presse ? 0.7 + 0.5 * Math.sin(t * 6) * b : 1) * (at === i ? 1.5 : 1); });
     // la brume monte des lieux en danger, les plus graves fument davantage
     this.souffle2 -= dt * b; if (this.souffle2 < 0 && !this.issue) { this.souffle2 = 0.16; const l = w.places.flatMap((p, i) => (p.open && (this.nombre[i] ?? 0) > 0 ? Array<number>(p.rank).fill(i) : [])); if (l.length) { const i = l[Math.floor(this.rnd(0, l.length)) % l.length]!, c = this.lieu8(i); this.jette({ p: V(c.x + this.rnd(-0.12, 0.12), Y + 0.12, c.z + this.rnd(-0.12, 0.12)), v: V(this.rnd(-0.04, 0.04), 0.2, 0), vie: 1.5, taille: 0.13, c: CENDRE, sorte: 2, poids: 0, grandit: 1 }); } }
@@ -71,5 +72,8 @@ export class MissionsScene extends ModeScene<Vue> {
     }
     if (ev.some((e) => e.k === "tournee-faite")) await this.gagne(); else if (this.finit(next)) { this.cercle(ev.some((e) => e.k === "ville-prise") ? 0 : 1); await this.perd(); }
   }
-  protected override range() { super.range(); this.noeuds.detruit(); for (const c of this.cercles) c.detruit(); }
+  private fleurs: Lampes | null = null; private fete0 = 0;
+  /** Vue de l'autre côté de la table : la ville entière s'allume sous leurs visages. */
+  protected override async fete(l: Exorciste[]) { const R = this.large ? 1 : 0.62; l.forEach((a, k) => { const z = Math.ceil(k / 2), s = k % 2 ? 1 : -1; a.g.visible = true; a.place(V(k ? s * z * 0.98 * R : 0, 0, Z + 2.62 - z * 0.16)); a.vise.set(0, 1, Z - 0.4); a.face(V(0, 1, Z - 1), true); a.passe("penche"); a.gai = true; }); for (const c of this.cercles) c.m.visible = false; this.nombre = this.nombre.map(() => 0); this.fleurs = new Lampes(this.packs.jeu.geo.fleur!, 8); this.s.add(this.fleurs.m); this.fete0 = this.t; this.lieu.lampe.target.position.set(0, 1, Z + 1.4); this.lampe.color.copy(OR); this.lampe.position.set(0, 1.7, Z + 1.2); this.lampeV = 5; const f = this.cadreFete(); this.cur.p.set(0, 1.5, -1.7); this.cur.c.set(0, 1, 1.2); this.cur.f = this.large ? 52 : 66; this.coupe(); void this.va(this.voit(f), 2400); for (let i = 0; i < 8; i++) { this.o.sound("compte"); this.lumiere(this.lieu8(i).setY(Y + 0.5), 5, OR); await this.an.attend(150, true); } this.o.sound("apaise"); await this.an.attend(1000, true); }
+  protected override range() { this.fleurs?.detruit(); super.range(); this.noeuds.detruit(); for (const c of this.cercles) c.detruit(); }
 }

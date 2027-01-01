@@ -27,7 +27,7 @@ describe.each(Object.keys(MODES))("%s en volume", (mode) => {
         // chaque petit choix de la rangée garde la visée, se comprend, et le serveur l'accepte
         if (me !== null) for (const o of M.rang?.(c(premier)) ?? []) { expect([o.label, o.note, o.icone].join()).not.toMatch(/undefined|NaN/); if (!o.off) { expect(complete(v, o.choix)).toBe(true); expect(e.check(s, moi, o.choix)).toMatchObject(Object.fromEntries(Object.entries(o.choix as object).filter(([k]) => k === "act" || k === "law" || k === "tech"))); expect(M.rang!(c(o.choix)).filter((x) => x.on)).toHaveLength(1); } }
         for (const d of [null, premier]) { const h = renderToStaticMarkup(createElement(LocaleProvider, { locale: lang, children: createElement(EcranAcademie, { v, head: v, model: {} as never, hold: false, busy: false, pending: false, counting: false, asking: false, done: false, draft: d, image: "auto", report: [], complet: !!d, set: rien, joue: rien, onCounted: rien, onLeave: rien, onRepli: rien, onEnd: rien, sheet: null, sheetRef: null, alert: null, signals: null, finish: null }) })); expect(h).not.toMatch(/undefined|NaN|>null</); expect(h.split("data-point=").length - 1).toBe(points.length); }
-        const moves = seats.flatMap((_, i) => (e.active(s, i) ? [{ seat: i, choice: e.check(s, i, e.bot(s, i, r)), score: r.next() < 0.7 ? 1 : 0, strength: 1, hints: 0 }] : [])), o = e.resolve(s, moves as never, r); s = o.state; fin = !!(o as { end?: unknown }).end;
+        const moves = seats.flatMap((_, i) => (e.active(s, i) ? [{ seat: i, choice: e.check(s, i, e.bot(s, i, r)), score: r.next() < 0.7 ? 1 : 0, strength: 1, hints: 0 }] : [])), o = e.resolve(s, moves as never, r); s = o.state; fin = !!o.outcome;
       }
     }
   });

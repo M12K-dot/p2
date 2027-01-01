@@ -4,7 +4,7 @@ import { GESTES, Geste, type SorteGeste } from "@p2/game/src/trois-d/gestes";
 import type { Annonce, Fait, Niveau, Options3D, Phase, Place, Volume } from "@p2/game/src/trois-d/types";
 
 /** Un point à toucher, tel que la page le nomme. L'ordre est celui de la scène. */
-export type PointVu = { nom: string; /** Lu à voix haute. */ long: string; /** De 0 à 1 : l'anneau se vide. Absent : anneau plein. */ vie?: number; alerte?: boolean; ouvert: boolean; /** Coéquipiers qui le visent aussi. */ amis?: number; /** Sans étiquette : un point parmi beaucoup. */ discret?: boolean };
+export type PointVu = { nom: string; /** Lu à voix haute. */ long: string; /** De 0 à 1 : l'anneau se vide. Absent : anneau plein. */ vie?: number; alerte?: boolean; ouvert: boolean; /** Coéquipiers qui le visent aussi. */ amis?: number; /** Sans étiquette : un point parmi beaucoup. */ discret?: boolean; /** Une surface plutôt qu'un point : pas d'anneau tant qu'on ne la vise pas. */ zone?: boolean };
 export type SalleRef = { play(faits: Fait[], next: unknown): Promise<void>; entree(): Promise<void> };
 export type PropsSalle<M> = {
   /** Charge et monte la scène : `(el, m, o) => import("@p2/game/src/…-3d").then((x) => x.monte…(el, m, o))`. */ monte: (el: HTMLElement, m: M, o: Options3D) => Promise<Volume<M>>;
@@ -56,7 +56,7 @@ export function Salle<M>(p: Props<M>) {
       {p.children}
       <div className="gestes" data-gestes={p.geste} data-off={p.can ? undefined : ""} onPointerDown={pose} onPointerMove={bouge} onPointerUp={leve} onPointerCancel={(e) => leve(e, true)} onContextMenu={(e) => e.preventDefault()}>
         {p.points.map((q, i) => (
-          <button key={i} ref={(b) => { boutons.current[i] = b; }} type="button" className="point" data-point={i} data-vu="non" data-discret={q.discret ? "" : undefined} data-vise={p.vise === i ? "" : undefined} tabIndex={p.can && q.ouvert ? 0 : -1} disabled={!p.can || !q.ouvert} aria-pressed={p.vise === i} aria-label={q.long} onClick={(e) => { if (e.detail === 0) p.onTouche(i); }}>
+          <button key={i} ref={(b) => { boutons.current[i] = b; }} type="button" className="point" data-point={i} data-vu="non" data-discret={q.discret ? "" : undefined} data-zone={q.zone ? "" : undefined} data-vise={p.vise === i ? "" : undefined} tabIndex={p.can && q.ouvert ? 0 : -1} disabled={!p.can || !q.ouvert} aria-pressed={p.vise === i} aria-label={q.long} onClick={(e) => { if (e.detail === 0) p.onTouche(i); }}>
             <svg viewBox="0 0 100 100" className="anneau" aria-hidden><circle cx="50" cy="50" r="46" fill="none" stroke="var(--v-encre)" strokeWidth="9" opacity="0.75" /><circle cx="50" cy="50" r="46" fill="none" stroke={q.alerte ? "var(--v-alerte)" : "var(--v-accent)"} strokeWidth="6" pathLength={100} strokeDasharray={`${Math.max(0, (q.vie ?? 1) * 100)} 100`} transform="rotate(-90 50 50)" /></svg>
             {q.nom ? <span className="nom">{q.nom}</span> : null}{q.amis ? <span className="amis">{Array.from({ length: Math.min(4, q.amis) }, (_, k) => <i key={k} />)}</span> : null}
           </button>

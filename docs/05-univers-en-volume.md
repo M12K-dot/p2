@@ -34,6 +34,12 @@ Ne corrige pas le socle chez toi, sinon quinze branches le changent en même tem
     packages/game/banc3d/lance.sh monte.mts <dossier de la copie> <univers> <mode>                # la copie construite, du chargement à la sortie
     npx vitest run tests/trois-d.test.ts                                         # dans packages/game ; ajoute ton univers à `UNIVERS`
 
+**La copie privée pose toutes les sortes de questions du site** (version 2 du socle) : une réponse, une forme imposée (`shape`), une copie à juger
+(`copy` : ta page reçoit `v.copy` et envoie `{ fair: true ou false }`), et la même question toute la partie (`same`). Avant, `copy` et `same`
+devenaient sans bruit une question ordinaire. Une sorte que la copie ne connaît pas arrête maintenant la vérification des types et la partie, avec son
+nom : ajoute-la dans `tire` et `SORTES` de `outils/arbitre.ts`. Il reste à le faire pour `defi`, les cartes des Cent Cartes, qui n'existe que dans main
+depuis f3645fa. Ton écran doit savoir montrer une copie à juger si un de tes modes en demande : voir `Copie` dans `trois-epreuves/play.tsx`.
+
 Le banc tourne sur un processeur : ses images sont justes, sa vitesse ne dit rien d'un téléphone.
 
 ## 3. Une scène
@@ -102,6 +108,10 @@ doigt dès la première image : un arc se courbe, une porte s'ébranle, une cart
 
 Toucher un point le choisit, le toucher encore le joue, et chaque point est un vrai bouton (Tab, flèches, Entrée) : c'est gratuit si `points()` de ta page
 suit l'ordre de `places()`. Un `glisser` a besoin de places `source` ; prévois alors un autre chemin au clavier.
+
+Trois options de la page d'un mode (version 2, `furtif/volume/modes.ts` en exemple) : `geste` peut dépendre du moment (une fonction) ; `glisse(at, de, c)`
+dit quel choix fait un objet posé sur un point ; un point marqué `zone: true` est une surface (une salle, une place) : il n'a qu'une étiquette,
+et un anneau seulement quand on le vise. Pour un brouillon rapide de l'atelier : `BROUILLON=1`, à refaire sans avant de livrer.
 
 ## 7. L'écran
 

@@ -41,6 +41,15 @@ export class FurtiveAudio {
       case "balance": this.tone(210, t, 0.6, "triangle", 0.12, 160); this.tone(214, t + 0.2, 0.6, "triangle", 0.09, 240); break;
       case "indice": this.vibes([[N(79), 0, 0.3], [N(86), 0.09, 0.5]]); break;
       case "compte": this.tone(N(67), t, 0.12, "square", 0.1); break;
+      case "elastique": for (let i = 0; i < 7; i++) this.tone(150 + i * 26, t + i * 0.045, 0.06, "sawtooth", 0.035, 170 + i * 30); this.hiss(t, 0.34, 900, 3, 0.07); break;
+      case "verrou": this.tone(1250, t, 0.035, "square", 0.05); this.tone(1900, t + 0.035, 0.05, "square", 0.045); break;
+      case "metal": for (const [f, g] of [[412, 0.16], [687, 0.11], [1130, 0.08], [1745, 0.05], [2610, 0.03]] as const) this.tone(f * (0.96 + Math.random() * 0.08), t, 0.5 + 90 / f, "sine", g); this.hiss(t, 0.05, 3400, 0.7, 0.4); break;
+      case "choc": this.tone(150, t, 0.34, "sine", 0.9, 38); this.hiss(t, 0.16, 1100, 0.5, 0.75); this.hiss(t + 0.02, 0.3, 260, 0.8, 0.5); this.tone(520, t, 0.16, "triangle", 0.16, 190); break;
+      case "explosion": this.tone(110, t, 0.95, "sine", 1, 24); this.hiss(t, 0.9, 420, 0.4, 0.95, "lowpass"); this.hiss(t, 0.22, 2600, 0.5, 0.5); for (let i = 0; i < 6; i++) this.hiss(t + 0.16 + i * 0.09, 0.06, 1800 + i * 400, 2, 0.16); break;
+      case "lent": this.tone(92, t, 0.55, "sine", 0.55, 34); this.hiss(t, 0.5, 340, 1.4, 0.2); break;
+      case "vapeur": this.hiss(t, 0.85, 5200, 0.5, 0.26, "highpass"); break;
+      case "moteur": for (let i = 0; i < 9; i++) this.tone(70 + i * 7, t + i * 0.05, 0.07, "sawtooth", 0.06, 84 + i * 7); this.hiss(t, 0.5, 700, 2.5, 0.08); break;
+      case "abri": this.hiss(t, 0.28, 480, 1, 0.4); this.tone(96, t + 0.24, 0.16, "sine", 0.55, 46); break;
       case "victoire": this.vibes([[N(67), 0, 0.3], [N(71), 0.12, 0.3], [N(74), 0.24, 0.3], [N(78), 0.36, 0.9], [N(83), 0.5, 1.2]]); break;
       case "defaite": this.vibes([[N(69), 0, 0.4], [N(68), 0.22, 0.4], [N(63), 0.46, 1.1]]); break;
     }

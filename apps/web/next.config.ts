@@ -14,7 +14,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Import de paquets de chapitre (1 Mo au maximum, contrôlé dans l'action).
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // `serverMinification` : réduire les 20 Mo d'exercices du serveur prenait 1,5 Go pendant la construction (8 Go au plus chez Vercel).
+  experimental: { serverActions: { bodySizeLimit: "2mb" }, serverMinification: false },
   transpilePackages: ["@p2/db", "@p2/pedagogy", "@p2/game"],
   serverExternalPackages: ["@node-rs/argon2", "@prisma/client", "pg"],
   async headers() {

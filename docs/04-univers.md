@@ -8,12 +8,19 @@
   La Mission Secrète, Infiltration.
   Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
-- **L'Âge de l'Étincelle** (quinze modes construits, pas encore ouvert) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
+- **L'Âge de l'Étincelle** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
   dans `packages/game/src/age-de-l-etincelle`, écrans dans `apps/web/src/components/univers/age-de-l-etincelle`, textes dans
   `apps/web/src/i18n/etincelle.ts`. Le banc `packages/game/dev/banc/scenes.mts` photographie ses scènes sans navigateur, à partir de
   vraies parties. Essais : `packages/pedagogy/tests/univers-etincelle.test.ts`, `apps/web/tests/univers-etincelle.test.ts`,
   `apps/web/e2e/22-etincelle.mjs`. Ouverture : migration
   `20261228060000_monde_partage`, `seedUnivers`, puis `publishUnivers("age-de-l-etincelle")`.
+
+- **L'Académie des Sceaux** (quinze modes, ouverte le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/academie-des-sceaux`,
+  scènes et sons dans `packages/game/src/academie-des-sceaux`, écrans dans `apps/web/src/components/univers/academie-des-sceaux`, textes
+  dans `apps/web/src/i18n/univers-academie.ts`. Son mode « La Loi des Barrières » se joue aussi en campagne de plusieurs jours :
+  serveur dans `apps/web/src/server/univers/barrieres`, réglages en base. Essais : `univers-academie`, `univers-barrieres` et
+  `univers-academie-textes`, scénarios `17-academie.mjs` et `18-barrieres.mjs`. Ouverture : migrations `20261228040001` à `05`, puis
+  `academie-au-deploiement.ts`. Retour de ces migrations : `packages/db/prisma/retours/20261228040000_loi_barrieres.sql`.
 
 ## Une partie
 

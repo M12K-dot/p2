@@ -16,6 +16,8 @@ const EN: Record<string, string> = {
   "trois-epreuves/tournoi-final": "Final Tournament", "trois-epreuves/equipes-de-trois": "Teams of Three", "trois-epreuves/champ-des-pieges": "Field of Traps", "trois-epreuves/mission-d-infiltration": "Night Watch",
   "trois-epreuves/test-de-strategie": "Strategy Test", "trois-epreuves/mission-de-livraison": "Delivery Mission", "trois-epreuves/voile-d-illusion": "Veil of Illusion", "trois-epreuves/la-grande-promotion": "The Great Promotion",
   ...ombres.BUREAU_EN,
+  "grand-plateau": "The Great Plateau",
+  "grand-plateau/la-conquete": "The Conquest", "grand-plateau/l-encerclement": "The Surround", "grand-plateau/le-territoire-conteste": "The Contested Ground", "grand-plateau/le-sacrifice-strategique": "The Strategic Sacrifice", "grand-plateau/le-plateau-mysterieux": "The Mystery Board", "grand-plateau/la-conquete-chronometree": "The Timed Conquest", "grand-plateau/le-duel-des-strateges": "The Strategists' Duel", "grand-plateau/la-grande-carte": "The Great Map", "grand-plateau/les-zones-speciales": "The Special Zones", "grand-plateau/la-reconstruction": "The Rebuilding", "grand-plateau/le-territoire-partage": "The Shared Territory", "grand-plateau/le-defi-du-maitre": "The Master's Challenge", "grand-plateau/la-guerre-des-frontieres": "The Border War", "grand-plateau/le-plateau-vivant": "The Living Board", "grand-plateau/le-grand-maitre-du-territoire": "The Grand Master of the Land",
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 

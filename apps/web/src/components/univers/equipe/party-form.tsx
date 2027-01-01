@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { epreuvesFr } from "@/i18n/trois-epreuves";
 import { bureauFr } from "@/i18n/bureau-des-ombres";
+import { plateauFr } from "@/i18n/plateau";
 import { universFr } from "@/i18n/univers";
 
 type Klass = { id: string; name: string; level: string; subjects: { code: string; name: string; chapters: { id: string; title: string }[] }[] };
 type Mode = { universe: string; universeName: string; code: string; name: string; rule: string; variants: string[]; teams: 0 | 2; max: number };
 /** Textes des modes, un paquet par univers. */
-const TEXTS: Record<string, Pick<typeof universFr.f, "modes" | "variants">> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr };
+const TEXTS: Record<string, Pick<typeof universFr.f, "modes" | "variants">> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, "grand-plateau": plateauFr };
 const box = "flex min-h-11 items-center gap-2 border border-trait px-3 has-checked:border-ndop-700 has-checked:bg-ndop-50";
 
 /** Préparer une partie pour sa classe : le mode, les matières et chapitres, la difficulté, le temps, les équipes. */

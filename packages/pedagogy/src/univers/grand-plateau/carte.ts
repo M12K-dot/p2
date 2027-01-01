@@ -17,7 +17,7 @@ export const CarteRules = z.object({ ...rounds(10, 7), /** Points d'une ville. *
 type R = z.infer<typeof CarteRules>;
 export type CarteState = Coeur & { r: R; push: [number, number][]; need: number; city: number[]; capital: [number, number] };
 export type CarteChoice = { at: number };
-export type CarteView = Base & { push: [number, number][]; need: number; city: number[]; capital: number[]; /** Provinces reliées à leur capitale. */ linked: boolean[] };
+export type CarteView = Base & { push: [number, number][]; need: number; city: number[]; /** Ce que vaut une ville. */ cityWorth: number; capital: number[]; /** Provinces reliées à leur capitale. */ linked: boolean[] };
 
 /** Provinces d'un camp que des provinces amies relient à sa capitale. */
 export function reliees(s: Pick<CarteState, "carte" | "own" | "capital">): boolean[] {
@@ -61,6 +61,6 @@ export const grandeCarte: Engine<CarteState, CarteChoice, CarteView, R> = {
   },
   view(s, i) {
     const c = i === null ? null : s.col[i]!;
-    return { ...vue(s, i, c === null ? [] : open(s, c), totals(s)), push: s.push.map((p) => (s.variant === "brouillard" && c !== null ? ([0, 1].map((k) => (k === c ? p[k as 0 | 1] : 0)) as [number, number]) : ([...p] as [number, number]))), need: s.need, city: [...s.city], capital: [...s.capital], linked: reliees(s) };
+    return { ...vue(s, i, c === null ? [] : open(s, c), totals(s)), push: s.push.map((p) => (s.variant === "brouillard" && c !== null ? ([0, 1].map((k) => (k === c ? p[k as 0 | 1] : 0)) as [number, number]) : ([...p] as [number, number]))), need: s.need, city: [...s.city], cityWorth: s.r.city, capital: [...s.capital], linked: reliees(s) };
   },
 };

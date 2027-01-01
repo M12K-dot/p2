@@ -16,6 +16,7 @@ import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } fr
 import { stableUuid } from "../learning/token";
 import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
 import { REFUS_EPREUVES } from "./refus-epreuves";
+import { REFUS_PLATEAU } from "./refus-plateau";
 
 /**
  * Les parties de tous les univers : salon, départ, manches, coupures, fin.
@@ -242,7 +243,8 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   if (!version) throw new Error(`règles absentes : ${m.mode.code} v${m.modeVersion}`);
   const people = m.seats, seats = people.map((s, position) => ({ id: s.id, position, team: s.team }));
   // seul, on joue aux modes qui le permettent sans compagnon ; à plusieurs, on complète jusqu'au nombre conseillé
-  let free = Math.max(0, Math.min(e.seats.max, Math.max(e.seats.min, e.seats.fill)) - people.length);
+  // un mode peut demander un nombre de places précis (par paires, par huit) : c'est alors lui qui compte
+  let free = Math.max(0, Math.min(e.seats.max, e.room?.(people.length) ?? Math.max(e.seats.min, e.seats.fill)) - people.length);
   const size = (t: number) => seats.filter((s) => s.team === t).length;
   // des équipes de `by`, par ordre des sièges : la dernière se complète aussi
   if (e.by) free = Math.min(e.seats.max, Math.ceil((people.length + free) / e.by) * e.by) - people.length;
@@ -302,7 +304,7 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
   for (let i = 0; i < n; i++) {
     if (!e.active(s.engine, i)) continue;
     const row = bySeat.get(m.seats[i]!.id);
-    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1 }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
+    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1, ...(row.question ? { ms: Math.max(0, row.answeredAt.getTime() - row.createdAt.getTime()) } : {}) }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
     if (m.seats[i]!.studentId && !s.away[i]) {
       // pas de réponse à temps : ni gain, ni faute ; au deuxième oubli, un guerrier prend le relais
       if (++s.misses[i]! >= AWAY_TURNS) s.away[i] = true;
@@ -340,6 +342,7 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cette salle n'est pas voisine.", "That room isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
   "rien-a-fuir": ["Personne ne te cherche : avance.", "Nobody is looking for you: move on."], "soi-meme": ["Choisis quelqu'un d'autre que toi.", "Pick someone other than yourself."], "deja-connu": ["Tu connais déjà son camp.", "You already know their camp."],
   ...REFUS_EPREUVES,
+  ...REFUS_PLATEAU,
 };
 
 /** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */

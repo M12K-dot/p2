@@ -91,7 +91,8 @@ async function through(s: Screen, turns = 70): Promise<number> {
 describe.each(MODES)("%s à l'écran", (mode) => {
   it("se joue du premier choix au dernier, et chaque manche est racontée", async () => {
     S.who = u.awa!; S.lang = "fr"; S.told = 0; const id = await U.createMatch(S.who, { universe: "domaine", mode, access: "SOLO", basket: {}, config: { short: true } }, at(7200)), s = await mount((await U.matchView(S.who, id, { now: at() }))!);
-    expect(await through(s)).toBeGreaterThanOrEqual(2); expect(S.told).toBeGreaterThan(3); expect(s.errors).toEqual([]);
+    // à La Fausse Sortie, prendre au hasard la bonne porte dès le premier choix est une vraie fin
+    expect(await through(s)).toBeGreaterThanOrEqual(mode === "la-fausse-sortie" ? 1 : 2); expect(S.told).toBeGreaterThan(mode === "la-fausse-sortie" ? 1 : 3); expect(s.errors).toEqual([]);
     expect(s.box.all((n) => n.nodeName === "A").map((n) => n.getAttribute("href"))).toContain(`/univers/domaine/${mode}`); await s.end();
   }, 120_000);
   it("en anglais, au salon puis en jeu, sans un mot de français des textes de l'univers", async () => {

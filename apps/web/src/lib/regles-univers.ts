@@ -1,6 +1,7 @@
 import { REGLES_ACADEMIE } from "./regles-academie";
+import { ETINCELLE_LABELS } from "./regles-etincelle";
 
-/** Noms des réglages de modes, pour l'écran d'administration. `mode.réglage` passe avant le nom commun. */
+/** Noms des réglages de modes, pour l'écran d'administration. */
 export const RULE_LABELS: Record<string, string> = {
   rounds: "Manches, partie complète", shortRounds: "Manches, partie courte", toughness: "Solidité par agent (plus haut : plus dur)", damage: "Force d'un coup réussi", group: "Multiplicateur du tir groupé", cover: "Abris par agent", aim: "Multiplicateur après s'être mis à l'abri", breakBonus: "Prime pour un point brisé", lastHit: "Prime du dernier tir",
   shields: "Boucliers, partie complète", shortShields: "Boucliers, partie courte", study: "Force gagnée par observation", studyMax: "Observations cumulables", shard: "Points par éclat", core: "Force du tir au cœur",
@@ -18,6 +19,7 @@ export const RULE_LABELS: Record<string, string> = {
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
   "academie-des-sceaux": REGLES_ACADEMIE,
+  "age-de-l-etincelle": ETINCELLE_LABELS,
   selection: {
     rooms: "Salles, partie complète", shortRooms: "Salles, partie courte", turns: "Tours avant le gong", pass: "Ego d'une passe", parry: "Ego d'une parade", dare: "Ego d'une provocation",
     head: "Cibles déjà tombées en partie courte", streak: "Réussites de suite pour enflammer le ballon", armoured: "Cibles blindées", extra: "Cibles du deuxième mur pour le troisième anneau",

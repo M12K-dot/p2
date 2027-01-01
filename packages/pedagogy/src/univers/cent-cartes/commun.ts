@@ -76,6 +76,7 @@ export function jeu<S extends Socle, C, V, R>(d: Def<S, C, V, R>): Engine<S, C, 
 export const reg = (a: number, b: number, def: number) => z.number().int().min(a).max(b).default(def);
 export const manches = (long: number, court: number) => ({ rounds: reg(2, 20, long), shortRounds: reg(2, 20, court) });
 export const entier = (raw: unknown, k: string, a: number, b: number): number => { const x = field(raw, k); if (typeof x !== "number" || !Number.isInteger(x) || x < a || x > b) throw new RuleError("invalide"); return x; };
+export const oui = (raw: unknown, k: string): boolean => { const x = field(raw, k); if (typeof x !== "boolean") throw new RuleError("invalide"); return x; };
 export const cran = (d: Difficulty, k: number): Difficulty => clamp(d + k, 1, 3) as Difficulty;
 export const rang = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const moitie = (n: number) => Math.max(1, Math.floor(n / 2));

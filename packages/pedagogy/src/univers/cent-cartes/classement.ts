@@ -11,7 +11,7 @@ function pile(s: S, k: number) { const l = s.paquet.feuilles.flatMap((x, f) => (
 export const classement = jeu<S, C, ClassementEclairView, R>({
   rules: Rules, variants: ["escalier", "sans-faute"], seats: { min: 1, max: 40, fill: 5 },
   cartes: ({ rules, short }) => ({ paires: 8, suites: 2 * (short ? rules.shortRounds : rules.rounds) }),
-  setup: (o, _r, b) => ({ ...b, rules: o.rules, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, marches: o.seats.map(() => 0), but: o.short ? o.rules.shortGoal : o.rules.goal }),
+  setup: (o, _r, b) => ({ ...b, rules: o.rules, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, marches: o.seats.map(() => 0), but: Math.round((o.short ? o.rules.shortGoal : o.rules.goal) * (o.variant === "sans-faute" ? 1.25 : 1)) }),
   active: (s, i) => s.marches[i]! < s.but,
   check: (_s, _i, raw) => ({ pile: entier(raw, "pile", 0, 1) }),
   dur: (c) => c.pile,

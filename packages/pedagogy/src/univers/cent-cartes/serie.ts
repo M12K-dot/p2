@@ -3,7 +3,7 @@ import { bilan, entier, hasard, jeu, justesDe, manches, moitie, paie, rang, refD
 import type { Defi } from "./defis";
 import { plat } from "./paquet";
 
-const Rules = z.object({ ...manches(7, 5), share: reg(10, 100, 46), pupil: reg(1, 6, 2), ally: reg(1, 6, 1) });
+const Rules = z.object({ ...manches(7, 5), share: reg(10, 100, 50), pupil: reg(1, 6, 2), ally: reg(1, 6, 1) });
 type R = z.infer<typeof Rules>; type S = Socle & { rules: R; murs: number[]; but: number; apport: number[] }; type C = { mur: number };
 export type SerieView = { murs: number[]; but: number; apport: number[]; series: { ask: string; subject: string; cartes: number; trous: number }[] };
 export const MURS = 3;
@@ -28,7 +28,11 @@ export const serieMode = jeu<S, C, SerieView, R>({
   // un guerrier va au mur le moins avancé ; son choix se voit, pour que les élèves se répartissent
   bot: (s, i, r) => { const ouverts = rang(MURS).filter((k) => s.murs[k]! < s.but); return { mur: s.variant === "une-frise" ? ouverts[0]! : r.next() < 0.3 ? r.pick(ouverts) : ouverts[i % ouverts.length]! }; },
   joue(s, coups, _r, ev) {
-    for (const c of coups) if (c.ok) { const n = paie(justesDe(c) * (s.bots[c.s] ? s.rules.ally : s.rules.pupil), c), avant = s.murs[c.c.mur]!; s.murs[c.c.mur] = Math.min(s.but, avant + n); s.apport[c.s]! += n; ev.push({ k: "pose", s: c.s, n, t: c.c.mur }); }
+    for (const c of coups) if (c.ok) {
+      const n = paie(justesDe(c) * (s.bots[c.s] ? s.rules.ally : s.rules.pupil), c); let k = c.c.mur, trop = n; s.apport[c.s]! += n; ev.push({ k: "pose", s: c.s, n, t: k });
+      // ce qui dépasse une frise finie commence la suivante : aucune carte juste n'est perdue
+      while (trop > 0 && k >= 0) { const met = Math.min(trop, s.but - s.murs[k]!); s.murs[k]! += met; trop -= met; k = s.murs.findIndex((x) => x < s.but); }
+    }
     s.murs.forEach((x, k) => { if (x >= s.but && coups.some((c) => c.ok && c.c.mur === k)) ev.push({ k: "frise-finie", t: k }); });
   },
   finie: (s) => s.murs.every((x) => x >= s.but),

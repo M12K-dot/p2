@@ -3,7 +3,7 @@ import { bilan, entier, hasard, jeu, manches, paie, refDe, reg, retenir, z, type
 import type { Defi } from "./defis";
 import { plat } from "./paquet";
 
-const Rules = z.object({ ...manches(7, 4), goal: reg(3, 80, 14), shortGoal: reg(3, 60, 8), pace: reg(2, 20, 5), calm: reg(5, 60, 12), few: reg(2, 4, 3) });
+const Rules = z.object({ ...manches(7, 4), goal: reg(3, 80, 12), shortGoal: reg(3, 60, 8), pace: reg(2, 20, 5), calm: reg(5, 60, 12), few: reg(2, 4, 3) });
 type R = z.infer<typeof Rules>; type S = Socle & { rules: R; lampes: number[]; but: number }; type C = { lampe: number };
 export type SignalView = { lampes: number[]; but: number; signaux: { condition: string; ask: string; subject: string; cartes: number }[] };
 type Signal = { f: number; condition: string; ask: string; cartes: { t: string; oui: boolean; dit: string }[] };

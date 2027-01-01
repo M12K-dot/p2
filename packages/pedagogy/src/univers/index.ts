@@ -1,6 +1,7 @@
 import type { Engine } from "./moteur";
 import { BUREAU_ENGINES } from "./bureau-des-ombres";
 import { camps } from "./camps";
+import { CARTES_ENGINES } from "./cent-cartes";
 import { cible } from "./cible";
 import { classes } from "./classes";
 import { defenses } from "./defenses";
@@ -21,6 +22,7 @@ export * from "./trois-epreuves";
 export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 export * as ombres from "./bureau-des-ombres";
 export * from "./selection";
+export * as cartes from "./cent-cartes";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -33,5 +35,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...TROIS_EPREUVES,
   ...BUREAU_ENGINES,
   ...SELECTION,
+  ...CARTES_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

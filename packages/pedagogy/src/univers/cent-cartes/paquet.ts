@@ -31,14 +31,16 @@ export type Besoin = { paires?: number; suites?: number; tris?: number; familles
 const COURT = 90, LU = 150;
 const propre = (s: string) => s.replace(/\s+/g, " ").trim();
 const ok = (s: string, n: number) => s.length > 0 && s.length <= n && !s.includes("\n");
+/** Une table de cartes compare les mêmes textes des centaines de fois : chaque résultat est gardé. */
+function garde<T>(f: (s: string) => T): (s: string) => T { const m = new Map<string, T>(); return (s) => { if (m.has(s)) return m.get(s)!; if (m.size > 20_000) m.clear(); const x = f(s); m.set(s, x); return x; }; }
 /** Même texte, aux accents, aux majuscules et à la ponctuation près. */
-export const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}+−\-×÷=<>/√²³%]+/gu, " ").trim();
+export const plat = garde((s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}+−\-×÷=<>/√²³%]+/gu, " ").trim());
 /** Valeur d'une carte qui n'est qu'un nombre : « 2,5 », « 3/4 », « −7 », « 1 200 ». */
-export function valeur(s: string): number | null {
+export const valeur = garde((s: string): number | null => {
   const t = s.replace(/[\u00a0\u202f ](?=\d{3})/g, "").replace(/−/g, "-").replace(/(\d),(\d{3})(?!\d)/g, "$1$2").replace(",", ".").trim();
   if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
   const f = /^(-?\d+)\/(\d+)$/.exec(t); return f && Number(f[2]) ? Number(f[1]) / Number(f[2]) : null;
-}
+});
 
 /** Ce qu'un exercice donne comme cartes ; null s'il ne s'y prête pas (un dessin à légender, un appareil à régler). */
 export function feuilleDe(generator: GeneratorKey, seed: number, difficulty: Difficulty): Omit<Feuille, "src"> | null {

@@ -76,6 +76,20 @@ Quinze enquêtes dans une ville-port, Port-Brume : déduction, rôles cachés et
 - **Réponse ratée** : elle ne lance rien. Dans les modes à rôle caché, toute la table attend ensemble, sauf si le seul élève est la
   personne cachée. Essais : `packages/pedagogy/tests/bureau-des-ombres-rate.test.ts`.
 - **Noms des réglages** : `ruleLabel(univers, réglage)`, car un même réglage n'a pas toujours le même sens d'un univers à l'autre.
+## La Sélection
+
+Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Dix-huit modes, chacun avec sa règle et sa scène.
+
+- **Moteurs** : `packages/pedagogy/src/univers/selection`, un fichier par règle. Champs facultatifs ajoutés à `moteur.ts` : `room`
+  (nombre de places précis), `shapes` (la façon de répondre fait partie du jeu), `recall` (les notions ratées récemment, pour
+  Revanche) et `Demand.same` (le même exercice pour toute la partie, au Défi du Génie).
+- **Scènes** : `packages/game/src/selection`. `plan.ts` décrit l'image, `scenes-1.ts` à `scenes-6.ts` dessinent et racontent,
+  `stage.ts` fait vivre le tout dans Phaser. `draw` et `tell` sont purs : les essais les jouent sans navigateur.
+- **Réponse ratée** : elle ne lance rien et ne change aucun score. Chacun pour soi dans douze modes ; un camp dans Match 3 contre 3,
+  Duel 2 contre 2, Alliance Temporaire (le pot), Ligue des Académies, Match des 5 Meilleurs (le match) et Défi du Génie. Un camp
+  qui compte un élève face à des guerriers seuls reçoit un petit avantage, écrit sur la feuille de match.
+- **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
+- **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
 ## Le Grand Plateau
 

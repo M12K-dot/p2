@@ -20,10 +20,10 @@ export type AnswerShape = (typeof SHAPES)[number];
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
 export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
-export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Sujets que les élèves assis ont manqués récemment, pour les moteurs qui les demandent (`recall`). */ missed?: string[] };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
-export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean };
+export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean; /** Une clé : le même exercice toute la partie, et les mêmes nombres pour tous ceux qui la demandent à la même manche. */ same?: string };
 export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number; /** Temps de réponse, en millisecondes ; absent pour un guerrier. */ ms?: number };
 /** Un fait à raconter et à animer. `to` : seuls ces sièges l'apprennent. */
 export type Ev = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string; to?: number[] };
@@ -40,6 +40,10 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   /** Équipes de cette taille, formées dans l'ordre des sièges : on complète jusqu'à un multiple. */
   by?: number;
   teams: 0 | 2;
+  /** Le mode a besoin de savoir quelles façons de répondre chaque sujet permet. */
+  shapes?: true;
+  /** Le mode part des erreurs récentes des élèves (voir `Setup.missed`). */
+  recall?: true;
   /** Places voulues pour ce nombre d'élèves, quand « compléter jusqu'à `fill` » ne suffit pas (duels, tableaux, académies). */
   room?(people: number): number;
   setup(o: Setup<R>): S;

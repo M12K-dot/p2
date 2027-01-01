@@ -76,7 +76,7 @@ export function Liste({ p }: { p: Partie }) {
 export function Correction({ p }: { p: Partie }) {
   const { issue: o } = p; if (!o) return null; const signes = (o.jeu.forme === "toucher" || o.jeu.forme === "signal" || o.jeu.forme === "ordre") && o.justes.length === o.solution.length, memo = o.review.memo;
   return (
-    <div aria-live="polite"><ul className="space-y-2">{o.solution.map((x, i) => <li key={i} className={cn("flex gap-3 rounded-md border-l-[6px] bg-[var(--ivoire)] px-3 py-2.5 leading-snug", !signes ? "border-[var(--cobalt)]" : o.justes[i] ? "border-[var(--lagon)]" : "border-[var(--corail)]")}>{signes ? <Mark correct={o.justes[i]!} score={0} size={24} /> : null}<span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><MathText>{exposants(x)}</MathText></span></li>)}</ul>
+    <div id="correction" className="scroll-mt-32" aria-live="polite"><ul className="space-y-2">{o.solution.map((x, i) => <li key={i} className={cn("flex gap-3 rounded-md border-l-[6px] bg-[var(--ivoire)] px-3 py-2.5 leading-snug", !signes ? "border-[var(--cobalt)]" : o.justes[i] ? "border-[var(--lagon)]" : "border-[var(--corail)]")}>{signes ? <Mark correct={o.justes[i]!} score={0} size={24} /> : null}<span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><MathText>{exposants(x)}</MathText></span></li>)}</ul>
       {memo && "text" in memo ? <div className="mt-4 rounded-md bg-[#fff3cf] px-4 py-3"><p className="font-bold">{"label" in memo ? memo.label : ""}</p><p className="mt-0.5 leading-snug"><MathText>{memo.text}</MathText></p></div> : null}</div>
   );
 }

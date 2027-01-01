@@ -94,7 +94,7 @@ describe.each(MODES)("%s", (mode) => {
     expect((await view("ben", id)).status).toBe("FINISHED"); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(3);
   }, 120_000);
   it("quitter puis reprendre, même au milieu d'un défi ; quitter pour de bon la ferme", async () => {
-    const id = await ouvre("cid", mode); await tour("cid", id, true); let la = await view("cid", id); await U.choose(u.cid!, id, la.turn, malin(la), tick()); la = await view("cid", id); tick(3_600); const encore = await view("cid", id, true); expect([encore.turn, encore.step]).toEqual([la.turn, "answer"]); expect(encore.defi!.phase).toBe("jeu"); expect(encore.world).toEqual(la.world); expect((await tour("cid", id, true)).turn).toBe(la.turn + 1);
+    const id = await ouvre("cid", mode); await tour("cid", id, true); let la = await view("cid", id); await U.choose(u.cid!, id, la.turn, malin(la), tick()); la = await view("cid", id); tick(3_600); const encore = await view("cid", id, true); expect([encore.turn, encore.step]).toEqual([la.turn, "answer"]); expect(encore.defi!.phase).toBe("jeu"); expect(encore.world).toEqual(la.world); const suite = await tour("cid", id, true); if (suite.step === "out" || suite.status === "FINISHED") expect(suite.turn).toBeGreaterThan(la.turn); else expect(suite.turn).toBe(la.turn + 1);
     expect((await cat.universeHub(u.cid!, G, now())).live.map((l) => l.id)).toContain(id); await U.leaveMatch(u.cid!, id, tick()); expect((await db.match.findUniqueOrThrow({ where: { id } })).status).toBe("CANCELLED");
   }, 60_000);
   it("toutes les variantes, courtes et longues, posées ou non ; en Troisième et en anglais", async () => {

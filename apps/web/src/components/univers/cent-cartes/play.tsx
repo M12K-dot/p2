@@ -20,7 +20,11 @@ export function Play({ initial, retour }: { initial: MatchView; retour: string }
   const p = usePartie(initial, retour), { g, v } = p, j = g.jeu, [sortie, setSortie] = useState(false), haut = useRef<HTMLElement>(null);
   useEffect(() => { document.title = `${initial.modeName} | ${g.nom}`; }, [initial.modeName, g.nom]);
   // chaque nouveau moment se lit depuis le haut : les cartes d'abord
-  const ou = `${p.pas}/${p.recit}/${p.issue !== null}`; useEffect(() => { haut.current?.scrollIntoView?.({ block: "start" }); }, [ou]);
+  const ou = `${p.pas}/${p.recit}/${p.issue !== null}`; useEffect(() => {
+    haut.current?.scrollIntoView?.({ block: "start" }); if (!p.issue || p.issue.verdict.correct) return;
+    // raté : ses cartes d'abord, puis la bonne réponse, écrite dessous
+    const t = setTimeout(() => document.getElementById?.("correction")?.scrollIntoView?.({ block: "start", behavior: "smooth" }), 1100); return () => clearTimeout(t);
+  }, [ou]); // eslint-disable-line react-hooks/exhaustive-deps
   const avis = p.avis ? <Alert tone={p.avis.ton}>{p.avis.texte}</Alert> : null;
 
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-3xl">{j.annulee}</h1><p className="mt-2">{j.annuleeNote}</p><Link href={retour} className="perle mt-6">{j.retour}</Link></main>;
@@ -35,17 +39,17 @@ export function Play({ initial, retour }: { initial: MatchView; retour: string }
         {v.until && !p.recit ? <p className="grid shrink-0 content-center bg-[var(--jaune)] px-3 text-2xl text-[var(--noir)]"><span className="sr-only">{j.temps}</span><span className="compte"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void p.relis(true), 4300)} /></span></p> : null}
         <span className="content-center max-sm:hidden"><Sons clair /></span>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
+      {/* sur téléphone, la barre du bas suit toute la page : les cartes peuvent être plus hautes que l'écran */}
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_27rem] lg:grid-rows-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_30rem]">
+        <div className="flex min-w-0 flex-col lg:row-span-2 lg:min-h-0">
           {p.enDefi ? <Consigne p={p} /> : null}
           <Scene ref={p.scene} model={p.model} garde={p.recit} sound={p.son} onPick={p.toucheScene} onGeste={p.geste} className="w-full lg:min-h-0 lg:flex-1 lg:overflow-y-auto" />
         </div>
-        <section className="relative flex min-h-0 flex-1 flex-col lg:w-[27rem] lg:flex-none lg:overflow-y-auto lg:border-l-[3px] lg:border-[var(--noir)] xl:w-[30rem]">
+        <section className="relative flex min-h-0 flex-1 flex-col lg:overflow-y-auto lg:border-l-[3px] lg:border-[var(--noir)]">
           <div aria-hidden className="rangee shrink-0 lg:hidden" />
           {p.recit ? <Recit titre={j.recit} lignes={p.lignes} /> : p.enDefi ? (
-            <><div className="flex-1 space-y-4 px-4 pt-3 pb-4 sm:px-6">{avis}<Correction p={p} /><Liste p={p} /></div><div className="px-4 max-sm:contents sm:px-6 sm:pb-4"><div className="contents max-sm:[&>*]:!mx-0"><Barre p={p} /></div></div></>
+            <div className="flex-1 space-y-4 px-4 pt-3 pb-4 sm:px-6">{avis}<Correction p={p} /><Liste p={p} /></div>
           ) : (
-            <>
               <div className="flex-1 space-y-5 px-4 pt-4 pb-4 sm:px-6">
                 {v.relayed ? <Alert tone="info">{j.repris}</Alert> : null}
                 {v.large && v.round === 1 && v.step === "choose" ? <Alert tone="info">{j.large}</Alert> : null}
@@ -56,10 +60,10 @@ export function Play({ initial, retour }: { initial: MatchView; retour: string }
                 {v.calme ? <p className="text-sm font-bold">{j.posee}</p> : null}
                 {v.until && v.step === "choose" ? <p className="text-sm">{j.presse}</p> : null}
               </div>
-              {v.step === "choose" ? <div className="sticky bottom-0 z-10 border-t-[3px] border-[var(--noir)] bg-[var(--kaolin)] px-4 pt-2.5 pb-[max(0.800rem,env(safe-area-inset-bottom))] sm:px-6"><button type="button" data-valider className="perle corail w-full !min-h-13 !text-xl" disabled={p.envoi || !p.pret} aria-busy={p.envoi} onClick={p.valide}>{j.valider}</button></div> : null}
-            </>
           )}
         </section>
+        {p.recit ? null : p.enDefi ? <div className="sticky bottom-0 z-20 lg:static lg:border-l-[3px] lg:border-[var(--noir)] [&>*]:!static [&>*]:!mx-0 [&>*]:!rounded-none [&>*]:!border-x-0 [&>*]:!border-b-0 [&>*]:!shadow-none sm:[&>*]:!px-6"><Barre p={p} /></div>
+          : v.step === "choose" ? <div className="sticky bottom-0 z-20 lg:static lg:border-l-[3px] lg:border-[var(--noir)]"><div className="border-t-[3px] border-[var(--noir)] bg-[var(--kaolin)] px-4 pt-2.5 pb-[max(0.800rem,env(safe-area-inset-bottom))] sm:px-6"><button type="button" data-valider className="perle corail w-full !min-h-13 !text-xl" disabled={p.envoi || !p.pret} aria-busy={p.envoi} onClick={p.valide}>{j.valider}</button></div></div> : null}
       </div>
       {p.coupe ? <p role="status" className="fixed inset-x-0 top-14 z-40 bg-[var(--brique)] px-4 py-2 text-center font-bold text-white">{j.perdu}</p> : null}
       {sortie ? <Sortie p={p} retour={retour} ferme={() => setSortie(false)} /> : null}

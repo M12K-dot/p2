@@ -19,7 +19,7 @@ r = await get(HUB, "jeux.class6"); check("accueil en anglais", words(r.html).inc
 
 // le monde, par de simples formulaires : tout marche sans JavaScript
 r = await get(`${HUB}/monde`, "cite.end"); check("monde : la carte, les décisions, l'histoire", clean(r) && ["Les décisions de la semaine", "La halle du monde", "L'histoire du monde"].every((x) => words(r.html).includes(x)), why(r)); check("la graine du monde ne part jamais", !/graine|\\"seed|"seed/.test(r.html));
-const deeds = (await q("select count(*)::int n from free_deeds"))[0].n; check("les parties finies ont laissé leur trace", deeds >= modes.length, String(deeds));
+const deeds = (await q("select count(*)::int n from free_deeds"))[0].n; check("les parties finies ont laissé leur trace", deeds >= 10, String(deeds));
 r = await get(`${HUB}/monde`, "cite.first"); check("monde sans guilde : on propose d'en choisir une", clean(r) && words(r.html).includes("Choisir une guilde"), why(r));
 r = await get(`${HUB}/guilde`, "cite.first"); check("guilde : six cités au choix", clean(r) && (r.html.match(/name="cite"/g) ?? []).length >= 5, why(r));
 r = await post(`${HUB}/guilde`, "cite.first", (f) => f.includes('name="cite"') && f.includes('value="2"')); check("rejoindre la guilde fondée", r.status === 303 && r.loc.includes("fait=1"), why(r));
@@ -29,9 +29,9 @@ r = await get(`${HUB}/guilde?fonder=4`, "cite.ask"); check("fonder : l'enseigne 
 r = await post(`${HUB}/guilde?fonder=4`, "cite.ask", (f) => f.includes('name="nomA"'), { nomA: "7", nomB: "9", forme: "0", motif: "4", teinte: "1", spec: "0", devise: "3", appel: "" }); check("fonder une guilde", r.status === 303 && r.loc.includes("fait=1"), why(r));
 r = await post(`${HUB}/guilde`, "cite.ask", (f) => f.includes('name="cite"'), { cite: "2" }); check("changer deux fois la même semaine : pas de bouton, ou un refus clair", r.status !== 303 || r.loc.includes("erreur="), why(r));
 r = await post(`${HUB}/monde`, "cite.first", (f) => f.includes('value="loi"')); check("voter une loi", r.status === 303 && (r.loc.includes("fait=1") || r.loc.includes("erreur=")), why(r));
-const html = (await get(`${HUB}/monde`, "cite.first")).html, loi = /value="loi"[\s\S]*?name="choix"[^>]*value="(\d+)"/.exec(html)?.[1]; r = await post(`${HUB}/monde`, "cite.first", (f) => f.includes('value="loi"'), { choix: loi }); check("le bulletin est compté", r.status === 303 && r.loc.includes("fait=1") && (await q("select count(*)::int n from free_ballots"))[0].n >= 1, why(r));
+const html = (await get(`${HUB}/monde`, "cite.first")).html, loi = /\bvalue="(\d+)"/.exec(/value="loi"[\s\S]*?(<button[^>]*name="choix"[^>]*>)/.exec(html)?.[1] ?? "")?.[1]; r = await post(`${HUB}/monde`, "cite.first", (f) => f.includes('value="loi"'), { choix: loi }); check("le bulletin est compté", r.status === 303 && r.loc.includes("fait=1") && (await q("select count(*)::int n from free_ballots"))[0].n >= 1, why(r));
 r = await post(`${HUB}/monde`, "cite.first", (f) => f.includes('value="loi"'), { choix: "99" }); check("un choix qui n'existe pas est refusé", r.status === 303 && r.loc.includes("erreur="), why(r));
-r = await post(`${HUB}/monde`, "cite.first", (f) => f.includes('name="donne"'), { donne: "0", prend: "1" }); check("échanger sans bien : refus clair", r.status === 303 && r.loc.includes("erreur="), why(r));
+for (let i = 0; i < 9; i++) { r = await post(`${HUB}/monde`, "cite.first", (f) => f.includes('name="donne"'), { donne: "0", prend: "1" }); if (!r.loc.includes("fait=1")) break; } check("échanger jusqu'à n'avoir plus rien : refus clair", r.status === 303 && r.loc.includes("erreur="), why(r));
 r = await get(`${HUB}/monde?erreur=${encodeURIComponent("<b>non</b>")}`, "cite.first"); check("un message d'erreur n'est jamais du code", !r.html.includes("<b>non</b>"));
 
 r = await get(`/univers/partie/${coded}`, "jeux.cm2"); check("salle d'attente : le code est montré à l'hôte", r.status === 200 && r.html.includes(code), why(r));

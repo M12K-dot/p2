@@ -11,7 +11,7 @@ import { voisines } from "./carte";
 import { carnet, cent, charge, finCommune, mains, mieux, nombre, noter, sujets, val, type Apport, type Carnet, type Sujet } from "./commun";
 
 export const VivantRules = z.object({
-  rounds: z.int().min(5).max(16).default(9), shortRounds: z.int().min(4).max(10).default(6), need: z.number().min(0.1).max(1.5).default(0.3), wind: z.int().min(2).max(6).default(3), woods: z.int().min(1).max(12).default(4), homes: z.int().min(1).max(8).default(3), fields: z.int().min(1).max(10).default(3), ease: z.int().min(0).max(4).default(1), /** Ce qui doit manquer à l'île au départ : sinon la partie finirait avant d'avoir commencé. */ gap: z.int().min(1).max(10).default(4),
+  rounds: z.int().min(5).max(16).default(8), shortRounds: z.int().min(4).max(10).default(6), need: z.number().min(0.1).max(1.5).default(0.36), wind: z.int().min(2).max(6).default(3), woods: z.int().min(1).max(12).default(4), homes: z.int().min(1).max(8).default(2), fields: z.int().min(1).max(10).default(3), ease: z.int().min(0).max(4).default(1), /** Ce qui doit manquer à l'île au départ : sinon la partie finirait avant d'avoir commencé. */ gap: z.int().min(1).max(10).default(4),
 });
 type R = z.infer<typeof VivantRules>;
 export const L5 = 5, H4 = 4, EAU = 0, FORET = 1, CHAMP = 2, VILLAGE = 3, SABLE = 4, ROC = 5;

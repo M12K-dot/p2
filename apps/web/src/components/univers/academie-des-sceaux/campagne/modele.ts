@@ -34,7 +34,7 @@ const signe = (n: number) => (n > 0 ? `+${n}` : String(n));
 /** Une ligne du fil, en phrase. Vide si l'on n'a rien à en dire. */
 export function phrase(v: CampagneVue, f: FilVue, t: AcademieText): string {
   const l = t.loi, c = l.campagne, brut = c.ev[f.k] ?? l.ev[f.k]; if (!brut) return "";
-  const who = (id: string | null) => personne(v, id)?.nom ?? "", ou = f.z === null ? "" : (l.colonies[v.zones[f.z]?.code ?? ""]?.[1] ?? ""), x = f.x ?? "";
+  const who = (id: string | null) => `${personne(v, id)?.nom ?? ""}${id !== null && id === v.moi.id ? ` (${t.play.you.toLowerCase()})` : ""}`, ou = f.z === null ? "" : (l.colonies[v.zones[f.z]?.code ?? ""]?.[1] ?? ""), x = f.x ?? "";
   const quoi = f.k === "evenement" || f.k === "annonce" ? (f.k === "evenement" ? alerte(t, x, ou) : `${l.evenements[x]?.[0] ?? ""}${x === "maree" || x === "offrande" ? `, ${ou}` : ""}`) : f.k === "titre" ? (c.titresNoms[x]?.[0] ?? "") : f.k === "propose" || f.k === "accord" || f.k === "refuse" || f.k === "accord-rompu" ? (c.accords.noms[x]?.[0] ?? "").toLowerCase() : f.k === "rate" || f.k === "nouvelle-mission" ? (c.epreuves[x]?.[0] ?? "").toLowerCase() : (l.lois[x]?.[0] ?? "").toLowerCase();
   const n = f.n ?? 0; return brut.replace(/\{(\w)\}/g, (_, k: string) => ({ a: who(f.s), b: who(f.o), n: ["don", "chantier-fini", "coup-au-roi"].includes(f.k) ? (f.k === "coup-au-roi" ? `-${n}` : String(n)) : signe(n), t: ou, x: quoi, j: c.jours(n) })[k] ?? "").replace(/^\S/, (y) => y.toUpperCase());
 }

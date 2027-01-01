@@ -4,10 +4,10 @@
 
 - **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
-- **Univers ouverts** : La Classe Furtive, quinze modes construits. Six ouverts le 27 décembre 2026 : La Cible, Les Défenses,
-  Classe contre classe, Les Deux Camps, La Mission Secrète, Infiltration. Neuf construits ensuite, fermés tant que
-  l'administration ne les ouvre pas : La Traque, Protection du Professeur, Opération Île, Examen Impossible, Élève Traître,
-  Dernier Survivant, Conseil des Élites, Vol des Notes, Bataille Générale. Leurs moteurs sont dans `univers/furtif/`.
+- **Univers ouverts** : La Classe Furtive, ses quinze modes. Six depuis le 27 décembre 2026 : La Cible, Les Défenses, Classe contre
+  classe, Les Deux Camps, La Mission Secrète, Infiltration. Neuf depuis le 1er janvier 2027 : La Traque, Protection du Professeur,
+  Opération Île, Examen Impossible, Élève Traître, Dernier Survivant, Conseil des Élites, Vol des Notes, Bataille Générale. Les moteurs
+  de ces neuf sont dans `univers/furtif/`. Dans Élève Traître, le bilan dit à l'élève « c'était toi », liste ses sabotages et les votes.
   Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 - **L'Âge de l'Étincelle** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons

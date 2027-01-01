@@ -2,6 +2,7 @@ import type { SceneModel, SoundName } from "../furtive/types";
 import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { CibleScene } from "./cible";
 import { CampsScene } from "./camps";
+import { MissionScene } from "./mission";
 import { ClassesScene } from "./classes";
 import { DefensesScene } from "./defenses";
 import { FICHIERS } from "./fichiers";
@@ -16,6 +17,7 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitFurtif> = {
     "les-defenses": () => montage({ charge: { salle: "chaufferie", machine: "machine", eleves: "eleves" }, poids: 690_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new DefensesScene(r, p, x, o) }),
     "classe-contre-classe": () => montage({ charge: { salle: "cour", jeu: "bataille", eleves: "eleves" }, poids: 600_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new ClassesScene(r, p, x, o) }),
     "les-deux-camps": () => montage({ charge: { salle: "balance", jeu: "masques", eleves: "eleves" }, poids: 700_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new CampsScene(r, p, x, o) }),
+    "la-mission-secrete": () => montage({ charge: { salle: "annexe", jeu: "mission", eleves: "eleves" }, poids: 780_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new MissionScene(r, p, x, o) }),
   },
 };
 export const monteFurtif = (parent: HTMLElement, m: SceneModel, o: OptionsFurtif) => monte(parent, CATALOGUE, m.mode, m, o);

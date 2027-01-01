@@ -2,10 +2,10 @@ import type { Options3D, Volume } from "../trois-d/types";
 import type { SceneModel, SoundName } from "../furtive/types";
 
 /** Les modes qui se jouent en volume. */
-export const MODES_3D = ["la-cible", "les-defenses", "classe-contre-classe", "les-deux-camps"] as const;
+export const MODES_3D = ["la-cible", "les-defenses", "classe-contre-classe", "les-deux-camps", "la-mission-secrete"] as const;
 /** Ce que les scènes de La Classe Furtive font surgir à l'écran ; la page l'écrit. */
 export type DitFurtif = "degats" | "mien" | "groupe" | "rate" | "tenu" | "abri" | "choc"
-  /* Les Défenses */ | "eclat" | "vu" /* Classe contre classe */ | "garde" | "renvoi" | "fanion" | "synchro" /* Les Deux Camps */ | "pese" | "decouvre" | "rallie" | "resiste" | "demasque";
+  /* Les Défenses */ | "eclat" | "vu" /* Classe contre classe */ | "garde" | "renvoi" | "fanion" | "synchro" /* Les Deux Camps */ | "pese" | "decouvre" | "rallie" | "resiste" | "demasque" /* La Mission Secrète */ | "avance" | "accompli" | "calme" | "croise" | "vacarme" | "bruit" | "conseil" | "accuse" | "perce" | "fausse" | "personne";
 export type OptionsFurtif = Options3D<SoundName, DitFurtif>;
 export type VolumeFurtif = Volume<SceneModel>;
 export type { SceneModel };

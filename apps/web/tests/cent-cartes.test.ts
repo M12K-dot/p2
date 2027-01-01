@@ -50,7 +50,8 @@ type V = Awaited<ReturnType<typeof view>>;
 const posee = async (who: string, id: string) => (await db.matchTurn.findFirstOrThrow({ where: { matchId: id, studentId: u[who]! }, orderBy: { turn: "desc" } })).question as unknown as Question & { defi: cartes.Defi };
 /** Une réponse fausse, mais bien formée. */
 const faux = (d: cartes.Defi) => (d.forme === "cueillir" ? [d.attendu.indexOf(0), ...d.attendu.flatMap((x, i) => (x ? [i] : []))].slice(0, d.n) : d.forme === "signal" ? d.attendu.map((x) => 1 - x) : d.forme === "relier" ? d.attendu.map((x) => (x + 1) % d.lectures.length) : d.attendu.map(() => -1));
-const SECRET = /"(attendu|correction|retenir|expected|seed|graine|paquet|skill|justes|generator|exerciseId|studentId|userId|bot)"|Vrainom/;
+/** Des noms de champ, pas des mots de carte : « graine » est aussi une leçon du CM2. */
+const SECRET = /"(attendu|correction|retenir|expected|seed|graine|paquet|skill|justes|generator|exerciseId|studentId|userId|bot)":|"bot"|Vrainom/;
 async function tour(who: string, id: string, juste: boolean, choix?: unknown): Promise<V> {
   let v = await view(who, id);
   if (v.step === "choose") { expect(JSON.stringify(v)).not.toMatch(SECRET); await U.choose(u[who]!, id, v.turn, choix ?? malin(v), tick()); v = await view(who, id); }

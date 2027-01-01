@@ -77,6 +77,7 @@ it("fiches : quinze modes, noms dans les deux langues, textes et dessins pour ch
   expect(MODES).toHaveLength(15); const p = await cat.portals(u.awa!); expect(p.map((x) => [x.code, x.modes])).toEqual([[F, 15]]);
   expect((await cat.portals(u.awa!, "en"))[0]!.name).toBe("The Free Cities");
   expect(await db.playMode.count({ where: { universe: { code: F }, nameEn: null } })).toBe(0);
+  for (const m of await db.playMode.findMany({ where: { universe: { code: F } }, select: { code: true, name: true, nameEn: true } })) { expect(citesEn.names[m.code]).toBe(m.nameEn); expect(citesFr.names[m.code]!.replaceAll("’", "'").toLowerCase()).toBe(m.name.replaceAll("’", "'").toLowerCase()); }
   const fold = (o: unknown): unknown => (typeof o === "function" ? "f" : Array.isArray(o) ? o.map(fold) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).sort().map(([k, x]) => [k, fold(x)])) : typeof o);
   expect(fold(citesEn)).toEqual(fold(citesFr));
   for (const m of MODES) { expect(citesFr.modes[m as never], m).toBeTruthy(); expect(citesFr.names[m as never], m).toBeTruthy(); expect((VUES as Record<string, string>)[m], m).toContain("<svg"); for (const x of ENGINES[`${F}/${m}`]!.variants) expect((citesFr.variants as Record<string, unknown>)[x], x).toBeTruthy(); }

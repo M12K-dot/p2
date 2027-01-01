@@ -20,7 +20,7 @@ import { campDe, hud } from "./recit";
 import { Depart, Salle } from "./salle";
 import { Stage } from "./stage";
 
-/** Une partie, de la salle d'attente au bilan : le plateau d'un côté, le coup qu'on prépare de l'autre. */
+/** Une partie, de la salle d'attente au bilan : la scène d'un côté, le coup qu'on prépare de l'autre. */
 export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const g = usePartie(initial, back), { p, v } = g, t = p.play, [leaving, setLeaving] = useState(false), dialog = useRef<HTMLDialogElement>(null), mode = p.modes[v.mode];
   useEffect(() => { document.title = `${initial.modeName} | ${p.name}`; }, [initial.modeName, p.name]);

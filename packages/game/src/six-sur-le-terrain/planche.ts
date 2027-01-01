@@ -61,7 +61,7 @@ export class Planche {
   siege(i: number | undefined) { return this.m.seats[i ?? 0] ?? this.m.seats[0]!; }
   matiere(code: string) { return this.m.subjects[code] ?? code; }
   /** Le nom court d'un sujet : son chapitre, sinon sa matière. */
-  sujet(s: { topic: string; subject: string }) { return s.topic || this.matiere(s.subject); }
+  sujet(s: { topic: string; subject: string }) { return s.topic.replace(/^CEP ?: /, "").replace(/^./, (x) => x.toUpperCase()) || this.matiere(s.subject); }
   private nomme(id: string) { if (this.noms.has(id)) throw new Error(`pièce en double : ${id}`); this.noms.add(id); return id; }
   a(id: string) { return this.noms.has(id); }
   ou(id: string): Lieu { const x = this.pieces.find((i) => i.k !== "hot" && i.id === id) as Base | undefined; return x ? { x: x.x, y: x.y } : { x: this.W / 2, y: this.H / 2 }; }

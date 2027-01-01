@@ -26,7 +26,7 @@ export function Play({ initial, retour }: { initial: MatchView; retour: string }
   useEffect(() => { document.title = `${initial.modeName} | ${g.nom}`; }, [initial.modeName, g.nom]);
   const avis = p.avis ? <Alert tone={p.avis.ton}>{p.avis.texte}</Alert> : null;
 
-  if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-4xl">{j.annulee}</h1><Link href={retour} className="coup mt-6">{j.retour}</Link></main>;
+  if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-4xl">{j.annulee}</h1><Link href={retour} className="coup !mt-6">{j.retour}</Link></main>;
   if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pb-14"><Vestiaire v={v} occupe={p.envoi} lance={p.lance} quitte={p.quitte} fin={() => setTimeout(() => void p.relis(true), 500)} />{avis ? <div className="mt-4 max-w-xl">{avis}</div> : null}</main>;
   if (p.close) return <main><Bilan v={v} /></main>;
   return (
@@ -34,7 +34,7 @@ export function Play({ initial, retour }: { initial: MatchView; retour: string }
       {p.ouverture ? <CoupEnvoi v={v} fini={p.ouvert} /> : null}
       <header className="flex h-12 items-center bg-[var(--encre)] text-white">
         <button type="button" onClick={() => setSortie(true)} className="grid size-12 shrink-0 place-items-center" aria-label={j.quitter}><svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden><path d="M5 5 19 19M19 5 5 19" /></svg></button>
-        <h1 className="min-w-0 flex-1 truncate text-xl">{v.modeName}</h1>
+        <h1 className={cn("min-w-0 flex-1 sm:truncate sm:text-xl", v.modeName.length > 15 ? "line-clamp-2 text-[0.95rem] !leading-none" : v.modeName.length > 12 || v.until ? "line-clamp-2 text-base !leading-none" : "truncate text-xl")}>{v.modeName}</h1>
         <p className="shrink-0 px-3 text-sm font-bold">{j.echange(p.tete.round, p.tete.rounds)}</p>
         {v.until && !p.recit ? <p className="grid h-full shrink-0 content-center bg-[var(--jaune)] px-3 text-2xl text-[var(--encre)]"><span className="sr-only">{j.temps}</span><span className="score"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void p.relis(true), 4300)} /></span></p> : null}
         <span className="max-sm:hidden"><Sons clair /></span>
@@ -70,9 +70,9 @@ function Score({ v, p }: { v: MatchView; p: Partie }) {
   const t = tableau(v, p.g), e = etat(v, p.g).join(", ");
   return (
     <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-stretch border-b-[3px] border-[var(--encre)] bg-white sm:h-16">
-      <p className="biais flex min-w-0 items-center justify-between gap-2 bg-[var(--mer)] pr-7 pl-3 text-white">{t ? <><span className="min-w-0 truncate text-sm leading-tight font-bold sm:text-lg">{t[0].nom} <span aria-hidden className="text-[var(--jaune)]">{t[0].sous}</span></span><span className="score text-4xl sm:text-5xl">{t[0].n}</span></> : null}</p>
+      <p className="biais flex min-w-0 items-center justify-between gap-1 bg-[var(--mer)] pr-5 pl-2.5 sm:pr-7 text-white">{t ? <><span className="line-clamp-2 min-w-0 text-[0.8rem] leading-none font-bold sm:text-lg">{t[0].nom} <span aria-hidden className="text-[var(--jaune)]">{t[0].sous}</span></span><span className="score text-[2rem] sm:text-5xl">{t[0].n}</span></> : null}</p>
       <p className="grid max-w-[34vw] content-center px-1 text-center text-[0.8rem] leading-tight font-bold sm:max-w-72 sm:text-base">{e}</p>
-      <p className="biais droite flex min-w-0 items-center justify-between gap-2 bg-[var(--prune)] pr-3 pl-7 text-white">{t ? <><span className="score text-4xl sm:text-5xl">{t[1].n}</span><span className="min-w-0 truncate text-right text-sm leading-tight font-bold sm:text-lg"><span aria-hidden className="text-[var(--jaune)]">{t[1].sous}</span> {t[1].nom}</span></> : null}</p>
+      <p className="biais droite flex min-w-0 items-center justify-between gap-1 bg-[var(--prune)] pr-2.5 pl-5 sm:pl-7 text-white">{t ? <><span className="score text-[2rem] sm:text-5xl">{t[1].n}</span><span className="line-clamp-2 min-w-0 text-right text-[0.8rem] leading-none font-bold sm:text-lg"><span aria-hidden className="text-[var(--jaune)]">{t[1].sous}</span> {t[1].nom}</span></> : null}</p>
     </div>
   );
 }

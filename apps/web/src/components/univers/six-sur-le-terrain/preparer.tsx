@@ -14,7 +14,7 @@ function Case({ type = "radio", nom, on, set, titre, aide }: { type?: "radio" | 
 function Ligne({ legende, nom, val, options, set }: { legende: string; nom: string; val: number; options: (readonly [number, string])[]; set: (x: number) => void }) {
   return <fieldset><legend className="mb-1.5 text-lg">{legende}</legend><div className="rang-h">{options.map(([x, t]) => <label key={x}><input type="radio" name={nom} checked={val === x} onChange={() => set(x)} className="absolute inset-0 size-full cursor-pointer opacity-0" />{t}</label>)}</div></fieldset>;
 }
-const Pastille = ({ on, set, children }: { on: boolean; set: () => void; children: ReactNode }) => <button type="button" aria-pressed={on} onClick={set} className="!flex-none !px-4">{children}</button>;
+const Pastille = ({ on, set, children }: { on: boolean; set: () => void; children: ReactNode }) => <button type="button" aria-pressed={on} onClick={set} className="max-w-full !flex-initial !px-4">{children}</button>;
 
 /** Préparer un match. Tout est déjà réglé : un seul toucher suffit. */
 export function Preparer({ mode, niveau, matieres, variantes }: { mode: string; niveau: string; matieres: SubjectChoice[]; variantes: string[] }) {
@@ -50,7 +50,7 @@ export function Preparer({ mode, niveau, matieres, variantes }: { mode: string; 
         </div>
       </div>
       {erreur ? <p role="alert" className="mt-5 bg-[var(--prune)] px-3 py-2 font-bold text-white">{erreur}</p> : null}
-      <button className="coup fort mt-6 w-full !min-h-14 !text-2xl max-lg:sticky max-lg:bottom-3 max-lg:z-10 lg:w-auto lg:min-w-80" disabled={envoi} aria-busy={envoi}>{envoi ? p.bientot : acces === "SOLO" ? p.jouer : acces === "LEVEL" ? p.chercher : p.creer}</button>
+      <button className="coup fort !mt-6 w-full !min-h-14 !text-2xl max-lg:sticky max-lg:bottom-3 max-lg:z-10 lg:w-auto lg:min-w-80" disabled={envoi} aria-busy={envoi}>{envoi ? p.bientot : acces === "SOLO" ? p.jouer : acces === "LEVEL" ? p.chercher : p.creer}</button>
     </form>
   );
 }

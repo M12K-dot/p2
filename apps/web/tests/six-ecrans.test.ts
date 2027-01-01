@@ -71,7 +71,7 @@ async function jusquAuBout(s: Ecran): Promise<number> {
   let choix = 0;
   for (let k = 0; k < 900; k++) {
     const t = s.texte(); expect(t, t.slice(0, 400)).not.toMatch(/undefined|NaN|\[object|ERREUR|Infinity/);
-    if (s.box.all((n) => n.nodeName === "H1").some((n) => /Victoire !|Match terminé/.test(n.textContent))) return choix;
+    if (s.box.all((n) => n.nodeName === "H1").some((n) => /Victoire\s!|Match terminé/.test(n.textContent))) return choix;
     if (s.box.all((n) => n.getAttribute("aria-busy") === "true").length) { await pose(20); continue; }
     const r = rideau(s); if (r) { await s.clic(r); continue; }
     const suite = s.box.all((n) => a(n, "data-suite") && n.nodeName === "BUTTON")[0]; if (suite) { await s.clic(suite); continue; }

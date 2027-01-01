@@ -25,7 +25,7 @@ export default async function Fiche({ params }: { params: Promise<{ mode: string
           <section>
             <h1 className="titre text-[clamp(2.3rem,9vw,4.400rem)]">{fiche.name}</h1>
             <p className="mt-5 max-w-prose text-xl leading-snug">{f.brief}</p>
-            <a href="#jouer" className="coup fort mt-5">{p.titre}</a>
+            <a href="#jouer" className="coup fort !mt-5">{p.titre}</a>
             <h2 className="mt-8 text-3xl">{p.regles}</h2>
             <ol className="mt-3 max-w-prose space-y-2.5">{f.steps.map((x, i) => <li key={x} className="flex items-stretch bg-white text-lg leading-snug"><span aria-hidden className="score grid w-14 shrink-0 -skew-x-6 place-items-center text-4xl text-white" style={{ background: ["var(--mer)", "var(--prune)", "var(--violet)"][i] }}>{i + 1}</span><span className="px-4 py-3">{x}</span></li>)}</ol>
             <p className="mt-4 flex max-w-prose items-start gap-3 border-l-[6px] border-[var(--jaune)] bg-[var(--citron)] px-4 py-3 leading-snug"><Balle className="mt-0.5 w-8 shrink-0" /><span>{p[rateDe(mode)]}</span></p>

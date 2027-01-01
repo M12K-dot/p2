@@ -79,7 +79,7 @@ export class Atelier extends Phaser.Scene {
     } else if (i.k === "txt") {
       const x = (avant?.o as Phaser.GameObjects.Text | undefined) ?? this.add.text(i.x, i.y, i.t, { fontFamily: POLICE, fontStyle: "bold", color: i.c, resolution: this.k });
       x.setText(i.t).setColor(i.c).setOrigin(i.ox, i.oy); let f = i.size; x.setFontSize(`${f}px`); while (x.width > i.max && f > i.size * 0.74) x.setFontSize(`${(f -= 0.5)}px`);
-      if (x.width > i.max) { let s = i.t; while (s.length > 2 && x.width > i.max) { s = s.slice(0, -1); x.setText(`${s.trimEnd()}.`); } } o = x;
+      if (x.width > i.max) { let s = i.t; while (s.length > 2 && x.width > i.max) { s = s.slice(0, -1); x.setText(`${s.trimEnd()}…`); } } o = x;
     } else { const r = (avant?.o as Phaser.GameObjects.Rectangle | undefined) ?? this.add.rectangle(i.x, i.y, 1, 1, hex(i.c)).setOrigin(0).setScale(i.w, i.h); r.setFillStyle(hex(i.c)); vers.scaleX = i.w; vers.scaleY = i.h; o = r; }
     o.setDepth(i.z); this.tweens.killTweensOf(o);
     if (t && avant) this.tweens.add({ targets: o, ...vers, duration: t, ease: "Cubic.easeInOut" });

@@ -27,7 +27,7 @@ export function narrate(v: MatchView, events: Ev[], p: T): string[] {
   const line = (x: Ev): string | null => {
     const a = who(x.s), K = k(x.t);
     switch (x.k) {
-      case "retenue": case "sommet-nul": case "sommet-bouge": case "eveil": case "maitre-hesite": case "entraine": return e[x.k];
+      case "retenue": case "sommet-nul": case "sommet-bouge": case "eveil": case "grippe": case "maitre-hesite": case "entraine": return e[x.k];
       case "meneur": return e.meneur(Camp(x.o)); case "rate": return e.rate(a); case "litige": return e.litige(K);
       case "pose": case "devance": case "lien": case "renfort": case "garde": case "borne": case "cale": case "pousse": return actor(x) ? e[x.k](a, K) : null;
       case "clairiere": case "capture": case "sommet": case "sommet-pris": case "coupee": case "chaine": case "chaine-rompue": case "rejoints": return e[x.k](Camp(x.o), n(x));
@@ -36,7 +36,7 @@ export function narrate(v: MatchView, events: Ev[], p: T): string[] {
       case "gemme": return e.gemme(a, K, n(x)); case "sonde": return e.sonde(K, n(x) > 0); case "sable": return x.s === me ? e.sable(a, n(x)) : null; case "chantier": case "contre": return e[x.k](a, n(x));
       case "province": case "ville": return e[x.k](Camp(x.o), K); case "source": case "miroir": case "maitre-pose": case "borne-tient": return e[x.k](K); case "eboulis": case "maree": case "maitre-capture": case "grade-monte": case "grade-baisse": case "tourne": return e[x.k](n(x));
       case "main-dans-la-main": return x.o === me ? e["main-dans-la-main"](null, who(x.s), n(x)) : e["main-dans-la-main"](a, who(x.o), n(x)); case "main": return e.main(a, camp(x.o ?? 0));
-      case "traite": case "caravane": return e[x.k](camp(x.o ?? 0), camp(x.t ?? 0), n(x)); case "traite-fini": return e["traite-fini"](camp(x.o ?? 0), camp(x.t ?? 0));
+      case "traite": return e.traite(camp(x.o ?? 0), camp(x.t ?? 0), n(x)); case "caravane": return e.caravane(camp(x.o ?? 0), x.t === undefined ? null : camp(x.t), n(x)); case "traite-fini": return e["traite-fini"](camp(x.o ?? 0), camp(x.t ?? 0));
       case "glisse": return e.glisse(x.x ?? "ligne", n(x)); case "etape": return e.etape(Camp(x.o), x.t ?? 0, n(x)); case "etape-suivante": return e["etape-suivante"](p.names[x.x ?? ""] ?? "", n(x));
       default: return null;
     }

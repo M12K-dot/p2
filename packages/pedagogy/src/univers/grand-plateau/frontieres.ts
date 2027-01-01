@@ -4,8 +4,8 @@
  * On prend une province libre ou voisine ; une province gardée en demande deux. On peut aussi
  * garder la sienne. En même temps que son coup, on tend la main à un camp : si les deux camps se la
  * tendent, à la même manche ou d'une manche à l'autre, un traité les lie. Tant qu'il tient, ils ne
- * peuvent plus s'attaquer et chacun gagne un point par frontière commune. Une main ne se tend que
- * par une bonne réponse. « Sans traité long » : ils durent moins, et rapportent double.
+ * peuvent plus s'attaquer et chacun gagne un point par frontière commune, s'il a réussi à cette manche.
+ * Une main ne se tend que par une bonne réponse. « Sans traité long » : ils durent moins, et rapportent double.
  */
 import { z } from "zod";
 import { Rng } from "../../rng";
@@ -69,7 +69,7 @@ export const frontieres: Engine<FrontieresState, FrontieresChoice, FrontieresVie
       s.pacts.push({ a: h.from, b: h.to, until: s.round + long }); ev.push({ k: "traite", s: h.s, o: h.from, t: h.to, n: long });
     }
     s.hands = hands.filter((h) => !s.pacts.some((p) => p.until > s.round && ((p.a === h.from && p.b === h.to) || (p.a === h.to && p.b === h.from)))).map(({ from, to }) => ({ from, to }));
-    for (const p of s.pacts) if (p.until >= s.round && s.r.trade) { const n = Math.min(s.r.trade, shared(s, p.a, p.b), shared(s, p.b, p.a)) * (s.variant === "courts" ? 2 : 1); if (n) { s.gold[p.a]! += n; s.gold[p.b]! += n; ev.push({ k: "caravane", o: p.a, t: p.b, n }); } }
+    for (const p of s.pacts) if (p.until >= s.round && s.r.trade) { const n = Math.min(s.r.trade, shared(s, p.a, p.b), shared(s, p.b, p.a)) * (s.variant === "courts" ? 2 : 1); const paid = [p.a, p.b].filter((c) => n && good.some((m) => s.col[m.seat] === c)); for (const c of paid) s.gold[c]! += n; if (paid.length) ev.push({ k: "caravane", o: paid[0]!, ...(paid.length > 1 ? { t: paid[1]! } : {}), n }); }
     for (const p of s.pacts) if (p.until === s.round) ev.push({ k: "traite-fini", o: p.a, t: p.b });
     s.pacts = s.pacts.filter((p) => p.until > s.round);
     const done = s.round >= s.rounds; if (!done) { s.round++; return { state: s, events: ev, outcome: null }; }

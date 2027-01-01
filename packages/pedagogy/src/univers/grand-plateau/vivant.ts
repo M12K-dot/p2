@@ -43,6 +43,8 @@ export const vivant: Engine<VivantState, VivantChoice, VivantView, R> = {
   resolve(prev, moves, r) {
     const s = clone(prev), ev: Ev[] = []; rates(s, moves, ev);
     for (const p of arbitre(s, moves.filter((m) => m.choice && hit(m)).map((m) => ({ seat: m.seat, at: m.choice!.at, strength: m.strength })), ev)) { s.own[p.at] = p.col; credite(s, p.seats, 10); for (const i of p.seats) ev.push({ k: "pose", s: i, t: p.at }); }
+    // le mécanisme ne s'arme qu'avec une bonne réponse : si tout le monde rate, rien ne bouge, et le même mouvement reste annoncé
+    if (!moves.some((m) => m.choice && hit(m))) { ev.push({ k: "grippe" }); if (s.round >= s.rounds) return { state: s, events: ev, outcome: bilan(s, totals(s), { reason: "chaine", marge: 5 }) }; s.round++; return { state: s, events: ev, outcome: null }; }
     const was = chains(s).map((g) => g.length); s.own = after(s);
     s.next.forEach((m, i) => ev.push({ k: m.k === "tour" ? "tourne" : "glisse", t: i, n: m.k === "tour" ? m.n : m.i + 1, x: m.k }));
     chains(s).forEach((g, c) => { if (g.length > was[c]!) ev.push({ k: "chaine", o: c, n: g.length }); else if (g.length < was[c]!) ev.push({ k: "chaine-rompue", o: c, n: g.length }); });

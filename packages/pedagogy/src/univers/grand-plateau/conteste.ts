@@ -63,9 +63,10 @@ export const conteste: Engine<ContesteState, ContesteChoice, ContesteView, R> = 
       for (const m of by[1 - o]!) { s.points[m.seat]! += 10; ev.push({ k: "pousse", s: m.seat, t: at }); }
       if (left <= 0) { s.own[at] = 1 - o; s.grip[at] = 1; ev.push({ k: "bascule", t: at, o: 1 - o }); } else s.grip[at] = Math.min(s.r.grip, left);
     }
-    const h = held(s), who = h[0] === h[1] ? null : h[0]! > h[1]! ? 0 : 1;
+    // tenir ne suffit pas : un camp dont personne n'a réussi ne marque rien à cette manche
+    const h = held(s), lead = h[0] === h[1] ? null : h[0]! > h[1]! ? 0 : 1, who = lead !== null && good.some((m) => s.col[m.seat] === lead) ? lead : null;
     if (who !== null) { const n = s.r.hold + (h[who] === s.top.length ? s.r.whole : 0); s.score[who as 0 | 1] += n; ev.push({ k: who === s.holder ? "sommet" : "sommet-pris", o: who, n }); } else ev.push({ k: "sommet-nul" });
-    s.holder = who;
+    s.holder = lead;
     const done = s.round >= s.rounds || (s.score[0] !== s.score[1] && Math.max(...s.score) >= s.r.goal); if (done) return { state: s, events: ev, outcome: bilan(s, s.score, { reason: "sommet", marge: 6 }) };
     if (s.next && s.round % STEP === 0) { s.top = s.next; s.next = shift(s, r); s.holder = null; ev.push({ k: "sommet-bouge" }); }
     s.round++; return { state: s, events: ev, outcome: null };

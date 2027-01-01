@@ -129,7 +129,7 @@ export class ChampsScene extends PaveScene<P.FrontieresView> {
     for (const e of ev) {
       if (e.k === "garde" || e.k === "borne-tient") { const q = this.at(e.t!), s = this.img("borne", q.x, q.y, (this.u * 0.7) / 100).setDepth(640); this.o.sound(e.k === "garde" ? "pierre" : "touche"); await this.move(s, { y: q.y - this.u * 0.3 }, 200, "Back.easeOut"); this.puff(q.x, q.y, this.u * 0.4); await this.wait(120); }
       else if (e.k === "traite") { this.o.sound("corde"); const [g, l] = this.rope(e.o!, e.t!, String(e.n), 700); g.setAlpha(0); l.setAlpha(0); await this.move([g, l], { alpha: 1 }, 420); this.o.sound("gong"); await this.wait(620); }
-      else if (e.k === "caravane") { const a = this.pileOf(e.o!), b = this.pileOf(e.t!); this.say(a.x, a.y, `+${e.n}`, { bg: S.or, ms: 700 }); this.say(b.x, b.y, `+${e.n}`, { bg: S.or, ms: 700 }); this.o.sound("gemme"); await this.wait(260); }
+      else if (e.k === "caravane") { for (const c of [e.o, e.t]) if (c !== undefined) { const a = this.pileOf(c); this.say(a.x, a.y, `+${e.n}`, { bg: S.or, ms: 700 }); } this.o.sound("gemme"); await this.wait(260); }
       else if (e.k === "main" && (e.o === this.v.mine || e.s === this.m.me)) { const q = this.pileOf(this.colOf(e.s) ?? 0); this.say(q.x, q.y, this.m.words.treaty, { bg: S.or }); await this.wait(420); }
     }
   }

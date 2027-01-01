@@ -16,6 +16,7 @@ import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } fr
 import { stableUuid } from "../learning/token";
 import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
 import { REFUS_EPREUVES } from "./refus-epreuves";
+import { REFUS_DOMAINE } from "./refus-domaine";
 
 /**
  * Les parties de tous les univers : salon, départ, manches, coupures, fin.
@@ -354,7 +355,7 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "pas-ta-technique": ["Tu n'as pas cette technique.", "You don't have that technique."], "deja-servie": ["Cette technique a déjà servi dans ce match.", "You have already used that technique this match."], "deja-allies": ["Vous étiez alliés juste avant : choisis quelqu'un d'autre.", "You were allies just before: choose someone else."],
   "trop-cher": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."], "deja-aligne": ["Cette recrue a déjà joué : choisis-en une autre.", "That recruit has already played: choose another."], "plus-d-essai": ["Tu as utilisé tes essais. Il reste les faces du masque.", "You have used your attempts. The faces of the mask are left."], "face-lisse": ["Rien n'accroche sur cette face : choisis-en une autre.", "Nothing grips on that face: choose another."], "notion-fermee": ["Cette notion n'est pas à jouer maintenant.", "That topic isn't in play right now."],
   "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
-  ...REFUS_EPREUVES,
+  ...REFUS_EPREUVES, ...REFUS_DOMAINE,
 };
 
 /** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */

@@ -69,6 +69,6 @@ export const sceau = (k: number): string => une(`s${k}`, () => toile(60, 60, (in
   if (k % 4 === 0) for (const y of [23, 30, 37]) stroke(ink, [17, y, 25, y - 3, 34, y + 2, 43, y - 2], 3.4, C.papier); if (k % 4 === 1) for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; stroke(ink, [30, 30, 30 + Math.cos(a) * 14, 30 + Math.sin(a) * 14], 3, C.papier); } if (k % 4 === 2) S(ink, "phalene", 30, 31, 32, C.encre, C.or); if (k % 4 === 3) ink.poly([32, 14, 22, 32, 29, 32, 26, 46, 40, 26, 32, 26, 37, 14], C.or);
 }));
 /** La phalène : pleine quand l'étoile est gagnée, sinon son ombre. 44 sur 44. */
-export const phalene = (on: boolean): string => une(`p${on}`, () => toile(44, 44, (ink) => { if (on) S(ink, "phalene", 22, 23, 42, C.encre, C.or); else signe({ poly: (p, _f, a) => ink.poly(p, C.encre, 0.2 * (a ?? 1)) }, "phalene", 22, 23, 42); }));
+export const phalene = (on: boolean, pale = false): string => une(`p${on}${pale}`, () => toile(44, 44, (ink) => { if (on) S(ink, "phalene", 22, 23, 42, C.encre, C.or); else signe({ poly: (p, _f, a) => ink.poly(p, pale ? C.papier : C.encre, 0.2 * (a ?? 1)) }, "phalene", 22, 23, 42); }));
 export const pictogramme = (k: Signe, c?: string, c2?: string): string => une(`i${k}${c ?? ""}${c2 ?? ""}`, () => toile(100, 100, (ink) => signe(ink, k, 50, 50, 100, c, c2)));
 export const gardien = (shut = false): string => une(`g${shut}`, () => toile(70, 118, (ink) => veilleur(ink, 35, 114, 100, { shut, on: !shut })));

@@ -14,7 +14,7 @@ type R = z.infer<typeof PanierRules>;
 type Posee = Piece & { pris: number | null; by: number | null };
 export type PanierState = { r: R; variant: string; base: Difficulty; stock: Stock; panier: number[]; pieces: Posee[]; round: number; rounds: number; seats: (Main & { points: number; refus: [number, number][] })[]; over: boolean };
 export type PanierChoice = { piece: number; notion: number };
-export type PanierView = { round: number; rounds: number; panier: { notion: string; subject: string; servie: boolean; by: number | null }[]; pieces: (Carte & { pris: number | null })[]; points: number[]; /** Essais déjà refusés à ce siège : [pièce, notion]. */ refus: [number, number][]; felees: number[] | null };
+export type PanierView = { round: number; rounds: number; panier: { notion: string; subject: string; servie: boolean; by: number | null }[]; pieces: (Carte & { pris: number | null })[]; points: number[]; /** Essais déjà refusés à ce siège : [pièce, notion]. */ refus: [number, number][]; felees: number[] | null; /** À la fin, ce que les pièces fêlées auraient dû dire. */ corrige: { ask: string; left: string; right: string }[] | null };
 const taille = (n: number, people: number) => n + Math.floor((people - 1) / 2);
 
 export const panier: Engine<PanierState, PanierChoice, PanierView, R> = {
@@ -56,7 +56,7 @@ export const panier: Engine<PanierState, PanierChoice, PanierView, R> = {
     return {
       round: s.round, rounds: s.rounds, panier: s.panier.map((n, k) => { const by = s.pieces.find((x) => x.pris === k); return { notion: s.stock.notions[n]!.label, subject: s.stock.notions[n]!.subject, servie: !!by, by: by?.by ?? null }; }),
       // la pièce ne dit jamais de quelle leçon elle vient : c'est à l'élève de le reconnaître
-      pieces: s.pieces.map((p) => { const c = carte(s.stock, p); return { ...c, notion: "", subject: flou || p.pris === null ? "" : c.subject, pris: p.pris }; }), points: s.seats.map((x) => x.points), refus: seat === null ? [] : clone(s.seats[seat]!.refus), felees: s.over ? s.pieces.flatMap((p, k) => (juste(p) ? [] : [k])) : null,
+      pieces: s.pieces.map((p) => { const c = carte(s.stock, p); return { ...c, notion: "", subject: flou || p.pris === null ? "" : c.subject, pris: p.pris }; }), points: s.seats.map((x) => x.points), refus: seat === null ? [] : clone(s.seats[seat]!.refus), felees: s.over ? s.pieces.flatMap((p, k) => (juste(p) ? [] : [k])) : null, corrige: s.over ? s.pieces.flatMap((p) => (juste(p) ? [] : [{ ask: s.stock.faits[p.f]!.ask, left: s.stock.faits[p.f]!.left, right: s.stock.faits[p.f]!.right }])) : null,
     };
   },
 };

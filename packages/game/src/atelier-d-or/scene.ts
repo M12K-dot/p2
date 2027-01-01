@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { C, CLAIR, hex, mur, svg, uri, type Motif } from "./email";
 import { artisanSvg } from "./gens";
 import { ETINCELLE, FLAMME, POINCON, POINCON_VIDE } from "./objets";
+import { RATES } from "./rates";
 import type { AtelierEvent, AtelierModel, AtelierOptions, AtelierSeat } from "./types";
 
 export type Img = Phaser.GameObjects.Image;
@@ -17,7 +18,7 @@ async function raster(d: string, res: number): Promise<HTMLCanvasElement> {
   c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height); return c;
 }
 /** Ce qu'une réponse ratée laisse dans le récit. Rien ne part : la scène le dit d'abord, seul, puis montre les autres. */
-export const RATES: ReadonlySet<string> = new Set(["soudure-ratee", "fixation-ratee", "note-perdue", "pose-ratee", "montage-rate", "geste-rate", "travail-rate", "couvercle-colle", "feu-eteint", "idee-perdue", "poincon-rate", "carreau-casse", "expose-rate", "presentation-ratee", "piece-ratee", "voix-perdue"]);
+export { RATES };
 
 /**
  * Base des scènes de l'Atelier : un mur d'émail, un sol de terre cuite, des choses cerclées d'or qu'on pose,

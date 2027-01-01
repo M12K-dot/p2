@@ -14,7 +14,7 @@ type R = z.infer<typeof SpecialitesRules>;
 type Siege = Main & { champ: number | null; public: number; bien: number };
 export type SpecialitesState = { r: R; variant: string; base: Difficulty; stock: Stock; /** Spécialités possibles : notions de chaque champ. */ champs: { subject: string; label: string; notions: number[] }[]; centre: number; round: number; rounds: number; args: [Piece, Piece][][]; seats: Siege[]; over: boolean };
 export type SpecialitesChoice = { champ: number } | { expose: 1 | 2 | 3; arg: 0 | 1 } | { defie: number };
-export type SpecialitesView = { round: number; rounds: number; phase: "choix" | "salon"; champs: { subject: string; label: string }[]; stands: { champ: number | null; public: number }[]; centre: number; args: [Carte, Carte] | null };
+export type SpecialitesView = { round: number; rounds: number; phase: "choix" | "salon"; champs: { subject: string; label: string }[]; stands: { champ: number | null; public: number }[]; centre: number; args: [Carte, Carte] | null; /** Visiteurs d'un exposé court, d'un défi, et d'un défi contre un exposé qui a tenu. */ gains: { expose: number; defi: number; tenu: number } };
 const argsDe = (s: SpecialitesState, i: number): [Piece, Piece] => { const c = s.args[s.seats[i]!.champ!]!; return c[(s.round + i) % c.length]!; };
 const notionDe = (s: SpecialitesState, champ: number, i: number) => { const n = s.champs[champ]!.notions; return s.stock.notions[n[(s.round + i) % n.length]!]!; };
 
@@ -60,6 +60,6 @@ export const specialites: Engine<SpecialitesState, SpecialitesChoice, Specialite
   },
   view(s, seat) {
     const pair = seat !== null && s.round > 1 && !s.over ? argsDe(s, seat) : null;
-    return { round: s.round, rounds: s.rounds, phase: s.round === 1 ? "choix" : "salon", champs: s.champs.map(({ subject, label }) => ({ subject, label })), stands: s.seats.map((x) => ({ champ: x.champ, public: x.public })), centre: s.centre, args: pair && [carte(s.stock, pair[0]), carte(s.stock, pair[1])] };
+    return { round: s.round, rounds: s.rounds, phase: s.round === 1 ? "choix" : "salon", champs: s.champs.map(({ subject, label }) => ({ subject, label })), stands: s.seats.map((x) => ({ champ: x.champ, public: x.public })), centre: s.centre, args: pair && [carte(s.stock, pair[0]), carte(s.stock, pair[1])], gains: { expose: 1 + s.r.draw, defi: s.r.steal, tenu: s.r.held } };
   },
 };

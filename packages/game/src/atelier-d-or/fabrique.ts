@@ -59,7 +59,6 @@ export class ChefScene extends AtelierScene {
       if (e.k === "distribue" && g) { this.o.sound("papier"); this.dit(g.x, g.y - 40, this.mot("distribue", e.n)); await this.wait(900); }
       if (e.k === "livre" && p) { if (g) { const i = await this.vole("etincelle", g, p, 0.8, 300); i.destroy(); } this.sonne(p.x, p.y, 40); this.o.sound("frappe"); await this.wait(200); }
       if (e.k === "validee" && p) { await this.frappe(p.x, p.y, 0.9); await this.wait(240); }
-      if (e.k === "validee-felee" && p) { this.o.sound("pose"); this.sonne(p.x, p.y, 24); await this.wait(300); }
       if ((e.k === "renvoyee" || e.k === "renvoyee-a-tort") && p) { this.o.sound("papier"); this.dit(p.x, p.y, this.mot(e.k === "renvoyee" ? "renvoyee" : "a-tort"), { fond: e.k === "renvoyee" ? C.safran : C.nuit, encre: e.k === "renvoyee" ? C.nuit : C.porcelaine }); await this.wait(760); }
       if (e.k === "commande-prete") await this.montre("toque", this.mot("commande-prete"), { u: 2, c: C.jade }); if (e.k === "commande-perdue") { this.o.sound("perdu"); this.dit(this.W / 2, this.H * 0.4, this.mot("commande-perdue", e.n), { size: this.big ? 22 : 16 }); await this.wait(1200); }
     }

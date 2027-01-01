@@ -45,9 +45,9 @@ export const grandDuel: Engine<GrandDuelState, GrandDuelChoice, GrandDuelView, R
     const s = clone(prev), ev: Ev[] = [], q = s.round - 1, acte = s.round > s.trials, voix: [number, number] = [0, 0], soutiens: { seat: number; side: 0 | 1 }[] = [];
     for (const m of moves) {
       const me = s.seats[m.seat]!, c = m.choice; if (!c) continue; if (!hit(m)) { ev.push({ k: acte && !s.scene!.includes(m.seat) ? "voix-perdue" : "piece-ratee", s: m.seat, to: [m.seat] }); continue; }
-      if ("carte" in c) { me.oeuvre.push({ q, c: c.carte }); if (acte) ev.push({ k: "acte", t: s.scene!.indexOf(m.seat), n: c.carte + 1 }); else { me.essai = or(s, me.oeuvre); ev.push({ k: "qualif", s: m.seat, n: c.carte + 1 }); } } else { voix[c.soutien]++; soutiens.push({ seat: m.seat, side: c.soutien }); ev.push({ k: "voix", s: m.seat, t: c.soutien }); }
+      if ("carte" in c) { me.oeuvre.push({ q, c: c.carte }); if (acte) ev.push({ k: "acte", t: s.scene!.indexOf(m.seat), n: c.carte + 1 }); else { me.essai = or(s, me.oeuvre); ev.push({ k: "qualif", s: m.seat, n: c.carte + 1 }); } } else { voix[c.soutien]++; soutiens.push({ seat: m.seat, side: c.soutien }); if (s.variant !== "voix-cachees") ev.push({ k: "voix", t: c.soutien }); /* le côté, jamais la personne : les voix sont anonymes */ }
     }
-    if (acte) { s.voix.push(voix); const g = [or(s, duelles(s, 0)), or(s, duelles(s, 1))]; for (const x of soutiens) s.seats[x.seat]!.points += s.r.voice + (g[x.side]! > 0 && g[x.side]! >= g[1 - x.side]! ? s.r.eye : 0); ev.push({ k: "fin-d-acte", n: voix[0], t: voix[1] }); }
+    if (acte) { s.voix.push(voix); const g = [or(s, duelles(s, 0)), or(s, duelles(s, 1))]; for (const x of soutiens) s.seats[x.seat]!.points += s.r.voice + (g[x.side]! > 0 && g[x.side]! >= g[1 - x.side]! ? s.r.eye : 0); ev.push(s.variant === "voix-cachees" ? { k: "fin-d-acte" } : { k: "fin-d-acte", n: voix[0], t: voix[1] }); }
     if (s.round === s.trials) {
       // à égalité, un élève passe devant un guerrier de l'arène
       const order = s.seats.map((_, i) => i).sort((a, b) => Number(b === s.tenant) - Number(a === s.tenant) || s.seats[b]!.essai - s.seats[a]!.essai || Number(s.seats[a]!.bot) - Number(s.seats[b]!.bot) || a - b); s.scene = r.shuffle(order.slice(0, 2)) as [number, number]; ev.push({ k: "en-scene", s: Math.min(...s.scene), o: Math.max(...s.scene) });

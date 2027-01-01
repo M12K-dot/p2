@@ -8,7 +8,7 @@ import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clone, field, hit, type Engine, type Ev } from "../moteur";
 import { dur, lit, mains, podium, stockDe, type Main } from "./etabli";
-import { compte, justes, planDe, planView, tient, type Plan, type PlanView } from "./formes";
+import { bonne, compte, justes, planDe, planView, tient, type Plan, type PlanView } from "./formes";
 import { FORMES, palier } from "./listes";
 import type { Stock } from "./matiere";
 
@@ -20,7 +20,6 @@ type Tour = { plan: Plan; paires: [number, number][]; oeuvres: Oeuvre[]; /** 1 g
 export type ChampionnatState = { r: R; variant: string; base: Difficulty; stock: Stock; tours: Tour[]; at: number; essai: number; saison: { no: number; semaine: number; semaines: number }; seats: (Main & { avant: number; points: number; pieces: number; wins: number })[]; over: boolean };
 export type ChampionnatChoice = { cases: number[] };
 export type ChampionnatView = { saison: { no: number; semaine: number; semaines: number }; tour: number; tours: number; essai: number; plan: PlanView; mienne: { cases: number[]; n: number } | null; rival: number | null; tableau: { points: number; palier: number; forces: (number | null)[] }[]; duels: { tour: number; entre: [number, number]; gagne: number | null }[]; palier: number; avant: number; /** L'œuvre juste du tour d'avant. */ corrige: { plan: PlanView; bon: (string | null)[] } | null };
-const bonne = (p: Plan): (string | null)[] => { const cases: (number | null)[] = p.cases.map(() => null); p.cases.forEach((_, c) => { cases[c] = tient(p, cases, c)[0] ?? null; }); return cases.map((x) => (x === null ? null : p.bac[x]!)); };
 /** Les mieux classés d'abord, sans revoir un adversaire déjà rencontré si l'on peut. */
 function appariement(s: Pick<ChampionnatState, "seats" | "tours">, n: number): [number, number][] {
   const met = (a: number, b: number) => s.tours.some((t) => t.paires.some(([x, y]) => (x === a && y === b) || (x === b && y === a))), left = Array.from({ length: n }, (_, i) => i).sort((a, b) => s.seats[b]!.points - s.seats[a]!.points || s.seats[b]!.pieces - s.seats[a]!.pieces || a - b), out: [number, number][] = [];

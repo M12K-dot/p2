@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { asIndex, clone, field, hit, type Engine, type Ev } from "../moteur";
 import { dur, lit, mains, seuil, stockDe, type Main } from "./etabli";
-import { compte, justes, planDe, planView, tient, type Plan, type PlanView } from "./formes";
+import { bonne, compte, justes, planDe, planView, tient, type Plan, type PlanView } from "./formes";
 import { CARATS, FORMES } from "./listes";
 import type { Stock } from "./matiere";
 
@@ -17,7 +17,7 @@ type Case = { p: number; fil: boolean };
 type Siege = Main & { forme: number | null; cases: (Case | null)[] };
 export type DefiState = { r: R; variant: string; base: Difficulty; stock: Stock; theme: number; plans: Plan[]; round: number; rounds: number; seats: Siege[]; over: boolean };
 export type DefiChoice = { forme: number } | { case: number; piece: number; fil: boolean };
-export type DefiView = { theme: { subject: string; notion: string }; round: number; rounds: number; phase: "forme" | "montage"; forme: number | null; plan: PlanView | null; cases: (Case | null)[]; sonne: number | null; /** Ce que chaque établi montre aux autres : rien que des cases pleines. */ etablis: { forme: number | null; pleines: number; fil: number; carats: number | null }[]; par: number; solution: boolean[] | null };
+export type DefiView = { theme: { subject: string; notion: string }; round: number; rounds: number; phase: "forme" | "montage"; forme: number | null; plan: PlanView | null; cases: (Case | null)[]; sonne: number | null; /** Ce que chaque établi montre aux autres : rien que des cases pleines. */ etablis: { forme: number | null; pleines: number; fil: number; carats: number | null }[]; par: number; solution: boolean[] | null; /** L'œuvre juste, à la fin. */ bon: (string | null)[] | null };
 const carats = (s: DefiState, x: Siege): number => {
   if (x.forme === null) return 0;
   const p = s.plans[x.forme]!, ok = justes(p, x.cases.map((c) => c?.p ?? null)), n = compte(ok); if (!n) return 0;
@@ -69,7 +69,7 @@ export const defi: Engine<DefiState, DefiChoice, DefiView, R> = {
     const me = seat === null ? null : s.seats[seat]!, p = me && me.forme !== null ? s.plans[me.forme]! : null, t = s.stock.notions[s.theme]!, ok = p && justes(p, me!.cases.map((c) => c?.p ?? null));
     return {
       theme: { subject: t.subject, notion: t.label }, round: s.round, rounds: s.rounds, phase: s.round === 1 ? "forme" : "montage", forme: me?.forme ?? null, plan: p && planView(s.stock, p), cases: clone(me?.cases ?? []), sonne: me?.cases.some(Boolean) && ok ? compte(ok) : null,
-      etablis: s.seats.map((x, i) => ({ forme: x.forme, pleines: x.cases.filter(Boolean).length, fil: x.cases.filter((c) => c?.fil).length, carats: s.over && (i === seat || carats(s, x) >= s.r.par) ? carats(s, x) : null })), par: s.r.par, solution: s.over ? ok : null,
+      etablis: s.seats.map((x, i) => ({ forme: x.forme, pleines: x.cases.filter(Boolean).length, fil: x.cases.filter((c) => c?.fil).length, carats: s.over && (i === seat || carats(s, x) >= s.r.par) ? carats(s, x) : null })), par: s.r.par, solution: s.over ? ok : null, bon: s.over && p ? bonne(p) : null,
     };
   },
 };

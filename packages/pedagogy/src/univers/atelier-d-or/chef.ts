@@ -14,7 +14,7 @@ type R = z.infer<typeof ChefRules>;
 type Tache = { f: number; opts: string[]; good: number; rep: number | null; by: number | null; etat: "libre" | "livree" | "validee" | "felee" };
 export type ChefState = { r: R; variant: string; base: Difficulty; stock: Stock; taches: Tache[]; turns: number; turn: number; travail: boolean; pour: number[]; seats: (Main & { forte: string; points: number })[]; chefs: number[]; over: boolean };
 export type ChefChoice = { valide: boolean[]; taches: number[] } | { rep: number };
-export type ChefView = { tour: number; tours: number; phase: "chef" | "travail"; chef: number; taches: { ask: string; left: string; opts: string[] | null; /** Réponse livrée, telle que le chef doit la juger. */ rep: string | null; subject: string; notion: string; etat: Tache["etat"] | "renvoyee"; by: number | null }[]; pour: number[]; mienne: number | null; fortes: string[]; felures: number; max: number; points: number[] };
+export type ChefView = { tour: number; tours: number; phase: "chef" | "travail"; chef: number; taches: { ask: string; left: string; opts: string[] | null; /** Réponse livrée, telle que le chef doit la juger. */ rep: string | null; subject: string; notion: string; etat: Tache["etat"] | "renvoyee"; by: number | null }[]; pour: number[]; mienne: number | null; fortes: string[]; felures: number; max: number; points: number[]; /** À la fin, ce que les pièces fêlées auraient dû dire. */ corrige: { ask: string; left: string; right: string }[] | null };
 const chefDe = (s: Pick<ChefState, "chefs" | "turn">) => s.chefs[(s.turn - 1) % s.chefs.length]!;
 const livrees = (s: ChefState) => s.taches.flatMap((t, i) => (t.etat === "livree" ? [i] : []));
 const felees = (s: ChefState) => s.taches.filter((t) => t.etat === "felee").length;
@@ -48,7 +48,7 @@ export const chef: Engine<ChefState, ChefChoice, ChefView, R> = {
     if (!s.travail) {
       const c = moves.find((m) => m.seat === boss)?.choice, back = livrees(s);
       if (c && "valide" in c) back.forEach((k, j) => {
-        const t = s.taches[k]!, ok = t.rep === t.good; if (c.valide[j]) { t.etat = ok ? "validee" : "felee"; if (ok) { s.seats[boss]!.points += 1; if (t.by !== null) s.seats[t.by]!.points += s.r.job; } ev.push({ k: ok ? "validee" : "validee-felee", s: boss, t: k }); }
+        const t = s.taches[k]!, ok = t.rep === t.good; if (c.valide[j]) { t.etat = ok ? "validee" : "felee"; if (ok) { s.seats[boss]!.points += 1; if (t.by !== null) s.seats[t.by]!.points += s.r.job; } /* rien ne dit encore si elle était fêlée, pas même dans la réponse du serveur */ ev.push({ k: "validee", s: boss, t: k }); }
         else { t.etat = "libre"; t.by = null; t.rep = null; if (!ok) s.seats[boss]!.points += s.r.eye; ev.push({ k: ok ? "renvoyee-a-tort" : "renvoyee", s: boss, t: k }); }
       });
       const J = s.taches.length, ok = s.taches.filter((t) => t.etat === "validee").length, over = s.turn > s.turns || ok + felees(s) === J || felees(s) > s.r.cracks;
@@ -67,7 +67,7 @@ export const chef: Engine<ChefState, ChefChoice, ChefView, R> = {
   view(s, seat) {
     const mine = seat === null ? null : s.pour[seat]! >= 0 ? s.pour[seat]! : null;
     return {
-      tour: Math.min(s.turn, s.turns), tours: s.turns, phase: s.travail ? "travail" : "chef", chef: chefDe(s), pour: [...s.pour], mienne: mine, fortes: s.seats.map((x) => x.forte), felures: s.over ? felees(s) : 0, max: s.r.cracks, points: s.seats.map((x) => x.points),
+      tour: Math.min(s.turn, s.turns), tours: s.turns, phase: s.travail ? "travail" : "chef", chef: chefDe(s), pour: [...s.pour], mienne: mine, fortes: s.seats.map((x) => x.forte), felures: s.over ? felees(s) : 0, max: s.r.cracks, points: s.seats.map((x) => x.points), corrige: s.over ? s.taches.flatMap((t) => (t.etat === "felee" ? [{ ask: s.stock.faits[t.f]!.ask, left: s.stock.faits[t.f]!.left, right: s.stock.faits[t.f]!.right }] : [])) : null,
       // une pièce validée ne dit qu'à la fin si elle était fêlée
       taches: s.taches.map((t, i) => { const f = s.stock.faits[t.f]!, n = s.stock.notions[f.n]!; return { ask: f.ask, left: f.left, opts: s.travail && i === mine ? [...t.opts] : null, rep: t.rep === null ? null : t.opts[t.rep]!, subject: n.subject, notion: n.label, etat: t.etat === "felee" && !s.over ? "validee" : t.etat, by: t.by }; }),
     };

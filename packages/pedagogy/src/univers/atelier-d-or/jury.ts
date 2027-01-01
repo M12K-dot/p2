@@ -50,7 +50,7 @@ export const jury: Engine<JuryState, JuryChoice, JuryView, R> = {
     for (const m of moves) {
       const me = s.seats[m.seat]!, c = m.choice; if (!c) continue; if (!hit(m)) { ev.push({ k: "note-perdue", s: m.seat, to: [m.seat] }); continue; }
       const d = ecart(c.notes, o.vrai), pts = Math.max(0, 9 - 2 * d) * s.r.note + (d === 0 ? s.r.exact : 0); me.notes[s.round - 1] = c.notes; me.points += pts;
-      ev.push({ k: d === 0 ? "oeil-d-or" : "note", s: m.seat, n: pts });
+      ev.push({ k: d === 0 ? "oeil-d-or" : "note", s: m.seat, n: pts, ...(s.variant === "a-l-aveugle" ? { to: [m.seat] } : {}) });
     }
     ev.push({ k: "verdict-maitres", x: o.vrai.join("") });
     if (s.round < s.rounds) { s.round++; return { state: s, events: ev, outcome: null }; }

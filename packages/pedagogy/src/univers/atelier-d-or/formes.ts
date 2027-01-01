@@ -10,8 +10,8 @@ import type { Stock } from "./matiere";
 
 /** `bon[c]` : étiquettes qui tiennent dans la case c. Pour un problème, cela dépend de la question choisie. */
 export type Plan = { forme: Forme; n: number; ask: string; cases: string[]; bac: string[]; bon: number[][]; questions?: { q: number; oui: number; non: number[] }[] };
-export type PlanView = { forme: Forme; ask: string; subject: string; notion: string; /** Légende fixe de chaque case, vide si c'est un numéro ou un rôle. */ cases: string[]; bac: string[] };
-export const planView = (s: Stock, p: Plan): PlanView => ({ forme: p.forme, ask: p.ask, subject: s.notions[p.n]!.subject, notion: s.notions[p.n]!.label, cases: [...p.cases], bac: [...p.bac] });
+export type PlanView = { forme: Forme; ask: string; subject: string; notion: string; /** Légende fixe de chaque case, vide si c'est un numéro ou un rôle. */ cases: string[]; bac: string[]; /** Un problème range ses questions en tête du bac : combien. */ tete: number };
+export const planView = (s: Stock, p: Plan): PlanView => ({ forme: p.forme, ask: p.ask, subject: s.notions[p.n]!.subject, notion: s.notions[p.n]!.label, cases: [...p.cases], bac: [...p.bac], tete: p.questions?.length ?? 0 });
 
 export function expose(s: Stock, n: number, r: Rng): Plan | null {
   const m = s.methodes.find((x) => x.n === n); if (!m) return null;
@@ -55,3 +55,5 @@ export const justes = (p: Plan, cases: readonly (number | null)[]): boolean[] =>
   return [!!q, !!q && cases[1] === q.oui, !!q && cases[2] != null && q.non.includes(cases[2]!), !!q && cases[3] != null && q.non.includes(cases[3]!) && cases[3] !== cases[2]];
 };
 export const compte = (xs: readonly boolean[]) => xs.filter(Boolean).length;
+/** L'œuvre juste, case par case. Ne part au navigateur qu'une fois le tour fini. */
+export const bonne = (p: Plan): (string | null)[] => { const cases: (number | null)[] = p.cases.map(() => null); p.cases.forEach((_, c) => { cases[c] = tient(p, cases, c)[0] ?? null; }); return cases.map((x) => (x === null ? null : p.bac[x]!)); };

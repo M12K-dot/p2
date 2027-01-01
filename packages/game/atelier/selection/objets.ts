@@ -71,7 +71,7 @@ export const eveil = (): Jeu => ({
 
 /** Vol de Talent : huit médaillons, un dessin par technique. */
 export const talents = (): Jeu => {
-  const jeton = (nom: string, c: string, f: (m: Maille, t: Matiere) => void) => [`t-${nom}`, fait((m) => { ajoute(m, tour([[0, 0.028], [0.2, 0.028], [0.205, 0.04], [0.235, 0.04], [0.245, 0.03], [0.245, -0.03], [0.235, -0.04], [0, -0.04]], 32, 0.004), M(c, 0.3), pose([0, 0, 0], [Math.PI / 2, 0, 0])); ajoute(m, tore(0.222, 0.011, 32, 5), or, pose([0, 0, 0.038])); f(m, LUE("#fff6dc", 0.5)); })] as const, P = (m: Maille, c: [number, number][], t: Matiere, e = 0.03) => ajoute(m, plaque(c, e, 0.005), t, pose([0, 0, 0.036]));
+  const jeton = (nom: string, c: string, f: (m: Maille, t: Matiere) => void) => [`t-${nom}`, fait((m) => { ajoute(m, tour([[0, 0.028], [0.2, 0.028], [0.205, 0.04], [0.235, 0.04], [0.245, 0.03], [0.245, -0.03], [0.235, -0.04], [0, -0.04]], 32, 0.004), M(c, 0.3), pose([0, 0, 0], [Math.PI / 2, 0, 0])); ajoute(m, tore(0.222, 0.011, 32, 5), or, pose([0, 0, 0.038])); f(m, LUE("#fff6dc", 0.12)); })] as const, P = (m: Maille, c: [number, number][], t: Matiere, e = 0.03) => ajoute(m, plaque(c, e, 0.005), t, pose([0, 0, 0.036]));
   return Object.fromEntries([
     jeton("seche", "#b3340f", (m, t) => P(m, [[0.03, 0.15], [-0.1, -0.02], [-0.01, -0.02], [-0.04, -0.15], [0.1, 0.03], [0.01, 0.03]], t)), jeton("miroir", "#2a5aa8", (m, t) => { P(m, [[-0.13, -0.09], [-0.02, 0], [-0.13, 0.09]], t); P(m, [[0.13, -0.09], [0.13, 0.09], [0.02, 0]], t); }),
     jeton("ancre", "#3b4354", (m, t) => { P(m, [[-0.018, 0.13], [-0.018, -0.12], [0.018, -0.12], [0.018, 0.13]], t); ajoute(m, tore(0.1, 0.016, 20, 5), t, pose([0, -0.03, 0.045], [0, 0, 0], [1, 0.9, 1])); }), jeton("rafale", "#1f8a7c", (m, t) => { for (let i = 0; i < 3; i++) P(m, [[-0.13 + i * 0.03, 0.08 - i * 0.08], [0.1 + i * 0.01, 0.1 - i * 0.08], [0.1 + i * 0.01, 0.065 - i * 0.08], [-0.13 + i * 0.03, 0.05 - i * 0.08]], t); }),
@@ -86,24 +86,24 @@ export const pacte = (): Jeu => {
   return {
     table: fait((m) => { ajoute(m, lisse(tour([[0, 0], [0.34, 0], [0.24, 0.2], [0.22, 0.62], [0.95, 0.74], [1.0, 0.82], [0.94, 0.86], [0, 0.86]], 12, 0.006), 0.5), basalte(2)); for (const r of [0.5, 0.72, 0.9]) ajoute(m, tore(r, 0.012, 48, 5), LUE(CITRON, 0.3), pose([0, 0.862, 0], [Math.PI / 2, 0, 0])); }),
     pot: fait((m) => { ajoute(m, tour([[0, 0], [0.16, 0], [0.26, 0.1], [0.3, 0.24], [0.27, 0.36], [0.31, 0.4], [0.3, 0.43], [0.25, 0.42], [0.23, 0.36], [0.26, 0.24], [0.2, 0.1], [0, 0.06]], 32, 0.006), M("#a3431c", 0.6, "mat")); for (let i = 0; i < 12; i++) ajoute(m, plaque([[-0.03, -0.04], [0.03, -0.04], [0, 0.04]], 0.01, 0.002), blanc, pose([Math.sin(i * 0.5236) * 0.302, 0.25, Math.cos(i * 0.5236) * 0.302], [0, i * 0.5236, 0])); }),
-    braise: fait((m) => { ajoute(m, tour([[0, 0.05], [0.12, 0.04], [0.245, 0], [0, -0.02]], 20, 0), LUE(BRAISE, 1)); }), gauche: moitie(-1), droite: moitie(1),
+    braise: fait((m) => { ajoute(m, tour([[0, 0.05], [0.12, 0.04], [0.245, 0], [0, -0.02]], 20, 0), LUE(BRAISE, 0.45)); }), gauche: moitie(-1), droite: moitie(1),
   };
 };
 
 /** Ligue des Académies : quatre étendards. Spirale de vent, bloc, trois vagues, éclair. */
 export const ligue = (): Jeu => {
   const etendard = (k: number, c: string, f: (m: Maille) => void) => [`e-${k}`, fait((m) => { ajoute(m, rond(0.045, 4.2, 10, 0.006), metal, pose([0, 2.1, -0.06])); ajoute(m, boite(1.5, 0.06, 0.06, 0.015, 1), metal, pose([0, 3.98, -0.02])); ajoute(m, tour([[0, 0], [0.32, 0], [0.26, 0.12], [0.06, 0.2], [0, 0.2]], 6, 0.01), basalte(1)); ajoute(m, plaque([[-0.66, 2.0], [-0.3, 1.72], [0, 1.95], [0.3, 1.72], [0.66, 2.0], [0.66, 3.96], [-0.66, 3.96]], 0.03, 0.008), { c, r: 0.85, p: "tissu", u: 0 }); f(m); })] as const, t: Matiere = { ...blanc, c: "#fbf3dd" }, at = pose([0, 3.06, 0.03]);
-  return Object.fromEntries([
+  return { ...Object.fromEntries([
     etendard(0, "#d98a1f", (m) => ajoute(m, tuyau(Array.from({ length: 40 }, (_, i): V3 => { const a = i * 0.33, r = 0.06 + i * 0.0088; return [Math.cos(a) * r, Math.sin(a) * r, 0]; }), (q) => 0.02 + 0.022 * q, 60, 6), t, at)),
     etendard(1, "#4a4653", (m) => { for (const [x, y, w] of [[0, 0.24, 0.3], [-0.17, 0, 0.3], [0.17, 0, 0.3], [0, -0.24, 0.62]] as const) ajoute(m, boite(w, 0.2, 0.05, 0.02, 1), t, at.clone().multiply(pose([x, y, 0]))); }),
     etendard(2, "#1f6fae", (m) => { for (let k = 0; k < 3; k++) ajoute(m, tuyau(Array.from({ length: 18 }, (_, i): V3 => [-0.4 + i * 0.047, 0.24 - k * 0.24 + 0.07 * Math.sin(i * 0.74), 0]), 0.032, 40, 6), t, at); }),
     etendard(3, "#8b2cae", (m) => ajoute(m, plaque([[0.12, 0.44], [-0.26, -0.06], [-0.03, -0.06], [-0.13, -0.46], [0.28, 0.1], [0.04, 0.1]], 0.05, 0.01), t, at)),
-  ]) as Jeu;
+  ]), /* Ce que le style fait sortir : un bloc de basalte, un éclair. */ bloc: fait((m) => { ajoute(m, boite(0.94, 0.5, 0.42, 0.05, 2, 3), basalte(2)); ajoute(m, boite(0.8, 0.05, 0.02, 0.008, 1), LUE(CITRON, 0.5), pose([0, 0, 0.215])); }), eclair: fait((m) => { ajoute(m, plaque([[0.06, 4], [-0.2, 2.5], [0.02, 2.55], [-0.16, 1.2], [0.06, 1.25], [0, 0], [0.24, 1.5], [0.03, 1.45], [0.2, 2.8], [0, 2.75], [0.16, 4]], 0.03, 0.004), LUE(VIERGE, 1)); }) } as Jeu;
 };
 
 /** Contrat des Académies : l'estrade d'une recrue, un jeton, la feuille à signer. */
 export const contrat = (): Jeu => ({
-  estrade: fait((m) => { ajoute(m, lisse(tour([[0, 0], [0.84, 0], [0.84, 0.16], [0.78, 0.2], [0, 0.2]], 24, 0.006), 0.5), basalte(1)); ajoute(m, tore(0.79, 0.018, 48, 5), LUE(VIERGE, 0.6), pose([0, 0.2, 0], [Math.PI / 2, 0, 0])); }),
+  estrade: fait((m) => { ajoute(m, lisse(tour([[0, 0], [0.84, 0], [0.84, 0.16], [0.78, 0.2], [0, 0.2]], 24, 0.006), 0.5), basalte(1)); ajoute(m, tore(0.79, 0.018, 48, 5), LUE(VIERGE, 0.22), pose([0, 0.2, 0], [Math.PI / 2, 0, 0])); }),
   jeton: fait((m) => { ajoute(m, tour([[0, 0.016], [0.07, 0.016], [0.075, 0.024], [0.098, 0.024], [0.105, 0.016], [0.105, -0.016], [0.098, -0.024], [0, -0.024]], 24, 0.002), or); for (const r of [0.03, 0.055]) ajoute(m, tore(r, 0.005, 20, 4), { ...or, c: "#a8721a" }, pose([0, 0.018, 0], [Math.PI / 2, 0, 0])); }),
   comptoir: fait((m) => { ajoute(m, boite(2.6, 0.1, 0.6, 0.03, 2, 3), M("#5a3a20", 0.5, "boisX", 0.5), pose([0, 0.92, 0])); ajoute(m, boite(2.3, 0.86, 0.4, 0.04, 2, 3), basalte(2), pose([0, 0.44, 0])); ajoute(m, boite(2.3, 0.04, 0.03, 0.01, 1), LUE(CITRON, 0.4), pose([0, 0.8, 0.21])); }),
   feuille: fait((m) => { ajoute(m, boite(0.3, 0.008, 0.4, 0.003, 1), { ...blanc, c: "#f6efda" }); for (let i = 0; i < 5; i++) ajoute(m, boite(0.2 - (i === 4 ? 0.09 : 0), 0.003, 0.012, 0.001, 1), M(BLEU, 0.7), pose([i === 4 ? -0.045 : 0, 0.006, -0.12 + i * 0.05])); ajoute(m, tour([[0, 0.014], [0.03, 0.012], [0.036, 0], [0, 0]], 14, 0), M("#b3340f", 0.4), pose([0.08, 0.004, 0.13])); }),

@@ -69,6 +69,11 @@ run 17-bureau-des-ombres.mjs
 run 17-selection.mjs
 (cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-cites.mts)
 run 18-cites-libres.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-etincelle.mts)
+run 22-etincelle.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-academie.mts)
+run 17-academie.mjs
+run 18-barrieres.mjs
 
 echo
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Tous les scénarios sont passés. Journaux : $WORK"; else echo "Scénarios en échec : ${FAILED[*]} (journaux : $WORK)"; exit 1; fi

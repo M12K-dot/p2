@@ -270,6 +270,10 @@ model User {
   reviewedSyllabi  Syllabus[]           @relation("SyllabusReviewer")
   syllabusReviews  SyllabusReview[]     @relation("SyllabusReviewAuthor")
 
+  barrierCampaigns BarrierCampaign[]
+  barrierSettings  BarrierSetting[]
+  barrierReviews   BarrierLaw[]
+
   @@map("users")
 }
 
@@ -497,6 +501,8 @@ model Student {
   examPapers     ExamPaper[]
   examReports    ExamQuestionReport[]
 
+  barriers BarrierParticipant[]
+
   @@index([academicLevelId])
   @@index([trackId])
   @@map("students")
@@ -583,6 +589,9 @@ model School {
   accessGrants  AccessGrant[]
   invitations   Invitation[]
 
+  barrierScopes       BarrierScope[]
+  barrierParticipants BarrierParticipant[]
+
   @@index([countryCode, city])
   @@map("schools")
 }
@@ -627,6 +636,9 @@ model Class {
   matches       Match[]           @relation("MatchClass")
   rivalMatches  Match[]           @relation("MatchRival")
   freeWorld     FreeWorld?
+
+  barrierScopes       BarrierScope[]
+  barrierParticipants BarrierParticipant[]
 
   @@index([teacherId])
   @@index([schoolId])
@@ -747,11 +759,14 @@ model AcademicLevel {
   arenaTournaments ArenaTournament[]
   matches          Match[]
   freeWorlds       FreeWorld[]
+  sharedWorlds     SharedWorld[]
   students         Student[]
   classes          Class[]
   tracks           LevelTrack[]
   offerings        SubjectOffering[]
   syllabusScopes   SyllabusChapterScope[]
+
+  barrierScopes BarrierScope[]
 
   @@unique([curriculumId, code])
   @@map("academic_levels")
@@ -2034,9 +2049,10 @@ model PlayMode {
   createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  universe Universe          @relation(fields: [universeId], references: [id], onDelete: Cascade)
-  versions PlayModeVersion[]
-  matches  Match[]
+  universe     Universe          @relation(fields: [universeId], references: [id], onDelete: Cascade)
+  versions     PlayModeVersion[]
+  matches      Match[]
+  sharedWorlds SharedWorld[]
 
   @@unique([universeId, code])
   @@map("play_modes")
@@ -2191,6 +2207,25 @@ model MatchTurn {
   @@map("match_turns")
 }
 
+/// Un monde que bâtissent ensemble toutes les parties d'un mode, pour un niveau et une saison.
+model SharedWorld {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  modeId          String   @map("mode_id") @db.Uuid
+  academicLevelId String   @map("academic_level_id") @db.Uuid
+  season          Int
+  state           Json
+  matches         Int      @default(0)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  mode          PlayMode      @relation(fields: [modeId], references: [id], onDelete: Cascade)
+  academicLevel AcademicLevel @relation(fields: [academicLevelId], references: [id], onDelete: Cascade)
+
+  @@unique([modeId, academicLevelId, season])
+  @@index([academicLevelId])
+  @@map("shared_worlds")
+}
+
 /// Avancée d'un élève dans un univers : mérite, objets gagnés, meilleur résultat par mode.
 model UniverseProgress {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -2307,4 +2342,402 @@ model FreeDeed {
   @@index([worldId, week])
   @@index([studentId, createdAt])
   @@map("free_deeds")
+// ───────────────────────────── La Loi des Barrières : grande campagne ─────────────────────────────
+// Le jeu est arbitré par `apps/web/src/server/univers/barrieres/` ; les règles sont dans
+// `packages/pedagogy/src/univers/academie-des-sceaux/barrieres/`. Personne n'écrit ici en direct.
+
+enum BarrierFormat {
+  AMIS
+  CLASSE
+  INTERCLASSES
+  ETABLISSEMENTS
+  OUVERTE
+}
+
+enum BarrierStatus {
+  PREPAREE
+  OUVERTE
+  FINIE
+  ANNULEE
+}
+
+/// Réglages des campagnes, versionnés : chaque enregistrement de l'administration en crée un.
+model BarrierSetting {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version   Int      @unique
+  rules     Json
+  note      String?
+  createdBy String?  @map("created_by_user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  author User? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([createdBy])
+  @@map("barrier_settings")
+}
+
+model BarrierCampaign {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  format         BarrierFormat
+  status         BarrierStatus @default(OUVERTE)
+  hostUserId     String?       @map("host_user_id") @db.Uuid
+  code           String?       @unique
+  /// Copie des réglages au départ : une campagne commencée garde les siens.
+  rules          Json
+  settingVersion Int           @map("setting_version")
+  /// Matières et difficulté : { subjects, chapters, difficulty }.
+  basket         Json
+  seed           Int
+  /// Augmente à chaque changement : le navigateur ne relit que s'il a bougé.
+  version        Int           @default(1)
+  startsAt       DateTime      @map("starts_at") @db.Timestamptz(6)
+  /// Dernier jour où l'on peut entrer sans être en retard.
+  entryEndsAt    DateTime      @map("entry_ends_at") @db.Timestamptz(6)
+  endsAt         DateTime      @map("ends_at") @db.Timestamptz(6)
+  day            Int           @default(0)
+  bossLife       Int?          @map("boss_life")
+  bossMax        Int?          @map("boss_max")
+  finishedAt     DateTime?     @map("finished_at") @db.Timestamptz(6)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  host         User?                @relation(fields: [hostUserId], references: [id], onDelete: SetNull)
+  scopes       BarrierScope[]
+  colonies     BarrierColony[]
+  participants BarrierParticipant[]
+  points       BarrierPoint[]
+  clashes      BarrierClash[]
+  trials       BarrierTrial[]
+  alliances    BarrierAlliance[]
+  proposals    BarrierProposal[]
+  pacts        BarrierPact[]
+  laws         BarrierLaw[]
+  missions     BarrierMission[]
+  events       BarrierEvent[]
+  feed         BarrierFeed[]
+
+  @@index([hostUserId])
+  @@index([status, endsAt])
+  @@map("barrier_campaigns")
+}
+
+/// À qui la campagne est ouverte : une classe, un niveau ou un établissement par ligne. Aucune ligne : à tous.
+model BarrierScope {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId      String   @map("campaign_id") @db.Uuid
+  classId         String?  @map("class_id") @db.Uuid
+  academicLevelId String?  @map("academic_level_id") @db.Uuid
+  schoolId        String?  @map("school_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign      BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  class         Class?          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  academicLevel AcademicLevel?  @relation(fields: [academicLevelId], references: [id], onDelete: Cascade)
+  school        School?         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, classId])
+  @@unique([campaignId, academicLevelId])
+  @@unique([campaignId, schoolId])
+  @@index([classId])
+  @@index([academicLevelId])
+  @@index([schoolId])
+  @@map("barrier_scopes")
+}
+
+model BarrierColony {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId  String    @map("campaign_id") @db.Uuid
+  position    Int
+  code        String
+  difficulty  Int
+  threshold   Int       @default(0)
+  subjects    String[]  @default([])
+  closedUntil DateTime? @map("closed_until") @db.Timestamptz(6)
+  hasShard    Boolean   @default(true) @map("has_shard")
+  /// Réussites de territoire par camp : `a:<alliance>` ou `j:<participant>`.
+  marks       Json      @default("{}")
+  heldBy      String?   @map("held_by")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, position])
+  @@unique([campaignId, code])
+  @@map("barrier_colonies")
+}
+
+/// Un inscrit. Sans élève : un guerrier de l'arène.
+model BarrierParticipant {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId    String    @map("campaign_id") @db.Uuid
+  studentId     String?   @map("student_id") @db.Uuid
+  fighterSeed   Int       @map("fighter_seed")
+  /// Force d'un guerrier ; 0 pour un élève.
+  skill         Decimal   @default(0) @db.Decimal(4, 3)
+  profile       String
+  /// Objectif secret : seul l'intéressé le lit.
+  goal          String
+  goalDone      Boolean   @default(false) @map("goal_done")
+  colony        Int?
+  points        Int       @default(0)
+  spent         Int       @default(0)
+  drive         Int       @default(0)
+  driveAt       DateTime  @map("drive_at") @db.Timestamptz(6)
+  capturedUntil DateTime? @map("captured_until") @db.Timestamptz(6)
+  shieldUntil   DateTime? @map("shield_until") @db.Timestamptz(6)
+  hasShard      Boolean   @default(false) @map("has_shard")
+  state         String    @default("ACTIF")
+  counters      Json      @default("{}")
+  stats         Json      @default("{}")
+  titles        String[]  @default([])
+  blocked       String[]  @default([]) @db.Uuid
+  schoolId      String?   @map("school_id") @db.Uuid
+  classId       String?   @map("class_id") @db.Uuid
+  rank          Int       @default(0)
+  lastPlayedAt  DateTime  @map("last_played_at") @db.Timestamptz(6)
+  place         Int?
+  won           Boolean   @default(false)
+  xp            Int?
+  rewardedAt    DateTime? @map("rewarded_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  student  Student?        @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  school   School?         @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  class    Class?          @relation(fields: [classId], references: [id], onDelete: SetNull)
+  history  BarrierPoint[]  @relation("BarrierPointOwner")
+  dealt    BarrierPoint[]  @relation("BarrierPointOther")
+  trials   BarrierTrial[]
+  laws     BarrierLaw[]
+
+  @@unique([campaignId, studentId])
+  @@index([campaignId, points])
+  @@index([studentId])
+  @@index([schoolId])
+  @@index([classId])
+  @@map("barrier_participants")
+}
+
+/// Journal des points : on y ajoute, on n'y change rien. Le total d'un inscrit est la somme de ses lignes.
+model BarrierPoint {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId    String   @map("campaign_id") @db.Uuid
+  participantId String   @map("participant_id") @db.Uuid
+  day           Int
+  delta         Int
+  kind          String
+  reason        String
+  otherId       String?  @map("other_id") @db.Uuid
+  balance       Int
+  seq           Int      @default(autoincrement())
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign    BarrierCampaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  participant BarrierParticipant  @relation("BarrierPointOwner", fields: [participantId], references: [id], onDelete: Cascade)
+  other       BarrierParticipant? @relation("BarrierPointOther", fields: [otherId], references: [id], onDelete: SetNull)
+
+  @@index([participantId, seq])
+  @@index([campaignId, day])
+  @@index([otherId])
+  @@map("barrier_points")
+}
+
+/// Un affrontement qui attend quelqu'un : duel, duel d'équipe, piège posé.
+model BarrierClash {
+  id         String   @id @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  kind       String
+  colony     Int
+  authorId   String   @map("author_id") @db.Uuid
+  targetId   String?  @map("target_id") @db.Uuid
+  state      String   @default("OUVERT")
+  attackers  String[] @default([]) @db.Uuid
+  defenders  String[] @default([]) @db.Uuid
+  outcome    Json?
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  trials   BarrierTrial[]
+
+  @@index([campaignId, state])
+  @@index([targetId, state])
+  @@index([authorId])
+  @@map("barrier_clashes")
+}
+
+/// Une série de questions d'un inscrit. `questions` garde les graines : jamais envoyé au navigateur.
+model BarrierTrial {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId    String    @map("campaign_id") @db.Uuid
+  participantId String    @map("participant_id") @db.Uuid
+  clashId       String?   @map("clash_id") @db.Uuid
+  side          Int       @default(0)
+  kind          String
+  colony        Int
+  config        Json      @default("{}")
+  plan          Json
+  questions     Json      @default("[]")
+  answers       Json      @default("[]")
+  state         String    @default("ENCOURS")
+  askedAt       DateTime  @map("asked_at") @db.Timestamptz(6)
+  endedAt       DateTime? @map("ended_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign    BarrierCampaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  participant BarrierParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  clash       BarrierClash?      @relation(fields: [clashId], references: [id], onDelete: SetNull)
+
+  @@index([participantId, state])
+  @@index([clashId])
+  @@index([campaignId])
+  @@map("barrier_trials")
+}
+
+model BarrierAlliance {
+  id         String   @id @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  /// Graine de son nom et de son emblème : jamais de texte écrit par un élève.
+  seed       Int
+  members    String[] @default([]) @db.Uuid
+  sinceDay   Int      @map("since_day")
+  endDay     Int?     @map("end_day")
+  dissolved  Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, dissolved])
+  @@map("barrier_alliances")
+}
+
+/// Alliance, trêve ou partage proposés par un inscrit à un autre. Aucun texte libre.
+model BarrierProposal {
+  id         String   @id @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  kind       String
+  fromId     String   @map("from_id") @db.Uuid
+  toId       String   @map("to_id") @db.Uuid
+  state      String   @default("ATTENTE")
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, state])
+  @@index([toId, state])
+  @@index([fromId])
+  @@map("barrier_proposals")
+}
+
+/// Trêve ou partage signé entre deux inscrits.
+model BarrierPact {
+  id         String   @id @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  kind       String
+  firstId    String   @map("first_id") @db.Uuid
+  secondId   String   @map("second_id") @db.Uuid
+  broken     Boolean  @default(false)
+  endsAt     DateTime @map("ends_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, broken])
+  @@index([firstId])
+  @@index([secondId])
+  @@map("barrier_pacts")
+}
+
+/// Une règle écrite par un joueur : un modèle et ses valeurs.
+model BarrierLaw {
+  id         String    @id @db.Uuid
+  campaignId String    @map("campaign_id") @db.Uuid
+  authorId   String    @map("author_id") @db.Uuid
+  code       String
+  params     Json      @default("{}")
+  cost       Int
+  state      String    @default("ACTIVE")
+  endDay     Int?      @map("end_day")
+  reviewedBy String?   @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  author   BarrierParticipant @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reviewer User?              @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, state])
+  @@index([authorId])
+  @@index([reviewedBy])
+  @@map("barrier_laws")
+}
+
+model BarrierMission {
+  id         String   @id @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  kind       String
+  colony     Int
+  endDay     Int      @map("end_day")
+  need       Int
+  doneBy     String[] @default([]) @map("done_by") @db.Uuid
+  state      String   @default("OUVERTE")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, state])
+  @@map("barrier_missions")
+}
+
+model BarrierEvent {
+  id         String   @id @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  kind       String
+  colony     Int
+  day        Int
+  state      String   @default("ANNONCE")
+  taken      Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, day])
+  @@map("barrier_events")
+}
+
+/// Le fil d'une campagne : ce qui s'est passé. `audience` vide : tout le monde.
+model BarrierFeed {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  seq        Int      @default(autoincrement())
+  day        Int
+  kind       String
+  actorId    String?  @map("actor_id") @db.Uuid
+  targetId   String?  @map("target_id") @db.Uuid
+  colony     Int?
+  amount     Int?
+  detail     String?
+  audience   String[] @default([]) @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign BarrierCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, seq])
+  @@map("barrier_feed")
 }

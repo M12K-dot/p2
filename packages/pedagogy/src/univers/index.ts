@@ -1,5 +1,7 @@
 import type { Engine } from "./moteur";
 import { BUREAU_ENGINES } from "./bureau-des-ombres";
+import { ETINCELLE_ENGINES } from "./age-de-l-etincelle";
+import { SCEAUX_ENGINES } from "./academie-des-sceaux";
 import { camps } from "./camps";
 import { cible } from "./cible";
 import { classes } from "./classes";
@@ -12,6 +14,7 @@ import { CITES_LIBRES } from "./cites-libres";
 
 export * from "./moteur";
 export * from "./catalogue";
+export * from "./age-de-l-etincelle";
 export { CIBLES, PARTS, type CibleView, type Part } from "./cible";
 export type { DefensesView } from "./defenses";
 export type { ClassesView } from "./classes";
@@ -23,6 +26,7 @@ export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 export * as ombres from "./bureau-des-ombres";
 export * from "./selection";
 export * as cites from "./cites-libres/serveur";
+export * as sceaux from "./academie-des-sceaux";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -36,5 +40,7 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...BUREAU_ENGINES,
   ...SELECTION,
   ...Object.fromEntries(Object.entries(CITES_LIBRES).map(([k, e]) => [`cites-libres/${k}`, e])),
+  ...ETINCELLE_ENGINES,
+  ...SCEAUX_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

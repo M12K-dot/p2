@@ -205,6 +205,18 @@ describe("Alliance Temporaire", () => {
     expect(pot).toBe(42); expect(r([F, true], [F, true])).toEqual([25, 25]); expect(r([T, true], [F, true])).toEqual([42, 4]); expect(r([T, false], [F, true])).toEqual([0, 42]); expect(r([T, false], [F, false])).toEqual([0, 0]); expect(r([F, true], [F, false])).toEqual([25, 0]); expect(r([T, true], [F, false])).toEqual([42, 0]); expect(r([T, true], [T, true])).toEqual([0, 0]); expect(r([T, true], [T, false])).toEqual([21, 0]);
     expect(e.demand(full, 0, T)!.difficulty).toBe(2); expect(v(step(e, full, { 0: [T, true], 2: [F, true] }).state).players[0]!.betrayals).toBe(1);
   });
+  it("le sort ne réunit deux fois de suite les mêmes que si tous les autres se sont choisis", () => {
+    let forced = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const n = [6, 7, 8, 11, 12][seed % 5]!, r = new Rng(seed); let s = setup(e, n, { seed });
+      for (let t = 0; t < 12; t++) {
+        const before = v(s), last = (s as { players: { last: number | null }[] }).players.map((p) => p.last), moves: Move<unknown>[] = Array.from({ length: n }, (_, i) => ({ seat: i, choice: e.check(s, i, e.bot(s, i, r)), score: 1, strength: 1 })), out = e.resolve(s, moves, r); s = out.state; if (out.outcome) break; if (before.phase !== "pacte") continue;
+        const ally = v(s).players.map((p) => p.ally); expect(ally.filter((a) => a === null)).toHaveLength(n % 2); ally.forEach((a, i) => { if (a !== null) expect(ally[a]).toBe(i); });
+        const same = ally.flatMap((a, i) => (a !== null && a === last[i] && i < a ? [i] : [])); if (same.length) { forced++; expect(same).toHaveLength(1); expect(out.events.filter((x) => x.k === "pacte"), `graine ${seed}`).toHaveLength(Math.floor(n / 2) - 1); expect(n % 2).toBe(0); }
+      }
+    }
+    expect(forced).toBeLessThan(40);
+  });
   it("dans l'ombre, personne ne voit qui a trahi", () => { expect(v(setup(e, 6, { variant: "ombre" })).players.every((p) => p.betrayals === null)).toBe(true); });
 });
 

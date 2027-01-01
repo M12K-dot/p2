@@ -1,3 +1,6 @@
+import { REGLES_ACADEMIE } from "./regles-academie";
+import { ETINCELLE_LABELS } from "./regles-etincelle";
+
 /** Noms des réglages de modes, pour l'écran d'administration. */
 export const RULE_LABELS: Record<string, string> = {
   rounds: "Manches, partie complète", shortRounds: "Manches, partie courte", toughness: "Solidité par agent (plus haut : plus dur)", damage: "Force d'un coup réussi", group: "Multiplicateur du tir groupé", cover: "Abris par agent", aim: "Multiplicateur après s'être mis à l'abri", breakBonus: "Prime pour un point brisé", lastHit: "Prime du dernier tir",
@@ -15,6 +18,8 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  "academie-des-sceaux": REGLES_ACADEMIE,
+  "age-de-l-etincelle": ETINCELLE_LABELS,
   selection: {
     rooms: "Salles, partie complète", shortRooms: "Salles, partie courte", turns: "Tours avant le gong", pass: "Ego d'une passe", parry: "Ego d'une parade", dare: "Ego d'une provocation",
     head: "Cibles déjà tombées en partie courte", streak: "Réussites de suite pour enflammer le ballon", armoured: "Cibles blindées", extra: "Cibles du deuxième mur pour le troisième anneau",
@@ -65,5 +70,5 @@ const PAR_UNIVERS: Record<string, Record<string, string>> = {
     mission: "Mission commune, base", missionEach: "Mission commune, en plus par élève actif", threat: "Colère du Grondeur, base", threatEach: "Colère du Grondeur, en plus par élève actif", petition: "Signatures d'une pétition, base", petitionEach: "Signatures, en plus par élève actif",
   },
 };
-/** Un réglage partagé par plusieurs modes d'un univers peut aussi avoir un nom propre à un mode : « mode.réglage ». */
-export const ruleLabel = (universe: string, key: string, mode?: string): string => (mode ? PAR_UNIVERS[universe]?.[`${mode}.${key}`] : undefined) ?? PAR_UNIVERS[universe]?.[key] ?? RULE_LABELS[key] ?? key;
+/** `mode.réglage` passe d'abord, quand un univers nomme un réglage mode par mode. */
+export const ruleLabel = (universe: string, key: string, mode = ""): string => PAR_UNIVERS[universe]?.[`${mode}.${key}`] ?? PAR_UNIVERS[universe]?.[key] ?? RULE_LABELS[key] ?? key;

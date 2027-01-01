@@ -156,6 +156,24 @@ describe("Le Passe aveugle", () => {
     let n = 0, vus = 0; for (const g of [...Object.keys(GENERATORS), ...ARCADE_KEYS].filter(isGeneratorKey)) for (let seed = 1; seed <= 4; seed++) { vus++; const i = generate(g, seed, 1); for (const x of six.enoncesDe(i, "t", "S", new Rng(seed))) { n++; expect(x.reponses.length).toBeGreaterThanOrEqual(3); expect(new Set(x.reponses).size).toBe(x.reponses.length); if (i.spec.type === "MULTIPLE_CHOICE") { const s = i.spec; expect(x.reponses[x.bon]).toBe(s.options.find((o) => o.id === s.correct)!.label.replace(/\s+/g, " ").trim()); } if (i.spec.type === "NUMERIC") { const q = x.reponses.map((t) => grade(i.spec, t.replace("−", "-").replace(",", "."))); expect(q.map((z) => z.status === "graded" && z.correct)).toEqual(x.reponses.map((_, k) => k === x.bon)); } const u = utiles(x.reponses).filter((y) => restent(x.reponses, [y])[x.bon]); expect(Math.min(...u.flatMap((a) => u.map((b) => restent(x.reponses, [a, b]).filter(Boolean).length)))).toBeLessThanOrEqual(2); } }
     expect(vus).toBeGreaterThan(50); expect(n).toBeGreaterThan(40);
   });
+  it("relier, ranger, mettre dans l'ordre : toutes les matières donnent des énoncés justes", () => {
+    const base = generate("calcul-mental.fr.v1", 1, 1), faire = (spec: unknown, q: string, statement = "") => six.enoncesDe({ ...base, statement, question: q, layout: undefined, spec } as never, "t", "S", new Rng(3), false);
+    const zone = (id: string, label: string, many = false) => ({ id, x: 0, y: 0, w: 9, h: 9, label, many }), c = (id: string, label: string) => ({ id, label }), P = { type: "PLACE", w: 100, h: 100, pic: [], reuse: false, why: {} };
+    const juste = (l: ReturnType<typeof six.enoncesDe>) => l.map((x) => [x.texte, x.reponses[x.bon]]);
+    const r = juste(faire({ ...P, spots: [zone("1", "Yaoundé"), zone("2", "Douala"), zone("3", "Garoua")], chips: [c("a", "capitale politique"), c("b", "grand port"), c("c", "Nord")], expected: { "1": "a", "2": "b", "3": "c" } }, "Relie chaque ville."));
+    expect(r).toEqual([["Qu'est-ce qui va avec « Yaoundé » ?", "capitale politique"], ["Qu'est-ce qui va avec « Douala » ?", "grand port"], ["Qu'est-ce qui va avec « Garoua » ?", "Nord"]]);
+    const t = juste(faire({ ...P, spots: [zone("1", "Fruits", true), zone("2", "Légumes verts", true), zone("3", "Des céréales", true)], chips: [c("a", "mangue"), c("b", "ndolé"), c("c", "maïs"), c("d", "papaye")], expected: { "1": "a,d", "2": "b", "3": "c" } }, "Range chaque aliment."));
+    expect(Object.fromEntries(t)).toEqual({ "Qu'est-ce qui va avec « mangue » ?": "Fruits", "Qu'est-ce qui va avec « papaye » ?": "Fruits", "Qu'est-ce qui va avec « ndolé » ?": "Légumes verts", "Qu'est-ce qui va avec « maïs » ?": "Des céréales" });
+    // deux paniers : trop facile, rien ; un dessin à légender : rien ; un début de phrase à suites multiples : rien
+    expect(faire({ ...P, spots: [zone("1", "Vivant", true), zone("2", "Non vivant", true)], chips: [c("a", "chat"), c("b", "pierre")], expected: { "1": "a", "2": "b" } }, "Range.")).toEqual([]);
+    expect(faire({ ...P, pic: [{}], spots: [zone("1", "x"), zone("2", "y"), zone("3", "z")], chips: [c("a", "un"), c("b", "deux mots"), c("c", "trois")], expected: { "1": "a", "2": "b", "3": "c" } }, "Légende.")).toEqual([]);
+    expect(faire({ ...P, spots: [zone("1", "She"), zone("2", "The baby"), zone("3", "I")], chips: [c("a", "is reading."), c("b", "is crying loudly."), c("c", "am here.")], expected: { "1": "a", "2": "b", "3": "c" } }, "Relie.")).toEqual([]);
+    // un texte à trous montre les autres trous remplis, et garde le sien
+    const u = faire({ ...P, text: "Le {1} pompe le {2}.", spots: [zone("1", ""), zone("2", "")], chips: [c("a", "cœur"), c("b", "sang"), c("c", "estomac"), c("d", "poumon droit")], expected: { "1": "a", "2": "b" } }, "Complète.").find((x) => x.texte.startsWith("Le …"))!;
+    expect(u.texte).toBe("Le … pompe le sang."); expect(u.reponses[u.bon]).toBe("cœur"); expect(u.reponses).not.toContain("sang");
+    const o = faire({ type: "ORDER", items: [c("a", "la graine"), c("b", "une jeune pousse"), c("c", "l'arbre"), c("d", "fruits")], expected: ["a", "b", "c", "d"] }, "Remets dans l'ordre.");
+    expect(juste(o)).toEqual([["Remets dans l'ordre. Lequel vient en premier ?", "la graine"]]);
+  });
 });
 
 describe("Le Coach", () => {

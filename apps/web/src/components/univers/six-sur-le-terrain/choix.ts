@@ -1,5 +1,5 @@
 import type { MatchView } from "@/server/univers/service";
-import type { AveugleView, CoachView, PasseView, RemplacementView, RolesView } from "./vues";
+import type { AveugleView, CoachView, PasseView, ReceptionView, RemplacementView, RolesView } from "./vues";
 
 /** Un choix en train de se faire. `undefined` dans une case : il reste à décider. */
 export type Choix = Record<string, unknown> | null;
@@ -13,6 +13,8 @@ export function neuf(v: MatchView): Choix {
     case "le-blocage": return { carte: undefined, bloc: undefined };
     case "le-passe-aveugle": return (v.world as AveugleView).phase === "signes" ? { signes: [] } : null;
     case "le-coach": return (v.world as CoachView).role === "coach" ? { couloir: undefined, confiance: undefined } : null;
+    // aucun ballon ne tombe de mon côté : il ne reste qu'à attaquer
+    case "la-reception": return (v.world as ReceptionView).balles.some((b) => b.cote === v.seats[v.me!]!.team) ? null : { attaque: true };
     case "le-championnat-national": return { zone: undefined, elan: false };
     default: return null;
   }

@@ -24,5 +24,6 @@ export function tireEnonces(pool: Pool, topics: readonly Topic[], difficulty: Di
     const neuf = r.shuffle(l).find((c) => !vus.has(c.texte)); if (!neuf) { if (tour >= pile.length * 4) ote(); continue; }
     vus.add(neuf.texte); out.push(neuf);
   }
-  return out;
+  // les matières tournaient dans l'ordre des places : on rebat, pour que chacun en voie plusieurs
+  return r.shuffle(out);
 }

@@ -10,7 +10,7 @@ export * from "./types";
 export const CATALOGUE: Catalogue<SceneModel, SoundName, DitAcademie> = {
   univers: "academie", fichiers: FICHIERS,
   modes: {
-    exorcisme: (m) => { const w = m.world as sceaux.ExorcismeView; return montage({ charge: { salle: "crypte", eleves: "eleves", sceaux: "sceaux", ...Object.fromEntries([...new Set(Array.from({ length: w.total }, (_, i) => silhouette(i)))].map((k) => [`fleau-${k}`, `fleau-${k}`])) } as Record<string, string>, poids: 790_000, scene: (r, p, x: SceneModel, o: OptionsAcademie) => new ExorcismeScene(r, p as ConstructorParameters<typeof ExorcismeScene>[1], x, o) }); },
+    exorcisme: (m) => { const w = m.world as sceaux.ExorcismeView; return montage({ charge: { salle: "crypte", eleves: "eleves", sceaux: "sceaux", ...Object.fromEntries([...new Set(Array.from({ length: w.total }, (_, i) => silhouette(w, i)))].map((k) => [`fleau-${k}`, `fleau-${k}`])) } as Record<string, string>, poids: 790_000, scene: (r, p, x: SceneModel, o: OptionsAcademie) => new ExorcismeScene(r, p as ConstructorParameters<typeof ExorcismeScene>[1], x, o) }); },
   },
 };
 export const monteAcademie = (parent: HTMLElement, m: SceneModel, o: OptionsAcademie) => monte(parent, CATALOGUE, m.mode, m, o);

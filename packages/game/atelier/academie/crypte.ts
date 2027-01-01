@@ -7,7 +7,7 @@ import { IVOIRE, OR, ORMAT } from "./sceaux";
 
 /** L'ouverture : centre et rayon, dans le mur du fond. */
 export const OCULUS = { y: 3.75, r: 2.75, z: -6 } as const;
-const MARBRE: Matiere = { c: "#101c1f", r: 0.26, p: "mat", u: 0 }, MARBRE2: Matiere = { c: "#14272a", r: 0.3, p: "mat", u: 0 }, RACINE: Matiere = { c: "#3a2a20", r: 0.82, p: "boisY", u: 0.2 };
+const MARBRE: Matiere = { c: "#0b1416", r: 0.26, p: "mat", u: 0 }, MARBRE2: Matiere = { c: "#0f1e20", r: 0.3, p: "mat", u: 0 }, RACINE: Matiere = { c: "#3a2a20", r: 0.82, p: "boisY", u: 0.2 };
 /** Les quatorze bougies du cercle, de la plus proche de l'équipe à la plus lointaine, à gauche puis à droite. Hauteur de la flamme. */
 export const BOUGIES: V3[] = Array.from({ length: 14 }, (_, i) => { const k = Math.floor(i / 2), a = ((38 + k * 19.5) * Math.PI) / 180, s = i % 2 ? 1 : -1; return [s * Math.sin(a) * 2.12, 0.78 + k * 0.235, Math.cos(a) * 2.12]; });
 /** Flammes qui brûlent toujours, au pied des colonnes : elles donnent la profondeur, pas la partie. */
@@ -50,7 +50,7 @@ export function crypte(): Jeu {
   return { sol: { m: sol }, murs: { m: murs }, objets: { m: objets } };
 }
 /** La seule lampe qui fasse de vraies ombres : une clarté froide, venue d'au-dessus de l'équipe. */
-export const CLARTE: PlanLampe = { p: [-3.4, 7.4, 6.4], vers: [0, 2.5, -0.2], c: [0.66, 0.9, 0.95], force: 190, angle: 0.44, doux: 0.7 };
+export const CLARTE: PlanLampe = { p: [-3.4, 7.4, 6.4], vers: [0, 2.5, -0.2], c: [0.66, 0.9, 0.95], force: 135, angle: 0.44, doux: 0.7 };
 const lampes = (): Lampe[] => [lampeDuJeu(CLARTE),
   spot([0, 10.5, -17], [0, 0, 1.2], [0.42, 0.86, 0.95], 620, 0.3, 0.3), spot([0, 3.2, -3.4], [0, 4.6, OCULUS.z], [0.4, 0.85, 0.92], 16, 1.35, 0.5),
   // une ampoule pour deux bougies, une pour trois veilleuses : la cuisson reste courte

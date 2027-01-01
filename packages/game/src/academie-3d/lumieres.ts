@@ -1,18 +1,18 @@
-import { AdditiveBlending, CircleGeometry, Color, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from "three";
+import { AdditiveBlending, CircleGeometry, Color, CustomBlending, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector3 } from "three";
 import { BRUIT } from "../trois-d/matiere";
 
 type U = Record<string, { value: number }>;
 /** Le disque de lumière d'un sceau : il se trace comme au compas, puis ses graduations tournent. Rayon 1. */
-export function disque(couleur: Color, temps: { value: number }): { m: Mesh; u: { trace: { value: number }; force: { value: number } }; detruit(): void } {
-  const u = { c: { value: couleur }, temps, trace: { value: 1 }, force: { value: 0 } }, g = new PlaneGeometry(2.9, 2.9), mat = new ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, toneMapped: false, vertexShader: "varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: `varying vec2 v;uniform vec3 c;uniform float temps;uniform float trace;uniform float force;
+export function disque(couleur: Color, temps: { value: number }): { m: Mesh; u: { trace: { value: number }; force: { value: number }; fond: { value: number } }; detruit(): void } {
+  const u = { c: { value: couleur }, temps, trace: { value: 1 }, force: { value: 0 }, fond: { value: 0.66 } }, g = new PlaneGeometry(2.9, 2.9), mat = new ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, side: DoubleSide, toneMapped: false, vertexShader: "varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: `varying vec2 v;uniform vec3 c;uniform float temps;uniform float trace;uniform float force;uniform float fond;
 float an(float r,float R,float e){float w=fwidth(r);return 1.-smoothstep(e,e+w*1.4,abs(r-R));}
-void main(){float r=length(v);if(r>1.44||force<.004)discard;float a=atan(v.x,v.y)/6.2831853;a=fract(a+1.);float vu=1.-smoothstep(trace-.002,trace+.004,a);if(trace>.999)vu=1.;
+void main(){float r=length(v);if(r>1.44)discard;float nuit=fond*(1.-smoothstep(.9,.94,r));if(force<.004&&nuit<.01)discard;float a=atan(v.x,v.y)/6.2831853;a=fract(a+1.);float vu=1.-smoothstep(trace-.002,trace+.004,a);if(trace>.999)vu=1.;
 float t=fract(a*5.+temps*.05),q=fract(a*60.-temps*.35);float m=an(r,1.2,.011)*vu+an(r,.66,.007)*vu*.7+an(r,1.29,.005)*step(.12,t)*vu*.8;
 m+=step(1.215,r)*step(r,1.27)*(1.-smoothstep(.16,.2,abs(q-.5)))*vu*.65;
 vec2 p=vec2(fract(a*5.+.5)-.5,r-1.2);float k=max(abs(p.x)*6.2831853*.24-max(0.,.13-p.y)*.5,abs(p.y-.06)-.075);m+=(1.-smoothstep(0.,fwidth(k)*1.4,k))*vu*.9;
 float tete=trace<.999?exp(-pow(length(v-1.2*vec2(sin(trace*6.2831853),cos(trace*6.2831853)))*9.,2.)):0.;
-float h=exp(-pow((r-1.2)*6.5,2.))*.16*vu+exp(-r*r*2.6)*.2*smoothstep(0.,1.,trace);gl_FragColor=vec4((c*(m*2.6+h)+vec3(1.,.97,.85)*tete*5.)*force,1.);}` }), m = new Mesh(g, mat); m.renderOrder = 4; return { m, u, detruit() { g.dispose(); mat.dispose(); } };
+float h=exp(-pow((r-1.2)*6.5,2.))*.16*vu+exp(-r*r*2.6)*.2*smoothstep(0.,1.,trace);gl_FragColor=vec4((c*(m*1.9+h)+vec3(1.,.97,.85)*tete*5.)*force+c*.035*nuit*(1.+.8*(1.-r)),nuit);}` }), m = new Mesh(g, mat); m.renderOrder = 4; return { m, u, detruit() { g.dispose(); mat.dispose(); } };
 }
 /** Toutes les flammes des bougies en un seul tirage. `force[i]` : 0 éteinte, 1 allumée ; la scène la fait glisser. */
 export function flammes(p: [number, number, number][], temps: { value: number }): { m: Mesh; force: Float32Array; majeur(): void; detruit(): void } {
@@ -25,10 +25,10 @@ float r=length(p-vec2(0.,.06));float h=.085*exp(-r*r*14.)+.03*exp(-r*r*3.2);floa
 /** Le ciel derrière l'ouverture : la grande lune de la saison des pluies, ses nuages, puis l'aube. */
 export function ciel(centre: Vector3, r: number, temps: { value: number }): { m: Mesh; u: { aube: { value: number }; force: { value: number } }; detruit(): void } {
   const u = { temps, aube: { value: 0 }, force: { value: 1 } }, g = new CircleGeometry(r, 64), mat = new ShaderMaterial({ uniforms: u, toneMapped: false, vertexShader: "varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: `varying vec2 v;uniform float temps;uniform float aube;uniform float force;${BRUIT}void main(){vec2 p=v;float d=length(p-vec2(0.,.8));vec2 q=vec2(p.x*.42+temps*.012,p.y*.95);float n=fbm(q*2.+fbm(q*2.3+5.,64.)*1.2+20.,64.),b=fbm(vec2(p.x*.5-temps*.02,p.y*1.5)*2.+40.,64.);
-vec3 nuit=mix(vec3(.006,.04,.05),vec3(.014,.1,.12),smoothstep(-2.6,1.6,p.y));nuit+=vec3(.06,.24,.25)*exp(-d*d*.26);float lune=smoothstep(1.66,1.62,d);float cr=fbm(p*1.1+9.,64.)*.5+fbm(p*2.6+3.,64.)*.5;vec3 l=mix(vec3(.62,.9,.82),vec3(1.,.99,.86),smoothstep(.3,.68,cr))*1.25;nuit=mix(nuit,l,lune);
-float nu=smoothstep(.5,.78,n);nuit=mix(nuit,vec3(.016,.08,.09)+vec3(.24,.42,.38)*exp(-d*d*.5)*(1.-nu*.5),nu*.86);float ba=smoothstep(-1.1,-2.5,p.y+b*.9);nuit=mix(nuit,vec3(.06,.22,.22),ba*.55);
-vec3 jour=mix(vec3(1.5,.62,.3),vec3(.5,.55,.62),smoothstep(-2.4,2.6,p.y+n*.8));jour+=vec3(2.2,1.3,.6)*exp(-pow(length(p-vec2(0.,-1.5))*.62,2.));jour=mix(jour,vec3(1.7,.85,.6),nu*.5);gl_FragColor=vec4(mix(nuit,jour,aube)*force,1.);}` }), m = new Mesh(g, mat); m.position.copy(centre); return { m, u, detruit() { g.dispose(); mat.dispose(); } };
+    fragmentShader: `varying vec2 v;uniform float temps;uniform float aube;uniform float force;${BRUIT}void main(){vec2 p=v;float d=length(p-vec2(0.,.42));vec2 q=vec2(p.x*.42+temps*.012,p.y*.95);float n=fbm(q*2.+fbm(q*2.3+5.,64.)*1.2+20.,64.),b=fbm(vec2(p.x*.5-temps*.02,p.y*1.5)*2.+40.,64.);
+vec3 nuit=mix(vec3(.006,.04,.05),vec3(.014,.1,.12),smoothstep(-2.6,1.6,p.y));nuit+=vec3(.06,.24,.25)*exp(-d*d*.26);float lune=smoothstep(2.06,2.,d);float cr=fbm(p*1.1+9.,64.)*.5+fbm(p*2.6+3.,64.)*.5;vec3 l=mix(vec3(.42,.66,.62),vec3(1.,.97,.82),smoothstep(.28,.66,cr))*(.7-.16*smoothstep(1.,2.05,d));nuit=mix(nuit,l,lune);
+float nu=smoothstep(.5,.78,n);nuit=mix(nuit,vec3(.016,.08,.09)+vec3(.24,.42,.38)*exp(-d*d*.5)*(1.-nu*.5),nu*.6);float ba=smoothstep(-1.1,-2.5,p.y+b*.9);nuit=mix(nuit,vec3(.06,.22,.22),ba*.55);
+vec3 jour=mix(vec3(.95,.34,.15),vec3(.26,.36,.44),smoothstep(-2.4,2.6,p.y+n*.8));jour+=vec3(1.3,.72,.3)*exp(-pow(length(p-vec2(0.,-1.5))*.62,2.));jour=mix(jour,vec3(1.05,.5,.36),nu*.5);gl_FragColor=vec4(mix(nuit,jour,aube)*force,1.);}` }), m = new Mesh(g, mat); m.position.copy(centre); return { m, u, detruit() { g.dispose(); mat.dispose(); } };
 }
 /** Brume couchée sur les marches. */
 export function brume(r: number, y: number, c: Color, temps: { value: number }): { m: Mesh; u: U; detruit(): void } {

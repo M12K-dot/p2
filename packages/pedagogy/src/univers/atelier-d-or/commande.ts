@@ -41,7 +41,7 @@ export const commande: Engine<CommandeState, CommandeChoice, CommandeView, R> = 
   active: (s, i) => s.seats[i]!.livre === null,
   check(s, i, raw) {
     const me = s.seats[i]!, pose = asIndex(field(raw, "pose"), s.etagere.length), o = field(raw, "ote"), ote = o === null || o === undefined ? null : asIndex(o, s.etagere.length);
-    if (me.pose.includes(pose)) throw new RuleError("deja-posee"); if (me.casse.includes(pose)) throw new RuleError("piece-cassee");
+    if (me.pose.includes(pose)) throw new RuleError("deja-posee"); if (me.casse.includes(pose)) throw new RuleError("piece-fendue");
     if (ote !== null && !me.pose.includes(ote)) throw new RuleError("cases-vides"); if (ote === null && me.pose.length >= PLACES) throw new RuleError("plus-de-place");
     return { pose, ote };
   },

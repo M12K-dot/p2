@@ -1,10 +1,10 @@
 /** L'Atelier d'Or : ce qu'on répond quand un choix n'est pas permis. Français, anglais. */
 export const REFUS_ATELIER: Record<string, [string, string]> = {
-  "sans-matiere": ["Il n'y a pas assez de leçons prêtes pour créer avec ce choix.", "There aren't enough lessons ready to make something with that choice."],
+  "sans-lecons": ["Il n'y a pas assez de leçons prêtes pour créer avec ce choix.", "There aren't enough lessons ready to make something with that choice."],
   "piece-prise": ["Cette pièce est déjà posée.", "That piece is already placed."],
   "notion-servie": ["Cette notion est déjà servie : prends-en une autre.", "That topic is already served: take another one."],
   "deja-posee": ["Cette pièce est déjà dans ton assemblage.", "That piece is already in your design."],
-  "piece-cassee": ["Cette pièce est cassée : prends-en une autre.", "That piece is broken: take another one."],
+  "piece-fendue": ["Cette pièce est cassée : prends-en une autre.", "That piece is broken: take another one."],
   "plus-de-place": ["Ton assemblage est plein : retire d'abord une pièce.", "Your design is full: take a piece out first."],
   "tache-faite": ["Cette tâche est déjà faite : prends-en une autre.", "That task is already done: take another one."],
   "tache-en-double": ["Donne une tâche différente à chaque personne.", "Give each person a different task."],

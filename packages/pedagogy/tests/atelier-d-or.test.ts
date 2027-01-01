@@ -137,7 +137,7 @@ describe("la règle propre à chaque mode", () => {
   });
   it("La Commande : il existe toujours un assemblage juste qui comble tout ; une pièce fêlée casse", () => {
     for (let seed = 1; seed <= 60; seed++) { const s = depart<CommandeState>("la-commande-impossible", 1, { seed, short: seed % 2 === 0 }), sol = solutions(s.voeux, s.etagere); expect(sol.length).toBeGreaterThan(0); expect(Math.min(...sol.map((x) => x.length))).toBeLessThan(s.rounds); const ks = s.voeux.map((v) => v.k); expect(ks).toEqual(expect.arrayContaining(["leger", "plein", "sobre", "varie"])); }
-    let s = depart<CommandeState>("la-commande-impossible", 1); const bad = s.etagere.findIndex((b) => !juste(b)), o = step("la-commande-impossible", s, [mv(0, { pose: bad, ote: null })]); expect(o.state.seats[0]).toMatchObject({ pose: [], casse: [bad] }); expect(() => E("la-commande-impossible").check(o.state, 0, { pose: bad, ote: null })).toThrow("piece-cassee");
+    let s = depart<CommandeState>("la-commande-impossible", 1); const bad = s.etagere.findIndex((b) => !juste(b)), o = step("la-commande-impossible", s, [mv(0, { pose: bad, ote: null })]); expect(o.state.seats[0]).toMatchObject({ pose: [], casse: [bad] }); expect(() => E("la-commande-impossible").check(o.state, 0, { pose: bad, ote: null })).toThrow("piece-fendue");
     const sol = solutions(s.voeux, s.etagere).sort((a, b) => a.length - b.length)[0]!; let out = null; for (const p of sol) { const x = step("la-commande-impossible", s, [mv(0, { pose: p, ote: null })]); s = x.state; out = x.outcome; } expect(out!.won).toBe(true); expect(s.voeux.every((v) => comble(v, sol.map((k) => s.etagere[k]!)))).toBe(true);
   });
   it("La Production : trois postes, un sablier chacun ; ce qui reste part fêlé", () => {

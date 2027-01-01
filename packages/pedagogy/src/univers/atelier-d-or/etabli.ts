@@ -10,7 +10,7 @@ export type Carte = { ask: string; left: string; right: string; subject: string;
 export type Main = { bot: boolean; skill: number };
 export type Etoiles = 0 | 1 | 2 | 3;
 
-export const stockDe = (o: Pick<Setup<unknown>, "stock">): Stock => { if (!o.stock?.notions.length) throw new RuleError("sans-matiere"); return o.stock; };
+export const stockDe = (o: Pick<Setup<unknown>, "stock">): Stock => { if (!o.stock?.notions.length) throw new RuleError("sans-lecons"); return o.stock; };
 export const mains = (o: Pick<Setup<unknown>, "seats">): Main[] => o.seats.map(({ bot, skill }) => ({ bot, skill }));
 export const juste = (p: Piece) => p.w < 0;
 export const carte = (s: Stock, p: Piece): Carte => { const f = s.faits[p.f]!, n = s.notions[f.n]!; return { ask: f.ask, left: f.left, right: p.w < 0 ? f.right : f.wrong[p.w]!, subject: n.subject, notion: n.label }; };

@@ -33,6 +33,10 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
   }
   protected get w() { return this.m.world as W; }
   protected get moi(): Athlete | null { return this.m.me === null ? null : (this.gens.get(this.m.me) ?? null); }
+  /** Le tourne d'un coup : il ne cherche plus à regarder ailleurs. */
+  protected tourne(a: Athlete, cap: number) { a.place(a.g.position.clone(), cap); }
+  /** La matière commune, passée dans une couleur : tout prend cette teinte. */
+  protected teintee(r: number, g: number, b: number): MeshStandardMaterial { const m = this.matiere(), avant = m.onBeforeCompile; m.color.setRGB(r, g, b); m.onBeforeCompile = (s) => { avant.call(m, s); s.fragmentShader = s.fragmentShader.replace("diffuseColor.rgb=base;", "base*=diffuse;diffuseColor.rgb=base;"); }; const cle = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => `${cle()}-teinte`; return m; }
   /** À finir de construire : range la scène et pose la caméra d'un coup. */
   protected pret() { this.pose(); this.coupe(); }
 
@@ -68,6 +72,8 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
   }
   /** Autour d'un point : angle `q` (0 : devant, côté +z), distance, hauteur de l'œil et du regard. */
   protected autour(c: Vector3, q: number, d: number, y: number, vise = 1.1, l = 1, h = 1.1): Camera { return { p: V(c.x + Math.sin(q) * d, c.y + y, c.z + Math.cos(q) * d), c: V(c.x, c.y + vise, c.z), f: this.champ(l, h, d, 26, 64) }; }
+  /** La caméra court avec lui : `dp` d'où elle le regarde, `dc` où elle vise, depuis ses pieds. */
+  protected async filme(a: Athlete, dp: Vector3, dc: Vector3, f: number, ms: number, tant: () => boolean = () => true) { const p = a.g.position; await this.an.joue(ms, (x) => { if (!tant()) return; const k = Math.min(0.7, 0.1 + (x * ms) / 900), c = this.cur; c.p.lerp(V().copy(p).add(dp), k); c.c.lerp(V().copy(p).add(dc), k); c.f += (f - c.f) * k; }, droit); }
   /** Un portrait : la caméra glisse un peu, le visage tient l'image. */
   protected portrait(a: Athlete, ms: number, o: { q?: number; d?: number; y?: number; l?: number } = {}) { const q = a.g.rotation.y + (o.q ?? 0.35), d = o.d ?? 2.5, y = o.y ?? 0.95, A = this.autour(a.g.position, q, d + 0.25, y, 1.18, o.l ?? 0.72, 0.95), B = this.autour(a.g.position, q - 0.16, d, y - 0.12, 1.24, o.l ?? 0.72, 0.95); return this.plan(A, { p: B.p, c: B.c }, ms, sort); }
 

@@ -13,7 +13,7 @@ export const FICHIERS: Record<string, string> = {
   "o-masque": "o-masque.ec87c1f3da.bin",
   "o-mur": "o-mur.8406e1942e.bin",
   "o-pacte": "o-pacte.596534bbe0.bin",
-  "o-revanche": "o-revanche.6a9caa6b6d.bin",
+  "o-revanche": "o-revanche.2e69f6abe2.bin",
   "o-tablettes": "o-tablettes.3c66a1c5ab.bin",
   "o-talents": "o-talents.03f06c363a.bin",
   "o-trone": "o-trone.c312b629a9.bin",

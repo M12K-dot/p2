@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import type { MatchView } from "@/server/univers/service";
 import { useAmbiance } from "./ambiance";
 import { Art, Phalenes, Pion, Signal, Veilleur, cover } from "./art";
+import { Conseils } from "./conseils";
 import { cap, dec } from "./mots";
 
 const SINCE = "p2-domaine-depuis", HUB = "/univers/domaine";
@@ -47,6 +48,7 @@ export function Finish({ v }: { v: MatchView }) {
         {rest ? <p className="d-feuille mt-6 px-5 py-4 pr-10 font-bold [--fond:#d9f0e6] [--flanc:#a8d8c6] [--pli:#bfe3d5]">{e.rest}</p> : null}
         <div className="mt-8 flex flex-wrap gap-5"><Link href={`${HUB}/${v.mode}`} className="d-cle grand" data-suite>{e.again}</Link><Link href={HUB} className="d-cle prune">{e.other}</Link></div>
         <h2 className="mt-11 text-3xl">{e.trace}</h2><div className="mt-3 grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center"><Art svg={cover(vignette(v.mode))} className="h-36 overflow-hidden rounded-lg [&>svg]:!h-full" /><Trace v={v} /></div>
+        <Conseils v={v} />
         {end.review.length ? <><h2 className="mt-11 text-3xl">{e.review}</h2><ul className="mt-3 space-y-2">{end.review.map((r) => <li key={r.skill} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-[#fffdf8] px-4 py-2.5"><span className="min-w-48 flex-1 leading-snug"><MathText>{r.skill}</MathText><span className="block text-sm text-encre-2">{r.subject}</span></span><span className={cn("font-bold", r.right === r.asked ? "text-kola-600" : "text-piment-700")}>{e.right(r.right, r.asked)}</span>{r.href && r.right < r.asked ? <Link href={r.href} className="d-lien">{e.lesson}</Link> : null}</li>)}</ul></> : null}
         {end.results.length > 1 ? <><h2 className="mt-11 text-3xl">{e.table}</h2><ol className="mt-3 space-y-1.5">{end.results.filter((r, i) => i < 10 || r.seat === v.me).map((r) => { const s = v.seats[r.seat]!; return <li key={r.seat} className={cn("flex items-center gap-3 rounded-lg py-1.5 pr-4 pl-3", s.me ? "bg-[#ffc857]" : "bg-[#fffdf8]")}><span className="d-titre w-7 text-center text-2xl">{r.rank}</span><Pion look={s.look} className="w-9 shrink-0" /><span className="min-w-0 flex-1 leading-tight font-bold">{s.name}{s.me ? ` (${t.play.you})` : ""}</span><span className="tabular-nums">{r.score} {e.points}</span></li>; })}</ol></> : null}
       </div>

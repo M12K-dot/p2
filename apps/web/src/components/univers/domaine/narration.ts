@@ -39,7 +39,7 @@ export function narrate(v: MatchView, events: Ev[], t: T, was: unknown = v.world
   // dans une grande classe, dix fois « X creuse » n'apprend rien : on garde ce qui change la partie, puis le joueur
   return all.filter((r) => r.x.s === undefined || r.x.s === v.me || r.x.o === v.me || MAJOR.has(r.x.k)).slice(0, 12).map((r) => r.l);
 }
-const MAJOR = new Set(["dehors", "ouvre", "bruit", "talent", "confisque", "fausse", "vu", "rejoint", "fleche", "lampe", "phare"]);
+const MAJOR = new Set(["dehors", "ouvre", "bruit", "talent", "confisque", "fausse", "vu", "rejoint", "fleche", "lampe", "phare", "gene"]);
 
 /** L'état de la partie en deux ou trois mesures, sous le nom du mode. */
 export function hud(v: MatchView, t: T): string[] {

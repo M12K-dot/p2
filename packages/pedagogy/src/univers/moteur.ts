@@ -12,6 +12,7 @@
  */
 import type { z } from "zod";
 import { Rng, type Difficulty } from "../rng";
+import type { Besoin, Fait, Stock } from "./atelier-d-or/matiere";
 
 /** Façon de répondre qu'impose une situation de jeu. Chaque type d'exercice appartient à une seule. */
 export const SHAPES = ["ranger", "ordonner", "regler", "calculer", "construire"] as const;
@@ -20,7 +21,11 @@ export type AnswerShape = (typeof SHAPES)[number];
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
 export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
-export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number;
+  /** L'Atelier d'Or : pièces à assembler, créations gardées des parties passées, saison en cours. */
+  stock?: Stock; vitrine?: Fait[]; saison?: Saison };
+/** Saison d'un mode : son numéro, sa semaine, les points de chaque siège avant cette partie, et qui tient le titre. */
+export type Saison = { no: number; semaine: number; semaines: number; points: number[]; titre: number | null };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
 export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean };
@@ -59,6 +64,12 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   shares?(s: S, viewer: number, seat: number): boolean;
   /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
   view(s: S, seat: number | null): V;
+  /** Pièces dont ce mode a besoin, tirées des exercices publiés avant le départ. */
+  stock?(o: { seats: number; short: boolean; rules: R }): Besoin;
+  /** Ce mode compte une saison : des points qui s'ajoutent, ou un titre qui passe de main en main. */
+  saison?: "points" | "titre";
+  /** Créations d'élèves que d'autres pourront rejouer, une fois la partie finie. */
+  vitrine?(s: S): Fait[];
   /** Code d'un objet de collection de plus, gagné avec cette partie. Sans cette fonction : seulement celui du mode. */
   trophy?(s: S): string;
 }

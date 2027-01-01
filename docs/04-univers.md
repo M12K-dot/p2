@@ -8,6 +8,20 @@
   La Mission Secrète, Infiltration.
   Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
+- **L'Âge de l'Étincelle** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
+  dans `packages/game/src/age-de-l-etincelle`, écrans dans `apps/web/src/components/univers/age-de-l-etincelle`, textes dans
+  `apps/web/src/i18n/etincelle.ts`. Le banc `packages/game/dev/banc/scenes.mts` photographie ses scènes sans navigateur, à partir de
+  vraies parties. Essais : `packages/pedagogy/tests/univers-etincelle.test.ts`, `apps/web/tests/univers-etincelle.test.ts`,
+  `apps/web/e2e/22-etincelle.mjs`. Ouverture : migration
+  `20261228060000_monde_partage`, `seedUnivers`, puis `publishUnivers("age-de-l-etincelle")`.
+
+- **L'Académie des Sceaux** (quinze modes, ouverte le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/academie-des-sceaux`,
+  scènes et sons dans `packages/game/src/academie-des-sceaux`, écrans dans `apps/web/src/components/univers/academie-des-sceaux`, textes
+  dans `apps/web/src/i18n/univers-academie.ts`. Son mode « La Loi des Barrières » se joue aussi en campagne de plusieurs jours :
+  serveur dans `apps/web/src/server/univers/barrieres`, réglages en base. Essais : `univers-academie`, `univers-barrieres` et
+  `univers-academie-textes`, scénarios `17-academie.mjs` et `18-barrieres.mjs`. Ouverture : migrations `20261228040001` à `05`, puis
+  `academie-au-deploiement.ts`. Retour de ces migrations : `packages/db/prisma/retours/20261228040000_loi_barrieres.sql`.
+
 ## Une partie
 
 1. `createMatch` (élève) ou `createClassMatch` (enseignant) ouvre une partie : seul, avec le niveau, avec un code, pour une classe.
@@ -18,6 +32,14 @@
 
 Tout est arbitré par le serveur. La vue envoyée au navigateur ne contient ni bonne réponse, ni place d'un guerrier, ni nom réel.
 Une partie se reprend après une coupure : l'état est en base, chaque lecture fait avancer les manches dont le temps est passé.
+
+## Un monde partagé
+
+Un moteur peut déclarer `shared` : toutes les parties d'un mode, pour un même niveau et une même saison, bâtissent alors un seul
+monde (table `shared_worlds`). La partie le lit au départ et y ajoute ce que les élèves ont bâti quand elle finit, dans la même
+transaction que la fin : une seule fois, dans n'importe quel ordre. `La Civilisation ultime` s'en sert, avec des saisons de quatre
+semaines. Une nouvelle saison ouvre une ville neuve ; l'ancienne reste en base. Un élève ne lit que le monde de son niveau et n'y
+écrit jamais. Une partie qui réunit plusieurs niveaux ne touche aucun monde.
 
 ## Une réponse ratée ne fait rien avancer
 Règle de tous les univers, demandée après une partie de La Cible où les coéquipiers frappaient malgré l'erreur du joueur.
@@ -75,6 +97,8 @@ Quinze enquêtes dans une ville-port, Port-Brume : déduction, rôles cachés et
   des moteurs ; un essai le vérifie.
 - **Réponse ratée** : elle ne lance rien. Dans les modes à rôle caché, toute la table attend ensemble, sauf si le seul élève est la
   personne cachée. Essais : `packages/pedagogy/tests/bureau-des-ombres-rate.test.ts`.
+- **Soupçons** : `soupcon.ts`. Un guerrier ne lit que le tableau : il teste « et si c'était lui ? » sur chacun, et vote pour qui explique
+  le mieux les contradictions. Chaque voix dit sa raison. Essais : `packages/pedagogy/tests/bureau-des-ombres-enquete.test.ts`.
 - **Noms des réglages** : `ruleLabel(univers, réglage)`, car un même réglage n'a pas toujours le même sens d'un univers à l'autre.
 ## La Sélection
 

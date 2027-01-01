@@ -32,8 +32,8 @@ export const recette: Engine<RecetteState, RecetteChoice, RecetteView, R> = {
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: (s, i) => s.seats[i]!.trouve === null,
   check(s, _i, raw) {
-    const n = s.etapes.length, o = field(raw, "ordre"), d = field(raw, "doses"); if (!Array.isArray(o) || o.length !== n || !Array.isArray(d) || d.length !== n) throw new RuleError("invalide");
-    const ordre = o.map((x: unknown) => asIndex(x, n)), doses = d.map((x: unknown) => asIndex(typeof x === "number" ? x - 1 : x, DOSES) + 1); if (new Set(ordre).size !== n) throw new RuleError("invalide"); return { ordre, doses };
+    const n = s.etapes.length, o = field(raw, "ordre"), d = field(raw, "doses"); if (!Array.isArray(o) || o.length !== n || !Array.isArray(d) || d.length !== n) throw new RuleError("cases-vides");
+    const ordre = o.map((x: unknown) => asIndex(x, n)), doses = d.map((x: unknown) => asIndex(typeof x === "number" ? x - 1 : x, DOSES) + 1); if (new Set(ordre).size !== n) throw new RuleError("cases-vides"); return { ordre, doses };
   },
   demand: (s) => ({ topic: s.stock.notions[s.stock.methodes[0]!.n]!.topic, difficulty: s.base }),
   bot(s, i, r) {

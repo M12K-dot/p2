@@ -41,6 +41,8 @@ export function answerTo(key: GeneratorKey, seed: number, d: Difficulty, good: b
   // étiquettes posées : les mêmes, chacune à la place d'une autre
   const sep = base.includes(";") ? ";" : ",";
   if (/^\w+=[^;,]+([;,]\w+=[^;,]+)+$/.test(base)) { const p = base.split(sep).map((x) => x.split("=")); for (let k = 1; k < p.length; k++) { const v = p.map((x, i) => `${x[0]}=${p[(i + k) % p.length]![1]}`).join(sep); if (bad(v)) return v; } }
+  // un seul composant à poser : un autre de la boîte
+  const box = (spec as { palette?: { id: string }[] }).palette, only = /^(\w+)=\w+$/.exec(base); if (box && only) for (const c of box) { const v = `${only[1]}=${c.id}`; if (bad(v)) return v; }
   for (const v of [base.split("").reverse().join(""), base.replace(/\d/, (x) => String((Number(x) + 1) % 10)), base.replace(/1/g, "0"), base.replace(/0/, "1"), base.slice(0, -1), ""]) if (bad(v)) return v;
   throw new Error(`pas de mauvaise réponse pour ${key}`);
 }

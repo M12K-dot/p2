@@ -33,7 +33,7 @@ export const chef: Engine<ChefState, ChefChoice, ChefView, R> = {
   active: (s, i) => (s.travail ? s.pour[i]! >= 0 : i === chefDe(s)),
   check(s, i, raw) {
     if (s.travail) return { rep: asIndex(field(raw, "rep"), s.taches[s.pour[i]!]!.opts.length) };
-    const v = field(raw, "valide"), t = field(raw, "taches"), n = livrees(s).length; if (!Array.isArray(v) || v.length !== n || v.some((x) => typeof x !== "boolean")) throw new RuleError("invalide"); if (!Array.isArray(t) || t.length !== s.seats.length) throw new RuleError("invalide");
+    const v = field(raw, "valide"), t = field(raw, "taches"), n = livrees(s).length; if (!Array.isArray(v) || v.length !== n || v.some((x) => typeof x !== "boolean")) throw new RuleError("cases-vides"); if (!Array.isArray(t) || t.length !== s.seats.length) throw new RuleError("cases-vides");
     const taches = t.map((x: unknown) => (x === -1 ? -1 : asIndex(x, s.taches.length))), given = taches.filter((x) => x >= 0); if (new Set(given).size !== given.length) throw new RuleError("tache-en-double");
     const back = livrees(s).filter((_, k) => !v[k]); if (given.some((x) => s.taches[x]!.etat !== "libre" && !back.includes(x))) throw new RuleError("tache-faite");
     return { valide: v as boolean[], taches };

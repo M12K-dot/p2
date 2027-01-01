@@ -36,7 +36,7 @@ export const championnat: Engine<ChampionnatState, ChampionnatChoice, Championna
   },
   clock: (s) => { const e = s.variant === "sans-retouche" ? 1 : ESSAIS; return { round: s.at * e + s.essai, rounds: s.tours.length * e }; },
   active: () => true,
-  check(s, _i, raw) { const p = s.tours[s.at]!.plan, x = field(raw, "cases"); if (!Array.isArray(x) || x.length !== p.cases.length) throw new RuleError("invalide"); return { cases: x.map((v: unknown) => asIndex(v, p.bac.length)) }; },
+  check(s, _i, raw) { const p = s.tours[s.at]!.plan, x = field(raw, "cases"); if (!Array.isArray(x) || x.length !== p.cases.length) throw new RuleError("cases-vides"); return { cases: x.map((v: unknown) => asIndex(v, p.bac.length)) }; },
   demand: (s, i) => ({ topic: s.stock.notions[s.tours[s.at]!.plan.n]!.topic, difficulty: dur(s.base + Number(palier(s.seats[i]!.avant) >= s.r.hard)) }),
   bot(s, i, r) { const me = s.seats[i]!, p = s.tours[s.at]!.plan, cases: number[] = []; p.cases.forEach((_, c) => { const good = tient(p, [...cases, ...p.cases.slice(c).map(() => null)], c); cases.push(good.length && lit(me, r) ? good[0]! : r.int(0, p.bac.length - 1)); }); return { cases }; },
   camp: () => null,

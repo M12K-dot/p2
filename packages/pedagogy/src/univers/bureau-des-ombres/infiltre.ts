@@ -21,6 +21,7 @@ export type InfiltreChoice = { consult: number } | { lure: number } | { cell: nu
 export type InfiltreView = {
   round: number; rounds: number; phase: "enquete" | "rapport"; mine: "loyal" | "infiltre" | null; quiet: boolean; size: number; mates: { topic: string; subject: string }[]; tips: Tip[]; /** L'infiltré connaît la cachette et son leurre. */ secret: { den: number; lure: number } | null;
   agents: { points: number; said: { cell: number; face: number } | null }[]; den: number | null; spy: number | null; lure: number | null;
+  /** À la fin : ce que l'infiltré a dit, à qui, et si c'était faux. */ told: (Tip & { to: number; lie: boolean })[] | null;
 };
 const at = (cell: number): [number, number] => [Math.floor(cell / BLOCKS), cell % BLOCKS];
 export const agrees = (t: Pick<Tip, "a" | "op" | "v">, cell: number) => { const x = at(cell)[t.a]; return t.op === "avant" ? x < t.v : t.op === "apres" ? x >= t.v : x !== t.v; };
@@ -93,7 +94,7 @@ export const infiltre: Engine<InfiltreState, InfiltreChoice, InfiltreView, R> = 
     const spy = seat === s.spy;
     return {
       round: Math.min(s.round, s.rounds + 1), rounds: s.rounds + 1, phase: closing(s) ? "rapport" : "enquete", mine: seat === null ? null : spy ? "infiltre" : "loyal", quiet: s.variant === "silence", size: BLOCKS, mates: s.topics.map((t) => ({ topic: t.label, subject: t.subject })), tips: seat === null ? [] : clone(s.tips[seat]!), secret: spy ? { den: s.den, lure: s.lure } : null,
-      agents: s.points.map((points, i) => ({ points: s.over || i === seat ? points : 0, said: s.over ? clone(s.said[i]!) : null })), den: s.over ? s.den : null, spy: s.over ? s.spy : null, lure: s.over ? s.lure : null,
+      agents: s.points.map((points, i) => ({ points: s.over || i === seat ? points : 0, said: s.over ? clone(s.said[i]!) : null })), den: s.over ? s.den : null, spy: s.over ? s.spy : null, lure: s.over ? s.lure : null, told: s.over ? s.tips.flatMap((l, to) => l.filter((t) => t.from === s.spy).map((t) => ({ ...t, to, lie: !agrees(t, s.den) }))) : null,
     };
   },
 };

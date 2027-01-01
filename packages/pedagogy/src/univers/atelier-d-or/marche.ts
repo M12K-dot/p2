@@ -35,7 +35,7 @@ export const marche: Engine<MarcheState, MarcheChoice, MarcheView, R> = {
   active: (s, i) => s.round <= s.makes || libres(s, i).length > 0,
   check(s, i, raw) {
     if (s.round > s.makes) { const etal = asIndex(field(raw, "etal"), s.etal.length), e = s.etal[etal]!; if (e.by === i) throw new RuleError("ton-enigme"); if (e.joue.includes(i)) throw new RuleError("deja-jouee"); return { etal, rep: asIndex(field(raw, "rep"), e.opts.length) }; }
-    const a = s.ateliers[i]![s.round - 1]!, fait = asIndex(field(raw, "fait"), a.length), n = a[fait]!.opts.length, bonne = asIndex(field(raw, "bonne"), n), p = field(raw, "pieges"); if (!Array.isArray(p) || p.length !== 2) throw new RuleError("invalide");
+    const a = s.ateliers[i]![s.round - 1]!, fait = asIndex(field(raw, "fait"), a.length), n = a[fait]!.opts.length, bonne = asIndex(field(raw, "bonne"), n), p = field(raw, "pieges"); if (!Array.isArray(p) || p.length !== 2) throw new RuleError("cases-vides");
     const pieges = p.map((x: unknown) => asIndex(x, n)) as [number, number]; if (new Set([bonne, ...pieges]).size !== 3) throw new RuleError("deux-fois"); return { fait, bonne, pieges };
   },
   // à l'étal, l'énigme de l'autre EST la question ; à l'établi, une question du cours donne le droit de poinçonner

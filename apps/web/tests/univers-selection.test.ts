@@ -108,7 +108,11 @@ describe.each(MODES)("%s", (mode) => {
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }); expect(p.points).toBe(before + v.end!.merit.gained);
     const paid = await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } }); await view("dia", id); await U.sync(id, tick(999)); expect(await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } })).toBe(paid);
   }, 60_000);
-  it("en se trompant à chaque fois : la partie finit, sans exploit", async () => { const v = await finish("eve", await open("eve", mode), () => false); expect(v.status).toBe("FINISHED"); expect(v.end!.stars).toBeLessThan(2); expect(v.end!.stars, "une étoile sans une bonne réponse").toBeLessThan(2); if (selFr.prep.ally[mode]) expect(v.log.flatMap((l) => narrate(v, l.events, selFr))).toContain(selFr.held); }, 60_000);
+  it("en se trompant à chaque fois : la partie finit, sans exploit", async () => {
+    // on lit chaque manche au fil de la partie : la dernière vue n'en garde que trois, et une question sans mauvaise réponse à inventer peut tomber justement là
+    const id = await open("eve", mode), said = new Set<string>(); let v = await view("eve", id); for (let i = 0; i < 80 && v.status === "PLAYING"; i++) { tick(30); v = await turn("eve", id, false); for (const l of v.log) for (const line of narrate(v, l.events, selFr)) said.add(line); }
+    expect(v.status).toBe("FINISHED"); expect(v.end!.stars, "une étoile sans une bonne réponse").toBeLessThan(2); if (selFr.prep.ally[mode]) expect([...said]).toContain(selFr.held);
+  }, 60_000);
   it("à deux élèves : même partie, coupure d'un joueur, un guerrier tient sa place, il revient, les deux finissent", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90, short: false } }), code = (await view("awa", id)).code!; expect(await U.joinByCode(u.ben!, code.toLowerCase(), now())).toBe(id);
     await expect(U.startMatch(u.ben!, id, now())).rejects.toMatchObject({ status: 403 }); await U.startMatch(u.awa!, id, now());

@@ -553,7 +553,7 @@ export function idealLab(s: LabSpec): string {
 type DialView = Omit<Dial, "expected" | "tol" | "pit"> & { digits: number };
 const dialView = ({ expected: _e, tol: _t, pit: _p, ...g }: Dial): DialView => ({ ...g, digits: digitsOf(g.step, g.min) });
 export type LabView =
-  | ({ kind: "place" } & Pick<z.infer<typeof Place>, "w" | "h" | "pic" | "spots" | "chips" | "reuse" | "text">)
+  | ({ kind: "place"; /** Étiquettes à poser, quand il y a plus de places que d'étiquettes : sans ce nombre, l'élève ne peut jamais valider. */ need?: number } & Pick<z.infer<typeof Place>, "w" | "h" | "pic" | "spots" | "chips" | "reuse" | "text">)
   | { kind: "gauge"; gauges: DialView[]; pic?: Shape[]; w: number; h: number }
   | { kind: "vect"; cols: number; rows: number; pic: Shape[]; scale: string; arrows: { label: string; x: number; y: number; dx: number; dy: number; fixed: boolean; tone: Tone }[] }
   | { kind: "plot"; xs: string[]; xTitle: string; yTitle: string; ymin: number; step: number; n: number; digits: number; fixed: (number | null)[]; join: "line" | "smooth" }
@@ -575,7 +575,7 @@ export type LabView =
 
 export function labView(s: LabSpec): LabView {
   switch (s.type) {
-    case "PLACE": return { kind: "place", w: s.w, h: s.h, pic: s.pic, spots: s.spots, chips: s.chips, reuse: s.reuse, ...(s.text === undefined ? {} : { text: s.text }) };
+    case "PLACE": return { kind: "place", w: s.w, h: s.h, pic: s.pic, spots: s.spots, chips: s.chips, reuse: s.reuse, ...(!s.spots.some((x) => x.many) && Object.keys(s.expected).length < s.spots.length ? { need: Object.keys(s.expected).length } : {}), ...(s.text === undefined ? {} : { text: s.text }) };
     case "GAUGE": return { kind: "gauge", gauges: s.gauges.map(dialView), ...(s.pic ? { pic: s.pic } : {}), w: s.w, h: s.h };
     case "VECT": return { kind: "vect", cols: s.cols, rows: s.rows, pic: s.pic, scale: s.scale, arrows: s.arrows.map(({ mode: _m, ...a }) => (a.fixed ? a : { ...a, dx: 0, dy: 0 })) };
     case "PLOT": return { kind: "plot", xs: s.xs, xTitle: s.xTitle, yTitle: s.yTitle, ymin: s.ymin, step: s.step, n: s.n, digits: digitsOf(s.step, s.ymin), fixed: s.expected.map((k, i) => (s.given[i] ? k : null)), join: s.join };

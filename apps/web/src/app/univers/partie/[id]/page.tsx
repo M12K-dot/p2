@@ -1,11 +1,16 @@
 import "@/components/univers/furtif/furtif.css";
 import "@/components/univers/trois-epreuves/epreuves.css";
 import "@/components/univers/selection/selection.css";
+import "@/components/univers/age-de-l-etincelle/etincelle.css";
+import "@/components/univers/academie-des-sceaux/academie.css";
 import type { Viewport } from "next";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Atelier } from "@/components/univers/atelier-d-or/porte";
 import { Bureau } from "@/components/univers/bureau-des-ombres/porte";
+import { AmbianceProvider as AcademieAmbiance } from "@/components/univers/academie-des-sceaux/ambiance";
+import { Play as AcademiePlay } from "@/components/univers/academie-des-sceaux/play";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
 import { AmbianceProvider as AmbianceEpreuves } from "@/components/univers/trois-epreuves/ambiance";
@@ -17,6 +22,7 @@ import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { matchView } from "@/server/univers/service";
 
+const PartieEtincelle = dynamic(() => import("@/components/univers/age-de-l-etincelle/partie"));
 export const viewport: Viewport = { themeColor: "#1d1420" };
 export async function generateMetadata() { const { u } = await getU(); return { title: u.f.name }; }
 
@@ -32,5 +38,7 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   if (v!.universe === "atelier-d-or") return <Atelier key={id} initial={v!} />;
   // chaque univers a son propre écran de jeu
   if (v!.universe === "selection") return <SelectionAmbiance><div className="cratere"><SelectionPlay key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/selection"} /></div></SelectionAmbiance>;
+  if (v!.universe === "age-de-l-etincelle") return <PartieEtincelle initial={v!} />;
+  if (v!.universe === "academie-des-sceaux") return <AcademieAmbiance><div className="sceaux"><AcademiePlay key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/academie-des-sceaux"} /></div></AcademieAmbiance>;
   return <AmbianceProvider><div className="furtif">{<Play key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/classe-furtive"} />}</div></AmbianceProvider>;
 }

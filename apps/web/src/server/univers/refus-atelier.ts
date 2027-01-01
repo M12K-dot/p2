@@ -18,5 +18,5 @@ export const REFUS_ATELIER: Record<string, [string, string]> = {
   "deja-jouee": ["Tu as déjà joué cette énigme.", "You have already played that riddle."],
   "deux-fois": ["Chaque étiquette ne sert qu'une fois.", "Each label can be used only once."],
   "stand-vide": ["Ce stand est vide : choisis-en un autre.", "That stall is empty: choose another one."],
-  "invalide": ["Remplis toutes les cases avant de valider.", "Fill in every cell before you confirm."],
+  "cases-vides": ["Remplis toutes les cases avant de valider.", "Fill in every cell before you confirm."],
 };

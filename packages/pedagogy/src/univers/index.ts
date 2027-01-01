@@ -8,6 +8,7 @@ import { infiltration } from "./infiltration";
 import { mission } from "./mission";
 import { TROIS_EPREUVES } from "./trois-epreuves";
 import { SELECTION } from "./selection";
+import { CITES_LIBRES } from "./cites-libres";
 
 export * from "./moteur";
 export * from "./catalogue";
@@ -21,6 +22,7 @@ export * from "./trois-epreuves";
 export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 export * as ombres from "./bureau-des-ombres";
 export * from "./selection";
+export * as cites from "./cites-libres/client";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -33,5 +35,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...TROIS_EPREUVES,
   ...BUREAU_ENGINES,
   ...SELECTION,
+  ...Object.fromEntries(Object.entries(CITES_LIBRES).map(([k, e]) => [`cites-libres/${k}`, e])),
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

@@ -14,8 +14,8 @@ export const risque: Scene = {
       p.img(`b${i}`, `bateau:${i}`, BATEAU[i]!, cx, eau + p.t(8, 14), { w: max, oy: 1, z: 110 });
       if (on) p.box(`on${i}`, cx - pas / 2 + 3, eau + p.t(11, 18), pas - 6, S - eau - p.t(14, 22), E.vermillon, { z: 108 });
       p.grave(`g${i}`, gains[i]!, cx, p.t(54, 74), p.t(24, 40), { max: pas * 0.8, c: i === 0 ? E.vert : i === 1 ? E.violet : E.vermillon, z: 215 }); p.txt(`d${i}`, dessous[i]!, cx, p.t(76, 108), z, { max: pas - 6 });
-      p.mot(`m${i}`, p.matiere(x.subject), cx, eau + p.t(24, 38), z, { max: pas - 10 }); p.txt(`c${i}`, `${p.mots.rate} : ${w.mises[i] ? `−${w.mises[i]}` : 0}`, cx, eau + p.t(43, 64), z * 0.94, { c: on ? E.clair : E.lilas, max: pas - 8 });
-      if (hier) p.txt(`h${i}`, `${hier.justes[i]}/${hier.choix[i]} ${p.mots.hier}`, cx, eau + p.t(58, 88), z * 0.86, { c: on ? E.clair : E.mauve, max: pas - 8 });
+      p.mot(`m${i}`, p.matiere(x.subject), cx, eau + p.t(24, 38), z, { max: pas - 10 }); p.mot(`c${i}`, `${p.mots.rate} : ${w.mises[i] ? `−${w.mises[i]}` : 0}`, cx, eau + p.t(43, 66), z * 0.94, { fond: on ? E.vermillon : E.encre, c: E.clair, max: pas - 8 });
+      if (hier) p.mot(`h${i}`, `${hier.justes[i]}/${hier.choix[i]} ${p.mots.hier}`, cx, eau + p.t(59, 92), z * 0.86, { fond: on ? E.vermillon : E.encre, c: on ? E.clair : E.lilas, max: pas - 8 });
       if (w.vent === i) p.mot("vent", `${p.mots.vent} ×1,5`.replace(",", p.mots.toi === "You" ? "." : ","), cx, p.t(32, 34), z * 0.95, { fond: E.encre, c: E.or, max: pas });
       p.touche(cx, S / 2, pas, S, { bateau: i });
     });

@@ -26,12 +26,13 @@
 .comptoir .feuillet { background: var(--papier); border: 1.500px solid var(--encre); outline: 1.500px solid var(--encre); outline-offset: -6px; }
 
 /* Bouton : un tampon encreur. Il laisse son ombre taillée, et s'enfonce quand on appuie. */
-.tampon { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.4rem 1.5rem; font-family: var(--romain); font-weight: 700; font-size: 1.12rem; line-height: 1.1; text-align: center; color: var(--texte, #fff4ea); background: var(--plein, var(--encre)); border: 0; box-shadow: inset 0 0 0 3px var(--plein, var(--encre)), inset 0 0 0 4.500px var(--texte, #fff4ea); margin: 0 5px 5px 0; transition: transform 0.11s; isolation: isolate; }
-.tampon::after { content: ""; position: absolute; inset: 5px -5px -5px 5px; z-index: -1; background: repeating-linear-gradient(135deg, var(--ombre, var(--plein, var(--encre))) 0 1.500px, transparent 1.500px 4px); transition: inset 0.11s; }
+.tampon { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.4rem 1.5rem; font-family: var(--romain); font-weight: 700; font-size: 1.12rem; line-height: 1.1; text-align: center; color: var(--texte, #fff4ea); background: none; border: 0; margin: 0 5px 5px 0; transition: transform 0.11s; isolation: isolate; }
+.tampon::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--plein, var(--encre)); box-shadow: inset 0 0 0 3px var(--plein, var(--encre)), inset 0 0 0 4.500px var(--texte, #fff4ea); } /* la face, par-dessus l'ombre : peinte sur le bouton lui-même, elle passerait dessous */
+.tampon::after { content: ""; position: absolute; inset: 5px -5px -5px 5px; z-index: -2; background: repeating-linear-gradient(135deg, var(--ombre, var(--plein, var(--encre))) 0 1.500px, transparent 1.500px 4px); transition: inset 0.11s; }
 .tampon:hover { transform: translate(-1px, -1px); } .tampon:hover::after { inset: 7px -7px -7px 7px; }
 .tampon:active { transform: translate(4px, 4px); } .tampon:active::after { inset: 1px -1px -1px 1px; }
 .tampon:disabled { opacity: 0.45; pointer-events: none; }
-.tampon.rouge { --plein: var(--vermillon); --ombre: var(--encre); } .tampon.creux { --plein: var(--papier); --texte: var(--encre); --ombre: var(--encre); box-shadow: inset 0 0 0 2px var(--encre), inset 0 0 0 4px var(--papier), inset 0 0 0 5.500px var(--encre); } .tampon.dore { --plein: var(--or); --texte: var(--encre); --ombre: var(--encre); }
+.tampon.rouge { --plein: var(--vermillon); --ombre: var(--encre); } .tampon.creux { --plein: var(--papier); --texte: var(--encre); --ombre: var(--encre); } .tampon.creux::before { box-shadow: inset 0 0 0 2px var(--encre), inset 0 0 0 4px var(--papier), inset 0 0 0 5.500px var(--encre); } .tampon.dore { --plein: var(--or); --texte: var(--encre); --ombre: var(--encre); }
 .tampon.petit { min-height: 2.75rem; padding: 0.25rem 1.05rem; font-size: 1rem; }
 .lien-c { min-height: 2.75rem; padding-inline: 0.3rem; font-weight: 700; text-decoration: underline double; text-decoration-thickness: 1px; text-underline-offset: 4px; display: inline-flex; align-items: center; }
 

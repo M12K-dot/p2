@@ -26,8 +26,8 @@ export function labReady(b: LabView, v: string): boolean {
   switch (b.kind) {
     case "place": {
       const placed = v.split(";").reduce((n, p) => n + count(p.split("=")[1] ?? ""), 0), single = b.spots.filter((s) => !s.many).length;
-      // les intrus restent dans la réserve : il suffit que chaque zone simple soit remplie
-      if (single) return v.split(";").filter((p) => /=./.test(p)).length === b.spots.length;
+      // les intrus restent dans la réserve : il suffit que chaque zone simple soit remplie, ou qu'on ait posé ce qu'il faut quand il y a plus de places que d'étiquettes
+      if (single) return v.split(";").filter((p) => /=./.test(p)).length >= (b.need ?? b.spots.length);
       return placed === b.chips.length;
     }
     case "circuit": return count(v) === b.slots.filter((s) => !s.fixed).length;
@@ -39,7 +39,7 @@ export function labReady(b: LabView, v: string): boolean {
     case "cells": case "touche": return v.includes("1");
     case "balance": return v.split(",").every((k) => Number(k) > 0);
     // zéro partout, ou la première onde venue, peut être la bonne réponse
-    case "count": case "vect": case "wave": return true;
+    case "count": case "vect": case "wave": case "plot": return true;
     default: return v !== labStart(b);
   }
 }

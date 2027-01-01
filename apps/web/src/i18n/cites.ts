@@ -16,7 +16,7 @@ export const citesFr = typographie({
     { t: "Une bonne réponse", x: "Ici, une bonne réponse part : elle construit, elle défend, elle convainc. Une réponse ratée reste sur place. Elle n'aide personne, et elle n'abîme rien." },
     { t: "Le monde continue", x: "Ce que tu gagnes reste sur la carte la semaine suivante. Et si tu ne viens pas, tes voisins gardent ta lampe allumée." },
   ],
-  skip: "Passer", next: "Suite", replayIntro: "Revoir l'histoire",
+  nombre: (n: number) => String(n).replace(".", ","), skip: "Passer", next: "Suite", replayIntro: "Revoir l'histoire",
   sound: { title: "Son", effects: "Bruits", music: "Musique", ask: "Avec ou sans le son ?", on: "Avec le son", off: "Sans le son" },
   hub: {
     hello: (n: string) => `Bienvenue, ${n}.`, back: "Tous les univers", live: "Parties en cours", resume: "Reprendre", waiting: "On t'attend", classMatch: (c: string) => `Partie de ${c}`, levelMatch: (n: number) => `${n} joueur${s(n)} déjà là`, join: "Entrer", played: (n: number, w: number) => (n ? `${n} partie${s(n)}, ${w} gagnée${s(w)}` : "Jamais jouée"), file: "Mon passeport", code: "J'ai un code de partie", codeLabel: "Code à 6 signes", joinCode: "Rejoindre",
@@ -87,7 +87,7 @@ export const citesEn: CitesT = {
     { t: "A right answer", x: "Here, a right answer sets off: it builds, it defends, it convinces. A missed answer stays put. It helps nobody, and it breaks nothing." },
     { t: "The world goes on", x: "What you earn is still on the map the week after. And if you don't come, your neighbours keep your lamp lit." },
   ],
-  skip: "Skip", next: "Next", replayIntro: "See the story again",
+  nombre: (n) => String(n), skip: "Skip", next: "Next", replayIntro: "See the story again",
   sound: { title: "Sound", effects: "Effects", music: "Music", ask: "With or without sound?", on: "With sound", off: "No sound" },
   hub: {
     hello: (n) => `Welcome, ${n}.`, back: "All universes", live: "Games in progress", resume: "Resume", waiting: "They are waiting", classMatch: (c) => `Game for ${c}`, levelMatch: (n) => `${n} player${pl(n)} already here`, join: "Enter", played: (n, w) => (n ? `${n} game${pl(n)}, ${w} won` : "Never played"), file: "My passport", code: "I have a game code", codeLabel: "6-character code", joinCode: "Join",

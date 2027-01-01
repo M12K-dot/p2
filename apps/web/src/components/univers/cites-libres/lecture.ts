@@ -14,7 +14,7 @@ export const place = (v: Pick<MatchView, "mode">, i: number) => nomPlace(i, COLO
 const signe = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 export const matiere = (v: V, x: C.Sujet | undefined) => (x ? v.subjects[x.subject] ?? x.subject : "");
 /** Talents d'un métier, écrits. */
-const talents = (p: CitesT, metier: number, branche: number | null) => C.talents(metier, branche).flatMap((n, k) => (n ? [`${p.mots.talents[k]} ${n}`] : [])).join(", ");
+const talents = (p: CitesT, metier: number, branche: number | null) => C.talents(metier, branche).flatMap((n, k) => (n ? [`${p.mots.talents[k]} ${p.nombre(n)}`] : [])).join(", ");
 const effets = (p: CitesT, loi: number) => C.LOIS[loi]!.flatMap((n, j) => (n ? [`${p.mots.jauges[j]} ${signe(n)}`] : [])).join(", ");
 const liste = (p: CitesT, noms: readonly string[], n: readonly number[]) => n.flatMap((x, i) => (x ? [`${noms[i]} ${x}`] : [])).join(", ") || p.etat.rien;
 

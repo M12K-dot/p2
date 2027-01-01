@@ -23,7 +23,7 @@ export default async function CitesLibres({ searchParams }: { searchParams: Prom
       <div className="relative isolate overflow-hidden">
         <Art svg={cover(archipel("soir"))} className="absolute inset-x-0 top-0 -z-10 h-[21rem] sm:h-[31rem] [&>svg]:h-full" />
         <div className="mx-auto max-w-6xl px-4">
-          <header className="flex items-center gap-2 pt-3 text-[var(--creme)]"><Link href="/univers" className="lien">{t.back}</Link><span className="ml-auto"><SoundSwitch /></span></header>
+          <header className="flex items-center gap-2 pt-3 text-[var(--creme)]"><Link href="/univers" className="lien bg-[#2f2557]/85 px-3">{t.back}</Link><span className="ml-auto bg-[#2f2557]/85"><SoundSwitch /></span></header>
           <h1 className="decoupe mt-44 text-[clamp(3rem,13vw,7rem)] sm:mt-64">{p.name}</h1>
           <p className="mt-6 max-w-prose text-lg leading-snug font-semibold sm:mt-8">{p.tag}</p>
           <div className="mt-6 grid gap-6 pr-2 lg:grid-cols-[1.5fr_1fr]">

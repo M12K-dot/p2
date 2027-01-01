@@ -19,7 +19,7 @@ export function Salle({ v, busy, onStart, onSwitch, onLeave, onEnd }: { v: Match
       {v.code || v.until ? <div className="bloc mt-7 flex flex-wrap items-center gap-x-10 gap-y-2 px-6 py-4">
         {v.code ? <p><span className="block font-bold">{l.code}</span><span className="titre text-5xl tracking-[0.08em] select-all" data-code>{v.code}</span></p> : null}
         {v.code ? <button type="button" className="lien" onClick={() => { void navigator.clipboard?.writeText(v.code!).then(() => setCopied(true), () => {}); }}>{copied ? l.copied : l.copy}</button> : null}
-        {v.until ? <p className="ml-auto text-right"><span className="block font-bold">{l.starts}</span><span className="titre text-6xl tabular-nums"><Countdown until={v.until} now={v.now} onEnd={onEnd} /></span></p> : null}
+        {v.until ? <p><span className="block font-bold">{l.starts}</span><span className="titre text-6xl tabular-nums"><Countdown until={v.until} now={v.now} onEnd={onEnd} /></span></p> : null}
       </div> : null}
       <div className={cn("mt-8 grid gap-6", v.teams ? "sm:grid-cols-2" : "")}>{sides.map((s) => <div key={String(s)}>{s === null ? null : <h2 className="mb-2 flex items-center gap-2 text-2xl"><Signe n={s ? "cerfvolant" : "bouclier"} c={s ? "#c98a1c" : "#d8502f"} className="w-8" />{p.sides[s]}</h2>}
         <ul className="flex flex-wrap items-end gap-3">{v.seats.filter((x) => s === null || x.team === s).map((x, k) => <li key={x.i} className="surgit w-[5.4rem] text-center" style={{ animationDelay: `${k * 70}ms` }}><Joueur look={x.look} camp={v.teams ? x.team : undefined} /><span className={cn("mt-1 block truncate px-2 py-0.5 text-sm font-bold", x.me ? "bg-[var(--or)]" : "bg-[var(--creme)]")}>{x.me ? l.you : x.short}</span></li>)}</ul></div>)}</div>

@@ -19,6 +19,8 @@ export const plainLook = (who: number) => [who % 3, (who >> 1) % 3, (who + 1) % 
 /** Un lien du Cas impossible, avec les vrais numéros à la place des rangs. */
 export const said = (l: ombres.Link, w: ombres.ImpossibleView): Said => { const id = ([q, v]: readonly [number, number]) => [q, q === 0 ? w.who[v]! : w.options[q - 1]![v]!] as const; return { k: l.k, x: id(l.x), y: id(l.y), ...(l.k === "ou" ? { z: id(l.z) } : {}) }; };
 
+/** Le nom d'un siège ; le sien est suivi de « toi », sinon le joueur ne sait pas qu'on parle de lui. */
+export const nameOf = (v: MatchView, i: number, b: B) => { const s = v.seats[i]; return s ? (s.me ? `${s.short} (${b.play.you.toLowerCase()})` : s.short) : ""; };
 /** Codes des questions au témoin, dans l'ordre du moteur (voir ASKS). */
 const ASK_CODES = ombres.ASKS.map((a) => a.code);
 
@@ -26,7 +28,7 @@ const ASK_CODES = ombres.ASKS.map((a) => a.code);
 const MISSED = new Set(["piste-froide", "silence", "scelle-tient", "bredouille", "objection", "etude-ratee", "mandat-refuse", "cachet", "sans-reponse", "marge-vide", "pas-ecoute", "tiroir-ferme", "scelles-rates", "fouille-vaine", "cle-coincee", "muet", "leurre-rate", "micro-coupe", "accusation-perdue", "indice-ferme"]);
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function narrate(v: MatchView, events: Ev[], b: B): string[] {
-  const e = b.ev, who = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? ""), n = (x: Ev) => x.n ?? 0, t = (x: Ev) => x.t ?? 0, clue = (x: Ev) => clueText(b, { k: x.x ?? "est", t: t(x), v: n(x) });
+  const e = b.ev, who = (i?: number) => (i === undefined ? "" : nameOf(v, i, b)), n = (x: Ev) => x.n ?? 0, t = (x: Ev) => x.t ?? 0, clue = (x: Ev) => clueText(b, { k: x.x ?? "est", t: t(x), v: n(x) });
   const q = b.suite, y = q.act;
   const suite = (x: Ev, a: string, o: string, g: string): string | null => {
     const step = q.steps[t(x)] ?? "", spot = q.spots[t(x)] ?? "", opt = () => optionName(b, t(x), (v.world as ombres.ConfidentielView).options[t(x)]![n(x)]!), page = () => (v.world as ombres.DossierView).holes[t(x)]!.at + 1;
@@ -47,7 +49,7 @@ export function narrate(v: MatchView, events: Ev[], b: B): string[] {
     const a = who(x.s), o = who(x.o), g = b.agencies[t(x)] ?? "";
     switch (x.k) {
       case "indice": return e.indice(a, clue(x)); case "piste-froide": return e["piste-froide"](a); case "liste-rendue": return e["liste-rendue"](a); case "coupable": return e.coupable(b.names[n(x)] ?? "");
-      case "fiche": return e.fiche(a, b.details[t(x)]![n(x)]!); case "bredouille": return e.bredouille(a); case "conseil": return e.conseil; case "verdict": return e.verdict; case "voix": return e.voix(a, o); case "fiche-vraie": return e["fiche-vraie"](a); case "fiche-fausse": return e["fiche-fausse"](a); case "conseil-vide": return e["conseil-vide"]; case "demasque": return e.demasque(a); case "file": return e.file(a);
+      case "fiche": return e.fiche(a, b.details[t(x)]![n(x)]!); case "bredouille": return e.bredouille(a); case "conseil": return e.conseil; case "verdict": return e.verdict; case "voix": return e.voix(a, o, x.x ? b.why[x.x]?.(b.traitsSay[t(x)]!, n(x)) : undefined); case "fiche-vraie": return e["fiche-vraie"](a); case "fiche-fausse": return e["fiche-fausse"](a); case "conseil-vide": return e["conseil-vide"]; case "demasque": return e.demasque(a); case "file": return e.file(a);
       case "plaide": case "se-retourne": return e[x.k](a, b.exhibits[(v.world as ombres.TribunalView).pieces[t(x)]!.what]!, b.act.weighs(n(x))); case "objection": return e.objection(a); case "etudie": return e.etudie(b.exhibits[(v.world as ombres.TribunalView).pieces[t(x)]!.what]!, b.act.weighs(n(x))); case "etude-ratee": return e["etude-ratee"]; case "au-verdict": return e["au-verdict"]; case "condamne": return e.condamne(n(x), t(x)); case "acquitte": return e.acquitte(n(x), t(x)); case "verdict-juste": return e["verdict-juste"]; case "verdict-faux": return e["verdict-faux"];
       case "oui": case "non": return e[x.k](b.asks[ASK_CODES[t(x)]!]!); case "silence": return e.silence; case "conclusion": return e.conclusion(a); case "verite-temoin": return e["verite-temoin"];
       case "scelle-ouvert": { const p = (v.world as ombres.AlibiView).people[t(x)]!, l = p.lines[n(x)]; return l ? e["scelle-ouvert"](b.names[p.who]!, time(l.time), b.places[l.at]!) : null; } case "scelle-tient": return e["scelle-tient"]; case "accuse": return e.accuse(a); case "menteur": { const p = (v.world as ombres.AlibiView).people[t(x)]!, l = p.lines; return l[n(x)] && l[n(x) + 1] ? e.menteur(b.names[p.who]!, b.places[l[n(x)]!.at]!, b.places[l[n(x) + 1]!.at]!) : null; }

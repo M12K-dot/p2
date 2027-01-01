@@ -15,7 +15,7 @@ type R = z.infer<typeof Rules>;
 type Page = { aides: [number, number][]; hausses: number[] };
 export type AlliancesState = Base & { r: R; maison: number[]; total: number[]; topics: Topic[]; pages: Page[]; nommes: (number[] | null)[] };
 export type AlliancesChoice = { aide: number } | { soi: true } | { allies: number[] };
-export type AlliancesView = { finale: boolean; mine: number | null; allies: number; total: number[]; sujets: Sujet[]; pages: Page[]; /** Variante « carnet » : maisons encore possibles de chacun. */ pistes: number[][] | null; maison: number[] | null; nommes: (number[] | null)[] | null };
+export type AlliancesView = { finale: boolean; mine: number | null; allies: number; total: number[]; sujets: Sujet[]; pages: Page[]; /** Variante « carnet » : maisons encore possibles de chacun. */ pistes: number[][] | null; maison: number[] | null; nommes: (number[] | null)[] | null; /** De combien monte une lanterne : une aide, pour soi, un allié bien nommé. */ hausses: [number, number, number] };
 const taille = (n: number) => (n <= 7 ? 2 : n <= 12 ? 3 : 4);
 const hausses = (s: AlliancesState, m: readonly number[], aides: Page["aides"]) => { const h = s.total.map(() => 0); for (const [a, b] of aides) h[m[b]!]! += a === b ? s.r.soi : s.r.aide; return h; };
 const colle = (s: AlliancesState, m: readonly number[]) => s.pages.every((p) => { const h = hausses(s, m, p.aides); return h.every((x, k) => x === p.hausses[k]); });
@@ -60,6 +60,6 @@ export const alliances = mode<AlliancesState, AlliancesChoice, AlliancesView, R>
   },
   view(s, i) {
     const w = i !== null && s.variant === "carnet" && s.maison.length <= 8 && !s.over ? mondes(s, i, null as never) : null;
-    return { finale: finale(s), mine: i === null ? null : s.maison[i]!, allies: i === null ? 0 : nAllies(s, i), total: [...s.total], sujets: i === null ? [] : [sujet(s.topics[(s.round + i) % 3]!)], pages: clone(s.pages), pistes: w && range(s.maison.length).map((x) => [...new Set(w.map((m) => m[x]!))].sort()), maison: s.over ? [...s.maison] : null, nommes: s.over ? clone(s.nommes) : null };
+    return { finale: finale(s), mine: i === null ? null : s.maison[i]!, allies: i === null ? 0 : nAllies(s, i), total: [...s.total], sujets: i === null ? [] : [sujet(s.topics[(s.round + i) % 3]!)], pages: clone(s.pages), pistes: w && range(s.maison.length).map((x) => [...new Set(w.map((m) => m[x]!))].sort()), maison: s.over ? [...s.maison] : null, nommes: s.over ? clone(s.nommes) : null, hausses: [s.r.aide, s.r.soi, s.r.allie] };
   },
 });

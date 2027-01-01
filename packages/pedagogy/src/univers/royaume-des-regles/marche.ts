@@ -15,7 +15,7 @@ type R = z.infer<typeof Rules>;
 type Lot = { x: Etal; /** Sujet visé par « matiere ». */ t: number; prix: number };
 export type MarcheState = Base & { r: R; topics: Topic[]; etal: Lot[]; lois: (Lot & { par: number[] })[]; ecus: number[]; suite: number[] };
 export type MarcheChoice = { achat: number | null } | { t: number; dur: boolean };
-export type MarcheView = { marche: boolean; manche: number; manches: number; etal: Lot[]; lois: (Lot & { par: number[] })[]; ecus: number[]; suite: number; sujets: Sujet[] };
+export type MarcheView = { marche: boolean; manche: number; manches: number; etal: Lot[]; lois: (Lot & { par: number[] })[]; ecus: number[]; suite: number; sujets: Sujet[]; /** Écus d'une question simple, d'une dure, et de la cagnotte. */ valeurs: [number, number, number] };
 const marche = (s: MarcheState) => s.round % 2 === 1, manche = (s: MarcheState) => Math.floor((s.round - 1) / 2);
 const sujets = (s: MarcheState) => [0, 1, 2].map((k) => s.topics[(manche(s) * 3 + k) % s.topics.length]!);
 const ETAL = 4;
@@ -60,5 +60,5 @@ export const marcheRegles = mode<MarcheState, MarcheChoice, MarcheView, R>({
     s.suite = s.suite.map((x, i) => (won.has(i) ? x + 1 : 0));
     return last ? bilan(s, { reason: "marche-ferme", won: (i) => s.bien[i]! > 0 && tiers(s.ecus)(i), scores: s.ecus }) : null;
   },
-  view: (s, i) => ({ marche: marche(s), manche: manche(s) + 1, manches: s.rounds / 2, etal: clone(s.etal), lois: marche(s) && !s.over ? [] : clone(s.lois), ecus: [...s.ecus], suite: i === null ? 0 : s.suite[i]!, sujets: sujets(s).map(sujet) }),
+  view: (s, i) => ({ marche: marche(s), manche: manche(s) + 1, manches: s.rounds / 2, etal: clone(s.etal), lois: marche(s) && !s.over ? [] : clone(s.lois), ecus: [...s.ecus], suite: i === null ? 0 : s.suite[i]!, sujets: sujets(s).map(sujet), valeurs: [s.r.doux, s.r.ardu, s.r.cagnotte] }),
 });

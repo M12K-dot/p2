@@ -17,6 +17,10 @@ async function raster(s: string, res: number): Promise<HTMLCanvasElement> {
   const img = new Image(); img.src = uri(s); await img.decode();
   const c = document.createElement("canvas"); c.width = Math.ceil(img.width * res); c.height = Math.ceil(img.height * res); c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height); return c;
 }
+const HAUT: Record<string, string> = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", "-": "⁻", "−": "⁻", "+": "⁺", n: "ⁿ", x: "ˣ", " ": "", "(": "⁽", ")": "⁾" };
+/** « 3^8 » s'écrit avec un vrai exposant quand chaque signe en a un. */
+export const exposants = (t: string) => t.replace(/\^(\([^()]*\)|[−-]?[\dnx]+)/g, (tout, e: string) => { const c = [...(e.startsWith("(") ? e.slice(1, -1) : e)]; return c.every((k) => k in HAUT) ? c.map((k) => HAUT[k]).join("") : tout; });
+
 /**
  * Base des scènes du Royaume : un plateau de jouets sous un ciel à bandes obliques. Tout y est épais et
  * posé, rien ne flotte sans raison ; les coups se jouent comme on déplace des pièces. Coordonnées en pixels CSS.
@@ -83,7 +87,7 @@ export abstract class RegleScene extends Phaser.Scene {
     const side = o.cote ?? ombre(c); f(ep, side); g.fillStyle(hex(side)); g.fillRect(x, y + k, w, h - 2 * k + ep); f(0, c); return g;
   }
   protected text(x: number, y: number, t: string, size: number, c: string = C.encre, o: { w?: number; ox?: number; oy?: number; weight?: number; lignes?: number } = {}) {
-    const b = this.add.text(x, y, t, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: String(o.weight ?? 800), color: c, resolution: this.k, align: o.ox === 0 ? "left" : "center", ...(o.w && (o.lignes ?? 1) > 1 ? { wordWrap: { width: o.w } } : {}) }).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5);
+    const b = this.add.text(x, y, exposants(t), { fontFamily: FONT, fontSize: `${size}px`, fontStyle: String(o.weight ?? 800), color: c, resolution: this.k, align: o.ox === 0 ? "left" : "center", ...(o.w && (o.lignes ?? 1) > 1 ? { wordWrap: { width: o.w } } : {}) }).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5);
     const max = o.lignes ?? 1; if (!o.w) return b; const trop = () => b.width > o.w! + 1 || (max > 1 && b.height > size * 1.32 * max);
     for (let f = size; trop() && f > size * 0.68; ) b.setFontSize(`${(f -= 0.5)}px`);
     if (trop()) { let s = t; while (s.length > 3 && trop()) { s = s.slice(0, -1); b.setText(`${s.trimEnd()}…`); } }

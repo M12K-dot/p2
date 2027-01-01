@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
+import { Royaume } from "@/components/univers/royaume-des-regles/porte";
 import { getU } from "@/i18n/univers-server";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
@@ -19,5 +20,6 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   const s = await requireUser({ roles: ["STUDENT", "TEACHER"] }), { locale } = await getU();
   // la partie d'un autre est traitée comme introuvable : on ne confirme pas qu'elle existe
   const v = await matchView(s.user.id, id, { lang: locale, open: true }).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
+  if (v!.universe === "royaume-des-regles") return <Royaume key={id} initial={v!} />;
   return <AmbianceProvider><div className="furtif">{<Play key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/classe-furtive"} />}</div></AmbianceProvider>;
 }

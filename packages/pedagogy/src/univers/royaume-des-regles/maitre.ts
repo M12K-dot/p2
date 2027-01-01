@@ -13,7 +13,7 @@ const Rules = z.object({ manches: z.int().min(1).max(12).default(7), shortManche
 type R = z.infer<typeof Rules>;
 export type MaitreState = Base & { r: R; topics: Topic[]; loi: number[]; dernier: number | null; annonce: number | null; pts: number[] };
 export type MaitreChoice = { article: number; position: number; pari: number } | { t: number; dur: boolean };
-export type MaitreView = { arbitrage: boolean; manche: number; manches: number; arbitre: number; suivant: number; loi: number[]; dernier: number | null; annonce: number | null; sujets: Sujet[]; pts: number[]; bas: number[] };
+export type MaitreView = { arbitrage: boolean; manche: number; manches: number; arbitre: number; suivant: number; loi: number[]; dernier: number | null; annonce: number | null; sujets: Sujet[]; pts: number[]; bas: number[]; /** Ce que rapporte une annonce juste, puis à un près. */ primes: [number, number] };
 const manche = (s: MaitreState) => Math.floor((s.round - 1) / 2), arbitrage = (s: MaitreState) => s.round % 2 === 1;
 // l'élève qui ouvre la partie arbitre à la deuxième manche : il a d'abord vu comment on fait
 export const arbitre = (s: MaitreState, m = manche(s)) => { const n = s.pts.length; return (m - 1 + n) % n; };
@@ -49,5 +49,5 @@ export const maitre = mode<MaitreState, MaitreChoice, MaitreView, R>({
     if (s.annonce !== null) { const gap = Math.abs(s.annonce - before), a = arbitre(s), p = gap === 0 ? s.r.juste : gap === 1 ? s.r.presque : 0; s.pts[a]! += p; ev.push({ k: gap ? (p ? "arbitre-presque" : "arbitre-rate") : "arbitre-juste", s: a, n: p, t: before }); }
     return last ? bilan(s, { reason: "loi-derniere", won: tiers(s.pts), scores: s.pts }) : null;
   },
-  view: (s) => ({ arbitrage: arbitrage(s), manche: manche(s) + 1, manches: s.rounds / 2, arbitre: arbitre(s), suivant: arbitre(s, manche(s) + 1), loi: [...s.loi], dernier: s.dernier, annonce: arbitrage(s) ? null : s.annonce, sujets: sujets(s).map(sujet), pts: [...s.pts], bas: bas(s) }),
+  view: (s) => ({ arbitrage: arbitrage(s), manche: manche(s) + 1, manches: s.rounds / 2, arbitre: arbitre(s), suivant: arbitre(s, manche(s) + 1), loi: [...s.loi], dernier: s.dernier, annonce: arbitrage(s) ? null : s.annonce, sujets: sujets(s).map(sujet), pts: [...s.pts], bas: bas(s), primes: [s.r.juste, s.r.presque] }),
 });

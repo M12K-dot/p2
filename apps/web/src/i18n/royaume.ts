@@ -34,6 +34,8 @@ export const royaumeFr = {
   end: {
     win: "Partie gagnée", lose: "Partie perdue", draw: "Égalité", elsewhere: "Quelqu'un d'autre l'emporte cette fois.", xp: (n: number) => `${n} XP`, merit: (n: number) => `${n} de malice`, rankUp: (r: string) => `Nouveau rang : ${r}`, review: "Les notions vues", right: (a: number, b: number) => `${a} juste${s(a)} sur ${b}`, lesson: "Revoir la leçon", again: "Rejouer", other: "Une autre case", table: "Le classement", points: "points", loseNote: "Une partie perdue rapporte quand même : ce que tu as revu reste.", rest: "Tu joues depuis un bon moment. Une pause aide à retenir ce que tu viens d'apprendre.", solution: "Ce qui était caché", score: "Résultat",
   },
+  /** Les épreuves du Grand tournoi, et l'univers d'où elles viennent. */
+  jeux: { "la-cible": "La Cible", "classe-contre-classe": "Classe contre classe", "les-deux-camps": "Les Deux Camps", "le-jeu-inconnu": "Le Jeu inconnu", "la-regle-cachee": "La Règle cachée", "le-pari-intellectuel": "Le Pari intellectuel", "le-createur-de-jeu": "Le Créateur de jeu", "le-jeu-inverse": "Le Jeu inversé", "la-partie-a-handicap": "La Partie à handicap", "le-marche-des-regles": "Le Marché des règles", "la-double-verite": "La Double vérité", "le-jeu-a-information-incomplete": "Le Jeu à information incomplète", "le-defi-du-maitre-du-jeu": "Le Défi du maître du jeu", "la-realite-inversee": "La Réalité inversée" } as Record<string, string>, univers: { "classe-furtive": "La Classe Furtive", "royaume-des-regles": "Le Royaume des Règles" } as Record<string, string>,
   ...modesFr, mondes: mondesFr, dossiers: dossiersFr,
 };
 export type RoyaumeTexte = typeof royaumeFr;
@@ -66,5 +68,6 @@ export const royaumeEn: RoyaumeTexte = {
   end: {
     win: "Game won", lose: "Game lost", draw: "A tie", elsewhere: "Someone else takes it this time.", xp: (n) => `${n} XP`, merit: (n) => `${n} wit`, rankUp: (r) => `New rank: ${r}`, review: "What you practised", right: (a, b) => `${a} right out of ${b}`, lesson: "Go over the lesson", again: "Play again", other: "Another square", table: "The standings", points: "points", loseNote: "A lost game still pays: what you went over stays with you.", rest: "You have been playing for a good while. A break helps you remember what you have just learned.", solution: "What was hidden", score: "Result",
   },
+  jeux: { "la-cible": "The Target", "classe-contre-classe": "Class against Class", "les-deux-camps": "The Two Camps", "le-jeu-inconnu": "The Unknown Game", "la-regle-cachee": "The Hidden Rule", "le-pari-intellectuel": "The Mind Bet", "le-createur-de-jeu": "The Game Maker", "le-jeu-inverse": "The Upside-down Game", "la-partie-a-handicap": "The Handicap Race", "le-marche-des-regles": "The Market of Rules", "la-double-verite": "The Double Truth", "le-jeu-a-information-incomplete": "The Incomplete Picture", "le-defi-du-maitre-du-jeu": "The Game Master's Challenge", "la-realite-inversee": "The Altered World" }, univers: { "classe-furtive": "The Stealth Class", "royaume-des-regles": "The Kingdom of Rules" },
   ...modesEn, mondes: mondesEn, dossiers: dossiersEn,
 };

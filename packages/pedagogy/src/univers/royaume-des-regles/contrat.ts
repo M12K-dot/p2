@@ -16,7 +16,7 @@ export type ContratState = Base & { r: R; duels: number; topics: Topic[]; tables
 export type ContratChoice = { clause: Clause } | { signe: boolean } | { t: number; dur: boolean };
 export type ContratView = {
   phase: "proposer" | "signer" | "duel"; acte: number; actes: number; duel: number; duels: number; offres: Clause[]; sujets: Sujet[]; ratures: number; mine: 0 | 1 | null;
-  moi: number; lui: number | null; clauses: { c: Clause; de: 0 | 1; rayee: boolean }[]; pts: number[]; tables: { a: number; b: number | null }[];
+  moi: number; lui: number | null; clauses: { c: Clause; de: 0 | 1; rayee: boolean }[]; pts: number[]; tables: { a: number; b: number | null }[]; /** Ce que vaut une question simple, puis une dure. */ valeurs: [number, number];
 };
 const pas = (s: ContratState) => (s.round - 1) % (2 + s.duels), acte = (s: ContratState) => Math.floor((s.round - 1) / (2 + s.duels)), phase = (s: ContratState) => (pas(s) === 0 ? "proposer" : pas(s) === 1 ? "signer" : "duel");
 const tableDe = (s: ContratState, i: number) => { const k = s.tables.findIndex((t) => t.j.includes(i)); return { t: s.tables[k]!, c: (s.tables[k]!.j[0] === i ? 0 : 1) as 0 | 1 }; };
@@ -76,7 +76,7 @@ export const contrat = mode<ContratState, ContratChoice, ContratView, R>({
     const { t, c } = tableDe(s, i ?? s.tables[0]!.j[0]), hide = s.variant === "aveugle" && phase(s) !== "duel" && !s.over;
     return {
       phase: phase(s), acte: acte(s) + 1, actes: s.rounds / (2 + s.duels), duel: clamp(pas(s) - 1, 0, s.duels), duels: s.duels, offres: i === null ? [] : [...s.offres[i]!], sujets: sujetsDe(s).map(sujet), ratures: i === null ? 0 : s.ratures[i]!, mine: i === null ? null : c,
-      moi: t.j[c]!, lui: t.j[1 - c] ?? null, clauses: phase(s) === "proposer" && !s.over ? [] : clone(t.clauses).filter((x) => !hide || x.de === c), pts: [...s.pts], tables: s.tables.map((x) => ({ a: x.j[0], b: x.j[1] })),
+      moi: t.j[c]!, lui: t.j[1 - c] ?? null, clauses: phase(s) === "proposer" && !s.over ? [] : clone(t.clauses).filter((x) => !hide || x.de === c), pts: [...s.pts], tables: s.tables.map((x) => ({ a: x.j[0], b: x.j[1] })), valeurs: [s.r.facile, s.r.dur],
     };
   },
 });

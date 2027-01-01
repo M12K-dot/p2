@@ -99,7 +99,7 @@ export class CibleScene {
 
   // ───── chaque image ─────
   avance(reel: number) {
-    if (this.mort) return; reel = Math.min(reel, 0.05); const dt = this.an.avance(reel); this.t += dt; this.temps.value = this.t; const t = this.t, b = this.o.reduced ? 0.25 : 1;
+    if (this.mort) return; reel = Math.max(0, Math.min(reel, 0.1)); const dt = this.an.avance(reel); this.t += dt; this.temps.value = this.t; const t = this.t, b = this.o.reduced ? 0.25 : 1;
     this.colere += (this.colereV - this.colere) * (1 - Math.exp(-dt * 3)); const q = this.colere, pouls = 0.5 + 0.5 * Math.sin(t * (4 + q * 7));
     // lumière : chaude, puis rouge quand l'automate s'emporte ; presque rien dans la variante de nuit
     const L = this.gym; L.poursuite.color.setRGB(1, 0.8 - 0.3 * q, 0.56 - 0.4 * q); L.poursuite.intensity = (this.packs.salle.plus.lampe as { force: number }).force * (1 - 0.35 * this.noir) * (this.o.reduced ? 1 : 1 - q * 0.12 * pouls); L.teinte.setRGB(1.25 + 0.15 * q, 1.2 - 0.55 * q, 1.15 - 0.6 * q).multiplyScalar(1 - 0.72 * this.noir); L.lueurCone.copy(L.poursuite.color); this.c.lueur.value = (0.8 + 0.2 * pouls) * (1 + 0.7 * q); this.c.r1c.value.setRGB(0.9 + 1.6 * q * pouls, 0.32, 0.1); this.c.amb.value.setScalar(1 - 0.45 * this.noir); this.c.lisere.value.setRGB(0.25, 0.4, 0.9).multiplyScalar(0.28);

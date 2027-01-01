@@ -13,6 +13,7 @@ const alias: Plugin = { name: "copie", setup(b) {
   b.onResolve({ filter: /^next\/(link|navigation)$/ }, () => ({ path: join(ici, "liens.tsx") }));
   b.onResolve({ filter: /^@\/app\/actions\/univers$/ }, () => ({ path: join(ici, "serveur.ts") }));
   if (process.env.IMAGES) { b.onResolve({ filter: /^@p2\/game\/src\/furtive-3d$/ }, () => ({ path: join(ici, "doublure.ts") })); b.onLoad({ filter: /volume\/image\.ts$/ }, (a) => ({ contents: readFileSync(a.path, "utf8").replace(/export function saitVolume[\s\S]*$/, "export const saitVolume = () => true;"), loader: "ts" })); }
+  b.onResolve({ filter: /^phaser$/ }, () => ({ path: resolve(web, "../../node_modules/phaser/dist/phaser.esm.js") }));
   b.onResolve({ filter: /^server-only$/ }, () => ({ path: "vide", namespace: "vide" })); b.onLoad({ filter: /.*/, namespace: "vide" }, () => ({ contents: "" }));
   b.onLoad({ filter: /globals\.css$/ }, async (a) => ({ contents: (await postcss([tailwind({ base: web, optimize: true })]).process(readFileSync(a.path, "utf8"), { from: a.path })).css, loader: "css", resolveDir: dirname(a.path) }));
 } };

@@ -6,6 +6,7 @@ import { classes } from "./classes";
 import { defenses } from "./defenses";
 import { infiltration } from "./infiltration";
 import { mission } from "./mission";
+import { SIX_ENGINES } from "./six-sur-le-terrain";
 import { TROIS_EPREUVES } from "./trois-epreuves";
 import { SELECTION } from "./selection";
 
@@ -21,6 +22,7 @@ export * from "./trois-epreuves";
 export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 export * as ombres from "./bureau-des-ombres";
 export * from "./selection";
+export * as six from "./six-sur-le-terrain";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -33,5 +35,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...TROIS_EPREUVES,
   ...BUREAU_ENGINES,
   ...SELECTION,
+  ...SIX_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

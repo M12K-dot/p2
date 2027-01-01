@@ -52,9 +52,16 @@ export const pacte: Engine<PacteState, PacteChoice, PacteView, R> = {
     if (s.phase === "pacte") {
       const want = s.players.map((_, i) => { const c = by.get(i)?.choice; return c && "avec" in c ? c.avec : null; }), free = new Set(s.players.map((_, i) => i)), join = (a: number, b: number, k: string) => { free.delete(a); free.delete(b); s.players[a]!.ally = b; s.players[b]!.ally = a; ev.push({ k, s: a, o: b }); };
       for (let i = 0; i < n; i++) { const w = want[i]; if (w !== null && w !== undefined && want[w] === i && free.has(i) && free.has(w)) join(i, w, "pacte"); }
-      // une main tendue sans retour trouve quand même preneur, si l'autre est encore libre
-      for (const i of r.shuffle([...free])) { const w = want[i]; if (free.has(i) && w !== null && w !== undefined && free.has(w) && s.players[w]!.last !== i) join(i, w, "main"); }
-      const rest = r.shuffle([...free]); while (rest.length > 1) { const a = rest.shift()!, k = Math.max(0, rest.findIndex((x) => x !== s.players[a]!.last)); join(a, rest.splice(k, 1)[0]!, "sort"); }
+      // une main tendue sans retour trouve quand même preneur, si l'autre est encore libre ; le sort réunit ceux qui restent
+      const late: [number, number, string][] = [], hold = (a: number, b: number, k: string) => { free.delete(a); free.delete(b); late.push([a, b, k]); }, again = (a: number, b: number) => s.players[a]!.last === b;
+      for (const i of r.shuffle([...free])) { const w = want[i]; if (free.has(i) && w !== null && w !== undefined && free.has(w) && !again(w, i)) hold(i, w, "main"); }
+      const rest = r.shuffle([...free]); while (rest.length > 1) { const a = rest.shift()!, k = Math.max(0, rest.findIndex((x) => !again(a, x))); hold(a, rest.splice(k, 1)[0]!, "sort"); }
+      // le sort ne réunit pas deux fois de suite les mêmes : il échange avec une autre paire, sans toucher aux pactes conclus à deux
+      for (const p of late) if (again(p[0], p[1])) {
+        const q = [...late.filter((x) => x[2] === "sort"), ...late.filter((x) => x[2] === "main")].find((x) => x !== p && !again(p[0], x[1]) && !again(x[0], p[1]));
+        if (q) { [p[1], q[1]] = [q[1], p[1]]; p[2] = q[2] = "sort"; } else if (rest.length) [p[1], rest[0]] = [rest[0]!, p[1]];
+      }
+      for (const [a, b, k] of late) join(a, b, k);
       if (rest.length) ev.push({ k: "seul", s: rest[0]! });
       s.pots = s.pots.map(() => 0); s.topics = s.topics.map(() => r.pick(s.pool)); s.phase = "match";
       return { state: s, events: ev, outcome: null };

@@ -11,6 +11,7 @@ import { LEVIERS } from "@/components/univers/domaine/couleurs";
 import { HEURES } from "@/components/univers/domaine/heures";
 import { narrate } from "@/components/univers/domaine/narration";
 import { domaineEn, domaineFr } from "@/i18n/domaine";
+import { finTaupe } from "@/i18n/domaine-taupe";
 import type { MatchView } from "@/server/univers/service";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {}, refresh() {} }) }));
@@ -75,6 +76,9 @@ it("La Taupe : le bilan dit qui a voté contre l'élève, et ce que chacun savai
   turn({ 0: { renseigner: 0 }, 1: { surveiller: 0 }, 2: { creuser: 0 } }); expect(text("fr", h(Choices, { v: view(), d: null, set() {} }))).toContain("ne t'écoute pas deux manches de suite"); turn({}); turn({ 0: { renseigner: 1 } }); turn({ 1: { vote: 0 }, 2: { vote: 0 }, 3: { vote: 0 }, 4: { vote: 2 }, 5: { vote: null }, 0: { vote: 2 } });
   const after = text("fr", h(Choices, { v: view(), d: { renseigner: 1 }, set() {} })); expect(after).toContain("Ralentir une galerie"); expect(after).not.toContain("Prévenir le gardien"); while (!out) turn({});
   const end = { won: true, mine: true, reason: "tunnel-scelle", stars: 1, xp: 1, merit: { gained: 1, points: 1 }, results: (out as unknown as { results: object[] }).results, review: [] }, fr = text("fr", h(Finish, { v: view({ status: "FINISHED", end }) })), en = text("en", h(Finish, { v: view({ status: "FINISHED", end }) }));
-  for (const x of ["Les conseils", "Tu as reçu 3 voix en 1 conseil.", "Après la manche 3", "Le conseil t'a trouvé.", "Nom1, Nom2 et Nom3 contre toi. Tu étais dans 2 galeries scellées sur 2. Nom1 avait vu la taupe renseigner.", "Toi et Nom4 contre Nom2. Présence dans 1 galerie scellée sur 2.", "Nom5 sans avis."]) expect(fr).toContain(x);
-  for (const x of ["The councils", "You got 3 votes over 1 council.", "Nom1, Nom2 and Nom3 against you. You were in 2 of 2 sealed galleries.", "Nom5 undecided."]) expect(en).toContain(x);
+  for (const x of ["Les conseils", "Tu as reçu 3 voix en 1 conseil.", "Après la manche 3", "Le conseil t'a trouvé.", "Nom1, Nom2 et Nom3 contre toi. Tu étais dans 2 galeries scellées sur 2. Nom1 avait vu la taupe renseigner.", "Toi et Nom4 contre Nom2. Présence dans 1 galerie scellée sur 2.", "Nom5 sans avis.", "Le tunnel n'est pas fini: tu as bien joué.", "La taupe, c'était toi"]) expect(fr).toContain(x);
+  for (const x of ["The councils", "You got 3 votes over 1 council.", "Nom1, Nom2 and Nom3 against you. You were in 2 of 2 sealed galleries.", "Nom5 undecided.", "The tunnel isn't finished: you played it well."]) expect(en).toContain(x);
+  // un mineur lit la même fin du point de vue du groupe, et la taupe s'accorde
+  const other = text("fr", h(Finish, { v: view({ me: 1, world: e.view(s, 1), status: "FINISHED", end }) })); expect(other).toContain("la taupe a bien travaillé"); expect(other).toContain("la taupe, démasquée"); expect(other).not.toContain("tu as bien joué");
+  expect([finTaupe("fr", "tunnel-fini", { mole: true, moles: 1 }), finTaupe("fr", "tunnel-fini", { mole: true, moles: 2 }), finTaupe("en", "tunnel-scelle", { mole: true, moles: 2 }), finTaupe("fr", "tunnel-fini", { mole: false, moles: 1 })].map((x) => x?.replace(/\u00a0/g, " ") ?? null)).toEqual(["Le tunnel va jusqu'au bout : le groupe t'a échappé.", "Le tunnel va jusqu'au bout : le groupe vous a échappé.", "The tunnel isn't finished: you both played it well.", null]);
 });

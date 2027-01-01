@@ -42,8 +42,10 @@ export function usePartie(initial: MatchView, back: string) {
 
   const words = useMemo(() => motsDeScene(r, f), [r, f]);
   const model = useMemo((): RegleModel => ({ mode: v.mode, world: v.world, seats: sceneSeats(v), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : v.choice, picks: v.picks, subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), words }), [v, draft, busy, words, lang]);
-  const behind = lastTurn(v) > told, hold = behind || busy, before = shown.current;
-  if (!hold) shown.current = v; // l'en-tête et le panneau ne devancent pas le récit
+  const behind = lastTurn(v) > told, hold = behind || busy;
+  // l'en-tête et le panneau ne devancent pas le récit ; en sortant du salon, il n'y a encore rien à retenir
+  if (!hold || shown.current.status === "LOBBY") shown.current = v;
+  const before = shown.current;
 
   useEffect(() => {
     if (!behind || busy || outcome || counting) return;

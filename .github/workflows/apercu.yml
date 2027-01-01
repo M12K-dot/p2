@@ -1,6 +1,6 @@
-# Aperçu visuel du Lycée Sang-Froid : pages figées et chiffrées, sans base ni variable d'environnement.
+# Aperçu visuel d’un univers : pages figées et chiffrées, sans base ni variable d'environnement.
 # Ne touche jamais la production (pas de --prod). Branche temporaire.
-name: Aperçu du Lycée Sang-Froid
+name: Aperçu privé d’un univers
 on:
   push:
     branches: [claude/project-thread-pfed33]

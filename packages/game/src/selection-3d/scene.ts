@@ -44,7 +44,7 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
   /** Le joueur du siège `i`, créé s'il n'existe pas encore. `loin` : visage fondu, pour les rôles de fond. */
   protected joueur(i: number, camp: 0 | 1, loin = false): Athlete {
     let a = this.gens.get(i); if (a && a.camp !== camp) { const p = a.g.position.clone(), q = a.g.rotation.y; this.oublie(i); a = undefined; const b = this.joueur(i, camp, loin); b.place(p, q); return b; }
-    if (!a) { const s = this.m.seats[i]!; a = new Athlete(this.packs.joueurs, s.look, this.c, this.r.r.fin, i, camp, s.me && this.r.r.niveau !== "legere" ? this.matAura : undefined, loin); a.ombre(true); a.mobile(); this.gens.set(i, a); this.s.add(a.g); } return a;
+    if (!a) { const s = this.m.seats[i]!; if (!s.me) { const n = this.r.r.niveau; loin ||= n === "legere" || (n === "moyenne" && this.gens.size > 3); } a = new Athlete(this.packs.joueurs, s.look, this.c, this.r.r.fin, i, camp, s.me && this.r.r.niveau !== "legere" ? this.matAura : undefined, loin); a.ombre(true); if (!s.me && this.r.r.niveau !== "haute") a.sobre(); a.mobile(); this.gens.set(i, a); this.s.add(a.g); } return a;
   }
   protected oublie(i: number) { const a = this.gens.get(i); if (!a) return; a.detruit(); this.s.remove(a.g); this.gens.delete(i); }
   /** Ne garde que ceux-là. */

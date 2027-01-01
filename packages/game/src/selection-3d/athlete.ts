@@ -1,4 +1,4 @@
-import { Color, Mesh, type BufferGeometry, type Material, type MeshStandardMaterial, Vector3 } from "three";
+import { Color, Mesh, type Object3D, type BufferGeometry, type Material, type MeshStandardMaterial, Vector3 } from "three";
 import type { Look } from "../selection/athlete";
 import { fusionne, type Pieces } from "../trois-d/lire";
 import { matiere, type Commun } from "../trois-d/matiere";
@@ -66,8 +66,12 @@ export class Athlete extends Personnage {
   /** Liseré de lumière allumé ou non. */
   set aura(x: boolean) { for (const q of this.coque) q.visible = x; }
   set gante(x: boolean) { for (const m of this.av) m.geometry = x ? this.gants : this.nues; }
-  override ombre(x: boolean) { super.ombre(x); for (const q of this.coque) q.castShadow = q.receiveShadow = false; }
-  mobile() { this.g.traverse((o) => { if (!o.userData.coque) o.layers.enable(MOBILE); }); }
+  override ombre(x: boolean) { super.ombre(x); for (const q of this.coque) q.castShadow = q.receiveShadow = false; for (const q of this.traits) q.castShadow = false; }
+  /** Yeux, sourcils et bouche : posés sur la tête, qui porte déjà leur ombre et leur flou. */
+  private get traits(): Mesh[] { const f = this.f; return f ? [f.yeux, f.iris, ...f.s, f.b] : []; }
+  /** Aux niveaux modestes, les rôles de fond ne portent que l'ombre du corps et des jambes. */
+  sobre() { for (const m of [...this.br, ...this.av]) m.castShadow = false; }
+  mobile() { const t = new Set<Object3D>(this.traits); this.g.traverse((o) => { if (!o.userData.coque && !t.has(o)) o.layers.enable(MOBILE); }); }
   override avance(dt: number, t: number) {
     super.avance(dt, t); const f = this.f; if (!f) return; const q = this.t0, k = 1 - Math.exp(-dt * 12), M = MINES[this.humeur ?? (this.posture === "glisse" && q > 0.7 ? "decu" : HUMEUR[this.posture] ?? "calme")]!, b = (t + this.phase * 1.3) % 3.4, ferme = M.yeux === "clos" || (M.yeux === "ouverts" && (b < 0.11 || (this.i % 3 === 0 && b > 0.22 && b < 0.32)));
     // les sourcils vivent, l'iris cherche ce qu'il regarde, la paupière bat

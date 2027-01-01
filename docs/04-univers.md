@@ -91,6 +91,31 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
+## L'Atelier d'Or
+
+Un atelier d'émail cloisonné où chaque leçon devient une pièce. Trois maîtres jugent : Dame Orfé, Maître Kolo, Petite Nacre.
+Quinze modes : on monte une création, on juge celle d'un autre, on l'améliore en la citant, on la met au marché.
+
+- **Règles** : `packages/pedagogy/src/univers/atelier-d-or`, un fichier par mode. `matiere.ts` fabrique les pièces (affirmations,
+  méthodes, pièges) à partir des exercices publiés et des fiches, `formes.ts` monte les trois formes de création (exposé, schéma,
+  problème), `etabli.ts` porte ce que les modes partagent. Champs facultatifs ajoutés à `moteur.ts` : `stock` (les pièces
+  voulues), `saison` et `Setup.saison`, `Setup.vitrine`.
+- **Rien à écrire** : l'élève ne tape aucun texte. Une œuvre se compose de pièces du jeu, le vote est sans nom. Le tableau
+  de saison montre les dix premiers et soi, jamais la fin.
+- **Saison, titre, vitrine** : `apps/web/src/server/univers/atelier.ts`. Aucune table : tout se lit dans les parties finies.
+  Une saison dure quatre semaines et garde les douze meilleures parties du Championnat. La Main d'Or va au dernier Grand Duel
+  fini avec au moins deux élèves du niveau. Une énigme entre à la vitrine une fois jugée juste par le serveur.
+- **Scènes** : `packages/game/src/atelier-d-or`, tout est dessiné en code. `email.ts` pose l'émail et le filet, `gens.ts` les
+  personnages, quatre fichiers de scènes, `rates.ts` les ratés. `npx tsx scripts/images-atelier.ts` refait les images du hall ;
+  `dev/atelier/scenes.mts` photographie les scènes sans navigateur, à partir de vraies parties.
+- **Pages et textes** : `apps/web/src/components/univers/atelier-d-or`, `apps/web/src/i18n/atelier*.ts`. La police « P2 Filigrane »
+  est faite maison (`packages/game/scripts/police-filigrane.ts`).
+- **Réponse ratée** : elle ne lance rien et n'enlève rien. Au Chef, à La Production sous pression et au Panier, toute la table
+  avance ensemble, et les guerriers attendent qu'un vrai élève ait réussi.
+- **Essais** : `atelier-d-or.test.ts` (règles, puis service), `atelier-ecrans.test.ts`, `atelier-joue.test.ts` (chaque écran joué au
+  doigt contre le vrai service), `e2e/17-atelier-d-or.mjs`. `MODES=le-jury,l-innovation` ne joue que ces modes.
+- **Ouverture** : `packages/db/prisma/atelier-d-or-au-deploiement.ts`, sans migration.
+
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.

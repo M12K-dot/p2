@@ -1,12 +1,13 @@
 /** Textes du Royaume des Règles. Même règle que univers.ts : l'anglais fournit les mêmes clés. */
 import { dossiersEn, dossiersFr, mondesEn, mondesFr } from "./royaume-mondes";
 import { modesEn, modesFr } from "./royaume-modes";
+import { typographie } from "./typographie";
 
 type L = readonly string[];
 const s = (n: number, one = "", many = "s") => (n > 1 ? many : one);
 const pl = (n: number, one = "", many = "s") => (n === 1 ? one : many);
 
-export const royaumeFr = {
+export const royaumeFr = typographie({
   lang: "fr" as "fr" | "en", colon: " : ", name: "Le Royaume des Règles", tag: "Un royaume de bois peint où chaque porte a sa loi, et où l'on a le droit de changer les lois.",
   ranks: ["Pion", "Page", "Cavalier", "Fou du roi", "Tour", "Régent", "Maître des règles"] as L, queen: "Dame Oblique", nul: "Nul",
   intro: [
@@ -37,7 +38,7 @@ export const royaumeFr = {
   /** Les épreuves du Grand tournoi, et l'univers d'où elles viennent. */
   jeux: { "la-cible": "La Cible", "classe-contre-classe": "Classe contre classe", "les-deux-camps": "Les Deux Camps", "le-jeu-inconnu": "Le Jeu inconnu", "la-regle-cachee": "La Règle cachée", "le-pari-intellectuel": "Le Pari intellectuel", "le-createur-de-jeu": "Le Créateur de jeu", "le-jeu-inverse": "Le Jeu inversé", "la-partie-a-handicap": "La Partie à handicap", "le-marche-des-regles": "Le Marché des règles", "la-double-verite": "La Double vérité", "le-jeu-a-information-incomplete": "Le Jeu à information incomplète", "le-defi-du-maitre-du-jeu": "Le Défi du maître du jeu", "la-realite-inversee": "La Réalité inversée" } as Record<string, string>, univers: { "classe-furtive": "La Classe Furtive", "royaume-des-regles": "Le Royaume des Règles" } as Record<string, string>,
   ...modesFr, mondes: mondesFr, dossiers: dossiersFr,
-};
+});
 export type RoyaumeTexte = typeof royaumeFr;
 
 export const royaumeEn: RoyaumeTexte = {

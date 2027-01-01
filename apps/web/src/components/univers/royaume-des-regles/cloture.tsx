@@ -50,7 +50,7 @@ export function Cloture({ v }: { v: MatchView }) {
           <div className="pb-4 sm:pb-14">
             <h1 className="text-[clamp(2.6rem,11vw,5.2rem)]"><span className="r-enseigne" style={{ "--cote": won ? "var(--cerise)" : "var(--violet)" } as React.CSSProperties}>{title}</span></h1>
             <p className="mt-3 text-xl leading-snug font-bold">{me && !end.mine && end.won && !v.teams && end.reason !== "contrat-rempli" ? `${raison(r, end.reason)} ${e.elsewhere}` : raison(r, end.reason)}</p>
-            {me ? <p className="mt-4 flex items-end gap-2"><span className="sr-only">{r.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="r-pose" style={{ animationDelay: `${250 + k * 200}ms` }}><Etoile on={end.stars >= k} className={k === 2 ? "w-20" : "w-16"} /></span>)}</p> : null}
+            {me ? <p className="mt-4 flex items-end gap-2"><span className="sr-only">{r.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="r-pose" style={{ animationDelay: `${250 + k * 200}ms` }}><Etoile on={end.stars >= k} cerne className={k === 2 ? "w-20" : "w-16"} /></span>)}</p> : null}
           </div>
           <div className="relative mx-auto w-40 pb-4 sm:w-60 sm:pb-8">{won ? <Art svg={COURONNE} className="r-couronne relative z-10 mx-auto -mb-[16%] w-[52%]" /> : null}<Pion look={star.look} team={v.teams ? star.team : undefined} className={cn(!won && !draw && "r-tombe")} /></div>
         </div>

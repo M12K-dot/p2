@@ -48,7 +48,8 @@ export const jeton = (c: string) => svg(80, 60, p("M4 26V36C4 62 76 62 76 36V26Z
 export const JETON = [C.rose, C.lagune, C.citron, C.violet, C.mandarine].map(jeton);
 export const ECU = S(rond(40, 47, 32, C.ambre) + rond(40, 40, 32, C.citron) + rond(40, 40, 24, C.ambre) + rond(40, 41, 23, C.citron) + p("M27 50 24 30 34 38 40 26 46 38 56 30 53 50Z", C.violet) + reflet("M16 32C18 24 24 17 31 14"));
 export const COURONNE = S(planche("M12 60 8 22 24 38 40 10 56 38 72 22 68 60Z", C.citron, 7) + rond(8, 20, 5, C.rose) + rond(40, 8, 5, C.lagune) + rond(72, 20, 5, C.rose) + rond(28, 51, 3.5, C.violet) + rond(40, 51, 3.5, C.rose) + rond(52, 51, 3.5, C.violet) + reflet("M18 50 16 36"));
-export const ETOILE = { on: S(planche("M40 5 50 28 75 30 56 47 62 71 40 58 18 71 24 47 5 30 30 28Z", C.citron, 6) + reflet("M24 38C28 34 32 32 36 24")), off: S(p("M40 5 50 28 75 30 56 47 62 71 40 58 18 71 24 47 5 30 30 28Z", C.encre, 0.22)) };
+/** `cerne` : la même, bordée de noir, pour se lire sur le jaune de la victoire. */
+export const ETOILE = { cerne: S(trait("M40 5 50 28 75 30 56 47 62 71 40 58 18 71 24 47 5 30 30 28Z", 7) + planche("M40 5 50 28 75 30 56 47 62 71 40 58 18 71 24 47 5 30 30 28Z", C.citron, 6) + reflet("M24 38C28 34 32 32 36 24")), on: S(planche("M40 5 50 28 75 30 56 47 62 71 40 58 18 71 24 47 5 30 30 28Z", C.citron, 6) + reflet("M24 38C28 34 32 32 36 24")), off: S(p("M40 5 50 28 75 30 56 47 62 71 40 58 18 71 24 47 5 30 30 28Z", C.encre, 0.22)) };
 /** Une brique à tenons. 100 sur 52. */
 export const brique = (c: string) => svg(100, 56, [14, 38, 62].map((x) => p(`M${x} 4h20v12h-20Z`, c) + p(`M${x + 14} 4h6v10h-6Z`, C.encre, 0.16)).join("") + planche("M2 12H98V44H2Z", c, 8) + p("M88 12H98V44H88Z", C.encre, 0.14) + reflet("M9 20V34"));
 export const BRIQUE = [C.rose, C.lagune, C.citron, C.mandarine, C.lilas].map(brique);

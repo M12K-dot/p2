@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 /** Dessins de l'univers, en SVG dans la page. Toutes les chaînes viennent de notre code, jamais d'un joueur. */
 export function Art({ svg: s, className, style }: { svg: string; className?: string; style?: CSSProperties }) { return <span aria-hidden className={cn("block [&>svg]:block [&>svg]:h-auto [&>svg]:w-full", className)} style={style} dangerouslySetInnerHTML={{ __html: s }} />; }
 export const Pion = ({ look, team, className }: { look: Look; team?: number; className?: string }) => <Art svg={pionSvg(look, team)} className={className} />;
-export const Etoile = ({ on, className }: { on: boolean; className?: string }) => <Art svg={on ? ETOILE.on : ETOILE.off} className={className} />;
+export const Etoile = ({ on, cerne, className }: { on: boolean; cerne?: boolean; className?: string }) => <Art svg={on ? (cerne ? ETOILE.cerne : ETOILE.on) : ETOILE.off} className={className} />;
 export const Carte = ({ x, className }: { x: royaume.Carte; className?: string }) => <Art svg={carte(x)} className={className} />;
 export const cover = (s: string) => s.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
 export { ARTICLE, CHARGE, COURONNE, DAME, DRAPEAU_C, ECU, FIGURE, GRAINE, JETON, MAISON, MONDE, NUL, PANACHE, PIECE, PIEGE, ROULEAU, SCEAU, drapeau, trait8 };

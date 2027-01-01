@@ -18,7 +18,7 @@ export function Tuiles({ list, touche, label, cols = "grid-cols-2", serre }: { l
 export const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-lg">{children}</h2>;
 export const Note = ({ children }: { children: React.ReactNode }) => <p className="text-[0.95rem] leading-snug text-encre-2">{children}</p>;
 /** Une phrase importante, sur une planche de couleur. */
-export const Plaque = ({ children, face = "var(--violet)", cote = "#2f0f61", dessus = "var(--ivoire)" }: { children: React.ReactNode; face?: string; cote?: string; dessus?: string }) => <div className="r-bois mb-2 px-4 py-2.5 leading-snug" style={{ "--face": face, "--cote": cote, "--dessus": dessus } as React.CSSProperties}>{children}</div>;
+export const Plaque = ({ children, face = "var(--violet)", cote = "#2f0f61", dessus = "var(--ivoire)" }: { children: React.ReactNode; face?: string; cote?: string; dessus?: string }) => <div className="r-bois mb-5 px-4 py-2.5 leading-snug" style={{ "--face": face, "--cote": cote, "--dessus": dessus } as React.CSSProperties}>{children}</div>;
 export const Replie = ({ titre, children, open }: { titre: string; children: React.ReactNode; open?: boolean }) => <details open={open}><summary className="r-lien cursor-pointer">{titre}</summary><div className="space-y-1.5 pb-1">{children}</div></details>;
 
 /** Le nom d'un sujet : court pour une pièce, entier pour une phrase. */

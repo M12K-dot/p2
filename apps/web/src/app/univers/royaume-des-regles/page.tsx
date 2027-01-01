@@ -23,7 +23,7 @@ export default async function Royaume({ searchParams }: { searchParams: Promise<
     <main className="mx-auto max-w-6xl px-4 pb-16">
       <header className="flex items-center gap-2 pt-3"><Link href="/univers" className="r-lien">{t.back}</Link><span className="ml-auto"><SoundSwitch /></span></header>
       <div className="mt-3 grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_22rem] lg:items-end">
-        <div className="flex items-end gap-4"><Art svg={DAME} className="w-24 shrink-0 max-sm:hidden sm:w-36" /><div className="pb-2"><h1 className="text-[clamp(2.5rem,10.5vw,5.4rem)]"><span className="r-enseigne">{r.name}</span></h1><p className="mt-2 max-w-prose text-lg leading-snug font-medium">{r.tag}</p></div></div>
+        <div className="flex items-end gap-4"><Art svg={DAME} className="w-24 shrink-0 max-sm:hidden sm:w-36" /><div className="pb-2"><h1 className="text-[clamp(2.5rem,10.5vw,4.5rem)] text-balance"><span className="r-enseigne">{r.name}</span></h1><p className="mt-2 max-w-prose text-lg leading-snug font-medium">{r.tag}</p></div></div>
         <Link href="/univers/royaume-des-regles/coffre" className="r-bois r-case !h-auto !flex-row items-end gap-3 !px-4 !pt-3 !pb-0"><Pion look={h.me.look} className="w-20 shrink-0" />
           <span className="min-w-0 flex-1 pb-3"><span className="block text-sm">{t.hello(h.me.name)}</span><span className="r-titre block text-2xl">{r.ranks[h.rank]}</span><span className="mt-2 block h-3 bg-[var(--sable)]"><span className="block h-full bg-[var(--cerise)]" style={{ width: `${width}%` }} /></span><span className="mt-1.5 flex items-center gap-1.5 text-sm font-bold"><span className="underline decoration-2 underline-offset-4">{t.file}</span><Etoile on className="ml-auto w-6" />{stars}</span></span></Link>
       </div>
@@ -35,7 +35,7 @@ export default async function Royaume({ searchParams }: { searchParams: Promise<
       </section> : null}
 
       <section aria-label={t.wall} className="mt-9"><h2 className="text-2xl">{t.pick}</h2>
-        <ol className="r-chemin mt-5">
+        <ol className="r-chemin mt-11">
           {h.modes.map((m, i) => { const or = m.code === TOURNOI, [face, cote] = or ? ["#ffe14a", "#d99b00"] : LAQUES[i % 5]!; return <li key={m.code}>
             <i aria-hidden className="r-pont" />
             <Link href={`/univers/royaume-des-regles/${m.code}`} className={cn("r-bois r-case", or && "max-lg:!grid max-lg:grid-cols-[42%_1fr] max-lg:gap-x-3")} style={{ "--face": face, "--cote": cote } as CSSProperties}>

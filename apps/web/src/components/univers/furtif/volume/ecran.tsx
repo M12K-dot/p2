@@ -28,10 +28,14 @@ const LARGE = "(min-width: 900px) and (min-aspect-ratio: 1/1)";
 /** La Cible en volume : la salle prend tout l'écran, on vise du doigt, et la question monte dans l'action. */
 export function EcranVolume(p: Props) {
   const { v, head } = p, t = useU().f, k = t.volume, a = useAmbiance(), lang = useLocale(), w = v.world as CibleView, h = head.world as CibleView;
-  const salle = useRef<SalleRef>(null), [pret, setPret] = useState(false), [part, setPart] = useState(0), [mot, setMot] = useState<number | null>(null), [large, setLarge] = useState(false), [grande, setGrande] = useState(false), [aide, setAide] = useState(false), [souris, setSouris] = useState(false);
+  const salle = useRef<SalleRef>(null), [pret, setPret] = useState(false), [part, setPart] = useState(0), [mot, setMot] = useState<number | null>(null), [large, setLarge] = useState(false), [part2, setPart2] = useState(0), [perte, setPerte] = useState(0), [aide, setAide] = useState(false), [souris, setSouris] = useState(false);
   useImperativeHandle(p.ref, () => ({ play: async (e, n) => { await salle.current?.play(e, n); } }), []);
   useEffect(() => { const q = window.matchMedia(LARGE), s = () => setLarge(q.matches); s(); q.addEventListener("change", s); setAide(!saitViser()); setSouris(window.matchMedia("(hover: hover) and (pointer: fine)").matches); return () => q.removeEventListener("change", s); }, []);
-  useEffect(() => { if (!p.asking) setGrande(false); }, [p.asking]);
+  // la caméra sait quelle part de l'écran la question couvre, même quand elle grandit avec la correction
+  const fiche = useRef<HTMLDivElement>(null);
+  useEffect(() => { const f = fiche.current; if (!p.asking || !f) { setPart2(0); return; } const o = new ResizeObserver(() => setPart2(Math.min(0.8, f.offsetHeight / window.innerHeight))); o.observe(f); return () => o.disconnect(); }, [p.asking]);
+  // pendant le récit, la vie baisse à chaque coup qui porte, pas après
+  useEffect(() => { if (!p.hold) setPerte(0); }, [p.hold]);
 
   // l'entrée dans la salle porte le décompte : Prêts, 3, 2, 1
   const entre = useRef(false);
@@ -46,13 +50,13 @@ export function EcranVolume(p: Props) {
   const points = useMemo(() => w.points.map((q, i): PointVu => { const amis = v.picks.filter((c) => (c.choice as { at?: number } | null)?.at === i).length, nom = q.locked ? k.shut : sujet(q.subject); return { nom, long: k.point(t.act.parts[q.part]!, `${v.subjects[q.subject] ?? q.subject}, ${q.topic}`, q.hp, q.max) + (amis ? k.allies(amis) : "") + (q.locked ? `. ${t.act.locked}` : ""), vie: q.hp / q.max, garde: q.guarded, ouvert: !q.broken && !q.locked, amis }; }), [w, v.picks, v.me, v.subjects, sujet, k, t]);
   const tire = (d: Draft) => { if (!can || !d) return; a.play(d.cover ? "papier" : "elastique"); p.fire(d); };
   const prend = (i: number) => { if (!can) return; if (vise === i) tire({ at: i }); else { a.play("verrou"); p.set({ at: i }); } };
-  const dire = (x: Annonce) => (x.sorte === "degats" || x.sorte === "mien" ? `−${x.n ?? 0}` : x.sorte === "groupe" ? k.group(x.n ?? 2) : x.sorte === "rate" ? t.play.ko : x.sorte === "tenu" ? t.ev.retenue : x.sorte === "abri" ? k.back : "");
+  const dire = (x: Annonce) => { if (x.sorte === "degats" || x.sorte === "mien") setPerte((n) => n + (x.n ?? 0)); return (x.sorte === "degats" || x.sorte === "mien" ? `−${x.n ?? 0}` : x.sorte === "groupe" ? k.group(x.n ?? 2) : x.sorte === "rate" ? t.play.ko : x.sorte === "tenu" ? t.ev.retenue : x.sorte === "abri" ? k.back : ""); };
   const touche = (e: React.KeyboardEvent) => {
     if (!can || e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest("input,textarea,select,dialog")) return;
     const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0, l = points.flatMap((q, i) => (q.ouvert ? [i] : []));
     if (dir && l.length) { e.preventDefault(); const i = l[(Math.max(vise === null ? (dir > 0 ? -1 : l.length) : l.indexOf(vise), -1) + dir + l.length) % l.length]!; a.play("verrou"); p.set({ at: i }); document.querySelector<HTMLElement>(`[data-point="${i}"]`)?.focus(); }
   };
-  const vie = Math.max(0, (h.hp / h.max) * 100), prets = v.seats.filter((s) => s.ready).length, bas = p.asking && !large ? (grande ? 0.8 : 0.6) : 0, droite = p.asking && large ? 0.38 : 0;
+  const pv = Math.max(0, h.hp - perte), vie = (pv / h.max) * 100, prets = v.seats.filter((s) => s.ready).length, bas = p.asking && !large ? part2 || 0.6 : 0, droite = p.asking && large ? 0.38 : 0;
 
   return (
     <main className="volume furtif-volume" onKeyDown={touche}>
@@ -64,8 +68,8 @@ export function EcranVolume(p: Props) {
         <header className="nuit pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.25rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
           <button type="button" onClick={p.onLeave} aria-label={t.play.leave} className="pointer-events-auto grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 24 24" className="size-7" aria-hidden><path d="M4 3H15V21H4Z" fill="#e4361f" /><path d="M7 6 13 4.500V21L7 19Z" fill="#fff8e8" /><path d="M16 11H23V13H16Z" fill="#ffc61a" /><path d="M16 8V16L12 12Z" fill="#ffc61a" /></svg></button>
           <div className="min-w-0 max-w-xl flex-1 pt-1.5">
-            <div className="flex items-baseline justify-between gap-3"><h1 className="truncate text-xl sm:text-2xl">{DUMMY_NAMES[lang][h.kind]}</h1><span className="shrink-0 text-sm font-bold tabular-nums">{h.hp}/{h.max}</span></div>
-            <div className="vie mt-1" role="img" aria-label={k.life(h.hp, h.max)}><span className="fuit" style={{ width: `calc(${vie}% - 6px)` }} /><span className="reste" style={{ width: `calc(${vie}% - 6px)` }} /></div>
+            <div className="flex items-baseline justify-between gap-3"><h1 className="truncate text-xl sm:text-2xl">{DUMMY_NAMES[lang][h.kind]}</h1><span className="shrink-0 text-sm font-bold tabular-nums">{pv}/{h.max}</span></div>
+            <div className="vie mt-1" role="img" aria-label={k.life(pv, h.max)}><span className="fuit" style={{ width: `calc(${vie}% - 6px)` }} /><span className="reste" style={{ width: `calc(${vie}% - 6px)` }} /></div>
             <p className="mt-1 flex gap-3 text-sm leading-tight font-bold"><span>{t.play.round(head.round, head.rounds)}</span>{v.me === null ? null : <span className="flex items-center gap-1" aria-label={k.covers(h.agents[v.me]!.cover)}>{Array.from({ length: Math.min(5, h.agents[v.me]!.cover) }, (_, i) => <svg key={i} viewBox="0 0 20 20" className="size-4" aria-hidden><path d="M2 3 18 2V11L10 19 3 11Z" fill="#8fd6c4" /></svg>)}</span>}</p>
           </div>
           <div className="ml-auto shrink-0 pt-1 text-right">{v.until && !p.busy ? <p className="affiche px-2 text-4xl text-craie-jaune"><span className="sr-only">{t.play.left}</span><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></p> : null}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch dark /></span></div>
@@ -91,8 +95,7 @@ export function EcranVolume(p: Props) {
       <p className="sr-only" aria-live="polite">{p.busy ? p.report.join(" ") : ""}</p>
 
       {p.asking ? (
-        <div ref={p.sheetRef} className="fiche furtif-fiche px-4 pt-3 sm:px-6" data-grande={grande ? "" : undefined}>
-          <button type="button" className="agrandir mx-auto -mt-1 grid h-7 w-24 shrink-0 place-items-center" aria-expanded={grande} aria-label={grande ? k.smaller : k.bigger} onClick={() => setGrande(!grande)}><svg viewBox="0 0 48 12" className="h-3 w-12" aria-hidden><path d={grande ? "M4 2 24 9 44 2 24 12Z" : "M4 10 24 3 44 10 24 0Z"} fill="#1d1420" /></svg></button>
+        <div ref={(x) => { fiche.current = x; const q = p.sheetRef; if (typeof q === "function") q(x); else if (q) q.current = x; }} className="fiche px-4 pt-5 sm:px-6">
           {p.sheet}
         </div>
       ) : null}

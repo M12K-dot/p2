@@ -46,7 +46,7 @@ export const universFr = {
       signal: ["Bien joué", "Je vise le même", "Couvre-moi", "J'attaque", "Attention", "Merci"] as R3,
     },
     volume: {
-      load: "On ouvre le gymnase", fire: "Tirer", cover: "À l'abri", drag: "Pose le doigt, vise, relâche pour tirer.", mouse: "Garde le bouton enfoncé, vise, relâche pour tirer.", tapped: "Touche Tirer, ou choisis un autre point.", covered: "Tu te caches. Touche Confirmer.", confirm: "Confirmer", see: "Voir la correction", group: (n: number) => `Tir groupé ×${n}`, back: "+1 abri", life: (a: number, b: number) => `Automate : ${a} points de vie sur ${b}`, covers: (n: number) => `${n} abri${s(n)}`, point: (nom: string, sujet: string, vie: number, max: number) => `${nom}, ${sujet}, ${vie} sur ${max}`, allies: (n: number) => `, visé par ${n} allié${s(n)}`, shut: "Fermé", bigger: "Agrandir", smaller: "Réduire",
+      load: "On ouvre le gymnase", fire: "Tirer", cover: "À l'abri", drag: "Pose le doigt, vise, relâche pour tirer.", mouse: "Garde le bouton enfoncé, vise, relâche pour tirer.", tapped: "Touche Tirer, ou choisis un autre point.", covered: "Tu te caches. Touche Confirmer.", confirm: "Confirmer", see: "Voir la correction", group: (n: number) => `Tir groupé ×${n}`, back: "+1 abri", life: (a: number, b: number) => `Automate : ${a} points de vie sur ${b}`, covers: (n: number) => `${n} abri${s(n)}`, point: (nom: string, sujet: string, vie: number, max: number) => `${nom}, ${sujet}, ${vie} sur ${max}`, allies: (n: number) => `, visé par ${n} allié${s(n)}`, shut: "Fermé",
       image: "Image", levels: { auto: "Automatique", haute: "Belle", moyenne: "Moyenne", legere: "Légère", dessin: "Dessinée, sans 3D" } as Record<string, string>, back2d: "Ton appareil garde la version dessinée : elle reste fluide.",
     },
     act: {
@@ -128,7 +128,7 @@ export const universEn: typeof universFr = {
       signal: ["Well played", "Same target", "Cover me", "I'm attacking", "Careful", "Thanks"],
     },
     volume: {
-      load: "Opening the gym", fire: "Fire", cover: "Take cover", drag: "Put your finger down, aim, let go to fire.", mouse: "Hold the button, aim, let go to fire.", tapped: "Tap Fire, or pick another point.", covered: "You are hiding. Tap Confirm.", confirm: "Confirm", see: "See the correction", group: (n) => `Team shot ×${n}`, back: "+1 cover", life: (a, b) => `Automaton: ${a} health out of ${b}`, covers: (n) => `${n} cover${pl(n)}`, point: (nom, sujet, vie, max) => `${nom}, ${sujet}, ${vie} of ${max}`, allies: (n) => `, targeted by ${n} ${n > 1 ? "allies" : "ally"}`, shut: "Closed", bigger: "Enlarge", smaller: "Shrink",
+      load: "Opening the gym", fire: "Fire", cover: "Take cover", drag: "Put your finger down, aim, let go to fire.", mouse: "Hold the button, aim, let go to fire.", tapped: "Tap Fire, or pick another point.", covered: "You are hiding. Tap Confirm.", confirm: "Confirm", see: "See the correction", group: (n) => `Team shot ×${n}`, back: "+1 cover", life: (a, b) => `Automaton: ${a} health out of ${b}`, covers: (n) => `${n} cover${pl(n)}`, point: (nom, sujet, vie, max) => `${nom}, ${sujet}, ${vie} of ${max}`, allies: (n) => `, targeted by ${n} ${n > 1 ? "allies" : "ally"}`, shut: "Closed",
       image: "Picture", levels: { auto: "Automatic", haute: "Best", moyenne: "Medium", legere: "Light", dessin: "Drawn, no 3D" }, back2d: "Your device keeps the drawn version: it stays smooth.",
     },
     act: {

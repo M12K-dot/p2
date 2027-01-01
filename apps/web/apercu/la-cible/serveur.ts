@@ -11,13 +11,15 @@ import type { questions } from "./questions.mts";
 
 type Jeu = ReturnType<typeof questions>; type Tirage = Jeu["chapitres"][number]["tirages"][number][number];
 type Partie = { id: string; seed: number; e: CibleState; topics: Topic[]; skill: number[]; visages: number[]; turn: number; version: number; choix: unknown; q: Tirage | null; rendu: { score: number; strength: number } | null; log: { turn: number; events: Ev[] }[]; fin: Outcome | null; reponses: { lecon: string; sujet: string; ok: boolean }[]; vus: Set<Tirage> };
-let jeu: Jeu, p: Partie, merites = 0;
+let jeu: Jeu, p: Partie, merites = 0, seulChoix = false;
 const MODE = "la-cible", SEUL = 0;
 export const charge = (j: Jeu) => { jeu = j; };
 const botChoix = (i: number) => cible.check(p.e, i, cible.bot(p.e, i, new Rng(arenaSeed(p.seed, "choix", p.turn, i))));
 export function ouvre(kind: number, seed: number, variant = "classique"): MatchView {
   const n = cible.seats.fill, r = new Rng(arenaSeed(seed, "sieges")), moi = drawFighters(arenaSeed(seed, "moi"), 1, [])[0]!, visages = [moi, ...drawFighters(arenaSeed(seed, "visages"), n - 1, [moi])], skill = visages.map(() => botSkill(r)), topics: Topic[] = jeu.chapitres.map((c) => ({ id: c.id, subject: c.subject, label: c.label, shapes: ["calculer"] }));
   p = { id: `copie-${seed}`, seed, e: cible.setup({ seed: arenaSeed(seed, "moteur"), seats: visages.map((_, i) => ({ bot: i > 0, skill: skill[i]!, team: 0 })), topics, rules: cible.rules.parse({}), difficulty: 1, variant, short: true, week: kind }), topics, skill, visages, turn: 1, version: 1, choix: undefined, q: null, rendu: null, log: [], fin: null, reponses: [], vus: new Set() };
+  // pour regarder une fin sans jouer toute la partie : ?vie=5 ou ?manche=5
+  const q = new URLSearchParams(location.search); if (q.has("vie")) p.e.hp = Number(q.get("vie")); if (q.has("manche")) p.e.round = Number(q.get("manche")); seulChoix = q.has("qcm");
   return vue();
 }
 export function vue(): MatchView {
@@ -45,7 +47,7 @@ const attend = () => new Promise((r) => setTimeout(r, 160 + Math.random() * 160)
 export async function chooseAction(_id: string, _turn: number, c: unknown) {
   await attend(); if (p.choix !== undefined) return { ok: false as const, error: "Tu as déjà choisi.", reload: true };
   let choix, d; try { choix = cible.check(p.e, SEUL, c); d = cible.demand(p.e, SEUL, choix)!; } catch { return { ok: false as const, error: "Ce choix n'est pas possible maintenant." }; }
-  const r = new Rng(arenaSeed(p.seed, "question", p.turn, 0)), ch = jeu.chapitres.find((x) => x.id === d.topic) ?? r.pick(jeu.chapitres), l = ch.tirages[d.difficulty - 1]!, neufs = l.filter((x) => !p.vus.has(x)), q = r.pick(neufs.length ? neufs : l); p.vus.add(q); p.choix = choix; p.q = q; p.version++;
+  const r = new Rng(arenaSeed(p.seed, "question", p.turn, 0)), ch = jeu.chapitres.find((x) => x.id === d.topic) ?? r.pick(jeu.chapitres), l = ch.tirages[d.difficulty - 1]!, neufs = l.filter((x) => !p.vus.has(x) && (!seulChoix || x.spec.type === "MULTIPLE_CHOICE")), q = r.pick(neufs.length ? neufs : l); p.vus.add(q); p.choix = choix; p.q = q; p.version++;
   return { ok: true as const, view: vue() };
 }
 export async function answerAction(i: { answer: unknown; hintsUsed: number }) {

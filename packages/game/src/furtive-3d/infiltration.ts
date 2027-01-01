@@ -61,7 +61,7 @@ export class InfiltrationScene extends ClasseScene {
 
   // ───── page ─────
   /** Chaque salle dans l'ordre du plan, puis chaque gardien, puis soi. */
-  places(): Place[] { const w = this.w, me = this.m.me; return [...Array.from({ length: w.w * w.h }, (_, c) => this.placeDe(this.at(c).setY(0.05), 1.1, w.exits.includes(c))), ...w.guards.map((g, i) => { const p = this.gardes[i]!.g.position; return this.placeDe(V(p.x, 1.5, p.z), 0.42, w.decoys > 0 && g.out === 0); }), me === null ? { x: 0, y: 0, r: 0, vu: false } : this.placeDe(this.at(w.agents[me]!.at, 0, 0.45).setY(0.7), 0.45)]; }
+  places(): Place[] { const w = this.w, me = this.m.me; return [...Array.from({ length: w.w * w.h }, (_, c) => this.placeDe(this.at(c).setY(0.05), 1.1, w.exits.includes(c))), ...w.guards.map((g, i) => { const p = this.gardes[i]!.g.position; return this.placeDe(V(p.x, 1.5, p.z), 0.42, w.decoys > 0 && g.out === 0); }), me === null ? { x: 0, y: 0, r: 0, vu: false } : this.placeDe(this.at(w.agents[me]!.at, 0, 0.45).setY(0.7), 0.45, w.alert > 0 || w.guards.some((g) => g.at === w.agents[me]!.at || g.next === w.agents[me]!.at))]; }
   protected override choisi(pick: unknown) { const p = pick as { to?: number; hide?: boolean; decoy?: number } | null, n = this.w.w * this.w.h; return !p ? null : p.to ?? (p.decoy !== undefined ? n + p.decoy : p.hide ? n + this.w.guards.length : null); }
   private borneA(p: Vector3) { const w = this.w, L = this.large, mx = Math.max(0, ((w.w - (L ? 3.2 : 1.6)) * COTE) / 2), mz = Math.max(0, ((w.h - (L ? 2 : 2.7)) * COTE) / 2); return V(MathUtils.clamp(p.x, -mx, mx), 0, MathUtils.clamp(p.z, -mz, mz)); }
   protected vueDe(): Camera {

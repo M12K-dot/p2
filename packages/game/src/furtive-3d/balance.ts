@@ -1,0 +1,15 @@
+import type { Carte, PlanLieu } from "../trois-d/lieu";
+
+/** Parquet en chevrons, ciré. L'alpha garde la rugosité. Quatre mètres, se répète. */
+const CHEVRONS = /* glsl */ `void main(){vec2 p=vUv*4.;float w=.16,L=.8;float c0=floor(p.x/.5);float s=mod(c0,2.)<.5?1.:-1.;float y=p.y+s*(fract(p.x/.5)-.5)*.5;float l=floor(y/w),f=fract(y/w),x=fract(p.x/.5);float id=h21(vec2(mod(l,25.),mod(c0,8.)));
+  float g=fbm(vec2(y*9.+id*13.,p.x*1.2+id*7.),512.);vec3 c=mix(vec3(.27,.13,.07),vec3(.44,.23,.12),id)*(.65+.6*g);float j=smoothstep(0.,.06,f)*smoothstep(1.,.94,f)*smoothstep(0.,.02,x)*smoothstep(1.,.98,x);c*=mix(.35,1.,j);gl_FragColor=vec4(c,clamp(.16+(1.-j)*.5+(g-.5)*.16,.05,1.));}`;
+/** Le mur de livres : rayons, dos de toutes les couleurs, filets dorés. Quatorze mètres sur huit et demi. */
+const LIVRES = /* glsl */ `void main(){vec2 p=vec2(vUv.x*14.,vUv.y*8.6);float r=floor(p.y/.56),fy=fract(p.y/.56);float n=0.,x=p.x*7.5+h21(vec2(r,1.))*9.;float b=floor(x),fx=fract(x);float id=h21(vec2(b,r)),h=.6+.32*h21(vec2(b+3.,r+5.));
+  vec3 c=vec3(.07,.035,.03);float ro=.9;if(fy<.9){if(fy<h){float k=id*6.;c=k<1.?vec3(.42,.11,.08):k<2.?vec3(.05,.3,.25):k<3.?vec3(.24,.14,.29):k<4.?vec3(.5,.36,.12):k<5.?vec3(.13,.19,.33):vec3(.36,.21,.13);c*=.65+.5*h21(vec2(b,r+9.));c*=.55+.45*sin(fx*3.1416);float d=step(.72,fract(fy/h*1.)*1.)*step(fy/h,.78)+step(.16,fy/h)*step(fy/h,.2);c=mix(c,vec3(.8,.6,.24),d*.8*step(.35,id));ro=.55;c*=mix(.3,1.,smoothstep(0.,.06,fx)*smoothstep(1.,.94,fx));}else c*=.6+.5*fy;}else{c=vec3(.28,.13,.08)*(.7+.5*fbm(vec2(p.x*3.,p.y*40.),64.));ro=.4;}
+  c*=mix(.6,1.,fbm(vUv*vec2(9.,6.),64.)*1.3);gl_FragColor=vec4(c,ro);}`;
+/** Le tapis rond de la balance, brodé. */
+const TAPIS = /* glsl */ `float d=length(vLoc.xz),fw=fwidth(d)+.004;float a=atan(vLoc.z,vLoc.x);float m=1.-smoothstep(2.75,2.75+fw,d);vec3 t=mix(vec3(.16,.02,.04),vec3(.02,.09,.08),smoothstep(-.02,.02,vLoc.x));float b=(1.-smoothstep(.03,.03+fw,abs(d-2.55)))+(1.-smoothstep(.02,.02+fw,abs(d-2.4)))+(1.-smoothstep(.02,.02+fw,abs(d-1.9)));float e=step(.72,sin(a*24.))*(1.-smoothstep(.12,.14,abs(d-2.15)));t=mix(t,vec3(.62,.4,.09),clamp(b+e,0.,1.));base=mix(base,t*(.8+.4*dt_g),m);rough=mix(rough,.95,m);`;
+export const BALANCE: PlanLieu = { nom: "balance", sol: CHEVRONS, pasSol: 4, mur: LIVRES, tailleMur: [14, 8.6], trace: TAPIS, cone: 0.07, rais: [{ de: [0, 6.3, -8.3], a: [0, 0.3, 0.6], r0: 1.35, r1: 1.7, c: [0.45, 0.62, 1.2], force: 0.2 }], poussiere: { boite: [[-3, 0.2, -6], [3, 6, 4]], c: 0xbcd0ff } };
+export const REFLETS_BALANCE: Carte[] = [[0xc4d4ff, 20, [-3, 8, 5], 2.4, 2.4], [0x6f96ff, 7, [0, 6, -8], 3, 3], [0xff9a40, 7, [-3, 1.2, -2.5], 0.7, 0.9], [0xff9a40, 7, [3, 1.2, -2.5], 0.7, 0.9], [0xff9a40, 4, [-3.8, 2, -4.4], 0.8, 0.9], [0xff9a40, 4, [3.8, 2, -4.4], 0.8, 0.9], [0x3a2038, 0.7, [0, 4, 8], 14, 8], [0x3a2418, 0.5, [0, -0.5, 0], 14, 14]];
+/** Hauteur et profondeur des gradins : les mêmes que dans l'atelier. */
+export const GRADINS = [[0.45, -2.55], [0.95, -3.55], [1.45, -4.55], [1.95, -5.55], [2.45, -6.55]] as const;

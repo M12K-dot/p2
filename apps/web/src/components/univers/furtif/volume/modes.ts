@@ -6,7 +6,12 @@ import type { universFr } from "@/i18n/univers";
 import type { MatchView } from "@/server/univers/service";
 import type { PointVu } from "../../volume/salle";
 import type { Draft } from "../choix";
+import { camps } from "./camps";
 import { cible } from "./cible";
+import { classes } from "./classes";
+import { defenses } from "./defenses";
+import { infiltration } from "./infiltration";
+import { mission } from "./mission";
 
 type T = (typeof universFr)["f"];
 /** Ce qu'un mode lit pour écrire son écran. */
@@ -17,10 +22,11 @@ export type Ordre = { key: string; label: string; note?: string; on: boolean; ch
  * de la scène. Ce qui n'a pas de point dans la salle devient un `ordre`, un bouton en bas.
  */
 export type ModeVolume = {
-  geste: SorteGeste; sonGeste?: SoundName; points(c: Ecrit): (PointVu & { choix: Draft })[];
+  /** Un seul geste, ou un par moment de la partie. */ geste: SorteGeste | ((c: Ecrit) => SorteGeste); sonGeste?: SoundName; points(c: Ecrit): (PointVu & { choix: Draft })[];
+  /** Un objet posé : le choix que cela fait, ou null si cet objet ne va pas là. Sinon, le choix du point d'arrivée. */ glisse?(at: number, de: number | null, c: Ecrit): Draft;
   /** Le choix en cours, en mots ; null : rien n'est choisi. */ choisi(c: Ecrit): { titre: string; sous?: string; note?: string } | null; /** Ce qu'on invite à faire quand rien n'est choisi. */ invite?(c: Ecrit): string; ordres?(c: Ecrit): Ordre[]; /** Le mot du grand bouton. */ bouton(c: Ecrit): string;
   /** Titre en haut ; sinon le nom du mode. */ titre?(c: Ecrit): string; /** Une jauge sous le titre ; `perte` en suit la baisse pendant le récit. */ jauge?(c: Ecrit, perte: number): { part: number; texte?: string; label: string; couleur?: string } | null; /** Sous le titre, après la manche. */ detail?(c: Ecrit): ReactNode;
   /** Ce qui surgit dans la salle. Sans réponse : le mot commun. */ dire?(a: { sorte: DitFurtif; n?: number; qui?: number }, c: Ecrit): string | undefined;
 };
 /** Les modes de La Classe Furtive qui se jouent en volume : la même liste que le catalogue des scènes, un essai le vérifie. */
-export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible };
+export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps, "la-mission-secrete": mission, infiltration };

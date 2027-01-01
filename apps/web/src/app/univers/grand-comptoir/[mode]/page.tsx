@@ -26,7 +26,7 @@ export default async function Fiche({ params }: { params: Promise<{ mode: string
         <section>
           <h1 className="text-[clamp(1.9rem,7.500vw,3.7rem)]"><Titre>{fiche.name}</Titre></h1>
           <p className="mt-4 max-w-prose text-xl leading-snug">{f.brief}</p>
-          <a href="#ouvrir" className="tampon rouge mt-5 lg:!hidden">{p.titre}</a>
+          <a href="#ouvrir" className="tampon rouge !mt-5 lg:!hidden">{p.titre}</a>
           <h2 className="mt-8 text-2xl">{p.regles}</h2>
           <ol className="filets mt-2 max-w-prose">{f.steps.map((x, i) => <li key={x} className="flex gap-4 border-b border-[var(--color-trait)] py-3 text-lg leading-snug"><span aria-hidden className="chiffre w-6 shrink-0 text-center text-3xl leading-none text-[var(--vermillon)]">{i + 1}</span><span>{x}</span></li>)}</ol>
           <p className="mt-4 max-w-prose border-l-4 border-[var(--or)] bg-[#fdefc4] px-4 py-2.5 leading-snug">{p[rate]}{mode === "la-crise-economique" ? ` ${p.camp}` : ""}</p>

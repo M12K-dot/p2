@@ -17,7 +17,7 @@ export async function PortailComptoir({ w, modes, entrer }: { w: Portal; modes: 
           <span className="text-[clamp(1.9rem,7vw,2.9rem)]"><Titre>{w.name}</Titre></span>
           <span className="mt-3 block text-lg leading-snug font-bold">{g.devise}</span>
           <span className="mt-1.5 block text-sm">{modes}. {g.rangs[w.rank]}.</span>
-          <span className="tampon rouge mt-4 self-start">{entrer}</span>
+          <span className="tampon rouge !mt-4 self-start">{entrer}</span>
         </span>
       </span>
     </Link>

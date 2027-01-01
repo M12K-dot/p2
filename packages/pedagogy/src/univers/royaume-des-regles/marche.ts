@@ -28,7 +28,7 @@ export const marcheRegles = mode<MarcheState, MarcheChoice, MarcheView, R>({
   check(s, i, raw) {
     if (!marche(s)) return { t: nombre(raw, "t", 0, 2), dur: oui(raw, "dur") };
     if (typeof raw === "object" && raw !== null && (raw as { achat?: unknown }).achat === null) return { achat: null };
-    const achat = nombre(raw, "achat", 0, s.etal.length - 1); if (s.etal[achat]!.prix > s.ecus[i]!) throw new RuleError("trop-cher"); return { achat };
+    const achat = nombre(raw, "achat", 0, s.etal.length - 1); if (s.etal[achat]!.prix > s.ecus[i]!) throw new RuleError("regle-trop-chere"); return { achat };
   },
   demand: (s, _i, c) => ("t" in c ? { topic: sujets(s)[c.t]!.id, difficulty: levelOf(s.base + Number(c.dur)) } : null),
   bot(s, i, r) {

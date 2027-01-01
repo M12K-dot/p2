@@ -17,6 +17,26 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  selection: {
+    rooms: "Salles, partie complète", shortRooms: "Salles, partie courte", turns: "Tours avant le gong", pass: "Ego d'une passe", parry: "Ego d'une parade", dare: "Ego d'une provocation",
+    head: "Cibles déjà tombées en partie courte", streak: "Réussites de suite pour enflammer le ballon", armoured: "Cibles blindées", extra: "Cibles du deuxième mur pour le troisième anneau",
+    goal: "Points d'un but", touch: "Points d'une passe reçue", steal: "Points d'un ballon volé", save: "Points d'un arrêt",
+    legs: "Tours par duel, partie complète", shortLegs: "Tours par duel, partie courte", attack: "Points d'une attaque", support: "Points d'un soutien", combo: "Prime d'une attaque soutenue", warm: "Échauffement gagné par réussite", lead: "Élan des recruteurs en finale, par recrue",
+    ego: "Ego de départ", hurt: "Ego perdu quand on rate et que l'autre réussit", back: "Ego perdu quand le piège échoue", strong: "Multiplicateur de la matière forte", uses: "Fois où une matière peut être imposée", nerve: "Cran de départ, par tour",
+    share: "Part des qualifiés", press: "Pression cumulable", hold: "Points d'une place gardée", climb: "Points par marche gagnée",
+    shards: "Pointes de la couronne", front: "Places en première ligne", throne: "Élan qu'un roi en garde arrête", throneBold: "Élan qu'un roi en défi arrête", elan: "Élan cumulable", reign: "Points par tour de règne", chip: "Points d'un assaut réussi",
+    height: "Hauteur du puits, partie complète", shortHeight: "Hauteur du puits, partie courte", exits: "Part de ceux qui peuvent sortir", calm: "Tours avant que la cendre monte", lives: "Repêchages par personne",
+    top: "Dernier palier", line: "Palier à atteindre, partie complète", shortLine: "Palier à atteindre, partie courte", hearts: "Souffles au départ", awake: "Réussites de suite pour l'éveil", bare: "Premier palier sans indice", rests: "Pauses possibles",
+    matches: "Matchs, partie complète", shortMatches: "Matchs, partie courte", exchanges: "Échanges par match", guarded: "Points d'une attaque bien gardée", kept: "Points d'une garde réussie",
+    shots: "Tirs par match, partie complète", shortShots: "Tirs par match, partie courte", stopped: "Buts d'un arrêt en contre-attaque",
+    cycles: "Pactes, partie complète", shortCycles: "Pactes, partie courte", pot: "Pot de départ", sure: "Mise d'un jeu sûr", bold: "Mise d'un jeu osé", both: "Prime quand les deux réussissent", honour: "Prime d'honneur",
+    playTurns: "Tours par journée, partie complète", shortPlayTurns: "Tours par journée, partie courte", strike: "Force d'une attaque d'équipe", lock: "Force d'une garde d'équipe", breeze: "Style d'Harmattan", block: "Style de Monolithe", tide: "Style de Marée, par tour réussi de suite", storm: "Style de Foudre",
+    sales: "Ventes, partie complète", shortSales: "Ventes, partie courte", games: "Matchs après la vente, partie complète", shortGames: "Matchs après la vente, partie courte", purse: "Jetons de départ", young: "Force des deux recrues de départ",
+    heats: "Tours de course, partie complète", shortHeats: "Tours de course, partie courte", fights: "Tours de match, partie complète", shortFights: "Tours de match, partie courte", elite: "Nombre de meilleurs", sweep: "Prime pour les trois couloirs d'un coup",
+    each: "Tours par manche, partie complète", shortEach: "Tours par manche, partie courte", lastWorth: "Couronnes de la dernière manche", bricks: "Nombre de briques",
+    maskHeart: "Force du cœur du masque", perAgent: "Force du cœur en plus par joueur (un guerrier compte pour 0,7)", homeBonus: "Poids d'une académie avec un élève face à des guerriers seuls, en %", hitBase: "Coup au cœur sans fissure", perCrack: "Coup au cœur en plus par fissure", attempts: "Essais par personne à la question", depth: "Fissures par face", chipped: "Éclat arraché à une face ouverte",
+    notions: "Notions, partie complète", shortNotions: "Notions, partie courte", placed: "Points d'un tir placé", forced: "Points d'un tir forcé", regain: "Multiplicateur d'une notion reprise",
+  },
   "royaume-des-regles": ROYAUME_LABELS,
   "bureau-des-ombres": {
     card: "Points par fiche épinglée", vote: "Points d'un vote juste", solved: "Points de l'affaire résolue", smoke: "Points du criminel par fiche fausse", pieces: "Pièces du dossier, partie complète", shortPieces: "Pièces du dossier, partie courte", weight: "Points par force d'une pièce plaidée", read: "Points par pièce étudiée", verdict: "Points d'un verdict gagné",

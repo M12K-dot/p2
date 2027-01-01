@@ -10,14 +10,15 @@ import { defenses } from "../../../../packages/pedagogy/src/univers/defenses";
 import { infiltration } from "../../../../packages/pedagogy/src/univers/infiltration";
 import { mission } from "../../../../packages/pedagogy/src/univers/mission";
 import { professeur } from "../../../../packages/pedagogy/src/univers/furtif/professeur";
+import { ile } from "../../../../packages/pedagogy/src/univers/furtif/ile";
 import { traque } from "../../../../packages/pedagogy/src/univers/furtif/traque";
 import type { Engine } from "../../../../packages/pedagogy/src/univers/moteur";
 import { AmbianceProvider, useAmbiance } from "../../src/components/univers/furtif/ambiance";
 import { Play } from "../../src/components/univers/furtif/play";
 import { monteCopie, type JeuCopie } from "../outils/seuil";
 
-const moteurs = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps, "la-mission-secrete": mission, infiltration, "la-traque": traque, "protection-du-professeur": professeur } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "classe-furtive")!;
-const tours: Record<string, JeuCopie["tour"]> = { "protection-du-professeur": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "obscur" : "annonce" }), "la-traque": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "brume" : "quartier" }), infiltration: (n) => ({ semaine: n % 4, variante: ["rdc", "etage", "toit"][n % 3]! }), "les-defenses": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "voile" : "classique" }), "la-cible": (n) => ({ semaine: n % 4, variante: n % 5 === 4 ? "nuit" : "classique" }) };
+const moteurs = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps, "la-mission-secrete": mission, infiltration, "la-traque": traque, "protection-du-professeur": professeur, "operation-ile": ile } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "classe-furtive")!;
+const tours: Record<string, JeuCopie["tour"]> = { "operation-ile": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "tempete" : "calme" }), "protection-du-professeur": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "obscur" : "annonce" }), "la-traque": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "brume" : "quartier" }), infiltration: (n) => ({ semaine: n % 4, variante: ["rdc", "etage", "toit"][n % 3]! }), "les-defenses": (n) => ({ semaine: n % 4, variante: n % 3 === 2 ? "voile" : "classique" }), "la-cible": (n) => ({ semaine: n % 4, variante: n % 5 === 4 ? "nuit" : "classique" }) };
 const jeux = carte.modes.filter((m) => (MODES_3D as readonly string[]).includes(m.code) && moteurs[m.code]).map((m): JeuCopie => ({ code: m.code, nom: m.name, regle: m.rule, tour: tours[m.code] }));
 function Seuil({ jeux: l, entre, mesure, setMesure }: { jeux: JeuCopie[]; entre: (c: string) => void; mesure: boolean; setMesure: (b: boolean) => void }) {
   const a = useAmbiance(), [son, setSon] = useState(true), go = (c: string) => { a.set({ effects: son, music: false }); entre(c); };

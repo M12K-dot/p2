@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cites as C } from "@p2/pedagogy/client";
-import { carteMonde } from "@p2/game/src/cites-libres/carte-monde";
+import { CARTE_H, CARTE_W, carteMonde, place } from "@p2/game/src/cites-libres/carte-monde";
 import { BIEN, EVENEMENT, GENRE, JAUGE, METIER, SAISON, type Nom } from "@p2/game/src/cites-libres/icones";
 import type { CitesT } from "@/i18n/cites";
 import { cn } from "@/lib/cn";
@@ -24,13 +24,13 @@ export function phrase(f: C.Fait, m: Nu, p: CitesT): string | null {
 }
 /** Ce que la page dit de chaque île. */
 export function fiches(m: Nu, p: CitesT, touche: readonly number[] = []): FicheIle[] {
-  const t = p.monde; return m.iles.map((x, i) => { const tr = x.trace.flatMap((n, k) => (n ? [`${t.tracesMots[k]} ${n}`] : [])), w = x.poids.map((n, g) => ({ n, g })).filter((q) => q.n > 0).sort((a, b) => b.n - a.n).slice(0, 2); return { titre: t.ile(i + 1), jouer: touche.includes(i) && !x.dort, lignes: [x.capitale !== null ? t.capitale(nomDe(m, p, x.capitale)) : x.a < 0 ? t.libre : t.tenue(nomDe(m, p, x.a)), ...(x.dort ? [t.dort] : []), ...(x.brume ? [t.brume(x.brume)] : []), ...(tr.length ? [t.traces(tr.join(", "))] : []), ...w.map((q) => t.poids(nomDe(m, p, q.g), Math.round(q.n)))] }; });
+  const t = p.monde; return m.iles.map((x, i) => { const tr = x.trace.flatMap((n, k) => (n ? [`${t.tracesMots[k]} ${n}`] : [])), w = x.poids.map((n, g) => ({ n, g })).filter((q) => q.n > 0).sort((a, b) => b.n - a.n).slice(0, 2); return { ou: place(i), titre: t.ile(i + 1), jouer: touche.includes(i) && !x.dort, lignes: [x.capitale !== null ? t.capitale(nomDe(m, p, x.capitale)) : x.a < 0 ? t.libre : t.tenue(nomDe(m, p, x.a)), ...(x.dort ? [t.dort] : []), ...(x.brume ? [t.brume(x.brume)] : []), ...(tr.length ? [t.traces(tr.join(", "))] : []), ...w.map((q) => t.poids(nomDe(m, p, q.g), Math.round(q.n)))] }; });
 }
 const Titre = ({ id, children }: { id?: string; children: ReactNode }) => <h2 id={id} className="scroll-mt-4 text-2xl sm:text-3xl">{children}</h2>;
 const Ligne = ({ n, c, children }: { n: Nom; c?: string; children: ReactNode }) => <li className="flex items-start gap-3 leading-snug"><Signe n={n} c={c} className="w-7" /><span className="min-w-0 flex-1 pt-0.5">{children}</span></li>;
 
 export function CarteDuMonde({ m, p, mine = null, touche = [] }: { m: Nu; p: CitesT; mine?: number | null; touche?: readonly number[] }) {
-  return <Carte svg={carteMonde({ ...m, guildes: m.guildes.map((g) => ({ ens: g.ens, pierres: g.pierres })) }, mine)} iles={fiches(m, p, touche)} />;
+  return <Carte svg={carteMonde({ ...m, guildes: m.guildes.map((g) => ({ ens: g.ens, pierres: g.pierres })) }, mine)} forme={`${CARTE_W} / ${CARTE_H}`} iles={fiches(m, p, touche)} />;
 }
 /** Ce que le monde prépare : la saison, l'événement, la mission, le Grondeur, la gêne. */
 export function Commun({ m, p }: { m: Nu; p: CitesT }) {

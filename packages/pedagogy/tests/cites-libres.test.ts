@@ -100,6 +100,7 @@ describe("Le Marché mondial", () => {
   it("une mauvaise route ne fait jamais descendre sous zéro", () => { const s = begin<MarcheState>(marche, 5), p = s.port[0]!, to = ROUTES[p]![0]!; s.stock[p]![0] = 1; s.stock[to]![0] = 15; expect(marche.resolve(s, [mv(0, { bien: 0, vers: to, lots: 1 })], r()).state.ecus[0]).toBe(0); });
 });
 describe("La Grande menace", () => {
+  it("même si tous le harponnent juste, une manche lui ôte au plus une part de sa colère", () => { for (const n of [1, 4, 30]) { const s = begin<MenaceState>(menace, n), o = menace.resolve(s, Array.from({ length: n }, (_, i) => ({ ...mv(i, { act: "harpon" }), strength: 3 })), r()); expect(o.outcome).toBeNull(); expect(o.state.vie).toBeCloseTo(s.max * (1 - s.r.most), 1); } });
   it("son chemin est fixé au départ et montré d'avance, quoi qu'on réponde", () => { const s = begin<MenaceState>(menace, 5), v = menace.view(s, 0); expect(v.chemin).toEqual(s.chemin.slice(0, 3)); const good = menace.resolve(s, [mv(0, { act: "harpon" })], r()).state, bad = menace.resolve(s, [mv(0, { act: "harpon" }, false)], r()).state; expect(good.chemin).toEqual(bad.chemin); expect(menace.view(bad, 0).chemin[0]).toEqual(v.chemin[1]); });
   it("un paravent complet tient ; une île noyée se rallume", () => { const s = begin<MenaceState>(menace, 5, { rules: { shield: 0.1 } }), at = s.chemin[0]![0]; const o = menace.resolve(s, [mv(0, { act: "paravent", at })], r()); expect(o.state.brume[at]).toBe(false); expect(kinds(o.events)).toContain("tenu"); const p = menace.resolve(s, [], r()).state; expect(p.brume[at]).toBe(true); expect(code(() => menace.check(p, 0, { act: "paravent", at }))).toBe("ile-noyee"); expect(kinds(menace.resolve(p, [mv(0, { act: "rallumer", at })], r()).events)).toContain("rallumee"); });
 });
@@ -116,5 +117,9 @@ describe("La Révolution", () => {
 });
 describe("Le Monde vivant", () => {
   it("un champ sans eau sèche ; le sable entre deux forêts reverdit ; le vent épargne l'abrité", () => { const sol = Array.from({ length: 20 }, () => 5); sol[0] = CHAMP; expect(evolue(sol, false)[0]).toBe(SABLE); sol[1] = EAU; expect(evolue(sol, false)[0]).toBe(CHAMP); expect(evolue(sol, true)[0]).toBe(SABLE); sol[5] = VILLAGE; expect(evolue(sol, true)[0]).toBe(CHAMP); sol[11] = SABLE; sol[10] = FORET; sol[12] = FORET; expect(evolue(sol, false)[11]).toBe(FORET); });
+  it("l'équilibre doit durer une manche de plus, sauf à la dernière ; un raté de tous ne le valide pas", () => {
+    const s = { ...begin<VivantState>(vivant, 4), sol: [0, 0, 0, 1, 1, 2, 2, 2, 1, 1, 3, 3, 3, 1, 1, 4, 4, 4, 5, 5], but: [4, 3, 3] as [number, number, number], rounds: 9 } as VivantState, go = (x: VivantState, ok: boolean) => vivant.resolve(x, [mv(0, { at: 15, p: 3 }, ok)], r());
+    const a = go(s, true); expect(a.outcome).toBeNull(); expect(kinds(a.events)).toContain("tient"); expect(vivant.view(a.state, 0).tient).toBe(true); expect(go(a.state, false).outcome).toBeNull(); expect(vivant.resolve(a.state, [mv(0, { at: 16, p: 3 }, true)], r()).outcome?.won).toBe(true); expect(go({ ...s, round: 9 }, true).outcome?.won).toBe(true);
+  });
   it("si personne ne réussit, le monde attend ; la vue annonce la suite", () => { const s = begin<VivantState>(vivant, 4), o = vivant.resolve(s, [mv(0, { at: s.sol.indexOf(SABLE), p: 0 }, false)], r()); expect(o.state.sol).toEqual(s.sol); expect(kinds(o.events)).toContain("monde-attend"); const v = vivant.view(s, 0); for (const x of v.suite) expect(x.en).not.toBe(s.sol[x.at]); });
 });

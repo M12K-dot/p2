@@ -91,7 +91,7 @@ export function etat(v: V, p: CitesT): string[] {
     case "les-classes-de-personnages": { const w = v.world as C.MetiersView, m = w.mine === null ? null : w.metier[w.mine] ?? null; return [...(w.round === 1 ? [e.vote] : [e.lanternes(w.pas, w.but)]), ...(m === null || w.round === 1 ? [] : [e.talents(talents(p, m, w.branche[w.mine!] ?? null))])]; }
     case "les-saisons-du-monde": { const w = v.world as C.SaisonsView, c = C.CYCLE[w.saison]!, me = w.mine, next = w.ordre.slice(w.rang + 1).filter((x) => x >= 0).map((x) => M.saisons[x]!); return [e.saison(M.saisons[w.saison]!, M.travaux[c.double]!.toLowerCase(), M.travaux[c.ferme]!.toLowerCase()), ...(next.length ? [e.suite(next.slice(0, 3).join(", "))] : []), ...(me === null ? [] : [e.reserves(w.pousses[me]!, w.materiaux[me]!, w.maisons[me]!), e.points(w.scores[me]!)])]; }
     case "la-revolution": { const w = v.world as C.RevolutionView; if (w.vote) return [e.vote]; return [e.loi(`${M.genes[w.gene]}. ${p.lois[w.gene]!.replace(/\.$/, "")}`), e.quartiers(w.convaincus, w.quota), e.tourne(w.tourne)]; }
-    case "le-monde-vivant": { const w = v.world as C.VivantView; return [e.but(w.compte.map((n, k) => `${e.buts[k]} ${n}/${w.but[k]}`).join(", ")), e.vent(w.vent)]; }
+    case "le-monde-vivant": { const w = v.world as C.VivantView; return [e.but(w.compte.map((n, k) => `${e.buts[k]} ${n}/${w.but[k]}`).join(", ")), ...(w.tient ? [e.tient] : []), e.vent(w.vent)]; }
     default: return [];
   }
 }

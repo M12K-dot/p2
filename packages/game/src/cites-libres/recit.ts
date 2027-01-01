@@ -103,6 +103,7 @@ function suite(m: CitesModel, e: CitesEvent): Trait[] {
     case "vent": return [{ g: "vent" }, grand(M.vent, "vent", "#3b82b8"), son("vent")];
     case "seche": return [ici(C.sable)];
     case "reverdit": return [ici(C.herbe), son("feuille")];
+    case "tient": return [grand(M.tient, "etoile", "#2f8f6a")];
     case "monde-attend": return [grand(M.attend, "sablier", "#7d6a9c")];
     case "fondee": return [grand(M.fondee, "cle", C.foret), son("bravo")];
     case "chasse": return [grand(M.chassee, "soleil", C.foret), son("bravo")];

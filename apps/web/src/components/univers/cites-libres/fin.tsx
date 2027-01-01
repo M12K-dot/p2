@@ -6,6 +6,8 @@ import { MathText } from "@/components/learning/math-text";
 import { useC } from "@/i18n/cites-client";
 import { cn } from "@/lib/cn";
 import type { MatchView } from "@/server/univers/service";
+import { traceAction } from "@/app/univers/cites-libres/trace";
+import type { Trace } from "@/server/univers/cites/monde";
 import { useAmbiance } from "./ambiance";
 import { Art, Etoile, Joueur, archipel, cover } from "./art";
 import { EQUIPE, campDe } from "./recit";
@@ -13,7 +15,9 @@ import { EQUIPE, campDe } from "./recit";
 const SINCE = "p2-cites-depuis", NULS = new Set(["ponts-egaux"]);
 /** Le bilan : l'aube se lève sur une partie gagnée ; sinon la nuit tombe, et les lampes restent allumées. */
 export function Fin({ v }: { v: MatchView }) {
-  const p = useC(), e = p.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = NULS.has(end.reason), won = me ? end.mine : end.won, [rest, setRest] = useState(false);
+  const p = useC(), e = p.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = NULS.has(end.reason), won = me ? end.mine : end.won, [rest, setRest] = useState(false), [trace, setTrace] = useState<Trace | null>(null), joue = me !== null;
+  // le monde ne dit que ce qui y est vraiment entré
+  useEffect(() => { if (!joue) return; let gone = false; traceAction(v.id).then((x) => { if (!gone) setTrace(x); }, () => {}); return () => { gone = true; }; }, [v.id, joue]);
   const old = rankOf(end.merit.points - end.merit.gained), now = rankOf(end.merit.points), up = !!me && now.rank > old.rank, width = now.to ? Math.max(0, Math.min(100, ((end.merit.points - now.from) / (now.to - now.from)) * 100)) : 100, star = me && (won || !end.results.length) ? me : v.seats[(end.results.find((r) => r.won) ?? end.results[0])?.seat ?? 0]!;
   useEffect(() => {
     a.play(won ? "bravo" : "cloche");
@@ -38,7 +42,7 @@ export function Fin({ v }: { v: MatchView }) {
           <span className="jauge mt-2"><i style={{ width: `${width}%` }} /></span>
           <p className="mt-1.5 text-sm font-bold">{up ? e.rankUp(p.ranks[now.rank]!) : now.to ? p.file.next(now.to - end.merit.points, p.ranks[now.rank + 1]!) : p.file.top}</p>
           {won ? null : <p className="mt-2 leading-snug">{e.loseNote}</p>}</div> : null}
-        {me && v.access !== "CODE" && fiche ? <div className="bloc jade mt-6 mr-2 flex flex-wrap items-center gap-x-5 gap-y-1 px-5 py-3"><p className="min-w-56 flex-1 leading-snug"><b className="block">{p.prep.monde}</b>{fiche.monde}</p><Link href="/univers/cites-libres/monde" className="lien">{e.mondeVoir}</Link></div> : null}
+        {trace && fiche ? <div className="bloc jade mt-6 mr-2 flex flex-wrap items-center gap-x-5 gap-y-1 px-5 py-3" data-trace={trace.k}><p className="min-w-56 flex-1 leading-snug">{trace.k === "fait" ? <><b className="block">{e.monde}</b>{fiche.monde}</> : trace.k === "plein" ? e.mondePlein(trace.max) : trace.k === "sans" ? e.mondeSans : e.mondeRien}</p><Link href={`/univers/cites-libres/${trace.k === "sans" ? "guilde" : "monde"}${trace.portee === "classe" ? "?portee=classe" : ""}`} className="lien">{trace.k === "sans" ? e.mondeChoisir : e.mondeVoir}</Link></div> : null}
         {rest ? <p className="mt-6 bg-[var(--color-soleil-100)] px-4 py-3 font-bold">{e.rest}</p> : null}
         <div className="mt-8 flex flex-wrap gap-4"><Link href={`/univers/cites-libres/${v.mode}`} className="planche !min-h-14 !text-xl" data-suite>{e.again}</Link><Link href="/univers/cites-libres" className="planche indigo !min-h-14">{e.other}</Link></div>
         <div className="mt-10 grid gap-x-10 gap-y-8 lg:grid-cols-2">

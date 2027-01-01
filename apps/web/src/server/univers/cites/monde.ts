@@ -168,6 +168,18 @@ export async function laisserAuMonde(tx: Tx, m: Partie, etat: unknown, now: Date
   }
 }
 
+/** Ce que cette partie a vraiment laissé au monde, pour cet élève : sa trace, rien de plus que ce qu'il a fait. */
+export type Trace = { k: "fait" | "plein" | "rien" | "sans"; portee: Portee; max: number };
+export async function traceDe(userId: string, matchId: string): Promise<Trace | null> {
+  if (!z.uuid().safeParse(matchId).success) return null; const st = await studentOf(userId);
+  return system("trace laissée au monde par l'élève connecté, dans une partie où il était assis").$transaction(async (tx) => {
+    const m = await tx.match.findFirst({ where: { id: matchId, status: "FINISHED", seats: { some: { studentId: userId } }, mode: { universe: { code: "cites-libres" } } }, select: { access: true, classId: true, academicLevelId: true } }); if (!m) return null;
+    const portee: Portee = m.access === "CLASS" && m.classId ? "classe" : "niveau", max = (await reglages(tx)).regles.perDay, d = await tx.freeDeed.findFirst({ where: { matchId, studentId: userId }, select: { gifts: true } }); if (d) return { k: (d.gifts as unknown[]).length ? "fait" : "plein", portee, max };
+    const where: Prisma.FreeWorldWhereInput = portee === "classe" ? { classId: m.classId } : { academicLevelId: m.academicLevelId }, chezLui = portee === "classe" || m.academicLevelId === st.academicLevelId;
+    return { k: chezLui && !(await tx.freeMember.count({ where: { studentId: userId, world: where } })) ? "sans" : "rien", portee, max };
+  });
+}
+
 // ───────── ce que l'élève voit ─────────
 
 export type VueMonde = {

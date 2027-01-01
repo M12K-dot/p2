@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { cites as C } from "@p2/pedagogy/client";
 import { MOTIF } from "@p2/game/src/cites-libres/icones";
 import { useC } from "@/i18n/cites-client";
-import { Blason, Signe, TEINTE } from "./art";
+import { Blason, Signe, TEINTE } from "./signes";
 
 export type EnseigneDite = { ens: C.Enseigne; spec: number; devise: number; appel: number | null };
 /**

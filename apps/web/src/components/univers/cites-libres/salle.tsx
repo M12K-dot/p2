@@ -38,7 +38,7 @@ export function Depart({ v, onDone }: { v: MatchView; onDone: () => void }) {
   useEffect(() => { if (i > last) { onDone(); return; } a.play(i === 0 ? "porte" : i === last ? "cloche" : "bois"); const id = setTimeout(() => setI(i + 1), i === 0 ? 1250 : 620); return () => clearTimeout(id); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = [...v.seats].sort((x, y) => Number(y.me) - Number(x.me)).slice(0, 6);
   return (
-    <div className="plateau fixed inset-0 z-50 grid place-items-center overflow-hidden px-4 text-center" onClick={onDone}>
+    <div className="cites !min-h-0 fixed inset-0 z-50 grid place-items-center overflow-hidden px-4 text-center" onClick={onDone}>
       <div>
         <p className="decoupe encre text-[clamp(2rem,9vw,4.4rem)]">{v.modeName}</p>
         <ul className="mt-4 flex justify-center">{show.map((x) => <li key={x.i} className="-mx-1 w-20 sm:w-28"><Joueur look={x.look} camp={v.teams ? x.team : undefined} /></li>)}</ul>

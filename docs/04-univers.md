@@ -91,6 +91,30 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
+## Les Cités Libres
+
+Un archipel au-dessus des nuages : six cités, des ponts, et un monde qui garde sa mémoire d'une semaine à l'autre. Quinze modes.
+
+- **Règles** : `packages/pedagogy/src/univers/cites-libres`, un fichier par mode. `commun.ts` porte ce qu'ils partagent, `monde.ts` le monde
+  qui dure. `monde.ts` est pur : il naît d'une graine, et `avancer` ferme une semaine. La base ne fait que garder son état.
+- **Le monde en base** : migration `20261228000014_cites_libres` (`free_worlds`, `free_members`, `free_deeds`, `free_ballots`, toutes sous RLS :
+  un élève n'y lit que ses propres lignes, seul l'administrateur écrit, le reste passe par le serveur). Un monde par niveau, d'autres s'ouvrent quand il est plein, et un par
+  classe. Aucune tâche planifiée : le monde se met à l'heure à la première visite. Au-delà de six semaines sans visite, il a dormi et rien ne s'est perdu.
+- **Une partie et le monde** : `regardPour` donne au mode ce qu'il lit du monde (enseignes, îles, saison) ; `laisserAuMonde` y pose ce que la partie a
+  gagné, une seule fois, et seulement si l'élève a réussi. Au plus quatre parties par jour comptent. Une partie avec un code ne touche jamais le monde.
+- **Actions d'élève** : `apps/web/src/server/univers/cites/monde.ts`. Aucune ne reçoit d'identifiant : le service retrouve l'élève, son monde et sa cité.
+  Les votes sont secrets, même pour l'enseignant. Nom, blason et devise se composent avec les listes du jeu : rien ne se tape.
+- **Scènes** : `packages/game/src/cites-libres`. Un `Plan` dit tout ce qui se voit, `scene.ts` ne fait que l'animer, `raconter` est pur.
+  Photos sans navigateur, depuis `packages/game` : `npx tsx dev/cites/banc.mts <dossier> tous 390x330 3`, et les vraies scènes Phaser dans Node :
+  `BANC_RECIT=1 BANC_RATE=moi npx tsx dev/cites/phaser.mts <dossier> la-guilde`.
+- **Pages** : `apps/web/src/app/univers/cites-libres` (accueil, mode, passeport, monde, guilde), `/enseignant/parties/cites`, `/admin/univers/cites-libres`
+  (réglages du monde, et la pause des vacances). Le monde et la guilde marchent sans JavaScript.
+- **Réponse ratée** : rien ne part, rien ne se perd. Un guerrier allié attend qu'un élève de son camp réussisse. Le Grondeur suit un chemin affiché à
+  l'avance, jamais une réponse. Au Monde vivant, si personne ne réussit, le monde attend. Essais : `packages/pedagogy/tests/cites-libres-rate.test.ts`.
+- **Équilibre** : `npx tsx tests/cites-equilibre.ts`, depuis `packages/pedagogy`. Le monde sur seize semaines : `tests/cites-monde.test.ts`.
+- **Essais** : `apps/web/tests/cites-monde.test.ts` (le monde et les droits), `cites-libres.test.ts` (chaque mode par le service),
+  `cites-libres-ecrans.test.ts` (l'écran joué au doigt), `packages/game/tests/cites-libres.test.ts` (textes jamais coupés), `e2e/18-cites-libres.mjs`.
+
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.

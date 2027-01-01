@@ -10,7 +10,7 @@ import { voisines } from "./carte";
 import { carnet, cent, charge, finCommune, mains, mieux, mot, nombre, noter, sujets, val, type Apport, type Carnet, type Sujet } from "./commun";
 
 export const MenaceRules = z.object({
-  rounds: z.int().min(5).max(16).default(9), shortRounds: z.int().min(4).max(10).default(6), life: z.number().min(0.2).max(2).default(0.43), shield: z.number().min(0.1).max(1.5).default(0.25), lit: z.number().min(0).max(1).default(0.2), lost: z.int().min(3).max(12).default(7), ahead: z.int().min(1).max(4).default(3), rage: z.number().min(0).max(1).default(0.45),
+  rounds: z.int().min(5).max(16).default(9), shortRounds: z.int().min(4).max(10).default(6), life: z.number().min(0.2).max(2).default(0.43), shield: z.number().min(0.1).max(1.5).default(0.25), lit: z.number().min(0).max(1).default(0.2), lost: z.int().min(3).max(12).default(7), ahead: z.int().min(1).max(4).default(3), rage: z.number().min(0).max(1).default(0.45), /** Part de colère qu'une manche peut lui ôter, au plus : même à trente, il ne part pas d'un coup. */ most: z.number().min(0.1).max(1).default(0.4),
 });
 type R = z.infer<typeof MenaceRules>;
 export const LARGE = 4, HAUT = 3, PLACES = LARGE * HAUT;
@@ -40,7 +40,7 @@ export const menace: Engine<MenaceState, MenaceChoice, MenaceView, R> = {
     const s = clone(prev), ev: Ev[] = [], need = besoin(s); noter(s.c, moves, () => true, ev); const ok = moves.filter((m) => m.choice && hit(m)), lights = allumees(s); let dmg = 0;
     for (const m of ok) { const c = m.choice!; if (c.act === "harpon") { const n = val(m) * (1 + s.r.lit * lights); dmg += n; ev.push({ k: "harpon", s: m.seat, n: cent(n) }); } else if (c.act === "paravent") { s.paravent[c.at] = cent(Math.min(need, s.paravent[c.at]! + val(m))); ev.push({ k: "paravent", s: m.seat, t: c.at }); } else { s.relance[c.at] = cent(s.relance[c.at]! + val(m)); ev.push({ k: "etincelle", s: m.seat, t: c.at }); } }
     s.brume.forEach((b, x) => { if (b && s.relance[x]! >= need) { s.brume[x] = false; s.relance[x] = 0; ev.push({ k: "rallumee", t: x }); } });
-    if (dmg) { s.vie = cent(Math.max(0, s.vie - dmg)); ev.push({ k: "blesse", n: cent(dmg) }); }
+    if (dmg) { dmg = Math.min(dmg, s.max * s.r.most); s.vie = cent(Math.max(0, s.vie - dmg)); ev.push({ k: "blesse", n: cent(dmg) }); }
     if (s.vie <= 0) return { state: s, events: [...ev, { k: "chasse" }], outcome: finCommune(s.c, true, "menace-chassee", () => s.brume.filter(Boolean).length <= 2) };
     for (const t of vise(s)) { if (s.brume[t]) continue; if (s.paravent[t]! >= need) ev.push({ k: "tenu", t }); else { s.brume[t] = true; s.relance[t] = 0; ev.push({ k: "noyee", t }); } s.paravent[t] = 0; }
     if (!s.gronde && s.vie <= s.max * s.r.rage) { s.gronde = true; ev.push({ k: "gronde" }); }

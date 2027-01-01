@@ -35,7 +35,7 @@ export function narrate(v: MatchView, events: Ev[], p: CitesT, avant: Pick<Match
       case "tache": case "tache-finie": { const q = (w as unknown as C.MissionsView).taches?.[t]; return q ? (x.k === "tache" ? e.tache(a, M.taches[q.genre]!.toLowerCase()) : e.finie(M.taches[q.genre]!.toLowerCase())) : null; } case "elan": return e.elan; case "etape": return e.etape(n);
       case "nouvelle-loi": return e.nouvelle(M.nouvelles[n]!.toLowerCase()); case "gene": return e.gene(M.genes[n]!.toLowerCase()); case "touche-juste": case "parle": return e.argument(a, M.args[n]!.toLowerCase(), x.k === "touche-juste"); case "convaincu": return e.convaincu(t + 1); case "loi-tombe": return e.tombe(M.genes[n]!); case "girouette": return e.girouette;
       case "seme": return e.seme(a, n); case "recolte": return e.recolte(a, n); case "batit": return e.batit(a, n); case "saison": return e.saison(M.saisons[n]!);
-      case "projet": return e.projet(a, M.projets[n]!.toLowerCase(), P()); case "fait": return e.fait(M.projets[n]!.toLowerCase(), P()); case "vent": return e.souffle; case "seche": return e.seche(P()); case "reverdit": return e.reverdit(P()); case "monde-attend": return e.attend;
+      case "projet": return e.projet(a, M.projets[n]!.toLowerCase(), P()); case "fait": return e.fait(M.projets[n]!.toLowerCase(), P()); case "vent": return e.souffle; case "seche": return e.seche(P()); case "reverdit": return e.reverdit(P()); case "monde-attend": return e.attend; case "tient": return e.tient;
       default: return null;
     }
   };

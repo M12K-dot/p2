@@ -66,7 +66,7 @@ export abstract class SceneVolume<M extends Modele = Modele, Son extends string 
     if (best !== this.accroche && best !== null && this.sonAccroche) this.o.sound(this.sonAccroche); this.accroche = best; return best;
   }
   play(faits: Fait[], next: M): Promise<void> {
-    this.vu = ""; this.file = this.file.then(async () => { this.ph = "recit"; this.viseur = null; try { await this.raconte(faits, next); } finally { this.m = next; this.libre = false; this.an.ralentit(1, 1); this.apres(faits); if (!faits.some((e) => e.k === "fin")) { this.accroche = null; this.ph = "attente"; this.pose(); } } }).catch((e) => { console.error(e); this.m = next; }); return this.file;
+    this.vu = ""; this.file = this.file.then(async () => { this.ph = "recit"; this.viseur = null; try { await this.raconte(faits, next); } finally { this.m = next; this.libre = false; this.an.ralentit(1, 1); this.apres(faits); if ((this.ph as Phase) !== "fin" && !faits.some((e) => e.k === "fin")) { this.accroche = null; this.ph = "attente"; this.pose(); } } }).catch((e) => { console.error(e); this.m = next; }); return this.file;
   }
   /** Juste après un récit, avant de ranger. */
   protected apres(_faits: Fait[]): void {}

@@ -9,11 +9,11 @@ const a = new Vector3(), b = new Vector3(), c = new Vector3(), Q = new Quaternio
 /** Fourches de la fronde, dans son repère. */
 export const FOURCHES = [new Vector3(-0.062, 0.166, 0), new Vector3(0.062, 0.166, 0)];
 /** Le visage et les couleurs d'un élève, d'après son agent dessiné. */
-export function tenueDe(look: AgentLook, cm: Commun, fin: boolean) {
-  const [v, l] = VESTE[look.outfit % 5]!, e = look.eyes % 4, mk = look.mark % 5; return { matiere: matiere(cm, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(l), new Color(PEAU[look.skin % 4])] }), tete: ["tete", `yeux-${e === 1 ? 1 : e === 3 ? 3 : 0}`, ...(mk ? [`marque-${mk}`] : []), `cheveux-${look.hair % 8}`] };
+export function tenueDe(look: AgentLook, cm: Commun, fin: boolean, camp?: readonly [string, string]) {
+  const [v, l] = camp ?? VESTE[look.outfit % 5]!, e = look.eyes % 4, mk = look.mark % 5; return { matiere: matiere(cm, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(l), new Color(PEAU[look.skin % 4])] }), tete: ["tete", `yeux-${e === 1 ? 1 : e === 3 ? 3 : 0}`, ...(mk ? [`marque-${mk}`] : []), `cheveux-${look.hair % 8}`] };
 }
 /** Un élève de La Classe Furtive, sans rien en main. */
-export class Eleve extends Personnage { readonly mat: MeshStandardMaterial; constructor(p: Pieces, look: AgentLook, cm: Commun, fin: boolean, readonly i: number, postures?: Record<string, Posture>) { const t = tenueDe(look, cm, fin); super({ pieces: p, matiere: t.matiere, tete: t.tete, sourire: "rire", phase: i * 1.7, postures }); this.mat = t.matiere; } override detruit() { super.detruit(); this.mat.dispose(); } }
+export class Eleve extends Personnage { readonly mat: MeshStandardMaterial; constructor(p: Pieces, look: AgentLook, cm: Commun, fin: boolean, readonly i: number, postures?: Record<string, Posture>, camp?: readonly [string, string]) { const t = tenueDe(look, cm, fin, camp); super({ pieces: p, matiere: t.matiere, tete: t.tete, sourire: "rire", phase: i * 1.7, postures }); this.mat = t.matiere; } override detruit() { super.detruit(); this.mat.dispose(); } }
 
 export type Humeur = "pret" | "tir" | "rate" | "abri" | "terre" | "joie" | "triste";
 /** Un élève qui tient une fronde : la main gauche porte la fourche, la droite tend la poche. */

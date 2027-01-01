@@ -16,7 +16,7 @@ export const catalogue = async (u: string) => ((await import(`../src/${u}-3d/ind
 export const fichier = (u: string, f: string) => new URL(`../../../apps/web/public/univers-3d/${u}/${f}`, import.meta.url);
 export const ouvre = (f: URL | string): Promise<Pieces> => { const b = readFileSync(f); return lire(new Uint8Array(b).buffer); };
 const sujets: Record<string, string> = { MATH: "Maths", FRENCH: "Français", SCIENCE: "Sciences", HISTORY: "Histoire", ENGLISH: "Anglais", CIVICS: "Civisme" };
-export const THEMES: Topic[] = Object.keys(sujets).flatMap((s) => [1, 2, 3].map((k) => ({ id: `c:${s}${k}`, subject: s, label: `Chapitre ${k}`, shapes: ["calculer"] })));
+export const THEMES: Topic[] = Object.keys(sujets).flatMap((s) => [1, 2, 3].map((k) => ({ id: `c:${s}${k}`, subject: s, label: `Chapitre ${k}`, shapes: ["ranger", "ordonner", "regler", "calculer", "construire"] })));
 export type Regles = { N?: number; graine?: number; variante?: string; semaine?: number; court?: boolean };
 /** Une partie du vrai moteur : soi au siège 0, des guerriers de l'arène ailleurs. */
 export function partie(code: string, mode: string, o: Regles = {}) {
@@ -31,7 +31,8 @@ export function partie(code: string, mode: string, o: Regles = {}) {
 export async function monteAuBanc(u: string, mode: string, m: Modele, [w, h]: [number, number], niv: Niveau, dir: string) {
   const c = await catalogue(u), x = c.modes[mode]!(m), packs: Record<string, Pieces> = {}; for (const [role, nom] of Object.entries(x.charge)) packs[role] = await ouvre(fichier(u, c.fichiers[nom]!));
   const el = canvas(w, h), rd = new Rendu(el as never, REGLAGES[niv]); let places: Place[] = []; const s: SceneVolume = x.scene(rd, packs, m, { reduced: E.REDUIT === "1", sound: (n) => E.SONS && console.log("son", n), onImage: (p) => { places = p; }, annonce: (a: Annonce) => E.SONS && console.log("dit", a.sorte, a.n ?? "", Math.round(a.x), Math.round(a.y)), onRepli() {} }); s.resize(w, h);
-  const tic = async (sec: number, dt = 1 / 30) => { for (let t = 0; t < sec; t += dt) { s.avance(dt); for (let i = 0; i < 6; i++) await null; } };
+  // on ne dessine que la dernière image d'une attente : la scène avance pareil, le banc va dix fois plus vite
+  const dessine = rd.image.bind(rd); let muet = false; rd.image = ((...a: Parameters<typeof dessine>) => { if (!muet) dessine(...a); }) as typeof rd.image; const tic = async (sec: number, dt = 1 / 30) => { for (let t = 0; t < sec; t += dt) { muet = t + dt < sec; s.avance(dt); muet = false; for (let i = 0; i < 6; i++) await null; } };
   const photo = (nom: string) => { stats.calls = stats.tris = 0; s.avance(1 / 60); writeFileSync(`${dir}/${nom}.png`, png(el)); if (E.PLACES) writeFileSync(`${dir}/${nom}.json`, JSON.stringify(places.map((q) => ({ ...q, x: q.x / w, y: q.y / h, r: q.r / h })))); console.log(nom, "appels", stats.calls, "triangles", Math.round(stats.tris)); };
   return { s, tic, photo, places: () => places };
 }

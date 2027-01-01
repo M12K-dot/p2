@@ -5,6 +5,7 @@ import { CLUE, FOLDER, NOISE, ROOM_ART, SHAPE_ICON, SHARD, STAR, flagSvg, shield
 import { DUMMIES, HATCH, SPRING, dummySvg } from "@p2/game/src/furtive/dummies";
 import { PAPER as P, at, cut, disc, flat, line, splat, svg } from "@p2/game/src/furtive/paper";
 import { cn } from "@/lib/cn";
+import { PIECE_NEUF, VIGNETTE_NEUF } from "./art-neuf";
 
 /** Dessins de l'univers, en SVG dans la page. Toutes les chaînes viennent de notre code, jamais d'un joueur. */
 export function Art({ svg: s, className, style }: { svg: string; className?: string; style?: CSSProperties }) {
@@ -40,6 +41,7 @@ export const VIGNETTE: Record<string, string> = {
   "les-deux-camps": svg(W, H, flat("M0 0H160V120H0Z", P.prune) + flat("M80 -6 146 120H14Z", P.jaune) + line("M80 20V96", P.encre, 7) + cut("M58 96H102L108 106H52Z", P.rouge, 2) + at(80, 26, cut("M-58 -3 58 -3 58 3 -58 3Z", P.encre, 2), { r: -9 }) + line("M23 35 12 62M23 35 34 62M137 17 126 44M137 17 148 44", P.encre, 1.5) + at(4, 50, maskBody(0), { s: 0.5 }) + at(118, 32, maskBody(1), { s: 0.5 })),
   "la-mission-secrete": svg(W, H, at(0, 0, ROOM_ART.bibliotheque, { s: 1.08 }) + head(L(4, 0, 1, 0), 22, 42, 0.68) + cut("M84 64 146 56 152 98 90 106Z", P.blanc, 3) + flat("M84 64 146 56 120 84Z", P.kraft) + cut(disc(120, 82, 9, 9, 4, 11), P.rouge, 1.5) + flat("M116 82 120 78 124 82 120 87Z", P.jaune)),
   infiltration: svg(W, H, flat("M0 0H160V120H0Z", P.nuit) + flat(disc(132, 22, 13, 13, 4, 14), P.jaune) + flat(disc(138, 19, 11, 11, 2, 12), P.nuit) + flat("M62 58 -6 34V108Z", P.jaune, 0.9) + at(58, 28, guardBody, { s: 0.95 }) + head(L(7, 0, 2, 0), 2, 62, 0.42) + at(118, 74, FOLDER.replace(/^<svg[^>]*>|<\/svg>$/g, ""), { s: 0.6 }) + flat("M0 108H160V120H0Z", P.prune)),
+  ...VIGNETTE_NEUF,
 };
 /** Pièces gagnées, sur l'étagère du dossier. */
 export const PIECE: Record<string, string> = {
@@ -47,6 +49,7 @@ export const PIECE: Record<string, string> = {
   "les-deux-camps": svg(60, 60, at(3, 3, maskBody(1), { s: 0.68 })), "la-mission-secrete": svg(60, 60, cut("M6 16H54V48H6Z", P.blanc, 2) + flat("M6 16H54L30 36Z", P.kraft) + cut(disc(30, 34, 7, 7, 3, 10), P.rouge, 1)), infiltration: svg(60, 60, at(2, 6, FOLDER.replace(/^<svg[^>]*>|<\/svg>$/g, ""), { s: 0.86 })),
   "cible-0": svg(60, 60, cut(disc(30, 30, 23, 23, 4, 16), P.jade, 2.5) + flat(disc(30, 30, 17, 17, 6, 14), P.blanc) + flat("M30 15 36 30H24Z", P.rouge) + flat("M30 45 24 30H36Z", P.encre)), "cible-1": svg(60, 60, cut("M10 44C14 36 12 14 30 12 48 14 46 36 50 44Z", P.rouge, 2.5) + cut("M6 42H54V49H6Z", P.encre, 1.5) + flat(disc(30, 52, 5, 5, 2, 8), P.jaune) + flat("M26 6H34V13H26Z", P.encre)),
   "cible-2": svg(60, 60, cut("M8 40 40 8 50 18 18 50Z", P.blanc, 2.5) + flat("M8 40 18 50 12 54 4 46Z", P.kraft)), "cible-3": svg(60, 60, cut("M8 24 26 26 50 10V52L26 36 8 38Z", P.jade, 2.5) + flat("M44 14 50 10V52L44 48Z", P.fonce) + flat("M4 20H9V42H4Z", P.encre)),
+  ...PIECE_NEUF,
 };
 
 /** Le toit de l'annexe, au-dessus des fenêtres. */

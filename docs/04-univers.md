@@ -4,8 +4,10 @@
 
 - **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
-- **Univers ouverts** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
-  La Mission Secrète, Infiltration.
+- **Univers ouverts** : La Classe Furtive, ses quinze modes. Six depuis le 27 décembre 2026 : La Cible, Les Défenses, Classe contre
+  classe, Les Deux Camps, La Mission Secrète, Infiltration. Neuf depuis le 1er janvier 2027 : La Traque, Protection du Professeur,
+  Opération Île, Examen Impossible, Élève Traître, Dernier Survivant, Conseil des Élites, Vol des Notes, Bataille Générale. Les moteurs
+  de ces neuf sont dans `univers/furtif/`. Dans Élève Traître, le bilan dit à l'élève « c'était toi », liste ses sabotages et les votes.
   Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les Cent Cartes, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 - **L'Âge de l'Étincelle** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
@@ -21,6 +23,15 @@
   serveur dans `apps/web/src/server/univers/barrieres`, réglages en base. Essais : `univers-academie`, `univers-barrieres` et
   `univers-academie-textes`, scénarios `17-academie.mjs` et `18-barrieres.mjs`. Ouverture : migrations `20261228040001` à `05`, puis
   `academie-au-deploiement.ts`. Retour de ces migrations : `packages/db/prisma/retours/20261228040000_loi_barrieres.sql`.
+
+- **Le Royaume des Règles** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/royaume-des-regles`,
+  scènes et sons dans `packages/game/src/royaume-des-regles`, écrans dans `apps/web/src/components/univers/royaume-des-regles`, textes dans
+  `apps/web/src/i18n/royaume*.ts`. Certains modes partent d'affirmations tirées des exercices publiés (`facts` dans `moteur.ts`,
+  `server/univers/affirmations.ts`). Le Grand tournoi des jeux ouvre de vrais modes : en ajouter un se fait dans `EPREUVES` (`tournoi.ts`).
+  Essais : `royaume`, `royaume-des-regles`, `royaume-ecrans`, scénario `24-royaume-des-regles.mjs`. Ouverture : aucune migration,
+  `royaume-au-deploiement.ts`.
+- **Le Grand Comptoir** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/grand-comptoir`,
+  scènes dans `packages/game/src/grand-comptoir`, refus dans `apps/web/src/server/univers/refus-comptoir.ts`. Le détail est plus bas.
 
 ## Une partie
 
@@ -63,6 +74,8 @@ enregistrement crée une version ; les parties commencées gardent la leur, et o
 1. Écrire son moteur dans `packages/pedagogy/src/univers` : `setup`, `view`, `check`, `demand`, `resolve`, `bot`, bornes des règles.
 2. Le déclarer construit dans le catalogue et ajouter ses essais (`tests/univers.test.ts` : gagner, perdre, reprendre, variantes).
 3. Dessiner sa scène dans `packages/game/src/<univers>` et la regarder dans le banc (`npm -w @p2/game run dev`).
+   Sans navigateur : `packages/game/dev/banc/furtif.mts` photographie une scène, `furtif-essai.mts` joue des parties entières et
+   montre les erreurs que le jeu cacherait.
 4. Ajouter ses textes français et anglais dans `apps/web/src/i18n/univers.ts`, ses choix et son récit dans les composants de l'univers.
 5. Relancer les essais du serveur (`apps/web/tests/univers.test.ts`) et le parcours `e2e/16-univers.mjs`.
 
@@ -115,6 +128,40 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
+## Le Grand Comptoir
+
+Quinze modes dans une maison de commerce imprimée comme un billet de banque : la place (Capital initial, Marché fluctuant,
+Investissement risqué, Grand jeu financier), les guichets (Dette, Banque, Contrat dangereux, Dernier solvable), la salle des ventes
+(Vente aux enchères, Double ou rien, Course au million, Marché noir), l'arrière-cour (Jeu des allumettes, Travail forcé, Crise économique).
+
+- **Jetons** : ils ne vivent que le temps d'une partie. Rien ne s'achète, ne se revend ni ne se garde ; aucun tirage ne décide d'un
+  gain. La réponse décide, et le hasard ne sert qu'à varier le départ (cours, caisses, clauses), annoncé avant le choix.
+- **Règles** : `packages/pedagogy/src/univers/grand-comptoir`, un fichier par mode, tous bâtis par `jeu()` (`commun.ts`).
+- **Réponse ratée** : rien ne part, rien n'est pris à personne. Ce qu'elle coûte est à soi, et la fiche du mode le dit : une part de
+  sa mise (Capital, Vente, Investissement), ce qui n'était pas à l'abri (Million, Double ou rien), sa facture (Dernier solvable).
+  `camp` : la salle entière dans la Crise et en Cordée, personne ailleurs. Quand aucun élève ne réussit, l'écran le dit (`retenue`).
+- **Scènes** : `packages/game/src/grand-comptoir`. Une scène est une fonction pure (`planche.ts`), la presse (`presse.ts`) la pose avec
+  Phaser. Les regarder sans navigateur : `packages/game/dev/grand-comptoir/scenes.mts`. Images fixes : `vignettes.ts`, dessinées par le code.
+- **Pages et textes** : `apps/web/src/components/univers/grand-comptoir`, `apps/web/src/i18n/comptoir*.ts`, refus dans `refus-comptoir.ts`.
+- **Essais** : `packages/pedagogy/tests/grand-comptoir.test.ts`, `packages/game/tests/grand-comptoir.test.ts`, dans `apps/web/tests`
+  `grand-comptoir.test.ts` (service), `-ecrans` (joué au doigt), `-recit` (textes), et `e2e/18-grand-comptoir.mjs`.
+  `COMPTOIR=mode1,mode2` n'en joue qu'une partie.
+## Le Grand Plateau
+
+Quinze jeux de territoire sur un jardin de sable : on pose des pierres, le vieux Socle joue en face.
+
+- **Règles** : `packages/pedagogy/src/univers/grand-plateau`, un fichier par mode. `plan.ts` dit quelles cases existent et se touchent :
+  le serveur arbitre et la scène dessine avec les mêmes fonctions. Le Grand maître du territoire enchaîne les vrais moteurs des autres modes.
+- **Scènes** : `packages/game/src/grand-plateau`. Les images fixes des pages (`vues.ts`) utilisent les mêmes dessins.
+  Photos sans navigateur : `npx tsx dev/plateau/scenes.mts <dossier> tous 390x330`, depuis `packages/game`.
+- **Pages et textes** : `apps/web/src/components/univers/grand-plateau`, `apps/web/src/i18n/plateau*.ts`. `choix.ts` transforme un
+  toucher en coup, `recit.ts` raconte la manche en phrases.
+- **Réponse ratée** : rien ne se pose, rien n'est pris, personne ne marque, même un sommet déjà tenu. Ce qui avance quand même est
+  le prix du mode : le sable du sablier, la marée, le coup du vieux Socle. Essais : `packages/pedagogy/tests/grand-plateau-rate.test.ts`.
+- **Équilibre** : `npx tsx tests/plateau-equilibre.ts [mode] [parties]`, depuis `packages/pedagogy`.
+- **Essais** : `apps/web/tests/grand-plateau.test.ts` (service), `grand-plateau-ecrans.test.ts` (l'écran joué au doigt),
+  `e2e/18-grand-plateau.mjs`.
+
 ## Les Cent Cartes
 
 Quinze modes de mémoire et de réflexes dans une case couverte de perles, avec Tala le touraco qui lit les cartes : la salle des
@@ -148,3 +195,6 @@ surprise) et la grande natte (Bataille des cartes, Champion contre tous, Grand K
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.
 Sauvegarder la base avant. Un univers de plus sans migration : `trois-epreuves-au-deploiement.ts` sert de modèle, à brancher au build
 le temps d'un envoi, puis à retirer.
+
+Envoyer le code n'ouvre aucun mode : un mode nouvellement construit attend `seedUnivers`, qui lui donne sa première version de
+règles, puis son ouverture dans l'administration ou `publishUnivers`.

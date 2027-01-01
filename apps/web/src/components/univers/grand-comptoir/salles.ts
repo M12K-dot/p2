@@ -7,3 +7,5 @@ export const SALLES = [
 ] as const satisfies readonly (readonly [string, readonly string[]])[];
 /** Ce que coûte une réponse ratée, mode par mode : rien, une part de sa mise, ou ce qui n'était pas à l'abri. */
 export const MISE = new Set<string>(["le-capital-initial", "la-vente-aux-encheres", "l-investissement-risque"]), VERROU = new Set<string>(["la-course-au-million", "la-double-ou-rien"]);
+/** La phrase de la fiche qui dit ce que coûte une réponse ratée. */
+export const rateDe = (mode: string): "rate" | "rateMise" | "rateVerrou" | "rateFacture" => (MISE.has(mode) ? "rateMise" : VERROU.has(mode) ? "rateVerrou" : mode === "le-dernier-solvable" ? "rateFacture" : "rate");

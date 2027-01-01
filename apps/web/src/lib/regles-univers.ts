@@ -15,6 +15,19 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  "grand-comptoir": {
+    depart: "Jetons au départ", taux: "Rapport d'un étal, en %", etage: "Rapport en plus par étage, en %", perte: "Part de la mise perdue sur un raté, en %", prime: "Points par étal ouvert", vogue: "Multiplicateur du sujet en vogue",
+    ventes: "Ventes, partie complète", shortVentes: "Ventes, partie courte", v1: "Valeur d'une caisse facile", v2: "Valeur d'une caisse moyenne", v3: "Valeur d'une caisse difficile", petite: "Petite caisse, en jetons, ou allumettes de la petite table", porteur: "Prix du porteur",
+    travees: "Planches du pont, partie complète", shortTravees: "Planches du pont, partie courte", pas1: "Dette pour une planche", pas2: "Dette pour deux planches", pas3: "Dette pour trois planches", rembourse: "Dette effacée par remboursement", poids: "Dette ajoutée à chaque manche",
+    barge: "Gain de la barge", voilier: "Trésor du voilier, par joueur", navire: "Gain du grand navire", equipage: "Part de la salle qui fait partir le grand navire", mise: "Jetons perdus sur un raté (voilier ; le double au navire)", vent: "Multiplicateur du bateau poussé par le vent",
+    cours: "Cours de départ", chute: "Baisse du cours par caisse vendue", rarete: "Hausse d'une matière que personne ne vend", plancher: "Cours le plus bas", plafond: "Cours le plus haut", depot: "Caisses gardées par matière", caravane: "Multiplicateur de la caravane",
+    ardoise: "Ardoise, partie complète", shortArdoise: "Ardoise, partie courte", outil: "Paie en plus par outil", outils: "Outils au plus", corde: "Remontée par corde tendue", cordee: "Ardoise de chacun en cordée, en %",
+    tours: "Tours, partie complète", shortTours: "Tours, partie courte", poche: "Somme de départ d'un projet", rendement: "Rendement d'un projet, en %", prepare: "Rendement en plus d'un projet préparé, en %", seul: "Gain d'un projet sans banque", guichet: "Jetons d'un guichet bien tenu",
+    grande: "Allumettes de la grande table", maison: "Part de coups justes de la maison", faux: "Billets qui mentent, en %", fauxPlus: "Billets qui mentent, variante Faussaires, en %", main: "Billets en main au départ", achats: "Caisses à acheter", haut: "Palier où les questions durcissent",
+    pose: "Première pose de la pile", poseTriple: "Première pose, variante qui triple", court: "Valeur d'un contrat court", long: "Valeur d'un contrat long", amende: "Coût d'un contrat piégé signé", pieges: "Contrats piégés, en %",
+    pilier: "Solidité de départ d'un pilier, par joueur", soutien: "Solidité rendue par un soutien", crue: "Force de la crue, partie complète", shortCrue: "Force de la crue, partie courte", abri: "Jetons mis à l'abri", merite: "Points par soutien", guerrier: "Poids d'un guerrier de l'arène",
+    reserve: "Réserve au départ", facture: "Première facture", hausse: "Hausse de la facture à chaque manche", surplus: "Réserve gagnée à l'effort", rachat: "Dette rachetée par bonne réponse", parts: "Parts de sa maison au départ", lot: "Parts échangées au plus par ordre", paie: "Jetons gagnés en travaillant", elan: "Hausse du cours par travail réussi", nouvelle: "Force d'une nouvelle annoncée", trimestre: "Manches par trimestre", dividende: "Dividende, en % du cours",
+  },
   selection: {
     rooms: "Salles, partie complète", shortRooms: "Salles, partie courte", turns: "Tours avant le gong", pass: "Ego d'une passe", parry: "Ego d'une parade", dare: "Ego d'une provocation",
     head: "Cibles déjà tombées en partie courte", streak: "Réussites de suite pour enflammer le ballon", armoured: "Cibles blindées", extra: "Cibles du deuxième mur pour le troisième anneau",

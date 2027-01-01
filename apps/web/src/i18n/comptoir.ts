@@ -13,7 +13,7 @@ export const comptoirFr = {
   rangs: ["Coursier", "Apprenti", "Commis", "Courtier", "Négociant", "Maître du Comptoir", "Grand Argentier"] as L,
   jetons: "Les jetons de cuivre ne servent que le temps d'une partie. Ils ne s'achètent pas, ne se revendent pas et ne se gardent pas.",
   hall: {
-    bonjour: (n: string) => `Bonjour, ${n}.`, choisis: "Quelle affaire aujourd'hui ?", retour: "Tous les univers", encours: "Affaires en cours", reprendre: "Reprendre", attendent: "On t'attend", classe: (c: string) => `Partie de ${c}`, niveau: (n: number) => `${n} joueur${s(n)} déjà là`, entrer: "Entrer", joue: (n: number, w: number) => (n ? `${n} partie${s(n)}, ${w} gagnée${s(w)}` : "Jamais joué"), registre: "Ton registre", histoire: "Revoir l'histoire", son: "Son",
+    bonjour: (n: string) => `Bonjour, ${n}.`, choisis: "Quelle affaire aujourd'hui ?", retour: "Tous les univers", encours: "Affaires en cours", reprendre: "Reprendre", attendent: "On t'attend", classe: (c: string) => `Partie de ${c}`, niveau: (n: number) => `${n} joueur${s(n)} déjà là`, entrer: "Entrer", joue: (n: number, w: number) => (n ? `${n} partie${s(n)}, ${w} gagnée${s(w)}` : "Jamais joué"), registre: "Ton registre", histoire: "Revoir l'histoire", son: "Son", code: "Un code ?", codeNom: "Code de la partie",
     salles: { place: ["La place", "Placer, vendre, voir venir."], guichets: ["Les guichets", "Prêter, emprunter, signer."], salle: ["La salle des ventes", "Miser sur ce qu'on sait."], cour: ["L'arrière-cour", "Compter, tenir, remonter."] } as Record<string, readonly [string, string]>,
   },
   histoire: [
@@ -71,7 +71,7 @@ export const comptoirEn: ComptoirTexte = {
   rangs: ["Runner", "Apprentice", "Clerk", "Broker", "Merchant", "Master of the House", "Grand Treasurer"],
   jetons: "Copper tokens only exist while a game lasts. They can't be bought, sold or kept.",
   hall: {
-    bonjour: (n) => `Hello, ${n}.`, choisis: "What's today's business?", retour: "All universes", encours: "Games in progress", reprendre: "Resume", attendent: "They're waiting for you", classe: (c) => `${c}'s game`, niveau: (n) => `${n} player${pl(n)} already here`, entrer: "Join", joue: (n, w) => (n ? `${n} game${pl(n)}, ${w} won` : "Never played"), registre: "Your ledger", histoire: "Watch the story again", son: "Sound",
+    bonjour: (n) => `Hello, ${n}.`, choisis: "What's today's business?", retour: "All universes", encours: "Games in progress", reprendre: "Resume", attendent: "They're waiting for you", classe: (c) => `${c}'s game`, niveau: (n) => `${n} player${pl(n)} already here`, entrer: "Join", joue: (n, w) => (n ? `${n} game${pl(n)}, ${w} won` : "Never played"), registre: "Your ledger", histoire: "Watch the story again", son: "Sound", code: "Got a code?", codeNom: "Game code",
     salles: { place: ["The square", "Invest, sell, look ahead."], guichets: ["The counters", "Lend, borrow, sign."], salle: ["The auction room", "Bet on what you know."], cour: ["The back yard", "Count, hold on, climb back."] },
   },
   histoire: [

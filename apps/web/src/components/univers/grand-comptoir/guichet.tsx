@@ -87,7 +87,7 @@ function Marche({ v, c, set }: GuichetProps) {
     <div className="space-y-4">
       <Question>{t.marche}</Question>
       <Coupons nom={t.marche} set={set} liste={w.etals.map((e, i) => ({ cle: `${i}`, titre: v.subjects[e.subject] ?? e.subject, note: `${e.topic}${e.stock ? `. ${t.stock(e.stock)}` : ""}${w.caravane === i ? `. ${t.caravane}` : ""}${w.suivante === i ? `. ${t.caravaneDemain}` : ""}`, droite: e.prix, on: k === i, choix: { t: i, garde: garde && e.stock < w.depot && !fin } }))} />
-      {x ? <><Reglette nom={t.vendre} val={garde ? 1 : 0} set={(n) => set({ t: k, garde: n === 1 })} valeurs={[{ v: 0, t: t.vendre }, { v: 1, t: t.garder, off: plein || fin }]} /><Bilan>{garde ? t.garderAide : t.vendreAide(t.caisses(1 + x.stock), nombre(x.prix * (1 + x.stock)))}</Bilan>{fin ? <Aide>{t.fin}</Aide> : plein ? <Aide>{t.plein}</Aide> : null}</> : null}
+      {x ? <><Reglette nom={t.vendre} val={garde ? 1 : 0} set={(n) => set({ t: k, garde: n === 1 })} valeurs={[{ v: 0, t: t.vendre }, { v: 1, t: t.garder, off: plein || fin }]} /><Bilan>{garde ? t.garderAide : t.vendreAide(t.caisses(1 + x.stock), x.prix * (1 + x.stock))}</Bilan>{fin ? <Aide>{t.fin}</Aide> : plein ? <Aide>{t.plein}</Aide> : null}</> : null}
     </div>
   );
 }

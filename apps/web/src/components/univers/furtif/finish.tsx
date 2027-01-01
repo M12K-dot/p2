@@ -23,11 +23,11 @@ export function Finish({ v, volume }: { v: MatchView; /** La scène en volume re
   const href = `/univers/classe-furtive/${v.mode}`;
   return (
     <section aria-live="polite" className="pb-10">
-      <div className={cn("relative isolate flex min-h-[64vh] flex-col items-center justify-end overflow-hidden px-4 pt-8 text-center", volume ? "nuit min-h-[74dvh] justify-start pb-16" : won ? "bg-[var(--rouge)]" : draw ? "bg-[var(--jade)]" : "bg-[#120b16] nuit")}>
+      <div className={cn("relative isolate flex min-h-[64vh] flex-col items-center justify-end overflow-hidden px-4 pt-8 text-center", volume ? "nuit min-h-[76dvh] justify-start pb-12" : won ? "bg-[var(--rouge)]" : draw ? "bg-[var(--jade)]" : "bg-[#120b16] nuit")}>
         {volume ? null : won ? <div aria-hidden className="tourne absolute top-1/2 left-1/2 -z-10 size-[260vmax] -translate-x-1/2 -translate-y-1/2 opacity-90" style={{ background: "repeating-conic-gradient(#ffc61a 0 10deg, transparent 10deg 20deg)", marginLeft: "-130vmax", marginTop: "-130vmax", translate: "none" }} />
           : draw ? null : <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "conic-gradient(from 160deg at 50% -6%, #3b2542 0 16deg, #5b3a66 16deg 24deg, #3b2542 24deg 40deg, transparent 40deg)" }} />}
         <h1 className={cn("text-[clamp(2.4rem,11vw,5.4rem)]", won ? "iris" : "tombe")}><Lettres inks={won ? [1, 2, 1, 3] : [4, 2, 4, 0]} className="justify-center">{secret ? secret.title : won ? e.win : draw ? e.draw : e.lose}</Lettres></h1>
-        <p className={cn("feuille mt-4 px-4 py-2 text-lg font-bold", won ? "" : "text-encre")}>{secret ? secret.why : e.reasons[end.reason] ?? ""}</p>
+        <p className={cn("feuille mt-4 px-4 py-2 text-lg font-bold", won && !volume ? "" : "text-encre", volume && "mt-auto")}>{secret ? secret.why : e.reasons[end.reason] ?? ""}</p>
         {me ? <p className={cn("mt-4 flex gap-2 px-5 py-2", won || volume ? "feuille [--papier:#1d1420]" : "")}><span className="sr-only">{t.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className={end.stars >= k ? "frappe" : "opacity-60"} style={{ animationDelay: `${300 + k * 220}ms` }}><Star on={end.stars >= k} className={cn(k === 2 ? "w-20 -translate-y-2" : "w-16", end.stars >= k ? "" : "invert")} /></span>)}</p> : null}
         <div className={cn("mt-2 flex items-end justify-center", volume && "hidden")}>
           {won || v.mode !== "la-cible" ? <Agent look={star.look} team={v.teams ? star.team : undefined} className={cn("w-56 sm:w-72", won ? "monte" : "opacity-90")} /> : <Art svg={dummySvg(kind ?? 0)} className="oscille w-52 sm:w-64" />}

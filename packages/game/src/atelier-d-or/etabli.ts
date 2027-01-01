@@ -35,7 +35,7 @@ export class DefiScene extends AtelierScene {
     const me = this.m.me;
     for (const e of ev.filter((x) => x.k === "forme" || (x.k === "soude" && x.s !== me))) { const p = this.gens.get(e.s!); if (p) this.sonne(p.x, p.y, 22); await this.wait(120); }
     const mien = ev.find((e) => e.k === "soude" && e.s === me), cloche = ev.find((e) => e.k === "sonne");
-    if (mien) { const a = this.gens.get(me!) ?? { x: this.W / 2, y: this.H }, b = this.at[mien.t!]!; const f = await this.vole("flamme", a, b, 0.9); this.o.sound("soude"); this.sonne(b.x, b.y, 44); await this.wait(240); f.destroy(); }
+    if (mien) { const a = this.gens.get(me!) ?? { x: this.W / 2, y: this.H }, b = this.at[mien.t!] ?? { x: this.W / 2, y: this.H * 0.36 }; const f = await this.vole("flamme", a, b, 0.9); this.o.sound("soude"); this.sonne(b.x, b.y, 44); await this.wait(240); f.destroy(); }
     if (cloche) { this.dit(this.W / 2, this.H * 0.22, this.mot("sonnent", `${cloche.n}/${this.w.cases.length}`), { size: this.big ? 22 : 16 }); for (let i = 0; i < cloche.n!; i++) { this.o.sound("sonne"); await this.wait(150); } await this.wait(420); }
     for (const e of ev.filter((x) => x.k === "poincon")) { const p = this.gens.get(e.s!); if (!p) continue; await this.frappe(p.x, p.y, 0.7); this.dit(p.x, p.y - 30, this.mot("carats", e.n)); await this.wait(260); }
     await this.wait(260);

@@ -38,7 +38,7 @@ export default async function Atelier({ searchParams }: { searchParams: Promise<
           <div className="lg:pt-2"><h3 className="text-2xl text-[var(--cobalt)]">{t.groupes[g.no]!.t}</h3><p className="text-[0.95rem] leading-snug">{t.groupes[g.no]!.x}</p></div>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-6">{g.modes.map((m, i) => <li key={m.code} className={i === 0 ? "max-sm:col-span-2" : ""}>
             <Link href={`${HUB}/${m.code}`} className="group block !min-h-0"><Vue mode={m.code} className="transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transform-none" /><span className="filigrane mt-2.5 block text-lg leading-tight sm:text-xl">{m.name}</span><span className="mt-0.5 block text-sm leading-snug">{t.modes[m.code]?.short}</span>
-              <span className="mt-1 flex items-center gap-1"><span className="sr-only">{t.file.stars(m.stars)}</span>{[1, 2, 3].map((k) => <Poincon key={k} on={m.stars >= k} className="w-5" />)}<span className="ml-1 text-xs text-encre-2">{b.played(m.played, m.won)}</span></span></Link></li>)}</ul>
+              <span className="mt-1 flex flex-wrap items-center gap-1"><span className="sr-only">{t.file.stars(m.stars)}</span>{[1, 2, 3].map((k) => <Poincon key={k} on={m.stars >= k} className="w-5" />)}<span className="ml-1 text-xs whitespace-nowrap text-encre-2 max-sm:ml-0">{b.played(m.played, m.won)}</span></span></Link></li>)}</ul>
         </section>
       ))}
 

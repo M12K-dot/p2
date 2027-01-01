@@ -56,7 +56,7 @@ export abstract class AtelierScene extends Phaser.Scene {
     this.seen = JSON.stringify(next);
     this.queue = this.queue.then(async () => {
       this.m = { ...this.m, can: false, pick: this.garde() };
-      if (this.up) { this.render(); if (this.sys?.isActive()) { const mine = ev.filter((e) => RATES.has(e.k) && e.s === this.m.me); await this.rate(mine.length > 0, ev.some((e) => e.k === "retenue")); await this.tell(ev.filter((e) => !mine.includes(e) && e.k !== "retenue"), next); } await this.eventail(true); }
+      if (this.up) { this.render(); if (this.sys?.isActive()) { const mine = ev.filter((e) => RATES.has(e.k) && e.s === this.m.me); await this.rate(mine.length > 0, ev.some((e) => e.k === "retenue")); try { await this.tell(ev.filter((e) => !mine.includes(e) && e.k !== "retenue"), next); } catch (e) { console.error(e); } } await this.eventail(true); }
       this.m = next; if (this.up) { await this.ready(); this.render(); await this.eventail(false); }
     }).catch((e) => { console.error(e); this.m = next; });
     return this.queue;

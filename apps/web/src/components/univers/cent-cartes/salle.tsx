@@ -9,13 +9,15 @@ import type { MatchView } from "@/server/univers/service";
 import { Sons, useAmbiance } from "./ambiance";
 import { Bande, Perlage, Portrait, Titre } from "./art";
 
+/** Sur la bannière tant que personne n'est entré : une partie de classe ouvre vide. */
+const LECTEUR = { hair: 1, hairColor: 0, skin: 2, outfit: 0, eyes: 1, mark: 0 };
 /** Avant la première lecture : la bannière du mode, les joueurs autour de la natte, et le code à donner. */
 export function Salle({ v, occupe, lance, quitte, fin }: { v: MatchView; occupe: boolean; lance: () => void; quitte: () => void; fin: () => void }) {
   const g = useC(), l = g.salle, [copie, setCopie] = useState(false), moi = v.seats.find((s) => s.me) ?? v.seats[0];
   return (
     <section aria-live="polite">
       <div className="flex items-center justify-between pt-2"><p className="font-bold">{l.titre}</p><Sons /></div>
-      {moi ? <Perlage svg={banniere(v.mode, moi.look)} plein className="arrive h-40 rounded-md sm:h-72" /> : null}
+      <Perlage svg={banniere(v.mode, moi?.look ?? LECTEUR)} plein className="arrive h-40 rounded-md sm:h-72" />
       <h1 className="mt-6 text-[clamp(1.700rem,8vw,3.200rem)]"><Titre>{v.modeName}</Titre></h1>
       <p className="mt-3">{l.present(v.seats.length)}. {g.prep.places}</p>
       {v.code || v.until ? <div className="etoffe mt-5 flex flex-wrap items-end gap-x-10 gap-y-3 px-5 py-4">

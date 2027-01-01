@@ -1,4 +1,5 @@
 /** Textes des Cent Cartes. Même règle que messages.ts : l'anglais fournit les mêmes clés. Fiches et phrases de récit : fichiers voisins. */
+import { typographie } from "./typographie";
 import { faitsEn, faitsFr } from "./cent-cartes-faits";
 import { medaillonsEn, medaillonsFr, modesEn, modesFr, variantesEn, variantesFr } from "./cent-cartes-modes";
 
@@ -7,7 +8,7 @@ const pl = (n: number, one = "", many = "s") => (n === 1 ? one : many);
 type L = readonly string[];
 type M = Record<string, string>;
 
-export const cartesFr = {
+export const cartesFr = typographie({
   nom: "Les Cent Cartes", colon: " : ", devise: "Regarde, retiens, touche. Chaque carte est un morceau de tes leçons.", modes: modesFr, variantes: variantesFr, medaillons: medaillonsFr, faits: faitsFr,
   retenue: "Aucun élève n'a réussi cette fois : la salle n'avance pas.",
   rangs: ["Perle d'argile", "Perle de bois", "Perle d'ocre", "Perle de cobalt", "Perle de corail", "Perle d'or", "Grande Parure"] as L,
@@ -66,7 +67,7 @@ export const cartesFr = {
     gagne: "Bien joué !", perdu: "Partie finie", raisons: { total: "La dernière carte est lue, on compte.", plateau: "Un plateau s'est ouvert en entier.", sable: "Le sable a fini de couler.", phares: "La case brille de toutes ses lanternes.", nuit: "La nuit tombe sur les lanternes.", duel: "Le duel est terminé.", frises: "Les trois frises sont finies.", "frises-perdues": "Il restait des trous dans les frises.", memoire: "La salle s'est souvenue de tout.", "memoire-perdue": "Il manquait des lampes.", sommet: "Le sommet est atteint.", escalier: "L'escalier se referme.", etendards: "Trois étendards sont tombés.", egalite: "Égalité : personne ne l'emporte, tout le monde a joué.", debout: "On compte les étendards encore debout.", finale: "Le grand plateau est rangé.", couronne: "La couronne se repose.", karuta: "La dernière natte est pliée." } as M,
     perles: (n: number) => `+${n} perle${s(n)}`, xp: (n: number) => `+${n} XP`, rang: (r: string) => `Nouveau rang : ${r}`, perduNote: "Tes bonnes réponses comptent quand même : ta parure s'allonge, elle ne raccourcit jamais.", encore: "Rejouer", autre: "Un autre mode", revoir: "À revoir", justes: (a: number, b: number) => `${a} juste${s(a)} sur ${b}`, lecon: "Voir la leçon", classement: "Autour de la natte", points: "points", pause: "Tu joues depuis un bon moment. Fais une pause : la mémoire travaille aussi quand tu te reposes.",
   },
-};
+});
 export type CartesTexte = typeof cartesFr;
 export const cartesEn: CartesTexte = {
   nom: "The Hundred Cards", colon: ": ", devise: "Look, remember, touch. Every card is a piece of your lessons.", modes: modesEn, variantes: variantesEn, medaillons: medaillonsEn, faits: faitsEn,

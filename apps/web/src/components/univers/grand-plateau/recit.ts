@@ -21,8 +21,8 @@ const MINOR = new Set(["rate", "pose", "renfort", "chantier", "bloc", "cale", "p
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour qui ne la voit pas. */
 export function narrate(v: MatchView, events: Ev[], p: T): string[] {
   const e = p.ev, r = regle(v); if (!r) return []; const n = (x: Ev) => x.n ?? 0, me = v.me;
-  // au changement d'étape, la vue montre déjà le plateau suivant : les cases de l'étape finie se disent sans leur nom
-  const carte = r.w.carte, moved = events.some((x) => x.k === "etape-suivante"), k = (x: number | undefined) => (x === undefined || moved ? "·" : nomCase(carte, x)), who = (i?: number): string | null => (i === undefined || i === me ? null : v.seats[i]?.short ?? "?");
+  // au changement d'étape, la vue montre déjà le plateau suivant : les cases d'une étape finie se disent sans leur nom
+  const carte = r.w.carte, here = v.log.findIndex((l) => l.events === events), moved = [events, ...(here < 0 ? [] : v.log.slice(here).map((l) => l.events))].some((l) => l.some((x) => x.k === "etape-suivante")), k = (x: number | undefined) => (x === undefined || moved ? "·" : nomCase(carte, x)), who = (i?: number): string | null => (i === undefined || i === me ? null : v.seats[i]?.short ?? "?");
   const mine = r.w.mine, camp = (c: number) => (c === mine ? p.myCamp : p.camps[c % 4]!), Camp = (c?: number) => cap(camp(c ?? 0)), actor = (x: Ev) => x.s !== undefined;
   const line = (x: Ev): string | null => {
     const a = who(x.s), K = k(x.t);

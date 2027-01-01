@@ -119,6 +119,17 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
+## Jouer en volume (La Cible)
+
+La Cible se joue en 3D, plein écran, quand l'appareil sait dessiner en WebGL 2 ; sinon, ou s'il rame, la page reprend la scène dessinée. Les règles ne changent pas : le serveur arbitre, la scène raconte les mêmes événements. Un raté ne lance rien.
+
+- **Écran** : `components/univers/furtif/volume/` (`ecran.tsx` l'affichage, `salle.tsx` la scène et la visée au doigt, `image.ts` le choix d'image gardé sur l'appareil). `play.tsx` décide : 3D, ou dessin.
+- **Scène** : `packages/game/src/furtive-3d/`, posée sur un socle réutilisable, `packages/game/src/trois-d/` (lecture des fichiers, matière, lumière, halo, flou de mouvement, particules, niveaux d'image). Three.js n'est chargé qu'à l'ouverture du jeu, par un `import()` ; un test le vérifie.
+- **Modèles** : rien n'est téléchargé d'ailleurs, tout est dessiné par du code dans `packages/game/atelier/`. `npm run atelier -w @p2/game` refait les fichiers de `public/univers-3d/` (gcc nécessaire) ; leur nom porte leur empreinte. Une partie en charge trois, moins de 800 Ko.
+- **Trois niveaux d'image**, choisis d'après la puce, puis baissés si le téléphone peine (`qualite.ts`). L'élève peut choisir lui-même dans la fenêtre « Quitter ».
+- **Accès** : chaque point à viser est un vrai bouton (Tab, flèches, Entrée), le récit est écrit pour un lecteur d'écran, et « réduire les animations » coupe les mouvements de caméra.
+- **Copie à essayer** sans serveur ni base : `apps/web/apercu/la-cible/`.
+
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.

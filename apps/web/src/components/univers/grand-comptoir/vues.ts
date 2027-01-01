@@ -1,0 +1,4 @@
+/** Les vues de l'univers, telles que le serveur les envoie. Types seulement : aucun moteur dans le navigateur. */
+import type { comptoir } from "@p2/pedagogy/client";
+export type AllumettesView = comptoir.AllumettesView; export type BanqueView = comptoir.BanqueView; export type BourseView = comptoir.BourseView; export type CapitalView = comptoir.CapitalView; export type ContratView = comptoir.ContratView; export type CriseView = comptoir.CriseView; export type DetteView = comptoir.DetteView; export type DoubleView = comptoir.DoubleView;
+export type MarcheView = comptoir.MarcheView; export type MillionView = comptoir.MillionView; export type NoirView = comptoir.NoirView; export type RisqueView = comptoir.RisqueView; export type SolvableView = comptoir.SolvableView; export type TravailView = comptoir.TravailView; export type VenteView = comptoir.VenteView; export type Clause = comptoir.Clause;

@@ -4,13 +4,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
-import { answer, choose, createMatch, joinByCode, joinClassMatch, joinLevelMatch, leaveMatch, matchView, signal, startMatch, switchTeam, type Answered, type MatchView } from "@/server/univers/service";
+import { answer, choose, createMatch, joinByCode, joinClassMatch, joinLevelMatch, leaveMatch, matchView, revoir, signal, startMatch, switchTeam, type Answered, type MatchView } from "@/server/univers/service";
 import { getLocale } from "@/i18n/server";
 
 type Fail = { ok: false; error: string; reload?: boolean };
 type Seen = { ok: true; view: MatchView } | Fail;
 /** Où revenir après un formulaire : l'accueil des univers, ou celui de l'univers d'où l'élève vient. */
-const BACK = z.enum(["/univers", "/univers/classe-furtive", "/univers/trois-epreuves", "/univers/selection", "/univers/academie-des-sceaux"]);
+const BACK = z.enum(["/univers", "/univers/classe-furtive", "/univers/trois-epreuves", "/univers/selection", "/univers/academie-des-sceaux", "/univers/grand-comptoir", "/univers/cent-cartes"]);
 const ID = z.uuid(), TURN = z.number().int().min(1).max(500);
 const me = async () => (await requireUser({ roles: ["STUDENT"] })).user.id;
 const fail = (e: unknown): Fail => {
@@ -49,6 +49,7 @@ export async function startMatchAction(id: string): Promise<Seen> { return act(i
 export async function switchTeamAction(id: string): Promise<Seen> { return act(id, (u, m, l) => switchTeam(u, m, l)); }
 export async function signalAction(id: string, turn: number, key: number): Promise<Seen> { return act(id, (u, m, l) => signal(u, m, TURN.parse(turn), key, l)); }
 export async function chooseAction(id: string, turn: number, choice: unknown): Promise<Seen> { return act(id, (u, m, l) => choose(u, m, TURN.parse(turn), choice, new Date(), l)); }
+export async function revoirAction(id: string, turn: number): Promise<Seen> { return act(id, (u, m, l) => revoir(u, m, TURN.parse(turn), new Date(), l)); }
 export async function leaveMatchAction(id: string): Promise<{ ok: true } | Fail> {
   const user = await me(), lang = await getLocale();
   try { await leaveMatch(user, ID.parse(id), new Date(), lang); return { ok: true }; } catch (e) { return fail(e); }

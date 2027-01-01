@@ -46,3 +46,8 @@ export { chantierDe, type Cite } from "./univers/age-de-l-etincelle/etages";
 export type { CatastropheView, ChaineView, CivilisationView, CommerceView, ConseilView, EnergieView, EtincelleMode, GrandeInventionView, IndustrieView, MarcheView, RevolutionView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "./univers";
 export * as sceaux from "./univers/academie-des-sceaux/client";
 export * as royaume from "./univers/royaume-des-regles/client";
+export * as comptoir from "./univers/grand-comptoir/client";
+// Le Grand Plateau : formes des plateaux et vues, sans aucun moteur.
+export * as plateau from "./univers/grand-plateau/client";
+// Les Cent Cartes : la forme des vues et des défis, sans aucun moteur.
+export * as cartes from "./univers/cent-cartes/client";

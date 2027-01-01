@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { Rng, arenaSeed, copiable, generate, isBoard, isExtraChapter, isGeneratorKey, isLab, isMemoChapter, type Copie, type Difficulty, type Demand, type GeneratorKey, type AnswerShape, type Topic } from "@p2/pedagogy";
+import { Rng, arenaSeed, copiable, generate, isBoard, isExtraChapter, isGeneratorKey, isLab, isMemoChapter, type Copie, type Difficulty, type Demand, type GeneratorKey, type AnswerShape, type Topic, type cartes } from "@p2/pedagogy";
 import type { Tx } from "@p2/db";
 import { forStudent } from "../learning/service";
 
@@ -17,8 +17,8 @@ export const Basket = z.object({
   difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
 });
 export type Basket = z.infer<typeof Basket>;
-export type Question = { generator: GeneratorKey; difficulty: Difficulty; seed: number; exerciseId: string; exerciseVersion: number; skillId: string; chapterId: string; subject: string; /** Copie à juger : la réponse attendue est alors « juste » ou « fausse ». */ copy?: Copie };
-type Row = Omit<Question, "seed" | "copy">;
+export type Question = { generator: GeneratorKey; difficulty: Difficulty; seed: number; exerciseId: string; exerciseVersion: number; skillId: string; chapterId: string; subject: string; /** Copie à juger : la réponse attendue est alors « juste » ou « fausse ». */ copy?: Copie; /** Défi de cartes, avec ses réponses : jamais envoyé tel quel. */ defi?: cartes.Defi; /** Heure où l'élève a demandé à revoir les cartes. */ revu?: number; /** Ce qui était juste, carte par carte. */ justes?: boolean[] };
+type Row = Omit<Question, "seed" | "copy" | "defi" | "revu" | "justes">;
 export type ChapterInfo = { id: string; title: string; subject: string };
 type Pool = { rows: Row[]; chapters: ChapterInfo[] };
 export type Place = { academicLevelId: string; trackId: string | null };

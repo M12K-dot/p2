@@ -3,7 +3,7 @@
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
-import { ENGINES, UNIVERSES, domaine, ombres, royaume } from "@p2/pedagogy";
+import { ENGINES, UNIVERSES, cartes, comptoir, domaine, ombres, royaume } from "@p2/pedagogy";
 import type { createPrisma, Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -34,6 +34,10 @@ const EN: Record<string, string> = {
   "academie-des-sceaux/combat-des-fleaux": "Battle of the Plagues", "academie-des-sceaux/reliques-maudites": "Cursed Relics", "academie-des-sceaux/eclair-noir": "Black Lightning", "academie-des-sceaux/transfiguration": "Transfiguration", "academie-des-sceaux/la-nuit-des-breches": "The Night of Breaches",
   "academie-des-sceaux/echange-entre-ecoles": "School Exchange", "academie-des-sceaux/entrainement-des-exorcistes": "Exorcist Training", "academie-des-sceaux/chasse-aux-fleaux": "Plague Hunt", "academie-des-sceaux/les-vingt-fragments": "The Twenty Fragments", "academie-des-sceaux/la-loi-des-barrieres": "The Law of Barriers",
   ...Object.fromEntries(Object.entries(royaume.ROYAUME_EN).map(([code, name]) => [[royaume.ROYAUME, code].filter(Boolean).join("/"), name])),
+  ...comptoir.COMPTOIR_EN,
+  "grand-plateau": "The Great Plateau",
+  "grand-plateau/la-conquete": "The Conquest", "grand-plateau/l-encerclement": "The Surround", "grand-plateau/le-territoire-conteste": "The Contested Ground", "grand-plateau/le-sacrifice-strategique": "The Strategic Sacrifice", "grand-plateau/le-plateau-mysterieux": "The Mystery Board", "grand-plateau/la-conquete-chronometree": "The Timed Conquest", "grand-plateau/le-duel-des-strateges": "The Strategists' Duel", "grand-plateau/la-grande-carte": "The Great Map", "grand-plateau/les-zones-speciales": "The Special Zones", "grand-plateau/la-reconstruction": "The Rebuilding", "grand-plateau/le-territoire-partage": "The Shared Territory", "grand-plateau/le-defi-du-maitre": "The Master's Challenge", "grand-plateau/la-guerre-des-frontieres": "The Border War", "grand-plateau/le-plateau-vivant": "The Living Board", "grand-plateau/le-grand-maitre-du-territoire": "The Grand Master of the Land",
+  ...cartes.CARTES_EN,
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 

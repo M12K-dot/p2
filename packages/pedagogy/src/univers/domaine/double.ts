@@ -42,7 +42,7 @@ export const double: Engine<DoubleState, DoubleChoice, DoubleView, R> = {
   camp: (s, i) => s.agents[i]!.side,
   check(s, i, raw) {
     const g = s.agents[i]!.side, me = s.groups[g], them = s.groups[1 - g]!;
-    if (flag(raw, "franchir")) { if (me.at >= me.len) throw new RuleError("deja-dehors"); return { franchir: true }; }
+    if (flag(raw, "franchir")) { if (me.at >= me.len) throw new RuleError("sorti-du-domaine"); return { franchir: true }; }
     // arrivé, et plus rien à allumer pour les autres : on les attend, sans question
     if (flag(raw, "attendre")) { if (!idle(s, g)) throw new RuleError("pas-encore"); return { attendre: true }; }
     const levier = asIndex(field(raw, "levier"), COULEURS), pour = asIndex(field(raw, "pour"), 2) as 0 | 1, k = them.at + pour;

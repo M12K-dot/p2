@@ -36,7 +36,7 @@ export const rebours: Engine<ReboursState, ReboursChoice, ReboursView, R> = {
   active: (s, i) => s.agents[i]!.at <= D(s),
   check(s, i, raw) {
     const a = s.agents[i]!, me = a.at, free = me >= D(s);
-    if (flag(raw, "avancer")) { if (free) throw new RuleError("deja-dehors"); if (s.doors[me]!.left <= 0) throw new RuleError("porte-tombee"); return { avancer: true }; }
+    if (flag(raw, "avancer")) { if (free) throw new RuleError("sorti-du-domaine"); if (s.doors[me]!.left <= 0) throw new RuleError("porte-tombee"); return { avancer: true }; }
     if (field(raw, "caler") !== undefined) { const k = asIndex(field(raw, "caler"), D(s)); if (s.doors[k]!.left <= 0) throw new RuleError("porte-tombee"); return { caler: k }; }
     if (field(raw, "relever") !== undefined) { const k = asIndex(field(raw, "relever"), D(s)); if (s.doors[k]!.left > 0) throw new RuleError("porte-ouverte"); return { relever: k }; }
     const j = asIndex(field(raw, "tirer"), s.agents.length), b = s.agents[j]!;

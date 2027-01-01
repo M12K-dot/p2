@@ -3,9 +3,11 @@ import { BUREAU_ENGINES } from "./bureau-des-ombres";
 import { ETINCELLE_ENGINES } from "./age-de-l-etincelle";
 import { SCEAUX_ENGINES } from "./academie-des-sceaux";
 import { camps } from "./camps";
+import { CARTES_ENGINES } from "./cent-cartes";
 import { cible } from "./cible";
 import { classes } from "./classes";
 import { defenses } from "./defenses";
+import { COMPTOIR_ENGINES } from "./grand-comptoir";
 import { DOMAINE_ENGINES } from "./domaine";
 import { infiltration } from "./infiltration";
 import { mission } from "./mission";
@@ -21,6 +23,7 @@ import { bataille } from "./furtif/bataille";
 import { TROIS_EPREUVES } from "./trois-epreuves";
 import { SELECTION } from "./selection";
 import { ROYAUME_ENGINES } from "./royaume-des-regles";
+import { GRAND_PLATEAU } from "./grand-plateau";
 
 export * from "./moteur";
 export * from "./catalogue";
@@ -48,6 +51,9 @@ export * from "./selection";
 export * as sceaux from "./academie-des-sceaux";
 export { asFact, factsIn } from "./affirmations";
 export * as royaume from "./royaume-des-regles";
+export * as comptoir from "./grand-comptoir";
+export * as plateau from "./grand-plateau/client";
+export * as cartes from "./cent-cartes";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -73,5 +79,8 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...ETINCELLE_ENGINES,
   ...SCEAUX_ENGINES,
   ...ROYAUME_ENGINES,
+  ...COMPTOIR_ENGINES,
+  ...Object.fromEntries(Object.entries(GRAND_PLATEAU).map(([k, e]) => [`grand-plateau/${k}`, e])),
+  ...CARTES_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

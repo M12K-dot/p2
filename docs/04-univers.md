@@ -8,7 +8,7 @@
   classe, Les Deux Camps, La Mission Secrète, Infiltration. Neuf depuis le 1er janvier 2027 : La Traque, Protection du Professeur,
   Opération Île, Examen Impossible, Élève Traître, Dernier Survivant, Conseil des Élites, Vol des Notes, Bataille Générale. Les moteurs
   de ces neuf sont dans `univers/furtif/`. Dans Élève Traître, le bilan dit à l'élève « c'était toi », liste ses sabotages et les votes.
-  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les Cent Cartes, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 - **L'Âge de l'Étincelle** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
   dans `packages/game/src/age-de-l-etincelle`, écrans dans `apps/web/src/components/univers/age-de-l-etincelle`, textes dans
@@ -30,6 +30,8 @@
   `server/univers/affirmations.ts`). Le Grand tournoi des jeux ouvre de vrais modes : en ajouter un se fait dans `EPREUVES` (`tournoi.ts`).
   Essais : `royaume`, `royaume-des-regles`, `royaume-ecrans`, scénario `24-royaume-des-regles.mjs`. Ouverture : aucune migration,
   `royaume-au-deploiement.ts`.
+- **Le Grand Comptoir** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/grand-comptoir`,
+  scènes dans `packages/game/src/grand-comptoir`, refus dans `apps/web/src/server/univers/refus-comptoir.ts`. Le détail est plus bas.
 
 ## Une partie
 
@@ -126,6 +128,67 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
+## Le Grand Comptoir
+
+Quinze modes dans une maison de commerce imprimée comme un billet de banque : la place (Capital initial, Marché fluctuant,
+Investissement risqué, Grand jeu financier), les guichets (Dette, Banque, Contrat dangereux, Dernier solvable), la salle des ventes
+(Vente aux enchères, Double ou rien, Course au million, Marché noir), l'arrière-cour (Jeu des allumettes, Travail forcé, Crise économique).
+
+- **Jetons** : ils ne vivent que le temps d'une partie. Rien ne s'achète, ne se revend ni ne se garde ; aucun tirage ne décide d'un
+  gain. La réponse décide, et le hasard ne sert qu'à varier le départ (cours, caisses, clauses), annoncé avant le choix.
+- **Règles** : `packages/pedagogy/src/univers/grand-comptoir`, un fichier par mode, tous bâtis par `jeu()` (`commun.ts`).
+- **Réponse ratée** : rien ne part, rien n'est pris à personne. Ce qu'elle coûte est à soi, et la fiche du mode le dit : une part de
+  sa mise (Capital, Vente, Investissement), ce qui n'était pas à l'abri (Million, Double ou rien), sa facture (Dernier solvable).
+  `camp` : la salle entière dans la Crise et en Cordée, personne ailleurs. Quand aucun élève ne réussit, l'écran le dit (`retenue`).
+- **Scènes** : `packages/game/src/grand-comptoir`. Une scène est une fonction pure (`planche.ts`), la presse (`presse.ts`) la pose avec
+  Phaser. Les regarder sans navigateur : `packages/game/dev/grand-comptoir/scenes.mts`. Images fixes : `vignettes.ts`, dessinées par le code.
+- **Pages et textes** : `apps/web/src/components/univers/grand-comptoir`, `apps/web/src/i18n/comptoir*.ts`, refus dans `refus-comptoir.ts`.
+- **Essais** : `packages/pedagogy/tests/grand-comptoir.test.ts`, `packages/game/tests/grand-comptoir.test.ts`, dans `apps/web/tests`
+  `grand-comptoir.test.ts` (service), `-ecrans` (joué au doigt), `-recit` (textes), et `e2e/18-grand-comptoir.mjs`.
+  `COMPTOIR=mode1,mode2` n'en joue qu'une partie.
+## Le Grand Plateau
+
+Quinze jeux de territoire sur un jardin de sable : on pose des pierres, le vieux Socle joue en face.
+
+- **Règles** : `packages/pedagogy/src/univers/grand-plateau`, un fichier par mode. `plan.ts` dit quelles cases existent et se touchent :
+  le serveur arbitre et la scène dessine avec les mêmes fonctions. Le Grand maître du territoire enchaîne les vrais moteurs des autres modes.
+- **Scènes** : `packages/game/src/grand-plateau`. Les images fixes des pages (`vues.ts`) utilisent les mêmes dessins.
+  Photos sans navigateur : `npx tsx dev/plateau/scenes.mts <dossier> tous 390x330`, depuis `packages/game`.
+- **Pages et textes** : `apps/web/src/components/univers/grand-plateau`, `apps/web/src/i18n/plateau*.ts`. `choix.ts` transforme un
+  toucher en coup, `recit.ts` raconte la manche en phrases.
+- **Réponse ratée** : rien ne se pose, rien n'est pris, personne ne marque, même un sommet déjà tenu. Ce qui avance quand même est
+  le prix du mode : le sable du sablier, la marée, le coup du vieux Socle. Essais : `packages/pedagogy/tests/grand-plateau-rate.test.ts`.
+- **Équilibre** : `npx tsx tests/plateau-equilibre.ts [mode] [parties]`, depuis `packages/pedagogy`.
+- **Essais** : `apps/web/tests/grand-plateau.test.ts` (service), `grand-plateau-ecrans.test.ts` (l'écran joué au doigt),
+  `e2e/18-grand-plateau.mjs`.
+
+## Les Cent Cartes
+
+Quinze modes de mémoire et de réflexes dans une case couverte de perles, avec Tala le touraco qui lit les cartes : la salle des
+regards (Carte manquante, Mémoire éclair, Mémo collectif, Tournoi de mémoire), la salle des réflexes (Signal, Duel de réflexes,
+Classement éclair, Reconnaissance sonore), l'atelier des fils (Jeu de correspondance, Carte interdite, Série incomplète, Carte
+surprise) et la grande natte (Bataille des cartes, Champion contre tous, Grand Karuta).
+
+- **Les cartes** viennent des exercices publiés : `paquet.ts` lit un exercice et n'en garde que des paires sûres (une lecture, sa
+  seule carte). Deux cartes qui pourraient se répondre ne se posent jamais ensemble. S'il manque des cartes dans les chapitres
+  choisis, on prend dans la matière, puis dans la classe, et l'écran le dit (`large`). Trop peu de cartes : `exigeCartes` refuse
+  avant d'ouvrir, avec une phrase. Rien n'est inventé.
+- **Le défi** (`defis.ts`) remplace la question : regarder, puis toucher, relier, ranger, cueillir, compléter ou se retenir.
+  `montre` décide de ce que le navigateur reçoit : pendant le regard, les cartes sans la question ; ensuite, la question sans les
+  cartes. Le serveur compte le temps du regard et refuse une réponse avant la fin. Revoir les cartes : une fois, à moitié points.
+- **Partie posée** (`calme`) : plus de temps pour regarder, la vitesse ne compte plus dans aucun mode. Choix de l'élève, ou de
+  l'enseignant pour sa classe.
+- **Réponse ratée** : rien ne part, rien n'est pris, à personne. Modes où la salle ou un camp avance ensemble (`camp`) : Série,
+  Mémo, Bataille, Champion, Grand Karuta ; les guerriers n'y aident que si un élève du camp a réussi dans la manche.
+- **Scènes** : `packages/game/src/cent-cartes`. Une scène est une fonction pure (`trame.ts`) ; `table.ts` place les cartes d'un défi
+  et calcule la hauteur qu'il faut, `metier.ts` tisse avec Phaser. Tout est en perles dessinées par le code (`perles.ts`). Les
+  regarder sans navigateur : `packages/game/dev/cent-cartes/scenes.mts`. Un toucher et la liste écrite passent par `geste.ts`.
+- **La voix** : celle de l'appareil (`voix.ts`), aucun service. Pas de voix, ou son coupé : le texte s'affiche.
+- **Pages et textes** : `apps/web/src/components/univers/cent-cartes`, `apps/web/src/i18n/cent-cartes*.ts`, serveur dans
+  `apps/web/src/server/univers/cent-cartes.ts`.
+- **Essais** : `packages/pedagogy/tests/cent-cartes.test.ts` et `cent-cartes-rate.test.ts`, `packages/game/tests/cent-cartes.test.ts`,
+  dans `apps/web/tests` `cent-cartes.test.ts` (service), `-ecrans` (joué au doigt), `-recit` (textes), et `e2e/18-cent-cartes.mjs`.
+  `CARTES=mode1,mode2` n'en joue qu'une partie.
 ## Le Domaine
 
 Une grande maison et son parc, la nuit : préparer un plan, observer, partager, sortir ensemble. Quinze modes, chacun avec sa règle et

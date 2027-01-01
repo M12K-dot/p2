@@ -1,5 +1,6 @@
 import type { Engine } from "./moteur";
 import { BUREAU_ENGINES } from "./bureau-des-ombres";
+import { ETINCELLE_ENGINES } from "./age-de-l-etincelle";
 import { camps } from "./camps";
 import { cible } from "./cible";
 import { classes } from "./classes";
@@ -11,6 +12,7 @@ import { SELECTION } from "./selection";
 
 export * from "./moteur";
 export * from "./catalogue";
+export * from "./age-de-l-etincelle";
 export { CIBLES, PARTS, type CibleView, type Part } from "./cible";
 export type { DefensesView } from "./defenses";
 export type { ClassesView } from "./classes";
@@ -33,5 +35,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...TROIS_EPREUVES,
   ...BUREAU_ENGINES,
   ...SELECTION,
+  ...ETINCELLE_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

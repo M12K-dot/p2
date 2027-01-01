@@ -1,4 +1,4 @@
-import { AdditiveBlending, CircleGeometry, Color, CustomBlending, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector3 } from "three";
+import { AdditiveBlending, CircleGeometry, type BufferAttribute, Color, CustomBlending, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector3 } from "three";
 import { BRUIT } from "../trois-d/matiere";
 
 type U = Record<string, { value: number }>;
@@ -33,4 +33,19 @@ vec3 jour=mix(vec3(.95,.34,.15),vec3(.26,.36,.44),smoothstep(-2.4,2.6,p.y+n*.8))
 /** Brume couchée sur les marches. */
 export function brume(r: number, y: number, c: Color, temps: { value: number }): { m: Mesh; u: U; detruit(): void } {
   const u = { temps, c: { value: c }, force: { value: 0.5 } }, g = new PlaneGeometry(r * 2, r * 2), mat = new ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false, vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec2 v;uniform vec3 c;uniform float temps;uniform float force;${BRUIT}void main(){float r=length(v);float n=fbm(v*3.+vec2(temps*.05,-temps*.03)+20.,64.)*fbm(v*5.-vec2(temps*.04,0.)+30.,64.);gl_FragColor=vec4(c*n*force*smoothstep(1.,.25,r)*2.2,1.);}` }), m = new Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = 3; return { m, u: u as unknown as U, detruit() { g.dispose(); mat.dispose(); } };
+}
+
+/**
+ * Ce qu'il y a derrière l'équipe, hors du champ de netteté : une colonnade, des bouquets de bougies, une lucarne de lune.
+ * Peint par nuanceur sur un demi-cylindre, on ne le voit que dans les gros plans. `teinte` : la lumière froide du lieu.
+ */
+export function arriere(centre: Vector3, rayon: number, haut: number, temps: { value: number }, teinte = new Color(0.1, 0.42, 0.44), chaud = new Color(1, 0.5, 0.2)): { m: Mesh; u: { force: { value: number } }; detruit(): void } {
+  const u = { temps, force: { value: 1 }, froid: { value: teinte }, chaud: { value: chaud } }, g = new PlaneGeometry(Math.PI * 0.72, haut, 40, 1), at = g.getAttribute("position") as BufferAttribute; for (let i = 0; i < at.count; i++) { const a = at.getX(i); at.setXYZ(i, Math.sin(a) * rayon, at.getY(i), Math.cos(a) * rayon); } g.computeBoundingSphere(); const mat = new ShaderMaterial({ uniforms: u, side: DoubleSide, toneMapped: false, depthWrite: true, vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec2 v;uniform float temps;uniform float force;uniform vec3 froid;uniform vec3 chaud;${BRUIT}
+float rond(vec2 p,vec2 c,float r,float e){return 1.-smoothstep(r-e,r+e,length(p-c));}
+void main(){float L=${(rayon * Math.PI * 0.72).toFixed(2)},H=${haut.toFixed(2)};vec2 p=vec2((v.x-.5)*L,v.y*H);vec3 c=froid*.035*(.5+fbm(p*.5+7.,64.))+froid*.1*exp(-p.y*1.1);
+float k=p.x/2.15,i=floor(k+.5),x=(k-i)*2.15;float fond=exp(-pow(x/.95,2.)*1.4);float arc=1.-smoothstep(-.25,.35,p.y-3.3-sqrt(max(0.,1.-x*x))*.6);c+=froid*.3*(1.-exp(-x*x*.8))*arc*smoothstep(-.2,1.6,p.y)*(.7+.3*vn(vec2(i*3.1,1.),64.));
+float col=1.-smoothstep(.26,.44,abs(x));float bord=exp(-pow((x+.3)*6.,2.))*.85+exp(-pow((x-.3)*6.,2.))*.35;c=mix(c,froid*.05,col*.85);c+=froid*bord*.55*smoothstep(0.,1.2,p.y)*(1.-smoothstep(3.6,5.2,p.y));c+=chaud*exp(-pow((x-.24)*7.,2.))*exp(-pow((p.y-1.)*.9,2.))*.3;
+vec2 m=p-vec2(-2.3*sign(1.),4.35);c+=froid*2.1*(1.-smoothstep(.62,.95,length(m)))*.8+froid*.32*exp(-dot(m,m)*.5);m=p-vec2(4.3,4.35);c+=froid*1.2*(1.-smoothstep(.5,.85,length(m)))*.7;
+for(int q=0;q<26;q++){float n=float(q),h=fract(sin(n*12.989)*437.58),h2=fract(sin(n*78.23+2.)*937.3),gr=floor(n/5.);float gx=(fract(sin(gr*4.7+1.3)*91.7)-.5)*L*.92;vec2 o=vec2(gx+(h-.5)*1.5,.55+h2*1.35+mod(n,5.)*.12);float r=.085+.1*h2,va=.82+.18*vn(vec2(temps*3.+n*9.,n),64.);float d=length(p-o);c+=chaud*va*((1.-smoothstep(r*.72,r*1.12,d))*(.85+.35*smoothstep(r*.5,r,d))+.1*exp(-d*d*9.));}
+c*=.72*mix(.16,1.,smoothstep(-.1,1.5,p.y));gl_FragColor=vec4(c*force,1.);}` }), m = new Mesh(g, mat); m.position.set(centre.x, centre.y + haut / 2, centre.z); return { m, u, detruit() { g.dispose(); mat.dispose(); } };
 }

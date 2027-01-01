@@ -19,7 +19,7 @@ const cire = (m: Maille, x: number, y0: number, z: number, y1: number, r: number
 };
 export function crypte(): Jeu {
   const sol = vide(), murs = vide(), objets = vide(), { y: OY, r: OR2, z: OZ } = OCULUS;
-  ajoute(sol, pan([-8, 0, 10], [16, 0, 0], [0, 0, -16], 64, 64), { c: "#101c1f", r: 0.2 }); sol.mot.fill(11);
+  ajoute(sol, pan([-8, 0, 10], [16, 0, 0], [0, 0, -16], 50, 50), { c: "#101c1f", r: 0.2 }); sol.mot.fill(11);
   // mur du fond percé d'un rond : des rayons, du cercle jusqu'au cadre
   { const n = 96, k = 9, X = 4.9, B = 0, H = 8.6, pos: number[] = [], nor: number[] = [], idx: number[] = []; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), L = Math.min(c > 0 ? X / c : c < 0 ? -X / c : 1e9, s > 0 ? (H - OY) / s : s < 0 ? (B - OY) / s : 1e9); for (let j = 0; j <= k; j++) { const r = OR2 + (L - OR2) * (j / k) ** 1.3; pos.push(c * r, OY + s * r, OZ); nor.push(0, 0, 1); } } for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = i * (k + 1) + j, b = a + k + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); const t = vide(); ajoute(t, g, { c: "#16262a", r: 0.4 }); t.mot.fill(12); const o = murs.pos.length / 3; for (const x of ["pos", "nor", "col", "mat", "mot"] as const) for (const y of t[x]) murs[x].push(y); for (const x of t.idx) murs.idx.push(x + o); }
   // l'épaisseur de l'ouverture, et son cadre d'or à cinq fleurons

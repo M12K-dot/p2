@@ -1,29 +1,37 @@
 import { Color, MathUtils, Mesh, PointLight, Vector3, type MeshStandardMaterial } from "three";
 import type { SceneModel, SceneSeat, SoundName } from "../academie-des-sceaux/types";
 import type { Pieces } from "../trois-d/lire";
-import { monteLieu, reflets, type Lieu } from "../trois-d/lieu";
+import { monteLieu, reflets, type Carte, type Lieu, type PlanLieu } from "../trois-d/lieu";
 import { MOBILE, type Rendu } from "../trois-d/rendu";
 import { SceneVolume, V } from "../trois-d/scene";
 import { CRYPTE, REFLETS } from "./crypte";
 import { Exorciste } from "./eleve";
-import { brume, ciel, flammes } from "./lumieres";
+import { arriere, brume, ciel, flammes } from "./lumieres";
 import type { DitAcademie, OptionsAcademie } from "./types";
 
+const DIR = new Vector3();
 export const LAGUNE = new Color(0.34, 0.95, 0.92), FLAMME = new Color(1, 0.52, 0.2), LILAS = new Color(0.95, 0.24, 0.62), CENDRE = new Color(0.05, 0.03, 0.06), OUATE = new Color(0.95, 0.98, 0.92);
 const SOIR = { exposition: 1.3, contraste: 1.1, saturation: 1.1, ombres: [-0.006, 0.012, 0.02] as [number, number, number], lumieres: [1.02, 1.01, 0.95] as [number, number, number], vignette: 0.6, halo: 0.34, grain: 0.024 };
 
+/** Un lieu de l'Académie : ses surfaces peintes, son ciel, ses couleurs de contre-jour. Le décor lui-même vient de l'atelier. */
+export type Decor = {
+  plan: PlanLieu; reflets: Carte[]; fond: number; env?: number; grade?: Partial<typeof SOIR>;
+  ciel?: { p: [number, number, number]; r: number }; brume?: { r: number; y: number; c: [number, number, number] }; dos?: { p: [number, number, number]; r: number; h: number; froid?: [number, number, number]; chaud?: [number, number, number] } | null;
+  /** Contre-jour froid, contre-jour chaud, lumière ambiante, liseré. */ froid?: [number, number, number]; chaud?: [number, number, number]; ambiant?: [number, number, number]; lisere?: [number, number, number]; /** Couleur de la lampe aux vraies ombres. */ lampe?: [number, number, number]; /** Flocons d'ouate qui tombent. */ ouate?: boolean;
+};
+export const DECOR_CRYPTE: Decor = { plan: CRYPTE, reflets: REFLETS, fond: 0x04090b, ciel: { p: [0, 3.75, -6.7], r: 3.5 }, brume: { r: 4.6, y: 0.5, c: [0.1, 0.3, 0.3] }, dos: { p: [0, 0, 3.9], r: 5.95, h: 6.4 }, ouate: true };
 /**
  * La crypte, commune aux modes qui s'y jouent : la lune dans l'ouverture ronde, le cercle de bougies qui protège l'équipe,
  * les élèves en robe autour du dais. Un mode y ajoute ses fléaux, ses sceaux et son récit.
  */
 export abstract class CrypteScene<P extends { salle: Pieces; eleves: Pieces; sceaux: Pieces } = { salle: Pieces; eleves: Pieces; sceaux: Pieces }> extends SceneVolume<SceneModel, SoundName, DitAcademie> {
-  protected lieu: Lieu; protected mat: MeshStandardMaterial; protected lune: ReturnType<typeof ciel>; protected feux: ReturnType<typeof flammes>; protected nappe: ReturnType<typeof brume>; /** Le mur de cierges, derrière l'équipe : on ne le voit que de face. */ private cierges: ReturnType<typeof flammes>; /** Lueur d'un sceau sur les mains et le marbre : sa couleur, sa place, sa force. */ protected readonly lampe = new PointLight(0xffffff, 0, 7, 1.9); protected lampeV = 0;
+  protected lieu: Lieu; protected mat: MeshStandardMaterial; protected lune: ReturnType<typeof ciel> | null = null; protected feux: ReturnType<typeof flammes>; protected nappe: ReturnType<typeof brume> | null = null; /** Ce qu'il y a derrière l'équipe : on ne le voit que de face. */ private dos: ReturnType<typeof arriere> | null = null; /** Lueur d'un sceau sur les mains et le marbre : sa couleur, sa place, sa force. */ protected readonly lampe = new PointLight(0xffffff, 0, 7, 1.9); protected lampeV = 0;
   protected eleves = new Map<number, Exorciste>(); protected readonly nb: number; /** Flammes voulues, 0 ou 1. */ protected feuV: number[] = []; /** Lumière générale et part d'aube : un récit les pousse, `bouge` les suit. */ protected gain = 1; protected gainV = 1; protected aube = 0; protected aubeV = 0; private ouate = 0;
-  constructor(r: Rendu, protected packs: P, m: SceneModel, o: OptionsAcademie) {
-    super(r, m, o); const env = this.tient(reflets(r.gl, 0x04090b, REFLETS)); this.s.environment = env.texture; this.s.environmentIntensity = 0.9; this.s.background = new Color(0x020607);
-    this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, CRYPTE); this.mat = this.matiere(); this.lune = ciel(V(0, 3.75, -6.7), 3.5, this.temps); this.s.add(this.lune.m); this.nappe = brume(4.6, 0.5, new Color(0.1, 0.3, 0.3), this.temps); this.s.add(this.nappe.m);
-    const b = packs.salle.plus.bougies as [number, number, number][], v = packs.salle.plus.veilleuses as [number, number, number][]; this.nb = b.length; this.feux = flammes([...b, ...v], this.temps); this.feuV = [...b, ...v].map(() => 1); this.cierges = flammes(Array.from({ length: 44 }, (_, i): [number, number, number] => { const a = ((i * 0.618) % 1) * 2 - 1, e = i % 4; return [a * 6.6, 0.35 + e * 0.55 + ((i * 7) % 5) * 0.08, 9.45 + e * 0.13]; }), this.temps); this.cierges.force.fill(0.85); this.cierges.majeur(); this.s.add(this.cierges.m); this.s.add(this.feux.m); this.lampe.layers.enableAll(); this.s.add(this.lampe);
-    this.c.r0d.value.set(-0.45, 0.55, -0.72).normalize(); this.c.r1d.value.set(0.6, 0.35, -0.72).normalize(); r.grade = { ...SOIR };
+  constructor(r: Rendu, protected packs: P, m: SceneModel, o: OptionsAcademie, protected decor: Decor = DECOR_CRYPTE) {
+    super(r, m, o); const env = this.tient(reflets(r.gl, decor.fond, decor.reflets)); this.s.environment = env.texture; this.s.environmentIntensity = decor.env ?? 0.9; this.s.background = new Color(decor.fond).multiplyScalar(0.6);
+    this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, decor.plan); this.mat = this.matiere(); if (decor.ciel) { this.lune = ciel(V(...decor.ciel.p), decor.ciel.r, this.temps); this.s.add(this.lune.m); } if (decor.brume) { this.nappe = brume(decor.brume.r, decor.brume.y, new Color(...decor.brume.c), this.temps); this.s.add(this.nappe.m); }
+    const b = (packs.salle.plus.bougies ?? []) as [number, number, number][], v = (packs.salle.plus.veilleuses ?? [[0, -50, 0]]) as [number, number, number][]; this.nb = b.length; this.feux = flammes([...b, ...v], this.temps); this.feuV = [...b, ...v].map(() => 1); if (decor.dos) { const d = decor.dos; this.dos = arriere(V(...d.p), d.r, d.h, this.temps, d.froid && new Color(...d.froid), d.chaud && new Color(...d.chaud)); this.s.add(this.dos.m); } this.s.add(this.feux.m); this.lampe.layers.enableAll(); this.s.add(this.lampe);
+    this.c.r0d.value.set(-0.45, 0.55, -0.72).normalize(); this.c.r1d.value.set(0.6, 0.35, -0.72).normalize(); r.grade = { ...SOIR, ...decor.grade };
   }
   protected get moi() { return this.m.me === null ? undefined : this.eleves.get(this.m.me); }
   /** Les élèves en demi-cercle : soi au milieu, les autres de part et d'autre, toujours en nombre égal à gauche et à droite. */
@@ -36,12 +44,12 @@ export abstract class CrypteScene<P extends { salle: Pieces; eleves: Pieces; sce
   protected bougie(i: number) { const b = this.packs.salle.plus.bougies as [number, number, number][]; return V(...b[i]!); }
   protected bougeSalle(dt: number, t: number) {
     const b = this.o.reduced ? 0.25 : 1; this.gain += (this.gainV - this.gain) * (1 - Math.exp(-dt * 4)); this.aube += (this.aubeV - this.aube) * (1 - Math.exp(-dt * 1.6)); const G = this.gain, A = this.aube, L = this.lieu;
-    let feu = 0; this.feuV.forEach((v, i) => { const f = this.feux.force; f[i] = f[i]! + (v - f[i]!) * (1 - Math.exp(-dt * (v ? 5 : 9))); if (i < this.nb) feu += f[i]!; }); feu /= this.nb; this.feux.majeur();
-    L.lampe.intensity = L.plan.force * G * (1 + A * 0.5); L.lampe.color.setRGB(0.66 + A * 0.34, 0.9 - A * 0.12, 0.95 - A * 0.35); L.teinte.setRGB(1 + A * 1.2, 1 + A * 0.15, 1 - A * 0.25).multiplyScalar(G * (0.72 + 0.28 * feu)); this.lune.u.aube.value = A; this.lune.u.force.value = 0.1 + 0.9 * Math.min(1.2, G);
-    this.c.r0c.value.setRGB(0.5 + A, 1.35 - A * 0.4, 1.4 - A * 0.9).multiplyScalar(0.9 * Math.min(1.2, G)); this.c.r1c.value.setRGB(1.1, 0.55, 0.22).multiplyScalar(0.25 + 0.55 * feu * Math.min(1, G)); this.c.amb.value.setRGB(0.75, 0.95, 0.95).multiplyScalar(0.25 + 0.55 * G); this.c.lisere.value.setRGB(0.25, 0.75, 0.75).multiplyScalar(0.34 * G); this.c.lueur.value = 0.9 + 0.1 * Math.sin(t * 2.2) * b;
+    let feu = 0; this.feuV.forEach((v, i) => { const f = this.feux.force; f[i] = f[i]! + (v - f[i]!) * (1 - Math.exp(-dt * (v ? 5 : 9))); if (i < this.nb) feu += f[i]!; }); feu = this.nb ? feu / this.nb : 1; this.feux.majeur();
+    L.lampe.intensity = L.plan.force * G * (1 + A * 0.5); const D = this.decor, [lr, lv, lb] = D.lampe ?? [0.66, 0.9, 0.95], [fr, fv, fb] = D.froid ?? [0.5, 1.35, 1.4], [cr, cv, cb] = D.chaud ?? [1.1, 0.55, 0.22], [ar, av, ab] = D.ambiant ?? [0.75, 0.95, 0.95], [sr, sv, sb] = D.lisere ?? [0.25, 0.75, 0.75]; L.lampe.color.setRGB(lr + A * 0.34, lv - A * 0.12, lb - A * 0.35); L.teinte.setRGB(1 + A * 1.2, 1 + A * 0.15, 1 - A * 0.25).multiplyScalar(G * (0.72 + 0.28 * feu)); if (this.lune) { this.lune.u.aube.value = A; this.lune.u.force.value = 0.1 + 0.9 * Math.min(1.2, G); }
+    this.c.r0c.value.setRGB(fr + A, fv - A * 0.4, fb - A * 0.9).multiplyScalar(0.9 * Math.min(1.2, G)); this.c.r1c.value.setRGB(cr, cv, cb).multiplyScalar(0.25 + 0.55 * feu * Math.min(1, G)); const face = this.cam.getWorldDirection(DIR).z > 0.2, Z = face ? 0.66 : -0.72; /* gros plan de face : la lumière froide passe derrière l'élève */ this.c.r0d.value.set(-0.62, 0.42, Z).normalize(); this.c.r1d.value.set(0.6, 0.35, Z).normalize(); if (face) { this.c.r0c.value.setRGB(fr, fv, fb).multiplyScalar(1.9); this.c.r1c.value.setRGB(cr, cv, cb).multiplyScalar(0.8); } if (this.dos) { this.dos.m.visible = DIR.z > -0.2; this.dos.u.force.value = 0.45 + 0.55 * G; } this.c.amb.value.setRGB(ar, av, ab).multiplyScalar(0.25 + 0.55 * G); this.c.lisere.value.setRGB(sr, sv, sb).multiplyScalar(0.34 * G); this.c.lueur.value = 0.9 + 0.1 * Math.sin(t * 2.2) * b;
     this.lampe.intensity += (this.lampeV - this.lampe.intensity) * (1 - Math.exp(-dt * 10)); for (const a of this.eleves.values()) a.avance(dt, t);
     // l'ouate du fromager descend doucement dans la lune
-    this.ouate -= dt * b; if (this.ouate < 0 && this.r.r.niveau !== "legere") { this.ouate = 0.7; this.flocon(V(this.rnd(-2.2, 2.2), this.rnd(5.2, 6.6), this.rnd(-4.5, 0.5))); }
+    this.ouate -= dt * b; if (this.ouate < 0 && D.ouate && this.r.r.niveau !== "legere") { this.ouate = 0.7; this.flocon(V(this.rnd(-2.2, 2.2), this.rnd(5.2, 6.6), this.rnd(-4.5, 0.5))); }
   }
   /** Un flocon d'ouate. */
   protected flocon(p: Vector3, k = 1) { const R = this.rnd; this.jette({ p, v: V(R(-0.16, 0.16), R(-0.34, -0.16), R(-0.05, 0.14)), vie: R(5, 8), taille: R(0.035, 0.075) * k, c: OUATE.clone().multiplyScalar(0.5), sorte: 2, poids: 0, grandit: 0.1 }); }
@@ -49,6 +57,6 @@ export abstract class CrypteScene<P extends { salle: Pieces; eleves: Pieces; sce
   protected async neige(s: number) { const n = s * 9 * this.r.r.eclats; for (let i = 0; i < n && !this.mort; i++) { for (let k = 0; k < 2; k++) this.flocon(V(this.rnd(-2.6, 2.6), this.rnd(3.4, 5), this.rnd(1, 6.4)), 1.25); await this.an.attend(110); } }
   /** Angle qui montre `l` mètres de chaque côté et `h` en haut et en bas, à la distance `d`, dans la part d'écran que la question laisse libre. */
   protected champLibre(l: number, h: number, d: number, max = 76) { const H = Math.max(0.3, 1 - this.basV), W = Math.max(0.4, 1 - this.droiteV); return MathUtils.clamp((Math.atan(Math.max(h / d / H, l / d / (this.W / this.H) / W)) * 360) / Math.PI, 22, max); }
-  protected override range() { this.lieu.detruit(); this.lune.detruit(); this.feux.detruit(); this.cierges.detruit(); this.nappe.detruit(); for (const a of this.eleves.values()) a.detruit(); }
+  protected override range() { this.lieu.detruit(); this.lune?.detruit(); this.feux.detruit(); this.nappe?.detruit(); this.dos?.detruit(); for (const a of this.eleves.values()) a.detruit(); }
 }
 export type { Mesh };

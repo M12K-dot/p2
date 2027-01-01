@@ -16,3 +16,4 @@ export { ARBRE, OBSTACLES, TALENTS, talents, type MetiersView, type Obstacle } f
 export { CYCLE, SAISONS, TRAVAUX, rendement, type SaisonsView } from "./saisons";
 export { ARGUMENTS, GENES, QUARTIERS, REMPLACANTES, poidsArgument, type Quartier, type RevolutionView } from "./revolution";
 export { CHAMP, EAU, FORET, H4, L5, PROJETS, ROC, SABLE, VILLAGE, compte, evolue, type VivantView } from "./vivant";
+export { DEVISES, GENES_MONDE, MondeRules, RESERVE_MAX, ROMPRE, SUJETS, calendrier, codeTraite, eclat, endormies, etageDe, possede, saisonDe, taux, touche, type Bataille, type Fait, type Fondation, type Guilde as GuildeMonde, type Ile, type Monde, type Pacte, type SujetVote } from "./monde";

@@ -191,12 +191,12 @@ describe("Le Match de rivalité", () => {
   it("le jeu le plus joué est lu, le moins joué surprend, un carnet plat ne dit rien", () => { const s = start(e, 2); expect(V<W>(e, s).vaut[0]).toEqual([2, 2, 2, 2]); const a = go(e, s, mv(0, { jeu: 1 })).s; expect(V<W>(e, a).vaut[0]).toEqual([3, 1, 3, 3]); expect(V<W>(e, a).vaut[1]).toEqual([2, 2, 2, 2]); expect(go(e, a, mv(0, { jeu: 1 }, 0)).s.carnet).toEqual(a.carnet); });
   it("trois manches au plus : deux gagnées suffisent", () => { let s = start(e, 2), out = null, n = 0; while (!out) { const r = go(e, s, mv(0, { jeu: n++ % 4 })); s = r.s; out = r.out; } expect(n).toBe(8); expect(out).toMatchObject({ won: true, reason: "deux-manches" }); expect(out.results.map((x) => x.won)).toEqual([true, false]); });
   it("le match d'avant reste dans le carnet, du bon côté, et le battu ouvre avec deux points", () => {
-    const vieux = { carnet: [[6, 0, 0, 0], [0, 4, 0, 0]], avant: [[0, 0, 0, 0], [0, 0, 0, 0]] }, a = start(e, 2, { passe: { cle: 77, matchs: [{ inverse: false, gagnant: 1, etat: vieux }, { inverse: false, gagnant: 0, etat: null }] } }), v = V<W>(e, a);
+    const vieux = { carnet: [[6, 0, 0, 0], [0, 4, 0, 0]], avant: [[0, 0, 0, 0], [0, 0, 0, 0]] }, a = start(e, 2, { passe: { cle: [77, 4], matchs: [{ inverse: false, gagnant: 1, etat: vieux }, { inverse: false, gagnant: 0, etat: null }] } }), v = V<W>(e, a);
     expect(v.carnet).toEqual([[3, 0, 0, 0], [0, 2, 0, 0]]); expect(v.histoire).toEqual({ rencontres: 2, gagnees: [1, 1], derniere: 1 }); expect(v.points).toEqual([2, 0]); expect(v.vaut[0]).toEqual([1, 3, 3, 3]);
-    const b = V<W>(e, start(e, 2, { passe: { cle: 77, matchs: [{ inverse: true, gagnant: 0, etat: vieux }] } })); expect(b.carnet).toEqual([[0, 2, 0, 0], [3, 0, 0, 0]]); expect(b.nom).toEqual(v.nom); expect(b.points).toEqual([0, 2]);
-    expect(V<W>(e, start(e, 2, { passe: { cle: 1, matchs: [{ inverse: false, gagnant: null, etat: { carnet: "abîmé" } }] } })).carnet[0]).toEqual([0, 0, 0, 0]);
+    const b = V<W>(e, start(e, 2, { passe: { cle: [4, 77], matchs: [{ inverse: true, gagnant: 0, etat: vieux }] } })); expect(b.carnet).toEqual([[0, 2, 0, 0], [3, 0, 0, 0]]); expect(b.nom).toEqual([...v.nom].reverse()); expect(b.points).toEqual([0, 2]);
+    expect(V<W>(e, start(e, 2, { passe: { cle: [1, 2], matchs: [{ inverse: false, gagnant: null, etat: { carnet: "abîmé" } }] } })).carnet[0]).toEqual([0, 0, 0, 0]);
   });
-  it("les deux équipes ont toujours deux noms différents", () => { for (let cle = 0; cle < 400; cle++) { const [a, b] = V<W>(e, start(e, 2, { passe: { cle, matchs: [] } })).nom; expect(a).not.toBe(b); expect(Math.max(a, b)).toBeLessThan(12); } });
+  it("les deux équipes ont toujours deux noms différents", () => { for (let k = 0; k < 400; k++) { const [a, b] = V<W>(e, k % 3 ? start(e, 2, { passe: { cle: [k, k % 24], matchs: [] } }) : start(e, 2, { seed: k + 1 })).nom; expect(a).not.toBe(b); expect(Math.max(a, b)).toBeLessThan(12); } });
   it("carnet fermé : on ne lit plus rien avant la fin", () => expect(V<W>(e, go(e, start(e, 2, { variant: "carnet-ferme" }), mv(0, { jeu: 0 })).s).carnet[0]).toEqual([0, 0, 0, 0]));
 });
 

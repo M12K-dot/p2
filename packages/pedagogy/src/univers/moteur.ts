@@ -23,8 +23,8 @@ export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerri
 export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Sujets que les élèves assis ont manqués récemment, pour les moteurs qui les demandent (`recall`). */ missed?: string[]; /** Énoncés à réponses proposées, pour les moteurs qui en demandent (`enonces`). */ enonces?: Enonce[]; /** Rencontres passées des deux mêmes camps, pour les moteurs qui s'en souviennent (`memoire`). */ passe?: Passe };
 /** Un exercice publié réduit à son texte et à quatre réponses. `bon` ne quitte le serveur qu'une fois l'échange fini. */
 export type Enonce = { topic: string; subject: string; texte: string; reponses: string[]; bon: number };
-/** `cle` : toujours la même pour ces deux camps. `matchs` : du plus récent au plus ancien, `inverse` quand le camp 0 d'aujourd'hui y tenait le camp 1. */
-export type Passe = { cle: number; matchs: { inverse: boolean; gagnant: number | null; etat: unknown }[] };
+/** `cle` : un nombre par camp, toujours le même pour les mêmes élèves. `matchs` : du plus récent au plus ancien, `inverse` quand le camp 0 d'aujourd'hui y tenait le camp 1. */
+export type Passe = { cle: [number, number]; matchs: { inverse: boolean; gagnant: number | null; etat: unknown }[] };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
 export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean; /** Une clé : le même exercice toute la partie, et les mêmes nombres pour tous ceux qui la demandent à la même manche. */ same?: string };

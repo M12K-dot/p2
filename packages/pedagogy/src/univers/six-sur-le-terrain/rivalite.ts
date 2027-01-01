@@ -29,11 +29,14 @@ function souvenir(p: Passe | undefined): { carnet: [number[], number[]]; histoir
   return { carnet, histoire: { rencontres: p.matchs.length, gagnees: [g(0), g(1)], derniere: d.gagnant } };
 }
 
+/** Le nom d'un camp vient de ses élèves : il le garde d'un match à l'autre, de quelque côté qu'il joue. */
+function noms([a, b]: readonly [number, number]): [number, number] { const x = Math.abs(a) % NOMS_EQUIPES, y = Math.abs(b) % NOMS_EQUIPES; if (x !== y) return [x, y]; return a <= b ? [x, (y + 1) % NOMS_EQUIPES] : [(x + 1) % NOMS_EQUIPES, y]; }
+
 export const rivalite = jeu<S, RivaliteChoice, RivaliteView, R>({
   rules: Rules, variants: ["classique", "carnet-ferme"], seats: { min: 2, max: 24, fill: 6 }, teams: 2, memoire: true,
   setup(o, r, b) {
-    const pool = tire(o.topics, Math.max(4, o.topics.length), r), coups = o.short ? o.rules.shortCoups : o.rules.coups, { carnet, histoire } = souvenir(o.passe), cle = o.passe?.cle ?? o.seed, a = Math.abs(cle) % NOMS_EQUIPES, d = histoire.derniere;
-    return { ...b, r: o.rules, rounds: 3 * coups, pool, jeux: pool.slice(0, 4), carnet, avant: [[...carnet[0]], [...carnet[1]]], manche: 1, coup: 1, points: [d === 1 ? o.rules.honneur : 0, d === 0 ? o.rules.honneur : 0], manches: [], nom: [a, (a + 1 + (Math.floor(Math.abs(cle) / NOMS_EQUIPES) % (NOMS_EQUIPES - 1))) % NOMS_EQUIPES], histoire, surprises: o.seats.map(() => 0) };
+    const pool = tire(o.topics, Math.max(4, o.topics.length), r), coups = o.short ? o.rules.shortCoups : o.rules.coups, { carnet, histoire } = souvenir(o.passe), cle = o.passe?.cle ?? [o.seed, o.seed + 1 + (o.seed % (NOMS_EQUIPES - 1))] as Score, d = histoire.derniere;
+    return { ...b, r: o.rules, rounds: 3 * coups, pool, jeux: pool.slice(0, 4), carnet, avant: [[...carnet[0]], [...carnet[1]]], manche: 1, coup: 1, points: [d === 1 ? o.rules.honneur : 0, d === 0 ? o.rules.honneur : 0], manches: [], nom: noms(cle), histoire, surprises: o.seats.map(() => 0) };
   },
   check: (_s, _i, raw) => ({ jeu: entier(raw, "jeu", 0, JEUX.length - 1) }),
   demand: (s, _i, c) => ({ topic: s.jeux[c.jeu]!.id, difficulty: cran(s.base) }),

@@ -12,7 +12,7 @@ import { MODES_COMPTOIR } from "@p2/game/src/grand-comptoir/vignettes";
 import { MOTS_SCENE } from "@p2/game/src/grand-comptoir/mots";
 import { comptoirEn, comptoirFr, type ComptoirTexte } from "@/i18n/comptoir";
 import { LocaleProvider } from "@/i18n/client";
-import { RULE_LABELS } from "@/lib/regles-univers";
+import { ruleLabel } from "@/lib/regles-univers";
 import { complet, neuf } from "@/components/univers/grand-comptoir/choix";
 import { Guichet } from "@/components/univers/grand-comptoir/guichet";
 import { etat, raconter } from "@/components/univers/grand-comptoir/recit";
@@ -79,7 +79,7 @@ describe.each(MODES)("%s", (mode, e) => {
   it("a sa fiche, son poinçon, sa salle, son coût d'un raté, et des réglages nommés pour l'administration", () => {
     for (const [, g] of LANGUES) { const f = g.modes[mode]!; expect(f.steps).toHaveLength(3); for (const x of [f.short, f.brief, f.win, f.lose, ...f.steps, g.poincons[mode]!, g.prep[rateDe(mode)]]) expect(x.length).toBeGreaterThan(8); for (const v of e.variants) expect(g.variantes[v]?.[0], v).toBeTruthy(); }
     expect(SALLES.filter(([, l]) => (l as readonly string[]).includes(mode))).toHaveLength(1);
-    for (const k of Object.keys(e.rules.parse({}) as object)) expect(RULE_LABELS[k], k).toBeTruthy();
+    for (const k of Object.keys(e.rules.parse({}) as object)) expect(ruleLabel("grand-comptoir", k), k).not.toBe(k);
   });
 });
 

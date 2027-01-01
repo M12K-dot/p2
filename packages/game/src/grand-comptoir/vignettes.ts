@@ -26,7 +26,7 @@ export function emblemeComptoir(code: string): string { const m = (code in TEINT
 /** Le billet d'un mode : fond de carte, 400 sur 190. Le nom s'écrit par-dessus, en vrai texte. */
 export function billetComptoir(code: string): string {
   const m = (code in TEINTES ? code : "la-banque") as ComptoirMode, [a, b] = TEINTES[m], g = MODES_COMPTOIR.indexOf(m);
-  return svg(400, 190, cadre(0, 0, 400, 190, b) + cadre(5, 5, 390, 180, a) + rosace(292, 95, 118, { n: 6, petales: 14 + g, fin: 5, c: b, w: 0.6, trou: 0.2, creux: 0.1 + (g % 4) * 0.03 }) + cadre(5, 5, 390, 22, a) + ondes(10, 8, 380, 15, 22 + g, b) + ondes(10, 167, 380, 15, 22 + g, b) + cadre(9, 26, 382, 1.4, b) + cadre(9, 163, 382, 1.4, b) + pose(14, 36, inner(emblemeComptoir(m))));
+  return svg(400, 190, cadre(0, 0, 400, 190, b) + cadre(5, 5, 390, 180, a) + `<g opacity="0.3">${rosace(292, 95, 118, { n: 6, petales: 14 + g, fin: 5, c: b, w: 0.6, trou: 0.2, creux: 0.1 + (g % 4) * 0.03 })}</g>` + cadre(5, 5, 390, 22, a) + ondes(10, 8, 380, 15, 22 + g, b) + ondes(10, 167, 380, 15, 22 + g, b) + cadre(9, 26, 382, 1.4, b) + cadre(9, 163, 382, 1.4, b) + pose(14, 36, inner(emblemeComptoir(m))));
 }
 /** Le poinçon gardé après une victoire : le sigle du mode, frappé dans le cuivre. */
 export function poincon(code: string): string { const m = (code in TEINTES ? code : "la-banque") as ComptoirMode; return svg(120, 132, p("M60 0L116 22V74Q116 112 60 130Q4 112 4 74V22Z", "#6e3413") + p("M60 6L110 26V74Q110 106 60 124Q10 106 10 74V26Z", E.cuivre) + p("M60 6L110 26V74Q110 106 60 124Z", tailles(45, 4, 1, "#6e3413")) + rond(60, 64, 43, E.or) + rosace(60, 64, 42, { n: 3, petales: 20, fin: 5, trou: 0.84, c: "#6e3413" }) + pose(21, 25, inner(svg(120, 120, SIGLES[m]())), { s: 0.65 })); }

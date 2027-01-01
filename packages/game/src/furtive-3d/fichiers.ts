@@ -18,6 +18,6 @@ export const FICHIERS: Record<string, string> = {
   "masques": "masques.9856aac92c.bin",
   "mission": "mission.98b87b6e3b.bin",
   "nuit": "nuit.1f53b62fc2.bin",
-  "pistage": "pistage.fd46108328.bin",
+  "pistage": "pistage.a2e227a2fd.bin",
   "quartier": "quartier.ff62084459.bin",
 };

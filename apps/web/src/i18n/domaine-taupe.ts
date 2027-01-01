@@ -3,7 +3,7 @@ const s = (n: number) => (n > 1 ? "s" : "");
 const fr = {
   slow: "Ralentir une galerie", slowHint: "On te connaît : le gardien ne t'écoute plus. Cette galerie n'avancera que de moitié, et tout le monde verra que c'est toi.",
   found: "On sait que tu es la taupe. Tu peux encore ralentir une galerie.", leakHint: (d: string) => `Tu as l'air de creuser comme les autres. La galerie est scellée, jusqu'à ${d} de tunnel s'y effondre, et on saura qui s'y trouvait.`,
-  busy: "Le gardien n'écoute pas deux manches de suite. Creuse en attendant.",
+  busy: "Le gardien ne t'écoute pas deux manches de suite. Creuse en attendant.",
   title: "Les conseils", after: (n: number) => `Après la manche ${n}`, against: (b: string, me: boolean, who: string) => `${who} contre ${me ? "toi" : b}`, blank: (who: string) => `${who} sans avis`,
   seen: (me: boolean, n: number, all: number) => (n ? `${me ? "Tu étais" : "Présence"} dans ${n} galerie${s(n)} scellée${s(n)} sur ${all}.` : `Aucune galerie scellée ${me ? "ne t'accusait" : "en cause"}.`),
   saw: (who: string, me: boolean) => `${me ? "Tu avais" : `${who} avait`} vu la taupe renseigner.`, and: " et ", you: "toi", votes: (n: number, c: number) => `Tu as reçu ${n} voix en ${c} conseil${s(c)}.`, noVote: "Personne n'a voté contre toi.",
@@ -12,7 +12,7 @@ const fr = {
 const en: typeof fr = {
   slow: "Slow a gallery down", slowHint: "They know who you are: the keeper won't listen any more. This gallery will only move half as far, and everyone will see it's you.",
   found: "They know you are the mole. You can still slow a gallery down.", leakHint: (d) => `You look as if you're digging like the others. The gallery is sealed, up to ${d} of tunnel caves in, and everyone will know who was there.`,
-  busy: "The keeper won't listen two rounds in a row. Dig while you wait.",
+  busy: "The keeper won't listen to you two rounds in a row. Dig while you wait.",
   title: "The councils", after: (n) => `After round ${n}`, against: (b, me, who) => `${who} against ${me ? "you" : b}`, blank: (who) => `${who} undecided`,
   seen: (me, n, all) => (n ? `${me ? "You were" : "Present"} in ${n} of ${all} sealed galler${all === 1 ? "y" : "ies"}.` : `No sealed gallery pointed to ${me ? "you" : "them"}.`),
   saw: (who, me) => `${me ? "You" : who} had seen the mole tip off the keeper.`, and: " and ", you: "you", votes: (n, c) => `You got ${n} vote${n === 1 ? "" : "s"} over ${c} council${c === 1 ? "" : "s"}.`, noVote: "Nobody voted against you.",

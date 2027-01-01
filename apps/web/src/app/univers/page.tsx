@@ -1,10 +1,12 @@
 import "@/components/univers/furtif/furtif.css";
 import "@/components/univers/selection/selection.css";
+import "@/components/univers/age-de-l-etincelle/etincelle.css";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { studentNav } from "@/components/student-nav";
 import { Alert } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
+import { AfficheEtincelle } from "@/components/univers/age-de-l-etincelle/affiche";
 import { Art, Lettres, introArt } from "@/components/univers/furtif/art";
 import { BureauPortail } from "@/components/univers/bureau-des-ombres/portail";
 import { SelectionPortal } from "@/components/univers/selection/portal";
@@ -44,6 +46,7 @@ export default async function Univers({ searchParams }: { searchParams: Promise<
         {list.filter((w) => w.code === "trois-epreuves").map((w) => <li key={w.code}><AfficheEpreuves w={w} /></li>)}
         {list.filter((w) => w.code === "bureau-des-ombres").map((w) => <li key={w.code}><BureauPortail w={w} modes={u.portal.modes(w.modes)} enter={u.portal.enter} /></li>)}
         {list.filter((w) => w.code === "selection").map((w) => <li key={w.code}><SelectionPortal modes={w.modes} rank={w.rank} /></li>)}
+        {list.filter((w) => w.code === "age-de-l-etincelle").map((w) => <li key={w.code}><AfficheEtincelle w={w} /></li>)}
         {list.filter((w) => w.code === "grand-comptoir").map((w) => <li key={w.code}><PortailComptoir w={w} modes={u.portal.modes(w.modes)} entrer={u.portal.enter} /></li>)}
       </ul>
       <form action={joinCodeAction} className="mt-8 flex flex-wrap items-end gap-3"><input type="hidden" name="retour" value="/univers" />

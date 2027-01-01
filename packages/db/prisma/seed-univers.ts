@@ -20,6 +20,11 @@ const EN: Record<string, string> = {
   "selection/premiere-selection": "First Selection", "selection/selection-des-100": "The Hundred", "selection/match-3-contre-3": "Three on Three", "selection/duel-2-contre-2": "Two on Two", "selection/duel-des-egos": "Duel of Egos", "selection/classement-des-egos": "Ego Ranking",
   "selection/roi-contre-tous": "King against All", "selection/zone-des-repeches": "Second Chance Zone", "selection/ligue-des-academies": "Academy League", "selection/vol-de-talent": "Talent Theft", "selection/double-elimination": "Double Elimination", "selection/test-d-eveil": "Awakening Test",
   "selection/defi-du-genie": "Genius Challenge", "selection/alliance-temporaire": "Temporary Alliance", "selection/revanche": "Rematch", "selection/contrat-des-academies": "Academy Contracts", "selection/match-des-5-meilleurs": "Top Five Match", "selection/dernier-ego": "Last Ego",
+  "age-de-l-etincelle": "The Age of the Spark",
+  "age-de-l-etincelle/la-renaissance": "The Rebirth", "age-de-l-etincelle/le-laboratoire": "The Laboratory", "age-de-l-etincelle/la-course-aux-ressources": "The Race for Resources",
+  "age-de-l-etincelle/la-grande-expedition": "The Great Expedition", "age-de-l-etincelle/la-crise-energetique": "The Energy Crisis", "age-de-l-etincelle/la-guerre-des-inventions": "The War of Inventions",
+  "age-de-l-etincelle/la-revolution-scientifique": "The Scientific Revolution", "age-de-l-etincelle/la-grande-invention": "The Great Invention", "age-de-l-etincelle/la-chaine-de-production": "The Production Line",
+  "age-de-l-etincelle/le-commerce-des-civilisations": "The Trade of Civilisations", "age-de-l-etincelle/le-conseil-scientifique": "The Scientific Council", "age-de-l-etincelle/la-catastrophe": "The Catastrophe", "age-de-l-etincelle/l-industrialisation": "Industrialisation", "age-de-l-etincelle/le-marche-des-inventions": "The Market of Inventions", "age-de-l-etincelle/la-civilisation-ultime": "The Ultimate Civilisation",
   ...comptoir.COMPTOIR_EN,
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };

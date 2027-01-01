@@ -1,3 +1,5 @@
+import { ETINCELLE_LABELS } from "./regles-etincelle";
+
 /** Noms des réglages de modes, pour l'écran d'administration. */
 export const RULE_LABELS: Record<string, string> = {
   rounds: "Manches, partie complète", shortRounds: "Manches, partie courte", toughness: "Solidité par agent (plus haut : plus dur)", damage: "Force d'un coup réussi", group: "Multiplicateur du tir groupé", cover: "Abris par agent", aim: "Multiplicateur après s'être mis à l'abri", breakBonus: "Prime pour un point brisé", lastHit: "Prime du dernier tir",
@@ -15,6 +17,7 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  "age-de-l-etincelle": ETINCELLE_LABELS,
   "grand-comptoir": {
     depart: "Jetons au départ", taux: "Rapport d'un étal, en %", etage: "Rapport en plus par étage, en %", perte: "Part de la mise perdue sur un raté, en %", prime: "Points par étal ouvert", vogue: "Multiplicateur du sujet en vogue",
     ventes: "Ventes, partie complète", shortVentes: "Ventes, partie courte", v1: "Valeur d'une caisse facile", v2: "Valeur d'une caisse moyenne", v3: "Valeur d'une caisse difficile", petite: "Petite caisse, en jetons, ou allumettes de la petite table", porteur: "Prix du porteur",

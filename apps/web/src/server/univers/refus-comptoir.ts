@@ -1,6 +1,5 @@
-/** Le Grand Comptoir : ce qu'on répond quand un choix n'est pas permis. Français, anglais. */
+/** Le Grand Comptoir : ce qu'on répond quand un choix n'est pas permis. Français, anglais. Un code déjà pris par un autre univers garde la phrase de celui-ci : il en faut un à soi. */
 export const REFUS_COMPTOIR: Record<string, [string, string]> = {
-  "trop-cher": ["Tu n'as pas assez de jetons pour ça.", "You don't have enough tokens for that."],
   "rien-a-rembourser": ["Tu ne dois rien : avance.", "You owe nothing: move on."],
   "trop-charge": ["Ta dette est trop lourde pour avancer : rembourse d'abord.", "Your debt is too heavy to move: pay some back first."],
   "depot-plein": ["Ton dépôt est plein pour cette matière : vends.", "Your store is full for this subject: sell."],
@@ -14,7 +13,7 @@ export const REFUS_COMPTOIR: Record<string, [string, string]> = {
   "assez-de-caisses": ["Tu as déjà acheté toutes tes caisses.", "You've already bought all your crates."],
   "deja-verifie": ["Ce billet est déjà vérifié.", "That note has already been checked."],
   "deja-verrouille": ["Ce palier est déjà verrouillé : monte.", "That step is already locked: climb."],
-  "trop-haut": ["La tour s'arrête avant.", "The tower doesn't go that high."],
+  "tour-trop-haute": ["La tour s'arrête avant.", "The tower doesn't go that high."],
   "rien-au-coffre": ["Il n'y a rien à mettre au coffre.", "There's nothing to put in the safe."],
   "sujet-depense": ["Tu as déjà dépensé ce sujet pour cette pile.", "You've already spent that subject on this stack."],
   "en-dette": ["Tu es en dette : rachète-toi d'abord.", "You're in debt: buy yourself back first."],

@@ -23,7 +23,7 @@ const dur = (s: S, i: number, k: number) => cran(s.base, k - 1 + (s.ou[i]! + k >
 export const million = jeu<S, MillionChoice, MillionView, R>({
   rules: Rules, variants: ["classique", "paliers"], seats: { min: 1, max: 40, fill: 3 },
   setup: (o, r, b) => ({ ...b, rounds: o.short ? o.rules.shortRounds : o.rules.rounds, r: o.rules, court: o.short ? 1 : 0, sujets: drawTopics(o.topics, 3 * 6, r), ou: o.seats.map(() => 0), sur: o.seats.map(() => 0), chutes: o.seats.map(() => 0) }),
-  check(s, i, raw) { if (field(raw, "verrou") === true) { if (s.ou[i]! <= s.sur[i]!) throw new RuleError("deja-verrouille"); return { verrou: true }; } const monte = entier(raw, "monte", 1, 2) as 1 | 2; if (s.ou[i]! + monte > haut(s)) throw new RuleError("trop-haut"); return { monte }; },
+  check(s, i, raw) { if (field(raw, "verrou") === true) { if (s.ou[i]! <= s.sur[i]!) throw new RuleError("deja-verrouille"); return { verrou: true }; } const monte = entier(raw, "monte", 1, 2) as 1 | 2; if (s.ou[i]! + monte > haut(s)) throw new RuleError("tour-trop-haute"); return { monte }; },
   demand(s, i, c) { const t = (k: number) => s.sujets[(3 * (s.round - 1) + k) % s.sujets.length]!.id; return "monte" in c ? { topic: t(c.monte - 1), difficulty: dur(s, i, c.monte) } : { topic: t(2), difficulty: cran(s.base, -1) }; },
   bot(s, i, r) { const risk = s.ou[i]! - s.sur[i]!; if (risk >= 2 && r.next() < 0.22 * risk && s.ou[i]! < haut(s) - 1) return { verrou: true }; return { monte: s.ou[i]! + 2 <= haut(s) && r.next() < 0.35 ? 2 : 1 }; },
   joue(s, coups, _r, ev) {

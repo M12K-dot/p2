@@ -101,7 +101,8 @@ describe("les textes", () => {
     const dir = path.resolve(__dirname, "../../../packages/pedagogy/src/univers/grand-comptoir"), src = readdirSync(dir).map((f) => readFileSync(path.join(dir, f), "utf8")).join("\n"), service = readFileSync(path.resolve(__dirname, "../src/server/univers/service.ts"), "utf8");
     const codes = new Set([...src.matchAll(/RuleError\(([^)]*)\)/g)].flatMap((m) => [...m[1]!.matchAll(/"([a-z-]+)"/g)].map((x) => x[1]!))); expect(codes.size).toBeGreaterThan(15);
     for (const c of codes) if (c !== "invalide") expect(c in REFUS_COMPTOIR || service.includes(`"${c}":`) || service.includes(`${c}: [`), c).toBe(true);
-    for (const c of Object.keys(REFUS_COMPTOIR)) expect(service.includes(`"${c}":`), `phrase déjà prise par un autre univers : ${c}`).toBe(false);
+    const la = path.resolve(__dirname, "../src/server/univers"), autres = service + readdirSync(la).filter((f) => f.startsWith("refus-") && f !== "refus-comptoir.ts").map((f) => readFileSync(path.join(la, f), "utf8")).join("\n");
+    for (const c of Object.keys(REFUS_COMPTOIR)) expect(new RegExp(`(^|[^a-z0-9-])"?${c}"?: \\[`, "m").test(autres), `phrase déjà prise par un autre univers : ${c}`).toBe(false);
     for (const c of Object.keys(REFUS_COMPTOIR)) expect(src.includes(`"${c}"`), `phrase sans usage : ${c}`).toBe(true);
   });
   it("les règles jouées ici sont bien celles du site", () => { for (const [m] of MODES) expect(ENGINES[`grand-comptoir/${m}`]).toBeTruthy(); expect(play(ENGINES["grand-comptoir/la-banque"]!, { seed: 2, seats: 6, skill: 0.7 }).turns).toBeGreaterThan(3); });

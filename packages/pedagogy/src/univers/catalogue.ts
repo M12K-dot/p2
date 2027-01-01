@@ -74,7 +74,7 @@ export const UNIVERSES: readonly UniverseCard[] = [
     { code: "entrainement-des-exorcistes", name: "Entraînement des Exorcistes", families: ["COMBAT"], rule: "Travailler ses points faibles avec un maître." },
     { code: "chasse-aux-fleaux", name: "Chasse aux Fléaux", families: ["EXPLORATION"], rule: "Pister, identifier, puis affronter." },
     { code: "les-vingt-fragments", name: "Les Vingt Fragments", families: ["EXPLORATION"], rule: "Une quête de collection où chaque fragment renforce aussi le boss." },
-    { code: "roi-des-fleaux", name: "Roi des Fléaux", families: ["COMBAT"], rule: "Boss de saison, combattu par tout le niveau." },
+    { code: "la-loi-des-barrieres", name: "La Loi des Barrières", families: ["TERRITOIRE", "COMBAT"], rule: "Survivre entre colonies fermées, s’allier, et à cent points écrire une règle pour tous." },
   ] },
   { code: "bureau-des-ombres", name: "Le Bureau des Ombres", modes: [
     { code: "le-criminel-cache", name: "Le Criminel caché", families: ["ROLES"], rule: "Un joueur brouille l’enquête, les autres le cherchent." },

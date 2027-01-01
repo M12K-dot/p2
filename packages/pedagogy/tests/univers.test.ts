@@ -3,12 +3,12 @@ import { Rng } from "../src/rng";
 import { ENGINES, MISSIONS, RuleError, SHAPES, UNIVERSES, drawTopics, engineOf, holdBack, type CampsView, type CibleView, type ClassesView, type DefensesView, type Engine, type InfiltrationView, type MissionView, type Move } from "../src/univers";
 import { route, type InfiltrationState } from "../src/univers/infiltration";
 import { nextTo, steps } from "../src/univers/mission";
-import { TOPICS, play } from "./univers-sim";
+import { FACTS, TOPICS, play } from "./univers-sim";
 
 const E = (m: string) => engineOf("classe-furtive", m)!;
 const seats = (n: number, teams = false) => Array.from({ length: n }, (_, i) => ({ bot: false, skill: 0, team: teams ? i % 2 : 0 }));
 const start = (e: Engine, n: number, o: { seed?: number; variant?: string; short?: boolean; rules?: object } = {}) =>
-  e.setup({ seed: o.seed ?? 5, seats: seats(n, e.teams === 2), topics: TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: 2, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: 1 });
+  e.setup({ seed: o.seed ?? 5, seats: seats(n, e.teams === 2), topics: TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: 2, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: 1, facts: FACTS });
 const mv = (seat: number, choice: unknown, score = 1): Move<unknown> => ({ seat, choice, score, strength: score });
 const step = (e: Engine, s: unknown, moves: Move<unknown>[]) => e.resolve(s, moves, new Rng(9));
 const kinds = (ev: { k: string }[]) => ev.map((x) => x.k);
@@ -79,8 +79,10 @@ const gains: Record<string, { pick: (seat: number) => unknown; world: (s: never)
   "la-mission-secrete": { pick: () => ({ to: 4 }), world: (s: { agents: { at: number; points: number; missions: { done: number }[] }[] }) => [s.agents[0]!.at, s.agents[0]!.points, s.agents[0]!.missions.map((m) => m.done)] },
   infiltration: { pick: () => ({ hide: true }), world: (s: { agents: unknown[]; clues: unknown[]; carrier: unknown }) => [s.agents.map((a) => (a as { at: number }).at), s.clues, s.carrier] },
 } as never;
+// les neuf derniers modes de La Classe Furtive ont ces essais, partie entière par partie entière, dans univers-furtif.test.ts
 // les autres univers ont leur propre essai par mode, avec leur propre idée d'avancer
-describe.each(Object.entries(ENGINES).filter(([k]) => k.startsWith("classe-furtive/")))("%s : une réponse ratée", (key, e) => {
+const AILLEURS = ["la-traque", "protection-du-professeur", "operation-ile", "examen-impossible", "eleve-traitre", "dernier-survivant", "conseil-des-elites", "vol-des-notes", "bataille-generale"].map((m) => `classe-furtive/${m}`);
+describe.each(Object.entries(ENGINES).filter(([k]) => k.startsWith("classe-furtive/") && !AILLEURS.includes(k)))("%s : une réponse ratée", (key, e) => {
   const g = gains[key.split("/")[1]!]!, world = (s: unknown) => g.world(s as never);
   // les deux camps se choisissent d'abord : pairs à droite de la balance, impairs à gauche
   const open = (n: number) => { const s = start(e, n, { seed: 11 }); if (key.endsWith("la-mission-secrete")) (s as { agents: { at: number }[] }).agents.forEach((a) => { a.at = 1; }); return key.endsWith("les-deux-camps") ? step(e, s, Array.from({ length: n }, (_, i) => mv(i, { camp: i % 2 ? 0 : 1 }))).state : s; };

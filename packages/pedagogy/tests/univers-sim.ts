@@ -1,12 +1,14 @@
 import { Rng } from "../src/rng";
-import { SHAPES, botScore, holdBack, type Engine, type Ev, type Move, type Outcome, type Topic } from "../src/univers";
+import { SHAPES, botScore, holdBack, type Engine, type Ev, type Move, type Outcome, type Fact, type Topic } from "../src/univers";
 
 export const TOPICS: Topic[] = [["MATH", "Fractions"], ["MATH", "Aires"], ["HIST", "Royaumes"], ["PHYSICS", "Forces"], ["PHYSICS", "Ondes"], ["CHEMISTRY", "Acides"], ["FR", "Accords"]].map(([subject, label], i) => ({ id: `t${i}`, subject: subject!, label: label!, shapes: SHAPES.filter((_, k) => (k + i) % 2 === 0 || k === i % 5) }));
+/** De quoi poser des affirmations : autant qu'un mode en demande, avec des réponses qui se ressemblent. */
+export const FACTS: Fact[] = Array.from({ length: 160 }, (_, i) => { const t = TOPICS[i % TOPICS.length]!; return { subject: t.subject, topic: t.label, ask: `Contexte ${i}`, left: `Terme ${i}`, right: `Vrai ${i}`, wrong: [`Faux ${i}a`, `Faux ${i}b`] }; });
 export type Played = { outcome: Outcome; events: Ev[]; states: unknown[]; turns: number };
 /** Joue une partie entière avec des guerriers de niveau `skill`. */
 export function play(e: Engine, o: { seed: number; seats: number; skill: number | number[]; variant?: string; short?: boolean; difficulty?: 1 | 2 | 3; topics?: Topic[]; rules?: object; /** Les premières places sont de vrais élèves : la règle du raté s'applique à leurs alliés. */ pupils?: number }): Played {
   const r = new Rng(o.seed * 7919 + 1), skill = (i: number) => (Array.isArray(o.skill) ? o.skill[i % o.skill.length]! : o.skill);
-  let s = e.setup({ seed: o.seed, seats: Array.from({ length: o.seats }, (_, i) => ({ bot: i >= (o.pupils ?? 0), skill: skill(i), team: e.teams ? i % 2 : 0 })), topics: o.topics ?? TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: o.difficulty ?? 1, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: o.seed });
+  let s = e.setup({ seed: o.seed, seats: Array.from({ length: o.seats }, (_, i) => ({ bot: i >= (o.pupils ?? 0), skill: skill(i), team: e.teams ? i % 2 : 0 })), topics: o.topics ?? TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: o.difficulty ?? 1, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: o.seed, facts: FACTS });
   const who = Array.from({ length: o.seats }, (_, i) => ({ student: i < (o.pupils ?? 0), real: i < (o.pupils ?? 0), team: e.teams ? i % 2 : 0 }));
   const events: Ev[] = [], states = [s];
   for (let turn = 1; turn < 200; turn++) {

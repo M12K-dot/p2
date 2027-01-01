@@ -18,6 +18,13 @@ export { auraOf } from "./tournament";
 export { DOORS, FLOOR, MISSIONS, ROOMS } from "./univers/mission";
 export { PARTS } from "./univers/cible";
 export { SHAPES } from "./univers/moteur";
+export { PLACES, PLACE_AT, STREETS } from "./univers/furtif/traque";
+export { FAR, LANES, MACHINES } from "./univers/furtif/professeur";
+export { FITS, STAGES, TOOLS } from "./univers/furtif/ile";
+export { SHOPS } from "./univers/furtif/traitre";
+export { MOVES, worth } from "./univers/furtif/conseil";
+export { ACTS, EDGE, FRONTS } from "./univers/furtif/bataille";
+export type { BatailleChoice, BatailleView, ElitesView, ExamenView, Front, IleView, Lane, Place, ProfesseurView, Shop, Stage, Stance, SurvivantView, Thrust, Tool, TraitreView, TraqueView, CasiersView } from "./univers";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
 // La Sélection : portée des tirs, dessinée sous le doigt avant de tirer.
 export { SIDE, WALL, reach } from "./univers/selection/mur";
@@ -35,4 +42,6 @@ export * as ombres from "./univers/bureau-des-ombres/client";
 // L'Âge de l'Étincelle : les vues seulement, les règles restent sur le serveur.
 export { chantierDe, type Cite } from "./univers/age-de-l-etincelle/etages";
 export type { CatastropheView, ChaineView, CivilisationView, CommerceView, ConseilView, EnergieView, EtincelleMode, GrandeInventionView, IndustrieView, MarcheView, RevolutionView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "./univers";
+export * as sceaux from "./univers/academie-des-sceaux/client";
+export * as royaume from "./univers/royaume-des-regles/client";
 export * as comptoir from "./univers/grand-comptoir/client";

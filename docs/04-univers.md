@@ -4,16 +4,34 @@
 
 - **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
-- **Univers ouverts** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
-  La Mission Secrète, Infiltration.
-  Les Trois Épreuves, ses douze modes, Le Bureau des Ombres, ses quinze modes, La Sélection, ses dix-huit modes, et Le Grand Comptoir, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+- **Univers ouverts** : La Classe Furtive, ses quinze modes. Six depuis le 27 décembre 2026 : La Cible, Les Défenses, Classe contre
+  classe, Les Deux Camps, La Mission Secrète, Infiltration. Neuf depuis le 1er janvier 2027 : La Traque, Protection du Professeur,
+  Opération Île, Examen Impossible, Élève Traître, Dernier Survivant, Conseil des Élites, Vol des Notes, Bataille Générale. Les moteurs
+  de ces neuf sont dans `univers/furtif/`. Dans Élève Traître, le bilan dit à l'élève « c'était toi », liste ses sabotages et les votes.
+  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
-- **L'Âge de l'Étincelle** (quinze modes construits, pas encore ouvert) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
+- **L'Âge de l'Étincelle** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/age-de-l-etincelle`, scènes et sons
   dans `packages/game/src/age-de-l-etincelle`, écrans dans `apps/web/src/components/univers/age-de-l-etincelle`, textes dans
   `apps/web/src/i18n/etincelle.ts`. Le banc `packages/game/dev/banc/scenes.mts` photographie ses scènes sans navigateur, à partir de
   vraies parties. Essais : `packages/pedagogy/tests/univers-etincelle.test.ts`, `apps/web/tests/univers-etincelle.test.ts`,
   `apps/web/e2e/22-etincelle.mjs`. Ouverture : migration
   `20261228060000_monde_partage`, `seedUnivers`, puis `publishUnivers("age-de-l-etincelle")`.
+
+- **L'Académie des Sceaux** (quinze modes, ouverte le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/academie-des-sceaux`,
+  scènes et sons dans `packages/game/src/academie-des-sceaux`, écrans dans `apps/web/src/components/univers/academie-des-sceaux`, textes
+  dans `apps/web/src/i18n/univers-academie.ts`. Son mode « La Loi des Barrières » se joue aussi en campagne de plusieurs jours :
+  serveur dans `apps/web/src/server/univers/barrieres`, réglages en base. Essais : `univers-academie`, `univers-barrieres` et
+  `univers-academie-textes`, scénarios `17-academie.mjs` et `18-barrieres.mjs`. Ouverture : migrations `20261228040001` à `05`, puis
+  `academie-au-deploiement.ts`. Retour de ces migrations : `packages/db/prisma/retours/20261228040000_loi_barrieres.sql`.
+
+- **Le Royaume des Règles** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/royaume-des-regles`,
+  scènes et sons dans `packages/game/src/royaume-des-regles`, écrans dans `apps/web/src/components/univers/royaume-des-regles`, textes dans
+  `apps/web/src/i18n/royaume*.ts`. Certains modes partent d'affirmations tirées des exercices publiés (`facts` dans `moteur.ts`,
+  `server/univers/affirmations.ts`). Le Grand tournoi des jeux ouvre de vrais modes : en ajouter un se fait dans `EPREUVES` (`tournoi.ts`).
+  Essais : `royaume`, `royaume-des-regles`, `royaume-ecrans`, scénario `24-royaume-des-regles.mjs`. Ouverture : aucune migration,
+  `royaume-au-deploiement.ts`.
+- **Le Grand Comptoir** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/grand-comptoir`,
+  scènes dans `packages/game/src/grand-comptoir`, refus dans `apps/web/src/server/univers/refus-comptoir.ts`. Le détail est plus bas.
 
 ## Une partie
 
@@ -56,6 +74,8 @@ enregistrement crée une version ; les parties commencées gardent la leur, et o
 1. Écrire son moteur dans `packages/pedagogy/src/univers` : `setup`, `view`, `check`, `demand`, `resolve`, `bot`, bornes des règles.
 2. Le déclarer construit dans le catalogue et ajouter ses essais (`tests/univers.test.ts` : gagner, perdre, reprendre, variantes).
 3. Dessiner sa scène dans `packages/game/src/<univers>` et la regarder dans le banc (`npm -w @p2/game run dev`).
+   Sans navigateur : `packages/game/dev/banc/furtif.mts` photographie une scène, `furtif-essai.mts` joue des parties entières et
+   montre les erreurs que le jeu cacherait.
 4. Ajouter ses textes français et anglais dans `apps/web/src/i18n/univers.ts`, ses choix et son récit dans les composants de l'univers.
 5. Relancer les essais du serveur (`apps/web/tests/univers.test.ts`) et le parcours `e2e/16-univers.mjs`.
 
@@ -132,3 +152,6 @@ Investissement risqué, Grand jeu financier), les guichets (Dette, Banque, Contr
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.
 Sauvegarder la base avant. Un univers de plus sans migration : `trois-epreuves-au-deploiement.ts` sert de modèle, à brancher au build
 le temps d'un envoi, puis à retirer.
+
+Envoyer le code n'ouvre aucun mode : un mode nouvellement construit attend `seedUnivers`, qui lui donne sa première version de
+règles, puis son ouverture dans l'administration ou `publishUnivers`.

@@ -1,0 +1,49 @@
+import { Color, Mesh, Vector3, type MeshStandardMaterial } from "three";
+import type { StudentLook } from "../academie-des-sceaux/eleves";
+import { Ressort } from "../trois-d/anime";
+import type { Pieces } from "../trois-d/lire";
+import { matiere, type Commun } from "../trois-d/matiere";
+import { Personnage, type Posture, type Squelette } from "../trois-d/personnage";
+
+const PEAU = ["#b87449", "#935a3b", "#cc8e5e", "#7a4a35"], CHEVEUX = ["#1c1628", "#efe4cb", "#cf3f30", "#ec8330", "#3f5cc4", "#178069"], CAPE = [["#1d5a60", "#dff26a"], ["#7a2f5c", "#f6c9a0"], ["#22684a", "#f6c9a0"], ["#d5dccb", "#cf3f88"], ["#3a3d82", "#dff26a"]] as const;
+/** Plus longs et plus droits que les agents de La Classe Furtive : la robe tombe jusqu'au sol. */
+export const SILHOUETTE: Squelette = { hanche: 0.87, epaule: [0.175, 0.385], cou: 0.7, bras: 0.27, avant: 0.27, cuisse: 0.4, tibia: 0.4, ecart: 0.07, cheville: 0.08 };
+const s = (q: number, a = 1) => Math.sin(q * a), sm = (k: number) => k * k * (3 - 2 * k);
+/**
+ * Un exorciste : tout passe par ses mains. Il les ouvre, trace un cercle plus grand que lui, le tient, puis le pousse.
+ * `trace` : avancée du tracé, de 0 à 1, que le doigt du joueur conduit.
+ */
+export class Exorciste extends Personnage {
+  readonly mat: MeshStandardMaterial; private cape: Mesh; private robe: Mesh; private rx = new Ressort(0, 46, 6); private rz = new Ressort(0, 40, 5); private dx = new Vector3(); private m: { k: number }; /** Souffle qui prend les étoffes. */ vent = 0;
+  constructor(p: Pieces, look: StudentLook, c: Commun, fin: boolean, readonly i: number) {
+    const m = { k: 0 }, e = look.eyes % 4, mk = look.mark % 5, [v, l] = CAPE[look.outfit % 5]!, mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(l), new Color(PEAU[look.skin % 4])] });
+    const P: Record<string, Posture> = {
+      // au repos : les paumes ouvertes devant soi, comme on présente une lampe
+      pret: (o, { t, phase }) => { o.suit = 0.55; o.tangue = 0.02; o.coudes = 0.55; const y = 0.13 + s(t * 1.3 + phase) * 0.008; o.mg.set(-0.2, y, 0.3); o.md.set(0.2, y, 0.3); o.ag.set(0.3, 1, 0); o.ad.set(-0.3, 1, 0); },
+      // le tracé : les deux mains partent du nombril et ouvrent un grand cercle jusqu'au-dessus de la tête
+      trace: (o, { t }) => { const k = sm(Math.min(1, m.k)), a = k * 2.5; o.suit = 0.7; o.coudes = 0.6; o.tangue = 0.06 - k * 0.14; const x = 0.07 + Math.sin(a) * 0.37 + k * 0.1, y = 0.3 - Math.cos(a) * 0.37 + k * 0.03, z = 0.3 - k * 0.1; o.mg.set(-x, y + s(t * 9) * 0.006 * k, z); o.md.set(x, y + s(t * 9 + 2) * 0.006 * k, z); o.ag.set(0, 0.3, 1); o.ad.set(0, 0.3, 1); o.tete = [-0.1 * k, 0, 0]; },
+      // le sceau est là : on le tient à bout de bras, il pousse
+      tient: (o, { t }) => { o.suit = 0.7; o.coudes = 0.7; o.tangue = -0.05; const b = s(t * 2.1) * 0.016; o.mg.set(-0.45, 0.66 + b, 0.2); o.md.set(0.45, 0.66 - b, 0.2); o.ag.set(0, 0.2, 1); o.ad.set(0, 0.2, 1); o.tete = [-0.12, 0, 0]; },
+      // l'élan : tout se ramasse contre la poitrine
+      arme: (o) => { o.suit = 0.8; o.tangue = -0.12; o.coudes = 1; o.mg.set(-0.16, 0.34, 0.12); o.md.set(0.16, 0.34, 0.12); o.ag.set(0, 1, 0.3); o.ad.set(0, 1, 0.3); },
+      pousse: (o, { q }) => { const k = Math.min(1, q / 0.12); o.suit = 0.9; o.vif = true; o.tangue = 0.26 * k; o.coudes = 0.6; o.mg.set(-0.13, 0.4, 0.12 + 0.4 * k); o.md.set(0.13, 0.4, 0.12 + 0.4 * k); o.ag.set(0, 1, 0); o.ad.set(0, 1, 0); o.pieds = [new Vector3(-0.1, 0.08, 0.2), new Vector3(0.1, 0.08, -0.22)]; },
+      lit: (o, { t }) => { o.suit = 0.85; o.tangue = 0.05; o.coudes = 0.5; o.mg.set(-0.07, 0.32, 0.13); o.md.set(0.14, 0.62 + s(t * 1.9) * 0.012, 0.44); o.ag.set(0.6, 0.6, 0); o.ad.set(-0.3, 1, 0.1); },
+      // raté : la lumière lui file entre les doigts, il secoue la main
+      rate: (o, { q }) => { o.suit = 0.5; o.tangue = 0.12; o.tete = [0.24, Math.sin(q * 11) * 0.16 * Math.exp(-q * 2), 0]; o.coudes = 0.7; o.mg.set(-0.13, 0.22, 0.3); o.md.set(0.15 + Math.sin(q * 26) * 0.035 * Math.exp(-q * 2.4), 0.25, 0.3); o.ag.set(0.5, 1, 0); o.ad.set(-0.5, 1, 0); },
+      garde: (o, { t }) => { o.suit = 0.7; o.tangue = 0.2; o.recul = -0.1; o.coudes = 0.9; o.mg.set(0.07, 0.5 + s(t * 22) * 0.005, 0.27); o.md.set(-0.07, 0.43, 0.31); o.ag.set(0, 0.4, 1); o.ad.set(0, 0.4, 1); o.tete = [0.22, 0, 0]; },
+      joie: (o, { q, phase }) => { o.suit = 0; o.tangue = -0.07; o.roulis = Math.sin(q * 2.6 + phase) * 0.035; o.coudes = 0.6; o.tete = [-0.1, 0, Math.sin(q * 2.6 + phase) * 0.06]; const k = Math.min(1, q * 2.2), w = Math.sin(q * 5.2 + phase); o.mg.set(-0.3 - 0.12 * k, 0.2 + 0.6 * k + w * 0.02, 0.12); o.md.set(0.3 + 0.12 * k, 0.2 + 0.6 * k - w * 0.02, 0.12); o.ag.set(0, 0.2, 1); o.ad.set(0, 0.2, 1); },
+      salue: (o, { q }) => { const k = sm(Math.min(1, q * 1.8)); o.suit = 0; o.tangue = 0.42 * k; o.coudes = 0.8; o.mg.set(-0.025, 0.3, 0.2); o.md.set(0.025, 0.3, 0.2); o.ag.set(0, 0.8, 0.6); o.ad.set(0, 0.8, 0.6); o.tete = [0.3 * k, 0, 0]; },
+      las: (o) => { o.suit = 0.1; o.tangue = 0.17; o.coudes = 0.35; o.tete = [0.34, 0, 0]; o.mg.set(-0.21, -0.1, 0.14); o.md.set(0.21, -0.1, 0.14); },
+    };
+    super({ pieces: p, matiere: mat, tete: ["tete", "traits", `yeux-${e === 1 ? 1 : e === 3 ? 3 : 0}`, ...(mk ? [`marque-${mk}`] : []), `cheveux-${look.hair % 8}`], sourire: "rire", phase: i * 1.7, postures: P, squelette: SILHOUETTE });
+    this.m = m; this.mat = mat; this.jambes = false; this.cape = new Mesh(p.geo.cape!, mat); this.cape.position.set(0, 0.44, -0.045); this.robe = new Mesh(p.geo.robe!, mat); this.bassin.add(this.cape); this.g.add(this.robe); this.posture = "pret";
+  }
+  set trace(k: number) { this.m.k = k; } get trace() { return this.m.k; }
+  override avance(dt: number, t: number) {
+    super.avance(dt, t); const b = this.bassin, h = b.position.y; this.robe.position.set(b.position.x, h, b.position.z * 0.5); this.robe.scale.y = h / SILHOUETTE.hanche; this.robe.rotation.y += (b.rotation.y * 0.45 - this.robe.rotation.y) * (1 - Math.exp(-dt * 6));
+    // les étoffes suivent le corps avec un temps de retard, et prennent le vent du fléau
+    const g = this.g.position, vx = dt > 0 ? (g.x - this.dx.x) / dt : 0, vz = dt > 0 ? (g.z - this.dx.z) / dt : 0; this.dx.copy(g); const av = Math.hypot(vx, vz); this.vent *= Math.exp(-dt * 1.6);
+    const rx = this.rx.avance(dt, 0.05 + Math.min(0.5, av * 0.28) + this.vent * (0.75 + 0.2 * Math.sin(t * 17 + this.phase)) + Math.sin(t * 0.9 + this.phase) * 0.018), rz = this.rz.avance(dt, Math.sin(t * 0.7 + this.phase) * 0.02 + this.vent * 0.12 * Math.sin(t * 11)); this.cape.rotation.set(rx - b.rotation.x * 0.8, 0, rz); this.robe.rotation.x = -this.vent * 0.1 - b.rotation.x * 0.12;
+  }
+  override detruit() { super.detruit(); this.mat.dispose(); }
+}

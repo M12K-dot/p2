@@ -128,7 +128,9 @@ describe.each(MODES)("%s", (mode) => {
     const turns = await db.matchTurn.findMany({ where: { matchId: id, question: { not: { equals: null } } as never } }), subjects = new Set(turns.map((t) => (t.question as { subject: string }).subject));
     // un mur peut tomber en deux manches : autant de matières que de manches, jusqu'à trois
     // et qui reste dans sa partie, jette son filet aux mêmes rues ou ne prend que les plus grosses notes, en voit moins : c'est son choix
-    expect(turns.length).toBeGreaterThanOrEqual(2); expect(subjects.size).toBeGreaterThanOrEqual(Math.min(["la-traque", "examen-impossible", "vol-des-notes"].includes(mode) ? 2 : 3, turns.length));
+    expect(turns.length).toBeGreaterThanOrEqual(2); expect(subjects.size).toBeGreaterThanOrEqual(Math.min(mode === "la-traque" ? 1 : ["examen-impossible", "vol-des-notes"].includes(mode) ? 2 : 3, turns.length));
+    // dans La Traque, rester sur la même rue jusqu'au bout arrive environ une fois sur 200 : c'est la carte qui doit offrir trois matières
+    if (mode === "la-traque") expect(new Set((v.world as TraqueView).places.map((p) => p.subject)).size).toBeGreaterThanOrEqual(3);
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }); expect(p.points).toBe(before + v.end!.merit.gained);
     await view("dia", id); await U.sync(id, tick(999));
     expect(await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } })).toBe(MODES.indexOf(mode) + 1);

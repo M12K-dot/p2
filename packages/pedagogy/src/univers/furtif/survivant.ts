@@ -40,11 +40,11 @@ export const survivant: Engine<SurvivantState, SurvivantChoice, SurvivantView, R
   active: () => true,
   camp: () => null,
   check(s, i, raw) {
-    if (s.agents[i]!.out !== null) { const aid = asIndex(field(raw, "aid"), s.agents.length); if (s.agents[aid]!.out !== null) throw new RuleError("deja-tombe"); return { aid }; }
+    if (s.agents[i]!.out !== null) { const aid = asIndex(field(raw, "aid"), s.agents.length); if (s.agents[aid]!.out !== null) throw new RuleError("agent-tombe"); return { aid }; }
     const risk = asIndex(field(raw, "risk"), 3) as 0 | 1 | 2;
     if (risk < 2 || field(raw, "ink") === undefined || field(raw, "ink") === null) { if (risk === 2 && s.agents[i]!.coat) throw new RuleError("deja-cape"); return { risk }; }
     const ink = asIndex(field(raw, "ink"), s.agents.length);
-    if (ink === i) throw new RuleError("soi-meme"); if (s.agents[ink]!.out !== null) throw new RuleError("deja-tombe");
+    if (ink === i) throw new RuleError("soi-meme"); if (s.agents[ink]!.out !== null) throw new RuleError("agent-tombe");
     return { risk, ink };
   },
   demand(s, i, c) {

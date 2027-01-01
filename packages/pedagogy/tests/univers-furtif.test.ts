@@ -177,7 +177,7 @@ describe("Dernier Survivant", () => {
     expect(() => e.check(s, 0, { risk: 2, ink: 0 })).toThrow("soi-meme");
   });
   it("tombé, on souffle encore ; ne jamais répondre ne sert pas à durer ; le dernier debout gagne", () => {
-    let s = start(e, 3, { variant: "fil" }); s = step(e, s, [mv(0, { risk: 1 }), mv(1, { risk: 1 }, 0), mv(2, { risk: 1 })]).state; expect(W(s).agents[1]!.out).toBe(1); expect(e.check(s, 1, { aid: 0 })).toEqual({ aid: 0 }); expect(() => e.check(s, 1, { aid: 1 })).toThrow("deja-tombe");
+    let s = start(e, 3, { variant: "fil" }); s = step(e, s, [mv(0, { risk: 1 }), mv(1, { risk: 1 }, 0), mv(2, { risk: 1 })]).state; expect(W(s).agents[1]!.out).toBe(1); expect(e.check(s, 1, { aid: 0 })).toEqual({ aid: 0 }); expect(() => e.check(s, 1, { aid: 1 })).toThrow("agent-tombe");
     s = step(e, s, [mv(0, { risk: 1 }), mv(1, { aid: 0 })]).state; expect(W(s).agents[0]!.helped).toBe(true); const r = step(e, s, [mv(0, { risk: 1 })]); expect(kinds(r.events)).toContain("immobile"); expect(r.outcome).toMatchObject({ won: true, reason: "dernier-debout" }); expect(r.outcome!.results.map((x) => x.won)).toEqual([true, false, false]);
   });
 });

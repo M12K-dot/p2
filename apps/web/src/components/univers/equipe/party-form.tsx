@@ -8,12 +8,15 @@ import { epreuvesFr } from "@/i18n/trois-epreuves";
 import { bureauFr } from "@/i18n/bureau-des-ombres";
 import { etincelleFr } from "@/i18n/etincelle";
 import { universFr } from "@/i18n/univers";
+import { academieFr } from "@/i18n/univers-academie";
 import { selFr } from "@/i18n/univers-selection";
 
 type Klass = { id: string; name: string; level: string; subjects: { code: string; name: string; chapters: { id: string; title: string }[] }[] };
 type Mode = { universe: string; universeName: string; code: string; name: string; rule: string; variants: string[]; teams: 0 | 2; max: number };
 /** Textes des modes, un paquet par univers. */
-const TEXTS: Record<string, { modes: Record<string, { brief: string; steps: readonly string[] }>; variants: Record<string, readonly string[]> }> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, selection: selFr, "age-de-l-etincelle": etincelleFr };
+const TEXTS: Record<string, { modes: Record<string, { brief: string; steps: readonly string[] }>; variants: Record<string, readonly string[]> }> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, selection: selFr, "age-de-l-etincelle": etincelleFr, "academie-des-sceaux": academieFr };
+
+/** Règles et variantes des autres univers, chacun dans son fichier. */
 const box = "flex min-h-11 items-center gap-2 border border-trait px-3 has-checked:border-ndop-700 has-checked:bg-ndop-50";
 
 /** Préparer une partie pour sa classe : le mode, les matières et chapitres, la difficulté, le temps, les équipes. */
@@ -31,6 +34,7 @@ export function PartyForm({ classes, modes }: { classes: Klass[]; modes: Mode[] 
         <Field label="Mode de jeu" htmlFor="pm"><Select id="pm" value={key} onChange={(e) => { setKey(e.target.value); setVariant(""); }}>{[...new Set(modes.map((x) => x.universeName))].map((u) => <optgroup key={u} label={u}>{modes.filter((x) => x.universeName === u).map((x) => <option key={x.code} value={`${x.universe}/${x.code}`}>{x.name}</option>)}</optgroup>)}</Select></Field>
       </div>
       <p className="max-w-prose text-encre-2">{tm.modes[m.code]?.brief ?? m.rule} {tm.modes[m.code]?.steps.join(" ")} Jusqu'à {m.max} élève{m.max > 1 ? "s" : ""} dans une même partie.</p>
+      <p className="max-w-prose text-encre-2">{x.modes[m.code]?.brief ?? m.rule} {x.modes[m.code]?.steps.join(" ")} Jusqu'à {m.max} élève{m.max > 1 ? "s" : ""} dans une même partie.</p>
       <fieldset><legend className="mb-2 text-sm font-semibold text-encre-2">Matières (aucune cochée : toutes celles de la classe)</legend>
         <div className="flex flex-wrap gap-2">{c.subjects.map((s) => <label key={s.code} className={box}><input type="checkbox" checked={subjects.includes(s.code)} onChange={() => { const n = flip(subjects, s.code); setSubjects(n); setChapters(chapters.filter((x) => c.subjects.some((y) => n.includes(y.code) && y.chapters.some((k) => k.id === x)))); }} className="size-4 accent-ndop-700" />{s.name}</label>)}</div></fieldset>
       {open.length ? <details><summary className="min-h-11 cursor-pointer py-2 font-semibold text-ndop-700">Choisir des chapitres ({chapters.length || "tous"})</summary>
@@ -43,6 +47,8 @@ export function PartyForm({ classes, modes }: { classes: Klass[]; modes: Mode[] 
         <Field label="Variante" htmlFor="pv"><Select id="pv" value={variant || m.variants[0]} onChange={(e) => setVariant(e.target.value)}>{m.variants.map((v) => <option key={v} value={v}>{tm.variants[v]?.[0] ?? v}</option>)}</Select></Field>
       </div>
       <p className="text-sm text-encre-3">{tm.variants[variant || m.variants[0]!]?.[1]}</p>
+        <Field label="Variante" htmlFor="pv"><Select id="pv" value={variant || m.variants[0]} onChange={(e) => setVariant(e.target.value)}>{m.variants.map((v) => <option key={v} value={v}>{x.variants[v]?.[0] ?? v}</option>)}</Select></Field>
+      <p className="text-sm text-encre-3">{x.variants[variant || m.variants[0]!]?.[1]}</p>
       {m.teams ? <fieldset className="space-y-2"><legend className="mb-1 text-sm font-semibold text-encre-2">Équipes</legend>
         <label className={box}><input type="radio" name="eq" checked={split === "libre"} onChange={() => setSplit("libre")} className="accent-ndop-700" />Deux équipes dans la classe</label>
         {others.length ? <label className={box}><input type="radio" name="eq" checked={split === "classes"} onChange={() => setSplit("classes")} className="accent-ndop-700" />Contre une autre de mes classes{split === "classes" ? <Select aria-label="Autre classe" value={rival || others[0]!.id} onChange={(e) => setRival(e.target.value)} className="!h-10 max-w-56">{others.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select> : null}</label> : null}

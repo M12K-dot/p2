@@ -1,0 +1,80 @@
+/*
+ * L'Académie des Sceaux : crépuscule de saison des pluies. Encre de nuit, traits de lumière, formes
+ * rondes. Les composants de réponse du site gardent leur code : seules les variables changent, sur une
+ * page claire (`.page`) pour que les figures et les formules restent lisibles.
+ */
+.sceaux {
+  --nuit: #0b2a2c; --abysse: #061a1d; --sarcelle: #17504e; --lagune: #2c7a72; --brume: #8fc0b2; --aube: #f6c9a0; --corail: #ee8f6a; --porcelaine: #f3f7ea; --citron: #e6ff7a; --orchidee: #d6468f;
+  --color-white: #fbfdf5; --color-craie: #f3f7ea; --color-craie-2: #e4ecd9; --color-encre: #0b2a2c; --color-encre-2: #2f5150; --color-encre-3: #4d6c69; --color-trait: #b9cdbd; --color-carreau: #d5e2d2; --color-marge: #d6468f;
+  --color-ndop-50: #e6f3ec; --color-ndop-100: #cfe6db; --color-ndop-200: #a6cfc0; --color-ndop-300: #74b0a2; --color-ndop-400: #44918a; --color-ndop-500: #2c7a72; --color-ndop-600: #1d5f5b; --color-ndop-700: #17504e;
+  --color-ndop-800: #0f3b3a; --color-ndop-900: #0b2a2c; --color-ndop-950: #061a1d; --color-tableau: #0f3b3a; --color-tableau-2: #17504e; --color-craie-blanche: #f3f7ea; --color-craie-jaune: #e6ff7a; --color-craie-bleue: #59d2e0; --color-craie-rose: #ffb08f;
+  --color-laterite-50: #fcebe6; --color-laterite-100: #f8d2c6; --color-laterite-300: #ee8f6a; --color-laterite-500: #c9502f; --color-laterite-600: #ad3f21; --color-laterite-700: #842c14;
+  --color-soleil-100: #f4fbcf; --color-soleil-300: #e6ff7a; --color-soleil-400: #d3ee52; --color-soleil-500: #a9c42c; --color-soleil-700: #56680c;
+  --color-kola-50: #e2f5ea; --color-kola-100: #bfe6d0; --color-kola-500: #1c7f58; --color-kola-600: #146747; --color-kola-700: #0e5038; --color-piment-50: #fce9ef; --color-piment-500: #b8326f; --color-piment-700: #86204e;
+  --radius-md: 0.75rem; --radius-lg: 1rem; --radius-xl: 1.25rem; --radius-2xl: 1.5rem; --radius-3xl: 2rem; --radius-card: 1.25rem; --radius-pill: 999px;
+  background: var(--abysse); color: var(--porcelaine); min-height: 100dvh; overflow-x: clip;
+}
+.sceaux :is(h1, h2, h3, .ample) { font-family: var(--font-display); font-stretch: 122%; font-weight: 380; letter-spacing: -0.025em; line-height: 1.02; text-wrap: balance; }
+.sceaux h1 { font-weight: 300; }
+.sceaux :focus-visible { outline: 2.5px solid var(--citron); outline-offset: 3px; }
+.sceaux .page :focus-visible { outline-color: var(--lagune); }
+.sceaux .doux { color: #b8d2c6; }
+
+/* La page claire où l'on répond : une feuille ronde qui monte de la brume. */
+.sceaux .page { background: var(--porcelaine); color: var(--color-encre); }
+
+/* Panneau de nuit, cerné d'un trait d'aube qui s'efface vers le bas. */
+.sceaux .voile { position: relative; border-radius: 1.75rem; background: linear-gradient(#12403f, #0b2a2c 75%); }
+.sceaux .voile::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: linear-gradient(var(--aube), rgb(246 201 160 / 0.08) 60%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+
+/* Bouton : un galet de lumière. */
+.sceaux .galet { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.4rem 1.6rem; border-radius: 999px; background: var(--citron); color: #10231c; font-family: var(--font-display); font-stretch: 112%; font-weight: 620; font-size: 1.05rem; line-height: 1.1; text-align: center; box-shadow: 0 0 0 0 rgb(230 255 122 / 0.5), 0 0.6rem 1.8rem -0.7rem rgb(230 255 122 / 0.55); transition: box-shadow 0.25s, transform 0.12s; }
+.sceaux .galet:hover { box-shadow: 0 0 0 0.35rem rgb(230 255 122 / 0.22), 0 0.6rem 1.8rem -0.7rem rgb(230 255 122 / 0.55); }
+.sceaux .galet:active { transform: scale(0.975); }
+.sceaux .galet:disabled { opacity: 0.45; pointer-events: none; }
+.sceaux .galet.creux { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; } .sceaux .galet.creux:hover { box-shadow: inset 0 0 0 1.5px currentColor, 0 0 0 0.3rem rgb(143 192 178 / 0.2); }
+.sceaux .galet.aube { background: var(--aube); box-shadow: 0 0.6rem 1.8rem -0.7rem rgb(246 201 160 / 0.55); } .sceaux .galet.aube:hover { box-shadow: 0 0 0 0.35rem rgb(246 201 160 / 0.22); }
+.sceaux .galet.petit { min-height: 2.75rem; font-size: 0.95rem; padding: 0.25rem 1.15rem; }
+.sceaux .lien { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; text-decoration-color: var(--aube); }
+
+/* Choix : une pastille et son anneau, qui s'allume. */
+.sceaux .choix { --c: var(--citron); position: relative; display: flex; align-items: center; gap: 0.7rem; min-height: 3.25rem; width: 100%; padding: 0.4rem 0.9rem 0.4rem 0.45rem; border-radius: 1.65rem; text-align: left; line-height: 1.15; background: rgb(6 26 29 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(143 192 178 / 0.4); cursor: pointer; transition: background-color 0.15s, box-shadow 0.15s; }
+.sceaux .choix:hover { background: rgb(23 80 78 / 0.7); }
+.sceaux .choix:is([aria-pressed="true"], :has(:checked)) { background: color-mix(in srgb, var(--c) 17%, #061a1d); box-shadow: inset 0 0 0 2px var(--c), 0 0 1.4rem -0.5rem var(--c); }
+.sceaux .choix:disabled { cursor: default; opacity: 0.42; }
+.sceaux .choix:has(:focus-visible) { outline: 2.5px solid var(--citron); outline-offset: 2px; }
+.sceaux .choix input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sceaux .choix .anneau { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; color: var(--brume); }
+.sceaux .choix .anneau::after { content: ""; width: 0.95rem; height: 0.95rem; border-radius: 50%; background: var(--c); transform: scale(0); transition: transform 0.2s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.sceaux .choix .anneau.carre { border-radius: 0.8rem; } .sceaux .choix .anneau.carre::after { border-radius: 0.3rem; }
+.sceaux .choix:is([aria-pressed="true"], :has(:checked)) .anneau::after { transform: none; }
+.sceaux .choix:is([aria-pressed="true"], :has(:checked)) .anneau { color: var(--c); }
+.sceaux .grain { min-height: 2.75rem; padding: 0.3rem 1.05rem; border-radius: 999px; font-weight: 600; line-height: 1.15; background: rgb(6 26 29 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(143 192 178 / 0.45); }
+.sceaux .grain:is([aria-pressed="true"], :has(:checked)) { background: var(--citron); color: #10231c; box-shadow: none; }
+.sceaux .champ { height: 3rem; width: 11.5rem; border-radius: 999px; padding: 0 1.3rem; background: rgb(6 26 29 / 0.6); color: var(--porcelaine); box-shadow: inset 0 0 0 1.5px rgb(143 192 178 / 0.6); font-size: 1.25rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.sceaux .champ::placeholder { color: rgb(184 210 198 / 0.45); }
+
+/* Portail : un rond de paysage, cerné de trois arcs qui s'allument avec les étoiles. */
+.sceaux .portail { position: relative; display: block; text-align: center; }
+.sceaux .portail .oeil { position: relative; display: block; aspect-ratio: 1; }
+.sceaux .portail .oeil > .vue { position: absolute; inset: 7.5%; border-radius: 50%; overflow: hidden; background: var(--sarcelle); }
+.sceaux .portail .vue svg { width: 100%; height: 100%; display: block; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sceaux .portail:is(:hover, :focus-visible) .vue svg { transform: scale(1.09); }
+.sceaux .portail .arcs { position: absolute; inset: 0; } .sceaux .portail .arcs svg { width: 100%; height: 100%; display: block; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sceaux .portail:is(:hover, :focus-visible) .arcs svg { transform: rotate(24deg); }
+
+@keyframes sceau-leve { from { opacity: 0; transform: translateY(1.4rem); } to { opacity: 1; transform: none; } }
+@keyframes sceau-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sceau-pose { 0% { opacity: 0; transform: scale(1.7) rotate(-50deg); } 65% { opacity: 1; transform: scale(0.94) rotate(6deg); } 100% { transform: none; } }
+@keyframes sceau-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.55rem); } }
+@keyframes sceau-derive { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+@keyframes sceau-tourne { to { transform: rotate(360deg); } }
+@keyframes sceau-ouvre { from { opacity: 0; } to { opacity: 1; } }
+.sceaux .leve { animation: sceau-leve 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sceaux .pose { animation: sceau-pose 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.sceaux .flotte { animation: sceau-flotte 5.5s ease-in-out infinite; }
+.sceaux .derive { animation: sceau-derive 16s ease-in-out infinite alternate; }
+.sceaux .orbite { animation: sceau-tourne 90s linear infinite; }
+.sceaux .ouvre { animation: sceau-ouvre 0.5s ease-out both; }
+.sceaux .trace path { stroke-dasharray: 1; animation: sceau-trace 1s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .sceaux :is(.leve, .pose, .flotte, .derive, .orbite, .ouvre, .trace path) { animation: none !important; } .sceaux * { transition: none !important; } }

@@ -1,4 +1,4 @@
-import { bat, type EliminatoiresView, type Geste, type TournoiView } from "@p2/pedagogy";
+import { bat, type EliminatoiresView, type Geste, type TournoiView } from "@p2/pedagogy/client";
 import { E, ECHARPES, aplat, brume, courbe, degrade, estampe, filet, hex, main, mont, poser, rond, svg, tour, trait } from "./encre";
 import type { Pose } from "./personnages";
 import { EpreuveScene, maitreSvg, type Art, type Img } from "./scene";

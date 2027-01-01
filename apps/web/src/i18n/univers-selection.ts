@@ -1,4 +1,5 @@
 /** Textes de La Sélection. L'anglais fournit les mêmes clés. Un seul endroit pour tout l'univers. */
+import { volumeEN, volumeFR } from "./univers-selection-volume";
 import { de, en, fr, pl, s, to, too, type L, type ModeText, type Say, type Told } from "./univers-selection-mots";
 import { enB, frB } from "./univers-selection-2";
 import { enC, frC } from "./univers-selection-3";
@@ -48,7 +49,7 @@ export const selFr = {
   /** L'écran en volume. */
   volume: {
     load: "On allume le Cratère", choose: "Choisis où tu tires", kick: "D'un coup de doigt, envoie le ballon dans un coin.", kickMouse: "Lance le ballon vers un coin avec la souris, ou clique sur ce coin.", shoot: "Tirer", keep: "Tu gardes", sides: ["Gauche", "Centre", "Droite"] as L, strike: "Ton tir est", placed: "Placé", hard: "Appuyé", see: "Voir la correction",
-    says: { but: "But !", appuye: "Imparable !", arret: "Arrêté", contre: "Renvoyé !", stoppe: "Tu l'arrêtes !", encaisse: "But d'en face", rate: "Raté", absent: "Le tir n'est pas parti", gagne: "Gagné !", perdu: "Perdu", finale: "Finale" } as Record<string, string>,
+    ...volumeFR,
     image: "Image", levels: { auto: "Automatique", haute: "Belle", moyenne: "Moyenne", legere: "Légère", dessin: "Dessinée, sans 3D" } as Record<string, string>, back2d: "Ton appareil garde la version dessinée : elle reste fluide.",
   },
   act: {
@@ -128,7 +129,7 @@ export const selEn: typeof selFr = {
   },
   volume: {
     load: "Lighting up the Crater", choose: "Choose where to shoot", kick: "Flick the ball into a corner with your finger.", kickMouse: "Throw the ball at a corner with the mouse, or click that corner.", shoot: "Shoot", keep: "You guard", sides: ["Left", "Centre", "Right"], strike: "Your shot is", placed: "Placed", hard: "Powerful", see: "See the correction",
-    says: { but: "Goal!", appuye: "Unstoppable!", arret: "Saved", contre: "Sent back!", stoppe: "You save it!", encaisse: "They score", rate: "Missed", absent: "The shot never left", gagne: "You win!", perdu: "You lose", finale: "Final" },
+    ...volumeEN,
     image: "Picture", levels: { auto: "Automatic", haute: "Best", moyenne: "Medium", legere: "Light", dessin: "Drawn, no 3D" }, back2d: "Your device keeps the drawn version: it stays smooth.",
   },
   act: {

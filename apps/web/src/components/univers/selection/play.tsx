@@ -67,7 +67,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
     if (!behind || busy || outcome || counting) return;
     const fresh = v.log.filter((l) => l.turn > told), lines = fresh.flatMap((l) => narrate(v, l.events, t));
     setBusy(true); setReport(lines.length ? lines : [p.quiet]);
-    const next: SceneModel = { ...model, can: v.step === "choose", pick: v.step === "choose" ? forced(v) : null };
+    const next: SceneModel = { ...model, can: v.step === "choose", pick: v.step === "choose" ? forced(v) : null, fin: v.status === "FINISHED" && v.end ? { gagne: v.me === null ? v.end.won : v.end.mine } : undefined };
     void (stage.current?.play(fresh.at(-1)!.events, next) ?? Promise.resolve()).finally(() => { setTold(lastTurn(v)); setBusy(false); });
   }, [behind, busy, outcome, counting]); // eslint-disable-line react-hooks/exhaustive-deps
 

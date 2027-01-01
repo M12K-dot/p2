@@ -4,15 +4,33 @@ import "../../src/components/univers/selection/selection.css";
 import { MODES_3D } from "../../../../packages/game/src/selection-3d/types";
 import { UNIVERSES } from "../../../../packages/pedagogy/src/univers/catalogue";
 import type { Engine } from "../../../../packages/pedagogy/src/univers/moteur";
+import { cent } from "../../../../packages/pedagogy/src/univers/selection/cent";
+import { cinq } from "../../../../packages/pedagogy/src/univers/selection/cinq";
+import { classement } from "../../../../packages/pedagogy/src/univers/selection/classement";
+import { contrat } from "../../../../packages/pedagogy/src/univers/selection/contrat";
+import { dernier } from "../../../../packages/pedagogy/src/univers/selection/dernier";
+import { deux } from "../../../../packages/pedagogy/src/univers/selection/deux";
 import { double } from "../../../../packages/pedagogy/src/univers/selection/double";
+import { egos } from "../../../../packages/pedagogy/src/univers/selection/egos";
+import { eveil } from "../../../../packages/pedagogy/src/univers/selection/eveil";
+import { genie } from "../../../../packages/pedagogy/src/univers/selection/genie";
+import { ligue } from "../../../../packages/pedagogy/src/univers/selection/ligue";
+import { pacte } from "../../../../packages/pedagogy/src/univers/selection/pacte";
+import { premiere } from "../../../../packages/pedagogy/src/univers/selection/premiere";
+import { puits } from "../../../../packages/pedagogy/src/univers/selection/puits";
+import { revanche } from "../../../../packages/pedagogy/src/univers/selection/revanche";
+import { roi } from "../../../../packages/pedagogy/src/univers/selection/roi";
+import { trois } from "../../../../packages/pedagogy/src/univers/selection/trois";
+import { vol } from "../../../../packages/pedagogy/src/univers/selection/vol";
 import { AmbianceProvider, useAmbiance } from "../../src/components/univers/selection/ambiance";
 import { LIME, Mots } from "../../src/components/univers/selection/art";
 import { Play } from "../../src/components/univers/selection/play";
 import { monteCopie, type JeuCopie } from "../outils/seuil";
 
-const moteurs = { "double-elimination": double } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "selection")!;
-const tours: Record<string, JeuCopie["tour"]> = { "double-elimination": (n) => ({ variante: n % 3 === 2 ? "contre" : "classique" }) };
-const jeux = carte.modes.filter((m) => (MODES_3D as readonly string[]).includes(m.code) && moteurs[m.code]).map((m): JeuCopie => ({ code: m.code, nom: m.name, regle: m.rule, tour: tours[m.code] }));
+const moteurs = { "premiere-selection": premiere, "selection-des-100": cent, "match-3-contre-3": trois, "duel-2-contre-2": deux, "duel-des-egos": egos, "classement-des-egos": classement, "roi-contre-tous": roi, "zone-des-repeches": puits, "test-d-eveil": eveil, "vol-de-talent": vol, "double-elimination": double, "alliance-temporaire": pacte, "ligue-des-academies": ligue, "contrat-des-academies": contrat, "match-des-5-meilleurs": cinq, "dernier-ego": dernier, "defi-du-genie": genie, revanche } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "selection")!;
+// une partie sur trois se joue avec l'autre variante du mode
+const tour = (code: string): JeuCopie["tour"] => (n) => ({ variante: moteurs[code]!.variants[n % 3 === 2 ? 1 : 0] });
+const jeux = carte.modes.filter((m) => (MODES_3D as readonly string[]).includes(m.code) && moteurs[m.code]).map((m): JeuCopie => ({ code: m.code, nom: m.name, regle: m.rule, tour: tour(m.code) }));
 function Seuil({ jeux: l, entre, mesure, setMesure }: { jeux: JeuCopie[]; entre: (c: string) => void; mesure: boolean; setMesure: (b: boolean) => void }) {
   const a = useAmbiance(), [son, setSon] = useState(true), go = (c: string) => { a.set({ effects: son, music: false }); entre(c); };
   return <main className="gradins min-h-dvh px-5 py-10"><div className="mx-auto max-w-md"><h1 className="text-[2.6rem]"><Mots colors={LIME}>La Sélection</Mots></h1><p className="mt-4 text-lg leading-snug">Choisis un jeu. Réponds juste, et ton geste part. Un raté ne lance rien.</p>

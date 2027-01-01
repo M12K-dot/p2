@@ -24,6 +24,15 @@
   `univers-academie-textes`, scénarios `17-academie.mjs` et `18-barrieres.mjs`. Ouverture : migrations `20261228040001` à `05`, puis
   `academie-au-deploiement.ts`. Retour de ces migrations : `packages/db/prisma/retours/20261228040000_loi_barrieres.sql`.
 
+- **Le Royaume des Règles** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/royaume-des-regles`,
+  scènes et sons dans `packages/game/src/royaume-des-regles`, écrans dans `apps/web/src/components/univers/royaume-des-regles`, textes dans
+  `apps/web/src/i18n/royaume*.ts`. Certains modes partent d'affirmations tirées des exercices publiés (`facts` dans `moteur.ts`,
+  `server/univers/affirmations.ts`). Le Grand tournoi des jeux ouvre de vrais modes : en ajouter un se fait dans `EPREUVES` (`tournoi.ts`).
+  Essais : `royaume`, `royaume-des-regles`, `royaume-ecrans`, scénario `24-royaume-des-regles.mjs`. Ouverture : aucune migration,
+  `royaume-au-deploiement.ts`.
+- **Le Grand Comptoir** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/grand-comptoir`,
+  scènes dans `packages/game/src/grand-comptoir`, refus dans `apps/web/src/server/univers/refus-comptoir.ts`. Le détail est plus bas.
+
 ## Une partie
 
 1. `createMatch` (élève) ou `createClassMatch` (enseignant) ouvre une partie : seul, avec le niveau, avec un code, pour une classe.
@@ -129,6 +138,25 @@ La Cible se joue en 3D, plein écran, quand l'appareil sait dessiner en WebGL 2 
 - **Trois niveaux d'image**, choisis d'après la puce, puis baissés si le téléphone peine (`qualite.ts`). L'élève peut choisir lui-même dans la fenêtre « Quitter ».
 - **Accès** : chaque point à viser est un vrai bouton (Tab, flèches, Entrée), le récit est écrit pour un lecteur d'écran, et « réduire les animations » coupe les mouvements de caméra.
 - **Copie à essayer** sans serveur ni base : `apps/web/apercu/la-cible/`.
+
+## Le Grand Comptoir
+
+Quinze modes dans une maison de commerce imprimée comme un billet de banque : la place (Capital initial, Marché fluctuant,
+Investissement risqué, Grand jeu financier), les guichets (Dette, Banque, Contrat dangereux, Dernier solvable), la salle des ventes
+(Vente aux enchères, Double ou rien, Course au million, Marché noir), l'arrière-cour (Jeu des allumettes, Travail forcé, Crise économique).
+
+- **Jetons** : ils ne vivent que le temps d'une partie. Rien ne s'achète, ne se revend ni ne se garde ; aucun tirage ne décide d'un
+  gain. La réponse décide, et le hasard ne sert qu'à varier le départ (cours, caisses, clauses), annoncé avant le choix.
+- **Règles** : `packages/pedagogy/src/univers/grand-comptoir`, un fichier par mode, tous bâtis par `jeu()` (`commun.ts`).
+- **Réponse ratée** : rien ne part, rien n'est pris à personne. Ce qu'elle coûte est à soi, et la fiche du mode le dit : une part de
+  sa mise (Capital, Vente, Investissement), ce qui n'était pas à l'abri (Million, Double ou rien), sa facture (Dernier solvable).
+  `camp` : la salle entière dans la Crise et en Cordée, personne ailleurs. Quand aucun élève ne réussit, l'écran le dit (`retenue`).
+- **Scènes** : `packages/game/src/grand-comptoir`. Une scène est une fonction pure (`planche.ts`), la presse (`presse.ts`) la pose avec
+  Phaser. Les regarder sans navigateur : `packages/game/dev/grand-comptoir/scenes.mts`. Images fixes : `vignettes.ts`, dessinées par le code.
+- **Pages et textes** : `apps/web/src/components/univers/grand-comptoir`, `apps/web/src/i18n/comptoir*.ts`, refus dans `refus-comptoir.ts`.
+- **Essais** : `packages/pedagogy/tests/grand-comptoir.test.ts`, `packages/game/tests/grand-comptoir.test.ts`, dans `apps/web/tests`
+  `grand-comptoir.test.ts` (service), `-ecrans` (joué au doigt), `-recit` (textes), et `e2e/18-grand-comptoir.mjs`.
+  `COMPTOIR=mode1,mode2` n'en joue qu'une partie.
 
 ## Mise en ligne
 

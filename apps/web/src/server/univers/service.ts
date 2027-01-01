@@ -16,7 +16,7 @@ import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } fr
 import { stableUuid } from "../learning/token";
 import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
 import { REFUS_EPREUVES } from "./refus-epreuves";
-import { REFUS_CARTES, aLui, coupDeCartes, juger, paquetPour, revueDe, vueDe } from "./cent-cartes";
+import { REFUS_CARTES, aLui, coupDeCartes, exigeCartes, juger, paquetPour, revueDe, vueDe } from "./cent-cartes";
 
 /**
  * Les parties de tous les univers : salon, départ, manches, coupures, fin.
@@ -98,10 +98,11 @@ export type NewMatch = { universe: string; mode: string; access: "SOLO" | "LEVEL
 /** Un élève ouvre une partie : seul, avec son niveau, ou avec un code. */
 export async function createMatch(userId: string, o: NewMatch, now = new Date(), lang: Lang = "fr"): Promise<string> {
   const st = await studentOf(userId), basket = Basket.parse(o.basket), config = Config.parse(o.config), t = T(lang);
-  const { mode, topics } = await asUser(userId, async (tx) => { const mode = await openMode(tx, o.universe, o.mode); return { mode, topics: topicsOf(await poolFor(tx, userId, st), basket, { whole: false, withShapes: false }) }; });
+  const { mode, topics, pool } = await asUser(userId, async (tx) => { const mode = await openMode(tx, o.universe, o.mode), pool = await poolFor(tx, userId, st); return { mode, pool, topics: topicsOf(pool, basket, { whole: false, withShapes: false }) }; });
   if (!topics.length) throw new LearningError(404, t("Aucune question n'est prête avec ce choix. Prends une autre matière.", "No question is ready for that choice. Pick another subject."));
   const e = engineFor({ mode });
   if (config.variant && !e.variants.includes(config.variant)) throw new LearningError(422, t("Variante inconnue.", "Unknown variant."));
+  await exigeCartes(e, pool, basket, config, lang);
   return system("ouverture d'une partie par l'élève connecté").$transaction(async (tx) => {
     // deux touchers sur « Jouer » : la partie en attente qu'on vient d'ouvrir sert
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`match-host:${userId}`}))::text`;
@@ -260,7 +261,9 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const paquet = e.cartes ? await paquetPour(basket, e.cartes({ rules: e.rules.parse(version.rules), short: config.short, seats: seats.length }), arenaSeed(m.seed, "paquet"), (b) => matchRows(tx, m, b)) : null;
   const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}), ...(paquet ? { paquet, calme: config.calme } : {}) });
+  const missed = e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {};
+  const pret = () => e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...missed, ...(paquet ? { paquet, calme: config.calme } : {}) });
+  let engine: unknown; try { engine = pret(); } catch (x) { if (!paquet || !(x instanceof RuleError) || x.code !== "sans-sujet") throw x; await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }

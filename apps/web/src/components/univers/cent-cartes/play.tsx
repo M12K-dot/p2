@@ -23,7 +23,7 @@ export function Play({ initial, retour }: { initial: MatchView; retour: string }
   const ou = `${p.pas}/${p.recit}/${p.issue !== null}`; useEffect(() => { haut.current?.scrollIntoView?.({ block: "start" }); }, [ou]);
   const avis = p.avis ? <Alert tone={p.avis.ton}>{p.avis.texte}</Alert> : null;
 
-  if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-3xl">{j.annulee}</h1><Link href={retour} className="perle mt-6">{j.retour}</Link></main>;
+  if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-3xl">{j.annulee}</h1><p className="mt-2">{j.annuleeNote}</p><Link href={retour} className="perle mt-6">{j.retour}</Link></main>;
   if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pb-14"><Salle v={v} occupe={p.envoi} lance={p.lance} quitte={p.quitte} fin={() => setTimeout(() => void p.relis(true), 500)} />{avis ? <div className="mt-4 max-w-xl">{avis}</div> : null}</main>;
   if (p.close) return <main><Cloture v={v} /></main>;
   return (

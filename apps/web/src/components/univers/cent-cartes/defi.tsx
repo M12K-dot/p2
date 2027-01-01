@@ -58,7 +58,7 @@ export function Consigne({ p }: { p: Partie }) {
 /** Les mêmes cartes, écrites : au clavier, au lecteur d'écran, ou pour qui préfère une liste. Mêmes gestes que sur la scène. */
 export function Liste({ p }: { p: Partie }) {
   const { g, defi: d, rep } = p, t = g.defi; if (!d || p.issue) return null;
-  const bouton = (cle: string, nom: string, on: boolean, f: () => void, rang?: number) => <button key={cle} type="button" className="choix-p !w-auto !min-h-11 font-bold" aria-pressed={on} onClick={f}>{rang ? <span className="compte">{rang}</span> : null}<span className="[overflow-wrap:anywhere]">{nom}</span></button>;
+  const bouton = (cle: string, nom: string, on: boolean, f: () => void, rang?: number) => <button key={cle} type="button" data-geste={cle} className="choix-p !w-auto !min-h-11 font-bold" aria-pressed={on} onClick={f}>{rang ? <span className="compte">{rang}</span> : null}<span className="[overflow-wrap:anywhere]">{nom}</span></button>;
   if (d.phase === "regard") return <details><summary className="lien-p cursor-pointer">{t.liste}</summary><ul className="flex flex-wrap gap-2 pt-1 pb-2">{d.cartes.map((x, i) => (x ? <li key={i} className="rounded-md border-2 border-[var(--noir)] bg-[var(--ivoire)] px-3 py-2 font-bold">{i + 1}. {exposants(x)}</li> : null))}</ul></details>;
   if (d.forme === "signal") return <p className="sr-only" aria-live="assertive">{exposants(d.table[Math.min(rep.v.length, d.table.length - 1)]!)}</p>;
   const tr = d.forme === "trous" ? trousDe(d) : [], rangee = d.rangee;

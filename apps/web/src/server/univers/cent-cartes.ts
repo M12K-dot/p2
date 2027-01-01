@@ -2,8 +2,8 @@ import "server-only";
 import { LearningError } from "../learning/service";
 import type { Review } from "../learning/review";
 import type { Tx } from "@p2/db";
-import { cartes, localeOfGenerator, type Verdict } from "@p2/pedagogy";
-import type { Basket, Place, Question } from "./basket";
+import { RuleError, cartes, localeOfGenerator, type Engine, type Verdict } from "@p2/pedagogy";
+import { topicsOf, type Basket, type Place, type Question } from "./basket";
 
 /** Les Cent Cartes, côté serveur : le paquet d'une partie, la correction d'un défi, et ce qu'on en montre. */
 type Lang = "fr" | "en";
@@ -15,6 +15,13 @@ export async function paquetPour(b: Basket, besoin: cartes.Besoin, seed: number,
   if (b.chapters.length) { const subjects = b.subjects.length ? b.subjects : [...new Set(cercles[0]!.map((r) => r.subject))]; cercles.push(await lire({ ...b, chapters: [], subjects })); }
   if (b.chapters.length || b.subjects.length) cercles.push(await lire({ ...b, chapters: [], subjects: [] }));
   return cartes.faisPaquet(cercles, besoin, seed, b.difficulty);
+}
+/** La classe a-t-elle assez de cartes justes pour ce mode ? On le dit avant d'ouvrir, et avant de compter une partie du jour. */
+export async function exigeCartes(e: Engine, pool: Parameters<typeof topicsOf>[0] & { rows: Rows }, basket: Basket, o: { short: boolean; variant: string }, lang: Lang = "fr"): Promise<void> {
+  if (!e.cartes) return; const rules = e.rules.parse({}), n = Math.max(e.seats.min, e.seats.fill, 2), sujets = (b: Basket) => topicsOf(pool, b, { whole: false, withShapes: false });
+  const paquet = await paquetPour(basket, e.cartes({ rules, short: o.short, seats: n }), 1, async (b) => { const ids = new Set(sujets(b).map((t) => t.id)); return pool.rows.filter((r) => ids.has(`c:${r.chapterId}`) || ids.has(`s:${r.subject}`)); });
+  try { e.setup({ seed: 1, seats: Array.from({ length: n }, (_, i) => ({ bot: i > 0, skill: 0.6, team: e.teams ? i % 2 : 0 })), topics: sujets(basket), rules, difficulty: basket.difficulty, variant: o.variant || e.variants[0]!, short: o.short, week: 0, paquet, calme: false }); }
+  catch (x) { if (x instanceof RuleError && x.code === "sans-sujet") throw new LearningError(409, lang === "en" ? "This class doesn't have enough cards for this mode yet. Pick another mode." : "Cette classe n'a pas encore assez de cartes pour ce mode. Prends un autre mode."); throw x; }
 }
 const ouvert = (q: Question, at: Date) => [q.defi!, at.getTime(), q.revu ?? null] as const;
 

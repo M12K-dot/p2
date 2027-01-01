@@ -1,20 +1,12 @@
 import type { domaine } from "@p2/pedagogy/client";
-import { arbre, boule, fenetre, haie, puits, reverbere, veilleur, type Signe } from "./decor";
-import { C, MATS, disc, type Iso } from "./iso";
+import { lieu } from "./batisses";
+import { veilleur, type Signe } from "./decor";
+import { C, MATS, disc } from "./iso";
 import { DuskScene } from "./stage";
 import type { SceneEvent } from "./types";
 
 export const METIERS = ["eclaireur", "serrurier", "guetteur", "porteur"] as const satisfies readonly Signe[];
 type Pick = { tache?: number; talent?: true };
-/** Les quatre lieux de la nuit : dortoir, cour, serre, mur. Une maquette chacun, sur la même dalle. */
-function lieu(g: Iso, k: number) {
-  switch (k) {
-    case 0: g.box(0, 0, -0.35, 5, 4, 0.35, MATS.lilas); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) g.top(i, j, 0, 1, 1, "#c3b6ef"); g.left(0, 0, 0, 5, 1.5, MATS.rose[1]); g.right(0, 0, 0, 4, 1.5, MATS.rose[2]); for (const x of [0.6, 2.2, 3.8]) fenetre(g, 0, x, 0, 0.55, 0.6, 0.65, false); for (const y of [0.5, 2.1]) { g.box(0.15, y, 0, 1.5, 0.9, 0.32, MATS.bois); g.box(0.2, y + 0.06, 0.32, 1.4, 0.78, 0.1, MATS.corail); g.box(0.24, y + 0.16, 0.42, 0.36, 0.56, 0.1, MATS.papier); } break;
-    case 1: g.box(0, 0, -0.35, 5, 4, 0.35, MATS.pierre); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) if ((i * 2 + j) % 3 === 0) g.top(i + 0.06, j + 0.06, 0, 0.88, 0.88, "#dcd0e2"); g.box(0, 0, 0, 5, 0.22, 1.1, MATS.rose); g.box(0, 0.2, 0, 0.22, 3.8, 1.1, MATS.rose); g.arch(0, 2, 0.22, 0, 1, 1, C.encre); puits(g, 1.2, 1.3, 0, 0.8); reverbere(g, 4.5, 0.6, 0, { on: true }); break;
-    case 2: g.box(0, 0, -0.35, 5, 4, 0.35, MATS.herbe); g.left(0, 0, 0, 5, 1.7, "#a8e6e6", 0.75); g.right(0, 0, 0, 4, 1.7, "#7fcfd8", 0.75); for (let i = 0; i <= 5; i++) g.left(i - 0.03, 0, 0, 0.07, 1.7, C.papier); for (let i = 0; i <= 4; i++) g.right(0, i - 0.03, 0, 0.07, 1.7, C.papier); g.left(0, 0, 0.9, 5, 0.06, C.papier); g.right(0, 0, 0.9, 4, 0.06, C.papier); g.box(0.4, 0.3, 0, 1.6, 0.6, 0.25, MATS.bois); for (let i = 0; i < 4; i++) boule(g, 0.6 + i * 0.4, 0.6, 0.42, 0.18, i % 2 ? MATS.rose : MATS.haie); arbre(g, 4.3, 0.5, 0, 0.85, 1); g.box(0.3, 2, 0, 0.6, 1.5, 0.25, MATS.bois); for (let i = 0; i < 3; i++) boule(g, 0.6, 2.3 + i * 0.45, 0.42, 0.18, i % 2 ? MATS.or : MATS.haie); break;
-    default: g.box(0, 0, -0.35, 5, 4, 0.35, MATS.herbe); g.box(0, -0.1, 0, 5, 0.4, 2, MATS.pierre); for (let i = 0; i < 5; i++) g.box(i + 0.1, -0.1, 2, 0.55, 0.4, 0.28, MATS.pierre); for (let i = 0; i < 12; i++) g.left((i * 0.83) % 4.5, 0.3, 0.25 + ((i * 0.41) % 1.5), 0.42, 0.14, "#a896bd"); haie(g, 0.1, 1, 0, 0.5, 2.6); arbre(g, 4.5, 0.9, 0, 0.9, 3); g.box(2.35, 0.32, 0, 0.06, 0.05, 1.9, MATS.bois); g.box(2.75, 0.32, 0, 0.06, 0.05, 1.9, MATS.bois); for (let i = 0; i < 7; i++) g.left(2.38, 0.38, 0.2 + i * 0.25, 0.4, 0.05, MATS.bois[0]); break;
-  }
-}
 /** La Nuit de l'évasion : quatre lieux, trois travaux dans chacun, et une lampe qui en surveille un. */
 export class RondeScene extends DuskScene {
   private get w() { return this.m.world as domaine.NuitView; }

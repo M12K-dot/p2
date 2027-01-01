@@ -9,6 +9,8 @@ import { getLocale } from "@/i18n/server";
 
 type Fail = { ok: false; error: string; reload?: boolean };
 type Seen = { ok: true; view: MatchView } | Fail;
+/** Où revenir après un formulaire : l'accueil des univers, ou celui de l'univers d'où l'élève vient. */
+const BACK = z.enum(["/univers", "/univers/classe-furtive", "/univers/trois-epreuves", "/univers/selection"]);
 const ID = z.uuid(), TURN = z.number().int().min(1).max(500);
 const me = async () => (await requireUser({ roles: ["STUDENT"] })).user.id;
 const fail = (e: unknown): Fail => {
@@ -30,14 +32,14 @@ export async function createMatchAction(input: z.input<typeof Create>): Promise<
 }
 /** Rejoindre par code, depuis un simple formulaire : marche sans JavaScript. */
 export async function joinCodeAction(formData: FormData) {
-  const user = await me(), lang = await getLocale(), back = z.enum(["/univers", "/univers/classe-furtive"]).catch("/univers").parse(formData.get("retour"));
+  const user = await me(), lang = await getLocale(), back = BACK.catch("/univers").parse(formData.get("retour"));
   let id: string;
   try { id = await joinByCode(user, String(formData.get("code") ?? "").slice(0, 20), new Date(), lang); }
   catch (e) { if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`); throw e; }
   redirect(`/univers/partie/${id}`);
 }
 export async function joinWaitingAction(formData: FormData) {
-  const user = await me(), lang = await getLocale(), id = ID.safeParse(formData.get("id")), back = "/univers/classe-furtive";
+  const user = await me(), lang = await getLocale(), id = ID.safeParse(formData.get("id")), back = BACK.catch("/univers/classe-furtive").parse(formData.get("retour"));
   if (!id.success) redirect(back);
   try { await (formData.get("kind") === "CLASS" ? joinClassMatch : joinLevelMatch)(user, id.data, new Date(), lang); }
   catch (e) { if (e instanceof LearningError) redirect(`${back}?erreur=${encodeURIComponent(e.message)}`); throw e; }

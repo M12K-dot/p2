@@ -3,7 +3,7 @@
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
-import { ENGINES, UNIVERSES } from "@p2/pedagogy";
+import { ENGINES, UNIVERSES, ombres } from "@p2/pedagogy";
 import type { createPrisma, Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -11,6 +11,15 @@ const EN: Record<string, string> = {
   "classe-furtive": "The Stealth Class",
   "classe-furtive/la-cible": "The Target", "classe-furtive/les-defenses": "The Shields", "classe-furtive/classe-contre-classe": "Class against Class",
   "classe-furtive/les-deux-camps": "The Two Camps", "classe-furtive/la-mission-secrete": "The Secret Mission", "classe-furtive/infiltration": "Break-in",
+  "trois-epreuves": "The Three Trials",
+  "trois-epreuves/examen-ecrit": "Written Exam", "trois-epreuves/foret-de-la-mort": "Forest of Death", "trois-epreuves/parchemins-sacres": "Sacred Scrolls", "trois-epreuves/eliminatoires": "Qualifiers",
+  "trois-epreuves/tournoi-final": "Final Tournament", "trois-epreuves/equipes-de-trois": "Teams of Three", "trois-epreuves/champ-des-pieges": "Field of Traps", "trois-epreuves/mission-d-infiltration": "Night Watch",
+  "trois-epreuves/test-de-strategie": "Strategy Test", "trois-epreuves/mission-de-livraison": "Delivery Mission", "trois-epreuves/voile-d-illusion": "Veil of Illusion", "trois-epreuves/la-grande-promotion": "The Great Promotion",
+  ...ombres.BUREAU_EN,
+  selection: "The Selection",
+  "selection/premiere-selection": "First Selection", "selection/selection-des-100": "The Hundred", "selection/match-3-contre-3": "Three on Three", "selection/duel-2-contre-2": "Two on Two", "selection/duel-des-egos": "Duel of Egos", "selection/classement-des-egos": "Ego Ranking",
+  "selection/roi-contre-tous": "King against All", "selection/zone-des-repeches": "Second Chance Zone", "selection/ligue-des-academies": "Academy League", "selection/vol-de-talent": "Talent Theft", "selection/double-elimination": "Double Elimination", "selection/test-d-eveil": "Awakening Test",
+  "selection/defi-du-genie": "Genius Challenge", "selection/alliance-temporaire": "Temporary Alliance", "selection/revanche": "Rematch", "selection/contrat-des-academies": "Academy Contracts", "selection/match-des-5-meilleurs": "Top Five Match", "selection/dernier-ego": "Last Ego",
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 
@@ -20,6 +29,9 @@ export async function seedUnivers(db: Db) {
     const had = await db.universe.findUnique({ where: { code: u.code }, select: { id: true } });
     const row = had ?? (await db.universe.create({ data: { code: u.code, name: u.name, nameEn: EN[u.code] ?? null, order: i + 1 }, select: { id: true } }));
     if (!had) universes++;
+    // un nom anglais arrivé après la fiche remplit la case vide, sans toucher à ce qui a été écrit
+    if (EN[u.code]) await db.universe.updateMany({ where: { id: row.id, nameEn: null }, data: { nameEn: EN[u.code] } });
+    for (const m of u.modes) if (EN[`${u.code}/${m.code}`]) await db.playMode.updateMany({ where: { universeId: row.id, code: m.code, nameEn: null }, data: { nameEn: EN[`${u.code}/${m.code}`] } });
     const have = new Set((await db.playMode.findMany({ where: { universeId: row.id }, select: { code: true } })).map((m) => m.code));
     for (const [k, m] of u.modes.entries()) {
       if (have.has(m.code)) continue;
@@ -27,6 +39,8 @@ export async function seedUnivers(db: Db) {
       modes++;
     }
   }
+  // un nom anglais écrit après coup complète une fiche qui n'en avait pas ; il n'en remplace jamais un
+  for (const [key, nameEn] of Object.entries(EN)) { const [code, mode] = key.split("/") as [string, string?]; if (mode) await db.playMode.updateMany({ where: { code: mode, universe: { code }, nameEn: null }, data: { nameEn } }); else await db.universe.updateMany({ where: { code, nameEn: null }, data: { nameEn } }); }
   // un mode qui vient d'être construit reçoit sa première version de règles
   for (const [key, e] of Object.entries(ENGINES)) {
     const [u, code] = key.split("/") as [string, string], mode = await db.playMode.findFirstOrThrow({ where: { code, universe: { code: u } }, select: { id: true, _count: { select: { versions: true } } } });

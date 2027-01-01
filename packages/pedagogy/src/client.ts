@@ -19,6 +19,18 @@ export { DOORS, FLOOR, MISSIONS, ROOMS } from "./univers/mission";
 export { PARTS } from "./univers/cible";
 export { SHAPES } from "./univers/moteur";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
+// La Sélection : portée des tirs, dessinée sous le doigt avant de tirer.
+export { SIDE, WALL, reach } from "./univers/selection/mur";
+export type { CentView, ClassementView, RoiView, PuitsView, EveilView, VolView, Talent, DoubleView, PacteView, LigueView, ContratView, CinqView, DernierView, Heat, GenieView, RevancheView, DeuxView, EgosView, PremiereView, Shot, TroisView } from "./univers/selection";
 export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";
 // Le Domaine : les vues seulement.
 export type * as domaine from "./univers/domaine/client";
+// Les Trois Épreuves
+export { GESTES, bat, type Geste } from "./univers/trois-epreuves/eliminatoires";
+export { raccourci } from "./univers/trois-epreuves/foret";
+export { ROLES, TERRAINS, type RolePorteur, type Terrain } from "./univers/trois-epreuves/livraison";
+export { OBJETS, type Objet } from "./univers/trois-epreuves/voile";
+export { VOIES, type Notes, type Voie } from "./univers/trois-epreuves/promotion";
+export type { EcritView, EliminatoiresView, ForetView, GuetView, LivraisonView, ParcheminsView, PiegesView, PromotionView, RelaisView, Signe, StrategieView, TournoiView, VoileView, Ligne } from "./univers";
+// Le Bureau des Ombres : listes, carte et vues, rangées sous un seul nom.
+export * as ombres from "./univers/bureau-des-ombres/client";

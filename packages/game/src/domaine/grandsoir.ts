@@ -1,20 +1,13 @@
 import type { domaine } from "@p2/pedagogy/client";
-import { arbre, fenetre, haie, type Signe } from "./decor";
-import { C, MATS, disc, mix, stroke, type Iso } from "./iso";
+import { batisse } from "./batisses";
+import { arbre, haie, type Signe } from "./decor";
+import { C, MATS, disc, mix } from "./iso";
 import { DuskScene, type Heure } from "./stage";
 import type { SceneEvent } from "./types";
 
 export const BATISSES = ["manoir", "serre", "observatoire", "clocher"] as const satisfies readonly Signe[];
 const CIEL: readonly Heure[] = ["brume", "nuit", "soir", "cave"];
 type Pick = { batiment?: number; grille?: true };
-/** Une bâtisse en maquette, dont les fenêtres s'allument à mesure qu'on avance. `part` : 0 à 1. */
-export function batisse(g: Iso, kind: number, part: number, floors = 3) {
-  const lit = (i: number, n: number) => part * n > i + 0.5;
-  if (kind === 0) { g.box(0, 0, 0, 1.9, 1.5, 1.4, MATS.rose); for (let f = 0; f < 2; f++) { for (let i = 0; i < 3; i++) fenetre(g, 0, 0.2 + i * 0.58, 1.5, 0.2 + f * 0.62, 0.32, 0.36, lit(f * 3 + i, 6)); fenetre(g, 1, 1.9, 0.9, 0.2 + f * 0.62, 0.32, 0.36, lit(f * 3 + 1, 6)); } g.arch(1, 1.9, 0.2, 0, 0.46, 0.66, C.encre); g.roof(0, 0, 1.4, 1.9, 1.5, 0.75, MATS.tuile); }
-  else if (kind === 1) { g.box(0, 0, 0, 1.9, 1.5, 0.95, MATS.eau); for (let i = 0; i <= 4; i++) { g.left(i * 0.455, 1.5, 0, 0.05, 0.95, C.papier); if (i < 4) g.right(1.9, i * 0.48, 0, 0.05, 0.95, C.papier); } for (let i = 0; i < 4; i++) { const p = g.at(0.24 + i * 0.45, 1.5, 0.3); g.ink.poly(disc(p.x, p.y, g.u * 0.16), lit(i, 4) ? C.or : MATS.haie[1]); } g.left(0, 1.5, 0.48, 1.9, 0.05, C.papier); g.roof(0, 0, 0.95, 1.9, 1.5, 0.62, MATS.eau, 0.05); }
-  else if (kind === 2) { g.box(0.1, 0.1, 0, 1.6, 1.4, 0.7, MATS.creme); for (let i = 0; i < 3; i++) fenetre(g, 0, 0.24 + i * 0.48, 1.5, 0.18, 0.28, 0.32, lit(i, 4)); const p = g.at(0.9, 0.8, 0.72), r = g.u * 0.95; g.ink.poly(disc(p.x, p.y, r, r * 0.95, 20, Math.PI, Math.PI * 2), g.shade(MATS.lilas[1])); g.ink.poly([p.x, p.y, ...disc(p.x, p.y, r, r * 0.95, 10, -Math.PI / 2, 0)], g.shade(MATS.lilas[2])); g.ink.poly([p.x + r * 0.06, p.y - r * 0.94, p.x + r * 0.34, p.y - r * 0.88, p.x + r * 0.3, p.y - r * 0.1, p.x + r * 0.04, p.y - r * 0.1], lit(3, 4) ? C.lueur : C.encre); stroke(g.ink, [p.x + r * 0.1, p.y - r * 0.4, p.x + r * 0.8, p.y - r * 1.15], g.u * 0.16, g.shade(MATS.or[1])); }
-  else { g.box(0.35, 0.3, 0, 1, 1, 2.2, MATS.creme); for (let f = 0; f < floors; f++) fenetre(g, 0, 0.68, 1.3, 0.2 + f * 0.6, 0.32, 0.36, lit(f, floors)); g.arch(1, 1.35, 0.55, 1.45, 0.5, 0.62, C.encre); const p = g.at(1.35, 0.8, 1.72); g.ink.poly(disc(p.x, p.y, g.u * 0.13), C.or); g.roof(0.35, 0.3, 2.2, 1, 1, 0.9, MATS.tuile); }
-}
 /** L'Évasion ultime : tout le domaine, le phare qui tourne, et la grande grille au bout. */
 export class GrandSoirScene extends DuskScene {
   private get w() { return this.m.world as domaine.UltimeView; }

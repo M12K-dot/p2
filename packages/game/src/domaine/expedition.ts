@@ -1,23 +1,12 @@
 import type { domaine } from "@p2/pedagogy/client";
-import { arbre, boule, puits, type Signe } from "./decor";
-import { C, MATS, disc, stroke, type Iso } from "./iso";
+import { obstacle } from "./batisses";
+import { arbre, boule, type Signe } from "./decor";
+import { C, MATS } from "./iso";
 import { DuskScene } from "./stage";
 import type { SceneEvent } from "./types";
 
 export const MALLE = ["corde", "lampe", "vivres"] as const satisfies readonly Signe[];
 type Pick = { passer?: "outil" | "mains"; fouiller?: number };
-/** Chaque obstacle est une petite maquette posée sur la même motte de terre. */
-function obstacle(g: Iso, kind: number) {
-  const { ink } = g;
-  switch (kind) {
-    case 0: puits(g, 1.5, 1.4, 0, 1.25); break;
-    case 1: g.box(0.5, 0.3, 0, 2, 1.7, 1, MATS.pierre); g.roof(0.5, 0.3, 1, 2, 1.7, 0.7, MATS.tuile); g.arch(0, 1, 2, 0, 1, 0.92, C.encre); g.stairs(1.1, 2, -0.02, 0.8, 0.5, 0.2, 3, MATS.creme); break;
-    case 2: g.top(1.05, 0, 0.01, 0.9, 3, C.encre); g.right(1.05, 0, -0.35, 3, 0.36, MATS.terre[2]); g.box(0.86, 0.5, 0, 0.12, 0.12, 0.7, MATS.bois); g.box(2.02, 0.5, 0, 0.12, 0.12, 0.7, MATS.bois); { const a = g.at(0.92, 0.56, 0.65), b = g.at(2.08, 0.56, 0.65); stroke(ink, [a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2 + g.u * 0.2, b.x, b.y], g.u * 0.05, C.or); } for (let i = 0; i < 4; i++) g.box(1.08 + i * 0.22, 1.5, 0.02 - (i === 1 || i === 2 ? 0.06 : 0), 0.16, 0.7, 0.06, MATS.bois); break;
-    case 3: for (let i = 0; i < 6; i++) { const p = g.at(1.5, 1.2, 0), r = g.u * (1.75 - i * 0.02); if (!i) { ink.poly(disc(p.x, p.y + g.u * 0.3, r, r * 0.95, 20, Math.PI, Math.PI * 2), MATS.haie[1]); ink.poly([p.x, p.y + g.u * 0.3, ...disc(p.x, p.y + g.u * 0.3, r, r * 0.95, 10, -Math.PI / 2, 0)], MATS.haie[2]); } } { const p = g.at(1.5, 1.2, 0); ink.poly(disc(p.x, p.y + g.u * 0.34, g.u * 0.95, g.u * 0.95, 16, Math.PI, Math.PI * 2), MATS.pierre[1]); ink.poly(disc(p.x, p.y + g.u * 0.34, g.u * 0.72, g.u * 0.74, 16, Math.PI, Math.PI * 2), C.encre); } boule(g, 2.7, 0.4, 0.2, 0.3, MATS.rose); break;
-    case 4: g.drum(1.5, 1.4, 0, 0.8, 2.1, MATS.creme); { const p = g.at(1.5, 1.4, 2.1), r = 0.8 * g.u * 1.18; ink.poly([p.x - r * 1.15, p.y, ...disc(p.x, p.y, r * 1.15, r * 0.58, 12, Math.PI, 0), p.x, p.y - g.u * 1.1], MATS.lilas[1]); ink.poly([p.x, p.y + r * 0.58, p.x + r * 0.8, p.y + r * 0.4, p.x + r * 1.15, p.y, p.x, p.y - g.u * 1.1], MATS.lilas[2]); ink.poly([p.x - r * 1.15, p.y, p.x - r * 0.8, p.y + r * 0.4, p.x, p.y + r * 0.58, p.x, p.y - g.u * 1.1], MATS.lilas[1]); const q = g.at(1.5, 1.4, 1.35); ink.poly([q.x - g.u * 0.36, q.y + g.u * 0.62, q.x - g.u * 0.08, q.y + g.u * 0.68, q.x - g.u * 0.08, q.y + g.u * 0.1, q.x - g.u * 0.36, q.y + g.u * 0.04], C.lueur); } break;
-    default: g.drum(1.5, 1.4, 0, 1.15, 0.7, MATS.pierre); { const p = g.at(1.5, 1.4, 0.7), r = 1.0 * g.u * 1.18; ink.poly(disc(p.x, p.y, r, r / 2), MATS.eau[2]); ink.poly(disc(p.x - r * 0.1, p.y + r * 0.08, r * 0.8, r * 0.36), MATS.eau[1]); stroke(ink, [p.x - r * 0.4, p.y, p.x + r * 0.1, p.y], g.u * 0.05, MATS.eau[0]); } break;
-  }
-}
 /** Les Ressources limitées : l'obstacle du moment, la malle ouverte, trois coins à fouiller. */
 export class ExpeditionScene extends DuskScene {
   private get w() { return this.m.world as domaine.RessourcesDomaineView; }

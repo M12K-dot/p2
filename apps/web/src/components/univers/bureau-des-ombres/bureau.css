@@ -1,0 +1,61 @@
+/*
+ * Le Bureau des Ombres : une pièce sombre, une lumière de store en travers, du papier froid et un
+ * fil rouge. Les composants de réponse du site gardent leur code ; seules leurs variables changent.
+ */
+.ombres {
+  --noir: #081012; --nuit: #0f1f22; --petrole: #1b3538; --ardoise: #34565a; --brume: #6f918c; --brouillard: #a9c0b4; --pale: #e8eee0; --lampe: #dcef8e; --rouge: #d3122a; --sang: #8f0c1c; --store: rgb(169 192 180 / 0.09);
+  --color-white: #f7faf1; --color-craie: #e8eee0; --color-craie-2: #d5dfd0; --color-encre: #081012; --color-encre-2: #24403f; --color-encre-3: #3d5b58; --color-trait: #a9c0b4; --color-carreau: #cbd8cd; --color-marge: #d3122a;
+  --color-ndop-50: #e2ecdf; --color-ndop-100: #cfddd0; --color-ndop-200: #a9c0b4; --color-ndop-300: #6f918c; --color-ndop-400: #4c706e; --color-ndop-500: #34565a; --color-ndop-600: #24403f; --color-ndop-700: #1b3538;
+  --color-ndop-800: #0f1f22; --color-ndop-900: #0b171a; --color-ndop-950: #081012; --color-tableau: #0f1f22; --color-tableau-2: #1b3538; --color-craie-blanche: #e8eee0; --color-craie-jaune: #dcef8e; --color-craie-bleue: #a9c0b4; --color-craie-rose: #f0a3a3;
+  --color-laterite-50: #f7e4e2; --color-laterite-100: #f0c9c8; --color-laterite-300: #e08088; --color-laterite-500: #d3122a; --color-laterite-600: #ad0f22; --color-laterite-700: #8f0c1c;
+  --color-soleil-100: #eff7cb; --color-soleil-300: #dcef8e; --color-soleil-400: #bfd65c; --color-soleil-500: #93a93a; --color-soleil-700: #4f5d17;
+  --color-kola-50: #ddefe0; --color-kola-100: #bcdcc4; --color-kola-500: #2f6a4f; --color-kola-600: #255640; --color-kola-700: #1c4433; --color-piment-50: #f7e4e2; --color-piment-500: #d3122a; --color-piment-700: #8f0c1c;
+  --radius-md: 2px; --radius-lg: 2px; --radius-xl: 2px; --radius-2xl: 2px; --radius-3xl: 2px; --radius-card: 2px; --radius-pill: 2px;
+  min-height: 100dvh; overflow-x: clip; color: var(--pale); background: repeating-linear-gradient(173deg, transparent 0 2.6rem, var(--store) 2.6rem 4.4rem) fixed, var(--petrole);
+}
+.ombres :is(h1, h2, h3, .plaque) { font-family: var(--font-display); font-stretch: 125%; font-weight: 750; letter-spacing: -0.02em; line-height: 1.04; }
+.ombres .deposition { font-family: Georgia, "Noto Serif", "Times New Roman", serif; }
+.ombres :focus-visible { outline: 3px solid var(--lampe); outline-offset: 3px; }
+.ombres .papier :focus-visible { outline-color: var(--rouge); }
+
+/* Le nom de l'univers et des affaires : des lettres rayées par le store, l'ombre portée au sol. */
+.store { display: inline-block; font-family: var(--font-display); font-stretch: 125%; font-weight: 850; letter-spacing: -0.035em; line-height: 0.95; color: transparent; background: repeating-linear-gradient(176deg, var(--pale) 0 0.17em, var(--brume) 0.17em 0.215em); background-clip: text; -webkit-background-clip: text; padding-bottom: 0.08em; }
+.papier .store, .store.noir { background-image: repeating-linear-gradient(176deg, var(--noir) 0 0.17em, var(--ardoise) 0.17em 0.215em); }
+
+/* Papier froid du dossier, posé sur la table. */
+.papier { background: var(--pale); color: var(--noir); }
+/* Le bouton : un faisceau de lampe, coupé en biais. */
+.faisceau { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.45rem 1.9rem 0.45rem 1.25rem; font-family: var(--font-display); font-stretch: 116%; font-weight: 750; font-size: 1.05rem; line-height: 1.1; color: var(--noir); background: var(--lampe); clip-path: polygon(0 0, 100% 0, calc(100% - 0.85rem) 100%, 0 100%); transition: background-color 0.15s, padding 0.15s; }
+.faisceau:hover { background: #eefbb2; } .faisceau:active { background: var(--pale); }
+.faisceau:disabled, .faisceau.fil:disabled, .faisceau.encre:disabled { background: var(--ardoise); color: var(--brouillard); pointer-events: none; }
+.faisceau.encre { background: var(--noir); color: var(--pale); } .faisceau.encre:hover { background: var(--ardoise); }
+.faisceau.fil { background: var(--rouge); color: #fff; } .faisceau.fil:hover { background: var(--sang); }
+.faisceau.petit { min-height: 2.75rem; font-size: 0.95rem; padding: 0.3rem 1.5rem 0.3rem 1rem; }
+.ombres .lien { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; text-decoration-color: var(--rouge); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+
+/* Une option : une fiche à onglet. La lampe se pose sur celle qu'on choisit. */
+.fiche { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.4rem 0.75rem; text-align: left; line-height: 1.15; font-weight: 700; background: var(--color-white); color: var(--noir); border-left: 5px solid var(--brume); }
+.fiche[aria-pressed="true"], .fiche:has(:checked) { background: var(--lampe); border-left-color: var(--rouge); }
+.fiche:disabled { opacity: 0.45; } .fiche small { display: block; font-weight: 400; font-size: 0.78rem; line-height: 1.25; }
+.fiche:has(input) { cursor: pointer; align-items: flex-start; } .fiche input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.fiche:has(:focus-visible) { outline: 3px solid var(--rouge); outline-offset: 2px; }
+
+/* Le mur des affaires. */
+.mur > li { position: relative; } .mur .punaise { position: absolute; top: -0.45rem; left: 50%; z-index: 3; width: 1rem; height: 1rem; margin-left: -0.5rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff5a6c 0 22%, var(--rouge) 24% 70%, var(--sang) 72%); box-shadow: 0 3px 3px rgb(8 16 18 / 0.5); }
+.mur .corde { position: absolute; z-index: 0; overflow: visible; pointer-events: none; }
+.mur .corde line { stroke: var(--rouge); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.photo { position: relative; z-index: 1; display: block; background: var(--pale); color: var(--noir); padding: 0.45rem 0.45rem 0.7rem; box-shadow: 0 0.5rem 0 -0.15rem rgb(8 16 18 / 0.45); transition: background-color 0.2s; }
+.photo:hover, .photo:focus-visible { background: var(--lampe); }
+.photo .vue { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--brouillard); } .photo .vue svg { width: 100%; height: 100%; display: block; transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); } .photo:hover .vue svg { scale: 1.06; }
+
+@keyframes ombre-store { from { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0, 0 25%, 100% 25%, 100% 25%, 0 25%, 0 50%, 100% 50%, 100% 50%, 0 50%, 0 75%, 100% 75%, 100% 75%, 0 75%); } to { clip-path: polygon(0 0, 100% 0, 100% 25.5%, 0 25.5%, 0 25%, 100% 25%, 100% 50.5%, 0 50.5%, 0 50%, 100% 50%, 100% 75.5%, 0 75.5%, 0 75%, 100% 75%, 100% 100%, 0 100%); } }
+@keyframes ombre-pose { from { opacity: 0; transform: translateY(0.8rem); } to { opacity: 1; transform: none; } }
+@keyframes ombre-tampon { 0% { opacity: 0; transform: scale(2) rotate(-12deg); } 100% { opacity: 1; transform: scale(1) rotate(-6deg); } }
+@keyframes ombre-part { to { transform: translateX(26vw); opacity: 0.15; } }
+@keyframes ombre-pluie { to { background-position: -4rem 14rem, 0 0; } }
+.ouvre { animation: ombre-store 0.5s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.pose { animation: ombre-pose 0.32s ease-out both; }
+.tamponne { animation: ombre-tampon 0.26s cubic-bezier(0.3, 0, 0.4, 1) both; }
+.part { animation: ombre-part 7s linear 0.8s both; }
+.pluie { background: repeating-linear-gradient(104deg, transparent 0 1.9rem, rgb(232 238 224 / 0.12) 1.9rem 2rem), transparent; animation: ombre-pluie 1.6s linear infinite; background-size: 200% 200%; }
+@media (prefers-reduced-motion: reduce) { .ouvre, .pose, .tamponne, .part, .pluie { animation: none; } .photo .vue svg { transition: none; } }

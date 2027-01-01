@@ -2,13 +2,12 @@
 import { useEffect, useImperativeHandle, useRef, type PointerEvent as Doigt, type ReactNode, type Ref } from "react";
 import type { SceneEvent, SceneModel, SoundName } from "@p2/game/src/furtive/types";
 import type { Annonce, Cible3D, Niveau, Phase, Place } from "@p2/game/src/furtive-3d/types-page";
-import { cn } from "@/lib/cn";
 
 export type PointVu = { nom: string; /** Lu à voix haute. */ long: string; vie: number; garde: boolean | null; ouvert: boolean; amis: number };
 export type SalleRef = { play(events: SceneEvent[], next: SceneModel): Promise<void>; entree(): Promise<void> };
 type Props = {
   model: SceneModel; /** La manche n'est pas encore racontée : garde l'image d'avant. */ hold: boolean; phase: Phase; bas: number; droite: number; niveau?: Niveau; points: PointVu[]; vise: number | null; can: boolean;
-  dire: (a: Annonce) => string; sound: (n: SoundName) => void; onVise: (at: number) => void; onTire: (at: number) => void; onPret: () => void; onProgres: (k: number) => void; onRepli: () => void; children?: ReactNode; ref?: Ref<SalleRef>;
+  dire: (a: Annonce) => string; sound: (n: SoundName) => void; onVise: (at: number) => void; onTire: (at: number) => void; /** Un point touché : viser, ou tirer s'il l'était déjà. */ onTouche: (at: number) => void; onPret: () => void; onProgres: (k: number) => void; onRepli: () => void; children?: ReactNode; ref?: Ref<SalleRef>;
 };
 /** Doigt posé moins longtemps : on a touché un point. Plus longtemps : on tend l'élastique. */
 const APPUI = 150, TENSION = 380;
@@ -42,7 +41,7 @@ export function Salle(p: Props) {
   const leve = (e: Doigt, annule = false) => {
     const g = geste.current; if (!g || g.id !== e.pointerId) return; geste.current = null; cancelAnimationFrame(g.raf); cache(); h.current?.vise(null); if (annule || !p.can) return;
     if (performance.now() - g.t > APPUI) { if (g.pris !== null) { if (g.k > 0.55) p.onTire(g.pris); else p.onVise(g.pris); } return; }
-    let best = -1, d0 = 64; places.current.forEach((q, i) => { const d = Math.hypot(q.x - g.x, q.y - g.y) - q.r * 0.5; if (q.vu && d < d0) { d0 = d; best = i; } }); if (best >= 0) { p.sound("verrou"); p.onVise(best); }
+    let best = -1, d0 = 64; places.current.forEach((q, i) => { const d = Math.hypot(q.x - g.x, q.y - g.y) - q.r * 0.5; if (q.vu && p.points[i]?.ouvert && d < d0) { d0 = d; best = i; } }); if (best >= 0) p.onTouche(best);
   };
   useEffect(() => () => { if (geste.current) cancelAnimationFrame(geste.current.raf); }, []);
   return (
@@ -51,14 +50,14 @@ export function Salle(p: Props) {
       {p.children}
       <div className="gestes" data-gestes data-off={p.can ? undefined : ""} onPointerDown={pose} onPointerMove={bouge} onPointerUp={leve} onPointerCancel={(e) => leve(e, true)} onContextMenu={(e) => e.preventDefault()}>
         {p.points.map((q, i) => (
-          <button key={i} ref={(b) => { boutons.current[i] = b; }} type="button" className="point" data-point={i} data-vu="non" data-vise={p.vise === i ? "" : undefined} tabIndex={p.can && q.ouvert ? 0 : -1} disabled={!p.can || !q.ouvert} aria-pressed={p.vise === i} aria-label={q.long} onClick={(e) => { if (e.detail === 0) { p.sound("verrou"); p.onVise(i); } }}>
+          <button key={i} ref={(b) => { boutons.current[i] = b; }} type="button" className="point" data-point={i} data-vu="non" data-vise={p.vise === i ? "" : undefined} tabIndex={p.can && q.ouvert ? 0 : -1} disabled={!p.can || !q.ouvert} aria-pressed={p.vise === i} aria-label={q.long} onClick={(e) => { if (e.detail === 0) p.onTouche(i); }}>
             <svg viewBox="0 0 100 100" className="anneau" aria-hidden><circle cx="50" cy="50" r="46" fill="none" stroke="#1d1420" strokeWidth="9" opacity="0.75" /><circle cx="50" cy="50" r="46" fill="none" stroke={q.garde ? "#ff7a5c" : "#ffc61a"} strokeWidth="6" pathLength={100} strokeDasharray={`${Math.max(0, q.vie * 100)} 100`} transform="rotate(-90 50 50)" /></svg>
             <span className="nom">{q.nom}</span>{q.amis ? <span className="amis">{Array.from({ length: Math.min(4, q.amis) }, (_, k) => <i key={k} />)}</span> : null}
           </button>
         ))}
         <div ref={vis} className="viseur" aria-hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="31" fill="none" stroke="#1d1420" strokeWidth="5" opacity="0.5" /><circle className="jauge" cx="50" cy="50" r="31" fill="none" stroke="#ffc61a" strokeWidth="3.500" pathLength={100} transform="rotate(-90 50 50)" /><g className="mors" fill="#fff8e8">{[0, 90, 180, 270].map((a) => <path key={a} d="M46.500 3H53.500L52 20H48Z" transform={`rotate(${a} 50 50)`} />)}</g><circle cx="50" cy="50" r="2.600" fill="#e4361f" /></svg></div>
       </div>
-      <div ref={dits} className={cn("pointer-events-none absolute inset-0 z-10 overflow-hidden")} aria-hidden />
+      <div ref={dits} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden />
     </>
   );
 }

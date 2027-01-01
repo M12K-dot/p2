@@ -7,9 +7,10 @@ import { ampoule, eclaire, lampeDuJeu, spot, type PlanLampe } from "../lumiere";
 import type { Jeu } from "../paquet";
 
 export const TERRAIN = { x: 7.2, avant: 8.4, fond: -8.2, lac: -1.15 } as const;
-const basalte = (k = 0): Matiere => ({ c: ["#37333d", "#2c2932", "#433d47", "#332c33"][k % 4]!, r: 0.78, p: "mat", u: 0 }), metal: Matiere = { c: "#8d949c", r: 0.34, m: 1, p: "acier", u: 0.6 }, nuit: Matiere = { c: "#1c2246", r: 0.45, p: "email", u: 0.8 }, blanc: Matiere = { c: "#f2efe6", r: 0.5, p: "email", u: 0.5 }, caoutchouc: Matiere = { c: "#15131b", r: 0.7, p: "caoutchouc", u: 0.2 };
+export const basalte = (k = 0): Matiere => ({ c: ["#37333d", "#2c2932", "#433d47", "#332c33"][k % 4]!, r: 0.78, p: "mat", u: 0 });
+export const metal: Matiere = { c: "#8d949c", r: 0.34, m: 1, p: "acier", u: 0.6 }, nuit: Matiere = { c: "#1c2246", r: 0.45, p: "email", u: 0.8 }, blanc: Matiere = { c: "#f2efe6", r: 0.5, p: "email", u: 0.5 }, caoutchouc: Matiere = { c: "#15131b", r: 0.7, p: "caoutchouc", u: 0.2 };
 /** Orgue de basalte : six pans, tête cassée, coupée en hauteur pour que la lueur du bas s'y dégrade. */
-function orgue(m: Maille, x: number, z: number, r: number, bas: number, haut: number, k: number, pas = 1.6) {
+export function orgue(m: Maille, x: number, z: number, r: number, bas: number, haut: number, k: number, pas = 1.6) {
   const n = Math.max(2, Math.ceil((haut - bas) / pas)), pr: [number, number][] = []; for (let i = 0; i <= n; i++) pr.push([r, bas + ((haut - bas - 0.08) * i) / n]); pr.push([r * 0.9, haut], [0, haut + 0.04 * r]);
   const g = tour(pr, 6, 0); ajoute(m, lisse(g, 0.45), basalte(k), pose([x, 0, z], [bruit(x, 1, z) * 0.03, bruit(z, 3, x) * 1.5, bruit(x, 5, z) * 0.03]));
 }

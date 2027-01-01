@@ -1,5 +1,22 @@
 /** Écrit par `atelier/fabrique.mts` : ne pas corriger à la main. */
 export const FICHIERS: Record<string, string> = {
+  "arene": "arene.62a73d2de7.bin",
   "cratere": "cratere.3aa5949464.bin",
   "joueurs": "joueurs.b7bf497834.bin",
+  "o-contrat": "o-contrat.ed14b9909e.bin",
+  "o-eveil": "o-eveil.15c826b816.bin",
+  "o-final": "o-final.03dd21e5b3.bin",
+  "o-gong": "o-gong.55742f5092.bin",
+  "o-grimpe": "o-grimpe.48937c11b9.bin",
+  "o-ligue": "o-ligue.b02fa61d1b.bin",
+  "o-marches": "o-marches.970061a251.bin",
+  "o-masque": "o-masque.ec87c1f3da.bin",
+  "o-mur": "o-mur.265bcfd5f6.bin",
+  "o-pacte": "o-pacte.f6e11b44b5.bin",
+  "o-revanche": "o-revanche.6a9caa6b6d.bin",
+  "o-tablettes": "o-tablettes.3c66a1c5ab.bin",
+  "o-talents": "o-talents.e5f73b45bd.bin",
+  "o-trone": "o-trone.c312b629a9.bin",
+  "puits": "puits.12b536166f.bin",
+  "salle": "salle.7796fefb4d.bin",
 };

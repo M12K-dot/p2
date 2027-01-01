@@ -47,23 +47,34 @@ export function filet(choc: { value: [number, number, number, number] }): Mesh {
     fragmentShader: "varying vec2 u;varying float k;varying float pr;void main(){vec2 q=vec2(u.x+u.y,u.x-u.y)/.17;vec2 f=abs(fract(q)-.5),w=fwidth(q);float e=.034;vec2 l=smoothstep(.5-e-w,vec2(.5-e*.4),f);float a=max(l.x,l.y);a*=mix(1.,.45,smoothstep(.25,.9,max(w.x,w.y)));gl_FragColor=vec4(mix(vec3(.62,.68,.82),vec3(1.1,1.05,.9),clamp(abs(k)*2.,0.,1.)),a*mix(.2,.55,smoothstep(1.,4.5,pr)));}" })); m.position.z = BUT; m.frustumCulled = false; m.renderOrder = 2; return m;
 }
 
-const POLICE: Record<string, string[]> = { "0": ["01110", "11011", "11011", "11011", "11011", "11011", "01110"], "1": ["00110", "01110", "00110", "00110", "00110", "00110", "01111"], "2": ["01110", "11011", "00011", "00110", "01100", "11000", "11111"], "3": ["11110", "00011", "00011", "01110", "00011", "00011", "11110"], "4": ["00111", "01111", "11011", "11011", "11111", "00011", "00011"], "5": ["11111", "11000", "11110", "00011", "00011", "11011", "01110"], "6": ["01110", "11000", "11000", "11110", "11011", "11011", "01110"], "7": ["11111", "00011", "00110", "00110", "01100", "01100", "01100"], "8": ["01110", "11011", "11011", "01110", "11011", "11011", "01110"], "9": ["01110", "11011", "11011", "01111", "00011", "00011", "01110"] };
+const POLICE: Record<string, string[]> = { ":": ["0", "0", "1", "0", "0", "1", "0"], "?": ["01110", "11011", "00011", "00110", "00100", "00000", "00100"], "+": ["00000", "00100", "00100", "11111", "00100", "00100", "00000"], "x": ["00000", "00000", "11011", "01110", "01110", "11011", "00000"],  "0": ["01110", "11011", "11011", "11011", "11011", "11011", "01110"], "1": ["00110", "01110", "00110", "00110", "00110", "00110", "01111"], "2": ["01110", "11011", "00011", "00110", "01100", "11000", "11111"], "3": ["11110", "00011", "00011", "01110", "00011", "00011", "11110"], "4": ["00111", "01111", "11011", "11011", "11111", "00011", "00011"], "5": ["11111", "11000", "11110", "00011", "00011", "11011", "01110"], "6": ["01110", "11000", "11000", "11110", "11011", "11011", "01110"], "7": ["11111", "00011", "00110", "00110", "01100", "01100", "01100"], "8": ["01110", "11011", "11011", "01110", "11011", "11011", "01110"], "9": ["01110", "11011", "11011", "01111", "00011", "00011", "01110"] };
+/** Une plaque d'ampoules : `l` sur `h` points, que l'on allume un à un. */
+export class Ampoules {
+  private d: Uint8Array; private tex: DataTexture; readonly mat: ShaderMaterial; readonly eclat = { value: 1 };
+  constructor(readonly l: number, readonly h: number) {
+    this.d = new Uint8Array(l * h * 4); this.tex = new DataTexture(this.d, l, h); this.tex.magFilter = this.tex.minFilter = NearestFilter; this.tex.needsUpdate = true;
+    this.mat = new ShaderMaterial({ uniforms: { t: { value: this.tex }, e: this.eclat }, toneMapped: false, vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float e;void main(){vec2 n=vec2(${l}.,${h}.),q=u*n,f=fract(q)-.5;vec3 c=texture2D(t,(floor(q)+.5)/n).rgb;c*=c;float w=fwidth(q.x),r=length(f);float p=mix(1.-smoothstep(.36-w*.5,.36+w*.5,r),.42,smoothstep(.5,1.1,w));gl_FragColor=vec4(vec3(.008,.009,.016)+p*(vec3(.018,.02,.03)+c*2.3*e)+c*.1*e,1.);}` });
+  }
+  /** Une plaque de `w` mètres de large, à poser où l'on veut. */
+  plaque(w: number): Mesh { return new Mesh(new PlaneGeometry(w, (w * this.h) / this.l), this.mat); }
+  pt(x: number, y: number, c: readonly number[]) { if (x < 0 || y < 0 || x >= this.l || y >= this.h) return; const i = ((this.h - 1 - y) * this.l + x) * 4; this.d[i] = c[0]!; this.d[i + 1] = c[1]!; this.d[i + 2] = c[2]!; this.d[i + 3] = 255; }
+  /** Chiffres, et quelques signes : « ? », « : », « × ». */
+  texte(t: string, x: number, y: number, k: number, c: readonly number[]) { let a0 = x; for (const h of t) { const g = POLICE[h]; if (!g) { a0 += 3 * k; continue; } g.forEach((l, j) => [...l].forEach((b, a) => { if (b === "1") for (let u = 0; u < k; u++) for (let v = 0; v < k; v++) this.pt(a0 + a * k + u, y + j * k + v, c); })); a0 += (g[0]!.length + 1) * k; } }
+  largeur(t: string, k: number) { return [...t].reduce((n, h) => n + ((POLICE[h]?.[0]!.length ?? 2) + 1) * k, -k); }
+  efface() { this.d.fill(0); } montre() { this.tex.needsUpdate = true; } libere() { this.tex.dispose(); this.mat.dispose(); }
+}
 /** Le tableau à ampoules : deux grands chiffres, et une rangée de ronds par tireur, un rond par tir. */
-export class Tableau {
-  static readonly W = 56; static readonly H = 18; private d = new Uint8Array(Tableau.W * Tableau.H * 4); private tex: DataTexture; readonly mat: ShaderMaterial; readonly mailles: Mesh[]; readonly eclat = { value: 1 };
-  constructor() {
-    this.tex = new DataTexture(this.d, Tableau.W, Tableau.H); this.tex.magFilter = this.tex.minFilter = NearestFilter; this.tex.needsUpdate = true;
-    this.mat = new ShaderMaterial({ uniforms: { t: { value: this.tex }, e: this.eclat }, toneMapped: false, vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float e;void main(){vec2 n=vec2(${Tableau.W}.,${Tableau.H}.),q=u*n,f=fract(q)-.5;vec3 c=texture2D(t,(floor(q)+.5)/n).rgb;c*=c;float w=fwidth(q.x),r=length(f);float p=mix(1.-smoothstep(.36-w*.5,.36+w*.5,r),.42,smoothstep(.5,1.1,w));gl_FragColor=vec4(vec3(.008,.009,.016)+p*(vec3(.018,.02,.03)+c*2.3*e)+c*.1*e,1.);}` });
-    this.mailles = [[-8.74, 0], [8.94, Math.PI]].map(([z, ry]) => { const m = new Mesh(new PlaneGeometry(4.2, 1.35), this.mat); m.position.set(0, 4.45, z!); m.rotation.y = ry!; return m; });
-  }
-  private pt(x: number, y: number, c: readonly number[]) { if (x < 0 || y < 0 || x >= Tableau.W || y >= Tableau.H) return; const i = ((Tableau.H - 1 - y) * Tableau.W + x) * 4; this.d[i] = c[0]!; this.d[i + 1] = c[1]!; this.d[i + 2] = c[2]!; this.d[i + 3] = 255; }
-  private chiffre(n: number, x: number, y: number, k: number, c: readonly number[]) { const s = String(Math.max(0, Math.min(99, n))); [...s].forEach((h, i) => POLICE[h]!.forEach((l, j) => [...l].forEach((b, a) => { if (b === "1") for (let u = 0; u < k; u++) for (let v = 0; v < k; v++) this.pt(x + (i * 6 + a) * k + u, y + j * k + v, c); }))); }
+export class Tableau extends Ampoules {
+  readonly mailles: Mesh[];
+  constructor() { super(56, 18); this.mailles = [[-8.74, 0], [8.94, Math.PI]].map(([z, ry]) => { const m = this.plaque(4.2); m.position.set(0, 4.45, z!); m.rotation.y = ry!; return m; }); }
   /** `gauche`, `droite` : scores ; `tirs` : par camp, 1 marqué, 0 manqué, -1 pas encore tiré. */
-  ecrit(gauche: number, droite: number, tirs: [number[], number[]]) {
-    this.d.fill(0); const A = [224, 255, 70], B = [110, 210, 255], R = [255, 96, 40], g = [90, 92, 110]; this.chiffre(gauche, gauche > 9 ? 1 : 7, 1, 2, A); this.chiffre(droite, droite > 9 ? 32 : 39, 1, 2, B); for (const [x, y] of [[27, 5], [28, 5], [27, 6], [28, 6], [27, 10], [28, 10], [27, 11], [28, 11]] as const) this.pt(x, y, [255, 240, 210]);
-    tirs.forEach((l, s) => l.forEach((q, i) => { const x0 = (s ? 38 : 6) + i * 4 + Math.round((5 - l.length) * 1.4); for (const [a, b] of q < 0 ? [[0, 0], [1, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [0, 1], [1, 1]]) this.pt(x0 + a!, 16 + b! - 0, q < 0 ? g.map((z) => z * 0.45) : q ? (s ? B : A) : R); })); this.tex.needsUpdate = true;
+  ecrit(gauche: number, droite: number, tirs: [number[], number[]] = [[], []]) {
+    this.efface(); const A = [224, 255, 70], B = [110, 210, 255], R = [255, 96, 40], g = [90, 92, 110], n = (x: number) => String(Math.max(0, Math.min(99, x))); this.texte(n(gauche), gauche > 9 ? 1 : 7, 1, 2, A); this.texte(n(droite), droite > 9 ? 32 : 39, 1, 2, B); this.texte(":", 27, 2, 1, [255, 240, 210]); this.texte(":", 28, 2, 1, [255, 240, 210]);
+    tirs.forEach((l, s) => l.forEach((q, i) => { const x0 = (s ? 38 : 6) + i * 4 + Math.round((5 - l.length) * 1.4); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) this.pt(x0 + a!, 16 + b!, q < 0 ? g.map((z) => z * 0.45) : q ? (s ? B : A) : R); })); this.montre();
   }
-  detruit() { this.tex.dispose(); this.mat.dispose(); for (const m of this.mailles) m.geometry.dispose(); }
+  /** Un nombre sur un autre : « 24 / 100 ». */
+  compte(a: number, c = [224, 255, 70]) { this.efface(); const t = String(a); this.texte(t, Math.round((56 - this.largeur(t, 2)) / 2), 2, 2, c); this.montre(); }
+  detruit() { this.libere(); for (const m of this.mailles) m.geometry.dispose(); }
 }
 /** Cible peinte dans l'air : des couloirs de lumière qui se resserrent. `vif` : 0 au repos, 1 visé. */
 export function couloirs(temps: { value: number }, c: Color, vif: { value: number }, r = 0.34): Mesh {

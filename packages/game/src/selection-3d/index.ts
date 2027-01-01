@@ -1,13 +1,27 @@
 import type { SceneModel, SoundName } from "../selection/plan";
+import type { Pieces } from "../trois-d/lire";
 import { monte, montage, type Catalogue } from "../trois-d/monte";
+import type { Rendu } from "../trois-d/rendu";
+import { CentScene } from "./cent";
+import { DeuxScene } from "./deux";
 import { DoubleScene } from "./double";
 import { FICHIERS } from "./fichiers";
+import type { NomLieu } from "./lieux";
+import { PremiereScene } from "./premiere";
+import type { SceneCratere } from "./scene";
+import { TroisScene } from "./trois";
 import type { DitSelection, OptionsSelection } from "./types";
 
 export * from "./types";
+type Scene = new (r: Rendu, p: { lieu: Pieces; joueurs: Pieces; objets?: Pieces }, m: SceneModel, o: OptionsSelection) => SceneCratere<never>;
+/** Poids des lieux et des joueurs, en octets : la barre de chargement s'y fie. */
+const LIEUX: Record<NomLieu, number> = { cratere: 398_000, salle: 175_000, arene: 237_000, puits: 260_000 }, JOUEURS = 322_000;
+const mode = (S: unknown, lieu: NomLieu, objets?: string) => () => montage<SceneModel, SoundName, DitSelection, string>({ charge: { lieu, joueurs: "joueurs", ...(objets ? { objets: `o-${objets}` } : {}) } as Record<string, string>, poids: LIEUX[lieu] + JOUEURS + (objets ? 15_000 : 0), scene: (r, p, x, o) => new (S as Scene)(r, p as never, x, o) });
 /** Les modes de La Sélection qui se jouent en volume. La page en tient la liste dans `types.ts`, sans rien charger. */
 export const CATALOGUE: Catalogue<SceneModel, SoundName, DitSelection> = {
   univers: "selection", fichiers: FICHIERS,
-  modes: { "double-elimination": () => montage({ charge: { lieu: "cratere", joueurs: "joueurs" }, poids: 640_000, scene: (r, p, x: SceneModel, o: OptionsSelection) => new DoubleScene(r, p, x, o) }) },
+  modes: {
+    "premiere-selection": mode(PremiereScene, "salle", "gong"), "selection-des-100": mode(CentScene, "cratere", "mur"), "match-3-contre-3": mode(TroisScene, "cratere"), "duel-2-contre-2": mode(DeuxScene, "arene", "tablettes"), "double-elimination": mode(DoubleScene, "cratere"),
+  },
 };
 export const monteSelection = (parent: HTMLElement, m: SceneModel, o: OptionsSelection) => monte(parent, CATALOGUE, m.mode, m, o);

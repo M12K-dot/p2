@@ -46,4 +46,5 @@ const PAR_UNIVERS: Record<string, Record<string, string>> = {
     start: "Confiance au départ", good: "Confiance par phrase bien classée", bad: "Confiance perdue par phrase mal classée", word: "Points par phrase bien classée", affairs: "Affaires, partie complète", shortAffairs: "Affaires, partie courte", turns: "Manches par affaire", late: "Retards qui éteignent la lampe", first: "Points du premier à trouver", whisper: "Points par indice soufflé", last: "Points si la lampe brûle encore", spare: "Manches en plus du strict nécessaire",
   },
 };
-export const ruleLabel = (universe: string, key: string): string => PAR_UNIVERS[universe]?.[key] ?? RULE_LABELS[key] ?? key;
+/** `mode.réglage` passe d'abord, quand un univers nomme un réglage mode par mode. */
+export const ruleLabel = (universe: string, key: string, mode = ""): string => PAR_UNIVERS[universe]?.[`${mode}.${key}`] ?? PAR_UNIVERS[universe]?.[key] ?? RULE_LABELS[key] ?? key;

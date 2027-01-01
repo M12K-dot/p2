@@ -34,7 +34,7 @@ describe.each(KEYS)("%s", (key) => {
     expect([...missing]).toEqual([]); for (const r of reasons) expect(t.end.reasons[r]).toBeTruthy();
   });
 });
-it("chaque réglage a son nom pour l'administration", () => { for (const key of KEYS) for (const k of Object.keys(ENGINES[key]!.rules.parse({}) as object)) expect(ruleLabel("academie-des-sceaux", k), `${key}.${k}`).not.toBe(k); });
+it("chaque réglage a son nom pour l'administration", () => { for (const key of KEYS) for (const k of Object.keys(ENGINES[key]!.rules.parse({}) as object)) expect(ruleLabel("academie-des-sceaux", k, key.split("/")[1]), `${key}.${k}`).not.toBe(k); });
 it("chaque refus d'un moteur a son message", () => {
   const dir = "../../../packages/pedagogy/src/univers/academie-des-sceaux", service = here("../src/server/univers/service.ts");
   for (const key of KEYS) void key;

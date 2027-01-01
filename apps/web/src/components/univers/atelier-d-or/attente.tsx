@@ -34,7 +34,7 @@ export function Depart({ v, onDone }: { v: MatchView; onDone: () => void }) {
   return (
     <div className="eventail deplie !z-50 grid place-items-center overflow-hidden px-4 text-center" data-depart onClick={onDone}>
       <div className="plaquette eclot w-full max-w-md px-5 pt-5"><p className="filigrane text-[clamp(1.6rem,7vw,2.6rem)]">{v.modeName}</p>
-        <p key={i} className="frappe filigrane my-2 text-6xl text-[var(--vermillon)] sm:text-7xl" aria-live="assertive">{t.count[Math.min(i, last)]}</p>
+        <p key={i} className="orf-frappe filigrane my-2 text-6xl text-[var(--vermillon)] sm:text-7xl" aria-live="assertive">{t.count[Math.min(i, last)]}</p>
         <ul className="flex justify-center">{show.map((x) => <li key={x.i} className="-mx-1 w-16 sm:w-20"><Artisan look={x.look} humeur="joie" /></li>)}</ul></div>
     </div>
   );

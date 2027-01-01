@@ -52,7 +52,7 @@ export function Fin({ v }: { v: MatchView }) {
           <div className="pb-6 sm:pb-10">
             <h1 className="eclot"><Enseigne wide={520} className="[&>svg]:max-h-56">{title}</Enseigne></h1>
             <p className="mt-3 text-xl leading-snug font-bold">{me && !end.mine && end.won ? e.elsewhere : e.reasons[end.reason] ?? ""}</p>
-            {me ? <p className="mt-4 flex items-end gap-2"><span className="sr-only">{t.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="frappe" style={{ animationDelay: `${200 + k * 260}ms` }}><Poincon on={end.stars >= k} className={k === 2 ? "w-20" : "w-16"} /></span>)}</p> : null}
+            {me ? <p className="mt-4 flex items-end gap-2"><span className="sr-only">{t.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="orf-frappe" style={{ animationDelay: `${200 + k * 260}ms` }}><Poincon on={end.stars >= k} className={k === 2 ? "w-20" : "w-16"} /></span>)}</p> : null}
           </div>
           <Artisan look={star.look} humeur={won ? "joie" : undefined} className="mx-auto w-44 sm:w-64" />
         </div>

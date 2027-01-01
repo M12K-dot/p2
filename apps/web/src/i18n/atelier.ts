@@ -1,11 +1,12 @@
 /** Textes de L'Atelier d'Or. L'anglais fournit les mêmes clés ; les mots de la scène sont dans `mots`. */
+import { de, typographie } from "./typographie";
 const s = (n: number, one = "", many = "s") => (n > 1 ? many : one);
 type L = readonly string[];
 export type Fiche = { short: string; brief: string; steps: string[]; win: string; lose: string };
 /** Numéros de couleur et de forme, dans l'ordre du moteur. */
 const TEINTE: L = ["bleu", "rouge", "vert", "jaune"], GALBE: L = ["rond", "goutte", "fleur"];
 
-export const atelierFr = {
+export const atelierFr = typographie({
   colon: " : ", name: "L'Atelier d'Or", tag: "Ici, chaque leçon devient une pièce. On la façonne, on la juge, on la fait briller.",
   ranks: ["Première étincelle", "Petite main", "Bonne main", "Main sûre", "Main habile", "Main de maître", "Main de lumière"] as L,
   maitres: ["Dame Orfé", "Maître Kolo", "Petite Nacre"] as L,
@@ -104,8 +105,8 @@ export const atelierFr = {
     "couvercle-colle": "Le couvercle est resté collé", goute: (a: string, n: number) => `${a} ouvre le bocal ${n}`, nomme: (a: string, n: number) => `${a} trouve le produit : ${n} points`, "pas-ca": (x: string, n: number) => `Ce n'est pas « ${x} ». ${n ? `Encore ${n} essai${s(n)}.` : "Plus d'essai pour ce produit."}`, "cloche-levee": (x: string) => `Sous la cloche, il y avait : ${x}`,
     "feu-eteint": "Le feu s'est éteint : ta recette n'est pas goûtée", "recette-trouvee": (a: string) => `${a} retrouve toute la recette`, mijote: (a: string) => `${a} fait goûter une recette`, gout: (a: number, b: number) => `Ta recette : ${a} étape${s(a)} à sa place, ${b} dose${s(b)} juste${s(b)}`,
     "idee-perdue": "Ton idée n'a pas abouti", "citation-refusee": "La case que tu cites est fausse : rien ne change", "pas-mieux": (x: string): string => (x === "juste" ? "Cette case était déjà juste : rien ne change" : "Ta réponse n'est pas la bonne : rien ne change"), innove: (a: string, x: string) => `${a} améliore « ${x} »`, cite: (a: string) => `${a} cite le travail d'un autre`, "on-te-cite": "Quelqu'un cite ton travail : tu gagnes aussi", "oeuvre-d-or": (x: string) => `« ${x} » est parfaite, grâce à plusieurs mains`,
-    "poincon-rate": "Pas de poinçon cette fois : ton énigme reste à l'établi", "enigme-ratee": "Tu n'as pas trouvé cette énigme", "enigme-reussie": (a: string, n: number) => `${a} réussit l'énigme ${n}`, "droit-d-auteur": (n: number) => `On a réussi ton énigme : ${n} points pour toi`, rendue: (x: string): string => (x === "reponse" ? "Ton énigme revient : la réponse choisie était fausse" : "Ton énigme revient : un piège venait d'une autre leçon"), "a-l-etal": (a: string) => `Une énigme de ${a} part à l'étal`, "marche-ouvert": (n: number) => `Le marché ouvre avec ${n} énigmes`, bijou: (a: string, n: number) => `L'énigme de ${a} devient un bijou, jouée ${n} fois`,
-    "carreau-casse": "Ton carreau n'est pas posé", carreau: (a: string, n: number) => `${a} a ${n} carreau${s(n, "", "x")} conforme${s(n)}`, "vitrail-parfait": (a: string) => `Le vitrail de ${a} est parfait`, "consigne-change": (x: string) => `La consigne change. ${x}`,
+    "poincon-rate": "Pas de poinçon cette fois : ton énigme reste à l'établi", "enigme-ratee": "Tu n'as pas trouvé cette énigme", "enigme-reussie": (a: string, n: number) => `${a} réussit l'énigme ${n}`, "droit-d-auteur": (n: number) => `On a réussi ton énigme : ${n} points pour toi`, rendue: (x: string): string => (x === "reponse" ? "Ton énigme revient : la réponse choisie était fausse" : "Ton énigme revient : un piège venait d'une autre leçon"), "a-l-etal": (a: string) => `Une énigme ${de(a)} part à l'étal`, "marche-ouvert": (n: number) => `Le marché ouvre avec ${n} énigmes`, bijou: (a: string, n: number) => `L'énigme ${de(a)} devient un bijou, jouée ${n} fois`,
+    "carreau-casse": "Ton carreau n'est pas posé", carreau: (a: string, n: number) => `${a} a ${n} carreau${s(n, "", "x")} conforme${s(n)}`, "vitrail-parfait": (a: string) => `Le vitrail ${de(a)} est parfait`, "consigne-change": (x: string) => `La consigne change. ${x}`,
     stand: (a: string, x: string) => `${a} ouvre un stand : ${x}`, "expose-rate": "Ton passage n'a pas pris", "argument-creux": "Ton argument était faux : personne ne s'arrête", expose: (a: string, n: number) => `${a} attire ${n} visiteur${s(n)}`, curieux: (a: string) => `Une personne curieuse s'arrête chez ${a}`, defi: (a: string, o: string, n: number) => `${a} défie ${o} et lui prend ${n} visiteur${s(n)}`, "defi-tenu": (a: string, o: string) => `${a} défie ${o}, mais son public ne bouge pas`,
     "presentation-ratee": "Ton œuvre n'a pas été présentée", presente: (a: string) => `${a} présente une œuvre`, "tour-gagne": (a: string, o: string) => `${a} gagne le tour face à ${o}`, "tour-nul": (a: string, o: string) => `${a} et ${o} font égalité`, palier: (a: string, x: string) => `${a} atteint un nouveau palier : ${x}`,
     "voix-perdue": "Ta voix ne s'est pas fait entendre", "piece-ratee": "Ta pièce n'est pas posée", acte: (c: string, n: number) => `Côté ${c}, une pièce de ${n} éclat${s(n)}`, qualif: (a: string, n: number) => `${a} pose une pièce de ${n} éclat${s(n)}`, "fin-d-acte": (a: number, b: number) => `Fin de l'acte : ${a} voix côté corail, ${b} côté turquoise`, "acte-cache": "Fin de l'acte. Les voix restent cachées.", "en-scene": (a: string, o: string) => `${a} et ${o} montent sur scène`, titre: (a: string) => `${a} prend le titre : La Main d'Or`, "titre-garde": "Les deux œuvres pèsent pareil : le titre ne bouge pas",
@@ -120,5 +121,5 @@ export const atelierFr = {
     xp: (n: number) => `${n} XP`, merit: (n: number) => `${n} points d'atelier`, rankUp: (r: string) => `Nouveau rang : ${r}`, review: "Ce que tu as revu", right: (a: number, b: number) => `${a} juste${s(a)} sur ${b}`, lesson: "Revoir la leçon", again: "Rejouer", other: "Un autre mode", table: "L'atelier du jour", points: "points", loseNote: "Une partie perdue rapporte quand même : ce que tu as revu reste.", rest: "Tu crées depuis un bon moment. Une pause aide à retenir ce que tu viens d'apprendre.",
     solution: "À retenir", good: "La bonne version", example: "Un assemblage qui marchait", toSeason: "Voir le tableau de la saison", others: (n: number) => `Et ${n} autre${s(n)} à l'atelier`,
   },
-};
+});
 export type A = typeof atelierFr;

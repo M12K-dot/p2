@@ -68,7 +68,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   );
 }
 function Report({ lines, title }: { lines: string[]; title: string }) {
-  return <div className="px-4 py-5 sm:px-6" aria-live="polite"><h2 className="text-xl">{title}</h2><ul className="mt-3 space-y-2">{lines.map((x, i) => <li key={`${i}${x}`} className="monte border-l-[5px] border-[var(--fil)] pl-3 text-lg leading-snug" style={{ animationDelay: `${Math.min(i, 9) * 170}ms` }}>{x}</li>)}</ul></div>;
+  return <div className="px-4 py-5 sm:px-6" aria-live="polite"><h2 className="text-xl">{title}</h2><ul className="mt-3 space-y-2">{lines.map((x, i) => <li key={`${i}${x}`} className="orf-monte border-l-[5px] border-[var(--fil)] pl-3 text-lg leading-snug" style={{ animationDelay: `${Math.min(i, 9) * 170}ms` }}>{x}</li>)}</ul></div>;
 }
 function Waiting({ v, g }: { v: MatchView; g: Partie }) {
   const p = g.t.play;
@@ -83,7 +83,7 @@ function Asked({ g, alert }: { g: Partie; alert: React.ReactNode }) {
   if (!q) return null;
   const good = !!o && o.verdict.score >= 0.6;
   return (
-    <div ref={sheet} className="monte fixed bg-white inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
+    <div ref={sheet} className="orf-monte fixed bg-white inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
       <p className="text-sm font-bold text-encre-3">{p.answer}</p>
       <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
         <QuestionText q={q} />
@@ -102,6 +102,6 @@ function Asked({ g, alert }: { g: Partie; alert: React.ReactNode }) {
 /** Des phrases toutes prêtes, à la place d'une messagerie. */
 function Signals({ v, send, busy, t }: { v: MatchView; send: (k: number) => void; busy: boolean; t: Partie["t"] }) {
   const p = t.play, sent = v.signals.filter((s) => s.seat === v.me).length;
-  return <div>{v.signals.length ? <ul className="space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="monte flex items-center gap-2 text-sm"><Artisan look={v.seats[s.seat]!.look} className="w-8 shrink-0" /><span><b>{s.seat === v.me ? p.you : v.seats[s.seat]!.short}</b> « {p.signal[s.key]} »</span></li>)}</ul> : null}
+  return <div>{v.signals.length ? <ul className="space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="orf-monte flex items-center gap-2 text-sm"><Artisan look={v.seats[s.seat]!.look} className="w-8 shrink-0" /><span><b>{s.seat === v.me ? p.you : v.seats[s.seat]!.short}</b> « {p.signal[s.key]} »</span></li>)}</ul> : null}
     <details><summary className="lien cursor-pointer">{p.signals}</summary><div className="flex flex-wrap gap-1.5">{p.signal.map((x, k) => <button key={x} type="button" className="alveole" disabled={busy || sent >= 2 || v.step === "watch"} onClick={() => send(k)}>{x}</button>)}</div></details></div>;
 }

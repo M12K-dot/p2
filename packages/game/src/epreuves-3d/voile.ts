@@ -55,8 +55,8 @@ export class VoileScene extends SceneVal {
   private get designe() { return typeof (this.m.pick as { designe?: number } | null)?.designe === "number"; }
   protected vueDe(): Camera {
     const L = this.large, q = Math.sin(this.t * 0.16), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); const a = this.accroche;
-    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const b = a === null ? V(0, 0.8, -1) : this.centre(a), M = me.g.position, d = b.clone().sub(M).setY(0).normalize(); return { p: V(M.x + d.x * 1.9 + 0.95 + q * 0.2, 1.45, M.z + d.z * 1.9), c: V(M.x, 1.2, M.z), f: this.champ(0.66, 0.9, 2.3) }; }
-    const k = this.viseur?.force ?? 0, c = V(0, L ? 0.95 : 0.9, -1.1), p = V(0.35 + q * 0.3, L ? 2.35 : 2.95, L ? 5.3 : 6.5); if (a !== null && k) { c.lerp(this.centre(a), 0.25 * k); p.lerp(this.centre(a), 0.08 * k); } return { p, c, f: this.champ(L ? 3.1 : 2.3, 2.0, L ? 6.2 : 7.6, 28, 62) };
+    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const b = a === null ? V(0, 0.8, -1) : this.centre(a), M = me.g.position, d = b.clone().sub(M).setY(0).normalize(); return { p: V(M.x + d.x * 1.9 + 0.95 * this.flanc(me, M) + q * 0.2, 1.45, M.z + d.z * 1.9), c: V(M.x, 1.2, M.z), f: this.champ(0.66, 0.9, 2.3) }; }
+    const k = this.viseur?.force ?? 0, c = V(0, L ? 0.95 : 0.9, -1.1), p = V(0.35 + q * 0.3, L ? 2.35 : 2.95, L ? 5.3 : 6.5); if (a !== null && k) { c.lerp(this.centre(a), 0.25 * k); p.lerp(this.centre(a), 0.08 * k); } return { p, c, f: this.champ(L ? 3.1 : 2.65, 2.0, L ? 6.2 : 7.6, 28, 66) };
   }
   private vueFin(q: number): Camera { const L = this.large; if (this.fini === "perdu") return { p: V(0.6 + q * 0.4, 1.5, -1.2), c: V(0, 1.05, 2.1), f: this.champ(L ? 1.9 : 1.5, 1.2, 3.4) }; return { p: V(0.6 + q * 0.6, 1.25, L ? 6.3 : 7.0), c: V(0, L ? 1.4 : 1.5, 2.1), f: this.champ(L ? 2.2 : 1.6, 1.5, L ? 4.2 : 4.8) }; }
   protected override change(p: Phase) { const me = this.moi; if (me && !this.fini && p === "question") me.passe(this.designe ? "pointe" : "souffle2"); }

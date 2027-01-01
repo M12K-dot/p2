@@ -73,7 +73,7 @@ export class ExamenScene extends SceneVal {
     if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const x = me.g.position; return { p: V(x.x + 0.85 + q * 0.2, 1.42, x.z + 2.35), c: V(x.x, 1.08, x.z), f: this.champ(0.62, 0.85, 2.4) }; }
     const k = this.viseur?.force ?? 0, a = this.accroche, v = a !== null && w.phase === "feuille" && a < 9 ? this.centre(a, A) : null, haut = w.phase === "feuille" ? 1.95 : 1.85, c = V(0, L ? 1.9 : haut, -0.9), p = V(q * 0.35, L ? 2.15 : 2.35, L ? 5.6 : 7.1); if (v && k) { c.lerp(v, 0.16 * k); p.lerp(v, 0.06 * k); } return { p, c, f: this.champ(L ? 2.9 : 1.8, 1.95, L ? 6.5 : 7.6, 28, 62) };
   }
-  private vueFin(q: number): Camera { const L = this.large; return { p: V(0.5 + q * 0.5, 1.5, L ? 4.6 : 5.4), c: V(0, L ? 1.25 : 1.35, 0.1), f: this.champ(L ? 2.1 : 1.6, 1.35, L ? 4.2 : 5) }; }
+  private vueFin(q: number): Camera { const L = this.large; return { p: V(0.5 + q * 0.5, 1.5, L ? 4.6 : 7.2), c: V(0, L ? 1.25 : 1.35, 0.1), f: this.champ(L ? 2.1 : 1.75, 1.35, L ? 4.2 : 6.8, 20, 62) }; }
   protected override change(p: Phase) { const me = this.moi; if (!me || this.fini) return; if (p === "question") me.passe("ecrit"); else if (p === "choix") me.passe("assis"); }
 
   // ───── chaque image ─────

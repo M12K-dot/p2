@@ -1,0 +1,47 @@
+import { Color, Mesh, type BufferGeometry, type Material, type MeshStandardMaterial, Vector3 } from "three";
+import type { Look } from "../selection/athlete";
+import { fusionne, type Pieces } from "../trois-d/lire";
+import { matiere, type Commun } from "../trois-d/matiere";
+import { Personnage, type Posture, type Squelette } from "../trois-d/personnage";
+import { MOBILE } from "../trois-d/rendu";
+
+const PEAU = ["#966446", "#754b35", "#b58465", "#583a2c"], CHEVEUX = ["#1b1724", "#efe8da", "#ff6a22", "#e6b32a", "#5a4fd0", "#1f9f92"], SHORT = ["#1a2150", "#2b3372", "#15131f", "#e9e4d6", "#454f96"], MAILLOT = ["#c9f02c", "#5cc6ff"];
+export const CORPS: Squelette = { hanche: 0.92, epaule: [0.228, 0.4], cou: 0.69, bras: 0.3, avant: 0.305, cuisse: 0.425, tibia: 0.425, ecart: 0.098, cheville: 0.1 };
+const v = (x: number, y: number, z: number) => new Vector3(x, y, z), fond = (x: number) => x * x * (3 - 2 * x), E = (q: number, a: number, b: number) => fond(Math.max(0, Math.min(1, (q - a) / (b - a))));
+/** Les postures des joueurs : appuis larges, buste engagé, bras en balancier. */
+const POSES: Record<string, Posture> = {
+  pret: (o, { q, r }) => { const s = Math.sin(q * 5.2); o.acc = 0.3 + 0.05 * s; o.tangue = 0.2; o.suit = 0.6; o.coudes = 0.9; o.mg.set(-0.34, 0.06 + 0.015 * r, 0.14); o.md.set(0.34, 0.06 - 0.015 * r, 0.1); o.pieds = [v(-0.23, 0.1, 0.16), v(0.24, 0.1 + Math.max(0, s) * 0.012, -0.16)]; },
+  vise: (o, { q }) => { o.acc = 0.42; o.tangue = 0.32; o.suit = 0.7; o.lacet = -0.28; o.coudes = 1; o.mg.set(-0.42, 0.2, 0.26); o.md.set(0.38, 0.06, -0.2 + 0.01 * Math.sin(q * 9)); o.pieds = [v(-0.2, 0.1, 0.3), v(0.24, 0.12, -0.34)]; },
+  frappe: (o, { q }) => { const b = E(q, 0.1, 0.24), f = E(q, 0.24, 0.5); o.vif = true; o.suit = 0; o.acc = 0.24 - 0.14 * f; o.tangue = -0.16 + 0.42 * b - 0.34 * f; o.lacet = 0.5 - 1.0 * b; o.roulis = 0.24; o.coudes = 0.9; o.mg.set(-0.5 + 0.1 * b, 0.42 - 0.1 * b, -0.12 + 0.42 * b); o.md.set(0.42, 0.2 + 0.1 * f, 0.22 - 0.5 * b); o.tete = [0.3 - 0.25 * f, 0, 0]; o.pieds = [v(-0.16, 0.1, 0.02), v(0.16 - 0.12 * b - 0.1 * f, 0.5 - 0.36 * b + 0.62 * f, -0.52 + 0.66 * b + 0.42 * f)]; },
+  garde: (o, { q }) => { const s = Math.sin(q * 6.4); o.vif = true; o.acc = 0.52 + 0.07 * s; o.tangue = 0.36; o.suit = 0.5; o.coudes = 1; o.roulis = 0.05 * Math.sin(q * 3.2); o.mg.set(-0.5, 0.24 + 0.03 * s, 0.34); o.md.set(0.5, 0.24 - 0.03 * s, 0.34); o.pieds = [v(-0.34, 0.1, 0.06), v(0.34, 0.1, 0.06)]; },
+  /** Le corps entier est tourné par la scène ; ici, tout s'allonge vers le ballon. */
+  plonge: (o, { q }) => { const k = E(q, 0, 0.2); o.vif = true; o.suit = 0; o.acc = 0.5 * (1 - k); o.tangue = -0.12 * k; o.coudes = 0.4; o.mg.set(-0.14, 0.5 + 0.5 * k, 0.22); o.md.set(0.14, 0.5 + 0.52 * k, 0.2); o.ag.set(1, 0, 0.2); o.ad.set(1, 0, 0.2); o.tete = [-0.1, 0, 0]; o.pieds = [v(-0.2, 0.12 + 0.12 * k, -0.22 * k), v(0.2, 0.1, 0.1 - 0.42 * k)]; },
+  tient: (o, { q }) => { o.acc = 1.05; o.tangue = 0.5 * Math.exp(-q * 2) + 0.25; o.suit = 0.2; o.mg.set(-0.13, 0.2, 0.3); o.md.set(0.13, 0.2, 0.3); o.ag.set(0, 1, 0); o.ad.set(0, 1, 0); o.pieds = [v(-0.16, 0.1, 0.3), v(0.18, 0.12, -0.36)]; },
+  /** Le pied d'appui se dérobe : assis par terre, une main derrière. */
+  glisse: (o, { q }) => { const k = E(q, 0.02, 0.34); o.vif = true; o.suit = 0; o.saut = -0.73 * k; o.tangue = -0.55 * k + 0.25 * E(q, 0.5, 1); o.roulis = 0.3 * k * (1 - E(q, 0.5, 1)); o.coudes = 1; o.mg.set(-0.42 - 0.02 * k, 0.5 - 0.46 * k, 0.1 - 0.42 * k); o.md.set(0.46, 0.66 - 0.6 * E(q, 0.2, 0.5), -0.2 * k); o.tete = [0.35 * E(q, 0.5, 1), 0, 0]; o.pieds = [v(-0.2, 0.1 + 0.34 * k * (1 - E(q, 0.34, 0.6)), 0.34 + 0.42 * k), v(0.18, 0.12 + 0.02 * k, 0.1 + 0.5 * k)]; },
+  /** À genoux, lancé sur la piste, bras ouverts. */
+  genoux: (o, { q }) => { const k = E(q, 0, 0.22); o.vif = true; o.suit = 0; o.saut = -0.5 * k; o.tangue = -0.26 * k; o.coudes = 1; const s = Math.sin(q * 17) * 0.02; o.mg.set(-0.6 * k - 0.2 * (1 - k), 0.44 + 0.22 * k + s, 0.12); o.md.set(0.6 * k + 0.2 * (1 - k), 0.44 + 0.22 * k - s, 0.12); o.tete = [-0.42 * k, 0, 0]; o.pieds = [v(-0.2, 0.1, -0.42 * k), v(0.2, 0.1, -0.4 * k)]; },
+  poing: (o, { q }) => { const k = Math.abs(Math.sin(q * 6)); o.vif = true; o.suit = 0.1; o.acc = 0.36; o.tangue = 0.16; o.coudes = 0.7; o.mg.set(-0.28, 0.3 + 0.16 * k, 0.32); o.md.set(0.28, 0.34 + 0.2 * k, 0.3); o.tete = [-0.16, 0, 0]; o.pieds = [v(-0.3, 0.1, 0.1), v(0.3, 0.1, -0.06)]; },
+  sacre: (o, { q, phase }) => { o.vif = true; o.suit = 0; o.saut = Math.abs(Math.sin(q * 4.6 + phase)) * 0.2; o.tangue = -0.1; o.coudes = 0.8; o.mg.set(-0.36, 0.98, 0.06); o.md.set(0.36, 0.98, 0.06); o.tete = [-0.26, 0, 0]; },
+  tete: (o) => { o.tangue = 0.12; o.coudes = 1; o.acc = 0.08; o.mg.set(-0.13, 0.82, 0.05); o.md.set(0.13, 0.82, 0.05); o.tete = [0.3, 0, 0]; },
+  bras: (o, { r }) => { o.tangue = -0.03; o.suit = 0.3; o.coudes = 1; o.mg.set(0.12, 0.26 + r * 0.005, 0.2); o.md.set(-0.12, 0.23 + r * 0.005, 0.22); },
+};
+/** Un joueur du Cratère : sa chasuble, son numéro, ses gants s'il garde, son aura. */
+export class Athlete extends Personnage {
+  readonly mat: MeshStandardMaterial; private coque: Mesh[] = []; private gants: BufferGeometry; private nues: BufferGeometry; private torseGeo: BufferGeometry;
+  constructor(p: Pieces, readonly look: Look, c: Commun, fin: boolean, readonly i: number, camp: 0 | 1, aura?: Material) {
+    const mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(MAILLOT[camp]), new Color(SHORT[look.outfit % 5]), new Color(PEAU[look.skin % 4])] }), n = (i % 99) + 1, G = p.geo, mk = look.mark % 5, torse = fusionne([G.torse!, ...(n < 10 ? [G[`n-${n}-c`]!] : [G[`n-${Math.floor(n / 10)}-g`]!, G[`n-${n % 10}-d`]!])]);
+    super({ pieces: { ...p, geo: { ...G, "torse-n": torse } }, matiere: mat, tete: ["tete", `yeux-${look.eyes % 4}`, `cheveux-${look.hair % 8}`, ...(mk ? [`marque-${mk}`] : [])], sourire: "crie", corps: { torse: "torse-n" }, squelette: CORPS, phase: i * 1.7, postures: POSES });
+    this.mat = mat; this.torseGeo = torse; this.nues = G.avant!; this.gants = G.gant!; const b = new Mesh(G.bouche!, mat); b.name = "bouche"; this.tete.add(b);
+    if (aura) for (const m of [this.torse, this.tete.children[0] as Mesh, ...this.br, ...this.av, ...this.cu, ...this.ti]) { const q = new Mesh(m.geometry, aura); q.renderOrder = 4; q.visible = false; q.userData.coque = true; m.add(q); this.coque.push(q); }
+  }
+  /** Aura allumée ou non. */
+  set aura(x: boolean) { for (const q of this.coque) q.visible = x; }
+  set gante(x: boolean) { for (const m of this.av) { m.geometry = x ? this.gants : this.nues; const q = m.children[0] as Mesh | undefined; if (q) q.geometry = m.geometry; } }
+  override passe(h: string) { super.passe(h); const cri = h === "genoux" || h === "poing" || h === "sacre" || h === "frappe"; this.tete.children[1]!.visible = cri; this.tete.children[2]!.visible = !cri; }
+  override ombre(x: boolean) { super.ombre(x); for (const q of this.coque) q.castShadow = q.receiveShadow = false; }
+  mobile() { this.g.traverse((o) => { if (!o.userData.coque) o.layers.enable(MOBILE); }); }
+  /** Le bout de ses mains, dans le monde. */
+  paume(w: Vector3) { const a = this.mains[0].getWorldPosition(new Vector3()); return this.mains[1].getWorldPosition(w).add(a).multiplyScalar(0.5); }
+  override detruit() { super.detruit(); this.mat.dispose(); this.torseGeo.dispose(); }
+}

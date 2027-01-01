@@ -8,12 +8,13 @@ import { epreuvesFr } from "@/i18n/trois-epreuves";
 import { bureauFr } from "@/i18n/bureau-des-ombres";
 import { etincelleFr } from "@/i18n/etincelle";
 import { universFr } from "@/i18n/univers";
+import { academieFr } from "@/i18n/univers-academie";
 import { selFr } from "@/i18n/univers-selection";
 
 type Klass = { id: string; name: string; level: string; subjects: { code: string; name: string; chapters: { id: string; title: string }[] }[] };
 type Mode = { universe: string; universeName: string; code: string; name: string; rule: string; variants: string[]; teams: 0 | 2; max: number };
 /** Textes des modes, un paquet par univers. */
-const TEXTS: Record<string, { modes: Record<string, { brief: string; steps: readonly string[] }>; variants: Record<string, readonly string[]> }> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, selection: selFr, "age-de-l-etincelle": etincelleFr };
+const TEXTS: Record<string, { modes: Record<string, { brief: string; steps: readonly string[] }>; variants: Record<string, readonly string[]> }> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, selection: selFr, "age-de-l-etincelle": etincelleFr, "academie-des-sceaux": academieFr };
 const box = "flex min-h-11 items-center gap-2 border border-trait px-3 has-checked:border-ndop-700 has-checked:bg-ndop-50";
 
 /** Préparer une partie pour sa classe : le mode, les matières et chapitres, la difficulté, le temps, les équipes. */

@@ -52,7 +52,7 @@ function Vente({ v, c, set }: GuichetProps) {
   if (w.gagne) return (
     <div className="space-y-4">
       <Question>{t.ouvre}</Question>{lot}<Aide>{t.vautN(w.valeurs[(w.lot.dur ?? 1) - 1]!)}</Aide>
-      {w.bourse >= w.porteur && w.porteur > 0 && w.lot.dur !== 1 ? <label className="case"><input type="checkbox" checked={!!pose(c, "porteur")} onChange={(e) => set({ ouvre: true, porteur: e.target.checked })} /><span className="trou" aria-hidden /><span><b>{t.porteur}</b><span className="block text-sm">{t.porteurAide(w.porteur)}</span></span></label> : null}
+      {w.bourse >= w.porteur && w.porteur > 0 && w.lot.dur !== 1 ? <label className="coche"><input type="checkbox" checked={!!pose(c, "porteur")} onChange={(e) => set({ ouvre: true, porteur: e.target.checked })} /><span className="trou" aria-hidden /><span><b>{t.porteur}</b><span className="block text-sm">{t.porteurAide(w.porteur)}</span></span></label> : null}
     </div>
   );
   return <div className="space-y-4"><Question>{t.petites}</Question><Aide>{t.petitesAide(w.petite)}</Aide><Coupons nom={t.petites} set={set} liste={w.petites.map((x, i) => ({ cle: `${i}`, titre: v.subjects[x.subject] ?? x.subject, note: x.topic, on: pose(c, "petite") === i, choix: { petite: i } }))} /></div>;

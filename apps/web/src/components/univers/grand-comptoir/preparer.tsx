@@ -10,7 +10,7 @@ import { useAmbiance } from "./ambiance";
 type Acces = "SOLO" | "LEVEL" | "CODE";
 const HORLOGES = [0, 90, 150, 240] as const;
 function Case({ type = "radio", nom, on, set, titre, aide }: { type?: "radio" | "checkbox"; nom: string; on: boolean; set: () => void; titre: string; aide?: string }) {
-  return <label className="case"><input type={type} name={nom} checked={on} onChange={set} /><span aria-hidden className="trou" /><span className="leading-snug"><b>{titre}</b>{aide ? <span className="block text-sm">{aide}</span> : null}</span></label>;
+  return <label className="coche"><input type={type} name={nom} checked={on} onChange={set} /><span aria-hidden className="trou" /><span className="leading-snug"><b>{titre}</b>{aide ? <span className="block text-sm">{aide}</span> : null}</span></label>;
 }
 function Segments({ legende, nom, val, options, set }: { legende: string; nom: string; val: number; options: (readonly [number, string])[]; set: (x: number) => void }) {
   return <fieldset><legend className="mb-1.5 text-lg">{legende}</legend><div className="segments">{options.map(([x, t]) => <label key={x} className={cn("relative grid min-h-12 flex-1 basis-20 cursor-pointer place-items-center px-1.5 text-center leading-tight font-bold has-focus-visible:outline-3 has-focus-visible:outline-[var(--vermillon)]", val === x ? "bg-[var(--encre)] text-[var(--or)]" : "")}><input type="radio" name={nom} checked={val === x} onChange={() => set(x)} className="absolute inset-0 size-full cursor-pointer opacity-0" />{t}</label>)}</div></fieldset>;

@@ -63,7 +63,7 @@ function Double({ v, c, set }: GuichetProps) {
   return (
     <div className="space-y-4">
       <Question>{t.pile}</Question><Aide>{w.pile ? t.pileN(w.pile) : t.pileVide}</Aide>
-      {w.pile ? <label className="case"><input type="checkbox" checked={garde} onChange={(e) => set({ sujet: !e.target.checked && k !== undefined && w.main[k]!.pris ? undefined : k, garde: e.target.checked })} /><span className="trou" aria-hidden /><span><b>{t.garde}</b><span className="block text-sm">{t.gardeAide(w.pile)}</span></span></label> : null}
+      {w.pile ? <label className="coche"><input type="checkbox" checked={garde} onChange={(e) => set({ sujet: !e.target.checked && k !== undefined && w.main[k]!.pris ? undefined : k, garde: e.target.checked })} /><span className="trou" aria-hidden /><span><b>{t.garde}</b><span className="block text-sm">{t.gardeAide(w.pile)}</span></span></label> : null}
       <p className="font-bold">{t.sujet}</p>
       <Coupons nom={t.sujet} set={set} liste={w.main.map((x, i) => ({ cle: `${i}`, titre: v.subjects[x.subject] ?? x.subject, note: x.pris && !garde ? t.depense : x.topic, on: k === i, choix: { sujet: i, garde }, off: x.pris && !garde }))} />
       <Bilan>{t.objectif(apres)} {t.question(g.dur[garde ? w.dur[1] : w.dur[0]]!)}.</Bilan>

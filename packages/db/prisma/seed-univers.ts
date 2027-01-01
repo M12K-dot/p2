@@ -3,7 +3,7 @@
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
-import { ENGINES, UNIVERSES, domaine, ombres } from "@p2/pedagogy";
+import { ENGINES, UNIVERSES, domaine, ombres, royaume } from "@p2/pedagogy";
 import type { createPrisma, Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -33,6 +33,7 @@ const EN: Record<string, string> = {
   "academie-des-sceaux/exorcisme": "Exorcism", "academie-des-sceaux/tournoi-des-ecoles": "Tournament of Schools", "academie-des-sceaux/missions-d-exorcisme": "Exorcism Missions", "academie-des-sceaux/techniques-maudites": "Cursed Techniques", "academie-des-sceaux/domaine-absolu": "Absolute Domain",
   "academie-des-sceaux/combat-des-fleaux": "Battle of the Plagues", "academie-des-sceaux/reliques-maudites": "Cursed Relics", "academie-des-sceaux/eclair-noir": "Black Lightning", "academie-des-sceaux/transfiguration": "Transfiguration", "academie-des-sceaux/la-nuit-des-breches": "The Night of Breaches",
   "academie-des-sceaux/echange-entre-ecoles": "School Exchange", "academie-des-sceaux/entrainement-des-exorcistes": "Exorcist Training", "academie-des-sceaux/chasse-aux-fleaux": "Plague Hunt", "academie-des-sceaux/les-vingt-fragments": "The Twenty Fragments", "academie-des-sceaux/la-loi-des-barrieres": "The Law of Barriers",
+  ...Object.fromEntries(Object.entries(royaume.ROYAUME_EN).map(([code, name]) => [[royaume.ROYAUME, code].filter(Boolean).join("/"), name])),
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 

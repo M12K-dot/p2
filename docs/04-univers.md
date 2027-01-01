@@ -24,6 +24,13 @@
   `univers-academie-textes`, scénarios `17-academie.mjs` et `18-barrieres.mjs`. Ouverture : migrations `20261228040001` à `05`, puis
   `academie-au-deploiement.ts`. Retour de ces migrations : `packages/db/prisma/retours/20261228040000_loi_barrieres.sql`.
 
+- **Le Royaume des Règles** (quinze modes, ouvert le 1er janvier 2027) : moteurs dans `packages/pedagogy/src/univers/royaume-des-regles`,
+  scènes et sons dans `packages/game/src/royaume-des-regles`, écrans dans `apps/web/src/components/univers/royaume-des-regles`, textes dans
+  `apps/web/src/i18n/royaume*.ts`. Certains modes partent d'affirmations tirées des exercices publiés (`facts` dans `moteur.ts`,
+  `server/univers/affirmations.ts`). Le Grand tournoi des jeux ouvre de vrais modes : en ajouter un se fait dans `EPREUVES` (`tournoi.ts`).
+  Essais : `royaume`, `royaume-des-regles`, `royaume-ecrans`, scénario `24-royaume-des-regles.mjs`. Ouverture : aucune migration,
+  `royaume-au-deploiement.ts`.
+
 ## Une partie
 
 1. `createMatch` (élève) ou `createClassMatch` (enseignant) ouvre une partie : seul, avec le niveau, avec un code, pour une classe.

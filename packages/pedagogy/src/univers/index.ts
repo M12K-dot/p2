@@ -20,6 +20,7 @@ import { vol } from "./furtif/vol";
 import { bataille } from "./furtif/bataille";
 import { TROIS_EPREUVES } from "./trois-epreuves";
 import { SELECTION } from "./selection";
+import { ROYAUME_ENGINES } from "./royaume-des-regles";
 
 export * from "./moteur";
 export * from "./catalogue";
@@ -45,6 +46,8 @@ export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 export * as ombres from "./bureau-des-ombres";
 export * from "./selection";
 export * as sceaux from "./academie-des-sceaux";
+export { asFact, factsIn } from "./affirmations";
+export * as royaume from "./royaume-des-regles";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -69,5 +72,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...SELECTION,
   ...ETINCELLE_ENGINES,
   ...SCEAUX_ENGINES,
+  ...ROYAUME_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

@@ -1,5 +1,6 @@
 import { REGLES_ACADEMIE } from "./regles-academie";
 import { ETINCELLE_LABELS } from "./regles-etincelle";
+import { ROYAUME_LABELS } from "./regles-royaume";
 
 /** Noms des réglages de modes, pour l'écran d'administration. */
 export const RULE_LABELS: Record<string, string> = {
@@ -44,6 +45,7 @@ const PAR_UNIVERS: Record<string, Record<string, string>> = {
     maskHeart: "Force du cœur du masque", perAgent: "Force du cœur en plus par joueur (un guerrier compte pour 0,7)", homeBonus: "Poids d'une académie avec un élève face à des guerriers seuls, en %", hitBase: "Coup au cœur sans fissure", perCrack: "Coup au cœur en plus par fissure", attempts: "Essais par personne à la question", depth: "Fissures par face", chipped: "Éclat arraché à une face ouverte",
     notions: "Notions, partie complète", shortNotions: "Notions, partie courte", placed: "Points d'un tir placé", forced: "Points d'un tir forcé", regain: "Multiplicateur d'une notion reprise",
   },
+  "royaume-des-regles": ROYAUME_LABELS,
   "bureau-des-ombres": {
     card: "Points par fiche épinglée", vote: "Points d'un vote juste", solved: "Points de l'affaire résolue", smoke: "Points du criminel par fiche fausse", pieces: "Pièces du dossier, partie complète", shortPieces: "Pièces du dossier, partie courte", weight: "Points par force d'une pièce plaidée", read: "Points par pièce étudiée", verdict: "Points d'un verdict gagné",
     suspects: "Suspects, partie complète", shortSuspects: "Suspects, partie courte", strike: "Points par suspect rayé", early: "Points par manche gagnée sur l'horloge", goal: "Affaires à classer ou confiance à atteindre, partie complète", shortGoal: "Affaires à classer ou confiance à atteindre, partie courte", warrants: "Mandats par affaire", tap: "Points par écoute réussie", nervous: "Questions en plus avec un témoin nerveux", part: "Points par élément juste", people: "Dépositions, partie complète", shortPeople: "Dépositions, partie courte", line: "Points par ligne ouverte",

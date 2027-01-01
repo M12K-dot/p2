@@ -13,6 +13,7 @@ import { Art, Lettres, introArt } from "@/components/univers/furtif/art";
 import { BureauPortail } from "@/components/univers/bureau-des-ombres/portail";
 import { SelectionPortal } from "@/components/univers/selection/portal";
 import { Affiche as AfficheAcademie } from "@/components/univers/academie-des-sceaux/affiche";
+import { RoyaumePortail } from "@/components/univers/royaume-des-regles/portail";
 import { AfficheDomaine } from "@/components/univers/domaine/affiche";
 import { joinCodeAction } from "@/app/actions/univers";
 import { Affiche as AfficheEpreuves } from "@/components/univers/trois-epreuves/affiche";
@@ -51,6 +52,7 @@ export default async function Univers({ searchParams }: { searchParams: Promise<
         {list.filter((w) => w.code === "selection").map((w) => <li key={w.code}><SelectionPortal modes={w.modes} rank={w.rank} /></li>)}
         {list.filter((w) => w.code === "age-de-l-etincelle").map((w) => <li key={w.code}><AfficheEtincelle w={w} /></li>)}
         {list.filter((w) => w.code === "academie-des-sceaux").map((w) => <li key={w.code}><AfficheAcademie w={w} /></li>)}
+        {list.filter((w) => w.code === "royaume-des-regles").map((w) => <li key={w.code}><RoyaumePortail w={w} modes={u.portal.modes(w.modes)} enter={u.portal.enter} /></li>)}
         {list.filter((w) => w.code === "domaine").map((w) => <li key={w.code}><AfficheDomaine w={w} /></li>)}
       </ul>
       <form action={joinCodeAction} className="mt-8 flex flex-wrap items-end gap-3"><input type="hidden" name="retour" value="/univers" />

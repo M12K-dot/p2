@@ -11,6 +11,8 @@ import { LearningError } from "@/server/learning/service";
 import { murDHonneur } from "@/server/univers/atelier";
 import { universeHub } from "@/server/univers/catalog";
 
+/** Le serveur numérote les saisons depuis 1970 ; l'élève, lui, commence à la première de janvier 2027. */
+const AVANT = 743;
 /** La salle des saisons : le titre du niveau, et les dix premiers du Championnat. Personne n'y est montré dernier. */
 export default async function Salle() {
   const s = await requireUser({ roles: ["STUDENT"] }), { locale, t } = await getA(), x = t.salle;
@@ -21,7 +23,7 @@ export default async function Salle() {
   return (
     <main className="mx-auto max-w-5xl px-4 pb-14">
       <div className="pt-3"><Link href="/univers/atelier-d-or" className="lien">{t.name}</Link></div>
-      <h1 className="mt-3"><Enseigne wide={760} className="[&>svg]:max-h-36 sm:[&>svg]:max-h-28">{x.title}</Enseigne></h1><p className="mt-3 text-lg font-bold">{x.season(w.no, w.semaine, w.semaines)}. {x.ends(fin)}</p>
+      <h1 className="mt-3"><Enseigne wide={760} className="[&>svg]:max-h-36 sm:[&>svg]:max-h-28">{x.title}</Enseigne></h1><p className="mt-3 text-lg font-bold">{x.season(Math.max(1, w.no - AVANT), w.semaine, w.semaines)}. {x.ends(fin)}</p>
       <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[22rem_1fr] lg:items-start">
         <section className="plaquette sombre px-5 py-5 text-center"><Art svg={svg(104, 124, MAIN_OR, { y: -2 })} className="mx-auto w-32" /><h2 className="mt-3 text-3xl text-[var(--safran2)]">{x.crown}</h2>
           {w.titre ? <><Artisan look={w.titre.look} humeur="joie" className="mx-auto mt-2 w-28" /><p className="text-lg font-bold">{w.titre.moi ? x.mine : x.holder(w.titre.nom)}</p></> : <p className="mt-2 text-lg font-bold">{x.free}</p>}<p className="mt-2 text-sm leading-snug">{x.crownHint}</p><Link href="/univers/atelier-d-or/le-grand-duel-d-or" className="petale or mt-4">{x.duel}</Link></section>

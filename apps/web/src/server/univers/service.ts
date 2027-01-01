@@ -53,7 +53,7 @@ export type Config = z.infer<typeof Config>;
 
 type Log = { turn: number; events: Ev[] };
 /** Tout ce que le navigateur ne doit pas savoir. `skill` : niveau de chaque guerrier. */
-type Secret = { engine: unknown; topics: Topic[]; skill: number[]; misses: number[]; away: boolean[]; log: Log[]; signals: { seat: number; key: number; turn: number }[]; turnAt: string; outcome: Outcome | null };
+type Secret = { engine: unknown; topics: Topic[]; skill: number[]; misses: number[]; away: boolean[]; log: Log[]; signals: { seat: number; key: number; turn: number }[]; turnAt: string; outcome: Outcome | null; /** Monde partagé que cette partie agrandira. */ world?: World };
 type MatchRow = Prisma.MatchGetPayload<{ include: { mode: { include: { universe: true } }; seats: true } }>;
 const FULL = { mode: { include: { universe: true } }, seats: { orderBy: { position: "asc" as const } } };
 
@@ -256,11 +256,22 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || !!e.shapes);
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}) });
-  const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
+  const home: World | null = e.shared && m.academicLevelId ? { modeId: m.modeId, academicLevelId: m.academicLevelId, season: e.shared.season(week) } : null;
+  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}), ...(home ? { world: await readWorld(tx, home) } : {}) });
+  const s: Secret = { ...(home ? { world: home } : {}), engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
 const deadline = (m: { access: string }, present: number, c: Config, now: Date) => (c.seconds && (present > 1 || (m.access === "CLASS" && present > 0)) ? new Date(now.getTime() + c.seconds * 1000) : null);
+
+/** Le monde partagé d'un mode : un par niveau et par saison. */
+type World = { modeId: string; academicLevelId: string; season: number };
+const readWorld = async (tx: Tx, w: World): Promise<unknown> => (await tx.sharedWorld.findUnique({ where: { modeId_academicLevelId_season: w }, select: { state: true } }))?.state ?? null;
+/** Une partie finie y laisse ce qu'elle a bâti, une seule fois, à la suite des autres. */
+async function leaveInWorld(tx: Tx, w: World, gift: unknown, add: (world: unknown, gift: unknown) => unknown): Promise<void> {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`monde:${w.modeId}:${w.academicLevelId}:${w.season}`}))::text`;
+  const state = add(await readWorld(tx, w), gift) as Json;
+  await tx.sharedWorld.upsert({ where: { modeId_academicLevelId_season: w }, create: { ...w, state, matches: 1 }, update: { state, matches: { increment: 1 } } });
+}
 
 /** Les sujets de la partie : les chapitres d'un même niveau, ou les matières communes de plusieurs. */
 async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: boolean): Promise<Topic[]> {
@@ -325,6 +336,7 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
   s.signals = s.signals.filter((x) => x.turn >= m.turn);
   if (out.outcome) {
     for (const r of out.outcome.results) await tx.matchSeat.update({ where: { id: m.seats[r.seat]!.id }, data: { won: r.won, rank: r.rank, score: r.score, stars: r.stars } });
+    if (s.world && e.shared) await leaveInWorld(tx, s.world, e.shared.gift(s.engine), e.shared.add);
     await save(tx, id, s, { status: "FINISHED", finishedAt: now, turnEndsAt: null, code: null });
     return false;
   }
@@ -355,6 +367,15 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "trop-cher": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."], "deja-aligne": ["Cette recrue a déjà joué : choisis-en une autre.", "That recruit has already played: choose another."], "plus-d-essai": ["Tu as utilisé tes essais. Il reste les faces du masque.", "You have used your attempts. The faces of the mask are left."], "face-lisse": ["Rien n'accroche sur cette face : choisis-en une autre.", "Nothing grips on that face: choose another."], "notion-fermee": ["Cette notion n'est pas à jouer maintenant.", "That topic isn't in play right now."],
   "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
   ...REFUS_EPREUVES,
+  // L'Âge de l'Étincelle
+  "manque-materiaux": ["Il manque encore des matériaux pour bâtir.", "Some materials are still missing to build."], "geste-fait": ["Ce geste est déjà fait.", "This step is already done."], "carnet-lu": ["Tu as déjà lu tout le carnet.", "You have already read the whole notebook."],
+  "trop-loin-a-pied": ["C'est trop loin pour cette manche.", "That's too far for this round."], epuise: ["Ce terrain est épuisé.", "This field has run out."], "troc-impossible": ["Ce troc n'est pas possible maintenant.", "That trade isn't possible right now."],
+  "rien-a-enseigner": ["Découvre d'abord quelque chose, puis tu pourras l'enseigner.", "Discover something first, then you can teach it."], "branche-fermee": ["Cette découverte n'est pas encore à ta portée.", "This discovery isn't within your reach yet."], "deja-reglee": ["Cette machine est déjà bien réglée.", "This machine is already well tuned."], "reserve-vide": ["Ce poste n'a rien à travailler pour l'instant.", "This station has nothing to work on for now."], "reserve-pleine": ["Il n'y a plus de place derrière ce poste.", "There is no room left behind this station."],
+  "manque-biens": ["Il te manque des biens pour cet étage.", "You are missing goods for this floor."], "vote-pour-soi": ["Vote pour un autre projet que le tien.", "Vote for a project other than your own."], "pilier-en-doute": ["Cette colonne est en doute : réponds d'abord.", "This column is in doubt: answer it first."], "aucun-doute": ["Personne n'a mis cette colonne en doute.", "Nobody has questioned this column."], "doute-impossible": ["On ne peut pas douter de cette colonne maintenant.", "This column can't be questioned right now."],
+  "batiment-tombe": ["Ce bâtiment est déjà tombé.", "This building has already fallen."], "deja-intact": ["Ce bâtiment n'a rien à réparer.", "This building has nothing to repair."], "deja-vide": ["Les gens sont déjà à l'abri.", "People are already sheltered."], "filtre-au-mieux": ["Ton filtre est déjà au mieux.", "Your filter is already at its best."],
+  "sans-plan": ["Il te faut d'abord le plan de cette invention.", "You need this invention's plan first."], "plan-deja-la": ["Tu as déjà ce plan.", "You already have this plan."], "plan-inconnu": ["Personne n'a encore dessiné ce plan.", "Nobody has drawn this plan yet."], "pas-assez-de-jetons": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."],
+  "moral-au-mieux": ["Le moral est déjà au mieux.", "Morale is already at its best."], "quartier-fini": ["Ce quartier est fini. Choisis-en un autre.", "This district is finished. Pick another one."],
+  "sac-incomplet": ["Remplis toutes les places du sac avant de partir.", "Fill every place in the bag before leaving."], "trop-de-fumee": ["Trop de fumée : laisse la centrale se reposer.", "Too much smoke: let the coal plant rest."], "lac-vide": ["Le lac est vide : attends la pluie.", "The lake is empty: wait for rain."],
 };
 
 /** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */

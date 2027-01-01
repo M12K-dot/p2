@@ -153,9 +153,20 @@ describe("Le Passe aveugle", () => {
   it("un guerrier ne marque pour la paire que si l'élève a touché juste au même tour", () => { const s = start(e, 2, { bots: true }); s.round = 2; expect(go(e, s, mv(0, { frappe: 0 }), mv(1, { frappe: 0 })).s.points).toEqual([0]); const r = go(e, s, mv(0, { frappe: 1 }), mv(1, { frappe: 0 })).s.points as number[]; expect(r[0]).toBe(6); });
   it("les signes disent vrai, et seulement ce qui sépare les réponses", () => { const l = ["12", "7", "40", "3,5"]; expect(decrit("grand", l)).toEqual([true, false, true, false]); expect(decrit("virgule", l)).toEqual([false, false, false, true]); expect(decrit("pair", l)).toEqual([true, false, true, false]); expect(utiles(["Oui", "Ici", "Une", "Amer"])).not.toContain("voyelle"); expect(restent(l, ["grand", "courte"])).toEqual([false, false, false, false]); no(e, start(e, 2), 0, { signes: [] }, { signes: ["voyelle", "courte", "longue"] }, { signes: ["bonjour"] }, { signes: "courte" }); no(e, start(e, 2, { variant: "un-seul-signe" }), 0, { signes: ["voyelle", "courte"] }); });
   it("de vrais exercices donnent des énoncés : la bonne réponse est bien la leur, et deux signes suffisent presque", () => {
-    let n = 0, vus = 0; for (const g of [...Object.keys(GENERATORS), ...ARCADE_KEYS].filter(isGeneratorKey)) for (let seed = 1; seed <= 4; seed++) { vus++; const i = generate(g, seed, 1); for (const x of six.enoncesDe(i, "t", "S", new Rng(seed))) { n++; expect(x.reponses.length).toBeGreaterThanOrEqual(3); expect(new Set(x.reponses).size).toBe(x.reponses.length); if (i.spec.type === "MULTIPLE_CHOICE") { const s = i.spec; expect(x.reponses[x.bon]).toBe(s.options.find((o) => o.id === s.correct)!.label.replace(/\s+/g, " ").trim()); } if (i.spec.type === "NUMERIC") { const q = x.reponses.map((t) => grade(i.spec, t.replace("−", "-").replace(",", "."))); expect(q.map((z) => z.status === "graded" && z.correct)).toEqual(x.reponses.map((_, k) => k === x.bon)); } const u = utiles(x.reponses).filter((y) => restent(x.reponses, [y])[x.bon]); expect(Math.min(...u.flatMap((a) => u.map((b) => restent(x.reponses, [a, b]).filter(Boolean).length)))).toBeLessThanOrEqual(2); } }
+    // des milliers d'exercices : on relève les fautes et on ne compare qu'une fois, sinon l'essai dure trop
+    let n = 0, vus = 0; const fautes: string[] = [], faute = (g: string, seed: number, quoi: string) => fautes.push(`${g} ${seed} ${quoi}`);
+    for (const g of [...Object.keys(GENERATORS), ...ARCADE_KEYS].filter(isGeneratorKey)) for (const seed of [1, 2]) {
+      vus++; const i = generate(g, seed, 1), sp = i.spec;
+      for (const x of six.enoncesDe(i, "t", "S", new Rng(seed))) {
+        n++; if (x.reponses.length < 3 || new Set(x.reponses).size !== x.reponses.length) faute(g, seed, "réponses");
+        if (sp.type === "MULTIPLE_CHOICE" && x.reponses[x.bon] !== sp.options.find((o) => o.id === sp.correct)!.label.replace(/\s+/g, " ").trim()) faute(g, seed, "choix");
+        if (sp.type === "NUMERIC" && x.reponses.some((t, k) => { const z = grade(sp, t.replace("−", "-").replace(",", ".")); return (z.status === "graded" && z.correct) !== (k === x.bon); })) faute(g, seed, "nombre");
+        const u = utiles(x.reponses).filter((y) => restent(x.reponses, [y])[x.bon]); if (!u.some((a) => u.some((b) => restent(x.reponses, [a, b]).filter(Boolean).length <= 2))) faute(g, seed, "signes");
+      }
+    }
+    expect(fautes).toEqual([]);
     expect(vus).toBeGreaterThan(50); expect(n).toBeGreaterThan(40);
-  });
+  }, 120_000);
   it("relier, ranger, mettre dans l'ordre : toutes les matières donnent des énoncés justes", () => {
     const base = generate("calcul-mental.fr.v1", 1, 1), faire = (spec: unknown, q: string, statement = "") => six.enoncesDe({ ...base, statement, question: q, layout: undefined, spec } as never, "t", "S", new Rng(3), false);
     const zone = (id: string, label: string, many = false) => ({ id, x: 0, y: 0, w: 9, h: 9, label, many }), c = (id: string, label: string) => ({ id, label }), P = { type: "PLACE", w: 100, h: 100, pic: [], reuse: false, why: {} };

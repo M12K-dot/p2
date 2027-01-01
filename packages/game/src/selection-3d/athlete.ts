@@ -26,21 +26,31 @@ const POSES: Record<string, Posture> = {
   tete: (o) => { o.tangue = 0.12; o.coudes = 1; o.acc = 0.08; o.mg.set(-0.13, 0.82, 0.05); o.md.set(0.13, 0.82, 0.05); o.tete = [0.3, 0, 0]; },
   bras: (o, { r }) => { o.tangue = -0.03; o.suit = 0.3; o.coudes = 1; o.mg.set(0.12, 0.26 + r * 0.005, 0.2); o.md.set(-0.12, 0.23 + r * 0.005, 0.22); },
 };
-/** Un joueur du Cratère : sa chasuble, son numéro, ses gants s'il garde, son aura. */
+/** Ce que dit son visage : sourcils (hauteur, pente vers le nez), yeux, bouche. */
+type Mine = { h: number; p: number; yeux: "ouverts" | "rit" | "clos"; bouche: "bouche" | "crie" | "effort" | "moue" };
+const MINES: Record<string, Mine> = { calme: { h: 0, p: 0, yeux: "ouverts", bouche: "bouche" }, attentif: { h: 0.003, p: 0.1, yeux: "ouverts", bouche: "bouche" }, effort: { h: -0.007, p: 0.3, yeux: "ouverts", bouche: "effort" }, joie: { h: 0.012, p: -0.12, yeux: "rit", bouche: "crie" }, fier: { h: 0.007, p: 0, yeux: "ouverts", bouche: "crie" }, decu: { h: 0.006, p: -0.38, yeux: "ouverts", bouche: "moue" }, surpris: { h: 0.014, p: -0.08, yeux: "ouverts", bouche: "moue" } };
+const HUMEUR: Record<string, string> = { pret: "attentif", garde: "attentif", vise: "effort", frappe: "effort", plonge: "effort", tient: "fier", glisse: "surpris", genoux: "joie", poing: "fier", sacre: "joie", joie: "joie", applaudit: "joie", tete: "decu", triste: "decu", court: "effort" };
+/** Un joueur du Cratère : son maillot, son numéro, ses gants s'il garde, son liseré de lumière. `loin` : au bord du terrain, tout est fondu en une pièce. */
 export class Athlete extends Personnage {
-  readonly mat: MeshStandardMaterial; private coque: Mesh[] = []; private gants: BufferGeometry; private nues: BufferGeometry; private torseGeo: BufferGeometry;
-  constructor(p: Pieces, readonly look: Look, c: Commun, fin: boolean, readonly i: number, camp: 0 | 1, aura?: Material) {
-    const mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(MAILLOT[camp]), new Color(SHORT[look.outfit % 5]), new Color(PEAU[look.skin % 4])] }), n = (i % 99) + 1, G = p.geo, mk = look.mark % 5, torse = fusionne([G.torse!, ...(n < 10 ? [G[`n-${n}-c`]!] : [G[`n-${Math.floor(n / 10)}-g`]!, G[`n-${n % 10}-d`]!])]);
-    super({ pieces: { ...p, geo: { ...G, "torse-n": torse } }, matiere: mat, tete: ["tete", `yeux-${look.eyes % 4}`, `cheveux-${look.hair % 8}`, ...(mk ? [`marque-${mk}`] : [])], sourire: "crie", corps: { torse: "torse-n" }, squelette: CORPS, phase: i * 1.7, postures: POSES });
-    this.mat = mat; this.torseGeo = torse; this.nues = G.avant!; this.gants = G.gant!; const b = new Mesh(G.bouche!, mat); b.name = "bouche"; this.tete.add(b);
-    if (aura) for (const m of [this.torse, this.tete.children[0] as Mesh, ...this.br, ...this.av, ...this.cu, ...this.ti]) { const q = new Mesh(m.geometry, aura); q.renderOrder = 4; q.visible = false; q.userData.coque = true; m.add(q); this.coque.push(q); }
+  readonly mat: MeshStandardMaterial; private coque: Mesh[] = []; private gants: BufferGeometry; private nues: BufferGeometry; private torseGeo: BufferGeometry; private f: { yeux: Mesh; iris: Mesh; s: [Mesh, Mesh]; b: Mesh; G: Pieces["geo"]; yeuxG: BufferGeometry } | null = null; private mine = { h: 0, p: 0 }; /** Une mine imposée par la scène, sinon celle de sa posture. */ humeur: string | null = null;
+  constructor(p: Pieces, readonly look: Look, c: Commun, fin: boolean, readonly i: number, camp: 0 | 1, aura?: Material, loin = false) {
+    const mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(MAILLOT[camp]), new Color(SHORT[look.outfit % 5]), new Color(PEAU[look.skin % 4])] }), n = (i % 99) + 1, G = p.geo, mk = look.mark % 5, torse = fusionne([G.torse!, ...(n < 10 ? [G[`n-${n}-c`]!] : [G[`n-${Math.floor(n / 10)}-g`]!, G[`n-${n % 10}-d`]!])]), yeux = `yeux-${look.eyes % 4}`;
+    super({ pieces: { ...p, geo: { ...G, "torse-n": torse } }, matiere: mat, tete: ["tete", `cheveux-${look.hair % 8}`, ...(mk ? [`marque-${mk}`] : []), ...(loin ? [yeux, "iris", "sourcil-0", "sourcil-1", "bouche"] : [])], corps: { torse: "torse-n" }, squelette: CORPS, phase: i * 1.7, postures: POSES });
+    this.mat = mat; this.torseGeo = torse; this.nues = G.avant!; this.gants = G.gant!; if (!loin) { const m = (k: string) => { const q = new Mesh(G[k]!, mat); this.tete.add(q); return q; }; this.f = { yeux: m(yeux), iris: m("iris"), s: [m("sourcil-0"), m("sourcil-1")], b: m("bouche"), G, yeuxG: G[yeux]! }; }
+    if (aura) for (const m of [this.torse, ...this.br, ...this.cu, ...this.ti]) { const q = new Mesh(m.geometry, aura); q.renderOrder = 4; q.visible = false; q.userData.coque = true; m.add(q); this.coque.push(q); }
   }
-  /** Aura allumée ou non. */
+  /** Liseré de lumière allumé ou non. */
   set aura(x: boolean) { for (const q of this.coque) q.visible = x; }
-  set gante(x: boolean) { for (const m of this.av) { m.geometry = x ? this.gants : this.nues; const q = m.children[0] as Mesh | undefined; if (q) q.geometry = m.geometry; } }
-  override passe(h: string) { super.passe(h); const cri = h === "genoux" || h === "poing" || h === "sacre" || h === "frappe"; this.tete.children[1]!.visible = cri; this.tete.children[2]!.visible = !cri; }
+  set gante(x: boolean) { for (const m of this.av) m.geometry = x ? this.gants : this.nues; }
   override ombre(x: boolean) { super.ombre(x); for (const q of this.coque) q.castShadow = q.receiveShadow = false; }
   mobile() { this.g.traverse((o) => { if (!o.userData.coque) o.layers.enable(MOBILE); }); }
+  override avance(dt: number, t: number) {
+    super.avance(dt, t); const f = this.f; if (!f) return; const q = this.t0, k = 1 - Math.exp(-dt * 12), M = MINES[this.humeur ?? (this.posture === "glisse" && q > 0.7 ? "decu" : HUMEUR[this.posture] ?? "calme")]!, b = (t + this.phase * 1.3) % 3.4, ferme = M.yeux === "clos" || (M.yeux === "ouverts" && (b < 0.11 || (this.i % 3 === 0 && b > 0.22 && b < 0.32)));
+    // les sourcils vivent, l'iris cherche ce qu'il regarde, la paupière bat
+    this.mine.h += (M.h + Math.sin(t * 1.1 + this.phase) * 0.0016 - this.mine.h) * k; this.mine.p += (M.p - this.mine.p) * k; f.s.forEach((m, i) => { const s = i ? 1 : -1; m.position.set(s * 0.058, 0.041 + this.mine.h, 0); m.rotation.z = s * this.mine.p; m.position.x -= s * 0.058 * Math.cos(this.mine.p) - 0.041 * Math.sin(s * this.mine.p); m.position.y -= s * 0.058 * Math.sin(s * this.mine.p) + 0.041 * Math.cos(this.mine.p); });
+    f.yeux.geometry = M.yeux === "rit" ? f.G.rit! : ferme ? f.G.clos! : f.yeuxG; f.iris.visible = M.yeux === "ouverts" && !ferme; const r = this.regard(); f.iris.position.x += (Math.max(-0.0075, Math.min(0.0075, r.x)) - f.iris.position.x) * k; f.iris.position.y += (Math.max(-0.005, Math.min(0.004, r.y)) - f.iris.position.y) * k; f.b.geometry = f.G[M.bouche]!;
+  }
+  private regard() { const v2 = this.vise.clone(); this.tete.updateWorldMatrix(true, false); this.tete.worldToLocal(v2); const d = Math.max(0.3, v2.z); return { x: (v2.x / d) * 0.016, y: (v2.y / d) * 0.012 }; }
   /** Le bout de ses mains, dans le monde. */
   paume(w: Vector3) { const a = this.mains[0].getWorldPosition(new Vector3()); return this.mains[1].getWorldPosition(w).add(a).multiplyScalar(0.5); }
   override detruit() { super.detruit(); this.mat.dispose(); this.torseGeo.dispose(); }

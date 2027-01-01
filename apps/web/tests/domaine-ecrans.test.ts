@@ -51,6 +51,7 @@ describe.each(MODES)("%s", (mode) => {
     }
     expect(outcome).not.toBeNull(); expect(said.size).toBeGreaterThan(5); const o = outcome!;
     for (const mine of [true, false]) for (const l of ["fr", "en"] as const) clean(page(l, h(Finish, { v: view({ status: "FINISHED", end: { won: o.won, mine, reason: o.reason, stars: mine ? 2 : 0, xp: 40, merit: { gained: 30, points: 120 }, results: o.results, review: [{ skill: "Une notion", subject: "Maths", right: 1, asked: 2, href: "/x" }] } }) })), "fin");
+    if (mode === "la-taupe") { const world = e.view(s, 0) as { agents: { mole: boolean | null; shown: boolean }[] }; for (const shown of [true, false]) { const moi = { ...world, agents: world.agents.map((x, j) => ({ ...x, mole: j === 0, shown: j === 0 && shown })) }; expect(page("fr", h(Finish, { v: view({ world: moi as never, status: "FINISHED", end: { won: o.won, mine: false, reason: o.reason, stars: 0, xp: 4, merit: { gained: 3, points: 12 }, results: o.results, review: [] } }) })).replace(/&#x27;/g, "'")).toMatch(shown ? /c'était toi.*le conseil t'a démasqué/s : /c'était toi.*personne ne t'a démasqué/s); } }
   });
 });
 

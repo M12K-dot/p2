@@ -4,8 +4,9 @@
 
 - **Catalogue** : 14 univers, 210 modes, leur nom, leur règle et leur moteur (`packages/pedagogy/src/univers`). Le chargement
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
-- **Univers ouvert** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
-  La Mission Secrète, Infiltration. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+- **Univers ouverts** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
+  La Mission Secrète, Infiltration.
+  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 ## Une partie
 
@@ -43,7 +44,41 @@ enregistrement crée une version ; les parties commencées gardent la leur, et o
 4. Ajouter ses textes français et anglais dans `apps/web/src/i18n/univers.ts`, ses choix et son récit dans les composants de l'univers.
 5. Relancer les essais du serveur (`apps/web/tests/univers.test.ts`) et le parcours `e2e/16-univers.mjs`.
 
+## Les Trois Épreuves
+
+Douze modes, trois épreuves : l'écrit (Examen Écrit, Voile d'Illusion, Test de Stratégie, Équipes de Trois), la forêt (Forêt de la
+Mort, Parchemins Sacrés, Champ des Pièges, Mission d'Infiltration, Mission de Livraison), l'arène (Éliminatoires, Tournoi Final, La
+Grande Promotion). Huit modes se jouent par équipes de trois, avec l'écharpe pour couleur d'équipe.
+
+- **Règles** : `packages/pedagogy/src/univers/trois-epreuves`, un fichier par mode. `Engine.by` complète les équipes au multiple de
+  trois. `Demand.shared` donne la même question à toute l'équipe (synchro, dixième question). `Demand.copy` donne une copie à juger,
+  juste ou fausse (`univers/copie.ts`) : le navigateur n'apprend qu'à la correction si elle l'était.
+- **Scènes** : `packages/game/src/trois-epreuves`. `encre.ts` tient le trait, les couleurs et les décors, `personnages.ts` les
+  visages, `scene.ts` la base commune. Chaque scène peint son paysage à la taille de l'écran.
+- **Images fixes** (val, étapes, sentiers) : `npx tsx packages/game/scripts/images-epreuves.mts`, après avoir changé un décor.
+- **Réponse ratée** : elle ne lance et ne rapporte rien. `camp` dit à `holdBack` qui avance avec qui : l'équipe de trois, le camp en
+  stratégie, personne dans les duels et la promotion. Un guerrier ne souffle ni ne rattrape jamais à la place d'un camarade. Ce qui
+  reste en jeu quand on rate est le prix du mode : la jarre, le souffle, la discrétion, les vivres, et la dixième question acceptée.
+  Essais : `packages/pedagogy/tests/trois-epreuves-rates.test.ts`, un par mode.
+- **Pages et textes** : `apps/web/src/components/univers/trois-epreuves`, `apps/web/src/i18n/trois-epreuves.ts`.
+- **Essais** : `apps/web/tests/trois-epreuves.test.ts` (service), `trois-epreuves-ecrans.test.ts` (l'écran joué au doigt),
+  `e2e/17-trois-epreuves.mjs`. `EPREUVES=mode1,mode2` n'en joue qu'une partie.
+
+## Le Bureau des Ombres
+
+Quinze enquêtes dans une ville-port, Port-Brume : déduction, rôles cachés et coopération.
+
+- **Règles** : `packages/pedagogy/src/univers/bureau-des-ombres`, un fichier par mode, `affaire.ts` pour ce qu'ils partagent. Le Cas
+  impossible change de chapitre chaque semaine et range un sceau au casier (`Engine.trophy`).
+- **Scènes** : `packages/game/src/bureau-des-ombres`. **Pages** : `apps/web/src/components/univers/bureau-des-ombres`.
+- **Textes** : `apps/web/src/i18n/bureau-des-ombres*.ts`. Les phrases de la conférence de presse et du faux coupable suivent l'ordre
+  des moteurs ; un essai le vérifie.
+- **Réponse ratée** : elle ne lance rien. Dans les modes à rôle caché, toute la table attend ensemble, sauf si le seul élève est la
+  personne cachée. Essais : `packages/pedagogy/tests/bureau-des-ombres-rate.test.ts`.
+- **Noms des réglages** : `ruleLabel(univers, réglage)`, car un même réglage n'a pas toujours le même sens d'un univers à l'autre.
+
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.
-Sauvegarder la base avant.
+Sauvegarder la base avant. Un univers de plus sans migration : `trois-epreuves-au-deploiement.ts` sert de modèle, à brancher au build
+le temps d'un envoi, puis à retirer.

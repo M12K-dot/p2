@@ -4,21 +4,23 @@ import { createPartyAction } from "@/app/actions/parties";
 import { Alert } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
+import { epreuvesFr } from "@/i18n/trois-epreuves";
+import { bureauFr } from "@/i18n/bureau-des-ombres";
 import { royaumeFr } from "@/i18n/royaume";
 import { universFr } from "@/i18n/univers";
 
 type Klass = { id: string; name: string; level: string; subjects: { code: string; name: string; chapters: { id: string; title: string }[] }[] };
 type Mode = { universe: string; universeName: string; code: string; name: string; rule: string; variants: string[]; teams: 0 | 2; max: number };
 /** Textes des modes, un paquet par univers. */
-const TEXTS: Record<string, Pick<typeof universFr.f, "modes" | "variants">> = { "royaume-des-regles": royaumeFr };
+const TEXTS: Record<string, Pick<typeof universFr.f, "modes" | "variants">> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, "royaume-des-regles": royaumeFr };
 const box = "flex min-h-11 items-center gap-2 border border-trait px-3 has-checked:border-ndop-700 has-checked:bg-ndop-50";
 
 /** Préparer une partie pour sa classe : le mode, les matières et chapitres, la difficulté, le temps, les équipes. */
 export function PartyForm({ classes, modes }: { classes: Klass[]; modes: Mode[] }) {
-  const t = universFr.f, [pending, go] = useTransition(), [error, setError] = useState("");
+  const [pending, go] = useTransition(), [error, setError] = useState("");
   const [classId, setClass] = useState(classes[0]!.id), [key, setKey] = useState(`${modes[0]!.universe}/${modes[0]!.code}`), [subjects, setSubjects] = useState<string[]>([]), [chapters, setChapters] = useState<string[]>([]);
   const [difficulty, setDifficulty] = useState(1), [variant, setVariant] = useState(""), [short, setShort] = useState(true), [seconds, setSeconds] = useState(150), [split, setSplit] = useState<"libre" | "classes" | "code">("libre"), [rival, setRival] = useState(""), [search, setSearch] = useState("");
-  const c = classes.find((x) => x.id === classId)!, m = modes.find((x) => `${x.universe}/${x.code}` === key)!, tm = TEXTS[m.universe] ?? t, open = useMemo(() => c.subjects.filter((s) => subjects.includes(s.code)), [c, subjects]);
+  const c = classes.find((x) => x.id === classId)!, m = modes.find((x) => `${x.universe}/${x.code}` === key)!, t = universFr.f, tm = TEXTS[m.universe] ?? t, open = useMemo(() => c.subjects.filter((s) => subjects.includes(s.code)), [c, subjects]);
   const flip = (l: string[], x: string) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]), others = classes.filter((x) => x.id !== classId);
   const send = () => go(async () => { setError(""); const r = await createPartyAction({ classId, universe: m.universe, mode: m.code, rivalClassId: m.teams && split === "classes" ? rival || others[0]?.id : null, basket: { subjects, chapters, difficulty }, config: { variant: variant && m.variants.includes(variant) ? variant : m.variants[0], short, seconds, split: m.teams && split !== "libre" ? "classes" : "libre" } }).catch(() => undefined); if (r?.error) setError(r.error); });
   return (

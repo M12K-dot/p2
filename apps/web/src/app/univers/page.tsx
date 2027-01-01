@@ -5,8 +5,10 @@ import { studentNav } from "@/components/student-nav";
 import { Alert } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
 import { Art, Lettres, introArt } from "@/components/univers/furtif/art";
+import { BureauPortail } from "@/components/univers/bureau-des-ombres/portail";
 import { RoyaumePortail } from "@/components/univers/royaume-des-regles/portail";
 import { joinCodeAction } from "@/app/actions/univers";
+import { Affiche as AfficheEpreuves } from "@/components/univers/trois-epreuves/affiche";
 import { getT } from "@/i18n/server";
 import { getU } from "@/i18n/univers-server";
 import { requireUser } from "@/server/auth/session";
@@ -37,6 +39,8 @@ export default async function Univers({ searchParams }: { searchParams: Promise<
             </Link>
           </li>
         ))}
+        {list.filter((w) => w.code === "trois-epreuves").map((w) => <li key={w.code}><AfficheEpreuves w={w} /></li>)}
+        {list.filter((w) => w.code === "bureau-des-ombres").map((w) => <li key={w.code}><BureauPortail w={w} modes={u.portal.modes(w.modes)} enter={u.portal.enter} /></li>)}
         {list.filter((w) => w.code === "royaume-des-regles").map((w) => <li key={w.code}><RoyaumePortail w={w} modes={u.portal.modes(w.modes)} enter={u.portal.enter} /></li>)}
       </ul>
       <form action={joinCodeAction} className="mt-8 flex flex-wrap items-end gap-3"><input type="hidden" name="retour" value="/univers" />

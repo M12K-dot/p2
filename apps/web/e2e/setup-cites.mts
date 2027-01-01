@@ -11,6 +11,9 @@ import { fonder } from "../src/server/univers/cites/monde";
 
 const file = process.env.E2E_STATE!, db = createPrisma(process.env.E2E_DATABASE_URL), prev = JSON.parse(readFileSync(file, "utf8")), universe = "cites-libres";
 await publishUnivers(db, universe);
+// Les parcours des autres univers usent les mêmes élèves et le même quart d'heure : chacun repart avec ses dix essais de code.
+const eleves = await db.user.findMany({ where: { username: { in: ["jeux.cm2", "jeux.cm2bis"] } }, select: { id: true } });
+await db.$executeRaw`DELETE FROM rate_limit_buckets WHERE key = ANY(${eleves.map((e) => `code:partie:${e.id}`)})`;
 const modes = (await db.playMode.findMany({ where: { universe: { code: universe } }, orderBy: { order: "asc" }, select: { code: true } })).map((m) => m.code);
 const who = async (username: string) => (await db.user.findUniqueOrThrow({ where: { username } })).id, one = await who("jeux.cm2"), en = await who("jeux.class6"), config = { short: true };
 // une seule partie en cours par élève et par mode : chaque étape a donc son élève

@@ -27,7 +27,7 @@ export const sortie: Engine<SortieState, SortieChoice, SortieView, R> = {
     const r = new Rng(o.seed), wings = o.variant === "trois-couloirs" ? 3 : 2, n = wings * 3, real = r.int(0, n - 1);
     // chaque fausse porte manque d'un ou deux signes ; aucun signe ne suffit à lui seul
     const signs = Array.from({ length: n }, (_, d) => { const off = d === real ? [] : r.shuffle([0, 1, 2, 3]).slice(0, r.next() < 0.6 ? 1 : 2); return [0, 1, 2, 3].map((k) => !off.includes(k)); });
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: (o.short ? o.rules.shortRounds : o.rules.rounds) + (wings === 3 ? 2 : 0), wings, signs, real, topics: drawTopics(o.topics, SIGNES + 1, r), barred: [], over: false, agents: agents(o.seats).map((a) => ({ ...a, seen: [], out: null, back: false, wrong: 0 })) };
+    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds: (o.short ? o.rules.shortRounds : o.rules.rounds) + (wings === 3 ? (o.short ? 4 : 3) : 0), wings, signs, real, topics: drawTopics(o.topics, SIGNES + 1, r), barred: [], over: false, agents: agents(o.seats).map((a) => ({ ...a, seen: [], out: null, back: false, wrong: 0 })) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: (s, i) => s.agents[i]!.out === null && !s.agents[i]!.back,

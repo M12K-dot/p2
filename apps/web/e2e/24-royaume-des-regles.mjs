@@ -17,8 +17,8 @@ for (const m of modes) {
 }
 r = await get(HUB, "jeux.class6"); check("chemin en anglais", text(r.html).includes("The Hidden Rule") && !text(r.html).includes("La Règle cachée"));
 r = await get(`/univers/partie/${coded}`, "jeux.cm2"); check("salle d'attente : le code est montré à l'hôte", r.status === 200 && r.html.includes(code));
-r = await post(HUB, "jeux.cm2bis", (f) => f.includes('name="code"'), { code: "ZZZZZZ" }); check("mauvais code : message, au Royaume", r.status === 303 && r.loc.includes(`${HUB}?erreur=`), `${r.status} ${r.loc}`);
-r = await post(HUB, "jeux.cm2bis", (f) => f.includes('name="code"'), { code: code.toLowerCase() }); check("bon code : entré", r.status === 303 && r.loc.endsWith(coded), `${r.status} ${r.loc}`);
+r = await post(HUB, "regle.end", (f) => f.includes('name="code"'), { code: "ZZZZZZ" }); check("mauvais code : message, au Royaume", r.status === 303 && r.loc.includes(`${HUB}?erreur=`), `${r.status} ${r.loc}`);
+r = await post(HUB, "regle.end", (f) => f.includes('name="code"'), { code: code.toLowerCase() }); check("bon code : entré", r.status === 303 && r.loc.endsWith(coded), `${r.status} ${r.loc}`);
 for (const who of ["jeux.cm2", "jeux.cm2bis"]) { r = await post(HUB, who, (f) => f.includes(`value="${open}"`)); check(`partie de la classe : ${who} entre`, r.status === 303 && r.loc.endsWith(open), `${r.status} ${r.loc}`); }
 r = await post(`/enseignant/parties/${open}`, "univers.prof", (f) => f.includes("Lancer la partie")); check("l'enseignant lance", (await q("select status s from matches where id = $1", [open]))[0].s === "PLAYING", String(r.status));
 r = await get(`/univers/partie/${open}`, "univers.prof"); check("l'enseignant regarde, sans rien apprendre de caché", r.status === 200 && !bad.test(words(r.html)), String(r.status));

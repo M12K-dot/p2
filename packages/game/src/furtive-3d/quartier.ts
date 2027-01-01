@@ -1,8 +1,8 @@
 import { PLACE_AT, STREETS } from "@p2/pedagogy/client";
 import type { Carte, PlanLieu } from "../trois-d/lieu";
 
-export const K = 0.27;
-export const placeEn = (i: number): [number, number] => [(PLACE_AT[i]![0] - 50) * K, (PLACE_AT[i]![1] - 50) * K];
+export const KX = 0.205, KZ = 0.235;
+export const placeEn = (i: number): [number, number] => [(PLACE_AT[i]![0] - 50) * KX, (PLACE_AT[i]![1] - 50) * KZ];
 /** Les rues qui partent d'une place. */
 export const voisines = (a: number) => STREETS.flatMap(([x, y]) => (x === a ? [y] : y === a ? [x] : []));
 /** Herbe et terre des jardins, entre les rues. Quatre mètres, se répète. */

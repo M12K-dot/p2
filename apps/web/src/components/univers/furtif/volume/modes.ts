@@ -12,6 +12,7 @@ import { classes } from "./classes";
 import { defenses } from "./defenses";
 import { infiltration } from "./infiltration";
 import { mission } from "./mission";
+import { professeur } from "./professeur";
 import { traque } from "./traque";
 
 type T = (typeof universFr)["f"];
@@ -30,4 +31,4 @@ export type ModeVolume = {
   /** Ce qui surgit dans la salle. Sans réponse : le mot commun. */ dire?(a: { sorte: DitFurtif; n?: number; qui?: number }, c: Ecrit): string | undefined;
 };
 /** Les modes de La Classe Furtive qui se jouent en volume : la même liste que le catalogue des scènes, un essai le vérifie. */
-export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps, "la-mission-secrete": mission, infiltration, "la-traque": traque };
+export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps, "la-mission-secrete": mission, infiltration, "la-traque": traque, "protection-du-professeur": professeur };

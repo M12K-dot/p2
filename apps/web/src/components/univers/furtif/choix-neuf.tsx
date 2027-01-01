@@ -16,6 +16,7 @@ export function mergeNeuf(v: MatchView, old: Draft, c: Record<string, unknown>):
 }
 export function completeNeuf(v: MatchView, d: NonNullable<Draft>): boolean {
   if (v.mode === "la-traque") return !!d.listen || num(d.go) || num(d.net);
+  if (v.mode === "protection-du-professeur") return num(d.at) || num(d.bar) || !!d.tea || !!d.aim || !!d.rest;
   if (v.mode === "eleve-traitre") return !!d.blank || num(d.vote) || num(d.at) || num(d.watch);
   if (v.mode === "examen-impossible") return num(d.part) || num(d.help);
   if (v.mode === "dernier-survivant") return num(d.risk) || num(d.aid);

@@ -122,9 +122,11 @@ export abstract class SceneEcole extends Phaser.Scene {
   /** Une rangée de médaillons avec leur nom et une valeur. Rend le centre de chacun. */
   protected rangee(list: SceneSeat[], x0: number, x1: number, y: number, h: number, o: { valeur?: (s: SceneSeat) => string | null; nom?: boolean; max?: number } = {}): Map<number, Pt> {
     const max = o.max ?? Math.max(3, Math.floor((x1 - x0) / 46)), me = list.find((s) => s.me), shown = list.length > max ? [...(me ? [me] : []), ...list.filter((s) => !s.me)].slice(0, max).sort((a, b) => a.i - b.i) : list, out = new Map<number, Pt>(), gap = Math.min((x1 - x0) / shown.length, h * 1.35), hh = Math.min(h, gap * 1.16);
+    // le nom passe sous la valeur, et la rangée remonte si son bas sortait du cadre
+    const sous = this.petit ? (o.valeur ? 13 : 8) : o.valeur ? 19 : 11, bas = y + hh / 2 + (o.nom === false ? (this.petit ? 5 : 8) : sous + (this.petit ? 7 : 10)); y -= Math.max(0, bas - (this.H - (this.petit ? 9 : 13)));
     shown.forEach((s, i) => {
       const x = (x0 + x1) / 2 + (i - (shown.length - 1) / 2) * gap; this.portrait(s, x, y, hh); out.set(s.i, { x, y });
-      const v = o.valeur?.(s); if (o.nom !== false) this.texte(x, y + hh / 2 + (this.petit ? 8 : 11), s.me ? this.mot("toi") : s.short, this.petit ? 11 : 15, s.me ? (this.nuit() ? G.or : G.prune) : undefined, { w: gap - 4, poids: s.me ? 800 : 600 });
+      const v = o.valeur?.(s); if (o.nom !== false) this.texte(x, y + hh / 2 + sous, s.me ? this.mot("toi") : s.short, this.petit ? 11 : 15, s.me ? (this.nuit() ? G.or : G.prune) : undefined, { w: gap - 4, poids: s.me ? 800 : 600 });
       if (v) this.cartouche(x, y + hh / 2 - 5, v, { size: this.petit ? 11 : 15, bg: s.me ? G.or : this.nuit() ? G.papier : G.encre, fg: s.me ? G.encre : this.nuit() ? G.encre : G.papier, max: gap });
     });
     for (const s of list) if (!out.has(s.i)) out.set(s.i, { x: s.i % 2 ? x1 : x0, y });

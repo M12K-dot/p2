@@ -6,6 +6,7 @@ import { G, svg } from "@p2/game/src/ecole-des-jeux/gravure";
 import { MathText } from "@/components/learning/math-text";
 import { mets, type EcoleTextes } from "@/i18n/ecole";
 import { useE } from "@/i18n/ecole-client";
+import { insecables } from "@/i18n/typographie";
 import { useLocale } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
@@ -18,9 +19,9 @@ type P<W> = { v: MatchView; w: W; d: Record<string, unknown>; set: (d: Draft) =>
 export type Opt = { key: string; label: string; note?: string; on: boolean; choice: Draft; off?: boolean; icone?: string; tete?: MatchView["seats"][number]; ton?: "vrai" | "faux" };
 
 /** Des jetons à toucher : un choix parmi plusieurs. */
-export function Jetons({ list, set, label, large }: { list: Opt[]; set: (d: Draft) => void; label: string; large?: boolean }) {
+export function Jetons({ list, set, label, large, trois }: { list: Opt[]; set: (d: Draft) => void; label: string; large?: boolean; /** Trois mots courts : sur une ligne, même au téléphone. */ trois?: boolean }) {
   return (
-    <div role="group" aria-label={label} className={cn("grid gap-2", large ? "grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]")}>
+    <div role="group" aria-label={label} className={cn("grid gap-2", large ? "grid-cols-1" : trois ? "grid-cols-3 [&_.jeton]:!px-2 sm:[&_.jeton]:!px-3" : "grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]")}>
       {list.map((o) => <button key={o.key} type="button" disabled={o.off} aria-pressed={o.on} onClick={() => set(o.choice)} className={cn("jeton", o.ton)}>{o.tete ? <Visage look={o.tete.look} className="w-9 shrink-0" /> : o.icone ? <Art svg={svg(48, 48, embleme(o.icone, o.on ? G.or : G.encre, o.on ? G.vert : G.craie, o.on ? G.craie : G.prune))} className="w-8 shrink-0" /> : null}<span className="min-w-0">{o.label}{o.note ? <span className="note">{o.note}</span> : null}</span></button>)}
     </div>
   );
@@ -64,7 +65,7 @@ function Offres({ offres, noms, budget, min, set, t, pas = 5 }: { offres: number
 
 function Table({ w, d, set, t, sujet }: P<ecole.TableView>) {
   const me = w.camps[w.mine ?? 0]!, foe = w.camps[1 - (w.mine ?? 0)]!;
-  if (w.phase === "engager") return <><Fait>{t.a.sujet}{t.colon}<b>{sujet(w.sujet)}</b>. {w.final ? t.a.finale : ""}</Fait><Dose id="mise" label={t.a.engage} value={Number(d.mise)} min={me.min} max={me.max} pas={5} t={t} set={(mise) => set({ ...d, mise })} /><Jetons label={t.a.niveau} set={set} list={niveaux(t, d, "niveau", (n) => `×${dec(t, w.cotes[n - 1]!)}`)} /><Aide>{t.a.tableAide}</Aide></>;
+  if (w.phase === "engager") return <><Fait>{t.a.sujet}{t.colon}<b>{sujet(w.sujet)}</b>. {w.final ? t.a.finale : ""}</Fait><Dose id="mise" label={t.a.engage} value={Number(d.mise)} min={me.min} max={me.max} pas={5} t={t} set={(mise) => set({ ...d, mise })} /><Jetons trois label={t.a.niveau} set={set} list={niveaux(t, d, "niveau", (n) => `×${dec(t, w.cotes[n - 1]!)}`)} /><Aide>{t.a.tableAide}</Aide></>;
   return <><Fait>{mets(t.a.tableFace, { a: me.offre!.mise, b: t.a.niveaux[me.offre!.niveau - 1]!.toLowerCase(), c: foe.offre!.mise, d: t.a.niveaux[foe.offre!.niveau - 1]!.toLowerCase() })}</Fait><Jetons large label={t.play.list} set={set} list={ecole.GESTES.map((g) => ({ key: g, label: t.a.gestes[g]!, note: mets(t.a.gestesNote[g]!, { n: g === "relancer" ? w.relance : w.retrait }), on: d.geste === g, choice: { geste: g } }))} /></>;
 }
 function Bluff({ v, w, d, set, t, nom }: P<ecole.BluffView>) {
@@ -130,7 +131,7 @@ function Roue({ w, d, set, t, sujet }: P<ecole.RoueView>) {
 function Encheres({ v, w, d, set, t, sujet }: P<ecole.EncheresView>) {
   const me = w.moi!, offres = (d.offres as number[] | undefined) ?? [0, 0, 0];
   if (w.phase === "epreuve") return <><Fait>{t.a.sujet}{t.colon}<b>{sujet(w.sujet)}</b>.{me.lots.length ? ` ${t.a.tesLots}${t.colon}${me.lots.map((l) => t.mots[`lot-${l}`]!.toLowerCase()).join(", ")}.` : ""}{me.brouille ? ` ${t.a.brouille}` : ""}</Fait>
-    <Jetons label={t.a.niveau} set={set} list={niveaux(t, d, "niveau", (n) => `${w.points[n - 1]} ${t.end.points}`)} />{w.matieres.length ? <Jetons label={t.a.matiere} set={set} list={w.matieres.map((s, i) => ({ key: String(i), label: sujet(s), on: d.matiere === i, choice: { ...d, matiere: i } }))} /> : null}</>;
+    <Jetons trois label={t.a.niveau} set={set} list={niveaux(t, d, "niveau", (n) => `${w.points[n - 1]} ${t.end.points}`)} />{w.matieres.length ? <Jetons label={t.a.matiere} set={set} list={w.matieres.map((s, i) => ({ key: String(i), label: sujet(s), on: d.matiere === i, choice: { ...d, matiere: i } }))} /> : null}</>;
   const best = (l: number) => v.seats.filter((s) => s.i !== v.me).map((s) => w.joueurs[s.i]!.offres?.[l] ?? 0).reduce((a, b) => Math.max(a, b), 0);
   return <><Aide>{w.phase === "surenchere" ? t.a.surenchereAide : pl(t, t.a.venteAide, Math.max(0, w.rounds - w.round))}</Aide>
     <Offres offres={offres} budget={me.budget} min={w.phase === "surenchere" ? me.offres ?? undefined : undefined} t={t} set={(o) => set({ offres: o })} noms={w.lots.map((l, i) => ({ titre: t.mots[`lot-${l}`]!, note: `${t.lots[l]}${w.phase === "surenchere" ? ` ${mets(t.a.meilleure, { n: best(i) })}` : ""}` }))} />
@@ -189,10 +190,10 @@ function Defi({ w, d, set, t, nom, sujet }: P<ecole.DefiView>) {
 function Reine({ v, w, d, set, t, nom, sujet }: P<ecole.ReineView>) {
   const me = w.moi!, tete = <Fait><b>{t.mots[`etape-${w.phase}`]}</b>{t.colon}{t.etapes[w.phase]}</Fait>;
   if (me.duel) return <>{tete}<Duel x={me.duel} d={d} set={set} t={t} sujet={sujet} face={me.face !== null ? nom(me.face) : ""} /></>;
-  if (me.honneur) return <>{tete}<Aide>{t.a.honneur}</Aide><Jetons label={t.a.niveau} set={set} list={niveaux(t, d, "honneur", (n) => mets(t.a.points, { n: Math.round(w.honneur * (1 + 0.5 * (n - 1))) }))} /></>;
+  if (me.honneur) return <>{tete}<Aide>{t.a.honneur}</Aide><Jetons trois label={t.a.niveau} set={set} list={niveaux(t, d, "honneur", (n) => mets(t.a.points, { n: Math.round(w.honneur * (1 + 0.5 * (n - 1))) }))} /></>;
   switch (w.phase) {
     case "qualification": return <>{tete}<Dose id="mise" label={t.a.engage} value={Number(d.mise)} min={2} max={w.miseMax} t={t} set={(mise) => set({ mise })} /><p className="text-sm">{sujet(w.sujet)}</p></>;
-    case "individuelle": case "savoir": return <>{tete}<p className="text-sm">{sujet(w.sujet)}</p><Jetons label={t.a.niveau} set={set} list={niveaux(t, d, "niveau", (n) => mets(t.a.points, { n: Math.round((w.phase === "savoir" ? w.savoir : 10) * [1, 1.6, 2.2][n - 1]!) }))} /></>;
+    case "individuelle": case "savoir": return <>{tete}<p className="text-sm">{sujet(w.sujet)}</p><Jetons trois label={t.a.niveau} set={set} list={niveaux(t, d, "niveau", (n) => mets(t.a.points, { n: Math.round((w.phase === "savoir" ? w.savoir : 10) * [1, 1.6, 2.2][n - 1]!) }))} /></>;
     case "cachee": return <>{tete}<ul className="space-y-2">{w.table.map((e, i) => <li key={i}><button type="button" aria-pressed={d.at === i} onClick={() => set({ ...d, at: i })} className={cn("carton touche w-full text-left", d.at === i && "barre")}><span className="block text-sm text-encre-2"><MathText>{e.ask}</MathText></span><span className="block text-lg leading-snug"><b><MathText>{e.left}</MathText></b>{t.colon}<b className="text-[var(--prune)]"><MathText>{e.dit}</MathText></b></span>{me.certif?.at === i ? <span className={cn("cachet", me.certif.vrai ? "vrai" : "faux")}>{me.certif.vrai ? t.mots.vrai : t.mots.faux}</span> : null}</button></li>)}</ul><Dose id="mise" label={t.a.duelMise} value={Number(d.mise)} min={1} max={3} t={t} set={(mise) => set({ ...d, mise })} /></>;
     case "encheres": return <>{tete}<Offres pas={2} offres={(d.offres as number[] | undefined) ?? [0, 0, 0]} budget={w.budget} t={t} set={(offres) => set({ offres })} noms={ecole.PRIX.map((p) => ({ titre: t.mots[`prix-${p}`]!, note: t.prix[p]! }))} /></>;
     default: return <>{tete}<Fait>{me.face === null ? t.a.sansVoisin : mets(t.a.allieJour, { a: nom(me.face), b: w.joueurs[me.face]!.tenues, c: w.joueurs[me.face]!.trahies })} {sujet(w.sujet)}.</Fait><Jetons large label={t.play.list} set={set} list={(["tenir", "trahir"] as const).map((x) => ({ key: x, label: x === "tenir" ? t.a.tenirParole : t.a.trahir, note: t.a[x === "tenir" ? "reineTenir" : "reineTrahir"], icone: x, on: d.act === x, choice: { act: x } }))} /></>;
@@ -206,6 +207,6 @@ const PANNEAUX: Record<string, (p: P<never>) => ReactNode> = {
 /** Le panneau de choix : tout ce que la scène montre et permet, en mots, au doigt comme au clavier. */
 export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft) => void }) {
   const t = useE(), lang = useLocale(), Panneau = PANNEAUX[v.mode] as ((p: P<unknown>) => ReactNode) | undefined;
-  const mat = (c: string) => shortSubject(c, v.subjects[c] ?? c, lang), sujet = (s: { topic: string; subject: string }) => [mat(s.subject), s.topic].filter(Boolean).join(", ");
+  const mat = (c: string) => shortSubject(c, v.subjects[c] ?? c, lang), sujet = (s: { topic: string; subject: string }) => insecables([mat(s.subject), s.topic].filter(Boolean).join(", "));
   return Panneau ? <Panneau v={v} w={v.world} d={d ?? {}} set={set} t={t} nom={(i) => (i === v.me ? t.play.you : v.seats[i]?.short ?? "")} mat={mat} sujet={sujet} /> : null;
 }

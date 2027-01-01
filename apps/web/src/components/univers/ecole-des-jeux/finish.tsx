@@ -28,7 +28,7 @@ export function Finish({ v }: { v: MatchView }) {
         <p className="mx-auto mt-3 max-w-xl text-lg font-bold">{e.reasons[end.reason] ?? ""}</p>
         {me ? <p className="mt-4 flex justify-center gap-1"><span className="sr-only">{pl(t, e.stars, end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className={end.stars >= k ? "estampe" : ""} style={{ animationDelay: `${250 + k * 200}ms` }}><Etoile sombre on={end.stars >= k} className={k === 2 ? "w-16" : "w-12"} /></span>)}</p> : null}
         <div className="mt-4 flex items-end justify-center gap-4"><Visage look={(won && me ? me : top).look} camp={v.teams ? (won && me ? me : top).team : undefined} className="w-32 sm:w-40" />{won ? <Sceau className="estampe -ml-14 w-20 sm:w-24" /> : null}</div>
-        {won && me ? null : <p className="mt-2 font-bold">{top.name}</p>}
+        {won && me ? null : <p className="mt-2 font-bold">{end.results.length > 1 ? mets(e.tete, { a: top.name }) : top.name}</p>}
       </div>
       <div className="mx-auto max-w-3xl px-4">
         {me ? (

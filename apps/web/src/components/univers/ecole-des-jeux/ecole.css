@@ -70,7 +70,7 @@
 .ecole .option :checked ~ .marque { background: radial-gradient(circle, var(--vert) 0 45%, transparent 50%); } .ecole .option :checked ~ .marque.carree { background: var(--vert); box-shadow: inset 0 0 0 3px #fafdf9; }
 .ecole .option:has(:disabled) { opacity: 0.5; cursor: default; }
 
-.ecole .tableau { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .ecole .tableau :is(th, td) { padding: 0.55rem 0.5rem; text-align: left; border-bottom: 1px solid var(--color-trait); } .ecole .tableau th { font-size: 0.875rem; color: var(--color-encre-2); border-bottom: 2px solid var(--color-encre); } .ecole .tableau .n { text-align: right; } .ecole .tableau tr.moi { background: #d2e6d8; font-weight: 700; }
+.ecole .rangs { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .ecole .rangs :is(th, td) { padding: 0.55rem 0.5rem; text-align: left; border-bottom: 1px solid var(--color-trait); } .ecole .rangs th { font-size: 0.875rem; color: var(--color-encre-2); border-bottom: 2px solid var(--color-encre); } .ecole .rangs .n { text-align: right; } .ecole .rangs tr.moi { background: #d2e6d8; font-weight: 700; }
 
 @keyframes ecole-pose { from { opacity: 0; transform: translateY(0.7rem); } to { opacity: 1; transform: none; } }
 @keyframes ecole-frappe { 0% { opacity: 0; transform: scale(2.1) rotate(-9deg); } 65% { opacity: 1; transform: scale(0.95) rotate(-3deg); } 100% { transform: scale(1) rotate(-3deg); } }

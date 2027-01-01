@@ -1,9 +1,11 @@
 /** Le Lycée Sang-Froid, en français. ecole-en.ts fournit les mêmes clés. */
+import { typographie } from "./typographie";
+
 type D = Record<string, string>;
 type R3 = readonly string[];
 type Mode = { court: string; intro: string; etapes: string[]; gagne: string; perd: string };
 
-export const ecoleFr = {
+const textes = {
   colon: " : ", locale: "fr", name: "Le Lycée Sang-Froid", tag: "Le lycée où l'on gagne en gardant la tête froide.",
   presentation: "Ici, le rang ne se reçoit pas : il se joue. Chaque salle a son jeu, ses règles et ses pièges. Pour gagner, il faut lire les autres, tenir ses comptes, et surtout savoir ses leçons.",
   serment: ["Les jetons et les cauris sont des points de jeu. Ils ne s'achètent pas et ne se vendent pas.", "Une réponse ratée ne fait rien partir : ni attaque, ni gain, et rien n'est retiré aux autres.", "Le hasard distribue, il ne désigne jamais le gagnant.", "Une dette se rembourse toujours, et une mauvaise partie ne retire rien à ce que tu as déjà gagné."] as R3,
@@ -122,7 +124,7 @@ export const ecoleFr = {
   } as D,
   releve: { epreuve: "Épreuve", prise: "Engagement pris", retrait: "Retrait", reserve: "Réserve", secours: "Aide du lycée", enquete: "Enquête", perce: "Mensonge percé", tort: "Fausse accusation", trompe: "Trompé", confiance: "Confiance", tranquille: "Annonce acceptée", amende: "Amende", entree: "Entrée", suivre: "Suivi", relancer: "Relance", retour: "Jetons rendus", abattage: "Abattage", pret: "Prêt", projet: "Projet", perte: "Perte", remboursement: "Remboursement" } as D,
   hud: { bourse: "Bourse {n}", score: "Score {n}", pot: "Pot {n}", dette: "Dette {n}", rang: "Rang {n}", prestige: "Prestige {n}", pouvoir: "Pouvoir {n}", energie: "Énergie {n}", budget: "Budget {n}", oeuvre: "Œuvre {a}/{b}", indices: "{n} indice(s)", coffre: "Coffre {n}", victoires: "{n} duel(s) gagné(s)" } as D,
-  end: {
+  end: { tete: "Première place : {a}",
     win: "Victoire", lose: "Défaite", draw: "Égalité", fini: "Partie finie", jetons: "jetons", points: "points", prestige: "de prestige", merit: "{n} de mérite", rankUp: "Nouveau rang : {a}", next: "Encore {n} pour devenir {a}", saison: "Saison : +{a} points, +{b} cauris", nonClassee: "Cette partie ne change pas le classement.", reglee: "Règles changées : la partie ne compte pas au classement.", loseNote: "Une défaite rapporte aussi : tes réponses justes comptent pour ton rang.", rest: "Tu joues depuis un bon moment. Une pause aide à retenir ce que tu viens d'apprendre.", again: "Rejouer", other: "Une autre salle", review: "Les notions vues", right: "{a} juste(s) sur {b}", lesson: "Revoir la leçon", table: "Le tableau final", stars: "{n} étoile(s) sur 3", xp: "{n} XP",
     reasons: { egalite: "Personne ne prend l'avantage.", "camp-0": "Le camp Baobab l'emporte.", "camp-1": "Le camp Hibiscus l'emporte.", "derniere-carte": "La dernière carte est retournée.", "derniere-main": "La dernière main est jouée.", objectif: "L'objectif est atteint, dettes payées.", "objectif-manque": "Personne n'atteint l'objectif.", destitution: "La présidence est tombée à la dernière session.", "fin-de-session": "La dernière session est close.", "banniere-0": "Le Soleil flotte sur le Palais.", "banniere-1": "La Vague flotte sur le Palais.", "banniere-2": "L'Épine flotte sur le Palais.", "ordre-tient": "Le Palais a tenu. Les plus influents s'en sortent.", "tous-reveles": "Tous les cadres ont parlé.", "roue-arretee": "La roue s'est arrêtée.", "derniere-vente": "Le marteau est tombé pour la dernière fois.", "oeuvre-finie": "L'œuvre commune est achevée.", "oeuvre-manquee": "L'œuvre commune reste inachevée.", "coffre-ouvert": "Le coffre est ouvert.", "coffre-ferme": "Le coffre est resté fermé.", "coffres-fermes": "Tous les coffres sont fermés.", "couronne-tombee": "La Couronne est tombée.", "conseil-debout": "Le conseil tient toujours.", couronnement: "Le championnat a sa gagnante, ou son gagnant." } as D,
   },
@@ -143,3 +145,4 @@ export const ecoleFr = {
   } as D,
   temperaments: { bluffeur: "Bluffeur", calculateur: "Calculateur", prudent: "Prudent", agressif: "Agressif", stratege: "Stratège", negociateur: "Négociateur", opportuniste: "Opportuniste", analyste: "Analyste", imprevisible: "Imprévisible" } as D,
 };
+export const ecoleFr = typographie(textes);

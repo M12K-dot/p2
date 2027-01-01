@@ -89,3 +89,12 @@ describe("textes", () => {
     expect(UNIVERSES.find((x) => x.code === E)!.modes.map((m) => m.code)).toEqual(Object.keys(ecoleFr.modes));
   });
 });
+
+describe("typographie", () => {
+  it("élide devant une voyelle, et ne laisse jamais un deux-points seul à la ligne", async () => {
+    const { mets } = await vi.importActual<typeof import("@/i18n/ecole")>("@/i18n/ecole");
+    expect(mets("le mensonge de {b} : +{n}", { b: "Orukaï", n: 20 })).toBe("le mensonge d'Orukaï\u00a0: +20");
+    expect(mets("le mensonge de {b}", { b: "Kodjiro" })).toBe("le mensonge de Kodjiro");
+    expect(JSON.stringify(ecoleFr)).not.toMatch(/ [:;!?»%]/);
+  });
+});

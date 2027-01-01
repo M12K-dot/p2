@@ -25,7 +25,7 @@ export function debut(v: MatchView): Draft {
     case "la-roue-des-contraintes": return { effort: 0 };
     case "les-encheres": { const w = v.world as W<ecole.EncheresView>; return w.phase === "epreuve" ? {} : { offres: [...(w.moi?.offres ?? zeros(3))] }; }
     case "le-match-a-handicap": { const w = v.world as W<ecole.HandicapView>, cuts = w.mine === w.coupeur; return w.phase === "match" ? {} : (w.phase === "partage") === cuts ? (cuts ? { coupe: w.pose.map(() => false) } : {}) : { echauffe: true }; }
-    case "la-bataille-des-alliances": { const w = v.world as W<ecole.AlliancesView>, pts = w.joueurs[v.me]!.points; return w.phase === "offre" ? { part: 50, garantie: Math.min(pts, Math.round(w.garantieMax / 2)) } : w.phase === "action" && !w.moi?.pacte ? { act: "tenir" } : {}; }
+    case "la-bataille-des-alliances": { const w = v.world as W<ecole.AlliancesView>, pts = w.joueurs[v.me]!.points; return w.phase === "offre" ? { part: 50, garantie: Math.min(pts, Math.round(w.garantieMax / 2)) } : w.phase === "action" && !w.moi?.pacte ? { act: "tenir" } : w.phase === "signature" && !w.moi?.recues.length ? { seul: true } : {}; }
     case "le-defi-du-conseil": { const w = v.world as W<ecole.DefiView>; return w.phase === "choix" ? (w.ouverts.length === 1 ? { membre: w.ouverts[0] } : {}) : w.moi?.duel ? debutDuel(w.moi.duel) : {}; }
     case "la-reine-du-jeu": {
       const w = v.world as W<ecole.ReineView>; if (w.moi?.duel) return debutDuel(w.moi.duel);

@@ -20,7 +20,7 @@ export class SceneTable extends SceneEcole {
     const v = this.v, W = this.W, H = this.H, p = this.petit;
     for (const c of [0, 1]) {
       const at = this.place(c), camp = v.camps[c]!, team = this.m.seats.filter((s) => s.team === c), mine = v.mine === c, half = W * 0.44;
-      this.rangee(team, c ? W - half - 4 : 4, c ? W - 4 : half + 4, H * (p ? 0.23 : 0.25), Math.min(H * 0.27, p ? 68 : 150), { max: p ? 3 : 5 });
+      this.rangee(team, c ? W - half - 4 : 4, c ? W - 4 : half + 4, H * (p ? 0.23 : 0.21), Math.min(H * 0.27, p ? 68 : 150), { max: p ? 3 : 5 });
       const k = Math.min(3, Math.ceil(camp.bourse / 90)); for (let i = 0; i < k; i++) this.pile(at.x + (i - (k - 1) / 2) * (p ? 30 : 56), at.y + H * 0.1 + (i % 2) * 5, Math.min(90, camp.bourse - i * 90), { ton: c ? "prune" : "vert", w: p ? 28 : 52, par: 10, max: 9 });
       this.cartouche(at.x, at.y + H * 0.17, `${camp.bourse}`, { size: p ? 15 : 22, bg: mine ? G.or : G.papier, fg: G.encre });
       if (camp.offre) { this.img("enveloppe", W / 2 + (c ? 1 : -1) * W * 0.12, H * 0.58, p ? 0.7 : 1.2).setAngle(c ? 5 : -5); this.cartouche(W / 2 + (c ? 1 : -1) * W * 0.12, H * 0.58 + (p ? 24 : 42), `${camp.offre.mise} · ${this.mot("niveau")} ${camp.offre.niveau}`, { size: p ? 11 : 15 }); }
@@ -98,7 +98,7 @@ export class SceneMain extends SceneEcole {
   }
   protected draw() {
     const v = this.v, W = this.W, H = this.H, p = this.petit, others = this.m.seats.filter((s) => !s.me), ch = Math.min(H * 0.27, W * 0.17);
-    this.rangee(others, 14, W - 14, H * 0.17, Math.min(H * 0.21, 110), { max: p ? 5 : 7, valeur: (s) => (v.joueurs[s.i]!.couche ? this.mot("couche") : `${v.bourses[s.i]}`) });
+    this.rangee(others, 14, W - 14, H * 0.155, Math.min(H * 0.21, 110), { max: p ? 5 : 7, valeur: (s) => (v.joueurs[s.i]!.couche ? this.mot("couche") : `${v.bourses[s.i]}`) });
     v.communes.forEach((c, i) => this.carte(W / 2 + (i - (v.communes.length - 1) / 2) * ch * 0.82, H * 0.47, ch, c));
     this.cartouche(W / 2, H * 0.47 + ch * 0.66, `${this.mot("pot")} ${v.pot}`, { size: p ? 13 : 18, bg: G.or, fg: G.encre });
     if (v.moi) {

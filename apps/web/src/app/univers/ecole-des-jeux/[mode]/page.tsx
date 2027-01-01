@@ -19,7 +19,7 @@ export default async function Salle({ params }: { params: Promise<{ mode: string
   return (
     <main className="pb-16">
       <header className="laque relative isolate overflow-hidden">
-        <Art svg={vignette(mode, 1200, 380)} className="absolute inset-0 -z-10 opacity-45 [&>svg]:h-full" />
+        <Art svg={vignette(mode, 1200, 380)} className="absolute inset-y-0 right-0 left-1/3 -z-10 opacity-25 [mask-image:linear-gradient(90deg,transparent,#000_30%)] sm:left-1/2 sm:opacity-60 [&>svg]:h-full" />
         <div className="mx-auto max-w-6xl px-4 pb-9"><div className="flex items-center pt-2"><Link href="/univers/ecole-des-jeux" className="lien">{t.name}</Link><span className="ml-auto"><SonsReglage sombre /></span></div>
           <h1 className="rideau mt-8 text-[clamp(2.1rem,7.5vw,4.2rem)]">{sheet.name}</h1><p className="mt-3 max-w-xl text-lg leading-snug">{text.intro}</p><a href="#fiche" className="plaque prune mt-5 lg:!hidden">{p.title}</a></div>
       </header>

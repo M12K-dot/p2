@@ -34,7 +34,7 @@ export class SceneDettes extends SceneEcole {
     }
     const list = [...this.m.seats].sort((a, b) => v.joueurs[b.i]!.bourse - v.joueurs[b.i]!.dette - v.joueurs[a.i]!.bourse + v.joueurs[a.i]!.dette).slice(0, 4), rh = (H - y0 - 4) / Math.max(4, list.length), x0 = W * 0.535;
     list.forEach((s, i) => { const j = v.joueurs[s.i]!, y = y0 + rh * (i + 0.3), net = j.bourse - j.dette, bw = W * 0.2; this.portrait(s, x0 + rh * 0.4, y, rh * 1.02); this.texte(x0 + rh * 0.95, y - rh * 0.17, s.me ? this.mot("toi") : s.short, p ? 10.5 : 14, s.me ? G.prune : G.encre, { ox: 0, w: W * 0.17 }); this.jauge(x0 + rh * 0.95, y + rh * 0.1, bw, p ? 5 : 8, net / v.objectif, net >= v.objectif ? G.laiton : G.vert); this.texte(x0 + rh * 0.95 + bw + 6, y + rh * 0.12, `${net}`, p ? 11 : 15, G.encre, { ox: 0, poids: 800 }); });
-    this.texte(W * 0.97, y0 - H * 0.055, `${this.mot("objectif")} ${v.objectif}`, p ? 11 : 15, G.prune, { ox: 1, poids: 800 });
+    this.texte(W * 0.935, y0 - H * 0.055, `${this.mot("objectif")} ${v.objectif}`, p ? 11 : 15, G.prune, { ox: 1, poids: 800 });
   }
   protected async tell(ev: SceneEvent[], next: SceneModel) {
     const W = this.W, H = this.H, n = next.world as ecole.DettesView, me = this.m.me, purse = { x: W * 0.12, y: H * 0.86 };
@@ -59,14 +59,16 @@ export class SceneConseil extends SceneEcole {
     const rang = [0, 1, 2].map((r) => { const y = h * (0.36 + r * 0.25), hw = w * (0.17 + r * 0.155); return plein(`M${w / 2 - hw} ${y}H${w / 2 + hw}L${w / 2 + hw + w * 0.02} ${y + h * 0.27}H${w / 2 - hw - w * 0.02}Z`, ["#1f5a4d", "#184a40", "#123a33"][r]!) + trait(`M${w / 2 - hw} ${y}H${w / 2 + hw}`, G.or, 1.8) + Array.from({ length: 12 + r * 8 }, (_, i) => trait(`M${w / 2 - hw + 5 + (i * (hw * 2 - 10)) / (11 + r * 8)} ${y + h * 0.045}V${y + h * 0.25}`, "#0c2723", 0.9)).join(""); });
     return svg(w, h, boite(0, 0, w, h, G.nuit) + rayons(w / 2, h * 0.12, h * 0.1, w * 0.62, "#245a4f", { n: 72, w: 1 }) + rosace(w / 2, h * 0.12, h * 0.3, "#2f6a5e", { p: 28, k: 7, a: 0.14, w: 0.7 }) + [0.02, 0.9].map((x) => colonne(w * x, h * 0.05, w * 0.07, h, "#143f37", "#4b7d70")).join("") + rang.reverse().join("") + frise(0, h - 13, w, 11, G.or, { w: 0.7, o: 0.6, f: 24 }));
   }
-  private place(r: number, n: number): Pt { const rows = [[0, 1], [1, 3], [4, 8]], row = r === 0 ? 0 : r <= 3 ? 1 : 2, [from, len] = rows[row]!, count = Math.min(len!, Math.max(1, n - from!)), k = Math.min(len! - 1, r - from!); return { x: this.W * (0.5 + (k - (count - 1) / 2) * (row === 2 ? 0.72 / Math.max(3, count) : 0.19)), y: this.H * (0.245 + row * 0.25) }; }
+  private get taille() { return Math.min(this.H * 0.225, this.W * 0.17); }
+  /** Le médaillon se pose au-dessus de son gradin : le nom reste entier. */
+  private place(r: number, n: number): Pt { const p = this.petit, rows = [[0, 1], [1, 3], [4, 8]], row = r === 0 ? 0 : r <= 3 ? 1 : 2, [from, len] = rows[row]!, count = Math.min(len!, Math.max(1, n - from!)), k = Math.min(len! - 1, r - from!); return { x: this.W * (0.5 + (k - (count - 1) / 2) * (row === 2 ? 0.72 / Math.max(3, count) : 0.19)), y: Math.min(this.H * (0.245 + row * 0.25), this.H * (0.36 + row * 0.25) - this.taille * (row ? 0.96 : 1.1) * 0.46 - (p ? 22 : 32)) }; }
   protected draw() {
-    const v = this.v, W = this.W, H = this.H, n = this.m.seats.length, p = this.petit, h = Math.min(H * 0.225, W * 0.17), pick = this.m.pick as { defi?: number; vote?: number; soutien?: number; garde?: boolean } | null, aimed = pick?.defi ?? pick?.vote ?? pick?.soutien;
+    const v = this.v, W = this.W, H = this.H, n = this.m.seats.length, p = this.petit, h = this.taille, pick = this.m.pick as { defi?: number; vote?: number; soutien?: number; garde?: boolean } | null, aimed = pick?.defi ?? pick?.vote ?? pick?.soutien;
     if (v.loi) { this.emb(`${v.loi}:or`, W * 0.13, H * 0.1, p ? 26 : 46); this.texte(W * 0.13, H * 0.2, this.mot(`loi-${v.loi}`), p ? 10.5 : 14, G.or, { w: W * 0.24 }); }
     this.cartouche(W * 0.86, H * 0.075, this.mot(`phase-${v.phase}`), { size: p ? 11 : 15, max: W * 0.26 });
     for (const s of this.m.seats) {
       const j = v.joueurs[s.i]!, at = this.place(j.rang, n), row = j.rang === 0 ? 1.1 : j.rang <= 3 ? 0.96 : Math.min(0.96, (W * 0.72) / Math.max(3, n - 4) / h * 1.1); this.portrait(s, at.x, at.y, h * row);
-      this.cartouche(at.x, at.y + h * row * 0.46, `${j.prestige}`, { size: p ? 11 : 15, bg: s.me ? G.or : G.papier, fg: G.encre }); this.texte(at.x, at.y + h * row * 0.46 + (p ? 13 : 19), s.me ? this.mot("toi") : s.short, p ? 10.5 : 14, s.me ? G.or : G.craie, { w: W * (j.rang > 3 ? Math.min(0.16, 0.7 / Math.max(3, n - 4)) : 0.16) });
+      this.cartouche(at.x, at.y + h * row * 0.46, `${j.prestige}`, { size: p ? 11 : 15, bg: s.me ? G.or : G.papier, fg: G.encre }); this.texte(at.x, at.y + h * row * 0.46 + (p ? 15 : 22), s.me ? this.mot("toi") : s.short, p ? 10.5 : 14, s.me ? G.or : G.craie, { w: W * (j.rang > 3 ? Math.min(0.16, 0.7 / Math.max(3, n - 4)) : 0.16) });
       if (j.rang === 0) this.emb("couronne:or", at.x, at.y - h * 0.62, p ? 20 : 36);
       if (v.phase === "vote" && v.candidats.includes(s.i)) { this.anneau(at.x, at.y, h * row * 0.45, h * row * 0.54, G.or, 3); if (!s.me) this.touche(at.x - h / 2, at.y - h / 2, h, h * 1.2, { vote: s.i }); }
       if (v.moi?.cibles.includes(s.i) && v.phase.startsWith("defi")) { this.emb("assaut:prune", at.x + h * 0.32, at.y - h * 0.35, p ? 18 : 30); this.touche(at.x - h / 2, at.y - h / 2, h, h * 1.2, { defi: s.i }); }

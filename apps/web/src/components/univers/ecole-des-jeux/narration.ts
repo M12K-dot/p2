@@ -32,7 +32,7 @@ export function raconter(v: MatchView, events: Ev[], t: EcoleTextes): string[] {
     const a = e.s === undefined && e.k.startsWith("d-") ? t.mots[`membre-${membre?.moi?.jeu ?? membre?.carnet?.jeu ?? "couronne"}`]! : name(e.s), n = e.k === "prend" ? (e.n ?? 0) + 1 : e.n ?? 0;
     const ban = rev ? (e.k === "rejoint" || e.k === "change-de-camp" || e.k === "rente" ? e.t : e.n) : e.t;
     const trous = { a, b: name(e.o), n, x: mot(v, e, t), l: rev ? t.mots[`lieu-${e.t ?? 0}`]! : (e.t ?? 0) + 1, c: rev ? t.mots[`ban-${ban ?? 0}`]! : t.mots[`camp-${e.t ?? 0}`]! };
-    return majuscule(mets(phrase.includes("(") ? pl(t, phrase, n) : phrase, { ...trous }).replace(/\s+/g, " ").trim());
+    return majuscule(mets(phrase.includes("(") ? pl(t, phrase, n) : phrase, { ...trous }).replace(/ +/g, " ").trim());
   };
   // à beaucoup, dix fois la même ligne n'apprend rien : on garde ce qui change la partie, puis ce qui touche le joueur
   const all = events.map((x) => ({ x, l: line(x) })).filter((r): r is { x: Ev; l: string } => !!r.l);

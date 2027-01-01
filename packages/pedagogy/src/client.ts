@@ -36,3 +36,4 @@ export * as ombres from "./univers/bureau-des-ombres/client";
 export { chantierDe, type Cite } from "./univers/age-de-l-etincelle/etages";
 export type { CatastropheView, ChaineView, CivilisationView, CommerceView, ConseilView, EnergieView, EtincelleMode, GrandeInventionView, IndustrieView, MarcheView, RevolutionView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "./univers";
 export * as sceaux from "./univers/academie-des-sceaux/client";
+export * as six from "./univers/six-sur-le-terrain/client";

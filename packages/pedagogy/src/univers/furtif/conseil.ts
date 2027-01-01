@@ -32,7 +32,7 @@ export type Thrust = (typeof MOVES)[number];
 type Climb = { at: number; mine: number; his: number; stance: Stance; set: boolean; last: Thrust | null; turns: number; points: number; falls: number; done: number | null; right: number };
 export type ConseilState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; topics: Topic[]; beaten: (number | null)[]; climbs: Climb[] };
 export type ConseilChoice = { play: Thrust };
-export type ConseilView = {
+export type ElitesView = {
   round: number; rounds: number; goal: number; champions: { code: string; topic: string; subject: string; goal: number; /** Premier à l'avoir battu. */ first: number | null }[];
   me: { at: number; mine: number; his: number; stance: Stance | null; set: boolean; last: Thrust | null; done: boolean } | null; climbs: { at: number; points: number; mine: number; his: number; done: boolean }[];
 };
@@ -46,7 +46,7 @@ export function worth(play: Thrust, stance: Stance, set: boolean): number {
   return base + (set && base ? 1 : 0);
 }
 
-export const conseil: Engine<ConseilState, ConseilChoice, ConseilView, R> = {
+export const conseil: Engine<ConseilState, ConseilChoice, ElitesView, R> = {
   rules: ConseilRules, variants: ["table", "muet"], seats: { min: 1, max: 30, fill: 1 }, teams: 0,
   setup(o) {
     const r = new Rng(o.seed), k = o.short ? o.rules.shortChampions : o.rules.champions;

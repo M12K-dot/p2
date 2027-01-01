@@ -24,12 +24,15 @@ export const SHOPS = ["ailes", "moteur", "gouvernail"] as const;
 export type Shop = (typeof SHOPS)[number];
 type Agent = { points: number; traitor: boolean; caught: boolean; cleared: boolean; right: number; /** Réussites depuis qu'il est démasqué. */ since: number };
 type Page = { round: number; shops: { who: number[]; placed: number; broken: number }[] };
-export type TraitreState = { r: R; bot: boolean[]; variant: string; base: Difficulty; round: number; work: number; topics: Topic[]; need: number; placed: number[]; broken: number[]; agents: Agent[]; pages: Page[]; over: boolean };
+type Ballot = { round: number; on: (number | null)[] };
+type Act = { round: number; seat: number; at: number };
+export type TraitreState = { r: R; bot: boolean[]; variant: string; base: Difficulty; round: number; work: number; topics: Topic[]; need: number; placed: number[]; broken: number[]; agents: Agent[]; pages: Page[]; /** Les votes, assemblée par assemblée, et les sabotages réussis : le bilan s'en sert. */ ballots: Ballot[]; acts: Act[]; over: boolean };
 export type TraitreChoice = { at: number; sab?: true } | { watch: number } | { vote: number } | { blank: true };
 export type TraitreView = {
   round: number; rounds: number; vote: boolean; need: number; total: number; shops: { topic: string; subject: string; pieces: number }[];
   /** Son propre rôle ; celui des autres reste caché jusqu'à la fin. */ traitor: boolean | null; agents: { caught: boolean; cleared: boolean; traitor: boolean | null }[];
   /** Le carnet : qui était où, ce qui a été posé et abîmé. */ pages: Page[]; points: number | null; mates: number[];
+  ballots: Ballot[]; /** Qui a saboté quoi : vide jusqu'à la fin. */ acts: Act[];
 };
 const last = (s: { work: number }) => 2 * (s.work + 1);
 const voting = (s: { work: number; round: number }) => s.round % (s.work + 1) === 0;
@@ -43,7 +46,7 @@ export const traitre: Engine<TraitreState, TraitreChoice, TraitreView, R> = {
     const r = new Rng(o.seed), n = o.seats.length, work = o.short ? o.rules.shortWork : o.rules.work, spies = new Set(r.shuffle(o.seats.map((_, i) => i)).slice(0, o.variant === "duo" && n >= 6 ? 2 : 1));
     return {
       r: o.rules, bot: o.seats.map((x) => x.bot), variant: o.variant, base: o.difficulty, round: 1, work, topics: drawTopics(o.topics, 6, r), need: Math.max(3, Math.round((n - spies.size) * 2 * work * o.rules.goal)),
-      placed: [0, 0, 0], broken: [0, 0, 0], agents: o.seats.map((_, i) => ({ points: 0, traitor: spies.has(i), caught: false, cleared: false, right: 0, since: 0 })), pages: [], over: false,
+      placed: [0, 0, 0], broken: [0, 0, 0], agents: o.seats.map((_, i) => ({ points: 0, traitor: spies.has(i), caught: false, cleared: false, right: 0, since: 0 })), pages: [], ballots: [], acts: [], over: false,
     };
   },
   clock: (s) => ({ round: s.round, rounds: last(s) }),
@@ -79,6 +82,7 @@ export const traitre: Engine<TraitreState, TraitreChoice, TraitreView, R> = {
     const s = clone(prev), ev: Ev[] = [];
     if (voting(s)) {
       const votes = moves.flatMap((m) => (m.choice && "vote" in m.choice ? [{ by: m.seat, on: m.choice.vote }] : [])), count = s.agents.map((_, i) => votes.filter((v) => v.on === i).length), top = Math.max(0, ...count), heads = count.flatMap((c, i) => (c === top ? [i] : []));
+      s.ballots.push({ round: s.round, on: s.agents.map((_, i) => votes.find((v) => v.by === i)?.on ?? null) });
       votes.forEach((v) => ev.push({ k: "voix", s: v.by, o: v.on }));
       if (top >= 2 && heads.length === 1) {
         const who = heads[0]!, a = s.agents[who]!;
@@ -90,7 +94,7 @@ export const traitre: Engine<TraitreState, TraitreChoice, TraitreView, R> = {
       // la présence est publique ; les ratés aussi, sans dire ce qu'on tentait
       for (const m of moves) if (m.choice && "at" in m.choice) page.shops[m.choice.at]!.who.push(m.seat);
       for (const m of moves) if (m.choice && "watch" in m.choice) page.shops[m.choice.watch]!.who.push(m.seat);
-      for (const m of done) if ("at" in m.choice) { const { at, sab } = m.choice, a = s.agents[m.seat]!, x = page.shops[at]!; a.right++; if (a.caught) a.since++; if (sab) { x.broken++; s.broken[at]! += s.r.harm; a.points += s.r.sabotage; ev.push({ k: "sabote", s: m.seat, t: at, to: [m.seat] }); } else { x.placed++; s.placed[at]!++; a.points += s.r.piece; posed[at]!.push(m.seat); } }
+      for (const m of done) if ("at" in m.choice) { const { at, sab } = m.choice, a = s.agents[m.seat]!, x = page.shops[at]!; a.right++; if (a.caught) a.since++; if (sab) { s.acts.push({ round: s.round, seat: m.seat, at }); x.broken++; s.broken[at]! += s.r.harm; a.points += s.r.sabotage; ev.push({ k: "sabote", s: m.seat, t: at, to: [m.seat] }); } else { x.placed++; s.placed[at]!++; a.points += s.r.piece; posed[at]!.push(m.seat); } }
       s.broken = s.broken.map((b, k) => Math.min(b, s.placed[k]!));
       page.shops.forEach((x, t) => { x.who.sort((a, b) => a - b); if (x.who.length) ev.push({ k: "atelier", t, n: x.placed, o: x.broken }); });
       for (const m of moves) if (m.choice && !hit(m)) ev.push({ k: "rate", s: m.seat, to: [m.seat] });
@@ -107,6 +111,7 @@ export const traitre: Engine<TraitreState, TraitreChoice, TraitreView, R> = {
       round: s.round, rounds: last(s), vote: voting(s), need: s.need, total: total(s), shops: SHOPS.map((_, k) => { const t = topicAt(s, k); return { topic: t.label, subject: t.subject, pieces: Math.max(0, s.placed[k]! - s.broken[k]!) }; }),
       traitor: me ? me.traitor : null, agents: s.agents.map((a, i) => ({ caught: a.caught, cleared: a.cleared, traitor: s.over || a.caught || i === seat || (me?.traitor && a.traitor) ? a.traitor : null })),
       pages: s.pages.map((p) => ({ round: p.round, shops: p.shops.map((x) => ({ ...x, who: [...x.who] })) })), points: me ? me.points : null, mates: me?.traitor ? s.agents.flatMap((a, i) => (a.traitor && i !== seat ? [i] : [])) : [],
+      ballots: s.ballots.map((b) => ({ round: b.round, on: [...b.on] })), acts: s.over ? s.acts.map((a) => ({ ...a })) : [],
     };
   },
 };

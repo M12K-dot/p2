@@ -1,5 +1,5 @@
 "use client";
-import { ACTS, FITS, MOVES, TOOLS, type BatailleView, type ConseilView, type ExamenView, type IleView, type ProfesseurView, type SurvivantView, type TraitreView, type TraqueView, type VolView } from "@p2/pedagogy/client";
+import { ACTS, FITS, MOVES, TOOLS, type BatailleView, type ElitesView, type ExamenView, type IleView, type ProfesseurView, type SurvivantView, type TraitreView, type TraqueView, type CasiersView } from "@p2/pedagogy/client";
 import { thrustSvg, toolSvg } from "@p2/game/src/furtive/decor2";
 import { useLocale } from "@/i18n/client";
 import { useU } from "@/i18n/univers-client";
@@ -70,13 +70,13 @@ export function ChoicesNeuf({ v, d, set }: { v: MatchView; d: Draft; set: (d: Dr
         <details open={ink !== null}><summary className="min-h-11 cursor-pointer py-2 font-bold underline decoration-2 underline-offset-4">{a.on}</summary><Chips label={a.on} set={set} list={up.map((i) => ({ key: String(i), label: name(i), note: String(w.agents[i]!.points), on: ink === i, choice: { risk: 2, ink: i } }))} /></details></>;
     }
     case "conseil-des-elites": {
-      const w = v.world as ConseilView, m = w.me; if (!m) return null; const c = w.champions[m.at]!, [who, trait] = n.champion[c.code]!, play = d?.play as (typeof MOVES)[number] | undefined;
+      const w = v.world as ElitesView, m = w.me; if (!m) return null; const c = w.champions[m.at]!, [who, trait] = n.champion[c.code]!, play = d?.play as (typeof MOVES)[number] | undefined;
       return <><div className="border-2 border-encre bg-[#ffe59a] px-3 py-2 leading-snug"><p><b>{who}</b>, {sub(c.subject, c.topic)}</p><p className="text-sm">{trait} <b>{a.stance[m.stance ?? "inconnu"]}</b>{m.set ? <> {a.set}</> : null}</p></div>
         {play ? <Detail title={a.thrust[play]![0]}>{a.thrust[play]![1]}</Detail> : none}
         <Chips label={t.play.list} set={set} list={MOVES.map((x) => ({ key: x, label: a.thrust[x]![0], note: c.code === "miroir" && m.last === x ? a.copied : undefined, icon: x === "force" && play !== x ? thrustSvg(x) : undefined, on: play === x, choice: { play: x } }))} /></>;
     }
     case "vol-des-notes": {
-      const w = v.world as VolView, mine = w.agents[me], from = num(d?.from) ? d.from : null, prey = from === null ? null : w.agents[from]!.notes.find((x) => x.id === d?.note), own = num(d?.lock) ? mine?.notes.find((x) => x.id === d.lock) : null, wr = num(d?.write) ? w.topics[d.write]! : null, full = !!mine && mine.notes.length >= w.slots, about = (x: { topic: number }) => sub(w.topics[x.topic]!.subject, w.topics[x.topic]!.topic);
+      const w = v.world as CasiersView, mine = w.agents[me], from = num(d?.from) ? d.from : null, prey = from === null ? null : w.agents[from]!.notes.find((x) => x.id === d?.note), own = num(d?.lock) ? mine?.notes.find((x) => x.id === d.lock) : null, wr = num(d?.write) ? w.topics[d.write]! : null, full = !!mine && mine.notes.length >= w.slots, about = (x: { topic: number }) => sub(w.topics[x.topic]!.subject, w.topics[x.topic]!.topic);
       return <>{prey && from !== null ? <Detail title={`${a.steal}${t.colon}${a.worth(prey.value)}`} sub={about(prey)}>{a.stealFrom(name(from))}. {a.stealHint}</Detail> : own ? <Detail title={`${a.lock}${t.colon}${a.worth(own.value)}`} sub={about(own)}>{a.lockHint}</Detail> : wr ? <Detail title={a.write} sub={sub(wr.subject, wr.topic)}>{a.writeHint(8)}</Detail> : none}
         <p className="font-bold">{a.mine}</p><Chips label={a.mine} set={set} list={(mine?.notes ?? []).map((x) => ({ key: `n${x.id}`, label: `${a.lock}${t.colon}${x.value}`, note: x.locked ? a.locked : brief(w.topics[x.topic]!.subject), on: d?.lock === x.id, choice: { lock: x.id }, off: x.locked }))} />
         <p className="font-bold">{full ? a.slots : a.write}</p>{full ? null : <Chips label={a.write} set={set} list={w.topics.map((x, i) => ({ key: `w${i}`, label: brief(x.subject), on: d?.write === i, choice: { write: i } }))} />}

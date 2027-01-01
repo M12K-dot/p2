@@ -1,4 +1,4 @@
-import { MOVES, type ConseilView, type Thrust } from "@p2/pedagogy/client";
+import { MOVES, type ElitesView, type Thrust } from "@p2/pedagogy/client";
 import { championSvg, stanceSvg, thrustSvg } from "./decor2";
 import { PAPER as P } from "./paper";
 import type { Art } from "./stage";
@@ -9,7 +9,7 @@ type Img = Phaser.GameObjects.Image;
 /** Conseil des Élites : une table en arc, des bustes au mur, et le champion du moment en grand, face à soi. */
 export class CouncilScene extends SecondScene {
   private foe!: Img; private foeAt: Spot = { x: 0, y: 0 }; private foeW = 0; private hero?: Img; private heroAt: Spot = { x: 0, y: 0 };
-  private get w() { return this.m.world as ConseilView; }
+  private get w() { return this.m.world as ElitesView; }
   protected override background() { return P.brique; }
   protected override poses() { return [{ pose: "dos" as const, team: false }]; }
   protected art(): Art { return { ...this.heads(), ...Object.fromEntries(this.w.champions.map((c) => [`champion-${c.code}`, championSvg(c.code)])), ...Object.fromEntries(["garde", "elan", "repos", "inconnu"].map((s) => [`pose-${s}`, stanceSvg(s)])), ...Object.fromEntries(MOVES.map((t) => [`botte-${t}`, thrustSvg(t)])) }; }

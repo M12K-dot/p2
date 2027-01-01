@@ -1,6 +1,9 @@
 import "@/components/univers/furtif/furtif.css";
 import "@/components/univers/trois-epreuves/epreuves.css";
+import "@/components/univers/selection/selection.css";
+import "@/components/univers/age-de-l-etincelle/etincelle.css";
 import type { Viewport } from "next";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Bureau } from "@/components/univers/bureau-des-ombres/porte";
@@ -8,11 +11,14 @@ import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
 import { AmbianceProvider as AmbianceEpreuves } from "@/components/univers/trois-epreuves/ambiance";
 import { Play as PlayEpreuves } from "@/components/univers/trois-epreuves/play";
+import { AmbianceProvider as SelectionAmbiance } from "@/components/univers/selection/ambiance";
+import { Play as SelectionPlay } from "@/components/univers/selection/play";
 import { getU } from "@/i18n/univers-server";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { matchView } from "@/server/univers/service";
 
+const PartieEtincelle = dynamic(() => import("@/components/univers/age-de-l-etincelle/partie"));
 export const viewport: Viewport = { themeColor: "#1d1420" };
 export async function generateMetadata() { const { u } = await getU(); return { title: u.f.name }; }
 
@@ -25,5 +31,8 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   const v = await matchView(s.user.id, id, { lang: locale, open: true }).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
   if (v!.universe === "trois-epreuves") return <AmbianceEpreuves><div className="epreuves"><PlayEpreuves key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/trois-epreuves"} /></div></AmbianceEpreuves>;
   if (v!.universe === "bureau-des-ombres") return <Bureau key={id} initial={v!} />;
+  // chaque univers a son propre écran de jeu
+  if (v!.universe === "selection") return <SelectionAmbiance><div className="cratere"><SelectionPlay key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/selection"} /></div></SelectionAmbiance>;
+  if (v!.universe === "age-de-l-etincelle") return <PartieEtincelle initial={v!} />;
   return <AmbianceProvider><div className="furtif">{<Play key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/classe-furtive"} />}</div></AmbianceProvider>;
 }

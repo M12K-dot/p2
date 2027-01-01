@@ -1,5 +1,6 @@
 import type { Engine } from "./moteur";
 import { BUREAU_ENGINES } from "./bureau-des-ombres";
+import { ETINCELLE_ENGINES } from "./age-de-l-etincelle";
 import { camps } from "./camps";
 import { cible } from "./cible";
 import { classes } from "./classes";
@@ -16,9 +17,11 @@ import { conseil } from "./furtif/conseil";
 import { vol } from "./furtif/vol";
 import { bataille } from "./furtif/bataille";
 import { TROIS_EPREUVES } from "./trois-epreuves";
+import { SELECTION } from "./selection";
 
 export * from "./moteur";
 export * from "./catalogue";
+export * from "./age-de-l-etincelle";
 export { CIBLES, PARTS, type CibleView, type Part } from "./cible";
 export type { DefensesView } from "./defenses";
 export type { ClassesView } from "./classes";
@@ -31,12 +34,13 @@ export { FITS, STAGES, TOOLS, type IleView, type Stage, type Tool } from "./furt
 export type { ExamenView } from "./furtif/examen";
 export { SHOPS, type Shop, type TraitreView } from "./furtif/traitre";
 export type { SurvivantView } from "./furtif/survivant";
-export { CHAMPIONS, MOVES, STANCES, worth, type ConseilView, type Stance, type Thrust } from "./furtif/conseil";
-export type { VolView } from "./furtif/vol";
+export { CHAMPIONS, MOVES, STANCES, worth, type ElitesView, type Stance, type Thrust } from "./furtif/conseil";
+export type { CasiersView } from "./furtif/vol";
 export { ACTS, EDGE, FRONTS, type BatailleChoice, type BatailleView, type Front } from "./furtif/bataille";
 export * from "./trois-epreuves";
 export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 export * as ombres from "./bureau-des-ombres";
+export * from "./selection";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -57,5 +61,7 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   "classe-furtive/bataille-generale": bataille as unknown as Engine,
   ...TROIS_EPREUVES,
   ...BUREAU_ENGINES,
+  ...SELECTION,
+  ...ETINCELLE_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

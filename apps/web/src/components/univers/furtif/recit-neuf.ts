@@ -1,13 +1,16 @@
-import type { BatailleView, ConseilView, ExamenView, IleView, ProfesseurView, SurvivantView, TraitreView, TraqueView, VolView } from "@p2/pedagogy/client";
+import type { BatailleView, ElitesView, ExamenView, IleView, ProfesseurView, SurvivantView, TraitreView, TraqueView, CasiersView } from "@p2/pedagogy/client";
 import type { universFr } from "@/i18n/univers";
 import type { MatchView } from "@/server/univers/service";
 
 type T = (typeof universFr)["f"];
 type Ev = MatchView["log"][number]["events"][number];
 
+/** Le nom d'un siège ; le sien est suivi de « toi », sinon le joueur ne sait pas qu'on parle de lui. */
+export const nameOf = (v: MatchView, t: T, i?: number): string => { const s = i === undefined ? undefined : v.seats[i]; return s ? (i === v.me ? `${s.short} (${t.play.you.toLowerCase()})` : s.short) : ""; };
+
 /** Le récit des neuf derniers modes, fait par fait. `null` : la scène le montre assez. */
 export function tellNeuf(v: MatchView, x: Ev, t: T): string | null {
-  const n = t.neuf, e = n.ev, name = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? ""), a = name(x.s), b = name(x.o), k = x.t ?? 0, q = x.n ?? 0, own = x.s === v.me && v.me !== null, team = (i: number) => t.lobby.team[i]!.toLowerCase();
+  const n = t.neuf, e = n.ev, name = (i?: number) => nameOf(v, t, i), a = name(x.s), b = name(x.o), k = x.t ?? 0, q = x.n ?? 0, own = x.s === v.me && v.me !== null, team = (i: number) => t.lobby.team[i]!.toLowerCase();
   // une erreur ne lance rien et ne retire rien : c'est écrit tel quel
   if (x.k === "rate") return own ? e.missOwn : e.miss(a);
   switch (v.mode) {
@@ -32,7 +35,7 @@ export function tellNeuf(v: MatchView, x: Ev, t: T): string | null {
       case "tache": return e.tache(a, q); case "immobile": return e.immobile(a); case "chute": return e.chute(a); case "cape": return e.cape(a); case "cape-tombe": return e["cape-tombe"](a); case "tient": return e.tient(a); case "encre": return e.encre(a, b); case "souffle": return e.souffle(a, b); case "dernier": return e.dernier(a); case "gong": return e.gong; case "tous-tombes": return e["tous-tombes"]; case "resserre": return e.resserre;
     } return null;
     case "conseil-des-elites": {
-      const c = n.champion[(v.world as ConseilView).champions[k]?.code ?? "basalte"]![0]; if (!own && v.me !== null && !["battu", "sommet"].includes(x.k)) return null;
+      const c = n.champion[(v.world as ElitesView).champions[k]?.code ?? "basalte"]![0]; if (!own && v.me !== null && !["battu", "sommet"].includes(x.k)) return null;
       switch (x.k) { case "patience": return e.patience(a); case "contre": return e.contre(a, c, q); case "botte": return e.botte(a, c, q); case "copie": return e.copie2(a, c); case "pare": return e.pare(a, c); case "champion": return e.championMarque(c, a, q); case "repousse": return e.repousse(a, c); case "battu": return e.battu(a, c); case "sommet": return e.sommet(a); } return null;
     }
     case "vol-des-notes": switch (x.k) {
@@ -57,8 +60,8 @@ export function hudNeuf(v: MatchView, t: T): string[] {
     case "examen-impossible": { const w = v.world as ExamenView; return [`${h.note} ${w.note}/20`, ...(w.blank ? [h.blank(w.blank)] : [])]; }
     case "eleve-traitre": { const w = v.world as TraitreView; return [`${h.pieces} ${w.total}/${w.need}`, ...(w.vote ? [h.vote] : [])]; }
     case "dernier-survivant": { const w = v.world as SurvivantView; return [...(me === null || w.agents[me]!.out !== null ? [] : [`${h.lives} ${w.agents[me]!.lives}`]), h.left(w.left)]; }
-    case "conseil-des-elites": { const w = v.world as ConseilView, m = w.me; return !m ? [] : m.done ? [h.topped] : [h.champion(m.at + 1, w.champions.length), h.duel(m.mine, w.champions[m.at]!.goal, m.his, w.goal)]; }
-    case "vol-des-notes": { const w = v.world as VolView; return me === null ? [] : [`${h.locker} ${w.agents[me]!.total}`]; }
+    case "conseil-des-elites": { const w = v.world as ElitesView, m = w.me; return !m ? [] : m.done ? [h.topped] : [h.champion(m.at + 1, w.champions.length), h.duel(m.mine, w.champions[m.at]!.goal, m.his, w.goal)]; }
+    case "vol-des-notes": { const w = v.world as CasiersView; return me === null ? [] : [`${h.locker} ${w.agents[me]!.total}`]; }
     case "bataille-generale": { const w = v.world as BatailleView; return [`${h.fronts} ${w.held[w.team ?? 0]}/${w.sweep}`]; }
     default: return [];
   }

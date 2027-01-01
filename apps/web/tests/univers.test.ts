@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { randomBytes, randomUUID } from "node:crypto";
 import { asUser as asUserOn, type PrismaClient, type Tx } from "@p2/db";
-import { ENGINES, type generate, type CampsView, type CibleView, type ClassesView, type InfiltrationView, type MissionView, type DefensesView, type BatailleView, type ConseilView, type ExamenView, type IleView, type ProfesseurView, type SurvivantView, type TraitreView, type TraqueView, type VolView, MOVES, TOOLS, worth } from "@p2/pedagogy";
+import { ENGINES, type generate, type CampsView, type CibleView, type ClassesView, type InfiltrationView, type MissionView, type DefensesView, type BatailleView, type ElitesView, type ExamenView, type IleView, type ProfesseurView, type SurvivantView, type TraitreView, type TraqueView, type CasiersView, MOVES, TOOLS, worth } from "@p2/pedagogy";
 import { freshDb, levelId, makeReviewer, TEST_DB } from "./helpers";
 import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-referentiel";
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
@@ -66,8 +66,8 @@ function pick(v: V): unknown {
     case "examen-impossible": { const w = v.world as ExamenView, k = w.agents[me]!.knows, raw = w.parts.map((p, i) => ({ ...p, i })).filter((p) => p.cells < w.cells), left = w.parts.findIndex((p) => !p.full); return k !== null && raw.some((p) => p.i === k) ? { part: k } : raw.length ? { part: raw.sort((a, b) => a.cells - b.cells)[0]!.i } : left >= 0 ? { part: left } : { help: me ? 0 : 1 }; }
     case "eleve-traitre": { const w = v.world as TraitreView; return w.vote ? { blank: true } : { at: (w.round + me) % 3, ...(w.traitor && !w.agents[me]!.caught ? { sab: true } : {}) }; }
     case "dernier-survivant": { const w = v.world as SurvivantView; return w.agents[me]!.out === null ? { risk: w.round === 2 && !w.agents[me]!.coat ? 2 : 1 } : { aid: w.agents.findIndex((a) => a.out === null) }; }
-    case "conseil-des-elites": { const w = v.world as ConseilView, m = w.me!, code = w.champions[m.at]!.code; return { play: [...MOVES].filter((x) => code !== "miroir" || x !== m.last).sort((a, b) => worth(b, m.stance ?? "elan", m.set) - worth(a, m.stance ?? "elan", m.set))[0]! }; }
-    case "vol-des-notes": { const w = v.world as VolView, prey = w.rivals.filter((i) => !w.poorest.includes(i) && w.last !== i).flatMap((i) => w.agents[i]!.notes.map((n) => ({ from: i, note: n.id, value: n.value ?? 0 }))).sort((a, b) => b.value - a.value)[0]; return prey ? { from: prey.from, note: prey.note } : { lock: w.agents[me]!.notes.find((n) => !n.locked)!.id }; }
+    case "conseil-des-elites": { const w = v.world as ElitesView, m = w.me!, code = w.champions[m.at]!.code; return { play: [...MOVES].filter((x) => code !== "miroir" || x !== m.last).sort((a, b) => worth(b, m.stance ?? "elan", m.set) - worth(a, m.stance ?? "elan", m.set))[0]! }; }
+    case "vol-des-notes": { const w = v.world as CasiersView, prey = w.rivals.filter((i) => !w.poorest.includes(i) && w.last !== i).flatMap((i) => w.agents[i]!.notes.map((n) => ({ from: i, note: n.id, value: n.value ?? 0 }))).sort((a, b) => b.value - a.value)[0]; return prey ? { from: prey.from, note: prey.note } : { lock: w.agents[me]!.notes.find((n) => !n.locked)!.id }; }
     case "bataille-generale": { const w = v.world as BatailleView; return { at: (w.round + me) % 5, act: w.round % 4 === 3 ? "tenir" : "pousser" }; }
   }
 }
@@ -145,7 +145,7 @@ describe.each(MODES)("%s", (mode) => {
     if (mode === "les-defenses") expect((v.world as DefensesView).shields.every((x) => x.hp === x.max)).toBe(true);
     if (mode === "classe-contre-classe") expect((v.world as ClassesView).sides[v.seats[v.me!]!.team]!.flags).toBe(0);
     if (mode === "examen-impossible") expect((v.world as ExamenView).note).toBe(0); if (mode === "la-traque") expect((v.world as TraqueView).wheels).toBe(0); if (mode === "eleve-traitre" && !(v.world as TraitreView).traitor) expect((v.world as TraitreView).total).toBe(0);
-    if (mode === "conseil-des-elites") expect((v.world as ConseilView).climbs[v.me!]!.points).toBe(0); if (mode === "bataille-generale") expect((v.world as BatailleView).held[v.seats[v.me!]!.team]).toBe(0);
+    if (mode === "conseil-des-elites") expect((v.world as ElitesView).climbs[v.me!]!.points).toBe(0); if (mode === "bataille-generale") expect((v.world as BatailleView).held[v.seats[v.me!]!.team]).toBe(0);
     if (v.end!.mine) expect(v.end!.stars).toBeLessThan(3);
   }, 60_000);
   it("à deux élèves : même partie, manche fermée quand les deux ont répondu, coupure puis retour", async () => {

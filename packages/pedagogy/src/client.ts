@@ -24,8 +24,11 @@ export { FITS, STAGES, TOOLS } from "./univers/furtif/ile";
 export { SHOPS } from "./univers/furtif/traitre";
 export { MOVES, worth } from "./univers/furtif/conseil";
 export { ACTS, EDGE, FRONTS } from "./univers/furtif/bataille";
-export type { BatailleChoice, BatailleView, ConseilView, ExamenView, Front, IleView, Lane, Place, ProfesseurView, Shop, Stage, Stance, SurvivantView, Thrust, Tool, TraitreView, TraqueView, VolView } from "./univers";
+export type { BatailleChoice, BatailleView, ElitesView, ExamenView, Front, IleView, Lane, Place, ProfesseurView, Shop, Stage, Stance, SurvivantView, Thrust, Tool, TraitreView, TraqueView, CasiersView } from "./univers";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
+// La Sélection : portée des tirs, dessinée sous le doigt avant de tirer.
+export { SIDE, WALL, reach } from "./univers/selection/mur";
+export type { CentView, ClassementView, RoiView, PuitsView, EveilView, VolView, Talent, DoubleView, PacteView, LigueView, ContratView, CinqView, DernierView, Heat, GenieView, RevancheView, DeuxView, EgosView, PremiereView, Shot, TroisView } from "./univers/selection";
 export type { CampsView, CibleView, ClassesView, DefensesView, Ev, InfiltrationView, MissionKind, MissionView, Part, Room, AnswerShape } from "./univers";
 // Les Trois Épreuves
 export { GESTES, bat, type Geste } from "./univers/trois-epreuves/eliminatoires";
@@ -36,3 +39,6 @@ export { VOIES, type Notes, type Voie } from "./univers/trois-epreuves/promotion
 export type { EcritView, EliminatoiresView, ForetView, GuetView, LivraisonView, ParcheminsView, PiegesView, PromotionView, RelaisView, Signe, StrategieView, TournoiView, VoileView, Ligne } from "./univers";
 // Le Bureau des Ombres : listes, carte et vues, rangées sous un seul nom.
 export * as ombres from "./univers/bureau-des-ombres/client";
+// L'Âge de l'Étincelle : les vues seulement, les règles restent sur le serveur.
+export { chantierDe, type Cite } from "./univers/age-de-l-etincelle/etages";
+export type { CatastropheView, ChaineView, CivilisationView, CommerceView, ConseilView, EnergieView, EtincelleMode, GrandeInventionView, IndustrieView, MarcheView, RevolutionView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "./univers";

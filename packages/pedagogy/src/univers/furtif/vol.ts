@@ -20,7 +20,7 @@ type Note = { id: number; topic: number; value: number; tier: 0 | 1 | 2; /** Der
 type Agent = { notes: Note[]; robbed: number | null; right: number; thefts: number };
 export type VolState = { r: R; variant: string; base: Difficulty; round: number; rounds: number; topics: Topic[]; next: number; agents: Agent[]; offset: number };
 export type VolChoice = { from: number; note: number } | { lock: number } | { write: number };
-export type VolView = {
+export type CasiersView = {
   round: number; rounds: number; slots: number;
   /** Casiers à portée cette manche : dans une grande classe, le rang tourne. */ rivals: number[]; poorest: number[]; topics: { topic: string; subject: string }[];
   agents: { total: number | null; thefts: number; notes: { id: number; topic: number; value: number | null; tier: number; /** Visible seulement de son propriétaire. */ locked: boolean }[] }[];
@@ -37,7 +37,7 @@ function reach(s: VolState, i: number): number[] {
 }
 const may = (s: VolState, i: number, from: number) => from !== i && reach(s, i).includes(from) && s.agents[i]!.robbed !== from && !poorest(s).includes(from) && s.agents[from]!.notes.length > 0;
 
-export const vol: Engine<VolState, VolChoice, VolView, R> = {
+export const vol: Engine<VolState, VolChoice, CasiersView, R> = {
   rules: VolRules, variants: ["casiers", "carnets"], seats: { min: 3, max: 30, fill: 6 }, teams: 0,
   setup(o) {
     const r = new Rng(o.seed), topics = drawTopics(o.topics, 6, r), val = [o.rules.low, o.rules.mid, o.rules.high]; let next = 1;

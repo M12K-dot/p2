@@ -1,7 +1,7 @@
 import type { CampsView, CibleView, ClassesView, DefensesView, InfiltrationView, MissionView } from "@p2/pedagogy/client";
 import type { universFr } from "@/i18n/univers";
 import type { MatchView } from "@/server/univers/service";
-import { MINOR_NEUF, hudNeuf, tellNeuf } from "./recit-neuf";
+import { MINOR_NEUF, hudNeuf, nameOf, tellNeuf } from "./recit-neuf";
 
 type T = (typeof universFr)["f"];
 type Ev = MatchView["log"][number]["events"][number];
@@ -11,7 +11,7 @@ const TEAM = (t: T, i: number) => t.lobby.team[i]!.toLowerCase();
 
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function narrate(v: MatchView, events: Ev[], t: T): string[] {
-  const e = t.ev, name = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? ""), part = (i?: number) => { const w = v.world as CibleView; return t.act.parts[w.points[i ?? 0]?.part ?? ""] ?? ""; };
+  const e = t.ev, name = (i?: number) => nameOf(v, t, i), part = (i?: number) => { const w = v.world as CibleView; return t.act.parts[w.points[i ?? 0]?.part ?? ""] ?? ""; };
   const shield = (i?: number) => { const w = v.world as DefensesView; return v.subjects[w.shields[i ?? 0]?.subject ?? ""] ?? ""; };
   const line = (x: Ev): string | null => {
     const a = name(x.s), b = name(x.o), n = x.n ?? 0, k = x.t ?? 0;

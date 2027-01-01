@@ -1,7 +1,7 @@
 /** Les neuf derniers modes de La Classe Furtive : leur règle propre, et la même loi partout, une réponse ratée ne fait rien. */
 import { describe, expect, it } from "vitest";
 import { Rng } from "../src/rng";
-import { CHAMPIONS, FITS, PLACES, RuleError, STREETS, engineOf, holdBack, worth, type BatailleView, type ConseilView, type Engine, type ExamenView, type IleView, type Move, type ProfesseurView, type SurvivantView, type TraitreView, type TraqueView, type VolView } from "../src/univers";
+import { CHAMPIONS, FITS, PLACES, RuleError, STREETS, engineOf, holdBack, worth, type BatailleView, type ElitesView, type Engine, type ExamenView, type IleView, type Move, type ProfesseurView, type SurvivantView, type TraitreView, type TraqueView, type CasiersView } from "../src/univers";
 import { blocks, streetsOf, zoneOf, type TraqueState } from "../src/univers/furtif/traque";
 import type { ProfesseurState } from "../src/univers/furtif/professeur";
 import type { IleState } from "../src/univers/furtif/ile";
@@ -183,7 +183,7 @@ describe("Dernier Survivant", () => {
 });
 
 describe("Conseil des Élites", () => {
-  const e = E("conseil-des-elites"), W = (s: unknown, i = 0) => v<ConseilView>(e, s, i), at = (k: number, stance: string, more: object = {}) => { const s = start(e, 1) as ConseilState; Object.assign(s.climbs[0]!, { at: k, stance, ...more }); return s; };
+  const e = E("conseil-des-elites"), W = (s: unknown, i = 0) => v<ElitesView>(e, s, i), at = (k: number, stance: string, more: object = {}) => { const s = start(e, 1) as ConseilState; Object.assign(s.climbs[0]!, { at: k, stance, ...more }); return s; };
   it("chaque botte a sa réponse : la garde arrête la finesse, l'élan se retourne, la patience prépare", () => {
     expect(worth("finesse", "garde", false)).toBe(0); expect(worth("force", "garde", false)).toBe(2); expect(worth("finesse", "elan", false)).toBe(2); expect(worth("force", "repos", true)).toBe(4); expect(worth("patience", "repos", true)).toBe(0);
     for (let seed = 1; seed < 30; seed++) { const r = step(e, at(0, "elan"), [mv(0, { play: "finesse" })], seed); expect(kinds(r.events)).toContain("contre"); expect(W(r.state).me!.his).toBe(0); }
@@ -202,7 +202,7 @@ describe("Conseil des Élites", () => {
 });
 
 describe("Vol des Notes", () => {
-  const e = E("vol-des-notes"), W = (s: unknown, i: number | null = 0) => v<VolView>(e, s, i);
+  const e = E("vol-des-notes"), W = (s: unknown, i: number | null = 0) => v<CasiersView>(e, s, i);
   const rich = (s: VolState, i: number) => { s.agents[i]!.notes[0]!.value = 50; return s.agents[i]!.notes[0]!.id; };
   it("tout le monde part avec la même fortune, et le total ne change que par une écriture", () => {
     const s = start(e, 6) as VolState, sum = (x: unknown) => W(x, null).agents.reduce((n, a) => n + a.total!, 0); expect(new Set(W(s, null).agents.map((a) => a.total)).size).toBe(1); const id = rich(s, 1);
@@ -236,5 +236,29 @@ describe("Bataille Générale", () => {
   });
   it("brouillard : on ne voit que les fronts où son camp a envoyé quelqu'un, dans la vue comme dans le récit", () => {
     const s = start(e, 4, { variant: "brouillard" }), r = step(e, s, [mv(0, P(0)), mv(1, P(2))]), w = W(r.state); expect(w.fronts.map((f) => f.line !== null)).toEqual([true, false, false, false, false]); expect(W(r.state, 1).fronts[2]!.line).toBeGreaterThan(0); expect(r.events.filter((x) => x.t === 2 && (!x.to || x.to.includes(0)))).toEqual([]);
+  });
+});
+
+describe("Élève Traître : un traître se trahit par ce qu'il fait", () => {
+  const e = E("eleve-traitre");
+  /** Voix des guerriers contre l'élève traître, et sa part de victoires, selon ce qu'il ose. */
+  const measure = (sab: number) => {
+    let on = 0, all = 0, won = 0, games = 0;
+    for (let seed = 1; games < 250; seed++) {
+      let s = start(e, 6, { seed, pupils: [0] }) as TraitreState, out = null; if (!s.agents[0]!.traitor) continue;
+      const r = new Rng(seed), who = Array.from({ length: 6 }, (_, i) => ({ student: i === 0, real: i === 0, team: 0 })); games++;
+      while (!out) {
+        const vote = s.round % (s.work + 1) === 0, free = !s.agents[0]!.caught, moves = who.map((_, i) => { const c = e.check(s, i, !i && !vote && free ? { at: r.int(0, 2), ...(r.next() < sab ? { sab: true } : {}) } : e.bot(s, i, r)); return mv(i, c, e.demand(s, i, c) ? +(r.next() < (i ? 0.68 : 0.8)) : 1); });
+        if (vote && free) { all += 5; on += moves.filter((m) => (m.choice as { vote?: number }).vote === 0).length; }
+        const o = e.resolve(s, holdBack(e, s, moves, who).moves, r); s = o.state as TraitreState; out = o.outcome;
+      }
+      if (out.results[0]!.won) won++;
+    }
+    return { voix: on / all, gagne: won / games };
+  };
+  it("plus l'élève sabote, plus les guerriers le désignent ; et il garde ses chances", () => {
+    const always = measure(1), half = measure(0.5), never = measure(0);
+    expect(always.voix).toBeGreaterThan(0.7); expect(half.voix).toBeGreaterThan(0.35); expect(never.voix).toBeLessThan(0.25); expect(half.voix).toBeGreaterThan(never.voix + 0.15);
+    expect(half.gagne).toBeGreaterThan(0.25); expect(half.gagne).toBeLessThan(0.6);
   });
 });

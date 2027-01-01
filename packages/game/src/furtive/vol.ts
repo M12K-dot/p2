@@ -1,4 +1,4 @@
-import type { VolView } from "@p2/pedagogy/client";
+import type { CasiersView } from "@p2/pedagogy/client";
 import { HAND, PADLOCK, SLIP, lockerSvg } from "./decor2";
 import { PAPER as P } from "./paper";
 import type { Art } from "./stage";
@@ -10,11 +10,11 @@ const HUES = [P.rouge, P.jade, P.ocre, P.prune, "#8a5a9c", "#c9622a"], TIERS = [
 /** Vol des Notes : un couloir de casiers ouverts, les notes accrochées dedans, son propre casier en bas. */
 export class LockersScene extends SecondScene {
   private crew = new Map<number, Spot>(); private slips = new Map<number, { x: number; y: number; parts: { setVisible(v: boolean): unknown }[] }>(); private own: Spot = { x: 0, y: 0 };
-  private get w() { return this.m.world as VolView; }
+  private get w() { return this.m.world as CasiersView; }
   protected override background() { return "#2d6f83"; }
   protected art(): Art { return { ...this.heads(), cadenas: PADLOCK, main: HAND, ...Object.fromEntries(HUES.map((h, i) => [`casier-${i}`, lockerSvg(h, true)])), ...Object.fromEntries(TIERS.map((h, i) => [`note-${i}`, SLIP(h)])) }; }
   private get u() { return Math.min(this.W / 390, this.H / 330, 1.9); }
-  private slip(n: VolView["agents"][number]["notes"][number], x: number, y: number, w: number, on: boolean, room: number, label = true) {
+  private slip(n: CasiersView["agents"][number]["notes"][number], x: number, y: number, w: number, on: boolean, room: number, label = true) {
     const i = this.img(`note-${n.tier}`, x, y, w / 40).setDepth(220).setAngle(((n.id * 7) % 9) - 4); const parts: { setVisible(v: boolean): unknown }[] = [i]; this.slips.set(n.id, { x, y, parts }); if (on) this.quad(x - w * 0.62, y - w * 0.68, w * 1.24, w * 1.36, P.encre, 2).setDepth(215);
     parts.push(this.text(x - w * 0.02, y - w * 0.14, n.value === null ? "?" : String(n.value), w * 0.44, n.tier === 2 ? P.blanc : P.encre).setDepth(222)); if (label) parts.push(this.text(x, y + w * 0.76, this.sub(this.w.topics[n.topic]!.subject), Math.max(8.5, w * 0.3), P.blanc, { w: room - 3 }).setDepth(223)); if (n.locked) this.img("cadenas", x + w * 0.42, y - w * 0.42, w / 62).setDepth(226);
   }
@@ -37,7 +37,7 @@ export class LockersScene extends SecondScene {
     const step = (W - x0 - 14 * u) / w.slots; for (let j = 0; j < w.slots; j++) { const x = x0 + step * (j + 0.5), q = a.notes[j]; if (q) { const on = pick?.lock === q.id; this.slip(q, x, y - 9 * u, Math.min(34 * u, step * 0.76), on, step); if (!q.locked) this.hot(x, y, step, foot, { lock: q.id }); if (on) this.img("cadenas", x, y - 6 * u, 0.7 * u).setDepth(300); } else { const g = this.add.graphics().setDepth(152); g.lineStyle(2, 0xfff8e8, 0.35); g.strokeRect(x - step * 0.32, y - 27 * u, step * 0.64, 38 * u); this.text(x, y - 8 * u, "+", 17 * u, P.blanc).setDepth(153).setAlpha(pick?.write !== undefined && j === a.notes.length ? 1 : 0.4); } }
   }
   protected async tell(ev: SceneEvent[], next: SceneModel) {
-    const u = this.u, W = this.W, H = this.H, w = this.w, to = next.world as VolView, at = (s: number): Spot => this.crew.get(s) ?? { x: s % 2 ? W + 20 : -20, y: H * 0.4 }, mine = this.m.me;
+    const u = this.u, W = this.W, H = this.H, w = this.w, to = next.world as CasiersView, at = (s: number): Spot => this.crew.get(s) ?? { x: s % 2 ? W + 20 : -20, y: H * 0.4 }, mine = this.m.me;
     await this.misses(ev, at);
     if (ev.some((e) => e.k === "cadenas")) { this.o.sound("tampon"); const c = this.img("cadenas", this.own.x, this.own.y - 60 * u, 1.1 * u).setDepth(620); await this.move(c, { y: this.own.y - 6 * u }, 320, "Bounce.easeOut"); await this.wait(200); }
     await this.each(ev.filter((e) => e.k === "bloque"), async (e) => { const a = at(e.s!), b = at(e.o!), h = this.img("main", a.x, a.y, 0.7 * u).setDepth(610); await this.move(h, { x: b.x + 22 * u, y: b.y + 26 * u }, 300, "Quad.easeIn"); this.o.sound("ressort"); this.img("cadenas", b.x + 26 * u, b.y + 26 * u, 0.9 * u).setDepth(620); this.sign(e, b.x + 20 * u, b.y, "x", P.rouge); await this.move(h, { x: a.x, y: a.y }, 300); h.destroy(); }, 240);

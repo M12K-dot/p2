@@ -53,7 +53,7 @@ export type Config = z.infer<typeof Config>;
 
 type Log = { turn: number; events: Ev[] };
 /** Tout ce que le navigateur ne doit pas savoir. `skill` : niveau de chaque guerrier. */
-type Secret = { engine: unknown; topics: Topic[]; skill: number[]; misses: number[]; away: boolean[]; log: Log[]; signals: { seat: number; key: number; turn: number }[]; turnAt: string; outcome: Outcome | null };
+type Secret = { engine: unknown; topics: Topic[]; skill: number[]; misses: number[]; away: boolean[]; log: Log[]; signals: { seat: number; key: number; turn: number }[]; turnAt: string; outcome: Outcome | null; /** Monde partagé que cette partie agrandira. */ world?: World };
 type MatchRow = Prisma.MatchGetPayload<{ include: { mode: { include: { universe: true } }; seats: true } }>;
 const FULL = { mode: { include: { universe: true } }, seats: { orderBy: { position: "asc" as const } } };
 
@@ -242,7 +242,8 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   if (!version) throw new Error(`règles absentes : ${m.mode.code} v${m.modeVersion}`);
   const people = m.seats, seats = people.map((s, position) => ({ id: s.id, position, team: s.team }));
   // seul, on joue aux modes qui le permettent sans compagnon ; à plusieurs, on complète jusqu'au nombre conseillé
-  let free = Math.max(0, Math.min(e.seats.max, Math.max(e.seats.min, e.seats.fill)) - people.length);
+  // un mode peut demander un nombre de places précis (par paires, par huit) : c'est alors lui qui compte
+  let free = Math.max(0, Math.min(e.seats.max, e.room?.(people.length) ?? Math.max(e.seats.min, e.seats.fill)) - people.length);
   const size = (t: number) => seats.filter((s) => s.team === t).length;
   // des équipes de `by`, par ordre des sièges : la dernière se complète aussi
   if (e.by) free = Math.min(e.seats.max, Math.ceil((people.length + free) / e.by) * e.by) - people.length;
@@ -252,14 +253,25 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   for (const s of seats) if (s.id && people[s.position]!.position !== s.position) await tx.matchSeat.update({ where: { id: s.id }, data: { position: s.position } });
   if (extra.length) await tx.matchSeat.createMany({ data: extra.map((x) => ({ ...x, matchId: m.id })) });
 
-  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses");
+  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || !!e.shapes);
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week });
-  const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
+  const home: World | null = e.shared && m.academicLevelId ? { modeId: m.modeId, academicLevelId: m.academicLevelId, season: e.shared.season(week) } : null;
+  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}), ...(home ? { world: await readWorld(tx, home) } : {}) });
+  const s: Secret = { ...(home ? { world: home } : {}), engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
 const deadline = (m: { access: string }, present: number, c: Config, now: Date) => (c.seconds && (present > 1 || (m.access === "CLASS" && present > 0)) ? new Date(now.getTime() + c.seconds * 1000) : null);
+
+/** Le monde partagé d'un mode : un par niveau et par saison. */
+type World = { modeId: string; academicLevelId: string; season: number };
+const readWorld = async (tx: Tx, w: World): Promise<unknown> => (await tx.sharedWorld.findUnique({ where: { modeId_academicLevelId_season: w }, select: { state: true } }))?.state ?? null;
+/** Une partie finie y laisse ce qu'elle a bâti, une seule fois, à la suite des autres. */
+async function leaveInWorld(tx: Tx, w: World, gift: unknown, add: (world: unknown, gift: unknown) => unknown): Promise<void> {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`monde:${w.modeId}:${w.academicLevelId}:${w.season}`}))::text`;
+  const state = add(await readWorld(tx, w), gift) as Json;
+  await tx.sharedWorld.upsert({ where: { modeId_academicLevelId_season: w }, create: { ...w, state, matches: 1 }, update: { state, matches: { increment: 1 } } });
+}
 
 /** Les sujets de la partie : les chapitres d'un même niveau, ou les matières communes de plusieurs. */
 async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: boolean): Promise<Topic[]> {
@@ -270,6 +282,13 @@ async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: bool
   // ce que tous ont à leur programme ; à défaut, ce que le premier a
   const [first = [], ...rest] = all, shared = first.filter((t) => rest.every((ts) => ts.some((x) => x.id === t.id)));
   return shared.length ? shared : first;
+}
+
+/** Les sujets où les élèves assis se sont trompés le plus ces trente derniers jours : de quoi prendre sa revanche. */
+async function missedTopics(tx: Tx, students: string[], topics: readonly Topic[], now: Date): Promise<string[]> {
+  const rows = await tx.exerciseAttempt.findMany({ where: { studentId: { in: students }, isCorrect: false, createdAt: { gte: new Date(now.getTime() - 30 * 86_400_000) } }, orderBy: { createdAt: "desc" }, take: 200, select: { exercise: { select: { chapterId: true, chapter: { select: { subject: { select: { code: true } } } } } } } });
+  const n = new Map<string, number>(); for (const { exercise: x } of rows) for (const id of [`c:${x.chapterId}`, `s:${x.chapter?.subject.code}`]) n.set(id, (n.get(id) ?? 0) + 1);
+  return topics.map((t) => t.id).filter((id) => n.has(id)).sort((a, b) => n.get(b)! - n.get(a)! || a.localeCompare(b));
 }
 
 // ───────── horloge ─────────
@@ -317,6 +336,7 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
   s.signals = s.signals.filter((x) => x.turn >= m.turn);
   if (out.outcome) {
     for (const r of out.outcome.results) await tx.matchSeat.update({ where: { id: m.seats[r.seat]!.id }, data: { won: r.won, rank: r.rank, score: r.score, stars: r.stars } });
+    if (s.world && e.shared) await leaveInWorld(tx, s.world, e.shared.gift(s.engine), e.shared.add);
     await save(tx, id, s, { status: "FINISHED", finishedAt: now, turnEndsAt: null, code: null });
     return false;
   }
@@ -343,7 +363,23 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "pas-dans-le-sac": ["Cet outil n'est pas dans le sac.", "That tool isn't in the bag."], "outil-inutile": ["Cet outil ne sert à rien ici.", "That tool is no use here."], "deja-souffle": ["Quelqu'un lui a déjà soufflé.", "Someone has already whispered to them."], "partie-finie": ["Cette partie est finie et relue.", "That part is finished and proofread."],
   "deja-juge": ["L'assemblée l'a déjà jugé.", "The assembly has already judged them."], "deja-tombe": ["Cet agent est déjà tombé.", "That agent has already fallen."], "deja-cape": ["Tu as déjà une cape.", "You already have a cape."],
   "deja-cadenas": ["Cette note a déjà un cadenas.", "That note already has a padlock."], "casier-plein": ["Ton casier est plein.", "Your locker is full."], "deja-vole": ["Tu viens de voler cette personne : change de casier.", "You have just robbed that person: pick another locker."], "plus-pauvre": ["On ne vole pas le casier le plus pauvre.", "Nobody robs the poorest locker."],
+  "hors-de-portee": ["Cette personne s'est éloignée : vise quelqu'un d'autre.", "That player stepped back: aim at someone else."], "deja-sorti": ["Cette personne est déjà sortie.", "That player is already out."],
+  "action-pas-prete": ["Toute ton équipe doit toucher le ballon avant de tirer.", "Your whole team must touch the ball before shooting."], "pas-un-partenaire": ["Passe à quelqu'un de ton équipe.", "Pass to someone on your team."], "pas-un-adversaire": ["Marque quelqu'un de l'autre équipe.", "Mark someone on the other team."],
+  "pas-battu": ["Choisis quelqu'un que ton équipe vient de battre.", "Pick someone your team has just beaten."], "carte-usee": ["Tu as déjà trop imposé cette matière.", "You have used that subject too many times."], "plus-de-nerf": ["Il te reste trop peu de cran pour miser autant.", "You don't have enough nerve left for that stake."],
+  "au-dessus": ["Cette personne est plus haut que toi, ou déjà sortie.", "That player is higher than you, or already out."], "deja-ancre": ["Tu as déjà une ancre ici.", "You already have an anchor here."], "souffle-plein": ["Tu as déjà tout ton souffle.", "You already have all your breath."], "plus-de-pause": ["Tu n'as plus de pause.", "You have no rests left."], "sans-filet": ["Sans filet : on monte, c'est tout.", "No net: you can only go up."],
+  "pas-ta-technique": ["Tu n'as pas cette technique.", "You don't have that technique."], "deja-servie": ["Cette technique a déjà servi dans ce match.", "You have already used that technique this match."], "deja-allies": ["Vous étiez alliés juste avant : choisis quelqu'un d'autre.", "You were allies just before: choose someone else."],
+  "trop-cher": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."], "deja-aligne": ["Cette recrue a déjà joué : choisis-en une autre.", "That recruit has already played: choose another."], "plus-d-essai": ["Tu as utilisé tes essais. Il reste les faces du masque.", "You have used your attempts. The faces of the mask are left."], "face-lisse": ["Rien n'accroche sur cette face : choisis-en une autre.", "Nothing grips on that face: choose another."], "notion-fermee": ["Cette notion n'est pas à jouer maintenant.", "That topic isn't in play right now."],
+  "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
   ...REFUS_EPREUVES,
+  // L'Âge de l'Étincelle
+  "manque-materiaux": ["Il manque encore des matériaux pour bâtir.", "Some materials are still missing to build."], "geste-fait": ["Ce geste est déjà fait.", "This step is already done."], "carnet-lu": ["Tu as déjà lu tout le carnet.", "You have already read the whole notebook."],
+  "trop-loin-a-pied": ["C'est trop loin pour cette manche.", "That's too far for this round."], epuise: ["Ce terrain est épuisé.", "This field has run out."], "troc-impossible": ["Ce troc n'est pas possible maintenant.", "That trade isn't possible right now."],
+  "rien-a-enseigner": ["Découvre d'abord quelque chose, puis tu pourras l'enseigner.", "Discover something first, then you can teach it."], "branche-fermee": ["Cette découverte n'est pas encore à ta portée.", "This discovery isn't within your reach yet."], "deja-reglee": ["Cette machine est déjà bien réglée.", "This machine is already well tuned."], "reserve-vide": ["Ce poste n'a rien à travailler pour l'instant.", "This station has nothing to work on for now."], "reserve-pleine": ["Il n'y a plus de place derrière ce poste.", "There is no room left behind this station."],
+  "manque-biens": ["Il te manque des biens pour cet étage.", "You are missing goods for this floor."], "vote-pour-soi": ["Vote pour un autre projet que le tien.", "Vote for a project other than your own."], "pilier-en-doute": ["Cette colonne est en doute : réponds d'abord.", "This column is in doubt: answer it first."], "aucun-doute": ["Personne n'a mis cette colonne en doute.", "Nobody has questioned this column."], "doute-impossible": ["On ne peut pas douter de cette colonne maintenant.", "This column can't be questioned right now."],
+  "batiment-tombe": ["Ce bâtiment est déjà tombé.", "This building has already fallen."], "deja-intact": ["Ce bâtiment n'a rien à réparer.", "This building has nothing to repair."], "deja-vide": ["Les gens sont déjà à l'abri.", "People are already sheltered."], "filtre-au-mieux": ["Ton filtre est déjà au mieux.", "Your filter is already at its best."],
+  "sans-plan": ["Il te faut d'abord le plan de cette invention.", "You need this invention's plan first."], "plan-deja-la": ["Tu as déjà ce plan.", "You already have this plan."], "plan-inconnu": ["Personne n'a encore dessiné ce plan.", "Nobody has drawn this plan yet."], "pas-assez-de-jetons": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."],
+  "moral-au-mieux": ["Le moral est déjà au mieux.", "Morale is already at its best."], "quartier-fini": ["Ce quartier est fini. Choisis-en un autre.", "This district is finished. Pick another one."],
+  "sac-incomplet": ["Remplis toutes les places du sac avant de partir.", "Fill every place in the bag before leaving."], "trop-de-fumee": ["Trop de fumée : laisse la centrale se reposer.", "Too much smoke: let the coal plant rest."], "lac-vide": ["Le lac est vide : attends la pluie.", "The lake is empty: wait for rain."],
 };
 
 /** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */
@@ -378,9 +414,12 @@ export async function choose(userId: string, id: string, turn: number, raw: unkn
     let choice: unknown, demand; try { choice = e.check(s.engine, seat, raw); demand = e.demand(s.engine, seat, choice); } catch (x) { return refuse(x, lang); }
     let question: Question | null = null;
     if (demand) {
-      // une question commune à l'équipe : même graine, et ce que toute la partie a déjà vu
+      // `same` : le même exercice toute la partie, les mêmes nombres pour tous à cette manche.
+      // `shared` : une question commune à l'équipe, même graine, et ce que toute la partie a déjà vu
       const common = demand.shared, used = (await tx.matchTurn.findMany({ where: common ? { matchId: id, turn: { lt: turn } } : { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
-      question = drawQuestion(await poolFor(tx, userId, st), Basket.parse(m.basket), demand, s.topics, common ? arenaSeed(m.seed, "question", turn, common) : arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
+      const pool = await poolFor(tx, userId, st), basket = Basket.parse(m.basket);
+      question = demand.same ? { ...drawQuestion(pool, basket, demand, s.topics, arenaSeed(m.seed, "commune", demand.same), []), seed: arenaSeed(m.seed, "commune", demand.same, turn) }
+        : drawQuestion(pool, basket, demand, s.topics, common ? arenaSeed(m.seed, "question", turn, common) : arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
       if (demand.copy !== undefined) question = withCopy(question, demand.copy, lang);
     }
     await tx.matchTurn.create({ data: { matchId: id, seatId: m.seats[seat]!.id, studentId: userId, turn, choice: choice as Json, ...(question ? { question: question as unknown as Json } : { answeredAt: now }), createdAt: now } });

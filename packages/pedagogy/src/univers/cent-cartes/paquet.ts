@@ -87,7 +87,7 @@ export function heurte(a: Paire, b: Paire): boolean {
   const va = valeur(a.carte), vb = valeur(b.carte); return va !== null && vb !== null && Math.abs(va - vb) < 1e-9;
 }
 /** La même chose entre deux feuilles : là, une réponse contenue dans l'autre suffit à semer le doute. */
-const doute = (a: Paire, b: Paire) => { if (heurte(a, b)) return true; const [x, y] = [` ${plat(a.carte)} `, ` ${plat(b.carte)} `]; return (x.length > 5 && y.includes(x)) || (y.length > 5 && x.includes(y)); };
+export const doute = (a: Paire, b: Paire) => { if (heurte(a, b)) return true; const [x, y] = [` ${plat(a.carte)} `, ` ${plat(b.carte)} `]; return (x.length > 5 && y.includes(x)) || (y.length > 5 && x.includes(y)); };
 
 const VF = /^(vrai|faux|true|false|oui|non|yes|no)$/i;
 /** Ce qu'un besoin compte : des lectures différentes, des suites, des tris, des familles à relier. */

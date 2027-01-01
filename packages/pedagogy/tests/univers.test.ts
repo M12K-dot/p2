@@ -3,12 +3,12 @@ import { Rng } from "../src/rng";
 import { ENGINES, MISSIONS, RuleError, SHAPES, UNIVERSES, drawTopics, engineOf, holdBack, type CampsView, type CibleView, type ClassesView, type DefensesView, type Engine, type InfiltrationView, type MissionView, type Move } from "../src/univers";
 import { route, type InfiltrationState } from "../src/univers/infiltration";
 import { nextTo, steps } from "../src/univers/mission";
-import { TOPICS, play } from "./univers-sim";
+import { TOPICS, avecPaquet, play } from "./univers-sim";
 
 const E = (m: string) => engineOf("classe-furtive", m)!;
 const seats = (n: number, teams = false) => Array.from({ length: n }, (_, i) => ({ bot: false, skill: 0, team: teams ? i % 2 : 0 }));
 const start = (e: Engine, n: number, o: { seed?: number; variant?: string; short?: boolean; rules?: object } = {}) =>
-  e.setup({ seed: o.seed ?? 5, seats: seats(n, e.teams === 2), topics: TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: 2, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: 1 });
+  e.setup({ seed: o.seed ?? 5, seats: seats(n, e.teams === 2), topics: TOPICS, rules: e.rules.parse(o.rules ?? {}), difficulty: 2, variant: o.variant ?? e.variants[0]!, short: o.short ?? false, week: 1, ...avecPaquet(e, { seed: o.seed ?? 5, seats: n, difficulty: 2, short: o.short, rules: o.rules }) });
 const mv = (seat: number, choice: unknown, score = 1): Move<unknown> => ({ seat, choice, score, strength: score });
 const step = (e: Engine, s: unknown, moves: Move<unknown>[]) => e.resolve(s, moves, new Rng(9));
 const kinds = (ev: { k: string }[]) => ev.map((x) => x.k);

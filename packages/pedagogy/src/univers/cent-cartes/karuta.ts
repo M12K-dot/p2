@@ -1,7 +1,7 @@
 import { RuleError } from "../moteur";
 import { bilan, defiToucher, entier, hasard, jeu, manches, piocher, rang, reg, z, type Coup, type Socle } from "./commun";
 import type { Defi } from "./defis";
-import { clePose, type Pose } from "./paquet";
+import { clePose, doute, type Pose } from "./paquet";
 
 export const PAR_NATTE = 10;
 const Rules = z.object({ ...manches(9, 6), mats: reg(2, 10, 10), shortMats: reg(2, 10, 5), reads: reg(1, 4, 3) });
@@ -22,7 +22,12 @@ export const karuta = jeu<S, C, KarutaView, R>({
     return { ...s, equipe: o.seats.map((x) => x.team), nattes, a: nattes.map((l) => l.map(() => -1)), prises: o.seats.map(() => 0) };
   },
   check(s, _i, raw) { const natte = entier(raw, "natte", 0, s.nattes.length - 1); if (!reste(s, natte).length) throw new RuleError("natte-vide"); return { natte }; },
-  defi(s, _i, c): Defi { const r = hasard(s, "natte", c.natte), l = reste(s, c.natte), lues = r.shuffle(l).slice(0, s.rules.reads), poses = l.map((j) => s.nattes[c.natte]![j]!), cibles = lues.map((j) => s.nattes[c.natte]![j]!); return { ...defiToucher(s, r, cibles, cibles.length, { melange: false }), table: poses.map((x) => x.carte), attendu: lues.map((j) => l.indexOf(j)) }; },
+  defi(s, _i, c): Defi {
+    const r = hasard(s, "natte", c.natte), ici = s.nattes[c.natte]!, l = reste(s, c.natte), cibles = r.shuffle(l).slice(0, s.rules.reads).map((j) => ici[j]!), table = l.map((j) => ici[j]!);
+    // une natte presque vide se complète de cartes d'une autre natte : la dernière carte se mérite aussi
+    for (const x of r.shuffle(s.nattes.flatMap((n, k) => (k === c.natte ? [] : n)))) { if (table.length >= 5) break; if (!table.some((y) => doute(x, y))) table.push(x); }
+    const pose = l.length < 5 ? r.shuffle(table) : table; return { ...defiToucher(s, r, cibles, cibles.length, { melange: false }), table: pose.map((x) => x.carte), attendu: cibles.map((x) => pose.indexOf(x)) };
+  },
   bot: (s, i, r) => { const l = rang(s.nattes.length).filter((k) => reste(s, k).length).sort((a, b) => reste(s, b).length - reste(s, a).length); return { natte: r.next() < 0.7 ? l[(i >> 1) % l.length]! : r.pick(l) }; },
   joue(s, coups, _r, ev) {
     const avant = s.a.map((_, k) => reste(s, k)), pris = new Map<number, number>();
@@ -33,7 +38,7 @@ export const karuta = jeu<S, C, KarutaView, R>({
       for (let q = 0; q < n; q++) {
         const ont: Coup<C>[] = ici.filter((c) => c.justes[q] && !(s.bots[c.s] && q >= plafond)); if (!ont.length) continue;
         // posé : entre deux réussites, la carte va au camp qui en a le moins ; sinon au plus vif
-        const g = [...ont].sort((a, b) => Number(s.bots[a.s]) - Number(s.bots[b.s]) || (s.calme ? total(s, s.equipe[a.s]!) - total(s, s.equipe[b.s]!) : a.ms * (a.x < 1 ? 1.5 : 1) - b.ms * (b.x < 1 ? 1.5 : 1)) || a.s - b.s)[0]!, j = avant[k]![ici[0]!.defi!.attendu[q]!]!;
+        const g = [...ont].sort((a, b) => Number(s.bots[a.s]) - Number(s.bots[b.s]) || (s.calme ? total(s, s.equipe[a.s]!) - total(s, s.equipe[b.s]!) : a.ms * (a.x < 1 ? 1.5 : 1) - b.ms * (b.x < 1 ? 1.5 : 1)) || a.s - b.s)[0]!, defi = ici[0]!.defi!, j = s.nattes[k]!.findIndex((x) => x.carte === defi.table[defi.attendu[q]!]);
         s.a[k]![j] = s.equipe[g.s]!; s.prises[g.s]!++; pris.set(g.s, (pris.get(g.s) ?? 0) + 1);
         for (const c of ont) if (c !== g && s.equipe[c.s] !== s.equipe[g.s]) ev.push({ k: "devance", s: c.s, o: g.s, t: k });
       }

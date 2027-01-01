@@ -1,4 +1,4 @@
-/** Le Grand Plateau : ce qu'on répond quand un choix n'est pas permis. Français, anglais. */
+/** Le Grand Plateau : ce qu'on répond quand un choix n'est pas permis. Français, anglais. Tous les univers partagent une seule table : un code n'est ici que s'il n'est à personne d'autre (`invalide` est le refus général de tous, il garde la phrase commune). */
 export const REFUS_PLATEAU: Record<string, [string, string]> = {
   "case-prise": ["Cette case est déjà prise.", "That cell is already taken."],
   "trop-loin-des-tiennes": ["Pose à côté de tes pierres.", "Place next to your own stones."],
@@ -23,5 +23,4 @@ export const REFUS_PLATEAU: Record<string, [string, string]> = {
   "deja-gardee": ["Cette province est déjà gardée.", "That province is already guarded."],
   "main-impossible": ["Tends la main à un autre camp.", "Offer your hand to another side."],
   "deja-traite": ["Un traité vous lie déjà.", "A treaty already binds you."],
-  invalide: ["Ce coup n'existe pas.", "That move doesn't exist."],
 };

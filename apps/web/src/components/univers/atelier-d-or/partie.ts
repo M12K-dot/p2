@@ -17,6 +17,8 @@ import type { StageRef } from "./stage";
 
 export type Outcome = { verdict: Verdict; solution: string[]; review: Review };
 export type Notice = { tone: "attention" | "erreur"; text: string } | null;
+/** La manche et l'étape : un choix ne vaut que pour elles. */
+const stampOf = (v: MatchView) => `${v.turn}/${v.step === "answer"}`;
 const lastTurn = (v: MatchView) => v.log.at(-1)?.turn ?? 0;
 type Seen = { ok: true; view: MatchView } | { ok: false; error: string; reload?: boolean };
 
@@ -24,7 +26,7 @@ type Seen = { ok: true; view: MatchView } | { ok: false; error: string; reload?:
 export function usePartie(initial: MatchView, back: string) {
   const t = useA(), lang = useLocale(), tp = useT().player, a = useAmbiance(), router = useRouter(), [pending, go] = useTransition();
   const [v, setV] = useState(initial), [told, setTold] = useState(() => lastTurn(initial)), [busy, setBusy] = useState(false), [report, setReport] = useState<string[]>([]);
-  const [draft, setDraft] = useState<Draft>(() => fresh(initial)), [question, setQuestion] = useState(initial.question), [values, setValues] = useState(() => initialValues(initial.question)), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [held, setHeld] = useState<{ stamp: string; d: Draft }>(() => ({ stamp: stampOf(initial), d: fresh(initial) })), [question, setQuestion] = useState(initial.question), [values, setValues] = useState(() => initialValues(initial.question)), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notice, setNotice] = useState<Notice>(null), [lost, setLost] = useState(false), [counting, setCounting] = useState(initial.status === "PLAYING" && initial.turn === 1 && initial.step === "choose");
   const stage = useRef<StageRef>(null), ver = useRef(initial.version), polls = useRef(0), sending = useRef(false), was = useRef(initial.status), shown = useRef(initial);
 
@@ -35,8 +37,11 @@ export function usePartie(initial: MatchView, back: string) {
     was.current = n.status; setV(n); setLost(false);
   }, []);
   // nouvelle manche ou nouvelle question : choix propre, jamais pendant une correction
-  const stamp = `${v.turn}/${v.step === "answer"}`;
-  useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); setDraft((d) => fresh(v, d ?? {})); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stamp = stampOf(v);
+  // le choix suit la manche dès le premier rendu : un reste de la manche d'avant ne s'affiche jamais sur la nouvelle
+  const draft = useMemo(() => (held.stamp === stamp ? held.d : fresh(v, held.d)), [held, stamp]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setDraft = (d: Draft) => setHeld({ stamp, d });
+  useEffect(() => { if (outcome) return; setQuestion(v.question); setValues(initialValues(v.question)); setHints(0); setNotice(null); }, [stamp, outcome === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const model = useMemo((): AtelierModel => ({ mode: v.mode, world: v.world, seats: sceneSeats(v), me: v.me, can: v.step === "choose" && !busy, pick: v.step === "choose" ? draft : (v.choice as Draft | null), subjects: Object.fromEntries(Object.entries(v.subjects).map(([k, n]) => [k, shortSubject(k, n, lang)])), mots: t.mots }), [v, draft, busy, t, lang]);
   const behind = lastTurn(v) > told, hold = behind || busy;
@@ -88,7 +93,7 @@ export function usePartie(initial: MatchView, back: string) {
   return {
     t, a, v, head: hold ? shown.current : v, model, hold, behind, busy, pending, report, draft, question, values, setValues, hints, outcome, notice, lost, counting, stage, stamp,
     asking: !!question && (v.step === "answer" || !!outcome) && !busy, done: v.status === "FINISHED" && !behind && !busy && !outcome,
-    hint: () => setHints((h) => h + 1), set: (d: Draft) => { a.play("pose"); setDraft(d); }, touch: (c: Draft) => setDraft((d) => merge(v, d, c)), next: () => setOutcome(null), counted: () => setCounting(false), poll, send,
+    hint: () => setHints((h) => h + 1), set: (d: Draft) => { a.play("pose"); setDraft(d); }, touch: (c: Draft) => setHeld((h) => ({ stamp, d: merge(v, h.stamp === stamp ? h.d : fresh(v, h.d), c) })), next: () => setOutcome(null), counted: () => setCounting(false), poll, send,
     confirm: () => run(() => chooseAction(v.id, v.turn, outgoing(v, draft))), start: () => run(() => startMatchAction(v.id)), swap: () => run(() => switchTeamAction(v.id)), signal: (k: number) => run(() => signalAction(v.id, v.turn, k)),
     leave: () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(back); }),
   };

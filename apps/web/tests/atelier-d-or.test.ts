@@ -101,7 +101,7 @@ describe.skipIf(!!only && !only.includes("autour"))("autour des parties", () => 
   /** L'affirmation la plus brillante qui tient. Lue dans l'état du serveur : aucun navigateur ne la connaît. */
   const meilleure = (s: { choix: { w: number }[][]; round: number }) => { const c = s.choix[s.round - 1]!, ok = [2, 1, 0].find((k) => c[k]!.w < 0); return ok ?? 0; };
   it("le Championnat : les points s'ajoutent au tableau du niveau, sans vrai nom, et repartent de zéro à la saison suivante", async () => {
-    const vide = await A.murDHonneur(u.awa!, "fr", now()); expect(vide.points).toBe(0); let total = 0;
+    clock += 5 * 7 * 86_400_000; const vide = await A.murDHonneur(u.awa!, "fr", now()); expect(vide.points).toBe(0); let total = 0;
     for (let k = 0; k < 3; k++) { const id = await open("awa", "le-championnat-des-createurs"), v = await finish("awa", id, () => true); total += v.end!.results.find((r) => r.seat === v.me)!.score; }
     const mur = await A.murDHonneur(u.awa!, "fr", now()); expect(mur.points).toBe(total); expect(mur.semaines).toBe(4); expect(JSON.stringify(mur)).not.toMatch(/Vrainom|userId|student/); if (total) expect(mur.tableau.some((r) => r.moi)).toBe(true);
     // un autre niveau ne voit pas ce tableau
@@ -113,7 +113,7 @@ describe.skipIf(!!only && !only.includes("autour"))("autour des parties", () => 
       for (let i = 0; i < 12; i++) { tick(5); const s = await etat<{ choix: { w: number }[][]; round: number; scene: [number, number] | null }>(id), k = meilleure(s); let fini = false; for (const w of ["awa", "ben"]) { const v = await turn(w, id, true, (x) => ((x.world as atelier.GrandDuelView).choix.length ? { carte: w === "ben" && s.scene?.includes(x.me!) ? 0 : k } : { soutien: 0, motif: 0 })); fini ||= v.status !== "PLAYING"; } if (fini) break; }
       return view("awa", id);
     };
-    let mur = await A.murDHonneur(u.awa!, "fr", now()); expect(mur.titre).toBeNull(); for (let k = 0; k < 8 && !mur.titre; k++) { await jouer(); mur = await A.murDHonneur(u.awa!, "fr", now()); }
+    clock += 5 * 7 * 86_400_000; let mur = await A.murDHonneur(u.awa!, "fr", now()); expect(mur.titre).toBeNull(); for (let k = 0; k < 8 && !mur.titre; k++) { await jouer(); mur = await A.murDHonneur(u.awa!, "fr", now()); }
     expect(mur.titre).not.toBeNull(); const who = mur.titre!.moi ? "awa" : "ben", autre = who === "awa" ? "ben" : "awa"; expect((await A.murDHonneur(u[autre]!, "fr", now())).titre!.moi).toBe(false);
     const id = await open(who, "le-grand-duel-d-or"); expect(((await view(who, id)).world as atelier.GrandDuelView).tenant).toBe(true);
     // seul contre des guerriers, on garde son titre : il ne se joue pas

@@ -25,7 +25,7 @@ function mot(v: MatchView, e: Ev, t: EcoleTextes): string {
 }
 /** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
 export function raconter(v: MatchView, events: Ev[], t: EcoleTextes): string[] {
-  const pre = COURT[v.mode], name = (i?: number) => (i === undefined ? "" : v.seats[i]?.short ?? ""), rev = v.mode === "la-revolution", membre = v.mode === "le-defi-du-conseil" ? (v.world as ecole.DefiView | null) : null;
+  const pre = COURT[v.mode], name = (i?: number) => (i === undefined ? "" : `${v.seats[i]?.short ?? ""}${i === v.me ? ` (${t.palmares.moi})` : ""}`), rev = v.mode === "la-revolution", membre = v.mode === "le-defi-du-conseil" ? (v.world as ecole.DefiView | null) : null;
   const line = (e: Ev): string | null => {
     const key = e.k === "transmet" && e.o === undefined ? "transmetTous" : e.k, phrase = t.ev[`${pre}/${key}`] ?? t.ev[key]; if (!phrase) return null;
     // en solo au Défi du Conseil, le côté d'en face est un membre du conseil

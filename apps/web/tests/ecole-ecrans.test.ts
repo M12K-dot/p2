@@ -70,6 +70,8 @@ describe.each(ECOLE_MODES)("%s", (mode) => {
       const moves = gens.map((p, i) => ({ p, i })).filter(({ i }) => e.active(s, i)).map(({ p, i }) => { const choice = e.check(s, i, i === 0 ? mien : e.bot(s, i, r)), d = e.demand(s, i, choice), score = d ? botScore(p.skill, d.difficulty, r) : 1; return { seat: i, choice, score, strength: score }; });
       const z = e.resolve(s, moves, r), vus: Ev[] = [...(t % 7 === 0 ? [{ k: "retenue", to: [0] }] : []), ...z.events.filter((x) => !x.to || x.to.includes(0))];
       for (const x of vus) if (!raconter(v, [x], ecoleFr).length) muets.add(`${mode} ${x.k}`);
+      // quand un fait nomme l'élève, son nom inventé est suivi de « (toi) »
+      for (const x of vus) { const nom = v.seats[0]!.short; for (const ligne of raconter(v, [x], ecoleFr)) if (ligne.includes(nom)) expect(ligne, mode).toContain(`${nom} (toi)`); }
       for (const l of ["fr", "en"] as const) for (const ligne of raconter(v, vus, l === "fr" ? ecoleFr : ecoleEn)) expect(ligne, `${mode} ${JSON.stringify(vus)}`).not.toMatch(/undefined|NaN|\{\w+\}|\((s|x|es)\)/);
       s = z.state; outcome = z.outcome; for (const c of releveDe(vue())) expect(textes("fr").releve[c.x] ?? ecoleFr.mots[`lot-${c.x}` as never], `relevé ${c.x}`).toBeTruthy();
     }

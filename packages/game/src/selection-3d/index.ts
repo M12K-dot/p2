@@ -3,11 +3,16 @@ import type { Pieces } from "../trois-d/lire";
 import { monte, montage, type Catalogue } from "../trois-d/monte";
 import type { Rendu } from "../trois-d/rendu";
 import { CentScene } from "./cent";
+import { ClassementScene } from "./classement";
 import { DeuxScene } from "./deux";
 import { DoubleScene } from "./double";
+import { EgosScene } from "./egos";
+import { EveilScene } from "./eveil";
 import { FICHIERS } from "./fichiers";
 import type { NomLieu } from "./lieux";
 import { PremiereScene } from "./premiere";
+import { PuitsScene } from "./puits";
+import { RoiScene } from "./roi";
 import type { SceneCratere } from "./scene";
 import { TroisScene } from "./trois";
 import type { DitSelection, OptionsSelection } from "./types";
@@ -21,7 +26,9 @@ const mode = (S: unknown, lieu: NomLieu, objets?: string) => () => montage<Scene
 export const CATALOGUE: Catalogue<SceneModel, SoundName, DitSelection> = {
   univers: "selection", fichiers: FICHIERS,
   modes: {
-    "premiere-selection": mode(PremiereScene, "salle", "gong"), "selection-des-100": mode(CentScene, "cratere", "mur"), "match-3-contre-3": mode(TroisScene, "cratere"), "duel-2-contre-2": mode(DeuxScene, "arene", "tablettes"), "double-elimination": mode(DoubleScene, "cratere"),
+    "premiere-selection": mode(PremiereScene, "salle", "gong"), "selection-des-100": mode(CentScene, "cratere", "mur"), "match-3-contre-3": mode(TroisScene, "cratere"), "duel-2-contre-2": mode(DeuxScene, "arene", "tablettes"), "duel-des-egos": mode(EgosScene, "arene", "tablettes"), "classement-des-egos": mode(ClassementScene, "cratere", "marches"),
+    "roi-contre-tous": mode(RoiScene, "arene", "trone"), "zone-des-repeches": mode(PuitsScene, "puits", "grimpe"), "test-d-eveil": mode(EveilScene, "puits", "eveil"),
+    "double-elimination": mode(DoubleScene, "cratere"),
   },
 };
 export const monteSelection = (parent: HTMLElement, m: SceneModel, o: OptionsSelection) => monte(parent, CATALOGUE, m.mode, m, o);

@@ -1,0 +1,63 @@
+/*
+ * La Sélection : un stade creusé dans un volcan, la nuit. Tout part d'un seul signe, les couloirs
+ * parallèles d'une piste : boutons, titres, anneaux de réussite. Les composants de réponse du site
+ * gardent leur code et prennent ici d'autres couleurs : seules les variables changent.
+ */
+.cratere {
+  --terre: #b93d17; --terre2: #96300f; --terre3: #5e1c0b; --braise: #ff7a35; --chaux: #f7f5ef; --nuit: #10142e; --nuit2: #1d2450; --nuit3: #343d7a; --citron: #d9ff43; --ciel: #7ed8ff;
+  --color-white: #ffffff; --color-craie: #f7f5ef; --color-craie-2: #e9e6dc; --color-encre: #10142e; --color-encre-2: #3a4066; --color-encre-3: #5b6088; --color-trait: #c9c5b8; --color-carreau: #dedacd; --color-marge: #b93d17;
+  --color-ndop-50: #eef0ff; --color-ndop-100: #dfe3fb; --color-ndop-200: #bcc4f0; --color-ndop-300: #8f9ade; --color-ndop-400: #5f6bbd; --color-ndop-500: #343d7a; --color-ndop-600: #1d2450; --color-ndop-700: #10142e;
+  --color-ndop-800: #10142e; --color-ndop-900: #0b0e20; --color-ndop-950: #0b0e20; --color-tableau: #10142e; --color-tableau-2: #1d2450; --color-craie-blanche: #f7f5ef; --color-craie-jaune: #d9ff43; --color-craie-bleue: #7ed8ff; --color-craie-rose: #ffb08a;
+  --color-laterite-50: #fdeee7; --color-laterite-100: #fad7c8; --color-laterite-300: #ec9470; --color-laterite-500: #b93d17; --color-laterite-600: #96300f; --color-laterite-700: #7a260b;
+  --color-soleil-100: #f2ffc2; --color-soleil-300: #e4ff7d; --color-soleil-400: #d9ff43; --color-soleil-500: #b8dd1f; --color-soleil-700: #4f6200;
+  --color-kola-50: #e6f6ee; --color-kola-100: #c4ead6; --color-kola-500: #16794c; --color-kola-600: #11643e; --color-kola-700: #0d5133; --color-piment-50: #fdeee7; --color-piment-500: #c43a12; --color-piment-700: #8a2a0b;
+  --radius-md: 0.5rem; --radius-lg: 0.6rem; --radius-xl: 0.75rem; --radius-2xl: 0.9rem; --radius-3xl: 1.1rem; --radius-card: 0.75rem; --radius-pill: 999px;
+  background: var(--nuit); color: var(--chaux); min-height: 100dvh; overflow-x: clip;
+}
+.cratere :is(h1, h2, h3, .large) { font-family: var(--font-display); font-stretch: 122%; font-weight: 800; letter-spacing: -0.015em; line-height: 1.04; }
+.cratere :focus-visible { outline: 3px solid var(--citron); outline-offset: 3px; }
+.cratere .papier-chaux :focus-visible { outline-color: var(--terre); }
+/* Les gradins : des anneaux de nuit autour du haut de page. */
+.cratere .gradins { background: radial-gradient(ellipse 120% 26rem at 50% 25rem, transparent 0 46%, var(--nuit2) 46% 53%, transparent 53% 60%, var(--nuit2) 60% 67%, transparent 67% 74%, var(--nuit2) 74% 81%, transparent 81%) no-repeat, var(--nuit); }
+/* Une feuille posée au bord du terrain. */
+.papier-chaux { background: var(--chaux); color: var(--nuit); border-radius: 1rem; }
+
+/* Bouton : un tour de piste. Les couloirs s'écartent quand on le vise, et se referment quand on appuie. */
+.depart { --plein: var(--citron); --texte: var(--nuit); --fond: var(--nuit); display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.4rem 1.6rem; border-radius: 999px; background: var(--plein); color: var(--texte); font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1.06rem; line-height: 1.1; box-shadow: 0 0 0 3px var(--fond), 0 0 0 5px var(--plein); transition: box-shadow 0.16s, transform 0.12s; text-align: center; }
+.depart:hover { box-shadow: 0 0 0 4px var(--fond), 0 0 0 6.500px var(--plein), 0 0 0 10px var(--fond), 0 0 0 12px var(--plein); }
+.depart:active { transform: scale(0.98); box-shadow: 0 0 0 1px var(--fond), 0 0 0 3px var(--plein); }
+.depart:disabled { opacity: 0.5; pointer-events: none; }
+.depart.chaux { --plein: var(--chaux); } .depart.ciel { --plein: var(--ciel); } .depart.terre { --plein: var(--terre); --texte: var(--chaux); } .depart.nuit { --plein: var(--nuit); --texte: var(--chaux); }
+.papier-chaux .depart { --fond: var(--chaux); --plein: var(--nuit); --texte: var(--citron); } .papier-chaux .depart.terre { --plein: var(--terre); --texte: var(--chaux); }
+.depart.petit { min-height: 2.75rem; font-size: 0.95rem; padding: 0.25rem 1.15rem; }
+.lien { min-height: 2.75rem; padding-inline: 0.4rem; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; display: inline-flex; align-items: center; }
+
+/* La piste des modes : chaque mode est un couloir. */
+.piste { background: var(--terre); border: 4px solid var(--chaux); border-right: 0; border-radius: 4.5rem 0 0 4.5rem; overflow: hidden; margin-right: calc(50% - 50vw); }
+.piste > li + li { border-top: 3px solid var(--chaux); }
+.piste a { position: relative; display: grid; grid-template-columns: 3.4rem 1fr auto; align-items: center; gap: 0.9rem; min-height: 6rem; padding: 0.7rem max(1rem, calc(50vw - 50%)) 0.7rem 1.9rem; color: var(--chaux); isolation: isolate; }
+.piste a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--terre2); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.32s cubic-bezier(0.3, 0, 0.2, 1); }
+.piste a:is(:hover, :focus-visible)::before { transform: scaleX(1); }
+.piste a:focus-visible { outline-offset: -5px; }
+.piste .embleme { transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.3); } .piste a:is(:hover, :focus-visible) .embleme { transform: translateX(0.35rem) scale(1.08); }
+@media (min-width: 640px) { .piste a { grid-template-columns: 4.6rem 1fr auto; gap: 1.6rem; min-height: 6.6rem; padding-left: 2.6rem; } }
+
+/* Choix d'un formulaire : l'anneau se remplit. */
+.anneau { position: relative; display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.65rem 0.8rem; min-height: 3rem; cursor: pointer; border-radius: 0.75rem; box-shadow: inset 0 0 0 2px var(--color-trait); background: #fff; }
+.anneau:has(:checked) { box-shadow: inset 0 0 0 3px var(--nuit); }
+.anneau:has(:focus-visible) { outline: 3px solid var(--terre); outline-offset: 2px; }
+.anneau input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.anneau .rond { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 2.500px var(--color-encre-3); }
+.anneau :checked ~ .rond { background: radial-gradient(circle, var(--terre) 0 22%, #fff 22% 38%, var(--terre) 38% 56%, #fff 56% 70%, var(--nuit) 70%); box-shadow: none; }
+
+@keyframes entre-couloir { from { transform: translateX(-2.2rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes monte-gradin { from { transform: translateY(1.6rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gong { 0% { transform: scale(0.4); opacity: 0; } 55% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes onde { from { transform: scale(0.35); opacity: 0.95; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes projecteur { 0%, 8%, 16% { opacity: 0; } 5%, 12%, 100% { opacity: 1; } }
+.cratere .entre { animation: entre-couloir 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.cratere .leve { animation: monte-gradin 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.cratere .gong { animation: gong 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.cratere .onde { animation: onde 2.4s cubic-bezier(0.1, 0.6, 0.4, 1) infinite both; }
+.cratere .allume { animation: projecteur 0.7s linear both; }
+@media (prefers-reduced-motion: reduce) { .cratere .onde { animation: none; opacity: 0.5; } .cratere :is(.depart, .piste a::before, .embleme) { transition: none; } }

@@ -42,5 +42,5 @@ export function voute(chaud: string, froid: string, f0: number, f1: number, sens
   const g = new THREE.PlaneGeometry(120, 120, 1, 1); g.rotateX(-Math.PI / 2); ajoute(ciel, g, lueur(sol, fs), pose([0, ys, 0])); return ciel;
 }
 /** Cuit un lieu. `ciel` : la voûte d'un lieu ouvert, retirée ensuite. */
-export function cuis(j: Jeu, lampe: PlanLampe, autres: Lampe[], ciel?: Maille, rayons = 220) { if (ciel) j.ciel = { m: ciel }; eclaire(j, [lampeDuJeu(lampe), ...autres], rayons); delete j.ciel; }
+export function cuis(j: Jeu, lampe: PlanLampe, autres: Lampe[], ciel?: Maille, rayons = 110) { if (ciel) j.ciel = { m: ciel }; eclaire(j, [lampeDuJeu(lampe), ...autres], rayons); delete j.ciel; }
 export { ampoule };

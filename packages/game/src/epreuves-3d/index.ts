@@ -2,8 +2,10 @@ import type { SceneModel, SoundName } from "../trois-epreuves/types";
 import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { ExamenScene } from "./examen";
+import { GuetScene } from "./guet";
 import { PiegesScene } from "./pieges";
 import { RelaisScene } from "./relais";
+import { VoileScene } from "./voile";
 import type { DitEpreuves, OptionsEpreuves } from "./types";
 
 export * from "./types";
@@ -11,9 +13,11 @@ export * from "./types";
 export const CATALOGUE: Catalogue<SceneModel, SoundName, DitEpreuves> = {
   univers: "epreuves", fichiers: FICHIERS,
   modes: {
-    "champ-des-pieges": () => montage({ charge: { champ: "champ", pierres: "pierres", candidats: "candidats" }, poids: 700_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new PiegesScene(r, p, x, o) }),
-    "examen-ecrit": () => montage({ charge: { salle: "salle", objets: "objets", candidats: "candidats" }, poids: 680_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new ExamenScene(r, p, x, o) }),
-    "equipes-de-trois": () => montage({ charge: { crete: "crete", objets: "objets", pierres: "pierres", candidats: "candidats" }, poids: 820_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new RelaisScene(r, p, x, o) }),
+    "champ-des-pieges": () => montage({ charge: { champ: "champ", pierres: "pierres", vegetal: "vegetal", candidats: "candidats" }, poids: 780_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new PiegesScene(r, p, x, o) }),
+    "examen-ecrit": () => montage({ charge: { salle: "salle", objets: "copies", candidats: "candidats" }, poids: 680_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new ExamenScene(r, p, x, o) }),
+    "equipes-de-trois": () => montage({ charge: { crete: "crete", objets: "course", vegetal: "vegetal", candidats: "candidats" }, poids: 820_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new RelaisScene(r, p, x, o) }),
+    "mission-d-infiltration": () => montage({ charge: { rempart: "rempart", objets: "furtif", vegetal: "vegetal", candidats: "candidats" }, poids: 840_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new GuetScene(r, p, x, o) }),
+    "voile-d-illusion": () => montage({ charge: { cour: "cour", choses: "choses", candidats: "candidats" }, poids: 790_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new VoileScene(r, p, x, o) }),
   },
 };
 export const monteUnivers = (parent: HTMLElement, m: SceneModel, o: OptionsEpreuves) => monte(parent, CATALOGUE, m.mode, m, o);

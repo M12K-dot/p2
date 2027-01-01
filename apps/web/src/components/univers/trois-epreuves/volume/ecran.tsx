@@ -44,7 +44,7 @@ export function EcranEpreuves(p: Props) {
   return (
     <EcranVolume theme="epreuves-volume" ref={p.ref as never} peut={peut} raconte={p.busy} suspens={suspens} finie={p.done} recit={p.report.join(" ")} question={p.asking ? p.sheet : null} ficheRef={p.sheetRef} fin={p.finish} decompte={p.counting ? t.count : null} onCompte={p.onCounted} onMot={(_, dernier) => a.play(dernier ? "gong" : "tambour")}
       onTouche={(e, can) => { if (!can) return; const i = auClavier(e, points, vise); if (i !== null) choisit(i); }}
-      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" || p.image === "dessin" ? undefined : p.image, points, vise, geste: mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as SoundName), viseur: <Viseur />, onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i) => { aVise(); tire(points[i]!.choix); }, onTouche: (i) => { if (vise === i) tire(points[i]!.choix); else choisit(i); }, onRepli: p.onRepli }}
+      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" || p.image === "dessin" ? undefined : p.image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as SoundName), viseur: <Viseur />, onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i) => { aVise(); tire(points[i]!.choix); }, onTouche: (i) => { if (vise === i) tire(points[i]!.choix); else choisit(i); }, onRepli: p.onRepli }}
       tete={(
         <header className="tete sombre pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.25rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
           <button type="button" onClick={p.onLeave} aria-label={t.play.leave} className="pointer-events-auto grid size-12 shrink-0 place-items-center"><Porte /></button>
@@ -56,7 +56,7 @@ export function EcranEpreuves(p: Props) {
         <div className="sombre">
           {p.signals}
           {v.relayed ? <p className="mb-1 font-bold text-[#ffd9a0]">{t.play.relayed}</p> : null}
-          <div className="min-h-[4.6rem] leading-snug" aria-live="polite">{choisi ? <><p className="pinceau text-[1.65rem]">{choisi.titre}</p>{choisi.sous ? <p className="truncate font-bold">{choisi.sous}</p> : null}{choisi.note ? <p className="text-sm">{choisi.note}</p> : null}</> : <><p className="pinceau text-[1.65rem]">{k.pick}</p>{aide || head.round <= 1 ? <p>{mode.invite(c)}</p> : null}</>}</div>
+          <div className="min-h-[4.6rem] leading-snug" aria-live="polite">{choisi ? <><p className="pinceau text-[1.65rem]">{choisi.titre}</p>{choisi.sous ? <p className="truncate font-bold">{choisi.sous}</p> : null}{choisi.note ? <p className="text-sm">{choisi.note}</p> : null}</> : <><p className="pinceau text-[1.65rem]">{mode.appel?.(c) ?? k.pick}</p>{aide || head.round <= 1 ? <p>{mode.invite(c)}</p> : null}</>}</div>
           {p.alert}
           {ordres.length ? <div className="-mx-3 mt-2 flex gap-2 overflow-x-auto px-3 pb-1">{ordres.map((o) => <button key={o.key} type="button" className="jeton shrink-0" aria-pressed={o.on} disabled={o.off} onClick={() => { a.play("pose"); p.set(o.on ? null : o.choix); }}><span>{o.label}{o.note ? <span className="block text-xs font-normal">{o.note}</span> : null}</span></button>)}</div> : null}
           <button type="button" data-valider className="galet grand mt-2 w-full" disabled={!p.complet} onClick={() => tire(p.draft)}>{mode.bouton(c)}</button>

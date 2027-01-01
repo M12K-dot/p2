@@ -4,12 +4,23 @@ import "../../src/components/univers/trois-epreuves/epreuves.css";
 import { MODES_3D } from "../../../../packages/game/src/epreuves-3d/types";
 import { UNIVERSES } from "../../../../packages/pedagogy/src/univers/catalogue";
 import type { Engine } from "../../../../packages/pedagogy/src/univers/moteur";
+import { ecrit } from "../../../../packages/pedagogy/src/univers/trois-epreuves/ecrit";
+import { eliminatoires } from "../../../../packages/pedagogy/src/univers/trois-epreuves/eliminatoires";
+import { foret } from "../../../../packages/pedagogy/src/univers/trois-epreuves/foret";
+import { guet } from "../../../../packages/pedagogy/src/univers/trois-epreuves/guet";
+import { livraison } from "../../../../packages/pedagogy/src/univers/trois-epreuves/livraison";
+import { parchemins } from "../../../../packages/pedagogy/src/univers/trois-epreuves/parchemins";
 import { pieges } from "../../../../packages/pedagogy/src/univers/trois-epreuves/pieges";
+import { promotion } from "../../../../packages/pedagogy/src/univers/trois-epreuves/promotion";
+import { relais } from "../../../../packages/pedagogy/src/univers/trois-epreuves/relais";
+import { strategie } from "../../../../packages/pedagogy/src/univers/trois-epreuves/strategie";
+import { tournoi } from "../../../../packages/pedagogy/src/univers/trois-epreuves/tournoi";
+import { voile } from "../../../../packages/pedagogy/src/univers/trois-epreuves/voile";
 import { AmbianceProvider, useAmbiance } from "../../src/components/univers/trois-epreuves/ambiance";
 import { Play } from "../../src/components/univers/trois-epreuves/play";
 import { monteCopie, type JeuCopie } from "../outils/seuil";
 
-const moteurs = { "champ-des-pieges": pieges } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "trois-epreuves")!;
+const moteurs = { "examen-ecrit": ecrit, "foret-de-la-mort": foret, "parchemins-sacres": parchemins, eliminatoires, "tournoi-final": tournoi, "equipes-de-trois": relais, "champ-des-pieges": pieges, "mission-d-infiltration": guet, "test-de-strategie": strategie, "mission-de-livraison": livraison, "voile-d-illusion": voile, "la-grande-promotion": promotion } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "trois-epreuves")!;
 const jeux = carte.modes.filter((m) => (MODES_3D as readonly string[]).includes(m.code) && moteurs[m.code]).map((m): JeuCopie => ({ code: m.code, nom: m.name, regle: m.rule, tour: (n) => ({ variante: moteurs[m.code]!.variants[n % 3 === 2 ? 1 : 0] }) }));
 function Seuil({ jeux: l, entre, mesure, setMesure }: { jeux: JeuCopie[]; entre: (c: string) => void; mesure: boolean; setMesure: (b: boolean) => void }) {
   const a = useAmbiance(), [son, setSon] = useState(true), go = (c: string) => { a.set({ effects: son, music: false }); entre(c); };

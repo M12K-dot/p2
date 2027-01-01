@@ -73,7 +73,7 @@ export class ExamenScene extends SceneVal {
     if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const x = me.g.position; return { p: V(x.x + 0.85 + q * 0.2, 1.42, x.z + 2.35), c: V(x.x, 1.08, x.z), f: this.champ(0.62, 0.85, 2.4) }; }
     const k = this.viseur?.force ?? 0, a = this.accroche, v = a !== null && w.phase === "feuille" && a < 9 ? this.centre(a, A) : null, haut = w.phase === "feuille" ? 1.95 : 1.85, c = V(0, L ? 1.9 : haut, -0.9), p = V(q * 0.35, L ? 2.15 : 2.35, L ? 5.6 : 7.1); if (v && k) { c.lerp(v, 0.16 * k); p.lerp(v, 0.06 * k); } return { p, c, f: this.champ(L ? 2.9 : 1.8, 1.95, L ? 6.5 : 7.6, 28, 62) };
   }
-  private vueFin(q: number): Camera { const L = this.large; return { p: V(0.5 + q * 0.5, 1.5, L ? 4.6 : 7.2), c: V(0, L ? 1.25 : 1.35, 0.1), f: this.champ(L ? 2.1 : 1.75, 1.35, L ? 4.2 : 6.8, 20, 62) }; }
+  private vueFin(q: number): Camera { const L = this.large; return { p: V((L ? 0.5 : 0.1) + q * 0.4, 1.5, L ? 4.6 : 5.7), c: V(L ? 0 : -0.1, L ? 1.25 : 1.35, 0.1), f: this.champ(L ? 2.1 : 1.4, 1.35, L ? 4.2 : 5.0, 20, 66) }; }
   protected override change(p: Phase) { const me = this.moi; if (!me || this.fini) return; if (p === "question") me.passe("ecrit"); else if (p === "choix") me.passe("assis"); }
 
   // ───── chaque image ─────
@@ -106,7 +106,7 @@ export class ExamenScene extends SceneVal {
     if (ev.some((e) => e.k === "dixieme")) { this.conduit(); void this.va(this.cadreLarge(), 600); this.o.sound("gong"); await this.an.joue(700, (q) => this.feuilles.forEach((f, i) => { f.haut = 3.5 * entre(MathUtils.clamp(q * 1.6 - i * 0.06, 0, 1)); }), doux); this.o.sound("corne"); await this.an.joue(700, (q) => { this.descend = q; }, doux); this.onde(V(0, 0.05, 0.4), OR, 7, 0.8); await this.an.attend(300, true); }
     const vote = ev.find((e) => (e.k === "accepte" || e.k === "refuse") && e.t === k); if (vote) await this.verdict(vote.k === "accepte");
     const fin = ev.find((e) => (e.k === "double" || e.k === "moitie") && e.t === k); if (fin) { this.dis(fin.k === "double" ? "double" : "moitie", V(0, 2.9, -0.8), fin.n); if (fin.k === "double") { this.o.sound("sceau"); this.lumiere(V(0, 2.4, -0.6), 9, OR); this.eclats(V(0, 2.4, -0.7), 30, 4.5, OR); } else { this.o.sound("fele"); this.fumee(V(0, 2.4, -0.7), 8, CRAIE, 1); } await this.an.attend(900, true); }
-    if (fin || (vote?.k === "refuse" && n.phase !== "dixieme")) { const g = n.teams[k]!.points >= n.bar; this.fini = g ? "gagne" : "perdu"; if (!g) { await this.defaite(); return; } for (const s of this.trio) { const c = this.gens.get(s.i)!; c.g.position.set(((s.i % 3) - 1) * 0.95, 0.02, 1.75); } this.tables.debut().fin(); await this.fete(this.vueFin(0), V(0, 0, 1.4)); }
+    if (fin || (vote?.k === "refuse" && n.phase !== "dixieme")) { const g = n.teams[k]!.points >= n.bar; this.fini = g ? "gagne" : "perdu"; if (!g) { await this.defaite(); return; } for (const s of this.trio) { const c = this.gens.get(s.i)!; c.g.position.set(this.rang(s.i) * (this.large ? 0.95 : 0.78), 0.02, s.me ? 1.95 : 1.6); } this.tables.debut().fin(); await this.fete(this.vueFin(0), V(0, 0, 1.4)); }
   }
   private cadreLarge(): Camera { const L = this.large; return { p: V(0.4, 2.1, L ? 5.4 : 6.9), c: V(0, 1.95, -0.9), f: this.champ(L ? 2.7 : 1.8, 1.95, L ? 6.3 : 7.4, 28, 62) }; }
   /** L'encre saute du pinceau à la feuille : quatre lignes se posent, le sceau tombe. */

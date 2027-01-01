@@ -57,7 +57,7 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   }
   protected echarpe(equipe: number) { return ECHARPES_3D[equipe % ECHARPES_3D.length]!; }
   protected pos(i: number) { const v = this.ou.get(i) ?? V(); this.ou.set(i, v); return v; }
-  protected avanceGens(dt: number, t: number) { for (const c of this.gens.values()) { c.vent.copy(this.vent); c.avance(dt, t); } }
+  protected avanceGens(dt: number, t: number) { if (!this.libre && !this.viseur) { const v = this.vueDe(); if (this.cur.c.clone().sub(this.cur.p).normalize().dot(VA.subVectors(v.c, v.p).normalize()) < 0.3) this.coupe(); } for (const c of this.gens.values()) { c.vent.copy(this.vent); c.avance(dt, t); } }
   /** Le côté d'où filmer : celui où aucun équipier ne passe devant. */
   protected flanc(c: Candidat, p: Vector3) { let g = 0, d = 0; for (const x of this.gens.values()) { if (x === c || !x.g.visible || Math.abs(x.g.position.z - p.z) > 3.4) continue; if (x.g.position.x > p.x) d++; else g++; } return d > g ? -1 : 1; }
 
@@ -82,6 +82,7 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   /** Le maître de l'épreuve : plus grand, cheveux de cendre, écharpe grenade. */
   protected maitre(i = 99): Candidat { const c = new Candidat(this.base.candidats, { hair: 3, hairColor: 1, skin: 1, eyes: 1, mark: 0, outfit: 0 }, "#b3303f", this.c, this.r.r.fin, this.brume, i, this.postures); c.ombre(true); c.g.scale.setScalar(1.14); c.dans(this.s); this.gens.set(i, c); return c; }
   /** Mon équipe, ses sièges. */ protected get trio() { const d = Math.floor((this.m.me ?? 0) / 3) * 3; return this.m.seats.filter((x) => x.i >= d && x.i < d + 3).sort((a, b) => a.i - b.i); }
+  /** Sa place dans la photo de groupe : moi au milieu, -1 et 1 de chaque côté. */ protected rang(i: number) { return this.m.me === null ? (i % 3) - 1 : ((i - this.m.me + 31) % 3) - 1; }
   /** Ce qu'un mode a créé lui-même. */
   protected libere(): void {}
 }

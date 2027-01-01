@@ -1,4 +1,5 @@
 /** Textes des Cités Libres. Même règle que univers.ts : l'anglais fournit les mêmes clés. */
+import { typographie } from "./typographie";
 import { modesEn, modesFr } from "./cites-modes";
 import { NOMS_GUILDE, motsEn, motsFr } from "./cites-mots";
 
@@ -6,7 +7,7 @@ const s = (n: number, one = "", many = "s") => (n > 1 ? many : one);
 const pl = (n: number, one = "", many = "s") => (n === 1 ? one : many);
 type L = readonly string[];
 
-export const citesFr = {
+export const citesFr = typographie({
   ...modesFr, mots: motsFr, listes: NOMS_GUILDE.fr as readonly [L, L], colon: " : ", name: "Les Cités Libres", tag: "Un archipel au-dessus des nuages. Six cités, des ponts, et un monde qui se souvient de ce que vous y faites.",
   ranks: ["Voyageur", "Habitant", "Artisan", "Arpenteur", "Conseiller", "Ambassadeur", "Voix des Cités"] as L,
   intro: [
@@ -74,7 +75,7 @@ export const citesFr = {
     naissance: "L'archipel s'éveille.", guerriers: (g: string) => `Des guerriers veillent sur ${g}, en attendant leurs habitants.`, figure: (g: string, f: string) => `${f} prend la parole chez ${g}.`, loi: (g: string, l: string) => `${g} votent « ${l} ».`, prospere: (g: string) => `${g} prospèrent : toutes leurs réserves sont hautes.`, ile: (g: string, i: number) => `${g} s'installent sur l'île ${i}.`, "ile-passee": (g: string, i: number, o: string) => `L'île ${i} passe de ${o} à ${g}.`, "bataille-gagnee": (g: string, i: number, o: string) => `${g} gagnent la bataille de l'île ${i} face à ${o}.`, "bataille-tenue": (g: string, i: number, o: string) => `${g} gardent l'île ${i} face à ${o}.`, defi: (g: string, i: number, o: string, n: number) => `${g} et ${o} se retrouveront sur l'île ${i}, semaine ${n}.`, pacte: (g: string, o: string, k: string) => `${g} et ${o} signent un traité : ${k}.`, "pacte-tenu": (g: string, o: string) => `${g} et ${o} ont tenu leur traité jusqu'au bout.`, "pacte-rompu": (g: string, o: string) => `Le traité entre ${g} et ${o} s'arrête.`, preavis: (g: string, o: string) => `${g} annoncent la fin de leur traité avec ${o}.`, offre: (g: string, o: string, k: string) => `${g} proposent un traité à ${o} : ${k}.`, mission: "Mission commune réussie, tout l'archipel en profite.", "mission-suite": "La mission commune continue la semaine prochaine.", menace: "Le Grondeur s'est levé au large.", "menace-chassee": "Le Grondeur est reparti, chassé par tout le monde.", "menace-partie": "Le Grondeur s'est lassé et s'en va.", brume: (i: number) => `La brume s'est posée sur l'île ${i}.`, "loi-tombee": (x: string) => `La pétition a réussi : plus de gêne « ${x} ».`, evenement: (x: string) => `Le conseil a choisi : ${x}.`, saison: (x: string) => `Nouvelle saison : ${x}.`, gene: (x: string) => `Une gêne s'installe : ${x}.`, maree: (i: number) => `Trop loin des ponts, l'île ${i} reprend sa liberté.`, trace: (g: string, i: number, x: string) => `L'île ${i} a changé pour de bon : ${x}, grâce à ${g}.`, fondation: (g: string) => `Une guilde est née : ${g}.`, enseigne: (g: string) => `Une cité change d'enseigne : ${g}.`,
   },
   prof: { title: "Le monde de la classe", lien: "Cités Libres : monde de classe", intro: "Une carte que la classe fait vivre semaine après semaine. Les parties que vous ouvrez dans cet univers y laissent leur trace.", eleves: "Élèves", cite: "Cité", metier: "Métier", parties: (n: number) => `${n} partie${s(n)}`, sans: "pas encore de guilde", bulletins: "Les votes restent secrets : vous voyez les résultats, jamais un bulletin.", classes: "Vos classes", aucune: "Vous n'avez pas encore de classe.", repartir: "Un élève sans guilde en reçoit une à sa première partie de classe.", ouvrir: "Ouvrir une partie" },
-};
+});
 export type CitesT = typeof citesFr;
 
 export const citesEn: CitesT = {

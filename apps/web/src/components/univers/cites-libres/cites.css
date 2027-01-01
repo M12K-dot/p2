@@ -22,9 +22,9 @@
 .decoupe.encre { color: var(--encre); text-shadow: 0.016em 0.016em 0 #f4a08c, 0.032em 0.032em 0 #f4a08c, 0.048em 0.048em 0 #e8664a; }
 
 /* Un bloc : la face, puis ses deux tranches. */
-.bloc { position: relative; background: var(--creme); box-shadow: 1px 1px 0 var(--bas), 2px 2px 0 var(--bas), 3px 3px 0 var(--bas), 4px 4px 0 var(--bas), 5px 5px 0 var(--cote), 6px 6px 0 var(--cote); }
-.bloc.clair { background: #fffaf1; } .bloc.peche { background: var(--creme-2); } .bloc.jade { background: #e0f4ea; } .bloc.nuit { background: var(--indigo); color: var(--creme); box-shadow: 1px 1px 0 #33264f, 2px 2px 0 #33264f, 3px 3px 0 #33264f, 4px 4px 0 #1f1a48, 5px 5px 0 #1f1a48; }
-a.bloc, button.bloc { transition: transform 0.14s, box-shadow 0.14s; } a.bloc:hover { transform: translate(-2px, -3px); } a.bloc:active, button.bloc:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--bas), 2px 2px 0 var(--cote); }
+:where(.cites) .bloc { position: relative; background: var(--creme); box-shadow: 1px 1px 0 var(--bas), 2px 2px 0 var(--bas), 3px 3px 0 var(--bas), 4px 4px 0 var(--bas), 5px 5px 0 var(--cote), 6px 6px 0 var(--cote); }
+:where(.cites) .bloc.clair { background: #fffaf1; } :where(.cites) .bloc.peche { background: var(--creme-2); } :where(.cites) .bloc.jade { background: #e0f4ea; } :where(.cites) .bloc.nuit { background: var(--indigo); color: var(--creme); box-shadow: 1px 1px 0 #33264f, 2px 2px 0 #33264f, 3px 3px 0 #33264f, 4px 4px 0 #1f1a48, 5px 5px 0 #1f1a48; }
+:where(.cites) a.bloc, :where(.cites) button.bloc { transition: transform 0.14s, box-shadow 0.14s; } :where(.cites) a.bloc:hover { transform: translate(-2px, -3px); } :where(.cites) a.bloc:active, :where(.cites) button.bloc:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--bas), 2px 2px 0 var(--cote); }
 
 /* Ce qui lance : une planche de pont, corail, qui s'enfonce. */
 .planche { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.5rem 1.4rem; font-family: var(--font-display); font-stretch: 104%; font-weight: 800; font-size: 1.06rem; line-height: 1.1; text-align: center; color: #fff; background: linear-gradient(100deg, #c9452b 0 52%, #b93f27 52%); box-shadow: 1px 1px 0 #7c2717, 2px 2px 0 #7c2717, 3px 3px 0 #7c2717, 4px 4px 0 #4d2148, 5px 5px 0 #4d2148; transition: transform 0.1s, box-shadow 0.1s, filter 0.15s; }
@@ -36,11 +36,11 @@ a.bloc, button.bloc { transition: transform 0.14s, box-shadow 0.14s; } a.bloc:ho
 .cites .lien { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; text-decoration-color: var(--corail); text-decoration-thickness: 2px; text-underline-offset: 0.28em; }
 
 /* Ce qu'on choisit : une carte à plat. Choisie, elle se lève et devient or. */
-.carte { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.45rem 0.75rem; text-align: left; line-height: 1.15; font-weight: 700; color: var(--encre); background: #fffaf1; box-shadow: inset 0 0 0 2px #e6c9ae; transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s; }
-.carte small { display: block; font-weight: 500; font-size: 0.8rem; line-height: 1.28; color: var(--color-encre-2); }
-.carte[aria-pressed="true"], .carte:has(:checked) { background: #ffd988; transform: translate(-2px, -2px); box-shadow: inset 0 0 0 2px var(--corail), 1px 1px 0 #c98a1c, 2px 2px 0 #c98a1c, 3px 3px 0 #c98a1c, 4px 4px 0 var(--cote); }
-.carte:disabled { opacity: 0.5; } .carte:has(input) { cursor: pointer; align-items: flex-start; } .carte input:is([type="radio"], [type="checkbox"]) { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-.carte:has(:focus-visible) { outline: 3px solid var(--indigo); outline-offset: 2px; }
+:where(.cites) .carte { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.45rem 0.75rem; text-align: left; line-height: 1.15; font-weight: 700; color: var(--encre); background: #fffaf1; box-shadow: inset 0 0 0 2px #e6c9ae; transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s; }
+:where(.cites) .carte small { display: block; font-weight: 500; font-size: 0.8rem; line-height: 1.28; color: var(--color-encre-2); }
+:where(.cites) .carte[aria-pressed="true"], :where(.cites) .carte:has(:checked) { background: #ffd988; transform: translate(-2px, -2px); box-shadow: inset 0 0 0 2px var(--corail), 1px 1px 0 #c98a1c, 2px 2px 0 #c98a1c, 3px 3px 0 #c98a1c, 4px 4px 0 var(--cote); }
+:where(.cites) .carte:disabled { opacity: 0.5; } :where(.cites) .carte:has(input) { cursor: pointer; align-items: flex-start; } :where(.cites) .carte input:is([type="radio"], [type="checkbox"]) { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+:where(.cites) .carte:has(:focus-visible) { outline: 3px solid var(--indigo); outline-offset: 2px; }
 .cites :is(select, input[type="text"], input[type="number"]).carte { appearance: auto; width: 100%; }
 
 .jauge { display: block; height: 0.6rem; overflow: hidden; background: #d9c2c4; } .jauge > i { display: block; height: 100%; background: linear-gradient(180deg, #f6c96a 0 45%, #f0a930 45%); } .jauge.corail > i { background: linear-gradient(180deg, #f08a6c 0 45%, #e8664a 45%); } .jauge.jade > i { background: linear-gradient(180deg, #58ad8a 0 45%, #2f8f6a 45%); }
@@ -51,7 +51,7 @@ a.bloc, button.bloc { transition: transform 0.14s, box-shadow 0.14s; } a.bloc:ho
 @keyframes cites-leve { 0% { opacity: 0; transform: translateY(0.9rem) scaleY(0.72); } 65% { opacity: 1; transform: translateY(-0.15rem) scaleY(1.03); } 100% { opacity: 1; transform: none; } }
 @keyframes cites-flotte { from { transform: translateY(-0.28rem); } to { transform: translateY(0.28rem); } }
 @keyframes cites-pont { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
-.leve { transform-origin: 50% 100%; animation: cites-leve 0.38s ease-out both; }
+.surgit { transform-origin: 50% 100%; animation: cites-leve 0.38s ease-out both; }
 .flotte { animation: cites-flotte 3.4s ease-in-out infinite alternate; }
 .deploie { animation: cites-pont 0.6s cubic-bezier(0.5, 0, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .leve, .flotte, .deploie { animation: none; } .planche, .carte, a.bloc, button.bloc { transition: none; } a.bloc:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .surgit, .flotte, .deploie { animation: none; } .planche, :where(.cites) .carte, :where(.cites) a.bloc, :where(.cites) button.bloc { transition: none; } :where(.cites) a.bloc:hover { transform: none; } }

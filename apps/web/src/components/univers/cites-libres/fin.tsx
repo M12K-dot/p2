@@ -32,9 +32,9 @@ export function Fin({ v }: { v: MatchView }) {
           <div className="bloc mr-2 px-5 py-5 sm:px-7">
             <h1 className="decoupe encre text-[clamp(2.1rem,8vw,3.8rem)]">{title}</h1>
             <p className="mt-4 text-xl leading-snug font-bold">{p.reasons[end.reason] ?? ""}</p>
-            {me ? <p className="mt-4 flex items-end gap-1.5"><span className="sr-only">{p.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="leve" style={{ animationDelay: `${250 + k * 220}ms` }}><Etoile on={end.stars >= k} className={k === 2 ? "w-16" : "w-12"} /></span>)}</p> : null}
+            {me ? <p className="mt-4 flex items-end gap-1.5"><span className="sr-only">{p.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="surgit" style={{ animationDelay: `${250 + k * 220}ms` }}><Etoile on={end.stars >= k} className={k === 2 ? "w-16" : "w-12"} /></span>)}</p> : null}
           </div>
-          <div className={cn("mx-auto w-28 max-sm:hidden sm:w-44", won ? "leve" : "")}><Joueur look={star.look} camp={campDe(v, star.i)} /></div>
+          <div className={cn("mx-auto w-28 max-sm:hidden sm:w-44", won ? "surgit" : "")}><Joueur look={star.look} camp={campDe(v, star.i)} /></div>
         </div>
       </div>
       <div className="mx-auto max-w-5xl px-4 pt-7">

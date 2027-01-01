@@ -69,7 +69,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   );
 }
 function Recit({ lines, title }: { lines: string[]; title: string }) {
-  return <div className="px-4 py-5 sm:px-6" aria-live="polite"><h2 className="text-xl">{title}</h2><ul className="mt-3 space-y-2.5">{lines.map((x, i) => <li key={`${i}${x}`} className="bloc leve px-4 py-2.5 leading-snug" style={{ animationDelay: `${Math.min(i, 9) * 190}ms` }}>{x}</li>)}</ul></div>;
+  return <div className="px-4 py-5 sm:px-6" aria-live="polite"><h2 className="text-xl">{title}</h2><ul className="mt-3 space-y-2.5">{lines.map((x, i) => <li key={`${i}${x}`} className="bloc surgit px-4 py-2.5 leading-snug" style={{ animationDelay: `${Math.min(i, 9) * 190}ms` }}>{x}</li>)}</ul></div>;
 }
 function Attente({ v, g }: { v: MatchView; g: Partie }) {
   const t = g.p.play;
@@ -84,7 +84,7 @@ function Question({ g, alert }: { g: Partie; alert: React.ReactNode }) {
   if (!q) return null;
   const good = !!o && o.verdict.score >= 0.6;
   return (
-    <div ref={sheet} className="leve fixed inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--creme)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
+    <div ref={sheet} className="surgit fixed inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--creme)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
       <p className="text-sm font-bold text-encre-3">{t.answer}</p>
       <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
         <QuestionText q={q} />
@@ -103,6 +103,6 @@ function Question({ g, alert }: { g: Partie; alert: React.ReactNode }) {
 /** Des phrases toutes prêtes, à la place d'une messagerie. */
 function Signaux({ v, send, busy, p }: { v: MatchView; send: (k: number) => void; busy: boolean; p: Partie["p"] }) {
   const t = p.play, sent = v.signals.filter((s) => s.seat === v.me).length;
-  return <div>{v.signals.length ? <ul className="space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="leve flex items-center gap-2 text-sm"><Joueur look={v.seats[s.seat]!.look} camp={campDe(v, s.seat)} className="w-8 shrink-0" /><span><b>{s.seat === v.me ? t.you : v.seats[s.seat]!.short}</b>{p.colon}{t.signal[s.key]}</span></li>)}</ul> : null}
+  return <div>{v.signals.length ? <ul className="space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="surgit flex items-center gap-2 text-sm"><Joueur look={v.seats[s.seat]!.look} camp={campDe(v, s.seat)} className="w-8 shrink-0" /><span><b>{s.seat === v.me ? t.you : v.seats[s.seat]!.short}</b>{p.colon}{t.signal[s.key]}</span></li>)}</ul> : null}
     <details><summary className="lien cursor-pointer">{t.signals}</summary><div className="flex flex-wrap gap-2">{t.signal.map((x, k) => <button key={x} type="button" className="carte" disabled={busy || sent >= 2 || v.step === "watch"} onClick={() => send(k)}>{x}</button>)}</div></details></div>;
 }

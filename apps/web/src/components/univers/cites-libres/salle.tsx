@@ -13,7 +13,7 @@ export function Salle({ v, busy, onStart, onSwitch, onLeave, onEnd }: { v: Match
   return (
     <section aria-live="polite">
       <div className="grid gap-5 sm:grid-cols-[16rem_1fr] sm:items-center">
-        <Art svg={VUES[v.mode] ?? ""} className="bloc leve overflow-hidden max-sm:max-w-60" />
+        <Art svg={VUES[v.mode] ?? ""} className="bloc surgit overflow-hidden max-sm:max-w-60" />
         <div><h1 className="decoupe encre text-4xl sm:text-6xl">{v.modeName}</h1><p className="titre mt-3 text-xl">{l.title}</p><p>{l.count(v.seats.length)}. {p.prep.fill}</p></div>
       </div>
       {v.code || v.until ? <div className="bloc mt-7 flex flex-wrap items-center gap-x-10 gap-y-2 px-6 py-4">
@@ -22,7 +22,7 @@ export function Salle({ v, busy, onStart, onSwitch, onLeave, onEnd }: { v: Match
         {v.until ? <p className="ml-auto text-right"><span className="block font-bold">{l.starts}</span><span className="titre text-6xl tabular-nums"><Countdown until={v.until} now={v.now} onEnd={onEnd} /></span></p> : null}
       </div> : null}
       <div className={cn("mt-8 grid gap-6", v.teams ? "sm:grid-cols-2" : "")}>{sides.map((s) => <div key={String(s)}>{s === null ? null : <h2 className="mb-2 flex items-center gap-2 text-2xl"><Signe n={s ? "cerfvolant" : "bouclier"} c={s ? "#c98a1c" : "#d8502f"} className="w-8" />{p.sides[s]}</h2>}
-        <ul className="flex flex-wrap items-end gap-3">{v.seats.filter((x) => s === null || x.team === s).map((x, k) => <li key={x.i} className="leve w-[5.4rem] text-center" style={{ animationDelay: `${k * 70}ms` }}><Joueur look={x.look} camp={v.teams ? x.team : undefined} /><span className={cn("mt-1 block truncate px-2 py-0.5 text-sm font-bold", x.me ? "bg-[var(--or)]" : "bg-[var(--creme)]")}>{x.me ? l.you : x.short}</span></li>)}</ul></div>)}</div>
+        <ul className="flex flex-wrap items-end gap-3">{v.seats.filter((x) => s === null || x.team === s).map((x, k) => <li key={x.i} className="surgit w-[5.4rem] text-center" style={{ animationDelay: `${k * 70}ms` }}><Joueur look={x.look} camp={v.teams ? x.team : undefined} /><span className={cn("mt-1 block truncate px-2 py-0.5 text-sm font-bold", x.me ? "bg-[var(--or)]" : "bg-[var(--creme)]")}>{x.me ? l.you : x.short}</span></li>)}</ul></div>)}</div>
       <div className="mt-8 flex flex-wrap items-center gap-4">
         {v.host && !v.until ? <button type="button" className="planche !min-h-14 !text-xl" onClick={onStart} disabled={busy}>{l.go}</button> : v.until ? null : <p className="font-bold">{v.access === "CLASS" ? l.teacher : l.waitHost}</p>}
         {v.teams && v.split === "libre" && v.me !== null ? <button type="button" className="planche indigo" onClick={onSwitch} disabled={busy}>{l.change}</button> : null}
@@ -42,8 +42,8 @@ export function Depart({ v, onDone }: { v: MatchView; onDone: () => void }) {
       <div>
         <p className="decoupe encre text-[clamp(2rem,9vw,4.4rem)]">{v.modeName}</p>
         <ul className="mt-4 flex justify-center">{show.map((x) => <li key={x.i} className="-mx-1 w-20 sm:w-28"><Joueur look={x.look} camp={v.teams ? x.team : undefined} /></li>)}</ul>
-        <div className="mt-4 flex h-16 justify-center gap-2" aria-hidden>{[1, 2, 3].map((k) => <span key={k} className="w-16">{i >= k ? <span className="bloc peche leve block h-9" /> : null}</span>)}</div>
-        <p key={i} className="titre leve mt-3 text-5xl sm:text-7xl" aria-live="assertive">{p.count[Math.min(i, last)]}</p>
+        <div className="mt-4 flex h-16 justify-center gap-2" aria-hidden>{[1, 2, 3].map((k) => <span key={k} className="w-16">{i >= k ? <span className="bloc peche surgit block h-9" /> : null}</span>)}</div>
+        <p key={i} className="titre surgit mt-3 text-5xl sm:text-7xl" aria-live="assertive">{p.count[Math.min(i, last)]}</p>
       </div>
     </div>
   );

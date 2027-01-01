@@ -55,6 +55,8 @@ afterAll(() => db?.$disconnect());
 
 const a = (n: MiniNode, k: string) => n.hasAttribute(k), cls = (n: MiniNode) => String(n.className ?? n.getAttribute("class") ?? ""), eteint = (n: MiniNode) => (n as unknown as { disabled?: boolean }).disabled === true || a(n, "disabled");
 const pose = async (ms = 25) => { await act(async () => { await new Promise((r) => setTimeout(r, ms)); }); };
+/** Attend ce qui vient du serveur, au plus cinq secondes : une machine chargée répond moins vite. */
+const jusqua = async (vrai: () => boolean) => { for (let i = 0; i < 100 && !vrai(); i++) await pose(50); };
 async function monte(v: MatchView, lang: "fr" | "en" = "fr") {
   const box = doc.createElement("div"); body.appendChild(box); const erreurs: string[] = [], guet = vi.spyOn(console, "error").mockImplementation((...x) => void erreurs.push(x.map(String).join(" ").slice(0, 300)));
   const racine = createRoot(box as unknown as HTMLElement); await act(async () => racine.render(h(LocaleProvider, { locale: lang, children: h(AmbianceProvider, { children: h(Play, { initial: JSON.parse(JSON.stringify(v)) as MatchView, retour: "/univers/grand-comptoir" }) }) })));
@@ -92,10 +94,10 @@ describe.each(MODES)("%s à l'écran", (mode) => {
   }, 120_000);
   it("en anglais, de la salle d'attente au premier choix, sans un mot de français", async () => {
     S.qui = u.ben!; S.lang = "en"; const id = await U.createMatch(S.qui, { universe: "grand-comptoir", mode, access: "CODE", basket: {}, config: { short: true, seconds: 90 } }, at(7200), "en"), v = (await U.matchView(S.qui, id, { now: at(), lang: "en" }))!, s = await monte(v, "en");
-    expect(v.status).toBe("LOBBY"); expect(s.texte()).toContain(v.code!); const go = s.box.all((n) => n.nodeName === "BUTTON" && n.textContent === comptoirEn.salle.partir)[0]; expect(go, s.texte()).toBeTruthy(); await s.clic(go!); await pose(60);
+    expect(v.status).toBe("LOBBY"); expect(s.texte()).toContain(v.code!); const go = s.box.all((n) => n.nodeName === "BUTTON" && n.textContent === comptoirEn.salle.partir)[0]; expect(go, s.texte()).toBeTruthy(); await s.clic(go!); await jusqua(() => !!rideau(s));
     const r = rideau(s); expect(r).toBeTruthy(); await s.clic(r!); expect(s.un("data-valider")).toBeTruthy(); const t = s.texte(); expect(t).not.toMatch(/undefined|NaN/); for (const x of [comptoirFr.jeu.valider, comptoirFr.jeu.signes, comptoirFr.jeu.presse, comptoirFr.modes[mode]!.short]) expect(t).not.toContain(x);
     // un signe part, puis on quitte
-    const signe = s.box.all((n) => n.nodeName === "BUTTON" && n.textContent === comptoirEn.jeu.signe[0])[0]!; await s.clic(signe); await pose(60); expect(s.texte().split(comptoirEn.jeu.signe[0]!).length).toBeGreaterThan(2);
-    await s.clic(s.box.all((n) => n.getAttribute("aria-label") === comptoirEn.jeu.quitter)[0]!); const oui = s.box.all((n) => n.nodeName === "BUTTON" && n.textContent === comptoirEn.jeu.ouiQuitter)[0]!; S.allees = []; await s.clic(oui); await pose(60); expect(S.allees).toEqual(["/univers/grand-comptoir"]); expect(s.erreurs).toEqual([]); await s.fin();
+    const signe = s.box.all((n) => n.nodeName === "BUTTON" && n.textContent === comptoirEn.jeu.signe[0])[0]!; await s.clic(signe); await jusqua(() => s.texte().split(comptoirEn.jeu.signe[0]!).length > 2); expect(s.texte().split(comptoirEn.jeu.signe[0]!).length).toBeGreaterThan(2);
+    await s.clic(s.box.all((n) => n.getAttribute("aria-label") === comptoirEn.jeu.quitter)[0]!); const oui = s.box.all((n) => n.nodeName === "BUTTON" && n.textContent === comptoirEn.jeu.ouiQuitter)[0]!; S.allees = []; await s.clic(oui); await jusqua(() => S.allees.length > 0); expect(S.allees).toEqual(["/univers/grand-comptoir"]); expect(s.erreurs).toEqual([]); await s.fin();
   }, 60_000);
 });

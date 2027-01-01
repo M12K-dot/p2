@@ -48,6 +48,8 @@ export async function chooseAction(_id: string, _turn: number, c: unknown) {
   await attend(); if (p.choix !== undefined) return { ok: false as const, error: "Tu as déjà choisi.", reload: true };
   let choix, d; try { choix = cible.check(p.e, SEUL, c); d = cible.demand(p.e, SEUL, choix)!; } catch { return { ok: false as const, error: "Ce choix n'est pas possible maintenant." }; }
   const r = new Rng(arenaSeed(p.seed, "question", p.turn, 0)), ch = jeu.chapitres.find((x) => x.id === d.topic) ?? r.pick(jeu.chapitres), l = ch.tirages[d.difficulty - 1]!, neufs = l.filter((x) => !p.vus.has(x) && (!seulChoix || x.spec.type === "MULTIPLE_CHOICE")), q = r.pick(neufs.length ? neufs : l); p.vus.add(q); p.choix = choix; p.q = q; p.version++;
+  // pour les essais : ?direct=1 réussit sans poser la question, ?direct=0 rate
+  const direct = new URLSearchParams(location.search).get("direct"); if (direct !== null) { const n = Number(direct); p.rendu = { score: n, strength: n }; manche(); }
   return { ok: true as const, view: vue() };
 }
 export async function answerAction(i: { answer: unknown; hintsUsed: number }) {

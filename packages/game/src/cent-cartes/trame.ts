@@ -105,7 +105,7 @@ export class Trame {
   get hauteurRang() { return this.t(58, 84); }
   /** La rangée des joueurs, au-dessus de la bande du bas : moi d'abord, puis les autres. Rend l'ordonnée où elle commence. */
   rangee(ligne: (s: SceneSeat) => string, o: { eteint?: (s: SceneSeat) => boolean; choix?: (s: SceneSeat) => unknown; vise?: number | null; fond?: (s: SceneSeat) => string; parmi?: SceneSeat[] } = {}): number {
-    const all = o.parmi ?? this.m.seats, moi = all.find((s) => s.me), reste = all.filter((s) => s !== moi), h = this.hauteurRang, y = this.H - this.bas - h, place = this.t(62, 92), max = Math.max(2, Math.floor((this.W - 8) / place)), vus = [...(moi ? [moi] : []), ...reste].slice(0, max), pas = Math.min((this.W - 8) / vus.length, this.t(84, 128)), th = h * 0.68, sz = this.t(11.5, 14);
+    const all = o.parmi ?? this.m.seats, moi = all.find((s) => s.me), reste = all.filter((s) => s !== moi), h = this.hauteurRang, y = this.H - this.bas - h, sz = this.t(11.5, 14), place = Math.max(this.t(62, 92), Math.ceil(Math.max(...all.map((s) => largeur(ligne(s), sz))) + h * 0.68 + 9)), max = Math.max(2, Math.floor((this.W - 8) / place)), vus = [...(moi ? [moi] : []), ...reste].slice(0, max), pas = Math.min((this.W - 8) / vus.length, this.t(84, 128)), th = h * 0.68;
     this.box("rang-fond", 0, y, this.W, h, P.noir, { z: 280 });
     vus.forEach((s, k) => {
       const x = this.W / 2 + (k - (vus.length - 1) / 2) * pas; if (o.vise === s.i) this.box(`rang-vise${s.i}`, x - pas / 2 + 1, y + 1, pas - 2, h - 2, P.cobalt, { z: 282 });

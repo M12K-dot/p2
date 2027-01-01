@@ -7,13 +7,16 @@ export const P = { kaolin: "#f7f0e1", ivoire: "#fffaf0", cobalt: "#1746d1", nuit
 export const FIL: Readonly<Record<string, string>> = { b: P.cobalt, n: P.nuit, r: P.corail, d: P.brique, j: P.jaune, o: P.ocre, t: P.turquoise, l: P.lagon, w: P.ivoire, k: P.noir, g: P.gris, s: P.sable, "1": "#5b2c1a", "2": "#86482a", "3": "#b57446", "4": "#dca277", "5": "#3f1c10", "6": "#6a3219", "7": "#915530", "8": "#bd8156" };
 export type Dessin = { s: string; w: number; h: number };
 const f1 = (n: number) => String(Math.round(n * 10) / 10);
-const boule = (x: number, y: number, r: number) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0`;
+const f2 = (n: number) => String(Math.round(n * 100) / 100);
 
-/** Des perles posées : un tracé par couleur, puis un reflet commun à toutes. `c` : côté d'une maille. */
+/**
+ * Des perles posées, en mailles de côté `c`. Une suite de perles voisines est un seul trait, pointillé de bouts
+ * ronds : une étoffe entière ne pèse que quelques kilo-octets. Une ombre dessous, un reflet dessus, communs à toutes.
+ */
 export function rang(l: readonly { x: number; y: number; c: string }[], c: number, dx = 0, dy = 0): string {
-  const par = new Map<string, string>(); let reflets = "", ombre = "";
-  for (const q of l) { const x = dx + (q.x + 0.5) * c, y = dy + (q.y + 0.5) * c; par.set(q.c, (par.get(q.c) ?? "") + boule(x, y, c * 0.47)); ombre += boule(x + c * 0.07, y + c * 0.1, c * 0.47); if (c >= 3) reflets += boule(x - c * 0.14, y - c * 0.16, c * 0.13); }
-  return `<path d="${ombre}" fill="${P.noir}" opacity=".3"/>${[...par].map(([k, d]) => `<path d="${d}" fill="${k}"/>`).join("")}${reflets ? `<path d="${reflets}" fill="#fff" opacity=".55"/>` : ""}`;
+  const suites = (q: readonly { x: number; y: number }[]) => { const t = [...q].sort((a, b) => a.y - b.y || a.x - b.x); let d = ""; for (let i = 0; i < t.length;) { let j = i; while (j + 1 < t.length && t[j + 1]!.y === t[i]!.y && Math.abs(t[j + 1]!.x - t[j]!.x - 1) < 1e-6) j++; d += `M${f2(t[i]!.x + 0.5)} ${f2(t[i]!.y + 0.5)}h${j > i ? `${j - i}.01` : ".01"}`; i = j + 1; } return d; };
+  const par = new Map<string, { x: number; y: number }[]>(); for (const q of l) { const k = par.get(q.c); if (k) k.push(q); else par.set(q.c, [q]); } const tout = suites(l);
+  return `<g transform="translate(${f1(dx)} ${f1(dy)}) scale(${f2(c)})" fill="none" stroke-linecap="round" stroke-dasharray=".001 .999" stroke-width=".94"><path d="${tout}" transform="translate(.07 .1)" stroke="${P.noir}" opacity=".3"/>${[...par].map(([k, q]) => `<path d="${suites(q)}" stroke="${k}"/>`).join("")}${c >= 3 ? `<path d="${tout}" transform="translate(-.14 -.16)" stroke="#fff" stroke-width=".26" opacity=".55"/>` : ""}</g>`;
 }
 export const svg = (w: number, h: number, body: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="${f1(w)}" height="${f1(h)}" viewBox="0 0 ${f1(w)} ${f1(h)}">${body}</svg>`;
 export const dims = (s: string) => { const m = /width="([\d.]+)" height="([\d.]+)"/.exec(s)!; return { w: Number(m[1]), h: Number(m[2]) }; };
@@ -84,14 +87,14 @@ const BORD: Record<EtatCarte, readonly [string, string, string]> = { libre: ["b"
 /** Le tour d'une carte : une rangée de perles serrées, deux couleurs alternées, autour d'un papier uni. */
 export function carteFace(W: number, H: number, etat: EtatCarte = "libre", o: { c?: number; a?: string } = {}): string {
   const c = o.c ?? 6, [a0, b, fond] = BORD[etat], a = o.a && etat === "libre" ? o.a : a0, nx = Math.max(4, Math.round(W / c)), ny = Math.max(4, Math.round(H / c)), px = W / nx, py = H / ny, l: { x: number; y: number; c: string }[] = [];
-  const q = (i: number, x: number, y: number) => l.push({ x: (x * px) / c, y: (y * py) / c, c: FIL[i % 4 === 3 ? b : a]! }); let i = 0;
+  const q = (i: number, x: number, y: number) => l.push({ x, y, c: FIL[i % 4 === 3 ? b : a]! }); let i = 0;
   for (let x = 0; x < nx; x++) q(i++, x, 0); for (let y = 1; y < ny; y++) q(i++, nx - 1, y); for (let x = nx - 2; x >= 0; x--) q(i++, x, ny - 1); for (let y = ny - 2; y > 0; y--) q(i++, 0, y);
-  return svg(W + 3, H + 4, `<rect x="3" y="4" width="${f1(W)}" height="${f1(H)}" rx="${c}" fill="${P.noir}" opacity=".32"/><rect x="${f1(c * 0.4)}" y="${f1(c * 0.4)}" width="${f1(W - c * 0.8)}" height="${f1(H - c * 0.8)}" rx="2" fill="${fond}"/>${rang(l, c)}`);
+  return svg(W + 3, H + 4, `<rect x="3" y="4" width="${f1(W)}" height="${f1(H)}" rx="${c}" fill="${P.noir}" opacity=".32"/><rect x="${f1(c * 0.4)}" y="${f1(c * 0.4)}" width="${f1(W - c * 0.8)}" height="${f1(H - c * 0.8)}" rx="2" fill="${fond}"/><g transform="scale(${f2(px / c)} ${f2(py / c)})">${rang(l, c)}</g>`);
 }
 export const DOS = ["losange", "grille", "araignee"] as const;
 /** Le dos d'une carte : un champ de perles bleu nuit, et un motif au centre. */
 export function carteDos(W: number, H: number, n = 0, o: { c?: number; etat?: "libre" | "prise" | "juste" | "faux" | "eteinte" } = {}): string {
   const c = o.c ?? Math.max(4, Math.min(8, Math.min(W, H) / 9)), nx = Math.max(5, Math.round(W / c)), ny = Math.max(5, Math.round(H / c)), px = W / nx, py = H / ny, e = o.etat ?? "libre", [fond, vif, point] = ([["b", "j", "w"], ["r", "w", "j"], ["l", "j", "w"]] as const)[n % 3]!, bord = { libre: "w", prise: "j", juste: "t", faux: "k", eteinte: "s" }[e], l: { x: number; y: number; c: string }[] = [], mx = (nx - 1) / 2, my = (ny - 1) / 2;
-  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const d = Math.abs(x - mx) + Math.abs(y - my), k = Math.round(d) % 5, b = x === 0 || y === 0 || x === nx - 1 || y === ny - 1; l.push({ x: (x * px) / c, y: (y * py) / c, c: FIL[b ? bord : e === "eteinte" ? "g" : k === 0 ? vif : k === 2 && n % 3 === 1 ? point : d < 1.2 ? point : fond]! }); }
-  return svg(W + 3, H + 4, `<rect x="3" y="4" width="${f1(W)}" height="${f1(H)}" rx="${c}" fill="${P.noir}" opacity=".32"/><rect width="${f1(W)}" height="${f1(H)}" rx="${c / 2}" fill="${P.noir}"/>${rang(l, c)}`);
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const d = Math.abs(x - mx) + Math.abs(y - my), k = Math.round(d) % 5, b = x === 0 || y === 0 || x === nx - 1 || y === ny - 1; l.push({ x, y, c: FIL[b ? bord : e === "eteinte" ? "g" : k === 0 ? vif : k === 2 && n % 3 === 1 ? point : d < 1.2 ? point : fond]! }); }
+  return svg(W + 3, H + 4, `<rect x="3" y="4" width="${f1(W)}" height="${f1(H)}" rx="${c}" fill="${P.noir}" opacity=".32"/><rect width="${f1(W)}" height="${f1(H)}" rx="${c / 2}" fill="${P.noir}"/><g transform="scale(${f2(px / c)} ${f2(py / c)})">${rang(l, c)}</g>`);
 }

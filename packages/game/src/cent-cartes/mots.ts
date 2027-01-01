@@ -16,4 +16,4 @@ export const MOTS = Object.keys(M) as Mot[];
 const dans = (k: 0 | 1) => Object.fromEntries(MOTS.map((m) => [m, M[m][k]])) as Record<Mot, string>;
 export const MOTS_SCENE: Readonly<Record<"fr" | "en", Record<Mot, string>>> = { fr: dans(0), en: dans(1) };
 /** Remplit {n} et {t}. */
-export const mis = (s: string, n: number, t = 0) => s.replace("{n}", String(n)).replace("{t}", String(t));
+export const mis = (s: string, n: number, t = 0) => s.replace("{n}", String(n)).replace("{t}", String(t)).replace(/^1 pts/, "1 pt");

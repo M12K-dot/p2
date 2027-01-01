@@ -10,4 +10,4 @@ export const SCENES: Readonly<Record<CarteMode, Scene>> = {
   "la-reconnaissance-sonore": sonore, "le-classement-eclair": classement, "la-bataille-des-cartes": bataille, "la-carte-surprise": surprise, "le-tournoi-de-memoire": tournoi, "le-champion-contre-tous": champion, "le-grand-karuta": karuta,
 };
 /** La hauteur qu'il faut pour que tout soit lisible à cette largeur. L'écran peut donner plus, jamais moins. */
-export function hauteurScene(m: SceneModel, W: number): number { const s = SCENES[m.mode]; return Math.ceil(m.defi ? dispose(m.defi, W, { duel: estDuel(m.mode), mots: { reste: m.words.reste, choix: m.words.laquelle } }).H : Math.max(W < 560 ? 340 : 440, s.hauteur?.(m, W) ?? 0)); }
+export function hauteurScene(m: SceneModel, W: number): number { const s = SCENES[m.mode]; return Math.ceil(m.defi ? dispose(m.defi, W, { duel: estDuel(m.mode), mots: { reste: m.words.reste, choix: m.words.laquelle } }).H : Math.max(W < 560 ? 380 : 460, s.hauteur?.(m, W) ?? 0)); }

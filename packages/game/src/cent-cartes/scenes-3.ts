@@ -23,6 +23,7 @@ const bulle = (c: string) => new Grille(9, 9).disque(4, 4, 4, "k").disque(4, 4, 
 const marche = () => new Grille(8, 4).bloc(0, 0, 8, 4, "t").bloc(0, 0, 8, 1, "w").px(2, 2, "j").px(5, 2, "j");
 export const classement: Scene = {
   haut: "pas", bas: "dent", dos: 0,
+  hauteur: (_m, W) => (W < 560 ? 440 : 520),
   dessine(p) {
     const w = p.m.world as cartes.ClassementEclairView, k = (p.m.pick as { pile: number } | null)?.pile; p.fond("pas", "dent"); const S = p.rangee((s) => `${w.marches[s.i] ?? 0}/${w.but}`), z = p.t(13.5, 18), H = S - p.haut, n = 10, gauche = p.W * 0.34, lw = p.W - gauche - 10, mw = lw / n, mh = Math.min((H - p.t(50, 90)) / n, mw * 0.6), base = S - 6;
     for (let i = 0; i < n; i++) p.obj(`m${i}`, "marche", marche, gauche + mw * (i + 0.5), base - i * mh, mw / 2, { z: 105 + i }); p.obj("but", "drapeau", () => etendard("r", 1), gauche + lw - mw * 0.35, base - (n - 1) * mh - mw * 0.2, p.t(40, 76), { oy: 1, z: 104 });

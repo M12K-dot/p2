@@ -3,7 +3,7 @@
  *
  * Chaque manche a deux temps. Au marché, on achète une règle à son prix affiché, ou rien. Puis on joue sous
  * toutes les règles vendues. Les écus servent à la fois à acheter et à gagner ; une règle qui profite aux
- * autres verse à son acheteur une redevance. Une règle dont personne ne veut baisse de prix.
+ * autres verse à son acheteur une redevance, s'il a réussi la manche lui aussi. Une règle dont personne ne veut baisse de prix.
  */
 import { RuleError, clone, drawTopics, levelOf, type Topic } from "../moteur";
 import type { Rng } from "../../rng";
@@ -53,7 +53,7 @@ export const marcheRegles = mode<MarcheState, MarcheChoice, MarcheView, R>({
       const x = c as { t: number; dur: boolean }; let p = x.dur ? s.r.ardu : s.r.doux; const mates = coups.filter((y) => y.seat !== seat && (y.c as { t: number }).t === x.t).length;
       for (const l of s.lois) {
         const plus = l.x === "ardu" ? (x.dur ? s.r.ardu : 0) : l.x === "doux" ? (x.dur ? 0 : 2) : l.x === "dernier" ? (before[seat] === low ? p : 0) : l.x === "matiere" ? (x.t === l.t ? 3 : 0) : l.x === "cagnotte" ? Math.floor(s.r.cagnotte / won.size) : l.x === "elan" ? (s.suite[seat] ? 3 : 0) : l.x === "seul" ? (mates ? 0 : 4) : mates ? 3 : 0;
-        if (!plus) continue; p += plus; for (const o of l.par) if (o !== seat) { s.ecus[o]! += s.r.redevance; ev.push({ k: "redevance", s: o, o: seat, n: s.r.redevance, x: l.x }); }
+        if (!plus) continue; p += plus; for (const o of l.par) if (o !== seat && won.has(o)) { s.ecus[o]! += s.r.redevance; ev.push({ k: "redevance", s: o, o: seat, n: s.r.redevance, x: l.x }); }
       }
       s.ecus[seat]! += p; ev.push({ k: "gagne", s: seat, n: p, t: x.t });
     }

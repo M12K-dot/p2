@@ -36,7 +36,7 @@ export class CreateurScene extends RegleScene {
     for (const e of ev) {
       if (e.k === "defi-reussi" || e.k === "defi-royal") {
         const a = this.gens.get(e.s!), t = this.tours[e.k === "defi-royal" ? this.w.defis.length : e.t!]; if (!a || !t) continue; const s = this.m.seats[e.s!]!, h = this.pied * 0.8, g = this.pion(s, a.x, a.y + h * 0.4, h).setDepth(500); this.o.sound("saut"); await this.saut(g, { x: t.x, y: t.y - t.h * 0.6 }, 40, vite ? 220 : 380); this.o.sound("piece"); this.gain(t.x, t.y - t.h * 0.6 - h, `+${e.n}`);
-        if (e.k === "defi-reussi" && e.o !== undefined) { const b = this.places.get(e.o!); if (b) this.gain(b.x, b.y, `+${e.x}`, C.menthe); } await this.wait(vite ? 260 : 760); g.destroy();
+        await this.wait(vite ? 260 : 760); g.destroy();
       }
       if (e.k === "defi-prefere" || e.k === "defi-aime") { const t = this.tours[e.t!]; if (t) { this.o.sound(e.k === "defi-prefere" ? "couronne" : "piece"); this.pop(t.x, t.y - t.h, e.k === "defi-prefere" ? "couronne" : "etoile", this.ts(0.6, 1)); } const b = this.places.get(e.s!); if (b) this.gain(b.x, b.y, `+${e.n}`); await this.wait(700); }
       if (e.k === "auteur") { const b = this.places.get(e.s!); if (b) { this.o.sound("piece"); this.gain(b.x, b.y, `+${e.n}`, C.menthe); await this.wait(520); } }

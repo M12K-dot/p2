@@ -70,9 +70,9 @@ function Pari({ v, d, touche, can }: Panneau) {
   const r = useR(), a = r.act, w = v.world as royaume.PariView, s = useSujets(v), me = v.me === null ? null : w.joueurs[v.me]!, dit = num(d?.dit), mise = num(d?.mise) ?? 0;
   return <>
     {w.annonce || !me ? null : <Plaque>{me.dit === null ? a.noBid : <b>{a.stand(me.dit, me.faits)}</b>}</Plaque>}
-    {can && w.annonce ? <><H>{a.bid}</H><Tuiles label={a.bid} touche={touche} cols={w.taille > 2 ? "grid-cols-4" : "grid-cols-3"} serre list={w.valeurs.map((_, n) => ({ key: String(n), label: <span className="r-titre text-2xl">{n}</span>, dit: a.bidN(n, w.taille), on: dit === n, touche: { dit: n } }))} />
+    {can && w.annonce ? <><H>{a.bid}</H><Tuiles label={a.bid} touche={touche} cols={w.taille > 2 ? "grid-cols-3" : "grid-cols-2"} serre list={Array.from({ length: w.taille }, (_, k) => k + 1).map((n) => ({ key: String(n), label: <span className="r-titre text-2xl">{n}</span>, dit: a.bidN(n, w.taille), on: dit === n, touche: { dit: n } }))} />
       <H>{a.stake}</H><Tuiles label={a.stake} touche={touche} cols="grid-cols-5" serre list={Array.from({ length: w.maxMise }, (_, k) => ({ key: String(k), label: <span className="r-titre text-xl">{k + 1}</span>, dit: a.stakeN(k + 1), on: mise === k + 1, touche: { mise: k + 1 } }))} />
-      <Note>{a.reserve(w.reserve - mise)}</Note>{dit === null ? null : <p className="font-bold">{a.worth(w.valeurs[dit]! * mise)}{dit ? "" : `. ${a.zero}`}</p>}</> : null}
+      <Note>{a.reserve(w.reserve - mise)}</Note>{dit === null ? null : <p className="font-bold">{a.worth(w.valeurs[dit]! * mise)}</p>}</> : null}
     {can && !w.annonce ? <><H>{a.subject}</H><Tuiles label={a.subject} touche={touche} cols="" list={s.opts(w.sujets, d, { note: (k) => `${[a.levels[0], a.levels[1], a.levels[2]][k]!}, ${a.bold(k)}` })} /></> : null}
     <Joueurs v={v} dit={(i) => { const x = w.joueurs[i]!; return `${x.dit === null ? "" : `${a.bidN(x.faits, x.dit)}, `}${a.gain(x.pts)}`; }} />
   </>;

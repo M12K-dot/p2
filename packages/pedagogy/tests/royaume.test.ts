@@ -89,11 +89,11 @@ describe("Le Contrat", () => {
 
 describe("Le Pari intellectuel", () => {
   const e = E("le-pari-intellectuel");
-  it("tenir son annonce multiplie les jetons, la dépasser en donne la moitié, la manquer ne prend rien", () => {
-    expect([rapport(3, 2, 2, 3), rapport(3, 2, 3, 3), rapport(3, 2, 1, 3), rapport(3, 0, 0, 2)]).toEqual([18, 9, 0, 2]);
+  it("atteindre son annonce multiplie les jetons, la dépasser rend la mise, la manquer ne prend rien ; aucun point ne tombe sur un raté", () => {
+    expect([rapport(3, 2, 2, 3), rapport(3, 2, 3, 3), rapport(3, 2, 1, 3), rapport(2, 2, 2, 1)]).toEqual([18, 21, 0, 7]); expect(() => e.check(start<PariState>(e, 1), 0, { dit: 0, mise: 1 })).toThrow(RuleError);
     let s = start<PariState>(e, 3); s = go(e, s, [mv(0, { dit: 2, mise: 3 }), mv(1, { dit: 1, mise: 2 }), mv(2, { dit: 3, mise: 4 })]).state; expect(s.m.map((x) => x.reserve)).toEqual([9, 10, 8]);
-    s = go(e, s, [mv(0, { t: 0 }), mv(1, { t: 0 }), mv(2, { t: 0 }, 0)]).state; s = go(e, s, [mv(0, { t: 0 }), mv(1, { t: 0 }), mv(2, { t: 0 })]).state; const r = go(e, s, [mv(0, { t: 0 }, 0), mv(1, { t: 0 }, 0), mv(2, { t: 0 })]);
-    expect(r.state.m.map((x) => x.pts)).toEqual([18, 3, 0]); expect(kinds(r.events).filter((k) => ["tenu", "depasse", "manque"].includes(k))).toEqual(["tenu", "depasse", "manque"]);
+    s = go(e, s, [mv(0, { t: 0 }), mv(1, { t: 0 }), mv(2, { t: 0 }, 0)]).state; s = go(e, s, [mv(0, { t: 0 }), mv(1, { t: 0 }), mv(2, { t: 0 })]).state; expect(s.m.map((x) => x.pts)).toEqual([18, 8, 0]); const r = go(e, s, [mv(0, { t: 0 }, 0), mv(1, { t: 0 }, 0), mv(2, { t: 0 })]);
+    expect(r.state.m.map((x) => x.pts)).toEqual([18, 8, 0]); expect(kinds(r.events).filter((k) => ["tenu", "depasse", "manque"].includes(k))).toEqual(["manque"]);
   });
   it("la réserve suffit toujours jusqu'à la dernière donne", () => { for (let seed = 1; seed < 20; seed++) { let s = start<PariState>(e, 1, { seed }); while (!s.over) { const v = V<royaume.PariView>(e, s); if (v.annonce) expect(v.maxMise).toBeGreaterThanOrEqual(1); s = go(e, s, [mv(0, v.annonce ? { dit: 1, mise: v.maxMise } : { t: 1 })]).state; expect(s.m[0]!.reserve).toBeGreaterThanOrEqual(0); } } });
   it("« silence » : les annonces des autres restent cachées", () => { let s = start<PariState>(e, 2, { variant: "silence" }); const r = go(e, s, [mv(0, { dit: 2, mise: 2 }), mv(1, { dit: 3, mise: 1 })]); s = r.state; expect(V<royaume.PariView>(e, s, 0).joueurs[1]).toMatchObject({ dit: null, mise: 0 }); expect(V<royaume.PariView>(e, s, 1).joueurs[1]!.dit).toBe(3); expect(r.events.every((x) => x.to?.length === 1)).toBe(true); });
@@ -103,12 +103,14 @@ describe("Le Créateur de jeu", () => {
   const e = E("le-createur-de-jeu"), bloc = (o: object = {}) => ({ t: 0, niveau: 2, piege: "simple", part: 3, ...o });
   it("il faut réussir son propre défi pour le publier ; le joueur prend sa part, l'auteur le reste", () => {
     let s = start<CreateurState>(e, 3); s = go(e, s, [mv(0, bloc()), mv(1, bloc({ part: 5 }), 0), mv(2, bloc({ niveau: 1, part: 1 }))]).state; expect(s.defis.map((d) => d.de)).toEqual([0, 2]);
-    expect(() => e.check(s, 0, { defi: 0 })).toThrow("ton-defi"); const r = go(e, s, [mv(0, { defi: 1 }), mv(1, { defi: 0 }), mv(2, { defi: -1 })]); expect(r.state.pts).toEqual([1 + 3, 3, 3 + 2]); expect(() => e.check(r.state, 1, { defi: 0 })).toThrow("deja-joue");
+    expect(() => e.check(s, 0, { defi: 0 })).toThrow("ton-defi"); const r = go(e, s, [mv(0, { defi: 1 }), mv(1, { defi: 0 }), mv(2, { defi: -1 })]); expect(r.state.pts).toEqual([1, 3, 2]); expect(() => e.check(r.state, 1, { defi: 0 })).toThrow("deja-joue");
+    // l'auteur touche sa part au vote : jamais pendant une manche où il a pu rater
+    const fin = go(e, go(e, r.state, [mv(0, { defi: -1 }, 0)]).state, []); expect(fin.state.pts).toEqual([1 + 3, 3, 2 + 3]); expect(kinds(fin.events)).toEqual(["auteur", "auteur"]);
   });
   it("chaîne double après une réussite, foule compte les autres, sans indice divise ; un vote ne va pas à soi", () => {
     let s = start<CreateurState>(e, 4); s = go(e, s, [mv(0, bloc({ piege: "chaine", part: 2 })), mv(1, bloc({ piege: "foule", part: 2 })), mv(2, bloc({ piege: "sans-indice", part: 4 }))]).state; expect(e.demand(s, 3, { defi: 1 })!.difficulty).toBe(2);
-    s = go(e, s, [mv(3, { defi: 1 }), mv(2, { defi: 1 }), mv(1, { defi: 2 }, 1, 0.5)]).state; expect(s.pts[3]).toBe(3); expect(s.pts[1]).toBe(2 * 4 + 2); s = go(e, s, [mv(3, { defi: 0 })]).state; expect(s.pts[3]).toBe(3 + 4);
-    expect(() => e.check(s, 0, { voix: 0 })).toThrow("ton-defi"); const before = s.pts[1]!, r = go(e, s, [mv(0, { voix: 1 }), mv(2, { voix: 1 }), mv(3, { voix: 0 })]); expect(r.state.pts[1]).toBe(before + 6); expect(kinds(r.events)).toEqual(expect.arrayContaining(["defi-prefere", "defi-aime"]));
+    s = go(e, s, [mv(3, { defi: 1 }), mv(2, { defi: 1 }), mv(1, { defi: 2 }, 1, 0.5)]).state; expect(s.pts[3]).toBe(3); expect(s.pts[1]).toBe(2); s = go(e, s, [mv(3, { defi: 0 })]).state; expect(s.pts[3]).toBe(3 + 4);
+    expect(() => e.check(s, 0, { voix: 0 })).toThrow("ton-defi"); const before = s.pts[1]!, r = go(e, s, [mv(0, { voix: 1 }), mv(2, { voix: 1 }), mv(3, { voix: 0 })]); expect(r.state.pts[1]).toBe(before + 2 * 4 + 6); expect(kinds(r.events)).toEqual(expect.arrayContaining(["defi-prefere", "defi-aime"]));
   });
   it("« exposition » : rien ne trahit l'auteur d'un défi avant le vote", () => {
     let s = start<CreateurState>(e, 3, { variant: "exposition" }); const p = go(e, s, [mv(0, bloc()), mv(1, bloc({ niveau: 3 })), mv(2, bloc({ niveau: 1, part: 2 }))]); s = p.state; expect(p.events.every((x) => x.n === undefined)).toBe(true); const k = s.defis.findIndex((d) => d.de === 1); expect(V<royaume.CreateurView>(e, s).defis[k]!.de).toBe(-1);
@@ -147,7 +149,8 @@ describe("Le Jeu des alliances", () => {
   });
   it("ce qu'on a vu réduit les répartitions possibles, sans jamais écarter la vraie", () => { for (let seed = 1; seed < 20; seed++) { let s = start<AlliancesState>(e, 6, { seed }); const r = new Rng(seed); let last = 99; for (let t = 0; t < 5; t++) { const w = mondes(s, 0, r); expect(w).toContainEqual(s.maison); expect(w.length).toBeLessThanOrEqual(last); last = w.length; s = go(e, s, [mv(1, e.bot(s, 1, r)), mv(4, e.bot(s, 4, r))]).state; } } });
   it("à la fin on nomme ses alliés : juste, sa maison monte ; la maison gagne tout entière", () => {
-    const s = start<AlliancesState>(e, 6); s.round = s.rounds; const ami = s.maison.findIndex((m, i) => i > 0 && m === s.maison[0]); expect(e.demand(s, 0, { allies: [ami] })).toBeNull(); expect(() => e.check(s, 0, { allies: [0] })).toThrow("soi-meme"); expect(() => e.check(s, 0, { allies: [1, 2] })).toThrow("compte-allies");
+    const s = start<AlliancesState>(e, 6); s.round = s.rounds; expect(go(e, s, [mv(0, { allies: [s.maison.findIndex((m, i) => i > 0 && m === s.maison[0])] })]).outcome!.reason).toBe("maison-aucune"); // personne n'a rien réussi : nommer juste ne suffit pas
+    s.pages = [{ aides: [[1, 1]], hausses: s.total.map(() => 0) }]; const ami = s.maison.findIndex((m, i) => i > 0 && m === s.maison[0]); expect(e.demand(s, 0, { allies: [ami] })).toBeNull(); expect(() => e.check(s, 0, { allies: [0] })).toThrow("soi-meme"); expect(() => e.check(s, 0, { allies: [1, 2] })).toThrow("compte-allies");
     const r = go(e, s, [mv(0, { allies: [ami] })]); expect(r.outcome!.results.filter((x) => x.won).map((x) => x.seat)).toEqual([0, ami]); expect(V<royaume.AlliancesView>(e, r.state, 3).maison).toEqual(s.maison);
   });
   it("« carnet » écrit les maisons encore possibles de chacun", () => { const s = start<AlliancesState>(e, 6, { variant: "carnet" }); expect(V<royaume.AlliancesView>(e, s, 0).pistes![0]).toEqual([s.maison[0]]); const x = go(e, s, [mv(0, { aide: 4 })]).state; expect(V<royaume.AlliancesView>(e, x, 0).pistes![4]).toEqual([s.maison[4]]); });
@@ -157,7 +160,8 @@ describe("Le Marché des règles", () => {
   const e = E("le-marche-des-regles");
   it("la règle achetée vaut pour tous, et verse une redevance à qui l'a payée", () => {
     const s = start<MarcheState>(e, 3); s.etal[0] = { x: "doux", t: 0, prix: 3 }; let r = go(e, s, [mv(0, { achat: 0 }), mv(1, { achat: null })]); expect(r.state.ecus).toEqual([3, 6, 6]); expect(r.state.lois.map((l) => l.x)).toEqual(["doux"]);
-    r = go(e, r.state, [mv(1, { t: 0, dur: false }), mv(2, { t: 1, dur: true })]); expect(r.state.ecus).toEqual([3 + 1, 6 + 5, 6 + 5]); expect(kinds(r.events).filter((k) => k === "redevance")).toHaveLength(1);
+    r = go(e, r.state, [mv(1, { t: 0, dur: false }), mv(2, { t: 1, dur: true })]); expect(r.state.ecus).toEqual([3, 6 + 5, 6 + 5]); expect(kinds(r.events)).not.toContain("redevance"); // qui n'a pas réussi ne touche rien
+    r = go(e, go(e, s, [mv(0, { achat: 0 })]).state, [mv(0, { t: 2, dur: true }), mv(1, { t: 0, dur: false })]); expect(r.state.ecus).toEqual([3 + 5 + 1, 6 + 5, 6]); expect(kinds(r.events).filter((k) => k === "redevance")).toHaveLength(1);
   });
   it("à deux on partage le prix ; une règle boudée baisse d'un écu ; trop cher est refusé", () => { const s = start<MarcheState>(e, 2); s.etal = [{ x: "ardu", t: 0, prix: 3 }, { x: "seul", t: 0, prix: 4 }, { x: "elan", t: 0, prix: 1 }, { x: "dernier", t: 0, prix: 9 }]; expect(() => e.check(s, 0, { achat: 3 })).toThrow("trop-cher"); const r = go(e, s, [mv(0, { achat: 0 }), mv(1, { achat: 0 })]); expect(r.state.ecus).toEqual([4, 4]); expect(r.state.etal.slice(0, 3).map((l) => l.prix)).toEqual([3, 1, 8]); expect(r.state.etal).toHaveLength(4); expect(new Set(r.state.etal.map((l) => l.x)).size).toBe(4); });
   it.each([["ardu", 10, 3], ["matiere", 8, 3], ["cagnotte", 9, 7], ["seul", 9, 7], ["ensemble", 5, 3], ["dernier", 10, 3]] as const)("%s compte comme écrit", (x, a, b) => { const s = start<MarcheState>(e, 3); s.round = 2; s.lois = [{ x, t: 0, prix: 2, par: [] }]; s.ecus = [0, 9, 9]; expect(go(e, s, [mv(0, { t: 0, dur: true }), mv(1, { t: 1, dur: false })]).state.ecus).toEqual([a, 9 + b, 9]); });
@@ -252,7 +256,7 @@ describe.each(Object.entries(royaume.ROYAUME_ENGINES))("la règle du raté, %s",
       const n = Math.max(e.seats.min, e.seats.fill, e.teams ? 4 : 1); const s = start<unknown>(e, n, { seed }), team = (i: number) => (e.teams ? i % 2 : 0), who = (k: number) => Array.from({ length: n }, (_, i) => ({ student: i < k, real: i < k, team: team(i) }));
       const moves = (bad: number) => Array.from({ length: n }, (_, i) => i).filter((i) => e.active(s, i)).map((i) => mv(i, e.check(s, i, e.bot(s, i, new Rng(seed * 10 + i))), i === bad ? 0 : 1));
       if (ensemble && moves(0).some((m) => m.seat === 0 && e.demand(s, 0, m.choice))) { seen++; const kept = holdBack(e, s, moves(0), who(1)).moves; expect(kept.filter((m) => m.choice !== null && team(m.seat) === 0 && m.seat !== 0)).toEqual([]); }
-      if (n > 1 && moves(1).some((m) => m.seat === 1 && e.demand(s, 1, m.choice))) { const kept = holdBack(e, s, moves(1), who(2)).moves, out = e.resolve(s, kept, new Rng(1)); expect(out.events.filter((x) => x.s === 1 && !["rate", "manque", "tenu", "depasse"].includes(x.k) && !furtif.test(String((s as TournoiState).tirage?.[0])))).toEqual([]); }
+      if (n > 1 && moves(1).some((m) => m.seat === 1 && e.demand(s, 1, m.choice))) { const kept = holdBack(e, s, moves(1), who(2)).moves, out = e.resolve(s, kept, new Rng(1)); expect(out.events.filter((x) => x.s === 1 && !["rate", "manque"].includes(x.k) && !furtif.test(String((s as TournoiState).tirage?.[0])))).toEqual([]); }
     }
     if (ensemble) expect(seen).toBeGreaterThan(5);
   });

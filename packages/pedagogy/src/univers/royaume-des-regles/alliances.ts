@@ -51,7 +51,8 @@ export const alliances = mode<AlliancesState, AlliancesChoice, AlliancesView, R>
   play(s, coups, _r, ev, last) {
     if (last) {
       for (const { seat, c } of coups) { const a = (c as { allies: number[] }).allies, ok = a.filter((x) => s.maison[x] === s.maison[seat]).length; s.nommes[seat] = a; s.total[s.maison[seat]!]! += ok * s.r.allie; ev.push({ k: ok ? "allie-trouve" : "allie-rate", s: seat, n: ok, t: s.maison[seat]! }); }
-      const top = Math.max(...s.total), win = s.total.flatMap((x, k) => (x === top && x > 0 ? [k] : [])); ev.push({ k: "masques" });
+      // sans une seule aide réussie, aucune maison ne gagne
+      const top = Math.max(...s.total), win = s.pages.length ? s.total.flatMap((x, k) => (x === top && x > 0 ? [k] : [])) : []; ev.push({ k: "masques" });
       return bilan(s, { reason: win.length ? `maison-${win.length > 1 ? "egalite" : win[0]}` : "maison-aucune", won: (i) => win.includes(s.maison[i]!), scores: s.maison.map((m, i) => s.total[m]! + (s.nommes[i] ?? []).filter((x) => s.maison[x] === m).length) });
     }
     const aides = coups.map(({ seat, c }): [number, number] => ["aide" in c ? seat : seat, "aide" in c ? c.aide : seat]).sort((a, b) => a[0] - b[0]), h = hausses(s, s.maison, aides);

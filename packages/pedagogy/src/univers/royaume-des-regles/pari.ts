@@ -2,9 +2,9 @@
  * Le Pari intellectuel. Avant de répondre, on dit combien on réussira.
  *
  * Une donne s'ouvre par une annonce : un nombre, et des jetons pris sur une réserve qui doit durer toute la
- * partie. Suivent trois questions (deux en partie courte). Tenir exactement son annonce multiplie les
- * jetons ; faire mieux que prévu en rapporte la moitié. Une annonce manquée ne rapporte rien et ne coûte
- * rien de plus. On gagne à bien se connaître, pas à voir grand.
+ * partie. Suivent trois questions (deux en partie courte). La bonne réponse qui atteint l'annonce multiplie
+ * les jetons ; chaque réussite en plus rend la mise une fois. Une annonce manquée ne rapporte rien et ne
+ * coûte rien de plus. Rien ne se gagne jamais sur un raté : on ne peut donc pas annoncer zéro.
  */
 import { clamp, drawTopics, levelOf, type Topic } from "../moteur";
 import { bilan, mode, nombre, premier, sujet, z, type Base, type Sujet } from "./commun";
@@ -21,8 +21,8 @@ const MAX = 5;
 /** On garde au moins un jeton pour chaque donne à venir. */
 const maxMise = (s: PariState, i: number) => clamp(s.m[i]!.reserve - (s.donnes - donne(s) - 1), 1, MAX);
 const sujets = (s: PariState) => [0, 1, 2].map((k) => s.topics[(s.round * 3 + k) % s.topics.length]!);
-/** Ce que rapporte une donne : juste ce qu'on a dit, ou mieux. */
-export const rapport = (taille: number, dit: number, faits: number, mise: number) => (faits < dit ? 0 : Math.floor((VALEURS[taille]![dit]! * mise) / (faits === dit ? 1 : 2)));
+/** Ce que rapporte une donne : l'annonce atteinte, puis la mise pour chaque réussite en plus. */
+export const rapport = (taille: number, dit: number, faits: number, mise: number) => (faits < dit ? 0 : VALEURS[taille]![dit]! * mise + (faits - dit) * mise);
 
 export const pari = mode<PariState, PariChoice, PariView, R>({
   rules: Rules, variants: ["classique", "silence"], seats: { min: 1, max: 24, fill: 3 },
@@ -31,19 +31,22 @@ export const pari = mode<PariState, PariChoice, PariView, R>({
     return { ...b, r: o.rules, taille, donnes, rounds: (taille + 1) * donnes, topics: drawTopics(o.topics, Math.max(3, Math.min(12, o.topics.length)), r), m: o.seats.map(() => ({ reserve: o.rules.jetons * donnes, dit: null, mise: 0, faits: 0, pts: 0, tenues: 0 })) };
   },
   quiz: (s) => tour(s) > 0,
-  check: (s, i, raw) => (tour(s) ? { t: nombre(raw, "t", 0, 2) } : { dit: nombre(raw, "dit", 0, s.taille), mise: nombre(raw, "mise", 1, maxMise(s, i)) }),
+  check: (s, i, raw) => (tour(s) ? { t: nombre(raw, "t", 0, 2) } : { dit: nombre(raw, "dit", 1, s.taille), mise: nombre(raw, "mise", 1, maxMise(s, i)) }),
   demand: (s, _i, c) => ("t" in c ? { topic: sujets(s)[c.t]!.id, difficulty: levelOf(s.base - 1 + c.t) } : null),
   bot(s, i, r) {
     if (tour(s)) return { t: r.next() < s.ia[i]! - 0.4 ? 2 : r.int(0, 1) };
-    return { dit: clamp(Math.round((s.ia[i]! + (r.next() - 0.5) * 0.4) * s.taille), 0, s.taille), mise: clamp(r.int(s.r.jetons - 1, s.r.jetons + 1), 1, maxMise(s, i)) };
+    return { dit: clamp(Math.round((s.ia[i]! + (r.next() - 0.5) * 0.4) * s.taille), 1, s.taille), mise: clamp(r.int(s.r.jetons - 1, s.r.jetons + 1), 1, maxMise(s, i)) };
   },
   play(s, coups, _r, ev, last) {
     for (const { seat, c } of coups) {
-      const me = s.m[seat]!; if ("t" in c) { me.faits++; me.pts += c.t * s.r.hardi; ev.push({ k: "reussi", s: seat, n: me.faits }); continue; }
+      const me = s.m[seat]!; if ("t" in c) { me.faits++; me.pts += c.t * s.r.hardi; ev.push({ k: "reussi", s: seat, n: me.faits });
+        if (me.dit !== null && me.faits >= me.dit) { const juste = me.faits === me.dit, n = rapport(s.taille, me.dit, me.faits, me.mise) - (juste ? 0 : rapport(s.taille, me.dit, me.faits - 1, me.mise)); me.pts += n; if (juste) me.tenues++; ev.push({ k: juste ? "tenu" : "depasse", s: seat, n, t: me.dit }); }
+        continue;
+      }
       me.dit = c.dit; me.mise = c.mise; me.reserve -= c.mise; ev.push({ k: "annonce", s: seat, n: c.dit, t: c.mise, ...(s.variant === "silence" ? { to: [seat] } : {}) });
     }
     if (tour(s) === s.taille) for (const [i, me] of s.m.entries()) {
-      if (me.dit !== null) { const n = rapport(s.taille, me.dit, me.faits, me.mise); me.pts += n; if (me.faits === me.dit) me.tenues++; ev.push({ k: me.faits === me.dit ? "tenu" : me.faits > me.dit ? "depasse" : "manque", s: i, n, t: me.dit, o: me.faits }); }
+      if (me.dit !== null && me.faits < me.dit) ev.push({ k: "manque", s: i, n: 0, t: me.dit });
       me.dit = null; me.mise = 0; me.faits = 0;
     }
     if (!last) return null; const pts = s.m.map((x) => x.pts); return bilan(s, { reason: "paris-regles", won: premier(pts), scores: pts });

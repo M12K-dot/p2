@@ -33,7 +33,7 @@ export const CLAUSES = ["ardu", "sans-indice", "elan", "remontee", "dernier-mot"
 export type Clause = (typeof CLAUSES)[number];
 
 /** Le Pari intellectuel : ce que vaut un jeton, selon le nombre annoncé. */
-export const VALEURS: Readonly<Record<number, readonly number[]>> = { 2: [1, 3, 7], 3: [1, 3, 6, 10] };
+export const VALEURS: Readonly<Record<number, readonly number[]>> = { 2: [0, 3, 7], 3: [0, 3, 6, 10] };
 
 /** Le Créateur de jeu : les blocs. `budget` : points à partager entre qui joue et qui a construit. */
 export const PIEGES = ["simple", "sans-indice", "chaine", "foule"] as const;

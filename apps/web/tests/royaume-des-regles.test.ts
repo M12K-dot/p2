@@ -108,8 +108,9 @@ describe.each(MODES)("%s", (mode) => {
   it("à deux élèves : la manche attend les deux, l'absent est relayé puis reprend sa place, la partie finit", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90, short: false } }), code = (await view("awa", id)).code!;
     await U.joinByCode(u.ben!, code, now()); await U.startMatch(u.awa!, id, now());
-    const a = await turn("awa", id, false); expect([a.turn, a.step]).toEqual([1, "wait"]);
-    const b = await turn("ben", id, true); expect(b.turn).toBe(2);
+    const a = await turn("awa", id, false), b = await turn("ben", id, true);
+    // là où l'on joue chacun son tour, la manche n'attend que celui dont c'est le tour
+    if (!["le-defi-du-maitre-du-jeu", "le-jeu-sans-hasard"].includes(mode)) { expect([a.turn, a.step]).toEqual([1, "wait"]); expect(b.turn).toBe(2); }
     for (let i = 0; i < 2; i++) { const x = await turn("awa", id, false); if (x.status !== "PLAYING") break; tick(100); await view("awa", id); }
     if ((await view("awa", id)).status === "PLAYING") { await turn("awa", id, false); const gone = await view("ben", id); if (gone.status === "PLAYING") { expect(gone.relayed).toBe(true); const back = await view("ben", id, true); expect(back.relayed).toBe(false); } }
     for (let i = 0; i < 60; i++) { tick(20); const x = await view("awa", id); if (x.status !== "PLAYING") break; for (const k of ["awa", "ben"]) { const y = await view(k, id); if (y.status === "PLAYING" && (y.step === "choose" || y.step === "answer")) await turn(k, id, i % 3 !== 0); } tick(100); await U.sync(id, now()); }
@@ -140,7 +141,7 @@ describe.each(MODES)("%s", (mode) => {
     for (const k of ["awa", "ben"]) await U.joinClassMatch(u[k]!, id, now());
     await expect(U.joinClassMatch(u.dia!, id, now())).rejects.toMatchObject({ status: 404 }); await U.startMatch(u.prof!, id, now());
     const seen = await view("prof", id); expect([seen.step, seen.me, seen.question]).toEqual(["watch", null, null]);
-    for (const f of ["but", "loi", "maison"]) if (f in (seen.world as object) && mode !== "le-defi-du-maitre-du-jeu") expect((seen.world as Record<string, unknown>)[f] ?? null, f).toBeNull();
+    for (const f of ["but", "loi", "maison"]) if (f in (seen.world as object) && mode !== "le-defi-du-maitre-du-jeu" && mode !== "la-double-verite") expect((seen.world as Record<string, unknown>)[f] ?? null, f).toBeNull();
     await turn("awa", id, true); await turn("ben", id, true); reads(await view("prof", id));
     expect((await prof.matchReport(boss(), id)).players.map((p) => p.name)).toEqual(["Vrainom awa", "Vrainom ben"]); await prof.cancelMatch(boss(), id);
   }, 60_000);

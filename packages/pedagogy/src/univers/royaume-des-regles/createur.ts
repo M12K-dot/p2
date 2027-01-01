@@ -3,7 +3,7 @@
  *
  * Un cycle a quatre temps : composer, jouer deux fois, voter. Pour publier son défi, il faut d'abord le
  * réussir soi-même. Un sujet, un niveau et un piège donnent un budget ; l'auteur décide de la part du
- * joueur et garde le reste, touché à chaque réussite. Trop avare, personne ne vient. Le défi préféré de la
+ * joueur et garde le reste, touché au moment du vote. Trop avare, personne ne vient. Le défi préféré de la
  * table rapporte aussi. Le royaume propose toujours un défi simple à qui ne trouve rien à son goût.
  */
 import { RuleError, clone, drawTopics, levelOf, type Topic } from "../moteur";
@@ -50,13 +50,12 @@ export const createur = mode<CreateurState, CreateurChoice, CreateurView, R>({
         const k = (c as { defi: number }).defi, d = s.defis[k];
         if (!d) { s.pts[seat]! += s.r.royal; ev.push({ k: "defi-royal", s: seat, n: s.r.royal }); continue; }
         const foule = coups.filter((x) => x.seat !== seat && (x.c as { defi: number }).defi === k).length; let p = gain(d, s.suite[seat]!) + (d.piege === "foule" ? foule : 0); if (d.piege === "sans-indice" && !net) p = Math.max(1, Math.floor(p / 2));
-        const a = budget(d.niveau, d.piege) - d.part; d.reussis++; s.joue[seat]!.push(k); s.pts[seat]! += p; if (s.variant === "exposition") { ev.push({ k: "defi-reussi", s: seat, t: k, n: p }); continue; }
-        s.pts[d.de]! += a; ev.push({ k: "defi-reussi", s: seat, o: d.de, t: k, n: p, x: String(a) });
+        d.reussis++; s.joue[seat]!.push(k); s.pts[seat]! += p; ev.push({ k: "defi-reussi", s: seat, t: k, n: p, ...(s.variant === "exposition" ? {} : { o: d.de }) });
       }
       s.suite = s.suite.map((x, i) => (won.has(i) ? x + 1 : 0));
     } else {
-      // « exposition » : les auteurs ne touchent leur part qu'au moment où l'on lève les noms
-      if (s.variant === "exposition") for (const [k, d] of s.defis.entries()) { const a = d.reussis * (budget(d.niveau, d.piege) - d.part); s.pts[d.de]! += a; if (a) ev.push({ k: "auteur", s: d.de, t: k, n: a }); }
+      // l'auteur touche sa part au vote, jamais pendant une manche où il a pu rater : on ne gagne rien sur un raté
+      for (const [k, d] of s.defis.entries()) { const a = d.reussis * (budget(d.niveau, d.piege) - d.part); s.pts[d.de]! += a; if (a) ev.push({ k: "auteur", s: d.de, t: k, n: a }); }
       for (const { c } of coups) { const v = (c as { voix: number }).voix; if (v >= 0) s.defis[v]!.voix++; }
       const top = Math.max(0, ...s.defis.map((d) => d.voix)); for (const [k, d] of s.defis.entries()) if (d.voix) { s.pts[d.de]! += s.r.vote * (d.voix === top ? 2 : 1); ev.push({ k: d.voix === top ? "defi-prefere" : "defi-aime", s: d.de, t: k, n: s.r.vote * (d.voix === top ? 2 : 1) }); }
     }

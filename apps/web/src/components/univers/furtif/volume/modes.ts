@@ -7,6 +7,7 @@ import type { MatchView } from "@/server/univers/service";
 import type { PointVu } from "../../volume/salle";
 import type { Draft } from "../choix";
 import { cible } from "./cible";
+import { classes } from "./classes";
 import { defenses } from "./defenses";
 
 type T = (typeof universFr)["f"];
@@ -24,4 +25,4 @@ export type ModeVolume = {
   /** Ce qui surgit dans la salle. Sans réponse : le mot commun. */ dire?(a: { sorte: DitFurtif; n?: number; qui?: number }, c: Ecrit): string | undefined;
 };
 /** Les modes de La Classe Furtive qui se jouent en volume : la même liste que le catalogue des scènes, un essai le vérifie. */
-export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible, "les-defenses": defenses };
+export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes };

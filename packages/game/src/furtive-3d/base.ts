@@ -30,7 +30,7 @@ export abstract class ClasseScene extends SceneVolume<SceneModel, SoundName, Dit
   /** Les élèves à montrer : soi d'abord, puis les autres, dans la limite de l'appareil. */
   protected montres(max = this.r.r.agents, garde: (i: number) => boolean = () => true) { return [...this.m.seats].filter((x) => garde(x.i)).sort((a, b) => Number(b.me) - Number(a.me)).slice(0, max); }
   /** Crée l'élève s'il manque. */
-  protected eleve(i: number, postures?: Record<string, Posture>) { let a = this.gens.get(i); if (!a) { const x = this.m.seats[i]!; a = new Eleve(this.eleves, x.look, this.c, this.r.r.fin, i, postures); a.ombre(true); if (x.me) a.couches(MOBILE); this.gens.set(i, a); this.s.add(a.g); } return a; }
+  protected eleve(i: number, postures?: Record<string, Posture>, /** Habit aux couleurs d'un camp. */ camp?: readonly [string, string]) { let a = this.gens.get(i); if (!a) { const x = this.m.seats[i]!; a = new Eleve(this.eleves, x.look, this.c, this.r.r.fin, i, postures, camp); a.ombre(true); if (x.me) a.couches(MOBILE); this.gens.set(i, a); this.s.add(a.g); } return a; }
   protected bougeGens(dt: number, t: number) { for (const a of this.gens.values()) if (a.g.visible) a.avance(dt, t); }
   /** Une place au-dessus de la tête d'un élève, pour y écrire un mot. */
   protected tete(i: number | undefined, h = 1.85): Vector3 { const a = i === undefined ? undefined : this.gens.get(i); return a ? a.g.position.clone().add(V(0, h, 0)) : V(0, 1.8, 2); }
@@ -44,7 +44,7 @@ export abstract class ClasseScene extends SceneVolume<SceneModel, SoundName, Dit
     if (this.libre) { this.coupe(); const d = dos; await this.an.joue(2400, (k) => { this.cur.p.set(a.x + 1.5 - k * 1.1, 1.15 + k * 0.25, a.z + d * (3.3 - k * 0.5)); this.cur.c.set(a.x + 0.15, 1.16, a.z); this.cur.f = this.large ? 42 : 56; this.eclaireGens(a, d, recul); }, doux, true); } else await this.an.attend(600, true); this.ph = "fin";
   }
   /** La lampe principale passe devant les visages. */
-  protected eclaireGens(a: Vector3, dos = -1, recul = 4.6, force = 0.25) { const L = this.lieu.lampe; L.target.position.set(a.x, 1.35, a.z); L.position.set(a.x + 2.1, 3.1, a.z + dos * recul); this.gain = force; }
+  protected eclaireGens(a: Vector3, dos = -1, recul = 4.6, force = 75) { const L = this.lieu.lampe; L.target.position.set(a.x, 1.35, a.z); L.position.set(a.x + 2.1, 3.1, a.z + dos * recul); this.gain = force / this.lieu.plan.force; }
   /** Le cadre qui tourne doucement autour de la classe à la fin. */
   protected autour(a = this.moi?.g.position ?? V(0, 0, 3), dos = -1, d = 2.9): Camera { const q = Math.sin(this.t * 0.22) * 0.5; return { p: V(a.x + 0.3 + Math.sin(q) * d, 1.35, a.z + dos * Math.cos(q) * d), c: V(a.x + 0.15, 1.16, a.z), f: this.champ(0.72, 1.05, d) }; }
   protected borne = MathUtils.clamp;

@@ -10,7 +10,7 @@ import { getLocale } from "@/i18n/server";
 type Fail = { ok: false; error: string; reload?: boolean };
 type Seen = { ok: true; view: MatchView } | Fail;
 /** Où revenir après un formulaire : l'accueil des univers, ou celui de l'univers d'où l'élève vient. */
-const BACK = z.enum(["/univers", "/univers/classe-furtive", "/univers/trois-epreuves", "/univers/selection"]);
+const BACK = z.enum(["/univers", "/univers/classe-furtive", "/univers/trois-epreuves", "/univers/selection", "/univers/academie-des-sceaux", "/univers/grand-comptoir"]);
 const ID = z.uuid(), TURN = z.number().int().min(1).max(500);
 const me = async () => (await requireUser({ roles: ["STUDENT"] })).user.id;
 const fail = (e: unknown): Fail => {

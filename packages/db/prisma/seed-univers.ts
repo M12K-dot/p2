@@ -3,7 +3,7 @@
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
-import { ENGINES, UNIVERSES, ombres } from "@p2/pedagogy";
+import { ENGINES, UNIVERSES, comptoir, ombres, royaume } from "@p2/pedagogy";
 import type { createPrisma, Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -11,6 +11,9 @@ const EN: Record<string, string> = {
   "classe-furtive": "The Stealth Class",
   "classe-furtive/la-cible": "The Target", "classe-furtive/les-defenses": "The Shields", "classe-furtive/classe-contre-classe": "Class against Class",
   "classe-furtive/les-deux-camps": "The Two Camps", "classe-furtive/la-mission-secrete": "The Secret Mission", "classe-furtive/infiltration": "Break-in",
+  "classe-furtive/la-traque": "The Hunt", "classe-furtive/protection-du-professeur": "Protect the Teacher", "classe-furtive/operation-ile": "Operation Island",
+  "classe-furtive/examen-impossible": "The Impossible Exam", "classe-furtive/eleve-traitre": "The Traitor", "classe-furtive/dernier-survivant": "Last One Standing",
+  "classe-furtive/conseil-des-elites": "The Elite Council", "classe-furtive/vol-des-notes": "Note Heist", "classe-furtive/bataille-generale": "All-out Battle",
   "trois-epreuves": "The Three Trials",
   "trois-epreuves/examen-ecrit": "Written Exam", "trois-epreuves/foret-de-la-mort": "Forest of Death", "trois-epreuves/parchemins-sacres": "Sacred Scrolls", "trois-epreuves/eliminatoires": "Qualifiers",
   "trois-epreuves/tournoi-final": "Final Tournament", "trois-epreuves/equipes-de-trois": "Teams of Three", "trois-epreuves/champ-des-pieges": "Field of Traps", "trois-epreuves/mission-d-infiltration": "Night Watch",
@@ -25,6 +28,12 @@ const EN: Record<string, string> = {
   "age-de-l-etincelle/la-grande-expedition": "The Great Expedition", "age-de-l-etincelle/la-crise-energetique": "The Energy Crisis", "age-de-l-etincelle/la-guerre-des-inventions": "The War of Inventions",
   "age-de-l-etincelle/la-revolution-scientifique": "The Scientific Revolution", "age-de-l-etincelle/la-grande-invention": "The Great Invention", "age-de-l-etincelle/la-chaine-de-production": "The Production Line",
   "age-de-l-etincelle/le-commerce-des-civilisations": "The Trade of Civilisations", "age-de-l-etincelle/le-conseil-scientifique": "The Scientific Council", "age-de-l-etincelle/la-catastrophe": "The Catastrophe", "age-de-l-etincelle/l-industrialisation": "Industrialisation", "age-de-l-etincelle/le-marche-des-inventions": "The Market of Inventions", "age-de-l-etincelle/la-civilisation-ultime": "The Ultimate Civilisation",
+  "academie-des-sceaux": "The Academy of Seals",
+  "academie-des-sceaux/exorcisme": "Exorcism", "academie-des-sceaux/tournoi-des-ecoles": "Tournament of Schools", "academie-des-sceaux/missions-d-exorcisme": "Exorcism Missions", "academie-des-sceaux/techniques-maudites": "Cursed Techniques", "academie-des-sceaux/domaine-absolu": "Absolute Domain",
+  "academie-des-sceaux/combat-des-fleaux": "Battle of the Plagues", "academie-des-sceaux/reliques-maudites": "Cursed Relics", "academie-des-sceaux/eclair-noir": "Black Lightning", "academie-des-sceaux/transfiguration": "Transfiguration", "academie-des-sceaux/la-nuit-des-breches": "The Night of Breaches",
+  "academie-des-sceaux/echange-entre-ecoles": "School Exchange", "academie-des-sceaux/entrainement-des-exorcistes": "Exorcist Training", "academie-des-sceaux/chasse-aux-fleaux": "Plague Hunt", "academie-des-sceaux/les-vingt-fragments": "The Twenty Fragments", "academie-des-sceaux/la-loi-des-barrieres": "The Law of Barriers",
+  ...Object.fromEntries(Object.entries(royaume.ROYAUME_EN).map(([code, name]) => [[royaume.ROYAUME, code].filter(Boolean).join("/"), name])),
+  ...comptoir.COMPTOIR_EN,
   "grand-plateau": "The Great Plateau",
   "grand-plateau/la-conquete": "The Conquest", "grand-plateau/l-encerclement": "The Surround", "grand-plateau/le-territoire-conteste": "The Contested Ground", "grand-plateau/le-sacrifice-strategique": "The Strategic Sacrifice", "grand-plateau/le-plateau-mysterieux": "The Mystery Board", "grand-plateau/la-conquete-chronometree": "The Timed Conquest", "grand-plateau/le-duel-des-strateges": "The Strategists' Duel", "grand-plateau/la-grande-carte": "The Great Map", "grand-plateau/les-zones-speciales": "The Special Zones", "grand-plateau/la-reconstruction": "The Rebuilding", "grand-plateau/le-territoire-partage": "The Shared Territory", "grand-plateau/le-defi-du-maitre": "The Master's Challenge", "grand-plateau/la-guerre-des-frontieres": "The Border War", "grand-plateau/le-plateau-vivant": "The Living Board", "grand-plateau/le-grand-maitre-du-territoire": "The Grand Master of the Land",
 };

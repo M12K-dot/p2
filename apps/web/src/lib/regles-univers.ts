@@ -1,4 +1,6 @@
+import { REGLES_ACADEMIE } from "./regles-academie";
 import { ETINCELLE_LABELS } from "./regles-etincelle";
+import { ROYAUME_LABELS } from "./regles-royaume";
 
 /** Noms des réglages de modes, pour l'écran d'administration. */
 export const RULE_LABELS: Record<string, string> = {
@@ -17,7 +19,25 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  "classe-furtive": {
+    // neuf derniers modes de La Classe Furtive
+    wheels: "Roues à arracher, partie complète", shortWheels: "Roues à arracher, partie courte", fog: "Manches avant qu'une trace s'efface (brume)", trace: "Points par trace trouvée", net: "Points d'un filet réussi", listen: "Points par écoute", hearts: "Forces du professeur", tea: "Tasses de thé", threat: "Force des machines par agent (plus haut : plus dur)", hold: "Tenue : manches d'une barrière, ou force de « tenir »", shot: "Points par tir", care: "Points par tasse de thé", food: "Vivres, partie complète", shortFood: "Vivres, partie courte", forage: "Vivres trouvés par fouille", effort: "Effort d'une étape par agent (plus haut : plus dur)", tool: "Force du bon outil", half: "Force d'un outil de dépannage", bag: "Places dans le sac", step: "Points par pas", gear: "Points par outil employé", arrive: "Points à l'arrivée d'une étape", cells: "Cases par partie", extra: "Parties en plus du nombre d'agents", pass: "Note à atteindre, sur 20", cell: "Points par case", reread: "Points par relecture", whisper: "Points pour avoir soufflé", work: "Manches de travail avant un vote, partie complète", shortWork: "Manches de travail avant un vote, partie courte", goal: "Objectif : pièces par agent, ou points pour battre un champion", harm: "Pièces abîmées par un sabotage", quarrel: "Pièces perdues après une fausse accusation, par agent", piece: "Points par pièce", sabotage: "Points par sabotage", watch: "Points par surveillance", vote: "Points pour un vote juste", team: "Points du camp gagnant", lives: "Taches permises", squeeze: "Manches avant que la passerelle se resserre", small: "Points du pas prudent", plain: "Points du pas franc", bold: "Points du pas osé", champions: "Champions, partie complète", shortChampions: "Champions, partie courte", nerve: "Adresse des champions, en plus ou en moins", win: "Points par champion battu", first: "Prime du premier à battre un champion", touch: "Points par touche", notes: "Notes au départ", lock: "Manches d'un cadenas", slots: "Places dans un casier", low: "Valeur d'une petite note", mid: "Valeur d'une note moyenne", high: "Valeur d'une grande note", fresh: "Valeur d'une note écrite", rally: "Renfort d'un ralliement", sweep: "Étages à prendre pour la déferlante", ally: "Poids d'un guerrier face à un élève", keep: "Points pour avoir tenu", call: "Points pour avoir rallié", take: "Prime d'un étage pris",
+  },
+  "academie-des-sceaux": REGLES_ACADEMIE,
   "age-de-l-etincelle": ETINCELLE_LABELS,
+  "grand-comptoir": {
+    depart: "Jetons au départ", taux: "Rapport d'un étal, en %", etage: "Rapport en plus par étage, en %", perte: "Part de la mise perdue sur un raté, en %", prime: "Points par étal ouvert", vogue: "Multiplicateur du sujet en vogue",
+    ventes: "Ventes, partie complète", shortVentes: "Ventes, partie courte", v1: "Valeur d'une caisse facile", v2: "Valeur d'une caisse moyenne", v3: "Valeur d'une caisse difficile", petite: "Petite caisse, en jetons, ou allumettes de la petite table", porteur: "Prix du porteur",
+    travees: "Planches du pont, partie complète", shortTravees: "Planches du pont, partie courte", pas1: "Dette pour une planche", pas2: "Dette pour deux planches", pas3: "Dette pour trois planches", rembourse: "Dette effacée par remboursement", poids: "Dette ajoutée à chaque manche",
+    barge: "Gain de la barge", voilier: "Trésor du voilier, par joueur", navire: "Gain du grand navire", equipage: "Part de la salle qui fait partir le grand navire", mise: "Jetons perdus sur un raté (voilier ; le double au navire)", vent: "Multiplicateur du bateau poussé par le vent",
+    cours: "Cours de départ", chute: "Baisse du cours par caisse vendue", rarete: "Hausse d'une matière que personne ne vend", plancher: "Cours le plus bas", plafond: "Cours le plus haut", depot: "Caisses gardées par matière", caravane: "Multiplicateur de la caravane",
+    ardoise: "Ardoise, partie complète", shortArdoise: "Ardoise, partie courte", outil: "Paie en plus par outil", outils: "Outils au plus", corde: "Remontée par corde tendue", cordee: "Ardoise de chacun en cordée, en %",
+    tours: "Tours, partie complète", shortTours: "Tours, partie courte", poche: "Somme de départ d'un projet", rendement: "Rendement d'un projet, en %", prepare: "Rendement en plus d'un projet préparé, en %", seul: "Gain d'un projet sans banque", guichet: "Jetons d'un guichet bien tenu",
+    grande: "Allumettes de la grande table", maison: "Part de coups justes de la maison", faux: "Billets qui mentent, en %", fauxPlus: "Billets qui mentent, variante Faussaires, en %", main: "Billets en main au départ", achats: "Caisses à acheter", haut: "Palier où les questions durcissent",
+    pose: "Première pose de la pile", poseTriple: "Première pose, variante qui triple", court: "Valeur d'un contrat court", long: "Valeur d'un contrat long", amende: "Coût d'un contrat piégé signé", pieges: "Contrats piégés, en %",
+    pilier: "Solidité de départ d'un pilier, par joueur", soutien: "Solidité rendue par un soutien", crue: "Force de la crue, partie complète", shortCrue: "Force de la crue, partie courte", abri: "Jetons mis à l'abri", merite: "Points par soutien", guerrier: "Poids d'un guerrier de l'arène",
+    reserve: "Réserve au départ", facture: "Première facture", hausse: "Hausse de la facture à chaque manche", surplus: "Réserve gagnée à l'effort", rachat: "Dette rachetée par bonne réponse", parts: "Parts de sa maison au départ", lot: "Parts échangées au plus par ordre", paie: "Jetons gagnés en travaillant", elan: "Hausse du cours par travail réussi", nouvelle: "Force d'une nouvelle annoncée", trimestre: "Manches par trimestre", dividende: "Dividende, en % du cours",
+  },
   selection: {
     rooms: "Salles, partie complète", shortRooms: "Salles, partie courte", turns: "Tours avant le gong", pass: "Ego d'une passe", parry: "Ego d'une parade", dare: "Ego d'une provocation",
     head: "Cibles déjà tombées en partie courte", streak: "Réussites de suite pour enflammer le ballon", armoured: "Cibles blindées", extra: "Cibles du deuxième mur pour le troisième anneau",
@@ -38,6 +58,7 @@ const PAR_UNIVERS: Record<string, Record<string, string>> = {
     maskHeart: "Force du cœur du masque", perAgent: "Force du cœur en plus par joueur (un guerrier compte pour 0,7)", homeBonus: "Poids d'une académie avec un élève face à des guerriers seuls, en %", hitBase: "Coup au cœur sans fissure", perCrack: "Coup au cœur en plus par fissure", attempts: "Essais par personne à la question", depth: "Fissures par face", chipped: "Éclat arraché à une face ouverte",
     notions: "Notions, partie complète", shortNotions: "Notions, partie courte", placed: "Points d'un tir placé", forced: "Points d'un tir forcé", regain: "Multiplicateur d'une notion reprise",
   },
+  "royaume-des-regles": ROYAUME_LABELS,
   "bureau-des-ombres": {
     card: "Points par fiche épinglée", vote: "Points d'un vote juste", solved: "Points de l'affaire résolue", smoke: "Points du criminel par fiche fausse", pieces: "Pièces du dossier, partie complète", shortPieces: "Pièces du dossier, partie courte", weight: "Points par force d'une pièce plaidée", read: "Points par pièce étudiée", verdict: "Points d'un verdict gagné",
     suspects: "Suspects, partie complète", shortSuspects: "Suspects, partie courte", strike: "Points par suspect rayé", early: "Points par manche gagnée sur l'horloge", goal: "Affaires à classer ou confiance à atteindre, partie complète", shortGoal: "Affaires à classer ou confiance à atteindre, partie courte", warrants: "Mandats par affaire", tap: "Points par écoute réussie", nervous: "Questions en plus avec un témoin nerveux", part: "Points par élément juste", people: "Dépositions, partie complète", shortPeople: "Dépositions, partie courte", line: "Points par ligne ouverte",
@@ -52,4 +73,5 @@ const PAR_UNIVERS: Record<string, Record<string, string>> = {
     grade: "Grade de départ du vieux Socle", skill: "Chance qu'il réussisse au premier grade, en pour cent", step: "Chance en plus par grade", pact: "Manches que dure un traité", trade: "Points les plus hauts d'un traité par manche", chain: "Valeur en plus d'une pierre de la plus longue chaîne", legs: "Étapes, partie complète", shortLegs: "Étapes, partie courte", first: "Points de la première place", last: "Multiplicateur de la dernière étape",
   },
 };
-export const ruleLabel = (universe: string, key: string): string => PAR_UNIVERS[universe]?.[key] ?? RULE_LABELS[key] ?? key;
+/** `mode.réglage` passe d'abord, quand un univers nomme un réglage mode par mode. */
+export const ruleLabel = (universe: string, key: string, mode = ""): string => PAR_UNIVERS[universe]?.[`${mode}.${key}`] ?? PAR_UNIVERS[universe]?.[key] ?? RULE_LABELS[key] ?? key;

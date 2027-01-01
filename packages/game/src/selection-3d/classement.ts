@@ -33,7 +33,7 @@ export class ClassementScene extends SceneCratere<ClassementView> {
   }
   private ecart(rang: number) { return rang === this.w.mine ? 0 : (rang % 2 ? 0.32 : -0.32) * (this.large ? 1.4 : 1); }
   /** Une, deux, trois marches plus haut, puis la mienne. */
-  protected points(): Point[] { const w = this.w; if (w.mine === null || !this.moi) return []; return [...w.reach.map((d) => ({ p: this.ou(w.mine! - d).setX(this.ecart(w.mine! - d)).add(V(0, 1.15, 0.15)), r: 0.36 })), { p: this.ou(w.mine).add(V(this.large ? 1.3 : 0.62, 0.35, 0.3)), r: this.large ? 0.34 : 0.27 }]; }
+  protected points(): Point[] { const w = this.w; if (w.mine === null || !this.moi) return []; return [...w.reach.map((d) => ({ p: this.ou(w.mine! - d).setX(this.ecart(w.mine! - d)).add(V(0, 1.15, 0.15)), r: 0.36 })), { p: this.ou(w.mine).add(V(this.large ? 1.3 : 0.62, this.large ? 0.8 : 0.35, 0.3)), r: this.large ? 0.34 : 0.27 }]; }
   protected override choisi(pick: unknown) { const c = pick as { defi?: number; garde?: boolean } | null; if (!c) return null; if (c.garde) return this.w.reach.length; const k = this.w.reach.indexOf(c.defi!); return k < 0 ? null : k; }
   protected override get chaud() { return ((this.m.pick as { defi?: number } | null)?.defi ?? 0) > 1; }
   protected override elan(a: Athlete) { a.passe((this.m.pick as { garde?: boolean } | null)?.garde ? "garde" : "vise"); }

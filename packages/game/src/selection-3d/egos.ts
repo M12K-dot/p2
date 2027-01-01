@@ -30,7 +30,7 @@ export class EgosScene extends SceneCratere<EgosView> {
   }
   private get offre() { const w = this.w; return w.phase === "forte" ? w.offer.length : w.phase === "echange" ? w.hand.length : 0; }
   /** Mes tablettes, en éventail devant moi, à hauteur de hanche. */
-  private ou(i: number) { const n = Math.max(1, this.offre), e = this.large ? 0.72 : 0.37, x = (i - (n - 1) / 2) * e; return V(MOI.x + x + (this.large ? 0 : 0.02), (this.large ? 0.72 : 0.5) - Math.abs(x) * 0.05, MOI.z + (this.large ? 1.0 : 1.35) + Math.abs(x) * 0.1); }
+  private ou(i: number) { const n = Math.max(1, this.offre), e = this.large ? 0.56 : 0.31, x = (i - (n - 1) / 2) * e; return V((this.large ? 0 : 0.16) + x, (this.large ? 1.08 : 1.0) - Math.abs(x) * 0.05, MOI.z + (this.large ? 1.0 : 1.35) + Math.abs(x) * 0.1); }
   private range2() { const w = this.w; this.main.forEach((c, i) => { c.visible = this.m.me !== null && i < this.offre && (w.phase === "forte" || w.hand[i]!.uses > 0); c.position.copy(this.ou(i)); c.scale.setScalar(this.large ? 1 : 0.62); }); }
   protected points(): Point[] { const w = this.w; if (this.m.me === null || !this.offre) return []; return Array.from({ length: this.offre }, (_, i) => ({ p: this.ou(i).add(V(0, 0.02, 0.06)), r: this.large ? 0.3 : 0.2, nu: true, vu: w.phase === "forte" || w.hand[i]!.uses > 0 })); }
   protected override choisi(pick: unknown) { const c = pick as { forte?: number; impose?: number } | null; return c?.impose ?? c?.forte ?? null; }

@@ -56,6 +56,8 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
   protected tete(a: Athlete, h = 1.95) { return a.g.position.clone().add(V(0, h, 0)); }
 
   // ───── où l'on joue ─────
+  /** Pendant le choix, le terrain s'écarte du panneau : vers le haut au téléphone, vers la gauche sur un grand écran. */
+  override cadre(bas: number, droite: number) { const c = this.ph === "choix", L = this.large; super.cadre(c ? Math.max(bas, L ? 0.12 : 0.27) : bas, c && L ? Math.max(droite, 0.08) : droite); }
   /** Les points à toucher, dans l'ordre où la page les nomme. */
   protected abstract points(): Point[];
   places(): Place[] { return this.points().map((q) => this.placeDe(q.p, q.r ?? 0.34, q.vu !== false && this.m.me !== null, q.source)); }

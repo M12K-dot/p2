@@ -15,7 +15,8 @@ import type { Ref } from "./paquet";
  * - `signal` : pour chaque carte qui passe, toucher (1) ou laisser passer (0).
  */
 export type Forme = "toucher" | "cueillir" | "relier" | "ordre" | "trous" | "signal";
-export type Lecture = { lu: string; ctx: string | null };
+/** `en` : cette lecture est en anglais, pour que la bonne voix la lise. */
+export type Lecture = { lu: string; ctx: string | null; en?: true };
 export type Defi = {
   forme: Forme; ref: Ref; n: number;
   /** La consigne, quand l'exercice d'origine en donne une. */ ask: string | null;

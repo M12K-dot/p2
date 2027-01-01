@@ -5,6 +5,7 @@ import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Bureau } from "@/components/univers/bureau-des-ombres/porte";
+import { Cartes } from "@/components/univers/cent-cartes/porte";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
 import { AmbianceProvider as AmbianceEpreuves } from "@/components/univers/trois-epreuves/ambiance";
@@ -26,6 +27,7 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   const s = await requireUser({ roles: ["STUDENT", "TEACHER"] }), { locale } = await getU();
   // la partie d'un autre est traitée comme introuvable : on ne confirme pas qu'elle existe
   const v = await matchView(s.user.id, id, { lang: locale, open: true }).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
+  if (v!.universe === "cent-cartes") return <Cartes key={id} initial={v!} />;
   if (v!.universe === "trois-epreuves") return <AmbianceEpreuves><div className="epreuves"><PlayEpreuves key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/trois-epreuves"} /></div></AmbianceEpreuves>;
   if (v!.universe === "bureau-des-ombres") return <Bureau key={id} initial={v!} />;
   // chaque univers a son propre écran de jeu

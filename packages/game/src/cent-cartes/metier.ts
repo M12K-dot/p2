@@ -42,7 +42,7 @@ export class Metier extends Phaser.Scene {
   }
   resize(w: number, h: number) {
     if (w === this.W && h === this.H) return; this.W = w; this.H = h; this.scale.resize(w * this.k, h * this.k);
-    this.file = this.file.then(async () => { if (!this.pret) return; this.tweens.killAll(); this.children.removeAll(true); this.corps.clear(); this.zones = []; this.cadre(); await this.tisse(this.trame(), 0); }).catch(() => {});
+    this.file = this.file.then(async () => { if (!this.pret) return; this.cadre(); await this.tisse(this.trame(), 0); }).catch(() => {});
   }
 
   private async encre(l: Iterable<[cle: string, s: string, h: number]>) {

@@ -11,7 +11,7 @@
   --color-laterite-50: #fdece8; --color-laterite-100: #fbd3cb; --color-laterite-300: #f0937f; --color-laterite-500: #cf3820; --color-laterite-600: #b12d17; --color-laterite-700: #8e2210;
   --color-soleil-100: #fff3cf; --color-soleil-300: #ffd76a; --color-soleil-400: #f5b81f; --color-soleil-500: #cf9117; --color-soleil-700: #70420a; --color-kola-50: #e3f6f0; --color-kola-100: #bfe9dc; --color-kola-500: #0b7a5f; --color-kola-600: #09664f; --color-kola-700: #074f3e; --color-piment-50: #fdece8; --color-piment-500: #cf3820; --color-piment-700: #8e2210;
   --radius-md: 0.55rem; --radius-lg: 0.7rem; --radius-xl: 0.85rem; --radius-2xl: 1rem; --radius-3xl: 1.2rem; --radius-card: 0.9rem; --radius-pill: 1.4rem 0.5rem;
-  min-height: 100dvh; overflow-x: clip; color: var(--nuit); background: #efeafc url("/univers/atelier-d-or/mur.svg") 0 0 / 96px 48px;
+  min-height: 100dvh; overflow-x: clip; color: var(--nuit); background: #efeafc url("/icones/atelier-d-or/mur.svg") 0 0 / 96px 48px;
 }
 .orfevre :is(h1, h2, h3, .filigrane) { font-family: var(--filigrane); font-weight: 400; font-stretch: 100%; letter-spacing: 0.005em; line-height: 1.12; }
 .orfevre :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }

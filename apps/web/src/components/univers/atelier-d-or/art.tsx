@@ -9,7 +9,7 @@ export const Art = ({ svg, className }: { svg: string; className?: string }) => 
 export function Enseigne({ children, wide = 560, className }: { children: string; /** Largeur d'une ligne, en unités de lettre. */ wide?: number; className?: string }) {
   return <><span className="sr-only">{children}</span><Art svg={titre(children, { w: wide })} className={cn("[&>svg]:!w-auto [&>svg]:max-w-full", className)} /></>;
 }
-const DOSSIER = "/univers/atelier-d-or";
+const DOSSIER = "/icones/atelier-d-or"; // hors du contrôle de session : de simples images
 // eslint-disable-next-line @next/next/no-img-element
 export const Vue = ({ mode, className }: { mode: string; className?: string }) => <span className={cn("sertie block", className)}><img src={`${DOSSIER}/${mode}.svg`} alt="" width={320} height={200} loading="lazy" decoding="async" /></span>;
 // eslint-disable-next-line @next/next/no-img-element

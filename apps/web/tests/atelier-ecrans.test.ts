@@ -87,7 +87,7 @@ describe("l'univers entier", () => {
   });
   it("chaque fait public a sa phrase, sauf ceux que la scène montre seule", () => { expect([...muets].filter((x) => !TUS.has(x.replace(" moi", "")) && !["mijote moi", "cite moi"].includes(x)).sort()).toEqual([]); });
   it("les images du site sont celles que le code dessine", () => {
-    const dir = resolve(import.meta.dirname, "../public/univers/atelier-d-or"), lis = (n: string) => readFileSync(resolve(dir, `${n}.svg`), "utf8");
+    const dir = resolve(import.meta.dirname, "../public/icones/atelier-d-or"), lis = (n: string) => readFileSync(resolve(dir, `${n}.svg`), "utf8");
     for (const [k, f] of Object.entries(VUES)) expect(lis(k) === f(), k).toBe(true); ARRIVEE.forEach((f, i) => expect(lis(`arrivee-${i + 1}`) === f()).toBe(true)); expect(lis("mur")).toBe(MUR()); expect(existsSync(resolve(import.meta.dirname, "../src/components/univers/atelier-d-or/filigrane.ttf"))).toBe(true);
   });
   it("l'arrivée se lit, et un réglage partagé garde son sens ailleurs", () => { for (const l of LANGUES) propre(page(l, h(Accueil, { first: true })), "arrivée"); expect(ruleLabel("classe-furtive", "rounds")).toBe(RULE_LABELS.rounds); });

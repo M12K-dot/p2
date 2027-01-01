@@ -2,6 +2,7 @@
 import type { domaine } from "@p2/pedagogy/client";
 import { useLocale } from "@/i18n/client";
 import { useD } from "@/i18n/domaine-client";
+import { taupeTexte } from "@/i18n/domaine-taupe";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
 import { ChoicesSuite } from "./choices-suite";
@@ -151,7 +152,7 @@ function Secret({ w, d, set, t, sub, brief, name }: Panel<domaine.SecretView>) {
 }
 
 function Taupe({ v, w, d, set, t, brief, sub, name }: Panel<domaine.TaupeView>) {
-  const a = t.act.taupe, spy = d?.surveiller as number | undefined, dig = d?.creuser as number | undefined, leak = d?.renseigner as number | undefined, free = w.agents.map((_, j) => j).filter((j) => j !== v.me && !w.agents[j]!.shown), at = dig ?? leak, mole = w.mole && !w.agents[v.me!]!.shown;
+  const a = t.act.taupe, spy = d?.surveiller as number | undefined, dig = d?.creuser as number | undefined, leak = d?.renseigner as number | undefined, free = w.agents.map((_, j) => j).filter((j) => j !== v.me && !w.agents[j]!.shown), at = dig ?? leak, mole = w.mole, x2 = taupeTexte(t.lang), shown = mole && w.agents[v.me!]!.shown;
   const facts = (
     <>
       {w.known.length ? <div><p className="font-bold">{a.known}</p><ul className="text-sm">{w.known.map((k, i) => <li key={i}>{(k.mole ? a.saw : a.clear)(name(k.who), k.round)}</li>)}</ul></div> : null}
@@ -167,10 +168,10 @@ function Taupe({ v, w, d, set, t, brief, sub, name }: Panel<domaine.TaupeView>) 
   );
   return (
     <>
-      <Note icon={mole ? "ombre" : "pioche"}>{mole ? `${a.mole} ${w.partners.map((j) => a.partner(name(j))).join(" ")}` : a.loyal}</Note>
-      {d ? <Detail icon={spy !== undefined ? "oeil" : leak !== undefined ? "souffle" : "pioche"} title={spy !== undefined ? `${a.spy}${t.colon}${name(spy)}` : `${leak !== undefined ? a.leak : a.dig}${t.colon}${t.mots.galeries[at!]}`} sub={at === undefined ? undefined : sub(w.posts[at]!)}>{spy !== undefined ? a.spyHint : leak !== undefined ? a.leakHint : a.digHint}</Detail> : null}
+      <Note icon={mole ? "ombre" : "pioche"}>{shown ? x2.found : mole ? `${a.mole} ${w.partners.map((j) => a.partner(name(j))).join(" ")}` : a.loyal}</Note>
+      {d ? <Detail icon={spy !== undefined ? "oeil" : leak !== undefined ? "souffle" : "pioche"} title={spy !== undefined ? `${a.spy}${t.colon}${name(spy)}` : `${leak !== undefined ? (shown ? x2.slow : a.leak) : a.dig}${t.colon}${t.mots.galeries[at!]}`} sub={at === undefined ? undefined : sub(w.posts[at]!)}>{spy !== undefined ? a.spyHint : leak !== undefined ? (shown ? x2.slowHint : x2.leakHint(dec(t, w.fall))) : a.digHint}</Detail> : null}
       <Keys label={a.dig} set={set} list={w.posts.map((x, i) => ({ key: `c${i}`, label: cap(t.mots.galeries[i]!), note: brief(x), on: dig === i, choice: { creuser: i }, icon: "pioche" as const }))} />
-      {mole ? <Keys label={a.leak} set={set} list={w.posts.map((x, i) => ({ key: `r${i}`, label: cap(t.mots.galeries[i]!), note: brief(x), on: leak === i, choice: { renseigner: i }, icon: "souffle" as const }))} /> : null}
+      {mole && w.busy ? <p className="text-sm">{x2.busy}</p> : mole ? <Keys label={shown ? x2.slow : a.leak} set={set} list={w.posts.map((x, i) => ({ key: `r${i}`, label: cap(t.mots.galeries[i]!), note: brief(x), on: leak === i, choice: { renseigner: i }, icon: shown ? "ombre" as const : "souffle" as const }))} /> : null}
       <Keys label={a.spy} set={set} list={free.map((j) => ({ key: `s${j}`, label: name(j), note: w.agents[j]!.away ? a.away : undefined, on: spy === j, choice: { surveiller: j }, icon: "oeil" as const, off: w.agents[j]!.away }))} />
       {facts}{w.nextCouncil ? <p className="text-sm">{a.next(w.nextCouncil)}</p> : null}
     </>

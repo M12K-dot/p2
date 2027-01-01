@@ -32,3 +32,5 @@ export { VOIES, type Notes, type Voie } from "./univers/trois-epreuves/promotion
 export type { EcritView, EliminatoiresView, ForetView, GuetView, LivraisonView, ParcheminsView, PiegesView, PromotionView, RelaisView, Signe, StrategieView, TournoiView, VoileView, Ligne } from "./univers";
 // Le Bureau des Ombres : listes, carte et vues, rangées sous un seul nom.
 export * as ombres from "./univers/bureau-des-ombres/client";
+// L'Atelier d'Or : listes et vues, rangées sous un seul nom.
+export * as atelier from "./univers/atelier-d-or/client";

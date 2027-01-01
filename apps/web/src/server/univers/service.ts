@@ -15,6 +15,8 @@ import { hintsOf, reviewOf, type Review } from "../learning/review";
 import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } from "../learning/service";
 import { stableUuid } from "../learning/token";
 import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
+import { matiereDe, saisonPour, type Matiere } from "./atelier";
+import { REFUS_ATELIER } from "./refus-atelier";
 import { REFUS_EPREUVES } from "./refus-epreuves";
 
 /**
@@ -95,8 +97,11 @@ export type NewMatch = { universe: string; mode: string; access: "SOLO" | "LEVEL
 /** Un élève ouvre une partie : seul, avec son niveau, ou avec un code. */
 export async function createMatch(userId: string, o: NewMatch, now = new Date(), lang: Lang = "fr"): Promise<string> {
   const st = await studentOf(userId), basket = Basket.parse(o.basket), config = Config.parse(o.config), t = T(lang);
-  const { mode, topics } = await asUser(userId, async (tx) => { const mode = await openMode(tx, o.universe, o.mode); return { mode, topics: topicsOf(await poolFor(tx, userId, st), basket, { whole: false, withShapes: false }) }; });
-  if (!topics.length) throw new LearningError(404, t("Aucune question n'est prête avec ce choix. Prends une autre matière.", "No question is ready for that choice. Pick another subject."));
+  const { mode, topics, ready } = await asUser(userId, async (tx) => {
+    const mode = await openMode(tx, o.universe, o.mode), pool = await poolFor(tx, userId, st), e = engineFor({ mode });
+    return { mode, topics: topicsOf(pool, basket, { whole: false, withShapes: false }), ready: !e.stock || (await matiereDe(tx, e, { assis: [{ place: st, pool }], basket, seats: e.seats.max, short: config.short, rules: e.rules.parse({}), seed: 1 })) !== null };
+  });
+  if (!topics.length || !ready) throw new LearningError(404, t("Aucune question n'est prête avec ce choix. Prends une autre matière.", "No question is ready for that choice. Pick another subject."));
   const e = engineFor({ mode });
   if (config.variant && !e.variants.includes(config.variant)) throw new LearningError(422, t("Variante inconnue.", "Unknown variant."));
   return system("ouverture d'une partie par l'élève connecté").$transaction(async (tx) => {
@@ -253,19 +258,26 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   for (const s of seats) if (s.id && people[s.position]!.position !== s.position) await tx.matchSeat.update({ where: { id: s.id }, data: { position: s.position } });
   if (extra.length) await tx.matchSeat.createMany({ data: extra.map((x) => ({ ...x, matchId: m.id })) });
 
-  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || !!e.shapes);
+  const rules = e.rules.parse(version.rules), eleves = seats.map((_, i) => people[i]?.studentId ?? null);
+  // un mode qui fabrique à partir des leçons reçoit ses pièces ; ses questions portent sur les mêmes leçons
+  const matiere: Matiere | null = e.stock ? await matiereDe(tx, e, { assis: await Promise.all((await placesOf(tx, m)).map(async (p) => ({ place: p, pool: await poolFor(tx, p.userId, p) }))), basket, seats: seats.length, short: config.short, rules, seed: m.seed, modeId: m.modeId, levelId: m.academicLevelId, eleves: eleves.filter((x) => x !== null) }) : null;
+  const topics = e.stock ? matiere?.topics ?? [] : await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || !!e.shapes);
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}) });
+  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules, difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(matiere ? { stock: matiere.stock, vitrine: matiere.vitrine, saison: await saisonPour(tx, e, { modeId: m.modeId, levelId: m.academicLevelId, eleves }, now) } : {}), ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}) });
   const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
 const deadline = (m: { access: string }, present: number, c: Config, now: Date) => (c.seconds && (present > 1 || (m.access === "CLASS" && present > 0)) ? new Date(now.getTime() + c.seconds * 1000) : null);
 
+/** Les classes et séries autour de la table, chacune avec un de ses élèves. */
+async function placesOf(tx: Tx, m: MatchRow): Promise<(Place & { userId: string })[]> {
+  const people = await tx.student.findMany({ where: { userId: { in: m.seats.flatMap((s) => (s.studentId ? [s.studentId] : [])) } }, select: { userId: true, academicLevelId: true, trackId: true } });
+  return [...new Map(people.filter((p) => p.academicLevelId).map((p) => [`${p.academicLevelId}/${p.trackId ?? ""}`, { userId: p.userId, academicLevelId: p.academicLevelId!, trackId: p.trackId }])).values()];
+}
 /** Les sujets de la partie : les chapitres d'un même niveau, ou les matières communes de plusieurs. */
 async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: boolean): Promise<Topic[]> {
-  const people = await tx.student.findMany({ where: { userId: { in: m.seats.flatMap((s) => (s.studentId ? [s.studentId] : [])) } }, select: { userId: true, academicLevelId: true, trackId: true } });
-  const places = [...new Map(people.filter((p) => p.academicLevelId).map((p) => [`${p.academicLevelId}/${p.trackId ?? ""}`, { userId: p.userId, academicLevelId: p.academicLevelId!, trackId: p.trackId }])).values()];
+  const places = await placesOf(tx, m);
   const levels = new Set(places.map((p) => p.academicLevelId)), whole = levels.size > 1, all: Topic[][] = [];
   for (const p of places) all.push(topicsOf(await poolFor(tx, p.userId, p), whole ? { ...basket, chapters: [] } : basket, { whole, withShapes }));
   // ce que tous ont à leur programme ; à défaut, ce que le premier a
@@ -355,6 +367,7 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "trop-cher": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."], "deja-aligne": ["Cette recrue a déjà joué : choisis-en une autre.", "That recruit has already played: choose another."], "plus-d-essai": ["Tu as utilisé tes essais. Il reste les faces du masque.", "You have used your attempts. The faces of the mask are left."], "face-lisse": ["Rien n'accroche sur cette face : choisis-en une autre.", "Nothing grips on that face: choose another."], "notion-fermee": ["Cette notion n'est pas à jouer maintenant.", "That topic isn't in play right now."],
   "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
   ...REFUS_EPREUVES,
+  ...REFUS_ATELIER,
 };
 
 /** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */

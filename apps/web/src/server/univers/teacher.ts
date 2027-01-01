@@ -6,6 +6,7 @@ import type { Prisma } from "@p2/db";
 import { system } from "../db";
 import { assertTeachesClass, type Actor } from "../authz";
 import { LearningError } from "../learning/service";
+import { matiereDe } from "./atelier";
 import { Basket, poolOf, topicsOf } from "./basket";
 import { Config, openMode, sync } from "./service";
 import { subjectsOf } from "./catalog";
@@ -25,7 +26,8 @@ export async function createClassMatch(actor: Actor, raw: unknown, now = new Dat
     const mode = await openMode(tx, o.universe, o.mode), e = engineOf(o.universe, o.mode)!, versus = e.teams === 2 && o.config.split === "classes";
     if (o.config.variant && !e.variants.includes(o.config.variant)) throw new LearningError(422, "Variante inconnue.");
     if (o.rivalClassId && !versus) throw new LearningError(422, "Ce mode ne se joue pas à deux classes.");
-    if (!topicsOf(await poolOf(tx, c), o.basket, { whole: false, withShapes: false }).length) throw new LearningError(404, "Aucune question n'est prête avec ce choix pour cette classe.");
+    const pool = await poolOf(tx, c);
+    if (!topicsOf(pool, o.basket, { whole: false, withShapes: false }).length || (e.stock && !(await matiereDe(tx, e, { assis: [{ place: c, pool }], basket: o.basket, seats: e.seats.max, short: o.config.short, rules: e.rules.parse({}), seed: 1 })))) throw new LearningError(404, "Aucune question n'est prête avec ce choix pour cette classe.");
     let code: string | null = null;
     for (let i = 0; versus && !o.rivalClassId && !code && i < 20; i++) { const x = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join(""); if (!(await tx.match.count({ where: { code: x } }))) code = x; }
     const m = await tx.match.create({

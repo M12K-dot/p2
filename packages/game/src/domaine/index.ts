@@ -10,6 +10,14 @@ const SCENES = {
   "les-ressources-limitees": () => import("./expedition").then((x) => x.ExpeditionScene),
   "le-plan-secret": () => import("./grenier").then((x) => x.GrenierScene),
   "la-taupe": () => import("./galeries").then((x) => x.GaleriesScene),
+  "la-porte-interdite": () => import("./portail").then((x) => x.PortailScene),
+  "la-carte-incomplete": () => import("./caves").then((x) => x.CavesScene),
+  "le-sauvetage": () => import("./couloirs").then((x) => x.CouloirsScene),
+  "la-double-mission": () => import("./toits").then((x) => x.ToitsScene),
+  "la-fausse-sortie": () => import("./arches").then((x) => x.ArchesScene),
+  "la-nuit-de-l-evasion": () => import("./ronde").then((x) => x.RondeScene),
+  "la-survie-en-foret": () => import("./clairiere").then((x) => x.ClairiereScene),
+  "l-evasion-ultime": () => import("./grandsoir").then((x) => x.GrandSoirScene),
 } as const;
 
 /** Monte la scène d'un mode dans `parent`. Phaser et la scène ne sont chargés qu'ici, à la demande. */

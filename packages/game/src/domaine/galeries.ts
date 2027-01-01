@@ -14,7 +14,7 @@ export class GaleriesScene extends DuskScene {
   private chantiers() {
     const w = this.w, { top, x0, x1, h } = this.g(), pick = this.m.pick as Pick | null, last = w.leaks.at(-1);
     this.fond((ink) => {
-      this.ciel(ink, "nuit", top, { etoiles: 14, lune: [this.W * 0.9, top * 0.36, this.px(12, 20)] }); const g = this.iso(ink, this.px(17, 27), this.px(44, 110), top - this.px(30, 44)); g.box(-0.8, -0.8, 0, 1.6, 1.6, 1, MATS.rose); g.roof(-0.8, -0.8, 1, 1.6, 1.6, 0.8, MATS.tuile); arbre(g, 2.6, -1.2, -0.55, 0.9, 3);
+      this.ciel(ink, "nuit", top, { etoiles: 14, lune: [this.W * 0.06, top * 0.2, this.px(9, 16)] }); const g = this.iso(ink, this.px(17, 27), this.px(44, 110), top - this.px(30, 44)); g.box(-0.8, -0.8, 0, 1.6, 1.6, 1, MATS.rose); g.roof(-0.8, -0.8, 1, 1.6, 1.6, 0.8, MATS.tuile); arbre(g, 2.6, -1.2, -0.55, 0.9, 3);
       ink.poly([0, top - 10, this.W, top - 10, this.W, top, 0, top], MATS.herbe[0]); ink.poly([0, top - 2, this.W, top - 2, this.W, top + 7, 0, top + 7], MATS.herbe[1]); ink.poly([0, top + 6, this.W, top + 6, this.W, this.H, 0, this.H], MATS.terre[1]);
       for (let k = 1; k < 3; k++) { const pts = [0, top + h * k]; for (let i = 0; i <= 9; i++) pts.push((this.W * i) / 9, top + h * k + ((i * 29 + k * 11) % 4) * 3 - 4); pts.push(this.W, this.H, 0, this.H); ink.poly(pts, k === 1 ? mix(MATS.terre[1], MATS.terre[2], 0.5) : MATS.terre[2]); }
       for (let i = 0; i < 26; i++) { const x = (i * 71 + 17) % this.W, y = top + 18 + ((i * 47) % (this.H - top - 24)), r = 3 + (i % 4) * 1.6; ink.poly([x - r, y, x - r * 0.3, y - r * 0.8, x + r, y - r * 0.2, x + r * 0.5, y + r * 0.7, x - r * 0.6, y + r * 0.6], i % 3 ? "#bd7c80" : "#5f3b63", 0.6); }

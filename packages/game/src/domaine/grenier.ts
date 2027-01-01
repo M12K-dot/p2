@@ -21,7 +21,7 @@ export class GrenierScene extends DuskScene {
       // la charpente et la lucarne
       ink.poly([0, 0, this.W, 0, this.W, top * 0.9, 0, top * 0.9], "#33244a"); for (let i = 0; i < 9; i++) { const x = (this.W * i) / 8; ink.poly([x - 5, 0, x + 5, 0, x + 5, top * 0.9, x - 5, top * 0.9], "#46315d"); } ink.poly([0, top * 0.8, this.W, top * 0.8, this.W, top * 0.94, 0, top * 0.94], "#7d5674"); const m = this.W / 2; ink.poly([m - 30, 4, m + 30, 4, m + 30, top * 0.74, m - 30, top * 0.74], C.papier); ink.poly([m - 26, 7, m + 26, 7, m + 26, top * 0.7, m - 26, top * 0.7], "#7da0e0"); ink.poly([m - 2, 5, m + 2, 5, m + 2, top * 0.72, m - 2, top * 0.72], C.papier); ink.poly([m - 40, top * 0.94, m + 40, top * 0.94, m + 70, this.H, m - 110, this.H], C.lueur, 0.13);
     });
-    const u = Math.min(cw / 2.5, ch / this.px(2.9, 2.7)), slot = Math.min(cw / (w.elements + 0.35), u * 1.02, this.px(38, 58)), h = Math.min(u * 1.35, this.px(62, 104));
+    const u = Math.min(cw / 2.5, ch / this.px(2.9, 2.7)), slot = Math.min(cw / (w.elements + 0.35), u * 1.02, this.px(38, 58)), h = Math.min(u * 1.35, this.px(62, 104), (ch * 0.67 + u * 0.22 - slot * 1.1 - 6) / 1.12);
     w.hatches.forEach((x, i) => {
       const p = this.spot(i), mine = i === w.mine, mate = this.m.seats[i], on = pick?.souffler === i || (mine && !!pick?.ouvrir), y = p.y + ch * 0.17;
       if (mine) this.sprite(p.x, p.y, [-cw / 2, -ch / 2, cw / 2, ch / 2], (ink) => { ink.poly([-cw / 2 + 3, -ch / 2 + 2, cw / 2 - 3, -ch / 2 + 2, cw / 2 - 3, ch / 2 - 2, -cw / 2 + 3, ch / 2 - 2], C.encre, 0.34); }).setDepth(1);

@@ -18,14 +18,14 @@ export class JardinScene extends DuskScene {
   protected draw() {
     const w = this.w, { u, ox, oy } = this.g(), pick = this.m.pick as Pick | null;
     this.fond((ink) => {
-      this.ciel(ink, "nuit", this.H * 0.7, { etoiles: 22, lune: [this.W * 0.12, this.H * 0.15, this.px(15, 30)] }); const g = this.iso(ink, u, ox, oy, 0.12);
+      this.ciel(ink, "nuit", this.H * 0.7, { etoiles: 22, lune: [this.W * 0.1, this.H * 0.13, this.px(15, 30)] }); const g = this.iso(ink, u, ox, oy, 0.12);
       // la serre, d'où l'on part
       g.box(-1.5, 0.1, 0, 1.2, 3.8, 0.9, MATS.eau); g.roof(-1.5, 0.1, 0.9, 1.2, 3.8, 0.6, MATS.eau, 0.05); for (let i = 0; i < 5; i++) g.right(-0.3, 0.1 + i * 0.93, 0, 0.07, 0.9, C.papier); g.right(-0.3, 0.1, 0.45, 3.8, 0.05, C.papier); g.arch(1, -0.3, 1.65, 0, 0.7, 0.8, "#2f6179");
       g.box(-0.3, -0.3, -0.35, ROWS + 0.6, COLS + 0.6, 0.35, MATS.herbe);
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) g.top(r + 0.06, c + 0.06, 0, 0.88, 0.88, r === ROWS - 1 ? MATS.or[0] : (r + c) % 2 ? "#8fd3aa" : "#7cc7a0");
       for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS - 1; r++) { if ((r + c) % 2) haie(g, r + 0.86, c + 0.04, 0, 0.16, 0.34, 0.2); if ((r * 3 + c) % 4 === 1) boule(g, r + 0.14, c + 0.16, 0.12, 0.13, MATS.rose); }
       herse(g, ROWS + 0.12, 1.3, 0, 1.4, 1, 0.3);
-      arbre(g, 2.5, -0.9, -0.3, 1, 0); arbre(g, 4.4, -0.9, -0.3, 0.8, 3); arbre(g, 0.4, 5.1, -0.3, 0.8, 2);
+      arbre(g, 1.2, -1, -0.3, 1, 0); arbre(g, 0.4, 5.1, -0.3, 0.8, 2);
     });
     // les lampes, dans l'ordre des lignes
     for (let l = 0; l < 7; l++) {
@@ -46,7 +46,7 @@ export class JardinScene extends DuskScene {
       const n = here.get(a.at) ?? 0, p = this.cell(a.at); here.set(a.at, n + 1); this.poser(s, p.x + ((n % 3) - (n ? 1 : 0)) * u * 0.3, p.y + u * 0.18 + Math.floor(n / 3) * 5, h * (s.me ? 1.1 : 1), {}, 60 + (Math.floor(a.at / COLS) + (a.at % COLS)) * 10 + n);
     });
     // le Veilleur, et celui qui le mène
-    const v = this.pt(ROWS + 0.2, COLS + 0.2), big = this.sprite(v.x, v.y + u * 0.2, [-u, -u * 2.7, u, u * 0.3], (ink) => veilleur(ink, 0, 0, u * 2.2, { flip: true })).setDepth(420); this.loop(big, { angle: 3 }, 1300); const gs = this.m.seats[w.guard]!; this.poser(gs, v.x - u * 1.1, v.y + u * 0.1, h, { lamp: true }, 421);
+    const v = this.pt(3.2, -0.95), big = this.sprite(v.x, v.y + u * 0.2, [-u, -u * 2.7, u, u * 0.3], (ink) => veilleur(ink, 0, 0, u * 2.2, { flip: true })).setDepth(56); this.loop(big, { angle: 3 }, 1300); const gs = this.m.seats[w.guard]!; this.poser(gs, v.x + u * 0.85, v.y + u * 0.45, h, { lamp: true }, 57);
     this.points(v.x, v.y + u * 0.42, 4, 4 - Math.min(4, w.phare), this.px(3.4, 5)).setDepth(430); if (w.mine && w.phare === 0) { this.hot(v.x, v.y - u, u * 1.4, u * 2.2, { phare: 0 }); this.rond(v.x, v.y + u * 0.15, u * 0.6, pick?.phare !== undefined)?.setDepth(410); }
     this.etiq(this.W - this.px(8, 24), this.H - this.px(14, 24), `${w.out}/${w.need}`, { ox: 1, size: this.px(13, 19), bg: w.out >= w.need ? C.menthe : C.papier }).setDepth(430); this.phalenes(v.x + u * 0.2, v.y - u * 2.1);
   }

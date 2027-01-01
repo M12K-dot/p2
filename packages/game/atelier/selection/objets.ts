@@ -1,8 +1,10 @@
 /** Les objets propres à un mode : chacun tient dans un petit fichier, chargé par lui seul. */
-import { ajoute, boite, boule, bruit, cercle, lisse, plaque, pose, rond, tore, tour, tuyau, vide, type Maille, type Matiere, type V3 } from "../maille";
+import { ajoute, boite, boule, bruit, cercle, lisse, plaque, pose, rond, tore, tour as tourne, tuyau, vide, type Maille, type Matiere, type V3 } from "../maille";
 import type { Jeu } from "../paquet";
 import { basalte, blanc, caoutchouc, metal } from "./cratere";
 
+/** Un profil écrit de haut en bas tourne à l'envers : on le remet dans le bon sens. */
+const tour: typeof tourne = (p, n, d) => tourne(p.reduce((a, [r, y], i) => { const [r2, y2] = p[(i + 1) % p.length]!; return a + r * y2 - r2 * y; }, 0) < 0 ? [...p].reverse() : p, n, d);
 const M = (c: string, r = 0.45, p: Matiere["p"] = "email", u = 0.3): Matiere => ({ c, r, p, u }), LUE = (c: string, e = 0.6): Matiere => ({ c, r: 0.5, e, p: "lueur", u: 0 }), bronze: Matiere = { c: "#b9772e", r: 0.3, m: 1, p: "acier", u: 0.7 }, or: Matiere = { c: "#e8b23a", r: 0.22, m: 1, p: "email", u: 0.2 }, CITRON = "#d8ff3e", BRAISE = "#ff7a35", BLEU = "#141a3c", CIEL = "#5cc6ff", VIERGE = "#00aaff";
 const fait = (f: (m: Maille) => void) => { const m = vide(); f(m); return { m }; };
 /** Un bloc de basalte taillé à six pans, tête plate. */

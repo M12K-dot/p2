@@ -10,7 +10,7 @@ import { Ampoules, BRAISE, CHAUX, CIEL, CITRON } from "./cratere";
 import { R, SceneCratere, rondSol, type Packs, type Point } from "./scene";
 import type { DitSelection } from "./types";
 
-const MOI = [V(-0.55, 0, 2.3), V(1.05, 0, 2.75), V(-1.9, 0, 2.95), V(2.3, 0, 3.2)], EUX = [V(0.55, 0, -2.0), V(-1.1, 0, -2.4), V(1.9, 0, -2.6), V(-2.3, 0, -2.9), V(0.2, 0, -3.3)], PHARE = [V(0, 0, 4.15), V(0, 0, -4.15)] as const;
+const MOI = [V(-0.55, 0, 2.3), V(1.05, 0, 2.75), V(-1.9, 0, 2.95), V(2.3, 0, 3.2)], EUX = [V(0.55, 0, -2.0), V(-1.1, 0, -2.4), V(1.9, 0, -2.6), V(-2.3, 0, -2.9), V(0.2, 0, -3.3)], PHARE = [V(-2.7, 0, 2.1), V(1.9, 0, -3.7)] as const;
 /**
  * Duel 2 contre 2 : deux camps face à face sur l'arène suspendue, chacun devant son totem. Attaquer seul, c'est un
  * tir ; attaquer avec un soutien, c'est une passe levée et une reprise de volée qui fend le totem d'en face.
@@ -19,7 +19,7 @@ const MOI = [V(-0.55, 0, 2.3), V(1.05, 0, 2.75), V(-1.9, 0, 2.95), V(2.3, 0, 3.2
 export class DeuxScene extends SceneCratere<DeuxView> {
   private totems: { g: Group; r: Ressort; verre: Mesh }[] = []; private tab = new Ampoules(40, 9); private plaque: Mesh; private ronds: Mesh[] = []; private camps: [number[], number[]] = [[], []];
   constructor(r: Rendu, packs: Packs, m: SceneModel, o: Options3D<SoundName, DitSelection>) {
-    super(r, packs, m, o, "arene"); for (const k of [0, 1] as const) { const g = new Group(), mat = this.matiere({ couleurs: [k ? CIEL : CITRON, k ? CIEL : CITRON, k ? CIEL : CITRON, k ? CIEL : CITRON] }), s = this.piece(this.O.socle!, this.mat, { mobile: false }), v = this.piece(this.O.ego!, mat); s.scale.setScalar(1.3); v.scale.setScalar(2.1); v.position.y = 1.25; g.add(s, v); g.position.copy(PHARE[k]); this.s.add(g); this.totems.push({ g, r: new Ressort(0, 120, 5), verre: v }); const x = rondSol(this.temps, (k ? CIEL : CITRON).clone(), { value: 0.35 }, 0.9); x.position.set(PHARE[k].x, 0.025, PHARE[k].z); this.s.add(x); this.ronds.push(x); }
+    super(r, packs, m, o, "arene"); for (const k of [0, 1] as const) { const g = new Group(), c = (k ? CIEL : CITRON).clone().multiplyScalar(0.4), mat = this.matiere({ couleurs: [c, c, c, c] }), s = this.piece(this.O.socle!, this.mat, { mobile: false }), v = this.piece(this.O.ego!, mat); s.scale.setScalar(1.3); v.scale.setScalar(1.7); v.position.y = 1.2; g.add(s, v); g.position.copy(PHARE[k]); this.s.add(g); this.totems.push({ g, r: new Ressort(0, 120, 5), verre: v }); const x = rondSol(this.temps, (k ? CIEL : CITRON).clone(), { value: 0.35 }, 0.9); x.position.set(PHARE[k].x, 0.025, PHARE[k].z); this.s.add(x); this.ronds.push(x); }
     this.plaque = this.tab.plaque(3.2); this.plaque.position.set(0, 4.1, -5.6); this.s.add(this.plaque); this.pret();
   }
   private get monCamp() { const k = this.m.me === null ? 0 : this.w.squads.findIndex((q) => q.includes(this.m.me!)); return k; }
@@ -34,7 +34,7 @@ export class DeuxScene extends SceneCratere<DeuxView> {
   protected override get chaud() { return (this.m.pick as { act?: string } | null)?.act === "attaque"; }
   protected override elan(a: Athlete) { a.passe(this.chaud ? "vise" : "appelle"); }
   protected vue(): Camera { const L = this.large, f = this.champ.bind(this), P = this.accroche === null ? null : this.points()[this.accroche]?.p, x = P ? P.x * 0.1 : 0; if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) return { p: V(-1.9, 1.5, 4.4), c: V(0.35, 1.1, 0.6), f: f(1.5, 1.3, 3.2) }; if (this.w.phase === "recrue" && this.w.offers.length) return { p: V(0.3 + x, 1.9, 4.3), c: V(x, 1.0, -1.2), f: f(L ? 2.9 : 2.1, 1.6, 5.5) }; return L ? { p: V(1.1 + x, 2.5, 6.3), c: V(0, 1.1, -1.6), f: f(3.4, 2.2, 7.8) } : { p: V(0.5 + x, 3.1, 6.9), c: V(0.1, 0.35, -1.4), f: 58 }; }
-  protected override anime(dt: number, t: number) { this.totems.forEach((x, k) => { const b = x.r.avance(dt); x.g.rotation.x = (k ? -1 : 1) * b * 0.5; x.verre.rotation.y = t * 0.6 + k; x.verre.position.y = 1.25 + 0.05 * Math.sin(t * 1.6 + k); }); if (this.enJeu) return; const P = this.accroche === null ? null : this.points()[this.accroche]?.p, me = this.moi; if (me && P && this.ph !== "fin") me.vise.lerp(P, 1 - Math.exp(-dt * 7)); }
+  protected override anime(dt: number, t: number) { this.totems.forEach((x, k) => { const b = x.r.avance(dt); x.g.rotation.x = (k ? -1 : 1) * b * 0.5; x.verre.rotation.y = t * 0.6 + k; x.verre.position.y = 1.2 + 0.05 * Math.sin(t * 1.6 + k); }); if (this.enJeu) return; const P = this.accroche === null ? null : this.points()[this.accroche]?.p, me = this.moi; if (me && P && this.ph !== "fin") me.vise.lerp(P, 1 - Math.exp(-dt * 7)); }
   protected override libere() { this.tab.libere(); this.plaque.geometry.dispose(); }
   protected override depart() { return { p: V(11, 3.5, 9), c: V(0, -0.8, 0) }; }
   protected override relais(): Partial<Camera> { return { p: V(5.2, 1.4, 1.5), c: V(0, 1.2, 0) }; }

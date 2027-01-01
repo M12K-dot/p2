@@ -7,6 +7,7 @@ import { LAMPE as LAMPE_ANNEXE, annexe, cuitAnnexe, mission } from "./annexe";
 import { LAMPE as LAMPE_BALANCE, cuitBalance, masques, salleBalance } from "./balance";
 import { LAMPE as LAMPE_COUR, bataille, cour, cuitCour } from "./cour";
 import { eleves } from "./eleves";
+import { LAMPE as LAMPE_NUIT, cuitNuit, galerie, nuit } from "./galerie";
 import { POURSUITE, cuitGymnase, gymnase } from "./gymnase";
 
 export const FICHES: Record<string, Fiche> = {
@@ -20,6 +21,7 @@ export const FICHES: Record<string, Fiche> = {
   annexe: () => { const j = annexe(); ombres(j, 0.5, null, 196); cuitAnnexe(j); return { jeu: j, plus: { lampe: LAMPE_ANNEXE } }; },
   mission: () => { const j = mission(); ombres(j, 0.3, null, 196); return { jeu: j }; },
   nuit: () => { const j = nuit(); cuitNuit(j); return { jeu: j, plus: { lampe: LAMPE_NUIT } }; },
+  galerie: () => { const j = galerie(); ombres(j, 0.4, 0, 196); return { jeu: j }; },
   eleves: () => { const j = eleves(); ombres(j, 0.35, null, 196); return { jeu: j }; },
   ...Object.fromEntries(AUTOMATES.map((f, k) => [`automate-${k}`, (): ReturnType<Fiche> => { const j = f(); ombres(j, 0.8, 0, 196); return { jeu: j }; }])),
 };

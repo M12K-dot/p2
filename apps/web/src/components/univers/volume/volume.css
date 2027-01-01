@@ -14,6 +14,7 @@
 /* Points à viser : un anneau de vie, le nom de la matière dessous. */
 .volume .point { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity 0.25s; will-change: transform; }
 .volume .point[data-discret] .nom { display: none; } .volume .point[data-discret][data-vise] .nom { display: block; }
+.volume .point[data-zone] .anneau { opacity: 0; transition: opacity 0.18s; } .volume .point[data-zone][data-vise] .anneau, .volume .point[data-zone]:focus-visible .anneau { opacity: 1; } .volume .point[data-zone] .nom { top: calc(var(--r, 24px) * 0.86); transform: translate(-50%, -50%); }
 .volume .point[data-vu="non"] { opacity: 0; visibility: hidden; }
 .volume .point .anneau { position: absolute; left: 0; top: 0; width: calc(var(--r, 24px) * 2); height: calc(var(--r, 24px) * 2); min-width: 2.9rem; min-height: 2.9rem; transform: translate(-50%, -50%); overflow: visible; }
 .volume .point .nom { position: absolute; left: 0; top: calc(max(var(--r, 24px), 1.45rem) + 0.3rem); transform: translateX(-50%); white-space: nowrap; max-width: 7.2rem; overflow: hidden; text-overflow: ellipsis; padding: 0.1rem 0.4rem 0.05rem; font-family: var(--v-lettres); font-stretch: var(--v-etroit); font-weight: var(--v-gras); font-size: 0.86rem; line-height: 1.2; color: var(--v-encre); background: var(--v-clair); clip-path: var(--v-bord-nom); transition: background 0.15s, color 0.15s, scale 0.15s; }

@@ -6,9 +6,9 @@ const monde = (c: Ecrit) => c.v.world as CampsView;
 export const camps: ModeVolume = {
   geste: (c) => (monde(c).phase === "camp" ? "maintenir" : "glisser"), sonGeste: "papier",
   points: (c) => {
-    const w = monde(c), a = c.t.act, k = c.t.volume.camps, dil = c.t.dilemmas[w.dilemma]!, ombre = w.phase === "ombre"; if (w.phase === "camp") return [0, 1].map((i) => ({ nom: i ? dil.b : dil.a, long: k.take(c.t.camps[i]!, i ? dil.b : dil.a), ouvert: true, choix: { camp: i } }));
+    const w = monde(c), a = c.t.act, k = c.t.volume.camps, dil = c.t.dilemmas[w.dilemma]!, ombre = w.phase === "ombre"; if (w.phase === "camp") return [0, 1].map((i) => ({ nom: i ? dil.b : dil.a, long: k.take(c.t.camps[i]!, i ? dil.b : dil.a), ouvert: true, zone: true, choix: { camp: i } }));
     const objet = (act: string, nom: string, ouvert: boolean) => ({ nom, long: nom, ouvert, choix: { act } });
-    return [{ nom: "", long: a.weigh, ouvert: true, discret: true, choix: { act: "peser" } }, ...c.v.seats.map((s, i) => { const su = w.agents[i]!.camp, act = su === null && c.d?.act !== "rallier" ? "observer" : "rallier"; return { nom: c.v.seats.length > 9 ? "" : s.short, long: [s.short, su === null ? k.hidden : c.t.camps[su]].join(", "), ouvert: ombre && i !== c.v.me, alerte: su === 0, discret: true, choix: { act, on: i } }; }), objet("peser", a.weigh, true), objet("observer", a.observe, ombre), objet("rallier", a.rally, ombre)];
+    return [{ nom: "", long: a.weigh, ouvert: true, zone: true, choix: { act: "peser" } }, ...c.v.seats.map((s, i) => { const su = w.agents[i]!.camp, act = su === null && c.d?.act !== "rallier" ? "observer" : "rallier"; return { nom: c.v.seats.length > 9 ? "" : s.short, long: [s.short, su === null ? k.hidden : c.t.camps[su]].join(", "), ouvert: ombre && i !== c.v.me, alerte: su === 0, discret: true, choix: { act, on: i } }; }), objet("peser", a.weigh, true), objet("observer", a.observe, ombre), objet("rallier", a.rally, ombre)];
   },
   glisse: (at, de, c) => { const n = c.v.seats.length, outil = de === null ? null : de - 1 - n, on = at - 1; return outil === 0 ? (at === 0 ? { act: "peser" } : null) : on < 0 || on >= n ? null : outil === 1 ? (monde(c).agents[on]!.camp === null ? { act: "observer", on } : null) : outil === 2 ? { act: "rallier", on } : null; },
   choisi: (c) => {

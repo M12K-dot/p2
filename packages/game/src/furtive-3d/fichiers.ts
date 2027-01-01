@@ -10,8 +10,10 @@ export const FICHIERS: Record<string, string> = {
   "chaufferie": "chaufferie.b119f0b8e3.bin",
   "cour": "cour.8b23c8d494.bin",
   "eleves": "eleves.6d972b0892.bin",
+  "galerie": "galerie.8f14b98473.bin",
   "gymnase": "gymnase.a848ace257.bin",
   "machine": "machine.3619568fb0.bin",
   "masques": "masques.9856aac92c.bin",
   "mission": "mission.98b87b6e3b.bin",
+  "nuit": "nuit.1f53b62fc2.bin",
 };

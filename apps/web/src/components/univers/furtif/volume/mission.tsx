@@ -7,7 +7,7 @@ export const mission: ModeVolume = {
   geste: (c) => (monde(c).council ? "maintenir" : "glisser"), sonGeste: "papier",
   points: (c) => {
     const w = monde(c), t = c.t; if (w.council) return c.v.seats.map((s, i) => ({ nom: c.v.seats.length > 9 ? "" : s.short, long: `${t.act.accuse} ${s.short}`, ouvert: i !== c.v.me, alerte: true, discret: true, choix: { accuse: i, ...(c.d?.of ? { of: c.d.of } : {}) } }));
-    const ici = { nom: "", long: t.act.stay, ouvert: w.at !== null, discret: true, choix: { to: w.at } }; return [...w.rooms.map((r, i) => ({ nom: i === w.at ? t.act.stay : c.sujet(r.subject), long: [cap(t.rooms[i]!), t.floors[FLOOR[i]!], c.lecon(r)].join(", "), ouvert: i === w.at || w.exits.includes(i), discret: true, choix: { to: i } })), ici];
+    const ici = { nom: "", long: t.act.stay, ouvert: w.at !== null, discret: true, choix: { to: w.at } }; return [...w.rooms.map((r, i) => ({ nom: i === w.at ? "" : c.sujet(r.subject), long: [cap(t.rooms[i]!), t.floors[FLOOR[i]!], c.lecon(r)].join(", "), ouvert: i === w.at || w.exits.includes(i), zone: true, choix: { to: i } })), ici];
   },
   glisse: (at, _de, c) => { const w = monde(c); return w.council ? { accuse: at, ...(c.d?.of ? { of: c.d.of } : {}) } : at < 9 && (at === w.at || w.exits.includes(at)) ? { to: at } : null; },
   choisi: (c) => { const w = monde(c), a = c.t.act, d = c.d; if (!d) return null; if (typeof d.accuse === "number") return { titre: `${a.accuse} ${c.nom(d.accuse)}`, sous: d.of ? c.t.missions[d.of as string] : a.which, note: a.accuseHint }; if (d.pass) return { titre: a.pass }; if (typeof d.to !== "number") return null; return { titre: d.to === w.at ? a.stay : cap(c.t.rooms[d.to]!), sous: c.lecon(w.rooms[d.to]!), note: c.t.floors[FLOOR[d.to]!] }; },

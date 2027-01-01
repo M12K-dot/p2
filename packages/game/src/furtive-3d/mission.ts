@@ -67,7 +67,7 @@ export class MissionScene extends ClasseScene {
   /** Les neuf salles puis son élève, qu'on prend par le col ; au conseil, chaque siège dans l'ordre. */
   places(): Place[] {
     const w = this.w; if (this.conseil) return this.m.seats.map((x) => { const p = this.sieges.get(x.i); return p && x.i !== this.m.me ? this.placeDe(p.clone().add(V(0, 1.3, 0)), 0.34) : { x: 0, y: 0, r: 0, vu: false }; }); const a = this.moi;
-    return [...this.voiles.map((_, i) => { const [x, y] = salle(i); return this.placeDe(V(x, y + 1.25, -0.6), 0.85, w.exits.includes(i) || i === w.at); }), a && !this.viseur ? this.placeDe(a.g.position.clone().add(V(0, 1, 0)), 0.4, true, true) : { x: 0, y: 0, r: 0, vu: false }];
+    return [...this.voiles.map((_, i) => { const [x, y] = salle(i); return this.placeDe(V(x, y + 1.2, -0.4), 1.05, w.exits.includes(i) || i === w.at); }), a && !this.viseur ? this.placeDe(a.g.position.clone().add(V(0, 1, 0)), 0.4, true, true) : { x: 0, y: 0, r: 0, vu: false }];
   }
   protected override choisi(pick: unknown) { const p = pick as { to?: number; accuse?: number } | null; return p?.to ?? p?.accuse ?? null; }
   private cadre2(r: number, zoom: number): Camera { const [x, y] = salle(r), L = this.large, l = L ? 3.2 : 2.75, d = 11.5, cx = MathUtils.clamp(x * 0.9, -1.65, 1.65), cy = MathUtils.clamp(y + 1.35, 2.6, 6.7); return { p: V(cx * 0.8 + 0.5, cy + 0.9, d), c: V(cx, cy, -0.6), f: this.champ(l / zoom, (L ? 3.35 : 3.6) / zoom, d, 12) }; }

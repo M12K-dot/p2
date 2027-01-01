@@ -15,5 +15,7 @@ export async function mountCartes(parent: HTMLElement, m: SceneModel, o: Omit<Ca
   });
   // le doigt fait défiler la page, même posé sur la scène
   game.canvas.style.touchAction = "manipulation"; game.canvas.setAttribute("aria-hidden", "true");
-  return { set: (x) => scene.set(x), play: (e, n) => scene.play(e, n), resize: (a, b) => scene.resize(a, b), destroy: () => game.destroy(true) };
+  // la consigne au-dessus change de hauteur : on relit la place de la scène avant chaque toucher
+  const place = () => game.scale?.updateBounds(); parent.addEventListener("pointerdown", place, true);
+  return { set: (x) => scene.set(x), play: (e, n) => scene.play(e, n), resize: (a, b) => scene.resize(a, b), destroy: () => { parent.removeEventListener("pointerdown", place, true); game.destroy(true); } };
 }

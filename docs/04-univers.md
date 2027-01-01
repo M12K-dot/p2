@@ -6,7 +6,7 @@
   (`seedUnivers`) les écrit en base ; il ne touche pas aux réglages déjà modifiés par l'administration.
 - **Univers ouverts** : La Classe Furtive, six modes sur quinze : La Cible, Les Défenses, Classe contre classe, Les Deux Camps,
   La Mission Secrète, Infiltration.
-  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
+  Les Trois Épreuves, ses douze modes, et Le Bureau des Ombres, ses quinze modes, voir plus bas. Les Cent Cartes, ses quinze modes : construits, à publier. Les autres modes sont marqués « En construction » : visibles de l'administration seulement.
 
 ## Une partie
 
@@ -90,6 +90,34 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
   qui compte un élève face à des guerriers seuls reçoit un petit avantage, écrit sur la feuille de match.
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
+
+## Les Cent Cartes
+
+Quinze modes de mémoire et de réflexes dans une case couverte de perles, avec Tala le touraco qui lit les cartes : la salle des
+regards (Carte manquante, Mémoire éclair, Mémo collectif, Tournoi de mémoire), la salle des réflexes (Signal, Duel de réflexes,
+Classement éclair, Reconnaissance sonore), l'atelier des fils (Jeu de correspondance, Carte interdite, Série incomplète, Carte
+surprise) et la grande natte (Bataille des cartes, Champion contre tous, Grand Karuta).
+
+- **Les cartes** viennent des exercices publiés : `paquet.ts` lit un exercice et n'en garde que des paires sûres (une lecture, sa
+  seule carte). Deux cartes qui pourraient se répondre ne se posent jamais ensemble. S'il manque des cartes dans les chapitres
+  choisis, on prend dans la matière, puis dans la classe, et l'écran le dit (`large`). Trop peu de cartes : `exigeCartes` refuse
+  avant d'ouvrir, avec une phrase. Rien n'est inventé.
+- **Le défi** (`defis.ts`) remplace la question : regarder, puis toucher, relier, ranger, cueillir, compléter ou se retenir.
+  `montre` décide de ce que le navigateur reçoit : pendant le regard, les cartes sans la question ; ensuite, la question sans les
+  cartes. Le serveur compte le temps du regard et refuse une réponse avant la fin. Revoir les cartes : une fois, à moitié points.
+- **Partie posée** (`calme`) : plus de temps pour regarder, la vitesse ne compte plus dans aucun mode. Choix de l'élève, ou de
+  l'enseignant pour sa classe.
+- **Réponse ratée** : rien ne part, rien n'est pris, à personne. Modes où la salle ou un camp avance ensemble (`camp`) : Série,
+  Mémo, Bataille, Champion, Grand Karuta ; les guerriers n'y aident que si un élève du camp a réussi dans la manche.
+- **Scènes** : `packages/game/src/cent-cartes`. Une scène est une fonction pure (`trame.ts`) ; `table.ts` place les cartes d'un défi
+  et calcule la hauteur qu'il faut, `metier.ts` tisse avec Phaser. Tout est en perles dessinées par le code (`perles.ts`). Les
+  regarder sans navigateur : `packages/game/dev/cent-cartes/scenes.mts`. Un toucher et la liste écrite passent par `geste.ts`.
+- **La voix** : celle de l'appareil (`voix.ts`), aucun service. Pas de voix, ou son coupé : le texte s'affiche.
+- **Pages et textes** : `apps/web/src/components/univers/cent-cartes`, `apps/web/src/i18n/cent-cartes*.ts`, serveur dans
+  `apps/web/src/server/univers/cent-cartes.ts`.
+- **Essais** : `packages/pedagogy/tests/cent-cartes.test.ts` et `cent-cartes-rate.test.ts`, `packages/game/tests/cent-cartes.test.ts`,
+  dans `apps/web/tests` `cent-cartes.test.ts` (service), `-ecrans` (joué au doigt), `-recit` (textes), et `e2e/18-cent-cartes.mjs`.
+  `CARTES=mode1,mode2` n'en joue qu'une partie.
 
 ## Mise en ligne
 

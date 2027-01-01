@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { P, dims, hex, motPerle, uri } from "./perles";
 import { SCENES } from "./scenes";
 import { dessineTable } from "./table";
+import { surEcran, vraiToucher, type Appui } from "./toucher";
 import { Trame, largeur, type Geste, type Img, type Lieu, type Piece, type SceneEvent, type SceneModel, type Son, type Temps } from "./trame";
 
 export type CartesOptions = { reduced: boolean; /** Police du site, celle des cartes. */ police: string; onPick(choice: unknown): void; onGeste(g: Geste): void; sound(name: Son): void };
@@ -21,7 +22,7 @@ async function tire(s: string, k: number): Promise<HTMLCanvasElement> {
  * temps du récit. Tout est en pixels CSS ; la caméra grossit selon la densité de l'écran.
  */
 export class Metier extends Phaser.Scene {
-  private pret = false; private vu = ""; private file: Promise<void> = Promise.resolve(); private corps = new Map<string, { o: Corps; de: Pleine }>(); private zones: Phaser.GameObjects.Zone[] = [];
+  private pret = false; private vu = ""; private file: Promise<void> = Promise.resolve(); private corps = new Map<string, { o: Corps; de: Pleine }>(); private zones: Phaser.GameObjects.Zone[] = []; private pose0: Appui | null = null;
   constructor(private m: SceneModel, private o: CartesOptions, private W: number, private H: number, private k: number) { super("cent-cartes"); }
   create() { this.cadre(); void this.tisse(this.trame(), 0).then(() => { this.pret = true; if (this.vu && this.vu !== JSON.stringify(this.m)) void this.tisse(this.trame(), 0); }); }
   private cadre() { this.cameras.main.setOrigin(0).setZoom(this.k).setScroll(0).setBackgroundColor(P.kaolin); }
@@ -59,7 +60,9 @@ export class Metier extends Phaser.Scene {
     for (const [id, x] of this.corps) if (!garde.has(id)) { this.corps.delete(id); this.tweens.killTweensOf(x.o); if (t) this.tweens.add({ targets: x.o, alpha: 0, duration: t * 0.6, onComplete: () => x.o.destroy() }); else x.o.destroy(); }
     for (const i of l) this.pose(i, t);
     for (const z of this.zones) z.destroy(); this.zones = [];
-    for (const i of p.pieces) if (i.k === "hot") { const z = this.add.zone(i.x, i.y, i.w, i.h).setInteractive({ useHandCursor: true }).setDepth(900); z.on("pointerdown", () => { this.o.sound("touche"); if (i.geste) this.o.onGeste(i.geste); else this.o.onPick(i.choice); }); this.zones.push(z); }
+    for (const i of p.pieces) if (i.k === "hot") { const z = this.add.zone(i.x, i.y, i.w, i.h).setInteractive({ useHandCursor: true }).setDepth(900); const ici = (q: Phaser.Input.Pointer): Appui => ({ cle: JSON.stringify(i), ...surEcran(q.event), page: window.scrollY });
+      z.on("pointerdown", (q: Phaser.Input.Pointer) => { this.pose0 = ici(q); });
+      z.on("pointerup", (q: Phaser.Input.Pointer) => { const a = this.pose0; this.pose0 = null; if (!vraiToucher(a, ici(q), q.wasCanceled)) return; this.o.sound("touche"); if (i.geste) this.o.onGeste(i.geste); else this.o.onPick(i.choice); }); this.zones.push(z); }
   }
   private pose(i: Pleine, t: number) {
     const vieux = this.corps.get(i.id); if (vieux && vieux.de.k !== i.k) { vieux.o.destroy(); this.corps.delete(i.id); }

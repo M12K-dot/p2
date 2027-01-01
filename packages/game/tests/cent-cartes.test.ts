@@ -9,6 +9,7 @@ import { embleme } from "../src/cent-cartes/objets";
 import { dims } from "../src/cent-cartes/perles";
 import { SCENES, hauteurScene } from "../src/cent-cartes/scenes";
 import { dessineTable } from "../src/cent-cartes/table";
+import { MARGE, surEcran, vraiToucher } from "../src/cent-cartes/toucher";
 import { TAILLE_MIN, Trame, type CarteMode, type DefiScene, type SceneModel, type Temps } from "../src/cent-cartes/trame";
 import { affiche, banniere, cloture, histoire, medaillon, tuile } from "../src/cent-cartes/vignettes";
 
@@ -74,6 +75,18 @@ describe("le toucher", () => {
   it("trous : la carte prend le premier trou ; toucher un trou la rend", () => { const d = jeu({ forme: "trous", rangee: ["x", null, "y", null], lectures: [] }); expect(trousDe(d)).toEqual([1, 3]); expect(places(d)).toBe(2); let r = touche(d, touche(d, neuve(d), 3), 0); expect(r.v).toEqual([3, 0]); r = vise(d, r, 0); expect(r.v).toEqual([-1, 0]); expect(touche(d, r, 1).v).toEqual([1, 0]); });
   it("cueillir se fait en entier ; le signal avance seul, et s'arrête au bout", () => { const d = jeu({ forme: "cueillir", n: 3, lectures: [] }); expect(assez(d, touche(d, neuve(d), 0))).toBe(false); const s = jeu({ forme: "signal", n: 4 }); let r = neuve(s); for (let i = 0; i < 6; i++) r = passe(s, r, i % 2 === 0); expect(r.v).toEqual([1, 0, 1, 0]); expect(tireSeul(s, true)).toBe(true); expect(tireSeul(d, false)).toBe(false); expect(tireSeul(jeu({}), false)).toBe(true); expect(tireSeul(jeu({}), true)).toBe(false); });
 });
+describe("toucher ou faire défiler", () => {
+  const pose = { cle: "a", x: 100, y: 300, page: 40 };
+  it("une carte répond quand le doigt se lève là où il s'est posé, même s'il tremble", () => { expect(vraiToucher(pose, pose, false)).toBe(true); expect(vraiToucher(pose, { ...pose, x: 106, y: 293 }, false)).toBe(true); });
+  it("faire défiler la page ne choisit rien", () => {
+    expect(vraiToucher(pose, pose, true)).toBe(false); // le navigateur a pris le geste
+    expect(vraiToucher(pose, { ...pose, y: 300 - MARGE - 1 }, false)).toBe(false); // le doigt a glissé
+    expect(vraiToucher(pose, { ...pose, page: 90 }, false)).toBe(false); // la page a bougé
+  });
+  it("se lever sur une autre carte, ou sans s'être posé, ne choisit rien", () => { expect(vraiToucher(pose, { ...pose, cle: "b" }, false)).toBe(false); expect(vraiToucher(null, pose, false)).toBe(false); });
+  it("lit la place du doigt comme celle de la souris", () => { expect(surEcran({ changedTouches: [{ clientX: 3, clientY: 4 }] })).toEqual({ x: 3, y: 4 }); expect(surEcran({ clientX: 5, clientY: 6 })).toEqual({ x: 5, y: 6 }); });
+});
+
 describe("les mots", () => {
   it("les mêmes dans les deux langues, sans accolade oubliée", () => { expect(Object.keys(MOTS_SCENE.en)).toEqual(MOTS); for (const m of MOTS) { expect(MOTS_SCENE.fr[m]).toBeTruthy(); expect((MOTS_SCENE.fr[m].match(/\{[nt]\}/g) ?? []).sort()).toEqual((MOTS_SCENE.en[m].match(/\{[nt]\}/g) ?? []).sort()); } expect(mis("{n} sur {t}", 2, 5)).toBe("2 sur 5"); });
   it("couper un texte ne perd aucune lettre", () => { for (const t of ["Il était une fois", "dihydrogénophosphate de calcium", "http://bibliotheque.exemple", "a", "CH₃–CH₂–CH₂–CH₂–OH"]) for (const w of [40, 80, 200]) { const l = coupe(t, 15, w); expect(l.join("").replace(/ /g, "")).toBe(t.replace(/ /g, "")); for (const x of l) expect(largeur(x, 15)).toBeLessThanOrEqual(w + 0.1); } expect(exposants("3^8 et e^(2n)")).toBe("3⁸ et e²ⁿ"); });

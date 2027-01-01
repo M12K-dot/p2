@@ -31,6 +31,6 @@ export function carteMonde(m: CarteMonde, mine: number | null = null): string {
   m.batailles.forEach((b) => { const p = at(b.ile); s += pastille(p.x + 34, p.y - 16, C.creme, signe("bouclier", p.x + 24, p.y - 26, 20, C.corail)); });
   m.menace?.chemin.forEach((i, k) => { const p = at(i); s += pastille(p.x - 34, p.y - 16, k ? "#8a5a9a" : C.braise, signe("brume", p.x - 44, p.y - 26, 20, C.creme)); });
   // le numéro de chaque île, toujours au-dessus du reste
-  m.iles.forEach((_, i) => { const p = at(i), t = String(i + 1); s += `<text x="${p.x}" y="${r1(p.y + 28)}" text-anchor="middle" font-family="Archivo Variable, Archivo, system-ui, sans-serif" font-size="25" font-weight="800" fill="${C.encre}" stroke="${C.creme}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${t}</text>`; });
+  m.iles.forEach((_, i) => { const p = at(i), t = String(i + 1); s += `<text x="${p.x}" y="${r1(p.y + 28)}" text-anchor="middle" font-family="Archivo Variable, Archivo, system-ui, sans-serif" font-size="30" font-weight="800" fill="${C.encre}" stroke="${C.creme}" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${t}</text>`; });
   return feuille(CARTE_W, CARTE_H, s);
 }

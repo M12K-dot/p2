@@ -27,7 +27,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   useEffect(() => { if (leaving) dialog.current?.showModal(); }, [leaving]);
   const alert = g.notice ? <Alert tone={g.notice.tone}>{g.notice.text}</Alert> : null;
 
-  if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-3xl">{t.cancelled}</h1><Link href={back} className="galet mt-6">{p.end.other}</Link></main>;
+  if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-3xl">{t.cancelled}</h1><Link href={back} className="poli mt-6">{p.end.other}</Link></main>;
   if (g.done) return <main><Fin v={v} /></main>;
   if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pt-6 pb-14"><Salle v={v} busy={g.pending} onStart={g.start} onSwitch={g.swap} onLeave={g.leave} onEnd={() => setTimeout(() => void g.poll(true), 500)} />{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}</main>;
   return (
@@ -53,7 +53,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
               {g.report.length ? <details><summary className="lien cursor-pointer">{t.report}</summary><ul className="space-y-1">{g.report.map((x, i) => <li key={i} className="leading-snug">{x}</li>)}</ul></details> : null}
               {mode ? <details><summary className="lien cursor-pointer">{t.rule}</summary><ol className="list-decimal space-y-1 pl-5 leading-snug">{mode.steps.map((x) => <li key={x}>{x}</li>)}</ol><p className="mt-2 leading-snug">{p.prep.miss}</p></details> : null}
               {v.until && v.step === "choose" ? <p className="text-sm">{t.hurry}</p> : null}
-              {v.step === "choose" ? <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-[#e6cc99] from-70% to-transparent px-4 pt-5 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6"><button type="button" data-valider className="galet w-full !min-h-14 !text-xl" disabled={g.pending || !g.ready} aria-busy={g.pending} onClick={g.confirm}>{t.confirm}</button></div> : <div className="h-6" />}
+              {v.step === "choose" ? <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-[#e6cc99] from-70% to-transparent px-4 pt-5 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6"><button type="button" data-valider className="poli w-full !min-h-14 !text-xl" disabled={g.pending || !g.ready} aria-busy={g.pending} onClick={g.confirm}>{t.confirm}</button></div> : <div className="h-6" />}
             </div>
           )}
         </div>
@@ -62,14 +62,14 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
       {leaving ? (
         <dialog ref={dialog} onClose={() => setLeaving(false)} className="dalle m-auto max-w-sm px-6 py-6 text-[var(--encre)] backdrop:bg-[#2b1d17]/75">
           <h2 className="text-2xl">{t.leave}</h2><p className="mt-2 leading-snug">{v.access === "SOLO" ? t.leaveSolo : t.leaveSure}</p>
-          <div className="mt-5 grid gap-3"><button type="button" autoFocus className="galet" onClick={() => dialog.current?.close()}>{t.stay}</button>{v.access === "SOLO" ? <Link href={back} className="galet sombre">{t.pause}</Link> : null}<button type="button" className="galet feu" disabled={g.pending} onClick={g.leave}>{t.yesLeave}</button><span className="justify-self-center sm:hidden"><SoundSwitch /></span></div>
+          <div className="mt-5 grid gap-3"><button type="button" autoFocus className="poli" onClick={() => dialog.current?.close()}>{t.stay}</button>{v.access === "SOLO" ? <Link href={back} className="poli sombre">{t.pause}</Link> : null}<button type="button" className="poli feu" disabled={g.pending} onClick={g.leave}>{t.yesLeave}</button><span className="justify-self-center sm:hidden"><SoundSwitch /></span></div>
         </dialog>
       ) : null}
     </main>
   );
 }
 function Recit({ lines, title }: { lines: string[]; title: string }) {
-  return <div className="px-4 py-5 sm:px-6" aria-live="polite"><h2 className="text-xl">{title}</h2><ul className="mt-3 space-y-2.5">{lines.map((x, i) => <li key={`${i}${x}`} className="dalle tombe px-4 py-2.5 leading-snug" style={{ animationDelay: `${Math.min(i, 9) * 190}ms` }}>{x}</li>)}</ul></div>;
+  return <div className="px-4 py-5 sm:px-6" aria-live="polite"><h2 className="text-xl">{title}</h2><ul className="mt-3 space-y-2.5">{lines.map((x, i) => <li key={`${i}${x}`} className="dalle chute px-4 py-2.5 leading-snug" style={{ animationDelay: `${Math.min(i, 9) * 190}ms` }}>{x}</li>)}</ul></div>;
 }
 function Attente({ v, g }: { v: MatchView; g: Partie }) {
   const t = g.p.play, sand = v.step === "out" && v.mode === "la-conquete-chronometree";
@@ -84,7 +84,7 @@ function Question({ g, alert }: { g: Partie; alert: React.ReactNode }) {
   if (!q) return null;
   const good = !!o && o.verdict.score >= 0.6;
   return (
-    <div ref={sheet} className="tombe fixed inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--lait)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
+    <div ref={sheet} className="chute fixed inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--lait)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
       <p className="text-sm font-bold text-encre-3">{t.answer}</p>
       <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
         <QuestionText q={q} />
@@ -94,8 +94,8 @@ function Question({ g, alert }: { g: Partie; alert: React.ReactNode }) {
       {o ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={q.layout === "pairs" || q.layout === "memory"} verdict={o.verdict} solution={o.solution} review={o.review} partLabels={q.parts ? Object.fromEntries(q.parts.map((x) => [x.id, x.label])) : undefined} /></div> : null}
       <div className="mt-auto" />
       <ActionBar tone={!o ? "libre" : o.verdict.correct ? "juste" : o.verdict.score > 0 ? "presque" : "faux"} tabs={false}>
-        {o ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={o.verdict.correct} score={o.verdict.score} size={32} /><b className="taille text-xl">{good ? t.ok : o.verdict.score > 0 ? t.half : t.ko}</b></span><button type="button" data-suite className="galet" onClick={g.next}>{g.behind ? t.seeRound : t.goOn}</button></>
-          : <><button type="submit" form="deposer" className="galet max-sm:flex-1" disabled={g.pending} aria-busy={g.pending}>{g.pending ? t.judging : t.send}</button><HintButton used={g.hints} total={q.hints.length} onClick={g.hint} disabled={g.pending} /></>}
+        {o ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={o.verdict.correct} score={o.verdict.score} size={32} /><b className="taille text-xl">{good ? t.ok : o.verdict.score > 0 ? t.half : t.ko}</b></span><button type="button" data-suite className="poli" onClick={g.next}>{g.behind ? t.seeRound : t.goOn}</button></>
+          : <><button type="submit" form="deposer" className="poli max-sm:flex-1" disabled={g.pending} aria-busy={g.pending}>{g.pending ? t.judging : t.send}</button><HintButton used={g.hints} total={q.hints.length} onClick={g.hint} disabled={g.pending} /></>}
       </ActionBar>
     </div>
   );
@@ -103,6 +103,6 @@ function Question({ g, alert }: { g: Partie; alert: React.ReactNode }) {
 /** Des phrases toutes prêtes, à la place d'une messagerie. */
 function Signaux({ v, send, busy, p }: { v: MatchView; send: (k: number) => void; busy: boolean; p: Partie["p"] }) {
   const t = p.play, sent = v.signals.filter((s) => s.seat === v.me).length;
-  return <div>{v.signals.length ? <ul className="space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="tombe flex items-center gap-2 text-sm"><Joueur look={v.seats[s.seat]!.look} col={couleur(v, s.seat)} className="w-8 shrink-0" /><span><b>{s.seat === v.me ? t.you : v.seats[s.seat]!.short}</b>{p.colon}{t.signal[s.key]}</span></li>)}</ul> : null}
+  return <div>{v.signals.length ? <ul className="space-y-1" aria-live="polite">{v.signals.slice(-4).map((s, i) => <li key={i} className="chute flex items-center gap-2 text-sm"><Joueur look={v.seats[s.seat]!.look} col={couleur(v, s.seat)} className="w-8 shrink-0" /><span><b>{s.seat === v.me ? t.you : v.seats[s.seat]!.short}</b>{p.colon}{t.signal[s.key]}</span></li>)}</ul> : null}
     <details><summary className="lien cursor-pointer">{t.signals}</summary><div className="flex flex-wrap gap-2">{t.signal.map((x, k) => <button key={x} type="button" className="creux" disabled={busy || sent >= 2 || v.step === "watch"} onClick={() => send(k)}>{x}</button>)}</div></details></div>;
 }

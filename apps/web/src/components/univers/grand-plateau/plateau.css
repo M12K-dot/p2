@@ -26,20 +26,20 @@
 .dalle.nuit { background: linear-gradient(168deg, #4a2e20, #33201a); color: var(--lait); box-shadow: 0 0.32rem 0 #21140f, 0 1rem 1.6rem -0.4rem rgb(43 29 23 / 0.6); }
 
 /* Le bouton : un galet poli, éclairé d'en haut à gauche. */
-.galet { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.5rem 1.6rem 0.6rem; font-family: var(--font-display); font-stretch: 94%; font-weight: 800; font-size: 1.06rem; line-height: 1.1; text-align: center; color: var(--encre); border-radius: 1.5rem 1.8rem 1.6rem 1.9rem / 1.7rem 1.4rem 1.8rem 1.5rem; background: radial-gradient(130% 170% at 26% -10%, #ffe9a8 0, #f2b632 42%, #c98a16 100%); box-shadow: inset 0 0.16rem 0.3rem rgb(255 255 255 / 0.65), inset 0 -0.2rem 0.35rem rgb(84 50 31 / 0.35), 0 0.3rem 0.45rem -0.05rem rgb(84 50 31 / 0.5); transition: transform 0.12s, filter 0.15s; }
-.galet:hover { filter: brightness(1.05); } .galet:active { transform: translateY(0.14rem) scale(0.985); }
-.galet.sombre { color: #fff; background: radial-gradient(130% 170% at 26% -10%, #8d8798 0, #45424f 40%, #1d1b23 100%); }
-.galet.feu { color: #fff; background: radial-gradient(130% 170% at 26% -10%, #ef8a62 0, #bb3d1a 42%, #7e2410 100%); }
-.galet:disabled { color: var(--color-encre-2); background: #dcc597; box-shadow: inset 0 0.16rem 0.35rem rgb(84 50 31 / 0.35); pointer-events: none; }
-.galet.petit { min-height: 2.75rem; font-size: 0.96rem; padding: 0.35rem 1.15rem 0.45rem; }
+.poli { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.5rem 1.6rem 0.6rem; font-family: var(--font-display); font-stretch: 94%; font-weight: 800; font-size: 1.06rem; line-height: 1.1; text-align: center; color: var(--encre); border-radius: 1.5rem 1.8rem 1.6rem 1.9rem / 1.7rem 1.4rem 1.8rem 1.5rem; background: radial-gradient(130% 170% at 26% -10%, #ffe9a8 0, #f2b632 42%, #c98a16 100%); box-shadow: inset 0 0.16rem 0.3rem rgb(255 255 255 / 0.65), inset 0 -0.2rem 0.35rem rgb(84 50 31 / 0.35), 0 0.3rem 0.45rem -0.05rem rgb(84 50 31 / 0.5); transition: transform 0.12s, filter 0.15s; }
+.poli:hover { filter: brightness(1.05); } .poli:active { transform: translateY(0.14rem) scale(0.985); }
+.poli.sombre { color: #fff; background: radial-gradient(130% 170% at 26% -10%, #8d8798 0, #45424f 40%, #1d1b23 100%); }
+.poli.feu { color: #fff; background: radial-gradient(130% 170% at 26% -10%, #ef8a62 0, #bb3d1a 42%, #7e2410 100%); }
+.poli:disabled { color: var(--color-encre-2); background: #dcc597; box-shadow: inset 0 0.16rem 0.35rem rgb(84 50 31 / 0.35); pointer-events: none; }
+.poli.petit { min-height: 2.75rem; font-size: 0.96rem; padding: 0.35rem 1.15rem 0.45rem; }
 .plateau .lien { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; text-decoration-color: var(--braise); text-decoration-thickness: 2px; text-underline-offset: 0.28em; }
 
 /* Ce qu'on peut choisir : un creux dans le sable. Choisi, il ressort en or. */
-.creux { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.45rem 0.85rem; text-align: left; line-height: 1.15; font-weight: 700; color: var(--encre); background: #ecd8ae; border-radius: 0.9rem 1.05rem 0.95rem 1.1rem; box-shadow: inset 0 0.14rem 0.3rem rgb(84 50 31 / 0.42), 0 1px 0 rgb(255 250 235 / 0.9); transition: background-color 0.12s, box-shadow 0.12s; }
-.creux small { display: block; font-weight: 500; font-size: 0.8rem; line-height: 1.25; }
-.creux[aria-pressed="true"], .creux:has(:checked) { background: radial-gradient(130% 170% at 26% -10%, #ffedb4 0, #f6c453 55%, #dca02c 100%); box-shadow: inset 0 0.14rem 0.25rem rgb(255 255 255 / 0.7), 0 0.22rem 0.35rem rgb(84 50 31 / 0.45); }
-.creux:disabled { opacity: 0.5; } .creux:has(input) { cursor: pointer; align-items: flex-start; } .creux input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-.creux:has(:focus-visible) { outline: 3px solid var(--eau); outline-offset: 2px; }
+:where(.plateau) .creux { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.45rem 0.85rem; text-align: left; line-height: 1.15; font-weight: 700; color: var(--encre); background: #ecd8ae; border-radius: 0.9rem 1.05rem 0.95rem 1.1rem; box-shadow: inset 0 0.14rem 0.3rem rgb(84 50 31 / 0.42), 0 1px 0 rgb(255 250 235 / 0.9); transition: background-color 0.12s, box-shadow 0.12s; }
+:where(.plateau) .creux small { display: block; font-weight: 500; font-size: 0.8rem; line-height: 1.25; }
+:where(.plateau) .creux[aria-pressed="true"], :where(.plateau) .creux:has(:checked) { background: radial-gradient(130% 170% at 26% -10%, #ffedb4 0, #f6c453 55%, #dca02c 100%); box-shadow: inset 0 0.14rem 0.25rem rgb(255 255 255 / 0.7), 0 0.22rem 0.35rem rgb(84 50 31 / 0.45); }
+:where(.plateau) .creux:disabled { opacity: 0.5; } :where(.plateau) .creux:has(input) { cursor: pointer; align-items: flex-start; } :where(.plateau) .creux input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+:where(.plateau) .creux:has(:focus-visible) { outline: 3px solid var(--eau); outline-offset: 2px; }
 .plateau select.creux { appearance: auto; width: 100%; }
 
 /* Le mur des quinze plateaux : une terrasse, plus haute vers son milieu. */
@@ -51,7 +51,7 @@
 @keyframes plateau-tombe { 0% { opacity: 0; transform: translateY(-1.1rem) scale(1.04); } 62% { opacity: 1; transform: translateY(0.14rem) scale(1, 0.97); } 100% { opacity: 1; transform: none; } }
 @keyframes plateau-vent { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes plateau-souffle { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
-.tombe { animation: plateau-tombe 0.36s ease-out both; }
+.chute { animation: plateau-tombe 0.36s ease-out both; }
 .vent { animation: plateau-vent 0.55s cubic-bezier(0.5, 0, 0.2, 1) both; }
 .souffle { animation: plateau-souffle 9s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .tombe, .vent, .souffle { animation: none; } .tuile, .galet { transition: none; } .tuile:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .chute, .vent, .souffle { animation: none; } .tuile, .poli { transition: none; } .tuile:hover { transform: none; } }

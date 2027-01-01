@@ -14,7 +14,7 @@ export async function PlateauPortail({ w, modes, enter }: { w: Portal; modes: st
         <span className="grave block text-[clamp(2.3rem,9vw,3.6rem)]">{w.name}</span>
         <span className="mt-3 block text-lg leading-snug">{p.tag}</span>
         <span className="mt-2 block text-sm">{modes}. {p.ranks[w.rank]}.</span>
-        <span className="galet mt-4">{enter}</span>
+        <span className="poli mt-4">{enter}</span>
       </span></span>
     </Link>
   );

@@ -40,7 +40,7 @@ export function Preparer({ mode, level, subjects, variants, solo }: { mode: stri
           {access === "SOLO" ? null : Pick({ legend: p.clock, name: "horloge", value: seconds, options: CLOCKS.map((c) => [c, p.clocks[c]!]), set: setSeconds })}
         </div></details>
       {error ? <p role="alert" className="rounded-lg bg-[var(--braise)] px-3 py-2 font-bold text-white">{error}</p> : null}
-      <button className="galet w-full !min-h-14 !text-xl max-lg:sticky max-lg:bottom-3 max-lg:z-10" disabled={pending} aria-busy={pending}>{pending ? p.soon : access === "SOLO" ? p.start : access === "LEVEL" ? p.find : p.open}</button>
+      <button className="poli w-full !min-h-14 !text-xl" disabled={pending} aria-busy={pending}>{pending ? p.soon : access === "SOLO" ? p.start : access === "LEVEL" ? p.find : p.open}</button>
     </form>
   );
 }

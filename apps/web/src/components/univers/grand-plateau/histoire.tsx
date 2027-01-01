@@ -19,12 +19,12 @@ export function Histoire({ first, look }: { first: boolean; look: Look }) {
       {open ? (
         <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={p.name} className="fixed inset-0 z-50 overflow-hidden bg-[#33201a] outline-none" onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
           <Art key={i} svg={cover(histoire(i, look))} className="vent absolute inset-0 max-md:bottom-[38%] [&>svg]:h-full" />
-          <div key={`t${i}`} className="tombe bg-[var(--lait)] absolute inset-x-0 bottom-0 flex min-h-[40%] flex-col px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:inset-x-auto md:right-0 md:bottom-0 md:h-full md:w-[25rem] md:justify-end md:px-8">
+          <div key={`t${i}`} className="chute bg-[var(--lait)] absolute inset-x-0 bottom-0 flex min-h-[40%] flex-col px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:inset-x-auto md:right-0 md:bottom-0 md:h-full md:w-[25rem] md:justify-end md:px-8">
             <h2 className="text-3xl md:text-4xl">{i === 0 ? <span className="grave">{p.name}</span> : x.t}</h2>
             <p className="mt-3 text-xl leading-snug" aria-live="polite">{x.x}</p>
             {last ? <p className="mt-2 font-bold">{p.sound.ask}</p> : null}
             <div className="mt-auto flex flex-wrap items-center gap-3 pt-5 md:mt-6">
-              {last ? <><button type="button" className="galet" onClick={() => sound(true)}>{p.sound.on}</button><button type="button" className="galet sombre" onClick={() => sound(false)}>{p.sound.off}</button></> : <><button type="button" className="galet" onClick={() => setI(i + 1)}>{p.next}</button><button type="button" className="lien" onClick={close}>{p.skip}</button></>}
+              {last ? <><button type="button" className="poli" onClick={() => sound(true)}>{p.sound.on}</button><button type="button" className="poli sombre" onClick={() => sound(false)}>{p.sound.off}</button></> : <><button type="button" className="poli" onClick={() => setI(i + 1)}>{p.next}</button><button type="button" className="lien" onClick={close}>{p.skip}</button></>}
               <span className="ml-auto tabular-nums" aria-hidden>{i + 1} / {p.intro.length}</span>
             </div>
           </div>

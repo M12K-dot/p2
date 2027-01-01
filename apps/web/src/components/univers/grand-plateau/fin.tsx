@@ -28,9 +28,9 @@ export function Fin({ v }: { v: MatchView }) {
           <div className="dalle px-5 py-5 sm:px-7">
             <h1 className="grave text-[clamp(2.3rem,9vw,4.4rem)]">{title}</h1>
             <p className="mt-3 text-xl leading-snug font-bold">{won && me ? p.tien(p.reasons[end.reason] ?? "") : p.reasons[end.reason] ?? ""}</p>
-            {me ? <p className="mt-4 flex items-end gap-2"><span className="sr-only">{p.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="tombe" style={{ animationDelay: `${250 + k * 220}ms` }}><Medaille on={end.stars >= k} className={k === 2 ? "w-20" : "w-16"} /></span>)}</p> : null}
+            {me ? <p className="mt-4 flex items-end gap-2"><span className="sr-only">{p.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className="chute" style={{ animationDelay: `${250 + k * 220}ms` }}><Medaille on={end.stars >= k} className={k === 2 ? "w-20" : "w-16"} /></span>)}</p> : null}
           </div>
-          <div className={cn("mx-auto w-44 max-sm:mt-4 sm:w-72", won ? "tombe" : "")}>{turtle ? <Art svg={Socle} /> : <Joueur look={star.look} col={couleur(v, star.i)} />}</div>
+          <div className={cn("mx-auto w-44 max-sm:mt-4 sm:w-72", won ? "chute" : "")}>{turtle ? <Art svg={Socle} /> : <Joueur look={star.look} col={couleur(v, star.i)} />}</div>
         </div>
       </div>
       <div className="mx-auto max-w-5xl px-4 pt-6">
@@ -40,7 +40,7 @@ export function Fin({ v }: { v: MatchView }) {
           {won ? null : <p className="mt-2 leading-snug">{e.loseNote}</p>}</div> : null}
         {cup ? <ol className="mt-5 grid gap-3 sm:grid-cols-2">{cup.past.map((x, i) => <li key={i} className="dalle px-4 py-3"><p className="font-bold">{p.act.leg(i + 1, cup.legs.length)}{p.colon}{p.names[x.mode]}</p><p className="mt-1.5 flex gap-4">{x.gain.map((n, c) => <span key={c} className="flex items-center gap-1.5 font-bold tabular-nums"><Pierre c={c} k={c} className="w-7" />{n}</span>)}</p></li>)}</ol> : null}
         {rest ? <p className="mt-5 rounded-lg bg-[var(--color-soleil-100)] px-4 py-3 font-bold">{e.rest}</p> : null}
-        <div className="mt-7 flex flex-wrap gap-4"><Link href={`/univers/grand-plateau/${v.mode}`} className="galet !min-h-14 !text-xl" data-suite>{e.again}</Link><Link href="/univers/grand-plateau" className="galet sombre !min-h-14">{e.other}</Link></div>
+        <div className="mt-7 flex flex-wrap gap-4"><Link href={`/univers/grand-plateau/${v.mode}`} className="poli !min-h-14 !text-xl" data-suite>{e.again}</Link><Link href="/univers/grand-plateau" className="poli sombre !min-h-14">{e.other}</Link></div>
         <div className="mt-10 grid gap-x-10 gap-y-8 lg:grid-cols-2">
           {end.review.length ? <div><h2 className="text-2xl">{e.review}</h2><ul className="mt-3 space-y-2.5">{end.review.map((r) => <li key={r.skill} className="dalle flex flex-wrap items-center gap-x-4 px-4 py-2.5"><i aria-hidden className={cn("block size-3.5 shrink-0 rounded-full", r.right === r.asked ? "bg-[var(--color-kola-500)]" : "bg-[var(--braise)]")} /><span className="min-w-40 flex-1 leading-snug"><MathText>{r.skill}</MathText><span className="block text-sm">{r.subject}, {e.right(r.right, r.asked)}</span></span>{r.href && r.right < r.asked ? <Link href={r.href} className="lien">{e.lesson}</Link> : null}</li>)}</ul></div> : null}
           {end.results.length > 1 ? <div><h2 className="text-2xl">{e.table}</h2><ol className="mt-3 space-y-1.5">{end.results.filter((r, i) => i < 10 || r.seat === v.me).map((r) => { const s = v.seats[r.seat]!; return <li key={r.seat} className={cn("flex items-center gap-3 rounded-xl py-1 pr-4 pl-2 leading-tight", s.me ? "bg-[var(--or)]" : "bg-[var(--lait)]")}><span className="taille w-8 text-center text-xl">{r.rank}</span><Joueur look={s.look} col={couleur(v, s.i)} className="w-11 shrink-0" /><span className="min-w-0 flex-1 font-bold">{s.name}{s.me ? ` (${p.play.you})` : ""}</span><span className="tabular-nums">{r.score} {e.points}</span></li>; })}</ol></div> : null}

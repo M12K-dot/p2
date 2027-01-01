@@ -1,11 +1,12 @@
 /** Textes du Grand Plateau. Même règle que univers.ts : l'anglais fournit les mêmes clés. */
 import { modesEn, modesFr } from "./plateau-modes";
+import { typographie } from "./typographie";
 
 const s = (n: number, one = "", many = "s") => (n > 1 ? many : one);
 const pl = (n: number, one = "", many = "s") => (n === 1 ? one : many);
 type L = readonly string[];
 
-export const plateauFr = {
+export const plateauFr = typographie({
   ...modesFr,
   colon: " : ", name: "Le Grand Plateau", tag: "Chaque soir, le vent efface le plateau. Chaque matin, il faut le reprendre, pierre après pierre.",
   ranks: ["Grain de sable", "Gravier", "Galet", "Dalle", "Borne", "Pilier", "Montagne"] as L, master: "Le vieux Socle", lizard: "Cric",
@@ -55,7 +56,7 @@ export const plateauFr = {
   end: {
     win: "Le plateau est à toi", winTeam: "Le plateau est à vous", lose: "Le vent emporte celui-ci", draw: "À égalité", xp: (n: number) => `${n} XP`, merit: (n: number) => `${n} d'assise`, rankUp: (r: string) => `Nouveau rang : ${r}`, review: "Les notions vues", right: (a: number, b: number) => `${a} juste${s(a)} sur ${b}`, lesson: "Revoir la leçon", again: "Rejouer", other: "Un autre plateau", table: "Le classement", points: "points", loseNote: "Une partie perdue rapporte quand même : ce que tu as revu reste.", rest: "Tu joues depuis un bon moment. Une pause aide à retenir ce que tu viens d'apprendre.",
   },
-};
+});
 
 export const plateauEn: typeof plateauFr = {
   ...modesEn,

@@ -29,7 +29,7 @@ export class RoiScene extends SceneCratere<RoiView> {
   }
   private get roi() { return this.m.me !== null && this.w.king === this.m.me; }
   /** De la file : l'assaut, puis l'élan. Du trône : garder, puis défier. */
-  protected points(): Point[] { const me = this.moi; if (!me) return []; if (this.roi) return [{ p: V(0.02, 2.25, -2.75), r: 0.36 }, { p: V(-0.2, 1.1, 0.4), r: 0.5 }]; const p = me.g.position; return [{ p: V(0, 2.0, -2.7), r: 0.5 }, { p: V(p.x + (this.large ? 0.95 : 0.66), this.large ? 1.15 : 1.0, p.z + 0.1), r: this.large ? 0.34 : 0.28 }]; }
+  protected points(): Point[] { const me = this.moi; if (!me) return []; if (this.roi) return [{ p: V(0.02, 2.25, -2.75), r: 0.36 }, { p: V(-0.2, 1.1, 0.4), r: 0.5 }]; const p = me.g.position; return [{ p: V(0, 2.0, -2.7), r: 0.5 }, { p: V(p.x + (this.large ? 0.95 : 0.66), this.large ? 1.45 : 1.0, p.z + 0.1), r: this.large ? 0.34 : 0.28 }]; }
   protected override choisi(pick: unknown) { const a = (pick as { act?: string } | null)?.act; return a === "garde" || a === "assaut" ? 0 : a === "defi" || a === "elan" ? 1 : null; }
   protected override get chaud() { const a = (this.m.pick as { act?: string } | null)?.act; return a === "defi" || a === "assaut"; }
   protected override repos(a: Athlete) { a.passe(this.roi ? "assis" : "pret"); }

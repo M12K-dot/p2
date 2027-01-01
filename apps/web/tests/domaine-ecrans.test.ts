@@ -1,0 +1,68 @@
+/** Les écrans du Domaine, sans base ni navigateur : tout ce qu'ils proposent est accepté par le moteur, et rien ne manque à l'affichage. */
+import { createElement as h, isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { ENGINES, Rng, botScore, botSkill, fighterOf, shortName, type Topic } from "@p2/pedagogy";
+import { LocaleProvider } from "@/i18n/client";
+import { Choices, complete, forced, type Draft } from "@/components/univers/domaine/choices";
+import { Finish } from "@/components/univers/domaine/finish";
+import { Depart, Lobby } from "@/components/univers/domaine/lobby";
+import { LEVIERS } from "@/components/univers/domaine/couleurs";
+import { HEURES } from "@/components/univers/domaine/heures";
+import { narrate } from "@/components/univers/domaine/narration";
+import { domaineEn, domaineFr } from "@/i18n/domaine";
+import type { MatchView } from "@/server/univers/service";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {}, refresh() {} }) }));
+const F = "domaine", MODES = Object.keys(ENGINES).filter((k) => k.startsWith(`${F}/`)).map((k) => k.split("/")[1]!), CODES = ["MATH", "FRENCH", "SCIENCE", "HISTORY", "ENGLISH", "CIVICS"];
+const topics: Topic[] = CODES.flatMap((s) => [1, 2, 3, 4].map((k) => ({ id: `c:${s}${k}`, subject: s, label: `Leçon ${k}`, shapes: ["calculer"] as never })));
+type Opt = { choice: Draft; off?: boolean; label: string; key: string };
+/** Toutes les touches proposées, lues dans l'arbre que rend le panneau. Les panneaux sont de simples fonctions : on les déplie. */
+function options(node: ReactNode, found: Opt[] = []): Opt[] {
+  if (Array.isArray(node)) for (const n of node) options(n as ReactNode, found);
+  else if (isValidElement(node)) { const p = (node as ReactElement<{ list?: Opt[]; children?: ReactNode }>).props; if (Array.isArray(p.list)) found.push(...p.list); else if (typeof node.type === "function") options((node.type as (x: object) => ReactNode)(p), found); options(p.children, found); }
+  return found;
+}
+const page = (locale: "fr" | "en", el: ReactElement) => renderToStaticMarkup(h(LocaleProvider, { locale, children: el }));
+const clean = (html: string, where: string) => { const x = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " "); expect(x, where).not.toMatch(/undefined|NaN|\[object/); expect(x.trim().length, where).toBeGreaterThan(20); };
+
+describe.each(MODES)("%s", (mode) => {
+  const e = ENGINES[`${F}/${mode}`]!;
+  it.each(e.variants.flatMap((v) => [1, 2, 3].map((g) => [v, g] as const)))("%s, partie %i : chaque touche est jouable, chaque écran se lit en deux langues", (variant, game) => {
+    const n = [1, 4, 9][game - 1]!, r = new Rng(game * 101), people = Array.from({ length: Math.max(n, e.seats.min, e.teams ? 2 : 1) }, (_, i) => ({ ...fighterOf(game * 31 + i * 977), team: e.teams ? i % 2 : 0, skill: botSkill(r) }));
+    let s: unknown = e.setup({ seed: game, seats: people.map((p) => ({ bot: false, skill: p.skill, team: p.team })), topics, rules: e.rules.parse({}), difficulty: 1, variant, short: game === 1, week: 0 }), outcome: ReturnType<typeof e.resolve>["outcome"] = null; const said = new Set<string>();
+    const seats = people.map((p, i) => ({ i, name: p.name, short: shortName(p.name), look: p.look, team: p.team, me: i === 0, ready: false }));
+    const view = (extra: object = {}) => ({ id: "x", mode, modeName: mode, universe: F, access: "SOLO", me: 0, seats, teams: e.teams, turn: 1, world: e.view(s, 0), log: [], subjects: Object.fromEntries(CODES.map((c) => [c, `Matière ${c}`])), signals: [], picks: [], choice: null, status: "PLAYING", step: "choose", variant, end: null, code: null, until: null, host: true, split: "libre", ...extra }) as unknown as MatchView;
+    for (const l of ["fr", "en"] as const) { clean(page(l, h(Lobby, { v: view({ status: "LOBBY", world: null }), busy: false, onStart() {}, onLeave() {}, onEnd() {} })), "salon"); clean(page(l, h(Depart, { v: view(), onDone() {} })), "départ"); }
+    for (let t = 0; t < 60 && !outcome; t++) {
+      if (e.active(s, 0)) {
+        const v = view(), shown: Opt[] = [];
+        const Probe = ({ d }: { d: Draft }) => { const tree = Choices({ v, d, set() {} }); shown.push(...options(tree)); return tree; };
+        clean(page("fr", h(Probe, { d: forced(v) })), `${mode} ${t}`);
+        const usable = shown.filter((o) => !o.off), closed = shown.filter((o) => o.off); expect(usable.length + (forced(v) ? 1 : 0), `aucun choix, manche ${t}`).toBeGreaterThan(0); expect(new Set(shown.filter((o) => o.choice).map((o) => JSON.stringify(o.choice))).size).toBe(shown.filter((o) => o.choice).length);
+        for (const o of usable) if (complete(v, o.choice)) expect(() => e.check(s, 0, o.choice), o.label).not.toThrow();
+        for (const o of closed) expect(() => e.check(s, 0, o.choice), `${o.label} devrait être fermé`).toThrow();
+        // chaque choix visé s'explique, en deux langues ; ce qu'un guerrier choisirait est aussi proposé à l'élève
+        for (const o of usable.slice(0, 12)) for (const l of ["fr", "en"] as const) clean(page(l, h(Probe, { d: o.choice })), `${mode} ${o.label}`);
+      }
+      const moves = people.map((p, i) => ({ p, i })).filter(({ i }) => e.active(s, i)).map(({ p, i }) => { const choice = e.check(s, i, e.bot(s, i, r)), d = e.demand(s, i, choice), score = d ? botScore(p.skill, d.difficulty, r) : 1; return { seat: i, choice, score, strength: score }; }), before = e.view(s, 0), z = e.resolve(s, moves, r); s = z.state; outcome = z.outcome;
+      // le récit de la manche se lit en deux langues, sans trou ni nom de code
+      const log = z.events.filter((x) => !x.to || x.to.includes(0)).map(({ to: _to, ...x }) => x); for (const t of [domaineFr, domaineEn]) for (const x of narrate(view({ world: e.view(s, 0) }), log, t, before)) { expect(x, `${mode} : ${x}`).not.toMatch(/undefined|NaN|\[object|^\s*$| {2}|(^|[ :,])-1/); said.add(x); }
+    }
+    expect(outcome).not.toBeNull(); expect(said.size).toBeGreaterThan(5); const o = outcome!;
+    for (const mine of [true, false]) for (const l of ["fr", "en"] as const) clean(page(l, h(Finish, { v: view({ status: "FINISHED", end: { won: o.won, mine, reason: o.reason, stars: mine ? 2 : 0, xp: 40, merit: { gained: 30, points: 120 }, results: o.results, review: [{ skill: "Une notion", subject: "Maths", right: 1, asked: 2, href: "/x" }] } }) })), "fin");
+  });
+});
+
+it("chaque fait que les moteurs savent raconter a sa phrase, dans les deux langues", () => {
+  const missing = new Set<string>();
+  for (const mode of MODES) { const e = ENGINES[`${F}/${mode}`]!; for (const variant of e.variants) for (let seed = 1; seed <= 12; seed++) {
+    const n = Math.max(6, e.seats.min), r = new Rng(seed), skill = seed % 3 ? 0.8 : 0.3; let s: unknown = e.setup({ seed, seats: Array.from({ length: n }, (_, i) => ({ bot: i > 2, skill, team: 0 })), topics, rules: e.rules.parse({}), difficulty: 1, variant, short: seed % 2 === 0, week: seed });
+    for (let t = 0; t < 60; t++) { const z = e.resolve(s, Array.from({ length: n }, (_, i) => i).filter((i) => e.active(s, i)).map((seat) => { const choice = e.check(s, seat, e.bot(s, seat, r)), ok = e.demand(s, seat, choice) === null || r.next() < skill ? 1 : 0; return { seat, choice, score: ok, strength: ok }; }), r); s = z.state; for (const x of [...z.events, { k: "retenue" }]) for (const d of [domaineFr, domaineEn]) if (!d.ev[mode]?.[x.k] && !d.ev._![x.k]) missing.add(`${mode}/${x.k}`); if (z.outcome) { for (const d of [domaineFr, domaineEn]) if (!d.reasons[z.outcome.reason]) missing.add(z.outcome.reason); break; } }
+  } }
+  expect([...missing]).toEqual([]);
+});
+it("les quinze modes ont leur heure, et les leviers du panneau ont les couleurs de la scène", async () => {
+  expect(HEURES.flatMap((x) => x.modes).sort()).toEqual([...MODES].sort()); expect(MODES).toHaveLength(15);
+  const { readFileSync } = await import("node:fs"), src = readFileSync(new URL("../../../packages/game/src/domaine/toits.ts", import.meta.url), "utf8"); for (const l of LEVIERS) expect(src).toContain(`{ teinte: "${l.teinte}", signe: "${l.signe}" }`);
+});

@@ -12,8 +12,8 @@ import { RuleError, asIndex, clone, drawTopics, field, hit, type Engine, type Ev
 import { agents, bilan, effectif, lieu, rate, r2, type Agent, type Lieu } from "./commun";
 
 export const PorteRules = z.object({
-  locks: z.int().min(3).max(5).default(5), shortLocks: z.int().min(3).max(5).default(4), /** Crans dérangés au départ. */ mess: z.int().min(2).max(10).default(7), shortMess: z.int().min(2).max(8).default(5),
-  /** Manches en plus de ce que demande le désordre. */ slack: z.number().min(0).max(10).default(0.9), push: z.number().min(0.2).max(3).default(0.75),
+  locks: z.int().min(3).max(5).default(5), shortLocks: z.int().min(3).max(5).default(5), /** Crans dérangés au départ. */ mess: z.int().min(2).max(10).default(7), shortMess: z.int().min(2).max(8).default(5),
+  /** Manches en plus de ce que demande le désordre. */ slack: z.number().min(0).max(10).default(2), push: z.number().min(0.2).max(3).default(2.6),
 });
 type R = z.infer<typeof PorteRules>;
 export const CRANS = 4;

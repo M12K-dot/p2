@@ -9,6 +9,7 @@ import { seedReferentiel } from "../../../packages/db/prisma/referentiel/seed-re
 import { seedProgrammes } from "../../../packages/db/prisma/referentiel/seed-programmes";
 import { publishJeux, seedCep, seedJeux } from "../../../packages/db/prisma/seed-jeux";
 import { publishUnivers, seedUnivers } from "../../../packages/db/prisma/seed-univers";
+import { openRoyaume } from "../../../packages/db/prisma/royaume-au-deploiement";
 import { answerTo } from "../../../packages/pedagogy/tests/any-answer";
 import { royaumeEn, royaumeFr } from "@/i18n/royaume";
 import { universEn, universFr } from "@/i18n/univers";
@@ -175,4 +176,10 @@ it("les listes du texte suivent celles des moteurs", () => {
 it("élève anglophone : noms et questions en anglais", async () => {
   const id = await U.createMatch(u.kim!, { universe: F, mode: ALONE[0]!, access: "SOLO", basket: {}, config: { short: true } }, now(), "en"), v = await view("kim", id, false, "en");
   expect(v.modeName).toBe(royaume.ROYAUME_EN[ALONE[0]!]);
+});
+it("l'ouverture ne touche que cet univers, et ne rouvre jamais ce que l'administration a refermé", async () => {
+  await db.universe.update({ where: { code: F }, data: { status: "DRAFT" } }); await db.playMode.updateMany({ where: { universe: { code: F } }, data: { status: "DRAFT" } });
+  const autres = () => db.universe.findMany({ where: { code: { not: F } }, orderBy: { code: "asc" }, select: { code: true, status: true, modes: { orderBy: { code: "asc" }, select: { code: true, status: true } } } }), avant = await autres();
+  expect(await openRoyaume(db)).toMatchObject({ open: 15 }); expect(await autres()).toEqual(avant); expect(await db.playMode.count({ where: { universe: { code: F }, status: "PUBLISHED" } })).toBe(15);
+  await db.playMode.updateMany({ where: { universe: { code: F }, code: "le-contrat" }, data: { status: "DRAFT" } }); expect(await openRoyaume(db)).toBe("deja-fait"); expect(await db.playMode.count({ where: { universe: { code: F }, status: "PUBLISHED" } })).toBe(14);
 });

@@ -18,6 +18,13 @@ export { auraOf } from "./tournament";
 export { DOORS, FLOOR, MISSIONS, ROOMS } from "./univers/mission";
 export { PARTS } from "./univers/cible";
 export { SHAPES } from "./univers/moteur";
+export { PLACES, PLACE_AT, STREETS } from "./univers/furtif/traque";
+export { FAR, LANES, MACHINES } from "./univers/furtif/professeur";
+export { FITS, STAGES, TOOLS } from "./univers/furtif/ile";
+export { SHOPS } from "./univers/furtif/traitre";
+export { MOVES, worth } from "./univers/furtif/conseil";
+export { ACTS, EDGE, FRONTS } from "./univers/furtif/bataille";
+export type { BatailleChoice, BatailleView, ElitesView, ExamenView, Front, IleView, Lane, Place, ProfesseurView, Shop, Stage, Stance, SurvivantView, Thrust, Tool, TraitreView, TraqueView, CasiersView } from "./univers";
 export { FURTIF_RANKS, rankOf } from "./univers/avancee";
 // La Sélection : portée des tirs, dessinée sous le doigt avant de tirer.
 export { SIDE, WALL, reach } from "./univers/selection/mur";

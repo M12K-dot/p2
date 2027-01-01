@@ -6,16 +6,17 @@ import type { Jeu } from "../paquet";
 import { P, arche, cordelette, embleme, frise, ruche } from "./archi";
 import { MOUSSE, ROCHE, T, aplati, bois, corde, grain, lueur, mat, peinte, separe, taille, tissu } from "./outils";
 
-const S = sdf, hasard = (g: number) => { let s = g * 7919 + 13; return (a = 0, b = 1) => { s = (s * 16807) % 2147483647; return a + ((s % 10007) / 10007) * (b - a); }; };
+const S = sdf;
+export const hasard = (g: number) => { let s = g * 7919 + 13; return (a = 0, b = 1) => { s = (s * 16807) % 2147483647; return a + ((s % 10007) / 10007) * (b - a); }; };
 /** Pierre nue dessous, mousse dessus : la limite suit un bruit. */
-const roche = (seuil = 0.45, f = 0.9, c: string = T.roche) => (p: V3, n: V3) => { const q = n[1] + grain(p[0], p[1], p[2], f) * 0.55, mousse = q > seuil; return mousse ? { c: "#3f6a32", c2: "#8c9f45", k: 0.5 + grain(p[0] + 7, p[1], p[2], 1.4) * 0.9, motif: MOUSSE } : { c, c2: "#5f6a66", k: 0.45 + grain(p[0], p[1] * 2.5, p[2], 0.7) * 0.9, motif: ROCHE }; };
+export const roche = (seuil = 0.45, f = 0.9, c: string = T.roche) => (p: V3, n: V3) => { const q = n[1] + grain(p[0], p[1], p[2], f) * 0.55, mousse = q > seuil; return mousse ? { c: "#3f6a32", c2: "#8c9f45", k: 0.5 + grain(p[0] + 7, p[1], p[2], 1.4) * 0.9, motif: MOUSSE } : { c, c2: "#5f6a66", k: 0.45 + grain(p[0], p[1] * 2.5, p[2], 0.7) * 0.9, motif: ROCHE }; };
 /** Une touffe : des lames plates, courbées, plus claires au bout. */
 export function touffe(m: Maille, p: V3, h: number, n: number, r: () => number, c1 = "#3c6b35", c2 = "#a9bd5a") {
   for (let i = 0; i < n; i++) { const a = r() * 6.28, d = r() * h * 0.28, H = h * (0.55 + r() * 0.6), l = h * 0.055, pl = 0.3 + r() * 0.5, x = p[0] + Math.cos(a) * d, z = p[2] + Math.sin(a) * d, pos: number[] = [], nor: number[] = [], u = [Math.cos(a), Math.sin(a)] as const, w = [-u[1], u[0]] as const; for (let k = 0; k <= 2; k++) { const t = k / 2, o = pl * H * t * t, y = p[1] - 0.02 + H * t * (1 - 0.18 * t), q = l * (1 - t * 0.92); for (const s of [-1, 1]) { pos.push(x + u[0] * o + w[0] * q * s, y, z + u[1] * o + w[1] * q * s); nor.push(u[0] * 0.3, 0.9, u[1] * 0.3); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4, 3, 1, 0, 2, 3, 0, 5, 3, 2, 4, 5, 2]); const de = m.pos.length / 3; peinte(m, g, undefined, (_q, _n) => ({ c: c1, r: 0.9 })); for (let k = 0; k < 6; k++) { const t = Math.floor(k / 2) / 2, A = new THREE.Color(c1), B = new THREE.Color(c2); A.lerp(B, t).convertLinearToSRGB(); m.col[(de + k) * 4] = A.r; m.col[(de + k) * 4 + 1] = A.g; m.col[(de + k) * 4 + 2] = A.b; } }
 }
 /** Corde torsadée entre deux points, qui pend. */
-const cordage = (m: Maille, a: V3, b: V3, creux: number, r: number, n = 22) => { const c = (d: number) => tuyau(Array.from({ length: n + 1 }, (_, i): V3 => { const t = i / n, w = t * 46 + d; return [a[0] + (b[0] - a[0]) * t + Math.cos(w) * r * 0.42, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * creux + Math.sin(w) * r * 0.42, a[2] + (b[2] - a[2]) * t]; }), r * 0.68, n * 2, 5, false); ajoute(m, c(0), corde); ajoute(m, c(Math.PI), { ...corde, c: "#b18d50" }); };
+export const cordage = (m: Maille, a: V3, b: V3, creux: number, r: number, n = 22) => { const c = (d: number) => tuyau(Array.from({ length: n + 1 }, (_, i): V3 => { const t = i / n, w = t * 46 + d; return [a[0] + (b[0] - a[0]) * t + Math.cos(w) * r * 0.42, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * creux + Math.sin(w) * r * 0.42, a[2] + (b[2] - a[2]) * t]; }), r * 0.68, n * 2, 5, false); ajoute(m, c(0), corde); ajoute(m, c(Math.PI), { ...corde, c: "#b18d50" }); };
 
 // ───── décor fixe, lumière cuite ─────
 function falaises(): Maille {
@@ -24,7 +25,7 @@ function falaises(): Maille {
   return m;
 }
 /** Une rive : un replat de terre et d'herbe qui avance sur le vide. `l` demi-largeur, `s` sens du bord. */
-const rive = (l: number, fond: number, s: 1 | -1): Champ => (x, y, z) => { const n = grain(x, y, z, 0.8) * 0.34, a = Math.hypot(x / l, Math.max(0, z * s) / (fond * 0.55)) * l; return Math.max(S.union(0.5, (X, Y, Z) => Math.max(Math.abs(Y + 0.62) - 0.55, Math.hypot(X / l, Math.max(0, Z * s) / 2.4) * 2 - 2 + n * 0.5), (X, Y, Z) => Math.max(Math.hypot(X / (l * 0.82), (Z * s + 1.4) / 2.6) * 1.9 - 1.9 + (Y + 1) * -0.22 + n, Y + 0.7, -Y - 6))(x, y, z), -fond - z * s) * 0.6 + a * 0; };
+export const rive = (l: number, fond: number, s: 1 | -1): Champ => (x, y, z) => { const n = grain(x, y, z, 0.8) * 0.34, a = Math.hypot(x / l, Math.max(0, z * s) / (fond * 0.55)) * l; return Math.max(S.union(0.5, (X, Y, Z) => Math.max(Math.abs(Y + 0.62) - 0.55, Math.hypot(X / l, Math.max(0, Z * s) / 2.4) * 2 - 2 + n * 0.5), (X, Y, Z) => Math.max(Math.hypot(X / (l * 0.82), (Z * s + 1.4) / 2.6) * 1.9 - 1.9 + (Y + 1) * -0.22 + n, Y + 0.7, -Y - 6))(x, y, z), -fond - z * s) * 0.6 + a * 0; };
 function depart(): Maille {
   const m = vide(), r = hasard(3); peinte(m, taille(rive(5.4, 4.2, -1), [-6.6, -6, -3], [6.6, 0.5, 4.3], 0.2, 2600), undefined, roche(0.35, 0.8, "#8a7a62"));
   for (let i = 0; i < 90; i++) { const x = r(-4.6, 4.6), z = r(-1.9, 3.4); if (Math.abs(x) < 1.9 && z < 0 && z > -1.7) { if (i % 3) continue; } touffe(m, [x, -0.03, z], r(0.1, 0.26), 4, r); if (i % 4 === 0) for (let k = 0; k < 3; k++) { const q: V3 = [x + r(-0.25, 0.25), r(0.09, 0.2), z + r(-0.25, 0.25)]; ajoute(m, boule(0.024, 6, 4), mat(i % 8 ? T.papier : T.kaki), pose(q, [0, 0, 0], [1, 0.6, 1])); ajoute(m, rond(0.004, q[1], 4, 0), mat("#5f7f3c"), pose([q[0], q[1] / 2, q[2]])); } } for (let i = 0; i < 9; i++) { const x = (i % 2 ? 1 : -1) * r(2.5, 4.3), z = r(-1, 2.4); peinte(m, taille((X, Y, Z) => Math.hypot(X / 1.3, Y / 0.7, Z) - 0.2 + grain(X + i, Y, Z, 5) * 0.05, [-0.34, -0.2, -0.28], [0.34, 0.22, 0.28], 0.07, 90), pose([x, 0, z], [0, r(0, 6), 0], r(0.5, 1.1)), roche(0.6, 3)); }
@@ -44,7 +45,7 @@ function arrivee(): Maille {
   separe(m); return m;
 }
 /** Là-haut dans la brume : la tour des trois épreuves, un étage par épreuve. Trop loin pour le détail, assez près pour donner envie. */
-function tourLointaine(): Maille {
+export function tourLointaine(): Maille {
   const m = vide(); for (let k = 0; k < 3; k++) ruche(m, pose([0, k * 2.3 + (k ? 0.35 : 0), 0]), 1.95 - k * 0.5, 3.3 - k * 0.45, { n: 7, seg: 14, porte: [-0.25, 1.3, -1.8], pointe: k === 2 });
   for (let k = 0; k < 2; k++) ajoute(m, tore(1.62 - k * 0.5, 0.14, 22, 6), { ...corde, c: "#9d7436" }, pose([0, 2.62 + k * 2.32, 0], [Math.PI / 2, 0, 0])); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; ajoute(m, tuyau([[Math.cos(a) * 0.55, 6.4, Math.sin(a) * 0.55], [Math.cos(a) * 1.9, 3.1, Math.sin(a) * 1.9], [Math.cos(a) * 3.1, -0.2, Math.sin(a) * 3.1]], 0.05, 8, 4), corde); }
   const s = vide(); peinte(s, taille((x, y, z) => (Math.hypot(x, z) - 3.2 + y * 0.42 + grain(x, y, z, 0.5) * 0.9) * 0.6, [-6, -7, -6], [6, 0.02, 6], 0.45, 700), undefined, roche(0.5, 0.5)); const b = m.pos.length / 3; m.pos.push(...s.pos); m.nor.push(...s.nor); m.col.push(...s.col); m.mat.push(...s.mat); m.mot.push(...s.mot); for (const i of s.idx) m.idx.push(i + b); separe(m); return m;

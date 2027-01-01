@@ -17,7 +17,7 @@ export function distincts(l: readonly Visage[]): Visage[] {
 }
 /** Les mines : ce que le visage dit, d'après la posture. Un récit peut en imposer une. */
 export type Mine = "calme" | "decide" | "joie" | "surprise" | "peine" | "clos" | "effort";
-const MINE: Record<string, Mine> = { elan: "decide", vrille: "decide", vole: "decide", recoit: "decide", arme: "decide", jette: "effort", vacille: "surprise", rate: "peine", triste: "peine", souffle: "clos", joie: "joie", applaudit: "joie", poing: "joie", lance: "effort", pousse: "effort", court: "decide", furtif: "decide", leve: "joie", terre: "peine" };
+const MINE: Record<string, Mine> = { elan: "decide", vrille: "decide", vole: "decide", recoit: "decide", arme: "decide", jette: "effort", vacille: "surprise", rate: "peine", triste: "peine", souffle: "clos", joie: "joie", applaudit: "joie", poing: "joie", lance: "effort", pousse: "effort", court: "decide", furtif: "decide", leve: "joie", terre: "peine", peint: "decide", ecrit: "calme", tache: "surprise", assis: "calme", murmure: "calme", porte: "decide", tape: "effort", tend: "decide", rampe: "decide", fige: "clos", file: "decide" };
 const MINES: Mine[] = ["decide", "joie", "surprise", "peine", "clos", "effort"];
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z), W = new Vector3(), A = new Vector3(), B = new Vector3(), C = new Vector3();
 

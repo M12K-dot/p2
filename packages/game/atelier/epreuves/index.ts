@@ -3,9 +3,19 @@ import type { Fiche } from "../fiche";
 import { ombres } from "../paquet";
 import { candidats } from "./candidats";
 import { AUBE, champ, cuitChamp, pierres } from "./champ";
+import { choses } from "./choses";
+import { AUBE2, LUNE, SOIR, cuitCour, cuitCrete, cuitRempart, lieuCour, lieuCrete, lieuRempart } from "./dehors";
+import { objets } from "./objets";
+import { JOUR, cuitSalle, salle } from "./salle";
 
 export const FICHES: Record<string, Fiche> = {
   candidats: () => { const j = candidats(); ombres(j, 0.35, null, 196); return { jeu: j }; },
   champ: () => { const j = champ(); ombres(j, 1.1, null, 128); cuitChamp(j); return { jeu: j, plus: { lampe: AUBE } }; },
   pierres: () => { const j = pierres(); ombres(j, 0.5, null, 128); return { jeu: j }; },
+  objets: () => { const j = objets(); ombres(j, 0.4, null, 128); return { jeu: j }; },
+  choses: () => { const j = choses(); ombres(j, 0.4, null, 128); return { jeu: j }; },
+  salle: () => { const j = salle(); ombres(j, 0.8, null, 96); cuitSalle(j); return { jeu: j, plus: { lampe: JOUR } }; },
+  crete: () => { const j = lieuCrete(); ombres(j, 1, null, 96); cuitCrete(j); return { jeu: j, plus: { lampe: AUBE2 } }; },
+  rempart: () => { const j = lieuRempart(); ombres(j, 1, null, 96); cuitRempart(j); return { jeu: j, plus: { lampe: LUNE } }; },
+  cour: () => { const j = lieuCour(); ombres(j, 1, null, 96); cuitCour(j); return { jeu: j, plus: { lampe: SOIR } }; },
 };

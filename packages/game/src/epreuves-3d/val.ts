@@ -4,6 +4,7 @@ import { monteLieu, reflets, type Carte, type Lieu, type PlanLieu } from "../tro
 import type { Pieces } from "../trois-d/lire";
 import { MOBILE, REFLETE, type Etalonnage, type Rendu } from "../trois-d/rendu";
 import { SceneVolume, V, lance, type Camera } from "../trois-d/scene";
+import type { Posture } from "../trois-d/personnage";
 import type { Fait, Options3D } from "../trois-d/types";
 import type { SceneModel, SceneSeat, SoundName } from "../trois-epreuves/types";
 import { ASTRE, Brume, Ciel, Mer } from "./brume";
@@ -47,11 +48,12 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   protected visages(k: number) { this.faceK = k; }
 
   // ───── les candidats ─────
+  /** Les postures propres à un mode. */ protected postures: Record<string, Posture> = {};
   protected get moi() { return this.m.me === null ? undefined : this.gens.get(this.m.me); }
   /** Crée un candidat la première fois qu'on le voit. Dans une équipe, aucun ne ressemble à un autre. */
   protected candidat(s: SceneSeat, couleur: string): Candidat {
     let c = this.gens.get(s.i); if (c) return c; const d = Math.floor(s.i / 3) * 3, trio = this.m.seats.filter((x) => x.i >= d && x.i < d + 3).sort((a, b) => a.i - b.i), look = distincts(trio.map((x) => x.look))[trio.findIndex((x) => x.i === s.i)] ?? s.look;
-    c = new Candidat(this.base.candidats, look, couleur, this.c, this.r.r.fin, this.brume, s.i); c.ombre(true); if (s.me) c.g.traverse((x) => x.layers.enable(MOBILE)); c.dans(this.s); c.g.rotation.y = Math.PI; this.gens.set(s.i, c); return c;
+    c = new Candidat(this.base.candidats, look, couleur, this.c, this.r.r.fin, this.brume, s.i, this.postures); c.ombre(true); if (s.me) c.g.traverse((x) => x.layers.enable(MOBILE)); c.dans(this.s); c.g.rotation.y = Math.PI; this.gens.set(s.i, c); return c;
   }
   protected echarpe(equipe: number) { return ECHARPES_3D[equipe % ECHARPES_3D.length]!; }
   protected pos(i: number) { const v = this.ou.get(i) ?? V(); this.ou.set(i, v); return v; }
@@ -72,11 +74,14 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   protected async moue(c: Candidat, moi: boolean, apres = "pret") { c.passe("vacille"); this.o.sound("rate"); if (moi) { this.conduit(); this.dis("rate", c.g.position.clone().add(V(0, 1.95, 0))); void this.va(this.deFace(c, 0.5 * this.flanc(c, c.g.position)), 420); } await this.an.attend(moi ? 760 : 420, moi); c.passe("rate"); await this.an.attend(moi ? 720 : 260, moi); c.passe(apres); }
   /** La fête, de face, sous les confettis. `v` : le cadre où l'on finit. */
   protected async fete(v: Camera, centre: Vector3, ms = 2100) { this.conduit(); for (const c of this.gens.values()) if (c.g.visible && c.posture !== "souffle" && c.posture !== "triste") c.passe("joie"); this.o.sound("victoire"); void this.va({ p: v.p, c: v.c, f: v.f }, 1400); void this.confettis(FETE, centre, 3); await this.an.attend(ms, true); for (const c of this.gens.values()) if (c.posture === "joie") c.passe("poing"); }
-  protected async defaite(ms = 1500) { this.fini = "perdu"; this.o.sound("defaite"); for (const c of this.gens.values()) if (c.posture !== "souffle") c.passe("triste"); this.libre = false; await this.an.attend(ms, true); }
+  protected async defaite(ms = 1500) { this.fini = "perdu"; this.o.sound("defaite"); for (const c of this.gens.values()) if (c.posture !== "souffle" && c.i < 90) c.passe("triste"); this.libre = false; await this.an.attend(ms, true); }
   /** La réponse n'a pas été envoyée à temps : un mot, et la partie continue. */
   protected async retenue(ev: Fait[], v: Vector3) { if (ev.some((e) => e.k === "retenue")) { this.dis("tenu", v); await this.an.attend(700, true); } }
   protected override apres(_f: Fait[]) { this.joue_ = false; this.net = null; for (const c of this.gens.values()) { c.g.rotation.x = 0; c.mine(null); } }
   protected override range() { this.lieu.detruit(); this.ciel?.detruit(); this.mer?.detruit(); this.libere(); for (const c of this.gens.values()) c.detruit(); }
+  /** Le maître de l'épreuve : plus grand, cheveux de cendre, écharpe grenade. */
+  protected maitre(i = 99): Candidat { const c = new Candidat(this.base.candidats, { hair: 3, hairColor: 1, skin: 1, eyes: 1, mark: 0, outfit: 0 }, "#b3303f", this.c, this.r.r.fin, this.brume, i, this.postures); c.ombre(true); c.g.scale.setScalar(1.14); c.dans(this.s); this.gens.set(i, c); return c; }
+  /** Mon équipe, ses sièges. */ protected get trio() { const d = Math.floor((this.m.me ?? 0) / 3) * 3; return this.m.seats.filter((x) => x.i >= d && x.i < d + 3).sort((a, b) => a.i - b.i); }
   /** Ce qu'un mode a créé lui-même. */
   protected libere(): void {}
 }

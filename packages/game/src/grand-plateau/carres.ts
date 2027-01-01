@@ -105,7 +105,9 @@ export class MecaScene extends PlateauScene<P.VivantView> {
   }
   protected override async tell(ev: PlateauEvent[], next: PlateauModel) {
     const own = [...this.v.own]; for (const e of ev) if (e.k === "pose") own[e.t!] = this.colOf(e.s) ?? 0;
-    for (const mv of this.v.next) {
+    // personne n'a réussi : la mécanique grippe, rien ne part
+    const stuck = ev.some((e) => e.k === "grippe"); if (stuck) { this.o.sound("rouage"); this.shake(2); await this.wait(240); }
+    for (const mv of stuck ? [] : this.v.next) {
       // les dalles et leurs pierres partent ensemble
       const cells = this.cells(mv), to = P.bouge(this.carte, mv), u = this.u; this.o.sound("rouage"); this.shake(3); const cover = this.add.graphics().setDepth(690); for (const i of cells) { const q = this.at(i); cover.fillStyle(0x28343b).fillRect(q.x - u / 2, q.y - u / 2, u, u); }
       const bits = cells.map((i) => { const q = this.at(i), c = this.add.container(q.x, q.y).setDepth(700), t = this.add.graphics(); t.fillStyle(0x1c262c).fillRoundedRect(-u * 0.46, -u * 0.44, u * 0.92, u * 0.92, u * 0.08); t.fillStyle(0x6c7f86).fillRoundedRect(-u * 0.46, -u * 0.46, u * 0.92, u * 0.9, u * 0.08); c.add(t); if (own[i]! >= 0) { const s = this.stone(own[i]!, 0, 0, u * 0.86, i); c.add(s); } return { i, c }; });

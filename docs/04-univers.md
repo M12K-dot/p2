@@ -77,6 +77,22 @@ Quinze enquêtes dans une ville-port, Port-Brume : déduction, rôles cachés et
   personne cachée. Essais : `packages/pedagogy/tests/bureau-des-ombres-rate.test.ts`.
 - **Noms des réglages** : `ruleLabel(univers, réglage)`, car un même réglage n'a pas toujours le même sens d'un univers à l'autre.
 
+## Le Grand Plateau
+
+Quinze jeux de territoire sur un jardin de sable : on pose des pierres, le vieux Socle joue en face.
+
+- **Règles** : `packages/pedagogy/src/univers/grand-plateau`, un fichier par mode. `plan.ts` dit quelles cases existent et se touchent :
+  le serveur arbitre et la scène dessine avec les mêmes fonctions. Le Grand maître du territoire enchaîne les vrais moteurs des autres modes.
+- **Scènes** : `packages/game/src/grand-plateau`. Les images fixes des pages (`vues.ts`) utilisent les mêmes dessins.
+  Photos sans navigateur : `npx tsx dev/plateau/scenes.mts <dossier> tous 390x330`, depuis `packages/game`.
+- **Pages et textes** : `apps/web/src/components/univers/grand-plateau`, `apps/web/src/i18n/plateau*.ts`. `choix.ts` transforme un
+  toucher en coup, `recit.ts` raconte la manche en phrases.
+- **Réponse ratée** : rien ne se pose, rien n'est pris, personne ne marque, même un sommet déjà tenu. Ce qui avance quand même est
+  le prix du mode : le sable du sablier, la marée, le coup du vieux Socle. Essais : `packages/pedagogy/tests/grand-plateau-rate.test.ts`.
+- **Équilibre** : `npx tsx tests/plateau-equilibre.ts [mode] [parties]`, depuis `packages/pedagogy`.
+- **Essais** : `apps/web/tests/grand-plateau.test.ts` (service), `grand-plateau-ecrans.test.ts` (l'écran joué au doigt),
+  `e2e/18-grand-plateau.mjs`.
+
 ## Mise en ligne
 
 Migrations `20261227000019_arena` puis `20261227000020_univers`, chargement `seedUnivers`, puis `publishUnivers("classe-furtive")`.

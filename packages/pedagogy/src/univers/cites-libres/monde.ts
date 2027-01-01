@@ -190,6 +190,9 @@ export function tourner(m: Monde, urnes: readonly Urne[], actifs: readonly numbe
   if (at === Math.floor(r.season / 2)) { const max = r.threat + r.threatEach * total, path = d.shuffle(Array.from({ length: ILES }, (_, i) => i).filter((i) => !caps.includes(i))).slice(0, 4); m.menace = { vie: max, max, chemin: path, fin: m.semaine + 1 }; noter(m, { k: "menace" }); }
 }
 
+/** Le monde a dormi : toutes ses dates glissent, rien ne s'est passé. Vacances, ou personne depuis longtemps. */
+export function decaler(m: Monde, n: number): void { if (n <= 0) return; m.debut += n; m.semaine += n; for (const b of m.batailles) b.semaine += n; for (const p of m.pactes) p.fin += n; if (m.menace) m.menace.fin += n; for (const f of m.journal) { f.s += n; if (f.k === "defi" && f.n !== undefined) f.n += n; } }
+
 /** Les dates à venir, dans l'ordre : batailles, menace, saison, fins de traités. */
 export function calendrier(m: Monde, r: MondeRules): { k: "bataille" | "menace" | "saison" | "pacte"; semaine: number; g?: number; o?: number; i?: number; n?: number }[] {
   const left = (x: number) => { const at = (m.semaine - m.debut) % r.season; return m.semaine + ((x - at + r.season) % r.season || r.season); };

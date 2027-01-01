@@ -242,6 +242,35 @@ describe("épreuves ajoutées par un élève : à lui seul, pour les quatre opé
   });
 });
 
+describe("Les Cités Libres : un monde tenu par le serveur", () => {
+  let w = "";
+  beforeAll(async () => {
+    w = (await prisma.freeWorld.create({ data: { academicLevelId: ids.level!, seed: 7, week: 1, state: { graine: 7 } } })).id;
+    await prisma.freeMember.create({ data: { worldId: w, studentId: ids.studentA!, city: 0, movedWeek: 1, activeWeek: 1 } });
+    await prisma.freeBallot.create({ data: { worldId: w, studentId: ids.studentA!, city: 0, week: 1, topic: "loi", choice: 3 } });
+  });
+  it("personne ne lit l'état du monde, qui contient sa graine ; l'administration oui", async () => {
+    for (const k of ["studentA", "studentB", "teacherA", "parentA"]) expect(await asUser(prisma, ids[k]!, (tx) => tx.freeWorld.count())).toBe(0);
+    expect(await asUser(prisma, ids.admin!, (tx) => tx.freeWorld.count())).toBe(1);
+  });
+  it("un bulletin n'est lu que par l'élève qui l'a mis ; sa fiche, par lui, son parent et son enseignant", async () => {
+    const see = (k: string) => asUser(prisma, ids[k]!, async (tx) => [await tx.freeBallot.count(), await tx.freeMember.count()]);
+    expect(await see("studentA")).toEqual([1, 1]); expect(await see("teacherA")).toEqual([0, 1]); expect(await see("parentA")).toEqual([0, 1]); expect(await see("admin")).toEqual([0, 1]);
+    for (const k of ["studentB", "teacherB", "parentPending"]) expect(await see(k)).toEqual([0, 0]);
+  });
+  it("aucun élève n'écrit dans le monde, pas même sur sa propre fiche", async () => {
+    await expect(asUser(prisma, ids.studentA!, (tx) => tx.freeBallot.create({ data: { worldId: w, studentId: ids.studentA!, city: 0, week: 2, topic: "loi", choice: 1 } }))).rejects.toThrow();
+    await expect(asUser(prisma, ids.studentB!, (tx) => tx.freeMember.create({ data: { worldId: w, studentId: ids.studentB!, city: 0, movedWeek: 1, activeWeek: 1 } }))).rejects.toThrow();
+    await asUser(prisma, ids.studentA!, async (tx) => { expect((await tx.freeMember.updateMany({ data: { goods: [99, 99, 99, 99] } })).count).toBe(0); expect((await tx.freeWorld.updateMany({ data: { week: 9 } })).count).toBe(0); expect((await tx.freeBallot.deleteMany()).count).toBe(0); });
+  });
+  it("la base refuse un monde sans maître, un vote en double et des biens négatifs", async () => {
+    await expect(prisma.freeWorld.create({ data: { seed: 7, week: 1, state: {} } })).rejects.toThrow();
+    await expect(prisma.freeBallot.create({ data: { worldId: w, studentId: ids.studentA!, city: 0, week: 1, topic: "loi", choice: 1 } })).rejects.toThrow();
+    await expect(prisma.freeMember.updateMany({ data: { goods: [-1, 0, 0, 0] } })).rejects.toThrow();
+    await expect(prisma.freeMember.updateMany({ data: { goods: [1, 2] } })).rejects.toThrow();
+  });
+});
+
 describe("isolation entre établissements et contenus", () => {
   it("l'admin d'un établissement ne voit pas un autre établissement", async () => {
     const schools = await asUser(prisma, ids.schoolAdmin1!, (tx) => tx.school.findMany());

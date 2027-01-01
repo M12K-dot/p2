@@ -20,6 +20,10 @@ const EN: Record<string, string> = {
   "selection/premiere-selection": "First Selection", "selection/selection-des-100": "The Hundred", "selection/match-3-contre-3": "Three on Three", "selection/duel-2-contre-2": "Two on Two", "selection/duel-des-egos": "Duel of Egos", "selection/classement-des-egos": "Ego Ranking",
   "selection/roi-contre-tous": "King against All", "selection/zone-des-repeches": "Second Chance Zone", "selection/ligue-des-academies": "Academy League", "selection/vol-de-talent": "Talent Theft", "selection/double-elimination": "Double Elimination", "selection/test-d-eveil": "Awakening Test",
   "selection/defi-du-genie": "Genius Challenge", "selection/alliance-temporaire": "Temporary Alliance", "selection/revanche": "Rematch", "selection/contrat-des-academies": "Academy Contracts", "selection/match-des-5-meilleurs": "Top Five Match", "selection/dernier-ego": "Last Ego",
+  "cites-libres": "The Free Cities",
+  "cites-libres/la-guilde": "The Guild", "cites-libres/la-conquete-des-territoires": "Territory Conquest", "cites-libres/la-diplomatie": "Diplomacy", "cites-libres/le-gouvernement": "Government", "cites-libres/l-economie-du-monde": "World Economy",
+  "cites-libres/les-guerres-de-guildes": "Guild Wars", "cites-libres/les-missions-collectives": "Shared Missions", "cites-libres/la-construction-de-ville": "City Building", "cites-libres/le-conseil-des-guildes": "Council of Guilds", "cites-libres/le-marche-mondial": "World Market",
+  "cites-libres/la-grande-menace": "The Great Threat", "cites-libres/les-classes-de-personnages": "Character Classes", "cites-libres/les-saisons-du-monde": "Seasons of the World", "cites-libres/la-revolution": "The Revolution", "cites-libres/le-monde-vivant": "The Living World",
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };
 

@@ -22,7 +22,7 @@ export * from "./trois-epreuves";
 export { copiable, copieDe, type Copie, type Ligne } from "./copie";
 export * as ombres from "./bureau-des-ombres";
 export * from "./selection";
-export * as cites from "./cites-libres/client";
+export * as cites from "./cites-libres/serveur";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {

@@ -489,6 +489,9 @@ model Student {
   matchSeats     MatchSeat[]
   matchTurns     MatchTurn[]
   universes      UniverseProgress[]
+  freeMembers    FreeMember[]
+  freeBallots    FreeBallot[]
+  freeDeeds      FreeDeed[]
   consents       ParentalConsent[]
   seats          SubscriptionSeat[]
   examPapers     ExamPaper[]
@@ -623,6 +626,7 @@ model Class {
   invitations   Invitation[]
   matches       Match[]           @relation("MatchClass")
   rivalMatches  Match[]           @relation("MatchRival")
+  freeWorld     FreeWorld?
 
   @@index([teacherId])
   @@index([schoolId])
@@ -742,6 +746,7 @@ model AcademicLevel {
   chapters         Chapter[]
   arenaTournaments ArenaTournament[]
   matches          Match[]
+  freeWorlds       FreeWorld[]
   students         Student[]
   classes          Class[]
   tracks           LevelTrack[]
@@ -2107,6 +2112,7 @@ model Match {
   secret        MatchState?
   seats         MatchSeat[]
   turns         MatchTurn[]
+  freeDeeds     FreeDeed[]
 
   @@index([modeId])
   @@index([hostUserId])
@@ -2202,4 +2208,103 @@ model UniverseProgress {
   @@unique([studentId, universeId])
   @@index([universeId])
   @@map("universe_progress")
+}
+
+// ───────── Les Cités Libres : un monde qui dure ─────────
+
+/// Un monde : vingt-quatre îles, six cités, des semaines. Celui d'un niveau, ou celui d'une classe.
+/// `state` est tenu par le moteur pur (`monde.ts`) ; il contient la graine, donc le serveur seul le lit.
+model FreeWorld {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  academicLevelId String?  @map("academic_level_id") @db.Uuid
+  classId         String?  @unique @map("class_id") @db.Uuid
+  /// Un niveau ouvre un deuxième monde quand le premier est plein.
+  number          Int      @default(1)
+  seed            Int
+  /// Semaine en cours, la même que dans `state` : de quoi chercher les mondes en retard.
+  week            Int
+  state           Json
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  academicLevel AcademicLevel? @relation(fields: [academicLevelId], references: [id], onDelete: Cascade)
+  class         Class?         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  members       FreeMember[]
+  ballots       FreeBallot[]
+  deeds         FreeDeed[]
+
+  @@unique([academicLevelId, number])
+  @@map("free_worlds")
+}
+
+/// Un élève dans un monde : sa cité, son métier, ses biens. Les biens sont fictifs et ne s'achètent pas.
+model FreeMember {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  worldId    String   @map("world_id") @db.Uuid
+  studentId  String   @map("student_id") @db.Uuid
+  city       Int
+  founder    Boolean  @default(false)
+  job        Int      @default(0)
+  /// Savoir-faire gagné dans chacun des six métiers.
+  crafts     Int[]    @default([0, 0, 0, 0, 0, 0])
+  /// Bois, pierre, grain, étoffe.
+  goods      Int[]    @default([2, 2, 2, 2])
+  /// Semaine du dernier changement de cité, et de la dernière visite utile.
+  movedWeek  Int      @map("moved_week")
+  activeWeek Int      @map("active_week")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  world   FreeWorld @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  student Student   @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+
+  @@unique([worldId, studentId])
+  @@index([studentId])
+  @@index([worldId, city])
+  @@map("free_members")
+}
+
+/// Un bulletin : une décision, une semaine, un élève. Il reste secret, même pour l'enseignant.
+model FreeBallot {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  worldId   String   @map("world_id") @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  city      Int
+  week      Int
+  topic     String
+  choice    Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  world   FreeWorld @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  student Student   @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+
+  @@unique([worldId, studentId, week, topic])
+  @@index([worldId, week])
+  @@index([studentId])
+  @@map("free_ballots")
+}
+
+/// Ce qu'une partie finie a laissé au monde. Une ligne par élève et par partie, jamais deux.
+model FreeDeed {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  worldId   String   @map("world_id") @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  matchId   String   @map("match_id") @db.Uuid
+  city      Int
+  week      Int
+  mode      String
+  /// Les apports : [{ k, i, n }]. Vide : la partie ne comptait plus pour aujourd'hui.
+  gifts     Json     @default("[]")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  world   FreeWorld @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  student Student   @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  match   Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, studentId])
+  @@index([worldId, week])
+  @@index([studentId, createdAt])
+  @@map("free_deeds")
 }

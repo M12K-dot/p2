@@ -2,7 +2,7 @@
  * Photographie les scènes du Grand Plateau, sans navigateur :
  *   npx tsx dev/plateau/scenes.mts <dossier> [modes|tous] [largeur x hauteur] [manches jouées] [joueurs]
  * Chaque image vient d'une vraie partie du moteur. BANC_RECIT=1 : le récit d'une manche en images ; BANC_RATE=1 (ou tous) : le joueur y rate, les autres
- * réussissent ; BANC_VARIANTE, BANC_SEED, BANC_VIDE (sans choix en cours). Emploie le module canvas de la machine, voir dom.mts.
+ * réussissent ; BANC_LONG : les noms de matières les plus longs ; BANC_VARIANTE, BANC_SEED, BANC_VIDE (sans choix en cours). Emploie le module canvas de la machine, voir dom.mts.
  */
 import { box, png } from "./dom.mjs";
 import { writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { mountPlateau, type PlateauModel } from "../../src/grand-plateau";
 import { WORDS } from "./mots.mjs";
 
 const [dir = "/tmp", only, size = "390x330", played = "3", count = "0"] = process.argv.slice(2), [w, h] = size.split("x").map(Number) as [number, number];
-const subjects = { MATH: "Maths", FRENCH: "Français", SCIENCE: "Sciences", HISTORY: "Histoire", ENGLISH: "Anglais", CIVICS: "Civisme" };
+const subjects = process.env.BANC_LONG ? { MATH: "Maths", FRENCH: "Littérature", SCIENCE: "Physique-chimie", HISTORY: "Histoire-géo", ENGLISH: "Informatique", CIVICS: "Citoyenneté" } : { MATH: "Maths", FRENCH: "Français", SCIENCE: "Sciences", HISTORY: "Histoire", ENGLISH: "Anglais", CIVICS: "Civisme" };
 const topics: Topic[] = Object.keys(subjects).flatMap((s) => [1, 2, 3, 4].map((k) => ({ id: `c:${s}${k}`, subject: s, label: `Chapitre ${k}`, shapes: ["calculer"] })));
 export const MODES = ["la-conquete", "l-encerclement", "le-territoire-conteste", "le-sacrifice-strategique", "le-plateau-mysterieux", "la-conquete-chronometree", "le-duel-des-strateges", "la-grande-carte", "les-zones-speciales", "la-reconstruction", "le-territoire-partage", "le-defi-du-maitre", "la-guerre-des-frontieres", "le-plateau-vivant", "le-grand-maitre-du-territoire"];
 for (const mode of only && only !== "tous" ? only.split(",") : MODES) {

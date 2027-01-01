@@ -67,7 +67,7 @@ export abstract class PlateauScene<V extends P.Base = P.Base> extends Phaser.Sce
   private boardKey(k: string) { return `plateau-${this.m.mode}-${Math.round(this.bw)}x${Math.round(this.bh)}-${k}`; }
   private groundKey() { return `sable-${this.m.mode}-${this.W}x${this.H}-${Math.round(this.bw)}-${JSON.stringify(this.ground()).length}-${this.shapes().length}`; }
   private render() {
-    if (!this.up || !this.sys?.isActive()) return; this.tweens.killAll(); this.children.removeAll(true); this.cam(); this.layout(); this.seats.clear(); this.piles.clear();
+    if (!this.up || !this.sys?.isActive()) return; this.tweens.killAll(); this.children.removeAll(true); this.cam(); this.layout(); this.seats.clear(); this.piles.clear(); this.named = [];
     const g = this.add.image(0, 0, this.groundKey()).setOrigin(0); g.setDisplaySize(this.W, this.H);
     this.add.image(this.bx, this.by, this.boardKey(this.board().key)).setOrigin(0).setDisplaySize(this.bw, this.bh).setDepth(10);
     this.under(); this.stones(); this.over(); this.camps(); this.aims(); this.banner();
@@ -129,14 +129,49 @@ export abstract class PlateauScene<V extends P.Base = P.Base> extends Phaser.Sce
   /** Pierres sur le plateau. */
   protected stones() { this.v.own.forEach((o, i) => { if (o >= 0) { const q = this.at(i); this.stone(o, q.x, q.y, this.u * this.stoneSize(), i).setDepth(100 + q.y / 100); } }); }
   protected stoneSize() { return 0.86; }
-  /** Des noms de matière gravés dans le plateau, un par terroir, sous les pierres. */
-  protected names(c: string, o: { a?: number; size?: number } = {}) {
-    const v = this.v, by = new Map<number, number[]>(); v.zone.forEach((z, i) => { if (z >= 0 && v.own[i] !== P.ROCHER) by.set(z, [...(by.get(z) ?? []), i]); });
+  /** Ce qu'un nom de matière ne doit pas couvrir : un piton, une ville, un œil. `k` : combien c'est grave. */
+  protected busy(): { x: number; y: number; r: number; k: number }[] { return []; }
+  /** Le nom court d'une matière, pour une case ; null si on ne la connaît pas. */
+  protected subject(i: number): string | null { const t = this.v.topics[this.v.zone[i] ?? -1]; return t ? this.m.subjects[t.subject] ?? t.subject : null; }
+  /** Le bord commun à deux cases voisines. */
+  protected side(i: number, j: number): [XY, XY] { const a = this.at(i), b = this.at(j), d = Math.hypot(b.x - a.x, b.y - a.y) || 1, h = this.carte.forme === "carre" ? 0.5 : 0.289, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, px = (-(b.y - a.y) / d) * h * this.u, py = ((b.x - a.x) / d) * h * this.u; return [{ x: x - px, y: y - py }, { x: x + px, y: y + py }]; }
+  /** Une couture entre deux terroirs : on voit où s'arrête chaque matière. */
+  protected seams(c: string, a = 0.5, depth = 56) { const near = P.voisines(this.carte), v = this.v, g = this.add.graphics().setDepth(depth); g.lineStyle(Math.max(1.4, this.u * 0.045), hex(c), a); v.zone.forEach((z, i) => { for (const j of near[i]!) if (j > i && z >= 0 && v.zone[j]! >= 0 && v.zone[j] !== z && v.own[i] !== P.ROCHER && v.own[j] !== P.ROCHER) { const [p, q] = this.side(i, j); g.lineBetween(p.x, p.y, q.x, q.y); } }); }
+  /**
+   * Le nom de la matière, un par terroir, sur sa propre étiquette et par-dessus les pierres : rien ne
+   * le coupe. On cherche la place qui cache le moins : entre deux rangs, sur des cases libres, loin des
+   * objets du mode. Un terroir où plus rien ne se joue n'a pas besoin de nom.
+   */
+  protected names(c: string, o: { seams?: number; size?: number } = {}) {
+    if (o.seams !== 0) this.seams(c, o.seams);
+    const v = this.v, u = this.u, at = v.zone.map((_, i) => this.at(i)), by = new Map<number, number[]>(), busy = this.busy(), put: { x: number; y: number; w: number; h: number }[] = [], size = o.size ?? Math.max(10, Math.min(15, u * 0.25)), aim = this.v.zone[this.aimed(this.m.pick)[0] ?? -1], rgb = hex(c), fg = ((rgb >> 16) * 3 + ((rgb >> 8) & 255) * 6 + (rgb & 255)) / 10 > 140 ? S.encre : S.lait;
+    v.zone.forEach((z, i) => { if (z >= 0 && v.own[i] !== P.ROCHER) by.set(z, [...(by.get(z) ?? []), i]); });
     for (const [z, cells] of by) {
-      const xs = cells.map((i) => this.at(i)), mx = xs.reduce((a, q) => a + q.x, 0) / xs.length, my = xs.reduce((a, q) => a + q.y, 0) / xs.length, free = cells.filter((i) => v.own[i] === P.LIBRE), pool = free.length ? free : cells;
-      const q = this.at(pool.reduce((b, i) => { const a = this.at(i), d = this.at(b); return Math.hypot(a.x - mx, a.y - my) < Math.hypot(d.x - mx, d.y - my) ? i : b; }, pool[0]!)), t = this.m.subjects[v.topics[z]!.subject] ?? v.topics[z]!.subject, size = o.size ?? Math.max(9.5, Math.min(16, this.u * 0.27));
-      const l = this.text(0, 0, t, size, c, { weight: 800, w: this.u * 3.1 }); l.setPosition(Math.max(this.bx + l.width / 2 + 3, Math.min(this.bx + this.bw - l.width / 2 - 3, q.x)), q.y).setAlpha(o.a ?? 0.8).setDepth(60);
+      // la case choisie porte déjà le nom de son terroir, en doré
+      if (z === aim || !cells.some((i) => v.own[i] === P.LIBRE || v.open.includes(i))) continue;
+      const l = this.plate(0, 0, this.subject(cells[0]!)!, { size, bg: c, fg, max: Math.max(u * 3.6, 92) }), w = l.width, h = l.height, mx = cells.reduce((a, i) => a + at[i]!.x, 0) / cells.length, my = cells.reduce((a, i) => a + at[i]!.y, 0) / cells.length, set = new Set(cells), seen = new Set<string>(); let best = { x: mx, y: my, s: Infinity };
+      for (const i of cells) for (const dy of [0, 0.5, -0.5, 0.36, -0.36]) for (const dx of [0, 0.5, -0.5]) {
+        const x = Math.max(this.bx + w / 2 + 2, Math.min(this.bx + this.bw - w / 2 - 2, at[i]!.x + dx * u)), y = Math.max(this.by + h / 2 + 2, Math.min(this.by + this.bh - h / 2 - 2, at[i]!.y + dy * u)), key = `${Math.round(x)}.${Math.round(y)}`; if (seen.has(key)) continue; seen.add(key);
+        let n = 0; const close = at.flatMap((q, k) => (Math.abs(q.x - x) < w / 2 + u * 0.8 && Math.abs(q.y - y) < h / 2 + u * 0.8 ? [k] : []));
+        for (let a = 0; a < 10; a++) for (let b = 0; b < 3; b++) {
+          const px = x + ((a + 0.5) / 10 - 0.5) * w, py = y + ((b + 0.5) / 3 - 0.5) * h; let k0 = -1, d0 = Infinity; for (const k of close) { const d = Math.hypot(at[k]!.x - px, at[k]!.y - py); if (d < d0) { d0 = d; k0 = k; } }
+          if (k0 < 0 || d0 > u * 0.75) n += 0.5; else { if (!set.has(k0)) n += 0.9; if (v.own[k0]! >= 0 && d0 < u * this.stoneSize() * 0.5) n += 1.1; else if (v.own[k0] === P.LIBRE && d0 < u * 0.16) n += 0.5; }
+          for (const q of busy) if (Math.hypot(q.x - px, q.y - py) < q.r) n += q.k;
+        }
+        for (const q of put) if (Math.abs(q.x - x) < (q.w + w) / 2 + 2 && Math.abs(q.y - y) < (q.h + h) / 2 + 1) n += 60;
+        n += (Math.hypot(x - mx, y - my) / u) * 0.9; if (n < best.s) best = { x, y, s: n };
+      }
+      put.push({ x: best.x, y: best.y, w, h }); l.setPosition(best.x, best.y).setDepth(338);
     }
+    this.named = put;
+  }
+  private named: { x: number; y: number; w: number; h: number }[] = [];
+  /** La matière de la case choisie, au-dessus d'elle ou du côté où elle ne couvre aucun autre nom. */
+  protected label(i: number) {
+    const t = this.subject(i); if (!t) return; const q = this.at(i), u = this.u, size = Math.max(11, Math.min(17, u * 0.3)), l = this.plate(0, 0, t, { size, bg: S.or, max: Math.max(u * 4, 110) }).setDepth(345), w = l.width, h = l.height, up = u * 0.54 + h / 2 + 3, out = u * 0.58 + w / 2 + 3;
+    const fit = ([x, y]: readonly [number, number]) => ({ x: Math.max(w / 2 + 3, Math.min(this.W - w / 2 - 3, x)), y: Math.max(h / 2 + 3, Math.min(this.H - h / 2 - 3, y)) }), spots = ([[q.x, q.y - up], [q.x, q.y + up], [q.x + out, q.y], [q.x - out, q.y]] as const).map(fit);
+    const near = (a: XY, s: XY, r: number) => Math.abs(a.x - s.x) < w / 2 + r && Math.abs(a.y - s.y) < h / 2 + r, mine = this.aimed(this.m.pick).slice(1).map((k) => this.at(k)), pris = this.v.own.flatMap((o, k) => (o >= 0 ? [this.at(k)] : [])), busy = this.busy();
+    const cost = (s: XY) => mine.filter((a) => near(a, s, u * 0.3)).length * 300 + pris.filter((a) => near(a, s, u * 0.3)).length * 40 + busy.filter((a) => near(a, s, a.r * 0.7)).length * 90 + this.named.reduce((n, r) => n + Math.max(0, (r.w + w) / 2 - Math.abs(r.x - s.x)) * Math.max(0, (r.h + h) / 2 - Math.abs(r.y - s.y)), 0) + (Math.abs(s.x - q.x) < w / 2 && Math.abs(s.y - q.y) < u * 0.3 ? 400 : 0) + (s.x - w / 2 < this.bx - 2 || s.x + w / 2 > this.bx + this.bw + 2 ? 150 : 0), s = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a)); l.setPosition(s.x, s.y);
   }
   /** Les camps, autour du plateau : un cairn par couleur, son score, et mes voisins de couleur en petit. */
   protected camps() {
@@ -165,6 +200,7 @@ export abstract class PlateauScene<V extends P.Base = P.Base> extends Phaser.Sce
   protected aims() {
     if (this.m.can) for (const i of this.v.open) { const q = this.at(i); this.dot(q.x, q.y, i); this.hot(q.x, q.y, this.u, () => this.touch(i)); }
     const c = this.v.mine ?? 0, pick = this.aimed(this.m.pick); pick.forEach((i, k) => { const q = this.at(i); this.ring(q.x, q.y, this.u * 0.54); if (this.v.own[i] === P.LIBRE) { const s = this.stone(c, q.x, q.y, this.u * this.stoneSize() * 0.92, i).setAlpha(0.72).setDepth(150); if (!this.o.reduced && !k) this.tweens.add({ targets: s, scale: s.scale * 1.08, duration: 560, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); } });
+    if (pick.length) this.label(pick[0]!);
     for (const k of this.m.picks) for (const i of this.aimed(k.choice).slice(0, 1)) { const q = this.at(i), s = this.m.seats[k.seat]; if (s) this.person(s, q.x + this.u * 0.26, q.y + this.u * 0.42, this.u * 0.62).setDepth(160).setAlpha(0.9); }
   }
   protected dot(x: number, y: number, i: number) { void i; const g = this.add.graphics({ x, y }).setDepth(70); g.fillStyle(0xffffff, 0.55).fillCircle(0, 0, Math.max(2.4, this.u * 0.085)); if (!this.o.reduced) this.tweens.add({ targets: g, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, delay: (x + y) % 600 }); }

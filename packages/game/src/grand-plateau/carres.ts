@@ -18,8 +18,9 @@ export class TerrasseScene extends PlateauScene<P.ConqueteView> {
     v.value.forEach((x, i) => { const q = this.inb(i), t = 0.09 * (v.zone[i]! % 5) - 0.12, c = mix(step[x - 1]!, t > 0 ? "#ffffff" : S.terre, Math.abs(t) + 0.05 * alea(i)), s = u - 2 * g; out.push(box(q.x - s / 2, q.y - s / 2 + 1.4, s, s, u * 0.12, mix(c, S.brun, 0.45)), box(q.x - s / 2, q.y - s / 2, s, s - 1.2, u * 0.12, c), trait(`M${q.x - s * 0.4} ${q.y - s / 2 + 1.6}H${q.x + s * 0.36}`, "#ffffff", 1.3, 0.45)); if (alea(i * 7) > 0.6) out.push(trait(`M${q.x - s * 0.3} ${q.y + s * (alea(i) - 0.5) * 0.6}q${s * 0.2} ${s * 0.08} ${s * 0.5} 0`, S.terre, 1, 0.22)); for (let k = 0; k < x; k++) out.push(rond(q.x + (k - (x - 1) / 2) * u * 0.15, q.y + u * 0.33, u * 0.045, S.brun, 0.55)); });
     return { key: `${v.zone.length}.${v.zone.join("")}`, svg: svg(W, H, out.join("")) };
   }
+  protected override busy() { return this.v.own.flatMap((o, i) => { const q = this.at(i); return o === P.LIBRE ? [{ x: q.x, y: q.y + this.u * 0.33, r: this.u * 0.15, k: 0.5 }] : []; }); }
   protected override under() {
-    this.names(S.brun, { a: 0.62 });
+    this.names(S.brun);
     this.v.clear.forEach((c, i) => { if (c < 0) return; const q = this.at(i), g = this.add.graphics().setDepth(65); g.fillStyle(hex(PIERRES[c]!.base), 0.26).fillCircle(q.x, q.y, this.u * 0.4); g.lineStyle(2, hex(PIERRES[c]!.base), 0.9).strokeCircle(q.x, q.y, this.u * 0.4); g.lineStyle(1.4, hex(PIERRES[c]!.light), 0.9).strokeCircle(q.x, q.y, this.u * 0.27); });
   }
   protected override async tell(ev: PlateauEvent[], next: PlateauModel) {
@@ -38,8 +39,9 @@ export class MousseScene extends PlateauScene<P.ZonesView> {
     v.zone.forEach((z, i) => { const q = this.inb(i), s = u * 0.88, c = mix(["#66727a", "#737a74", "#5d6b72", "#7a7c80", "#6b746c"][z % 5]!, "#ffffff", 0.08 * alea(i)), j = (k: number) => (alea(i * 9 + k) - 0.5) * u * 0.07, d = `M${q.x - s / 2 + 4 + j(1)} ${q.y - s / 2 + j(2)}L${q.x + s / 2 - 4 + j(3)} ${q.y - s / 2 + j(4)}Q${q.x + s / 2} ${q.y - s / 2} ${q.x + s / 2 + j(5)} ${q.y - s / 2 + 5}L${q.x + s / 2 + j(6)} ${q.y + s / 2 - 5}Q${q.x + s / 2} ${q.y + s / 2} ${q.x + s / 2 - 5} ${q.y + s / 2 + j(7)}L${q.x - s / 2 + 5} ${q.y + s / 2 + j(8)}Q${q.x - s / 2} ${q.y + s / 2} ${q.x - s / 2 + j(9)} ${q.y + s / 2 - 5}L${q.x - s / 2 + j(10)} ${q.y - s / 2 + 5}Q${q.x - s / 2} ${q.y - s / 2} ${q.x - s / 2 + 4 + j(1)} ${q.y - s / 2 + j(2)}Z`; out.push(at(1, 2.5, p(d, "#22302a", 0.8)), p(d, c), trait(`M${q.x - s * 0.36} ${q.y - s * 0.44}H${q.x + s * 0.3}`, "#cfd8d2", 1.4, 0.5)); if (alea(i + 77) > 0.7) out.push(ovale(q.x + s * 0.34, q.y + s * 0.36, u * 0.14, u * 0.1, "#7fa55c", 0.9)); });
     return { key: v.zone.join(""), svg: svg(W, H, out.join("")) };
   }
+  protected override busy() { return this.v.zones.filter((z) => this.v.own[z.at] === P.LIBRE).map((z) => ({ ...this.at(z.at), r: this.u * 0.4, k: 2.5 })); }
   protected override under() {
-    this.names("#eef4e6", { a: 0.8 });
+    this.names("#eef4e6");
     for (const z of this.v.zones) { const q = this.at(z.at), used = this.v.own[z.at]! >= 0, s = this.img(`signe-${z.p}`, q.x, q.y, (this.u * 0.92) / 100).setDepth(used ? 210 : 62); if (used) s.setScale(s.scale * 0.5).setPosition(q.x + this.u * 0.27, q.y - this.u * 0.27); else if (!this.o.reduced) this.tweens.add({ targets: s, alpha: 0.6, duration: 1100, yoyo: true, repeat: -1, delay: (z.at * 137) % 900 }); }
     if (this.v.bridge) this.plate(this.W / 2, this.H - 12, this.m.words.bridge, { size: this.big ? 14 : 11, bg: "#ffd27a", max: this.W - 20 }).setDepth(500);
   }
@@ -66,7 +68,7 @@ export class NuitScene extends PlateauScene<P.MysterieuxView> {
   protected override under() {
     this.v.own.forEach((o, i) => {
       const q = this.at(i); if (o !== P.LIBRE) return; const known = this.v.known.includes(i), s = this.img(known ? "sonde" : `jarre-${i % 2}`, q.x, q.y, (this.u * 0.96) / 100).setDepth(60); void s;
-      if (known) { if (this.v.gem[i]) this.img("gemme", q.x, q.y, (this.u * 0.62) / 100).setDepth(64); const t = this.v.topics[this.v.zone[i]!]; if (t && this.u > 34) this.text(q.x, q.y + this.u * 0.36, this.m.subjects[t.subject] ?? t.subject, Math.max(8, this.u * 0.17), "#ffe9b8", { w: this.u }).setDepth(66); }
+      if (known) { if (this.v.gem[i]) this.img("gemme", q.x, q.y, (this.u * 0.62) / 100).setDepth(64); const t = this.v.topics[this.v.zone[i]!]; if (t) this.plate(q.x, q.y + this.u * 0.4, this.subject(i)!, { size: Math.max(9.5, this.u * 0.2), bg: "#ffe9b8", max: Math.max(this.u * 1.9, 84) }).setDepth(338); }
     });
   }
   protected override over() {
@@ -92,7 +94,7 @@ export class MecaScene extends PlateauScene<P.VivantView> {
   }
   private cells(mv: P.Mouvement): number[] { const w = this.carte.w; return mv.k === "ligne" ? Array.from({ length: w }, (_, x) => mv.i * w + x) : mv.k === "colonne" ? Array.from({ length: this.carte.h }, (_, y) => y * w + mv.i) : Array.from({ length: mv.n * mv.n }, (_, k) => (mv.y + Math.floor(k / mv.n)) * w + mv.x + (k % mv.n)); }
   protected override under() {
-    this.names("#f3f6ef", { a: 0.72 }); const u = this.u, w = this.carte.w;
+    this.names("#f3f6ef"); const u = this.u, w = this.carte.w;
     this.v.next.forEach((mv, n) => {
       const g = this.add.graphics().setDepth(75), c = n ? 0xe2582b : 0xffcf6b; for (const i of this.cells(mv)) { const q = this.at(i); g.fillStyle(c, 0.2).fillRoundedRect(q.x - u * 0.47, q.y - u * 0.47, u * 0.94, u * 0.94, u * 0.08); }
       if (mv.k === "tour") { const a = this.at(mv.y * w + mv.x), b = this.at((mv.y + mv.n - 1) * w + mv.x + mv.n - 1), t = this.img("tourne", (a.x + b.x) / 2, (a.y + b.y) / 2, (u * 0.95) / 100).setDepth(330).setAlpha(0.95); t.setFlipX(mv.d < 0); g.lineStyle(3, c).strokeRoundedRect(a.x - u / 2, a.y - u / 2, u * mv.n, u * mv.n, u * 0.12); if (!this.o.reduced) this.tweens.add({ targets: t, angle: 26 * mv.d, duration: 800, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); }
@@ -130,7 +132,7 @@ export class SablierScene extends PlateauScene<P.ChronometreeView> {
     this.v.zone.forEach((z, i) => { const q = this.inb(i), s = u * 0.9, c = ["#e9a46c", "#efb27c", "#df955c", "#f3bf8c", "#e5a878"][z % 5]!; out.push(box(q.x - s / 2, q.y - s / 2 + 1.8, s, s, 2, "#6e2a12"), box(q.x - s / 2, q.y - s / 2, s, s - 1, 2, mix(c, "#ffffff", 0.06 * alea(i)))); if (alea(i * 3) > 0.55) out.push(trait(`M${q.x - s * 0.3} ${q.y - s * 0.4}L${q.x - s * 0.1 + alea(i) * 6} ${q.y - s * 0.05}L${q.x + s * (alea(i + 4) - 0.4) * 0.6} ${q.y + s * 0.38}`, "#a85a30", 1.1, 0.55)); });
     return { key: this.v.zone.join(""), svg: svg(W, H, out.join("")) };
   }
-  protected override under() { this.names("#5a1f0c", { a: 0.7 }); }
+  protected override under() { this.names("#5a1f0c"); }
   /** Le sablier de chacun, au pied de son cairn : le temps est la ressource du mode. */
   protected override face(s: PlateauSeat, c: number, x: number, y: number, h: number, w: number, mates: number, mine: boolean) {
     const tall = h * 0.94, up = y - h * 0.44, f = super.face(s, c, x, up, h, w, mates, mine), part = Math.max(0, Math.min(1, this.v.left[s.i]! / this.v.full)), cy = up + (this.big ? 24 : 17) + tall / 2, wide = (tall * 80) / 120, g = this.add.graphics().setDepth(403), top = cy - tall * 0.36, bot = cy + tall * 0.36, sand = part < 0.2 ? 0xe2582b : 0xf2b632;
@@ -150,7 +152,8 @@ export class EtangScene extends PlateauScene<P.PartageView> {
     const u = this.u, W = this.bw, H = this.bh, out: string[] = []; this.v.zone.forEach((z, i) => { const q = this.inb(i), s = u * 0.86, c = ["#e8dcc0", "#dfe2cc", "#eee0c8", "#d9dcc6", "#e6d6b8"][z % 5]!; out.push(ovale(q.x + 1, q.y + u * 0.14, s * 0.52, s * 0.5, "#0d4a53", 0.45), `<rect x="${q.x - s / 2}" y="${q.y - s / 2}" width="${s}" height="${s}" rx="${u * 0.3}" fill="${mix(c, "#7c8f7e", 0.45)}"/>`, `<rect x="${q.x - s / 2}" y="${q.y - s / 2 - 1.6}" width="${s}" height="${s - 1}" rx="${u * 0.3}" fill="${mix(c, "#ffffff", 0.12 * alea(i))}"/>`); if (alea(i * 5) > 0.86) out.push(at(q.x + s * 0.4, q.y + s * 0.42, ovale(0, 0, u * 0.15, u * 0.1, "#3f9a5c") + rond(u * 0.03, -u * 0.05, u * 0.05, "#ffc4d6"))); });
     return { key: this.v.zone.join(""), svg: svg(W, H, out.join("")) };
   }
-  protected override under() { this.names("#1d5560", { a: 0.75 }); }
+  protected override busy() { const bag = Array.from({ length: 9 }, (_, k) => ({ x: this.W / 2 + (k - 4) * 22, y: this.H - (this.big ? 20 : 13), r: 16, k: 4 })); return [...this.v.home.flat().map((i) => { const q = this.at(i); return { x: q.x, y: q.y - this.u * 0.25, r: this.u * 0.42, k: 2.5 }; }), ...bag]; }
+  protected override under() { this.names("#1d5560"); }
   private links(own: readonly number[], cells: readonly number[], c: number, depth: number) { const near = P.autour(this.carte), set = new Set(cells), g = this.add.graphics().setDepth(depth); for (const i of cells) for (const j of near[i]!) if (j > i && set.has(j) && own[j] === c) { const a = this.at(i), b = this.at(j); g.lineStyle(this.u * 0.34, 0x0d4a53, 0.4).lineBetween(a.x, a.y + 3, b.x, b.y + 3); g.lineStyle(this.u * 0.26, hex(PIERRES[c]!.light), 0.95).lineBetween(a.x, a.y, b.x, b.y); } return g; }
   protected override over() {
     this.v.main.forEach((cells, c) => { this.links(this.v.own, cells, c, 95); });
@@ -175,7 +178,8 @@ export class DuelScene extends PlateauScene<P.DuelView> {
     this.v.own.forEach((_, i) => { const q = this.inb(i), s = u * 0.92, x = i % 5, y = Math.floor(i / 5), night = x > y || (x === y && x > 2), mid = i === 12, c = mid ? "#e9a63a" : night ? "#e9e0cc" : "#4a4754"; out.push(box(q.x - s / 2, q.y - s / 2 + 2, s, s, u * 0.1, "#2b1a10"), box(q.x - s / 2, q.y - s / 2, s, s - 1.2, u * 0.1, mix(c, "#ffffff", 0.06 * alea(i))), trait(`M${q.x - s * 0.4} ${q.y - s * 0.44}H${q.x + s * 0.38}`, "#ffffff", 1.4, night || mid ? 0.7 : 0.25)); });
     return { key: "duel", svg: svg(W, H, out.join("")) };
   }
-  protected override under() { this.v.value.forEach((n, i) => { const q = this.at(i), x = i % 5, y = Math.floor(i / 5), light = i === 12 || x > y || (x === y && x > 2); this.text(q.x, q.y, n === null ? "?" : String(n), this.u * 0.46, light ? "#6b4a2c" : "#d9d3e6", { weight: 850 }).setAlpha(0.8).setDepth(60); const z = this.v.topics[this.v.zone[i]!]; if (z && this.u > 44) this.text(q.x, q.y + this.u * 0.36, this.m.subjects[z.subject] ?? z.subject, this.u * 0.15, light ? "#6b4a2c" : "#d9d3e6", { w: this.u * 0.86 }).setDepth(60); }); }
+  protected override busy() { return this.v.own.flatMap((o, i) => { const q = this.at(i); return [{ x: q.x, y: q.y, r: this.u * 0.27, k: 6 }, ...(o >= 0 ? [{ x: q.x + this.u * 0.29, y: q.y + this.u * 0.29, r: this.u * 0.17, k: 6 }] : [])]; }); }
+  protected override under() { this.names("#a5401f", { seams: 0, size: Math.max(10, Math.min(15, this.u * 0.2)) }); this.seams("#f2b632", 0.9); this.v.value.forEach((n, i) => { const q = this.at(i), x = i % 5, y = Math.floor(i / 5), light = i === 12 || x > y || (x === y && x > 2); this.text(q.x, q.y, n === null ? "?" : String(n), this.u * 0.46, light ? "#6b4a2c" : "#d9d3e6", { weight: 850 }).setAlpha(0.8).setDepth(60); }); }
   protected override over() { this.v.own.forEach((o, i) => { const n = this.v.value[i]; if (o >= 0 && n) { const q = this.at(i); this.plate(q.x + this.u * 0.29, q.y + this.u * 0.29, String(n), { size: this.u * 0.2, bg: S.or }).setDepth(208); } }); }
   protected override camps() {
     const gap = (this.W - this.bw) / 2, h = Math.min(gap * 1.5, this.H * 0.5, 230); [0, 1].forEach((c) => { const s = this.m.seats[this.v.foes[c as 0 | 1]]; if (s) this.face(s, c, c ? this.W - gap / 2 : gap / 2, this.H * 0.5 + h * 0.55, h, gap - 4, 1, this.v.side === c); });

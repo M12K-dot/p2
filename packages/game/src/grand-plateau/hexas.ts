@@ -17,6 +17,8 @@ export class OrguesScene extends PlateauScene<P.ContesteView> {
   protected override margin() { return 0.75; }
   private lift(i: number) { return this.v.top.includes(i) ? 0.62 : this.v.next?.includes(i) ? 0.3 : 0.12; }
   protected override at(i: number): XY { const q = super.at(i); return { x: q.x, y: q.y - this.lift(i) * this.u }; }
+  /** La couture suit le bord du plus haut des deux orgues. */
+  protected override side(i: number, j: number): [XY, XY] { const a = super.at(i), b = super.at(j), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2 - Math.max(this.lift(i), this.lift(j)) * this.u, px = -(b.y - a.y) * 0.289, py = (b.x - a.x) * 0.289; return [{ x: x - px, y: y - py }, { x: x + px, y: y + py }]; }
   protected override board() {
     const v = this.v, u = this.u, xy = P.centres(this.carte), order = xy.map((_, i) => i).sort((a, b) => xy[a]!.y - xy[b]!.y || a - b), out = [ovale(this.bw / 2 + 4, this.bh * 0.56, this.bw * 0.48, this.bh * 0.46, "#33474c", 0.3)];
     for (const i of order) {
@@ -25,8 +27,9 @@ export class OrguesScene extends PlateauScene<P.ContesteView> {
     }
     return { key: `${v.zone.join("")}|${v.top.join(".")}|${(v.next ?? []).join(".")}`, svg: svg(this.bw, this.bh, out.join("")) };
   }
+  protected override busy() { const q = this.at(this.v.top[Math.floor(this.v.top.length / 2)]!); return [{ x: q.x + this.u * 0.6, y: q.y - this.u * 0.75, r: this.u * 0.34, k: 3 }]; }
   protected override under() {
-    this.names("#1f2a30", { a: 0.72 }); const mid = this.at(this.v.top[Math.floor(this.v.top.length / 2)]!), c = this.v.holder, g = this.add.graphics().setDepth(330), u = this.u, x = mid.x + u * 0.4, y = mid.y - u * 0.12, col = c === null ? 0xf0dfba : hex(PIERRES[c]!.base);
+    this.names("#1f2a30"); const mid = this.at(this.v.top[Math.floor(this.v.top.length / 2)]!), c = this.v.holder, g = this.add.graphics().setDepth(330), u = this.u, x = mid.x + u * 0.4, y = mid.y - u * 0.12, col = c === null ? 0xf0dfba : hex(PIERRES[c]!.base);
     g.lineStyle(3, 0x4a3323).lineBetween(x, y, x, y - u * 0.86); const flag = this.add.graphics({ x, y: y - u * 0.86 }).setDepth(331); flag.fillStyle(col).fillTriangle(0, 0, u * 0.5, u * 0.14, 0, u * 0.29); flag.fillStyle(0xffffff, 0.22).fillTriangle(0, 0, u * 0.5, u * 0.14, 0, u * 0.1); if (!this.o.reduced) this.tweens.add({ targets: flag, scaleX: 0.82, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
   }
   /** L'assise se voit : une, deux ou trois pierres l'une sur l'autre. */
@@ -50,8 +53,9 @@ export class CanyonScene extends PlateauScene<P.SacrificeView> {
     this.v.zone.forEach((z, i) => { const q = this.inb(i), c = ["#d98d57", "#e09a66", "#cf814c", "#e6a673", "#d58a5e"][z % 5]!, r = u * R * 0.95; out.push(p(chemin(six(q.x, q.y, r)), c), p(chemin(six(q.x - 0.6, q.y - 1, r * 0.88)), mix(c, "#ffffff", 0.14 + 0.08 * alea(i)))); if (alea(i * 11) > 0.6) out.push(trait(`M${q.x - u * 0.24} ${q.y + u * 0.1}Q${q.x} ${q.y + u * 0.2} ${q.x + u * 0.26} ${q.y + u * 0.06}`, "#9c5128", 1.2, 0.5)); });
     return { key: this.v.zone.join(""), svg: svg(W, H, out.join("")) };
   }
+  protected override busy() { return this.v.peaks.flatMap((k) => { const q = this.at(k.at); return [0.36, 0, -0.4].map((d) => ({ x: q.x, y: q.y + d * this.u, r: this.u * 0.3, k: 2.5 })); }); }
   protected override under() {
-    this.names("#5a2511", { a: 0.72 });
+    this.names("#5a2511");
     for (const k of this.v.peaks) { const q = this.at(k.at), own = this.v.own[k.at]!; this.img("piton", q.x, q.y + this.u * 0.42, (this.u * 1.02) / 100, 0.5, 0.9).setDepth(200 + q.y / 100); if (own >= 0) this.stone(own, q.x, q.y - this.u * 0.85, this.u * 0.66, k.at).setDepth(205 + q.y / 100); this.plate(q.x, q.y + this.u * 0.36, `${k.value}`, { size: Math.max(9, this.u * 0.25), bg: S.or }).setDepth(260 + q.y / 100); }
   }
   protected override stones() { this.v.own.forEach((o, i) => { if (o >= 0 && !this.v.peaks.some((k) => k.at === i)) { const q = this.at(i); this.stone(o, q.x, q.y, this.u * 0.8, i).setDepth(100 + q.y / 100); } }); }
@@ -75,6 +79,8 @@ abstract class PaveScene<V extends P.Base> extends PlateauScene<V> {
   protected edge(i: number, o: XY = { x: 0, y: 0 }): XY[] { const a = this.at(i), q = P.centres(this.carte)[i]!; return pave(this.carte, i).map((z) => ({ x: a.x + (z.x - q.x) * this.u - o.x, y: a.y + (z.y - q.y) * this.u - o.y })); }
   protected inside(i: number): XY[] { return this.edge(i, { x: this.bx, y: this.by }); }
   protected fill(i: number, c: string, a: number, depth: number, k = 1) { const q = this.at(i), g = this.add.graphics().setDepth(depth); g.fillStyle(hex(c), a); const e = this.edge(i).map((z) => ({ x: q.x + (z.x - q.x) * k, y: q.y + (z.y - q.y) * k })); g.beginPath(); g.moveTo(e[0]!.x, e[0]!.y); for (const z of e.slice(1)) g.lineTo(z.x, z.y); g.closePath(); g.fillPath(); return g; }
+  /** Le vrai bord commun, avec ses coins irréguliers. */
+  protected override side(i: number, j: number): [XY, XY] { const e = this.edge(i), a = this.at(i), b = this.at(j), far = (k: number) => { const p = e[k]!, q = e[(k + 1) % 6]!; return Math.hypot((p.x + q.x) / 2 - (a.x + b.x) / 2, (p.y + q.y) / 2 - (a.y + b.y) / 2); }, k = [0, 1, 2, 3, 4, 5].reduce((m, n) => (far(n) < far(m) ? n : m)); return [e[k]!, e[(k + 1) % 6]!]; }
   /** Les bords entre deux maîtres différents. */
   protected borders(own: readonly number[], w: number, depth: number, paint: (a: number, b: number) => string | null) { const near = P.voisines(this.carte), g = this.add.graphics().setDepth(depth); own.forEach((o, i) => { const e = this.edge(i), q = this.at(i); for (let k = 0; k < 6; k++) { const a = e[k]!, b = e[(k + 1) % 6]!, mx = (a.x + b.x) / 2 - q.x, my = (a.y + b.y) / 2 - q.y, j = near[i]!.find((n) => { const z = this.at(n); return Math.hypot(z.x - q.x - 2 * mx, z.y - q.y - 2 * my) < this.u * 0.45; }), other = j === undefined ? -9 : own[j]!; if (other === o || (j !== undefined && j < i && other >= 0 && o >= 0)) continue; const c = paint(o, other); if (!c) continue; g.lineStyle(w + 2, 0x2b1d17, 0.35).lineBetween(a.x + 1, a.y + 2, b.x + 1, b.y + 2); g.lineStyle(w, hex(c), 1).lineBetween(a.x, a.y, b.x, b.y); } }); return g; }
 }
@@ -92,11 +98,12 @@ export class ContinentScene extends PaveScene<P.CarteView> {
     return { key: `${v.zone.join("")}`, svg: svg(this.bw, this.bh, out.join("")) };
   }
   protected override under() {
-    const v = this.v; v.own.forEach((o, i) => { if (o >= 0) this.fill(i, PIERRES[o]!.base, v.linked[i] ? 0.72 : 0.28, 30); }); this.borders(v.own, 3, 40, (a, b) => (a >= 0 && b !== a ? PIERRES[a]!.light : null)); this.names("#3d3a1e", { a: 0.85, size: Math.max(9.5, this.u * 0.25) });
+    const v = this.v; v.own.forEach((o, i) => { if (o >= 0) this.fill(i, PIERRES[o]!.base, v.linked[i] ? 0.72 : 0.28, 30); }); this.borders(v.own, 3, 40, (a, b) => (a >= 0 && b !== a ? PIERRES[a]!.light : null)); this.names("#3d3a1e");
     v.city.forEach((i) => { const q = this.at(i); this.img("ville", q.x, q.y - this.u * 0.05, (this.u * 0.72) / 100).setDepth(120); }); v.capital.forEach((i) => { const q = this.at(i); this.img("fort", q.x, q.y - this.u * 0.08, (this.u * 0.92) / 100).setDepth(125); });
     // les pierres déjà envoyées, qui ne suffisent pas encore
     v.push.forEach((n, i) => { const q = this.at(i); [0, 1].forEach((c) => { for (let k = 0; k < Math.min(4, n[c as 0 | 1]); k++) this.stone(c, q.x + (c ? 1 : -1) * this.u * (0.12 + 0.13 * k), q.y + this.u * 0.26, this.u * 0.24, k).setDepth(130); }); });
   }
+  protected override busy() { return [...this.v.city.map((i) => ({ ...this.at(i), r: this.u * 0.36, k: 2.5 })), ...this.v.capital.map((i) => ({ ...this.at(i), r: this.u * 0.45, k: 3 })), ...this.v.push.flatMap((n, i) => { const q = this.at(i); return n[0] + n[1] ? [{ x: q.x, y: q.y + this.u * 0.26, r: this.u * 0.3, k: 1.5 }] : []; })]; }
   protected override stones() { this.v.own.forEach((o, i) => { if (o < 0 || this.v.city.includes(i) || this.v.capital.includes(i)) return; const q = this.at(i); this.stone(o, q.x, q.y - this.u * 0.06, this.u * 0.4, i).setDepth(110).setAlpha(this.v.linked[i] ? 1 : 0.45); }); }
   protected override stoneSize() { return 0.5; }
   protected override dot(x: number, y: number, i: number) { const c = this.v.own[i]! >= 0; const g = this.fill(i, c ? S.braise : "#ffffff", c ? 0.34 : 0.4, 45, 0.86); if (!this.o.reduced) this.tweens.add({ targets: g, alpha: 0.45, duration: 900, yoyo: true, repeat: -1 }); void x; void y; }
@@ -117,7 +124,7 @@ export class ChampsScene extends PaveScene<P.FrontieresView> {
     v.zone.forEach((z, i) => { const c = ["#a9b45a", "#c6b45c", "#8fa552", "#d2a85a", "#b5bf72"][z % 5]!, d = chemin(this.inside(i)); out.push(`<path d="${d}" fill="${mix(c, "#ffffff", 0.14 * alea(i))}" stroke="#7a6a38" stroke-width="1.4" stroke-linejoin="round"/>`, `<path d="${d}" fill="url(#s${i % 4})"/>`); });
     return { key: v.zone.join(""), svg: svg(this.bw, this.bh, out.join("")) };
   }
-  protected override under() { const v = this.v; v.own.forEach((o, i) => { if (o >= 0) this.fill(i, PIERRES[o]!.base, 0.6, 30); }); this.borders(v.own, Math.max(2.4, this.u * 0.09), 40, (a, b) => (a >= 0 && a !== b ? "#f6ead0" : null)); this.names("#38350f", { a: 0.8 }); v.guard.forEach((g, i) => { if (g) { const q = this.at(i); this.img("borne", q.x + this.u * 0.24, q.y - this.u * 0.2, (this.u * 0.5) / 100).setDepth(215); } }); }
+  protected override under() { const v = this.v; v.own.forEach((o, i) => { if (o >= 0) this.fill(i, PIERRES[o]!.base, 0.6, 30); }); this.borders(v.own, Math.max(2.4, this.u * 0.09), 40, (a, b) => (a >= 0 && a !== b ? "#f6ead0" : null)); this.names("#38350f"); v.guard.forEach((g, i) => { if (g) { const q = this.at(i); this.img("borne", q.x + this.u * 0.24, q.y - this.u * 0.2, (this.u * 0.5) / 100).setDepth(215); } }); }
   protected override stoneSize() { return 0.52; }
   protected override over() {
     // les traités : une corde nouée entre deux cairns
@@ -152,10 +159,11 @@ export class CarapaceScene extends PlateauScene<P.MaitreView> {
   }
   protected override under() {
     const x = this.bx + this.bw / 2, y = this.by + this.bh / 2, r = this.bw / 2, k = (r * 0.62) / 90; [[-0.84, -0.7, -40], [0.84, -0.7, 40], [-0.82, 0.74, -140], [0.82, 0.74, 140]].forEach(([a, b, t]) => { this.img("patte", x + a! * r, y + b! * r, k * 1.02).setAngle(t!).setDepth(5); }); const head = this.img("tete", x, y - r * 0.86, k * 0.98, 0.5, 0.86).setDepth(6); if (!this.o.reduced) this.tweens.add({ targets: head, y: head.y - r * 0.05, duration: 2400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-    this.names("#2f2c12", { a: 0.8 }); this.v.clear.forEach((c, i) => { if (c < 0) return; const q = this.at(i), g = this.add.graphics().setDepth(65); g.lineStyle(2.4, hex(PIERRES[c]!.base), 0.95).strokeCircle(q.x, q.y, this.u * 0.36); });
+    this.names("#2f2c12"); this.v.clear.forEach((c, i) => { if (c < 0) return; const q = this.at(i), g = this.add.graphics().setDepth(65); g.lineStyle(2.4, hex(PIERRES[c]!.base), 0.95).strokeCircle(q.x, q.y, this.u * 0.36); });
     this.v.eyes.forEach((i, n) => { const q = this.at(i), e = this.img("oeil", q.x, q.y, (this.u * 0.74) / 100).setDepth(72).setAlpha(0.96); if (!this.o.reduced) this.tweens.add({ targets: e, scaleY: e.scaleY * 0.15, duration: 110, yoyo: true, repeat: -1, repeatDelay: 2300 + n * 700 }); });
     const size = this.big ? 15 : 10.5, g = this.v.grade; this.plate(x + r * 0.62, y - r * 1.06, `${this.m.words.master} ${g}/${P.GRADES}`, { size, bg: "#5d5732", fg: "#fff6d8" }).setDepth(420); this.plate(x - r * 0.52, y - r * 1.06, String(this.v.scores[1]), { size: size * 1.35, bg: PIERRES[1]!.base, fg: PIERRES[1]!.ink }).setDepth(420);
   }
+  protected override busy() { return [...this.v.eyes.map((i) => ({ ...this.at(i), r: this.u * 0.4, k: 3 })), ...this.v.clear.flatMap((c, i) => (c >= 0 ? [{ ...this.at(i), r: this.u * 0.36, k: 0.5 }] : []))]; }
   /** Le maître n'a pas de cairn : les joueurs seuls, de chaque côté. */
   protected override camps() {
     const seats = [...this.m.seats].sort((a, b) => Number(b.me) - Number(a.me)), gap = (this.W - this.bw) / 2, rows = Math.max(1, Math.ceil(seats.length / 2)), h = Math.min(gap * 1.05, (this.H / rows) * 0.62, 130), size = this.big ? 14 : 10; seats.forEach((s: PlateauSeat, k) => { const left = k % 2 === 0, x = left ? gap / 2 : this.W - gap / 2, y = this.H * ((Math.floor(k / 2) + 0.5) / rows) + h * 0.45; this.person(s, x, y, h).setDepth(400); this.place(s.i, x, y - h / 2); this.plate(x, y + size * 0.4, s.me ? this.m.words.you : s.short, { size, max: gap - 4, bg: s.me ? S.or : S.lait }).setDepth(402); if (!k) this.plate(x, y - h - size * 0.4, String(this.v.scores[0]), { size: size * 1.45, bg: PIERRES[0]!.base, fg: PIERRES[0]!.ink }).setDepth(403); }); this.piles.set(0, { x: gap / 2, y: this.H / 2 }); this.piles.set(1, { x: this.W / 2, y: this.by });

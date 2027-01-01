@@ -90,6 +90,8 @@ Quinze enquêtes dans une ville-port, Port-Brume : déduction, rôles cachés et
   des moteurs ; un essai le vérifie.
 - **Réponse ratée** : elle ne lance rien. Dans les modes à rôle caché, toute la table attend ensemble, sauf si le seul élève est la
   personne cachée. Essais : `packages/pedagogy/tests/bureau-des-ombres-rate.test.ts`.
+- **Soupçons** : `soupcon.ts`. Un guerrier ne lit que le tableau : il teste « et si c'était lui ? » sur chacun, et vote pour qui explique
+  le mieux les contradictions. Chaque voix dit sa raison. Essais : `packages/pedagogy/tests/bureau-des-ombres-enquete.test.ts`.
 - **Noms des réglages** : `ruleLabel(univers, réglage)`, car un même réglage n'a pas toujours le même sens d'un univers à l'autre.
 ## La Sélection
 

@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { z } from "zod";
 import {
   FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, copieDe, drawFighters, engineOf, fighterOf, generate, grade, holdBack, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
-  type Engine, type Ev, type Ligne, type Look, type Move, type Outcome, type Topic, type Verdict,
+  type Engine, type Ev, type Ligne, type Look, type Move, type Outcome, type Topic, type Verdict, type cartes,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
@@ -16,6 +16,7 @@ import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } fr
 import { stableUuid } from "../learning/token";
 import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
 import { REFUS_EPREUVES } from "./refus-epreuves";
+import { REFUS_CARTES, aLui, coupDeCartes, juger, paquetPour, revueDe, vueDe } from "./cent-cartes";
 
 /**
  * Les parties de tous les univers : salon, départ, manches, coupures, fin.
@@ -48,6 +49,8 @@ export const Config = z.object({
   seconds: z.union([z.literal(0), z.literal(90), z.literal(150), z.literal(240)]).default(150),
   /** Équipes : au choix des joueurs, ou une classe contre ceux qui ont le code. */
   split: z.enum(["libre", "classes"]).default("libre"),
+  /** Cent Cartes : plus de temps pour regarder et pour toucher, la vitesse ne départage plus. */
+  calme: z.boolean().default(false),
 });
 export type Config = z.infer<typeof Config>;
 
@@ -255,8 +258,9 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
 
   const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || !!e.shapes);
   if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
+  const paquet = e.cartes ? await paquetPour(basket, e.cartes({ rules: e.rules.parse(version.rules), short: config.short, seats: seats.length }), arenaSeed(m.seed, "paquet"), (b) => matchRows(tx, m, b)) : null;
   const skill = seats.map(() => botSkill(r)), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}) });
+  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules: e.rules.parse(version.rules), difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {}), ...(paquet ? { paquet, calme: config.calme } : {}) });
   const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
@@ -271,6 +275,12 @@ async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: bool
   // ce que tous ont à leur programme ; à défaut, ce que le premier a
   const [first = [], ...rest] = all, shared = first.filter((t) => rest.every((ts) => ts.some((x) => x.id === t.id)));
   return shared.length ? shared : first;
+}
+
+/** Les exercices d'une partie de cartes : ceux des sujets communs, dans le programme du premier élève. */
+async function matchRows(tx: Tx, m: MatchRow, basket: Basket) {
+  const ids = new Set((await matchTopics(tx, m, basket, false)).map((t) => t.id)), first = m.seats.find((s) => s.studentId)!.studentId!, p = await tx.student.findUniqueOrThrow({ where: { userId: first }, select: { academicLevelId: true, trackId: true } });
+  return (await poolFor(tx, first, { academicLevelId: p.academicLevelId!, trackId: p.trackId })).rows.filter((r) => ids.has(`c:${r.chapterId}`) || ids.has(`s:${r.subject}`));
 }
 
 /** Les sujets où les élèves assis se sont trompés le plus ces trente derniers jours : de quoi prendre sa revanche. */
@@ -310,7 +320,7 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
   for (let i = 0; i < n; i++) {
     if (!e.active(s.engine, i)) continue;
     const row = bySeat.get(m.seats[i]!.id);
-    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1 }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
+    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1, ...coupDeCartes(row) }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
     if (m.seats[i]!.studentId && !s.away[i]) {
       // pas de réponse à temps : ni gain, ni faute ; au deuxième oubli, un guerrier prend le relais
       if (++s.misses[i]! >= AWAY_TURNS) s.away[i] = true;
@@ -354,7 +364,7 @@ const RULE_TEXT: Record<string, [string, string]> = {
   "pas-ta-technique": ["Tu n'as pas cette technique.", "You don't have that technique."], "deja-servie": ["Cette technique a déjà servi dans ce match.", "You have already used that technique this match."], "deja-allies": ["Vous étiez alliés juste avant : choisis quelqu'un d'autre.", "You were allies just before: choose someone else."],
   "trop-cher": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."], "deja-aligne": ["Cette recrue a déjà joué : choisis-en une autre.", "That recruit has already played: choose another."], "plus-d-essai": ["Tu as utilisé tes essais. Il reste les faces du masque.", "You have used your attempts. The faces of the mask are left."], "face-lisse": ["Rien n'accroche sur cette face : choisis-en une autre.", "Nothing grips on that face: choose another."], "notion-fermee": ["Cette notion n'est pas à jouer maintenant.", "That topic isn't in play right now."],
   "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
-  ...REFUS_EPREUVES,
+  ...REFUS_EPREUVES, ...REFUS_CARTES,
 };
 
 /** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */
@@ -388,7 +398,8 @@ export async function choose(userId: string, id: string, turn: number, raw: unkn
     if (await tx.matchTurn.count({ where: { seatId: m.seats[seat]!.id, turn } })) throw new LearningError(409, T(lang)("Tu as déjà choisi.", "You have already chosen."));
     let choice: unknown, demand; try { choice = e.check(s.engine, seat, raw); demand = e.demand(s.engine, seat, choice); } catch (x) { return refuse(x, lang); }
     let question: Question | null = null;
-    if (demand) {
+    if (demand?.defi) question = { ...demand.defi.ref, defi: demand.defi };
+    else if (demand) {
       // `same` : le même exercice toute la partie, les mêmes nombres pour tous à cette manche.
       // `shared` : une question commune à l'équipe, même graine, et ce que toute la partie a déjà vu
       const common = demand.shared, used = (await tx.matchTurn.findMany({ where: common ? { matchId: id, turn: { lt: turn } } : { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
@@ -411,25 +422,38 @@ export async function answer(userId: string, id: string, turn: number, value: un
   const seat = await seatOf(userId, id, lang);
   const row = await asUser(userId, (tx) => tx.matchTurn.findUnique({ where: { seatId_turn: { seatId: seat.id, turn } } }));
   if (!row?.question || row.answeredAt) throw new LearningError(409, T(lang)("Il n'y a plus de réponse à donner.", "There is no answer left to give."));
-  const q = row.question as unknown as Question, inst = generate(q.generator, q.seed, q.difficulty), ql = localeOfGenerator(q.generator), result = q.copy ? judge(q, value, ql === "en" || lang === "en") : grade(inst.spec, value, ql);
+  const q = row.question as unknown as Question, inst = generate(q.generator, q.seed, q.difficulty), ql = localeOfGenerator(q.generator), carte = q.defi ? juger(q, row.createdAt, value, now, lang) : null, result = carte ?? (q.copy ? judge(q, value, ql === "en" || lang === "en") : grade(inst.spec, value, ql));
   if (result.status === "unreadable") return { unreadable: result.message };
-  const hints = Math.max(0, Math.min(q.copy ? inst.hints.length : hintsOf({ ...inst, lang: ql }).length, Math.floor(Number(hintsUsed) || 0))), strength = result.score * Math.max(0.25, 1 - 0.25 * hints);
+  const hints = q.defi ? 0 : Math.max(0, Math.min(q.copy ? inst.hints.length : hintsOf({ ...inst, lang: ql }).length, Math.floor(Number(hintsUsed) || 0))), strength = result.score * (q.revu ? 0.5 : Math.max(0.25, 1 - 0.25 * hints));
   const [adaptive, rules] = await Promise.all([loadRules(), loadRewardRules()]);
   const rewards = await system("réponse de partie corrigée par le serveur").$transaction(async (tx) => {
     const { s } = await playing(tx, userId, id, turn, lang);
     await lockStudent(tx, userId);
-    if (!(await tx.matchTurn.updateMany({ where: { id: row.id, answeredAt: null }, data: { answeredAt: now, score: result.score, strength, correct: result.correct, hintsUsed: hints } })).count) throw new LearningError(409, T(lang)("Il n'y a plus de réponse à donner.", "There is no answer left to give."));
+    if (!(await tx.matchTurn.updateMany({ where: { id: row.id, answeredAt: null }, data: { answeredAt: now, score: result.score, strength, correct: result.correct, hintsUsed: hints, ...(carte && "justes" in carte ? { question: { ...q, justes: carte.justes } as unknown as Json } : {}) } })).count) throw new LearningError(409, T(lang)("Il n'y a plus de réponse à donner.", "There is no answer left to give."));
     const attempt = await tx.exerciseAttempt.create({ select: { id: true }, data: {
       studentId: userId, exerciseId: q.exerciseId, exerciseVersion: q.exerciseVersion, context: "GAME", contextId: id, params: { seed: q.seed, difficulty: q.difficulty, round: turn, generator: q.generator, match: true }, answer: value as Json,
       isCorrect: result.correct, score: result.score, errorType: result.errorType, durationMs: Math.max(0, Math.min(30 * 60_000, now.getTime() - row.createdAt.getTime())), hintsUsed: hints, clientAttemptId: stableUuid(`match:${row.id}`),
     } });
-    await recordMastery(tx, userId, q.skillId, result, hints, adaptive, now, ql);
+    // une carte peut venir d'une autre classe quand plusieurs niveaux jouent ensemble : elle ne compte alors dans aucune de ses leçons
+    if (!q.defi || (await aLui(tx, userId, q, poolFor))) await recordMastery(tx, userId, q.skillId, result, hints, adaptive, now, ql);
     const got = await award(tx, userId, [{ kind: "answer", attemptId: attempt.id, skillId: q.skillId, difficulty: q.difficulty, score: result.score, correct: result.correct, hintsUsed: hints }], rules, now, lang);
     await save(tx, id, s, {});
     return got;
   });
   await sync(id, now);
+  if (q.defi) return { verdict: result, ...revueDe(q, lang), rewards };
   return { verdict: result, solution: inst.solution, review: q.copy ? { ...reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), options: null } : reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), rewards };
+}
+
+/** Cent Cartes : revoir les cartes, une seule fois dans la manche. Elle comptera pour moitié. */
+export async function revoir(userId: string, id: string, turn: number, now = new Date(), lang: Lang = "fr"): Promise<void> {
+  const seat = await seatOf(userId, id, lang);
+  await system("second regard demandé par l'élève assis").$transaction(async (tx) => {
+    const { s } = await playing(tx, userId, id, turn, lang), row = await tx.matchTurn.findUnique({ where: { seatId_turn: { seatId: seat.id, turn } } }), q = row?.question as unknown as Question | null;
+    if (!row || row.answeredAt || !q?.defi?.regard || q.revu) throw new LearningError(409, T(lang)("Tu as déjà revu les cartes.", "You have already looked at the cards again."));
+    await tx.matchTurn.update({ where: { id: row.id }, data: { question: { ...q, revu: now.getTime() } as unknown as Json } });
+    await save(tx, id, s, {});
+  });
 }
 
 /** Signaux tout prêts, à la place d'une messagerie : rien à modérer. */
@@ -488,6 +512,7 @@ export type MatchView = {
   me: number | null; seats: SeatView[]; turn: number; round: number; rounds: number; until: string | null; now: string;
   /** Ce siège joue-t-il cette manche ; a-t-il choisi ; a-t-il fini ? */
   step: "choose" | "answer" | "wait" | "out" | "watch"; choice: unknown; question: ExerciseView | null; /** Copie à juger, à la place des champs de réponse. */ copy: Ligne[] | null; picks: { seat: number; choice: unknown }[];
+  /** Cent Cartes : ce qu'il faut regarder ou toucher ; a-t-il fallu prendre des cartes ailleurs ; partie posée. */ defi?: cartes.DefiView; large?: true; calme?: true;
   signals: { seat: number; key: number }[]; relayed: boolean; world: unknown; log: Log[]; subjects: Record<string, string>; end: EndView | null;
 };
 
@@ -518,7 +543,7 @@ export async function matchView(userId: string, id: string, o: { since?: number;
     variant: c.variant || e.variants[0]!, short: c.short, difficulty: Basket.parse(m.basket).difficulty, seconds: c.seconds, teams: e.teams, split: c.split, max: e.seats.max, fill: Math.max(e.seats.min, e.seats.fill),
     me, seats, turn: m.turn, round: clock.round, rounds: clock.rounds, until: (m.status === "LOBBY" ? m.startsAt : live ? m.turnEndsAt : null)?.toISOString() ?? null, now: now.toISOString(),
     step: me === null ? "watch" : !live ? "wait" : !e.active(s.engine, me) ? "out" : !mine ? "choose" : mine.answeredAt ? "wait" : "answer", choice: mine?.choice ?? null,
-    question: live && q && !mine!.answeredAt ? askView(q) : null, copy: live && q?.copy && !mine!.answeredAt ? q.copy.lignes : null,
+    question: live && q && !q.defi && !mine!.answeredAt ? askView(q) : null, ...vueDe(live && !mine?.answeredAt ? q : null, mine?.createdAt ?? now, now, s?.engine), copy: live && q?.copy && !mine!.answeredAt ? q.copy.lignes : null,
     picks: live && me !== null && e.shares ? m.seats.flatMap((_, i) => { if (i === me || !e.shares!(s.engine, me, i)) return []; const ch = chosen(i); return ch === undefined ? [] : [{ seat: i, choice: ch }]; }) : [],
     signals: s && live ? s.signals.filter((x) => x.turn === m.turn && (me === null || !e.teams || m.seats[x.seat]!.team === m.seats[me]!.team)).map(({ seat, key }) => ({ seat, key })) : [],
     relayed: me !== null && !!s?.away[me], world: s ? e.view(s.engine, me) : null, log: s ? s.log.slice(-PUBLIC_LOG).map((l) => ({ turn: l.turn, events: l.events.filter(mayHear).map(({ to: _to, ...v }) => v) })) : [],

@@ -15,6 +15,16 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  "cent-cartes": {
+    look: "Temps de regard, en secondes", small: "Points du petit plateau", mid: "Points du plateau moyen", big: "Points du grand plateau", pair: "Points en plus quand deux cartes s'envolent",
+    cards: "Cartes sur la table, partie complète", shortCards: "Cartes sur la table, partie courte", sand: "Sable, partie complète, en secondes", shortSand: "Sable, partie courte, en secondes", clues: "Lectures par manche",
+    goal: "Lanternes, cartes ou marches à atteindre, partie complète", shortGoal: "Lanternes, cartes ou marches à atteindre, partie courte", pace: "Temps par carte, en secondes", calm: "Temps par carte en partie posée, en secondes", few: "Bonnes cartes par passage, au plus",
+    guard: "Avance de la bande gardée, en secondes", tie: "Écart qui compte comme une égalité, en millièmes de seconde", duo: "Points par fil, table des paires", trio: "Points par fil, table des familles", whole: "Prime d'une toile entière, table des paires", wholeTrio: "Prime d'une toile entière, table des familles",
+    one: "Points par carte, une lecture", two: "Points pour deux cartes ou deux lectures", three: "Points pour trois cartes ou trois lectures", four: "Points pour quatre cartes", share: "Exigence commune, en %", pupil: "Poids d'une carte posée par un élève", ally: "Poids d'un guerrier de l'arène",
+    each: "Cartes par secteur", quick: "Marches en plus pour le plus vif", cloth: "Solidité d'un étendard par joueur, partie complète", shortCloth: "Solidité d'un étendard par joueur, partie courte", learn: "Force gagnée à chaque réussite", known: "Réussites pour savoir une carte",
+    base: "Points d'une réussite", hard: "Points en plus d'un effet difficile", gift: "Points offerts par la carte cadeau", first: "Cartes du premier plateau", last: "Cartes du dernier plateau", glance: "Durée d'un regard bref, en %", keep: "Part des qualifiés, en %",
+    shield: "Garde du champion", crowd: "Joueurs par point de garde en plus", crown: "Points d'un règne tenu", swift: "Points d'un coup vif", strong: "Points d'un coup fort", take: "Prime de la couronne prise", mats: "Nattes, partie complète", shortMats: "Nattes, partie courte", reads: "Lectures par natte et par manche",
+  },
   selection: {
     rooms: "Salles, partie complète", shortRooms: "Salles, partie courte", turns: "Tours avant le gong", pass: "Ego d'une passe", parry: "Ego d'une parade", dare: "Ego d'une provocation",
     head: "Cibles déjà tombées en partie courte", streak: "Réussites de suite pour enflammer le ballon", armoured: "Cibles blindées", extra: "Cibles du deuxième mur pour le troisième anneau",

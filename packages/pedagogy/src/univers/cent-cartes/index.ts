@@ -25,7 +25,7 @@ export type CarteMode = keyof typeof MODES;
 export const CARTES_ENGINES: Readonly<Record<string, Engine>> = Object.fromEntries(Object.entries(MODES).map(([k, e]) => [`${CENT_CARTES}/${k}`, e as unknown as Engine]));
 
 export { CARTES_EN } from "./noms";
-export { faisPaquet, feuilleDe, feuillesMemo, heurte, plat, valeur, type Besoin, type Feuille, type Paquet, type Ref, type Source } from "./paquet";
+export { faisPaquet, feuilleDe, feuillesMemo, heurte, plat, valeur, type Besoin, type Feuille, type Paire, type Paquet, type Ref, type Source } from "./paquet";
 export { finRegard, juge, montre, parfait, taille, tempsDe, type Defi, type DefiView, type Forme, type Juge, type Lecture } from "./defis";
 export type { BatailleView } from "./bataille";
 export type { ChampionView } from "./champion";

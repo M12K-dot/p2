@@ -1,21 +1,18 @@
 import type { PiegesView } from "@p2/pedagogy/client";
-import { Color, Group, MathUtils, Mesh, Quaternion, Vector3, type MeshStandardMaterial } from "three";
+import { Color, MathUtils, Mesh, Vector3 } from "three";
 import { doux, droit, entre, sort } from "../trois-d/anime";
 import { faisceau } from "../trois-d/effets";
-import { monteLieu, reflets, type Lieu } from "../trois-d/lieu";
 import type { Pieces } from "../trois-d/lire";
-import { MOBILE, REFLETE, type Rendu } from "../trois-d/rendu";
-import { SceneVolume, V, lance, type Camera } from "../trois-d/scene";
+import type { Rendu } from "../trois-d/rendu";
+import { V, lance, type Camera } from "../trois-d/scene";
 import type { Fait, Options3D, Phase, Place } from "../trois-d/types";
-import { ECHARPES } from "../trois-epreuves/encre";
 import type { SceneModel, SoundName } from "../trois-epreuves/types";
-import { ASTRE, Brume, Ciel, LUMIERE, Mer } from "./brume";
-import { Candidat } from "./candidat";
+import { LUMIERE } from "./brume";
+import type { Candidat } from "./candidat";
 import { CHAMP, Cercle, DEPART, Elan, Foule, MONTE, PAS, REFLETS, Vol, arrivee, pierre } from "./champ";
 import type { DitEpreuves } from "./types";
+import { BRUME, CRAIE, KAKI, LIN, OR, QA as Q, QB as Q2, SceneVal, TERRE, VA as A, VB as B, Y } from "./val";
 
-const OR = new Color(1, 0.66, 0.24), TERRE = new Color(0.5, 0.45, 0.36), BRUME = new Color(0.72, 0.78, 0.74), CRAIE = new Color(0.95, 0.88, 0.7), BRAISE = new Color(1, 0.3, 0.1), KAKI = new Color(1, 0.4, 0.05), LIN = new Color(0.92, 0.86, 0.68), Y = V(0, 1, 0);
-const Q = new Quaternion(), Q2 = new Quaternion(), A = V(), B = V();
 type Etat = PiegesView["agents"][number];
 
 /**
@@ -23,29 +20,22 @@ type Etat = PiegesView["agents"][number];
  * La scène raconte ce que le serveur a décidé : bien jugé, on bondit ou on jalonne le piège ; un doute, et le pied
  * reste où il est.
  */
-export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves> {
-  private brume = new Brume(); private ciel: Ciel; private mer: Mer; private lieu: Lieu; private mat: MeshStandardMaterial; protected override sonAccroche: SoundName = "pose";
+export class PiegesScene extends SceneVal {
   private piliers: Foule[]; private lointains: Foule[]; private ruines: Foule; private piquets: Foule; private feuilles: Foule; private lanternes: Foule; private chiffons: Foule; private fanions: Foule; private rubans: Foule; private pins: Foule[]; private cannes: Foule; private vol: Vol;
-  private gens = new Map<number, Candidat>(); private ou = new Map<number, Vector3>(); private cercles: Cercle[] = []; private elan = new Elan(); private feux: Mesh[] = []; private cache = new Set<number>(); private penche = new Map<number, number>(); private joue_ = false; private monte = 0; private monteV = 0; private clos = false; private gain = 1; private fini: "gagne" | "perdu" | null = null; private elanV = 0; private vent = V(3.4, 1, 1.5); private cote = 1;
+  private cercles: Cercle[] = []; private elan = new Elan(); private feux: Mesh[] = []; private cache = new Set<number>(); private penche = new Map<number, number>(); private monte = 0; private monteV = 0; private clos = false; private gain = 1; private elanV = 0;
   constructor(r: Rendu, private packs: { champ: Pieces; pierres: Pieces; candidats: Pieces }, m: SceneModel, o: Options3D<SoundName, DitEpreuves>) {
-    super(r, m, o); const petit = r.r.niveau === "legere", env = this.tient(reflets(r.gl, 0x6f8f96, REFLETS, 0.04)); this.s.environment = env.texture; this.s.environmentIntensity = 0.62;
-    this.lieu = monteLieu(r, this.s, this.c, packs.champ, this.temps, CHAMP); const embrumees = new Set<unknown>(); this.lieu.groupe.traverse((x) => { const q = x as Mesh; if (q.isMesh && q.name) { q.layers.disable(REFLETE); if (!embrumees.has(q.material)) { embrumees.add(q.material); this.brume.pose(q.material); } } });
-    this.ciel = new Ciel(r.gl, petit, this.brume); this.mer = new Mer(this.c.detail, this.brume, this.temps, petit ? [-1.75] : [-2.35, -1.45]); this.s.add(this.ciel.mesh, ...this.mer.l);
-    this.mat = this.brume.pose(this.matiere()); const G = packs.pierres.geo, f = (k: string, n: number, ombre = true) => { const x = new Foule(G[k]!, this.mat, n, ombre); this.s.add(x.mesh); return x; };
+    super(r, { lieu: packs.champ, candidats: packs.candidats }, m, o, { plan: CHAMP, cartes: REFLETS, fond: 0x6f8f96, env: 0.62, mer: [-2.35, -1.45] }); const petit = r.r.niveau === "legere";
+    const G = packs.pierres.geo, f = (k: string, n: number, ombre = true) => { const x = new Foule(G[k]!, this.mat, n, ombre); this.s.add(x.mesh); return x; };
     this.piliers = [0, 1, 2].map((k) => f(`pilier-${k}`, 16, !petit)); this.lointains = [0, 1, 2].map((k) => f(`pilier-${k}`, 9, false)); this.ruines = f("ruine", 34); this.piquets = f("piquet", 44); this.feuilles = f("feuille", 44); this.lanternes = f("lanterne", 34); this.chiffons = f("chiffon", 34); this.fanions = f("fanion", 12); this.rubans = f("ruban", 24, false); this.pins = [f("pin-0", 12, false), f("pin-1", 14, false)]; this.cannes = f("bambous", 9, !petit);
     this.vol = new Vol(G.oiseau!, G.aile!, this.mat, petit ? 3 : 7); this.s.add(this.vol.g, this.elan.mesh); for (let i = 0; i < 4; i++) { const c = new Cercle(i * 0.37); this.cercles.push(c); this.s.add(c.mesh); }
     for (const [x, z, a] of [[-5, -13, 0.32], [-2.2, -17, 0.24], [3.2, -15, 0.2]] as const) { const d = V(x, 1, z).addScaledVector(LUMIERE, 15), q = faisceau(d, V(x + 1.6, -1.4, z + 8), 0.7, 2.6, new Color(1, 0.74, 0.42), a, this.temps); this.feux.push(q); this.s.add(q); }
-    // contre-jour : un trait d'or sur les épaules, le bleu du ciel de l'autre côté
-    this.c.r0d.value.copy(ASTRE).add(V(-0.35, 0.4, 0)).normalize(); this.c.r0c.value.setRGB(2.3, 1.3, 0.55); this.c.r1d.value.set(0.7, 0.45, 0.6).normalize(); this.c.r1c.value.setRGB(0.3, 0.5, 0.62); this.c.lisere.value.setRGB(0.55, 0.42, 0.24);
-    r.grade = { exposition: 0.94, contraste: 1.07, saturation: 1.16, ombres: [-0.012, 0.014, 0.03], lumieres: [1.03, 1, 0.94], vignette: 0.3, halo: 0.42, grain: 0.018 };
     this.plante(); this.pose(); this.coupe();
   }
   private get w() { return this.m.world as PiegesView; }
-  private get moi() { return this.m.me === null ? undefined : this.gens.get(this.m.me); }
   private get mienne() { return this.w.mine ?? 0; }
   private st(i: number): Etat { return this.w.agents[i]!; }
   private p(i: number, v = V()) { return pierre(i, this.w.width, v); }
-  private bout(i: number, v = V()) { const k = this.m.me === null ? i : (i - (this.m.me % 3) + 4) % 3; return arrivee(this.w.rows, v).add(V((k - 1) * 0.95, 0.03, 0.55 + (k === 1 ? 0.3 : 0))); }
+  private bout(i: number, v = V()) { const k = this.m.me === null ? i : (i - (this.m.me % 3) + 4) % 3; return arrivee(this.w.rows, v).add(V((k - 1) * 0.82, 0.03, 0.5 + (k === 1 ? 0.55 : 0))); }
 
   // ───── mise en place ─────
   /** Ce qui ne change jamais pendant une partie : rives, arbres, piliers du lointain. */
@@ -68,7 +58,7 @@ export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves>
     });
     L.forEach((x) => x.fin());
     // les autres équipes : un fanion par équipe, planté à la hauteur de sa rangée
-    const o = new Map<number, number>(); w.agents.forEach((a, i) => { const k = Math.floor(i / 3); if (k !== this.mienne) o.set(k, Math.max(o.get(k) ?? -1, a.arrived ? w.rows : a.row)); }); this.fanions.debut(); [...o].slice(0, 9).forEach(([k, rg], j) => { const y = rg >= w.rows ? arrivee(w.rows).y : rg * MONTE; this.fanions.pose(V(n * 0.75 + 0.75 + (j % 3) * 0.3, y + 1.1 + (j % 2) * 0.16, rg < 0 ? 2.1 : rg >= w.rows ? arrivee(w.rows).z + 1.2 : -rg * PAS), 0.1, 0.9, undefined, new Color(ECHARPES[k % ECHARPES.length])); }); this.fanions.fin();
+    const o = new Map<number, number>(); w.agents.forEach((a, i) => { const k = Math.floor(i / 3); if (k !== this.mienne) o.set(k, Math.max(o.get(k) ?? -1, a.arrived ? w.rows : a.row)); }); this.fanions.debut(); [...o].slice(0, 9).forEach(([k, rg], j) => { const y = rg >= w.rows ? arrivee(w.rows).y : rg * MONTE; this.fanions.pose(V(n * 0.75 + 0.75 + (j % 3) * 0.3, y + 1.1 + (j % 2) * 0.16, rg < 0 ? 2.1 : rg >= w.rows ? arrivee(w.rows).z + 1.2 : -rg * PAS), 0.1, 0.9, undefined, new Color(this.echarpe(k))); }); this.fanions.fin();
   }
   /** À l'arrivée, le dernier rang range ses feuilles : rien devant les vainqueurs. */
   private degage(i: number) { return this.fini === "gagne" && i >= this.w.stones.length - this.w.width; }
@@ -78,8 +68,8 @@ export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves>
     const tous = w.agents.filter((_, i) => Math.floor(i / 3) === this.mienne), moi = this.m.me === null ? null : w.agents[this.m.me]!; this.fini = tous.every((a) => a.out || a.arrived) || this.clos ? (moi?.arrived ?? tous.some((a) => a.arrived) ? "gagne" : "perdu") : null;
     this.range_();
     for (const s of this.m.seats) {
-      if (Math.floor(s.i / 3) !== this.mienne) continue; let c = this.gens.get(s.i); if (!c) { c = new Candidat(this.packs.candidats, s.look, ECHARPES[this.mienne % ECHARPES.length]!, this.c, this.r.r.fin, this.brume, s.i); c.ombre(true); if (s.me) c.g.traverse((x) => x.layers.enable(MOBILE)); c.dans(this.s); this.gens.set(s.i, c); c.g.rotation.y = Math.PI; }
-      const a = w.agents[s.i]!, v = this.socle(s.i, this.ou.get(s.i) ?? V()); this.ou.set(s.i, v); c.g.position.copy(v); c.sol = v.y; c.g.rotation.x = 0; c.passe(a.out ? "souffle" : a.arrived ? "poing" : "pret"); if (a.arrived) c.face(V(0, v.y, v.z + 9), true); else c.face(A.set(v.x * 0.9, v.y, v.z - 4), true);
+      if (Math.floor(s.i / 3) !== this.mienne) continue; const c = this.candidat(s, this.echarpe(this.mienne));
+      const a = w.agents[s.i]!, v = this.socle(s.i, this.pos(s.i)); c.g.position.copy(v); c.sol = v.y; c.g.rotation.x = 0; c.passe(a.out ? "souffle" : a.arrived ? "poing" : "pret"); if (a.arrived) c.face(V(0, v.y, v.z + 9), true); else c.face(A.set(v.x * 0.9, v.y, v.z - 4), true);
     }
   }
 
@@ -93,18 +83,18 @@ export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves>
     const large = this.large, me = this.m.me === null ? null : this.st(this.m.me), actifs = this.w.agents.flatMap((a, i) => (Math.floor(i / 3) === this.mienne && !a.out && !a.arrived ? [i] : [])), q = Math.sin(this.t * 0.16);
     if (this.ph === "fin" || this.fini || !actifs.length) return this.vueFin(q);
     const qui = me && !me.out && !me.arrived ? this.m.me! : actifs[0]!, M = this.ou.get(qui) ?? V(), ex = this.w.exits.map((i) => this.p(i, V())), cx = ex.length ? ex.reduce((a, p) => a + p.x, 0) / ex.length : M.x, b = this.but();
-    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && b) { const g = this.gens.get(qui), m = M.clone().lerp(b, 0.5), d = 4.6, s = g ? this.flanc(g, M) : 1; return { p: V(m.x + s * 2.6 + q * 0.5, m.y + 1.55, m.z + d * 0.8), c: V(m.x, m.y + 0.72, m.z), f: this.champ(1.45, 1.45, d * 1.1) }; }
+    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && b) { const g = this.gens.get(qui), s = g ? this.flanc(g, M) : 1, d = b.clone().sub(M).setY(0).normalize(); return { p: V(M.x + d.x * 1.8 + s * 1.2 + q * 0.3, M.y + 1.3, M.z + d.z * 1.8), c: V(M.x + d.x * 0.15, M.y + 1.2, M.z + d.z * 0.15), f: this.champ(0.66, 1.1, 2.3) }; }
     const depart = (me?.row ?? 0) < 0, l = depart ? (large ? 3.75 : 3.3) : 2.35, k = this.viseur ? this.viseur.force : 0, D = depart ? (large ? 8.6 : 10.9) : 7.8, mx = depart ? cx : M.x * 0.45 + cx * 0.55, p = V(mx + (depart ? 0.2 : 0.5) + q * 0.25, M.y + (large ? 2.7 : depart ? 4.9 : 4.1) - k * 0.6, M.z + (depart && !large ? 6.9 : 4.9) - k * 0.7), c = V(mx - (large ? 0.3 : 0.15), M.y + (large ? 0.95 : 0.4), M.z - 3.1); if (b && k) c.lerp(b, 0.22 * k); return { p, c, f: this.champ(l, large ? 2.1 : 2.6, D, 30, 66) * (1 - k * 0.06) };
   }
   private vueFin(q: number): Camera {
-    const a = arrivee(this.w.rows), large = this.large; if (this.fini === "perdu") { const M = this.moi?.g.position ?? V(); return { p: V(M.x + 2.4 + q * 0.4, M.y + 1.5, M.z + 3.9), c: V(M.x - 0.2, M.y + 0.55, M.z), f: this.champ(1.3, 1.5, 4.6) }; }
-    return { p: V(a.x + 0.7 + q * 1.1, a.y + 0.95, a.z + (large ? 5.4 : 6.2)), c: V(a.x - 0.02, a.y + (large ? 1.55 : 1.35), a.z), f: this.champ(large ? 2.6 : 1.75, 1.9, large ? 5 : 5.8) };
+    const a = arrivee(this.w.rows), large = this.large; if (this.fini === "perdu") { const M = this.moi?.g.position ?? V(); return { p: V(M.x + 1.5 + q * 0.4, M.y + 1.45, M.z - 2.6), c: V(M.x, M.y + 0.75, M.z), f: this.champ(0.95, 1.1, 3) }; }
+    return { p: V(a.x + 0.5 + q * 0.8, a.y + 1.25, a.z + (large ? 4.5 : 4.7)), c: V(a.x - 0.02, a.y + (large ? 1.35 : 1.22), a.z), f: this.champ(large ? 2.2 : 1.45, 1.75, large ? 3.9 : 4.0) };
   }
   protected override change(p: Phase) { if (p === "question" && this.moi && this.moi.posture === "pret") { this.moi.passe("elan"); this.o.sound("souffle"); } }
 
   // ───── chaque image ─────
   protected bouge(dt: number, t: number) {
-    const b = this.o.reduced ? 0.3 : 1, L = this.lieu, g = this.w; this.monte += (this.monteV - this.monte) * (1 - Math.exp(-dt * 0.9)); const m = this.monte; this.mer.monte.value = m * 1.75; this.brume.u.bBase.value = -1.1 + m * 1.9; this.brume.u.bDens.value = 0.075 + m * 0.12; this.brume.u.bFond.value = 0.006 + m * 0.045; this.brume.u.bChaud.value.setRGB(1.02 - m * 0.62, 0.66 - m * 0.2, 0.38 + m * 0.1); this.brume.u.bFroid.value.setRGB(0.36 - m * 0.1, 0.54 - m * 0.16, 0.57 - m * 0.13); this.ciel.u.jour!.value = 1 - m * 0.72; L.lampe.intensity = L.plan.force * this.gain * (1 - m * 0.72); L.teinte.setScalar(1 - m * 0.25); for (const f of this.feux) (f.material as unknown as { uniforms: { f: { value: number } } }).uniforms.f.value = 0.22 * (1 - m); this.c.lueur.value = 0.9 + 0.12 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
+    const b = this.o.reduced ? 0.3 : 1, L = this.lieu, g = this.w; this.monte += (this.monteV - this.monte) * (1 - Math.exp(-dt * 0.9)); const m = this.monte; this.mer!.monte.value = m * 1.75; this.brume.u.bBase.value = -1.1 + m * 1.9; this.brume.u.bDens.value = 0.075 + m * 0.12; this.brume.u.bFond.value = 0.006 + m * 0.045; this.brume.u.bChaud.value.setRGB(1.02 - m * 0.62, 0.66 - m * 0.2, 0.38 + m * 0.1); this.brume.u.bFroid.value.setRGB(0.36 - m * 0.1, 0.54 - m * 0.16, 0.57 - m * 0.13); this.ciel!.u.jour!.value = 1 - m * 0.72; L.lampe.intensity = L.plan.force * this.gain * (1 - m * 0.72); L.teinte.setScalar(1 - m * 0.25); for (const f of this.feux) (f.material as unknown as { uniforms: { f: { value: number } } }).uniforms.f.value = 0.22 * (1 - m); this.c.lueur.value = 0.9 + 0.12 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
     const raf = 0.75 + 0.45 * Math.sin(t * 0.6) + 0.25 * Math.sin(t * 1.7 + 1); this.vent.set(3.3 * raf * b, 1.1, 1.6 * raf * b);
     // feuilles et rubans au vent
     this.feuilles.debut(); g.stones.forEach((s, i) => { if (s.seen || this.cache.has(i) || this.degage(i)) return; const ex = g.exits.includes(i), v = this.accroche !== null && g.exits[this.accroche] === i, p = this.p(i, A).add(B.set(0, 0.775, -0.385)), a = Math.max(0.03, (Math.sin(t * 2.1 + i * 1.7) * 0.12 + 0.13 * raf) * b); Q.setFromAxisAngle(B.set(1, 0, 0), -a * 1.6); Q2.setFromAxisAngle(Y, Math.sin(t * 1.3 + i) * 0.07 * b); this.feuilles.pose(p, 0, ex ? (v ? 1.02 : 0.94) : 0.9, Q2.multiply(Q)); }); this.feuilles.fin();
@@ -123,7 +113,6 @@ export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves>
   }
 
   // ───── récit ─────
-  protected override apres() { this.joue_ = false; for (const c of this.gens.values()) c.g.rotation.x = 0; }
   protected async raconte(ev: Fait[], next: SceneModel) {
     this.joue_ = true; const me = this.m.me, n = next.world as PiegesView, mien = ev.filter((e) => e.s === me), autres = ev.filter((e) => e.s !== me && e.s !== undefined && this.gens.has(e.s)), g = (e: Fait) => this.gens.get(e.s!)!;
     if (ev.some((e) => e.k === "retenue")) { this.dis("tenu", (this.moi?.g.position ?? V()).clone().add(V(0, 2.1, 0))); await this.an.attend(700, true); }
@@ -147,23 +136,15 @@ export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves>
       this.conduit(); const M = a?.g.position ?? V(); this.o.sound("voile"); this.monteV = 1; this.fini = "perdu"; for (const c of this.gens.values()) if (!n.agents[c.i]!.arrived) c.passe("triste"); void this.va({ p: V(M.x + 3.2, M.y + 2.4, M.z + 6.4), c: V(M.x, M.y + 0.6, M.z - 1), f: this.champ(2, 2, 7) }, 2600); await this.an.attend(2600, true); this.o.sound("defaite"); return; }
     const mate = n.agents.filter((_, i) => Math.floor(i / 3) === this.mienne); if (mate.every((x) => x.out || x.arrived)) await this.final(n.agents[me ?? 0]?.arrived ?? mate.some((x) => x.arrived));
   }
-  /** Un bond : appui, vol, réception. Rend la main au contact. `tours` : sauts périlleux. */
-  private async saut(c: Candidat, v: Vector3, ms: number, haut: number, vrille: boolean, suit?: (k: number, p: Vector3) => void) {
-    const de = c.g.position.clone(), f = lance(de, v, haut * 2), p = V(); c.face(A.copy(v)); c.passe(vrille ? "vrille" : "vole"); this.o.sound("souffle"); this.fumee(de, 2, TERRE, 0.5);
-    await this.an.joue(ms, (k) => { f(k, p); const r = vrille ? doux(MathUtils.clamp((k - 0.08) / 0.78, 0, 1)) * Math.PI * 2 : 0; c.g.rotation.x = r; p.y += 0.92 * (1 - Math.cos(r)); const s = -0.92 * Math.sin(r), a = c.g.rotation.y; p.x += Math.sin(a) * s; p.z += Math.cos(a) * s; c.g.position.copy(p); c.sol = Math.min(de.y, v.y) - 2; if (vrille && k > 0.8) c.passe("vole"); suit?.(k, p); }, droit); c.g.rotation.x = 0; c.g.position.copy(v); c.sol = v.y; c.passe("recoit"); this.ou.get(c.i)?.copy(v);
-  }
-  /** Le côté d'où filmer : celui où aucun équipier ne passe devant. */
-  private flanc(c: Candidat, p: Vector3) { let g = 0, d = 0; for (const x of this.gens.values()) { if (x === c || Math.abs(x.g.position.z - p.z) > 3.4) continue; if (x.g.position.x > p.x) d++; else g++; } return d > g ? -1 : 1; }
-  private retombe(v: Vector3, moi: boolean) { this.o.sound("coup"); this.fumee(v.clone().add(V(0, 0.05, 0.1)), moi ? 9 : 4, TERRE, 0.8); this.eclats(v.clone().add(V(0, 0.08, 0)), moi ? 12 : 5, moi ? 3 : 2, CRAIE); this.onde(v.clone().add(V(0, 0.07, 0)), OR, moi ? 5.2 : 3, 0.6); if (moi) this.secoue(0.34); }
   /** Bien jugé : on y va. La caméra file de côté, le soleil derrière ; au sommet du saut, le temps s'étire. */
   private async bond(c: Candidat, v: Vector3, e: Fait, moi: boolean) {
     if (!moi) { c.passe("elan"); await this.an.attend(200); await this.saut(c, v, 560, 0.75, false); this.retombe(v, false); this.allume(e.t!, false); await this.an.attend(260); c.passe("pret"); return; }
-    const de = c.g.position.clone(), m = de.clone().lerp(v, 0.5), s = (this.cote = this.flanc(c, de)), cad = this.champ(1.55, 1.6, 4.5); c.passe("elan"); this.conduit(); void this.va({ p: V(de.x + s * 3.5, de.y + 0.75, de.z + 2.6), c: V(de.x, de.y + 0.85, de.z - 0.3), f: cad }, 420); await this.an.attend(400, true);
+    const de = c.g.position.clone(), m = de.clone().lerp(v, 0.5), s = this.flanc(c, de), cad = this.champ(1.55, 1.6, 4.5); c.passe("elan"); this.conduit(); void this.va({ p: V(de.x + s * 3.5, de.y + 0.75, de.z + 2.6), c: V(de.x, de.y + 0.85, de.z - 0.3), f: cad }, 420); await this.an.attend(400, true);
     const p0 = this.cur.p.clone(), c0 = this.cur.c.clone(); let lent = false; await this.saut(c, v, 760, 1.15, true, (k, p) => { if (!lent && k > 0.36) { lent = true; this.an.ralentit(0.2, 620); this.o.sound("voile"); } if (this.libre) { const q = doux(k); this.cur.p.lerpVectors(p0, A.set(v.x + s * 3.3, v.y + 1.0, v.z + 2.9), q); this.cur.c.lerpVectors(c0, B.set(p.x, Math.max(m.y + 0.85, p.y + 0.92 * Math.cos(c.g.rotation.x) - 0.1), p.z), Math.min(1, k * 2.4)); } });
-    this.retombe(v, true); this.frappe(v.clone().add(V(0, 0.3, 0)), 0.5); this.allume(e.t!, true); this.dis("juste", v.clone().add(V(0, 1.75, 0))); void this.va({ p: V(v.x + s * 2.7, v.y + 1.15, v.z + 2.5), c: V(v.x, v.y + 0.85, v.z) }, 700, sort); await this.an.attend(620, true); c.passe("pret"); await this.an.attend(260, true);
+    this.retombe(v, true); this.frappe(v.clone().add(V(0, 0.3, 0)), 0.5); this.allume(e.t!, true); this.dis("juste", v.clone().add(V(0, 1.75, 0))); void this.va({ p: V(v.x + s * 1.9, v.y + 1.3, v.z - 1.7), c: V(v.x, v.y + 1.0, v.z), f: this.champ(0.72, 0.9, 2.5) }, 760, doux); await this.an.attend(430, true); c.passe("pret"); c.mine("joie"); c.vise.set(v.x + s * 1.9, v.y + 1.3, v.z - 1.7); await this.an.attend(620, true);
   }
   /** La feuille s'envole en lumière, la lanterne du passage sûr prend. */
-  private allume(i: number, moi: boolean) { const s = this.w.stones[i]!, p = this.p(i, V()); if (s.seen === "sure") return; this.m = { ...this.m, world: { ...this.w, stones: this.w.stones.map((x, k) => (k === i ? { ...x, seen: "sure" as const } : x)) } }; this.range_(); this.o.sound(moi ? "juste" : "clochette"); const q = p.clone().add(V(i % 2 ? 0.4 : -0.42, 0.35, -0.28)); this.lumiere(q, moi ? 13 : 6, OR); for (let k = 0; k < (moi ? 12 : 5); k++) this.jette({ p: p.clone().add(V(this.rnd(-0.2, 0.2), this.rnd(0.3, 0.8), -0.38)), v: V(this.rnd(-0.6, 0.9), this.rnd(0.9, 2.2), this.rnd(-0.3, 0.5)), vie: this.rnd(0.8, 1.6), taille: this.rnd(0.05, 0.09), c: k % 3 ? CRAIE : KAKI, sorte: 3, poids: 0.05, frein: 0.8 }); }
+  private allume(i: number, moi: boolean) { const s = this.w.stones[i]!, p = this.p(i, V()); if (s.seen === "sure") return; this.m = { ...this.m, world: { ...this.w, stones: this.w.stones.map((x, k) => (k === i ? { ...x, seen: "sure" as const } : x)) } }; this.range_(); this.o.sound(moi ? "juste" : "clochette"); const q = p.clone().add(V(i % 2 ? 0.4 : -0.42, 0.35, -0.28)); this.lumiere(q, moi ? 7 : 4, OR); for (let k = 0; k < (moi ? 12 : 5); k++) this.jette({ p: p.clone().add(V(this.rnd(-0.2, 0.2), this.rnd(0.3, 0.8), -0.38)), v: V(this.rnd(-0.6, 0.9), this.rnd(0.9, 2.2), this.rnd(-0.3, 0.5)), vie: this.rnd(0.8, 1.6), taille: this.rnd(0.05, 0.09), c: k % 3 ? CRAIE : KAKI, sorte: 3, poids: 0.05, frein: 0.8 }); }
   /** La copie était fausse : il reste à l'abri, son jalon file et se plante ; le pilier s'effondre tout seul. */
   private async jalonne(c: Candidat, i: number, v: Vector3, moi: boolean) {
     c.face(v); c.passe("arme"); c.vise.copy(v); const de = c.g.position, s = this.flanc(c, de); if (moi) { this.conduit(); void this.va({ p: V(de.x + s * 1.15, de.y + 1.75, de.z + 2.5), c: V(v.x, v.y + 0.55, v.z), f: this.champ(1.5, 1.6, 4.4) }, 420); } await this.an.attend(moi ? 430 : 260, moi);
@@ -186,7 +167,7 @@ export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves>
   private async glisse(c: Candidat, v: Vector3, moi: boolean) { await this.doute(c, v, moi); }
   /** Raté : rien ne part. Il allait bondir, il se retient ; un caillou roule du bord et la brume l'avale. */
   private async doute(c: Candidat, v: Vector3, moi: boolean) {
-    const de = c.g.position.clone(); c.face(v); c.passe("elan"); if (moi) { this.conduit(); void this.va({ p: V(de.x + this.flanc(c, de) * 2.1, de.y + 1.35, de.z + 2.3), c: V(de.x, de.y + 0.85, de.z - 0.2), f: this.champ(1.05, 1.2, 3.1) }, 450); } await this.an.attend(300, moi); const d = v.clone().sub(de).setY(0).normalize().multiplyScalar(0.3); await this.an.joue(170, (k) => { c.g.position.copy(de).addScaledVector(d, k); }, sort); c.passe("vacille"); this.o.sound("rate"); if (moi) this.dis("rate", de.clone().add(V(0, 1.95, 0)));
+    const de = c.g.position.clone(); c.face(v); c.passe("elan"); if (moi) { this.conduit(); const z = v.clone().sub(de).setY(0).normalize(), s = this.flanc(c, de); void this.va({ p: V(de.x + z.x * 1.9 + s * 1.3, de.y + 1.3, de.z + z.z * 1.9), c: V(de.x + z.x * 0.15, de.y + 1.0, de.z + z.z * 0.15), f: this.champ(0.72, 0.9, 2.3) }, 380); } await this.an.attend(300, moi); const d = v.clone().sub(de).setY(0).normalize().multiplyScalar(0.3); await this.an.joue(170, (k) => { c.g.position.copy(de).addScaledVector(d, k); }, sort); c.passe("vacille"); this.o.sound("rate"); if (moi) this.dis("rate", de.clone().add(V(0, 1.95, 0)));
     for (let k = 0; k < (moi ? 3 : 1); k++) { const o = this.piece(this.packs.pierres.geo[`eclat-${k}`]!, this.mat, { reflet: false }); o.scale.setScalar(0.17 + k * 0.05); o.position.copy(de).addScaledVector(d, 1.9).add(V(this.rnd(-0.15, 0.15), 0.04, 0)); this.s.add(o); this.lache(o, d.clone().multiplyScalar(1.5 + k * 0.5).setY(0.5), V(4, 2, 5), { r: 0.03, vie: 1.5, sol: -30 }); }
     await this.an.attend(moi ? 620 : 350, moi); await this.an.joue(260, (k) => { c.g.position.copy(de).addScaledVector(d, 1 - k); }, doux); c.passe("rate"); await this.an.attend(moi ? 620 : 200, moi); c.passe("pret");
   }
@@ -196,12 +177,12 @@ export class PiegesScene extends SceneVolume<SceneModel, SoundName, DitEpreuves>
     await this.saut(c, z, moi ? 900 : 640, 1.35, moi, (q, p) => { if (!moi) return; if (!l && q > 0.4) { l = true; this.an.ralentit(0.28, 500); } if (this.libre) { const k = doux(q); this.cur.p.lerpVectors(p0, P, k); this.cur.c.lerpVectors(c0, B.set(p.x, p.y + 0.92 * Math.cos(c.g.rotation.x), p.z - 0.3), Math.min(1, q * 2.4)); } }); this.retombe(z, moi); if (moi) { this.o.sound("gong"); this.dis("arrive", z.clone().add(V(0, 1.9, 0))); } await this.an.attend(moi ? 420 : 200, moi); c.face(V(z.x * 0.4, z.y, z.z + 8)); c.passe("poing"); await this.an.attend(moi ? 420 : 100, moi);
   }
   private async final(gagne: boolean) {
-    this.fini = gagne ? "gagne" : "perdu"; this.range_(); if (!gagne) { this.o.sound("defaite"); for (const c of this.gens.values()) if (c.posture !== "souffle") c.passe("triste"); this.libre = false; await this.an.attend(1500, true); return; }
-    this.conduit(); const v = this.vueFin(0); for (const c of this.gens.values()) if (c.posture === "poing") c.passe("joie"); this.o.sound("victoire"); void this.va({ p: v.p, c: v.c, f: v.f }, 1500); void this.confettis([KAKI, LIN, BRAISE, new Color(0.25, 0.5, 0.4)], arrivee(this.w.rows).add(V(0, 0, 0.5)), 3); await this.an.attend(2100, true); for (const c of this.gens.values()) if (c.posture === "joie") c.passe("poing");
+    this.fini = gagne ? "gagne" : "perdu"; this.range_(); if (!gagne) { await this.defaite(); return; }
+    await this.fete(this.vueFin(0), arrivee(this.w.rows).add(V(0, 0, 0.5)));
   }
   /** Entrée : la caméra sort de la brume, longe les piliers, et vient se poser derrière eux. */
   protected override async arrive() {
-    const v = (() => { const a = this.ph; this.ph = "choix"; const x = this.vueDe(); this.ph = a; return x; })(), a = arrivee(this.w.rows), f = this.champ(2, 2.4, 6); this.o.sound("gong"); await this.plan({ p: V(3.4, -0.75, a.z + 6.5), c: V(-0.6, 0.7, a.z), f }, { p: V(2.3, 0.35, a.z + 9.5), c: V(-0.3, 1.6, a.z) }, 1500); await this.plan({ p: V(4.2, 1.0, -1.2), c: V(-1.2, 0.9, 1.8), f: this.champ(1.9, 2.2, 5.5) }, v, 1350); void Group;
+    const v = (() => { const a = this.ph; this.ph = "choix"; const x = this.vueDe(); this.ph = a; return x; })(), a = arrivee(this.w.rows), f = this.champ(2, 2.4, 6); this.o.sound("gong"); await this.plan({ p: V(0.05, -0.85, a.z + 12.5), c: V(0, 1.5, a.z), f }, { p: V(0.02, 1.15, a.z + 7.5), c: V(0, 1.9, a.z) }, 1500); for (const c of this.gens.values()) c.mine("decide"); await this.plan({ p: V(1.7, 1.15, 0.1), c: V(0.75, 1.15, 2.5), f: this.champ(0.78, 0.9, 2.5) }, { p: V(-1.7, 1.3, 0.1), c: V(-0.75, 1.2, 2.5) }, 1300); for (const c of this.gens.values()) c.mine(null); await this.va({ p: v.p, c: v.c, f: v.f }, 950);
   }
-  protected override range() { this.lieu.detruit(); this.ciel.detruit(); this.mer.detruit(); this.elan.detruit(); this.cercles.forEach((c) => c.detruit()); for (const c of this.gens.values()) c.detruit(); }
+  protected override libere() { this.elan.detruit(); this.cercles.forEach((c) => c.detruit()); }
 }

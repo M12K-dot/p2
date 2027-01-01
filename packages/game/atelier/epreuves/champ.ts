@@ -38,14 +38,14 @@ function arrivee(): Maille {
   for (let i = 0; i < 40; i++) { const x = r(-4.2, 4.2), z = r(-6, 1); if (Math.abs(x) < 1.7) continue; touffe(m, [x, 0.02, z], r(0.18, 0.36), 5, r); }
   for (let i = 0; i < 5; i++) ajoute(m, boite(2.5 - i * 0.12, 0.2, 0.62, 0.05, 2), { ...mat("#a19c8d", 0.9) }, pose([0, 0.08 + i * 0.17, -3.4 - i * 0.56])); for (let i = 0; i < 6; i++) ajoute(m, tour([[0, 0], [0.34, 0], [0.38, 0.05], [0.33, 0.1], [0, 0.11]], 10, 0.02), mat("#9b978a", 0.9), pose([r(-0.35, 0.35), -0.04, 1.1 - i * 0.66], [0, r(0, 6), 0], [1, 1, 0.82]));
   const Z = -1.5; arche(m, 2.08, 4.25, { r: 0.2, at: pose([0, 0, Z]), anneaux: 16 }); arche(m, 2.62, 4.95, { r: 0.13, at: pose([0, 0, Z - 0.55]), anneaux: 13 });
-  embleme(m, pose([0, 3.72, Z + 0.34]), 1.12); for (const s of [-1, 1]) { ajoute(m, tuyau([[s * 0.35, 4.2, Z + 0.1], [s * 0.3, 4.0, Z + 0.25], [s * 0.2, 3.86, Z + 0.32]], 0.022, 8, 5), corde); ruche(m, pose([s * 3.35, -0.05, Z - 0.5], [0, -s * 0.35, 0]), 0.92, 2.15, { n: 10, porte: [0] }); ajoute(m, tour([[0, -0.3], [0.42, -0.3], [0.38, 0.1], [0.3, 0.16], [0, 0.16]], 14, 0.03), { c: "#a9683f", r: 0.85, p: "mat", u: 0 }, pose([s * 2.05, 0, Z])); frise(m, 0.395, -0.02, 0.2, 12, T.papier, null, pose([s * 2.05, 0, Z])); }
+  embleme(m, pose([0, 3.72, Z + 0.34]), 1.12, true); for (const s of [-1, 1]) { ajoute(m, tuyau([[s * 0.35, 4.2, Z + 0.1], [s * 0.3, 4.0, Z + 0.25], [s * 0.2, 3.86, Z + 0.32]], 0.022, 8, 5), corde); ruche(m, pose([s * 3.35, -0.05, Z - 0.5], [0, -s * 0.35, 0]), 0.92, 2.15, { n: 10, porte: [0] }); ajoute(m, tour([[0, -0.3], [0.42, -0.3], [0.38, 0.1], [0.3, 0.16], [0, 0.16]], 14, 0.03), { c: "#a9683f", r: 0.85, p: "mat", u: 0 }, pose([s * 2.05, 0, Z])); frise(m, 0.395, -0.02, 0.2, 12, T.papier, null, pose([s * 2.05, 0, Z])); }
   cordage(m, [-1.74, 2.62, Z + 0.2], [1.74, 2.62, Z + 0.2], 0.42, 0.06, 26);
   for (const s of [-1, 1]) cordage(m, [s * 2.3, 3.0, Z - 0.4], [s * 5.6, 3.6, Z - 1.1], 0.55, 0.035, 18);
   separe(m); return m;
 }
 /** Là-haut dans la brume : la tour des trois épreuves, un étage par épreuve. Trop loin pour le détail, assez près pour donner envie. */
 function tourLointaine(): Maille {
-  const m = vide(); for (let k = 0; k < 3; k++) ruche(m, pose([0, k * 2.3 + (k ? 0.35 : 0), 0]), 1.95 - k * 0.5, 3.3 - k * 0.45, { n: 8, seg: 16, porte: [-0.25, 1.3, -1.8], pointe: k === 2 });
+  const m = vide(); for (let k = 0; k < 3; k++) ruche(m, pose([0, k * 2.3 + (k ? 0.35 : 0), 0]), 1.95 - k * 0.5, 3.3 - k * 0.45, { n: 7, seg: 14, porte: [-0.25, 1.3, -1.8], pointe: k === 2 });
   for (let k = 0; k < 2; k++) ajoute(m, tore(1.62 - k * 0.5, 0.14, 22, 6), { ...corde, c: "#9d7436" }, pose([0, 2.62 + k * 2.32, 0], [Math.PI / 2, 0, 0])); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; ajoute(m, tuyau([[Math.cos(a) * 0.55, 6.4, Math.sin(a) * 0.55], [Math.cos(a) * 1.9, 3.1, Math.sin(a) * 1.9], [Math.cos(a) * 3.1, -0.2, Math.sin(a) * 3.1]], 0.05, 8, 4), corde); }
   const s = vide(); peinte(s, taille((x, y, z) => (Math.hypot(x, z) - 3.2 + y * 0.42 + grain(x, y, z, 0.5) * 0.9) * 0.6, [-6, -7, -6], [6, 0.02, 6], 0.45, 700), undefined, roche(0.5, 0.5)); const b = m.pos.length / 3; m.pos.push(...s.pos); m.nor.push(...s.nor); m.col.push(...s.col); m.mat.push(...s.mat); m.mot.push(...s.mot); for (const i of s.idx) m.idx.push(i + b); separe(m); return m;
 }

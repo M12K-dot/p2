@@ -1,4 +1,4 @@
-import { BackSide, Color, Mesh, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3, type Material, type Texture, type WebGLRenderTarget, type WebGLRenderer } from "three";
+import { BackSide, Color, Mesh, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector2, Vector3, type Material, type Texture, type WebGLRenderTarget, type WebGLRenderer } from "three";
 import { peint } from "../trois-d/matiere";
 
 /** D'où vient la lumière de l'aube. `ASTRE` est le disque qu'on voit, plus bas que la lampe : l'ombre reste lisible, le soleil rase. */
@@ -9,10 +9,10 @@ export const ASTRE = new Vector3(-0.15, 0.165, -0.975).normalize(), LUMIERE = ne
  * dans chaque matière (`pose`), sans passe de plus : c'est elle qui donne les plans, du pilier sous le pied au mont du fond.
  */
 export class Brume {
-  readonly u = { bAstre: { value: ASTRE }, bFroid: { value: new Color(0.36, 0.54, 0.57) }, bChaud: { value: new Color(1.02, 0.66, 0.38) }, /** Hauteur où la nappe commence. */ bBase: { value: -1.1 }, /** Densité à cette hauteur. */ bDens: { value: 0.075 }, /** Vitesse à laquelle elle s'amincit en montant. */ bPente: { value: 0.62 }, /** Voile égal partout. */ bFond: { value: 0.006 } };
-  static readonly GLSL = /* glsl */ `uniform vec3 bAstre;uniform vec3 bFroid;uniform vec3 bChaud;uniform float bBase;uniform float bDens;uniform float bPente;uniform float bFond;
+  readonly u = { bAstre: { value: ASTRE }, bFroid: { value: new Color(0.36, 0.54, 0.57) }, bChaud: { value: new Color(1.02, 0.66, 0.38) }, /** Hauteur où la nappe commence. */ bBase: { value: -1.1 }, /** Densité à cette hauteur. */ bDens: { value: 0.075 }, /** Vitesse à laquelle elle s'amincit en montant. */ bPente: { value: 0.62 }, /** Voile égal partout. */ bFond: { value: 0.006 }, /** Rien ne se voile avant la première distance ; tout compte après la seconde. */ bPres: { value: new Vector2(8, 21) } };
+  static readonly GLSL = /* glsl */ `uniform vec3 bAstre;uniform vec3 bFroid;uniform vec3 bChaud;uniform float bBase;uniform float bDens;uniform float bPente;uniform float bFond;uniform vec2 bPres;
 vec3 bTeinte(vec3 d){float s=max(0.,dot(d,bAstre));return mix(bFroid,bChaud,.16*s+.5*pow(s,5.)+.34*pow(s,28.));}
-float bPart(vec3 o,vec3 p){vec3 v=p-o;float L=length(v),x=v.y*bPente,a=exp(-clamp((o.y-bBase)*bPente,-3.,20.));float q=bDens*L*a*(abs(x)<.02?1.-x*.5:(1.-exp(-clamp(x,-9.,20.)))/x)+bFond*L;return 1.-exp(-max(0.,q));}`;
+float bPart(vec3 o,vec3 p){vec3 v=p-o;float L=length(v),x=v.y*bPente,a=exp(-clamp((o.y-bBase)*bPente,-3.,20.));float q=bDens*L*a*(abs(x)<.02?1.-x*.5:(1.-exp(-clamp(x,-9.,20.)))/x)+bFond*L;return 1.-exp(-max(0.,q)*smoothstep(bPres.x,bPres.y,L));}`;
   /** Ajoute la brume, la roche et la mousse à une matière. */
   pose<M extends Material>(m: M): M {
     const avant = m.onBeforeCompile, cle = m.customProgramCacheKey.bind(m);
@@ -37,24 +37,25 @@ base*=1.;
   }
 }
 
-/** Le ciel : lavis d'encre, cinq plans de monts noyés, peints une fois. La fenêtre peinte couvre 150 degrés, puis se répète en miroir. */
+/** Le ciel : lavis d'encre, cinq plans de monts noyés, peints une fois. Le tour complet ; les trente derniers degrés se fondent dans les premiers. */
 const CIEL = /* glsl */ `float crete(float x,float g,float f){float s=0.,a=.5;for(int i=0;i<6;i++){float n=vn(vec2(x*f+g*17.,g*3.1),4096.);s+=a*(i<3?1.-abs(n*2.-1.):n);f*=2.03;a*=.5;}return s;}
-void main(){float az=(vUv.x-.5)*150.,el=vUv.y*46.-6.;vec2 so=vec2(-8.7,9.5);float ds=length((vec2(az,el)-so)*vec2(.8,1.));
+vec3 col(float az,float el){vec2 so=vec2(-8.7,9.5);float ds=length((vec2(az,el)-so)*vec2(.8,1.));
   vec3 haut=vec3(.46,.55,.68),mi=vec3(.93,.74,.66),bas=vec3(1.,.84,.66);vec3 c=mix(bas,mi,smoothstep(0.,9.,el));c=mix(c,haut,smoothstep(5.,34.,el));c=mix(c,vec3(1.,.87,.62),exp(-ds*ds/150.)*.85);c=mix(c,vec3(.66,.72,.78),smoothstep(28.,75.,abs(az-so.x))*.6);
   // nuages étirés, posés au lavis
   float n=fbm(vec2(az*.035+3.,el*.19),64.),m=fbm(vec2(az*.11+9.,el*.6),64.);float nu=smoothstep(.5,.72,n*.75+m*.28)*smoothstep(4.,13.,el);c=mix(c,mix(vec3(1.,.93,.8),vec3(.87,.63,.55),smoothstep(.4,.7,m)),nu*.62);
   // monts : le plus loin d'abord, chacun se perd dans la brume à son pied
   for(int i=0;i<5;i++){float k=float(i),h=mix(9.5,2.2,k/4.)*(.4+.9*crete(az,k+1.,mix(.03,.07,k/4.)))-mix(.5,2.,k/4.);h*=1.-.42*exp(-pow((az+2.)/11.,2.))*step(1.,k);float d=h-el;float w=smoothstep(0.,.16,d);
     vec3 en=mix(vec3(.72,.76,.74),vec3(.16,.34,.36),k/4.);en=mix(en,vec3(1.,.8,.56),exp(-ds*ds/260.)*(.62-.1*k));en*=.94+.1*fbm(vec2(az*.3,el*.3+k*5.),64.);float fo=smoothstep(h*.75+1.,-3.,el);en=mix(en,mix(vec3(.84,.87,.82),vec3(1.,.87,.66),exp(-ds*ds/300.)),clamp(fo*.95,0.,1.));c=mix(c,en,w*(.9-.06*(4.-k)));}
-  c*=.975+.05*vn(vUv*vec2(900.,420.),4096.);gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1.)),1.);}`;
+  return c*(.975+.05*vn(vec2(az*6.,el*9.),4096.));}
+void main(){float az=(vUv.x-.5)*360.,el=vUv.y*46.-6.;vec3 c=col(az,el);float k=smoothstep(150.,180.,az);if(k>0.)c=mix(c,col(az-360.,el),k);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
 export class Ciel {
   readonly mesh: Mesh; private t: WebGLRenderTarget; readonly u: Record<string, { value: unknown }>;
   constructor(gl: WebGLRenderer, petit: boolean, b: Brume) {
-    this.t = peint(gl, petit ? 1024 : 2048, petit ? 512 : 1024, CIEL, { repete: false });
+    this.t = peint(gl, petit ? 2048 : 4096, 512, CIEL, { repete: false });
     this.u = { t: { value: this.t.texture as Texture }, astre: b.u.bAstre, /** 1 : aube ; 0 : la brume a tout pris. */ jour: { value: 1 }, voile: { value: b.u.bFroid.value } };
     this.mesh = new Mesh(new SphereGeometry(52, 40, 24), new ShaderMaterial({ uniforms: this.u, side: BackSide, depthWrite: false, toneMapped: false,
       vertexShader: "varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);gl_Position=p.xyww;}",
-      fragmentShader: `varying vec3 d;uniform sampler2D t;uniform vec3 astre;uniform float jour;uniform vec3 voile;void main(){vec3 v=normalize(d);float az=degrees(atan(v.x,-v.z)),el=degrees(asin(clamp(v.y,-1.,1.)));float x=az/150.+.5;x=1.-abs(mod(x,2.)-1.);vec3 c=pow(texture2D(t,vec2(x,clamp((el+6.)/46.,.002,.998))).rgb,vec3(2.2))*1.25;float s=dot(v,astre);c+=vec3(1.,.72,.38)*(pow(max(0.,s),900.)*.5+pow(max(0.,s),60.)*.1);c=mix(c,vec3(5.2,3.6,2.),smoothstep(.99935,.99952,s));c=mix(voile,c,jour);gl_FragColor=vec4(c,1.);}` }));
+      fragmentShader: `varying vec3 d;uniform sampler2D t;uniform vec3 astre;uniform float jour;uniform vec3 voile;void main(){vec3 v=normalize(d);float az=degrees(atan(v.x,-v.z)),el=degrees(asin(clamp(v.y,-1.,1.)));float x=az/360.+.5;vec3 c=pow(texture2D(t,vec2(clamp(x,.0003,.9997),clamp((el+6.)/46.,.002,.998))).rgb,vec3(2.2))*1.25;float s=dot(v,astre);c+=vec3(1.,.72,.38)*(pow(max(0.,s),900.)*.5+pow(max(0.,s),60.)*.1);c=mix(c,vec3(5.2,3.6,2.),smoothstep(.99935,.99952,s));c=mix(voile,c,jour);gl_FragColor=vec4(c,1.);}` }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = -10;
   }
   detruit() { this.t.dispose(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }

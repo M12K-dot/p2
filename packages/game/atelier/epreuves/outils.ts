@@ -13,9 +13,9 @@ export const taille = (f: Champ, min: V3, max: V3, pas: number, tris: number) =>
 export const aplati = (f: Champ, kx: number, ky: number, kz: number): Champ => (x, y, z) => f(x / kx, y / ky, z / kz) * Math.min(kx, ky, kz);
 const C = { r: 0, g: 0, b: 0 }, lis = (h: string): V3 => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }; void C;
 /** Ajoute une géométrie dont la couleur et le motif changent de sommet en sommet : mousse sur le dessus, pierre nue dessous. */
-export function peinte(m: Maille, g: THREE.BufferGeometry, at: THREE.Matrix4 | undefined, f: (p: V3, n: V3) => { c: string; c2?: string; k?: number; r?: number; motif?: number }) {
-  const de = m.pos.length / 3; ajoute(m, g, { c: "#888888", r: 0.9, p: "mat", u: 0 }, at);
-  for (let i = de; i < m.pos.length / 3; i++) { const q = f([m.pos[i * 3]!, m.pos[i * 3 + 1]!, m.pos[i * 3 + 2]!], [m.nor[i * 3]!, m.nor[i * 3 + 1]!, m.nor[i * 3 + 2]!]), a = lis(q.c), b = lis(q.c2 ?? q.c), k = Math.max(0, Math.min(1, q.k ?? 0)); for (let j = 0; j < 3; j++) m.col[i * 4 + j] = a[j]! + (b[j]! - a[j]!) * k; m.mat[i * 4] = q.r ?? 0.9; if (q.motif !== undefined) m.mot[i] = q.motif; }
+export function peinte(m: Maille, g: THREE.BufferGeometry, at: THREE.Matrix4 | undefined, f: (p: V3, n: V3, /** Avant la mise en place. */ local: V3) => { c: string; c2?: string; k?: number; r?: number; motif?: number }) {
+  const de = m.pos.length / 3, l = g.getAttribute("position"); ajoute(m, g, { c: "#888888", r: 0.9, p: "mat", u: 0 }, at);
+  for (let i = de; i < m.pos.length / 3; i++) { const q = f([m.pos[i * 3]!, m.pos[i * 3 + 1]!, m.pos[i * 3 + 2]!], [m.nor[i * 3]!, m.nor[i * 3 + 1]!, m.nor[i * 3 + 2]!], [l.getX(i - de), l.getY(i - de), l.getZ(i - de)]), a = lis(q.c), b = lis(q.c2 ?? q.c), k = Math.max(0, Math.min(1, q.k ?? 0)); for (let j = 0; j < 3; j++) m.col[i * 4 + j] = a[j]! + (b[j]! - a[j]!) * k; m.mat[i * 4] = q.r ?? 0.9; if (q.motif !== undefined) m.mot[i] = q.motif; }
   return m;
 }
 /** Le motif change par triangle dans la carte graphique : un triangle ne doit jamais mêler deux motifs. On coupe là où ils se touchent. */

@@ -1,0 +1,82 @@
+import { C, CLAIR, TEINTE, at, cell, disc, dot, line, petale, ring, shape, shine, spirale, svg, wire } from "./email";
+
+/** Ce que l'atelier fabrique et ce qui sert à le fabriquer. Chaque fonction rend un morceau de SVG dans son cadre. */
+const TAU = Math.PI * 2;
+/** Zigzag d'une pièce fêlée. */
+export const FELURE = line("M33 4 27 18 36 27 26 40 33 56", C.nuit, 3.200) + line("M36 27 46 31M26 40 17 43", C.nuit, 2);
+
+/** Une pièce, cadre 60 × 60. Trois galbes : 0 rond, 1 goutte, 2 quatre-feuilles. */
+export function pieceBody(teinte: number, galbe: number): string {
+  const c = TEINTE[teinte % 4]!, k = CLAIR[c]!;
+  if (galbe === 0) return shape(ring(30, 30, 24), c, { in: cell(ring(30, 30, 24), k) + cell("M54 30A24 24 0 0 1 14 48 24 24 0 0 0 46 12 24 24 0 0 1 54 30Z", c) + cell(ring(30, 30, 19), c) + wire(spirale(30, 30, 14, 1.800), 2.200) + shine("M14 22C17 16 21 12 27 11", 2.600) });
+  if (galbe === 1) return shape("M30 3C34 14 52 24 52 38 52 50 42 57 30 57S8 50 8 38C8 24 26 14 30 3Z", c, { in: cell("M30 3C26 14 8 24 8 38 8 46 12 52 19 55 15 40 20 24 30 3Z", k) + shape("M30 24C32 30 41 34 41 42 41 48 36 51 30 51S19 48 19 42C19 34 28 30 30 24Z", k, { w: 1.800 }) + shine("M14 36C15 30 18 26 21 23", 2.600) });
+  return shape([0, 1, 2, 3].map((i) => petale(30, 30, 1, 27, (i / 4) * TAU + Math.PI / 4, 0.82)).join(""), c, { in: [0, 2].map((i) => cell(petale(30, 30, 1, 27, (i / 4) * TAU + Math.PI / 4, 0.82), k)).join("") + shine("M13 16C14 13 16 12 19 11", 2.400) }) + disc(30, 30, 6.5, C.porcelaine, 2);
+}
+export const pieceSvg = (t: number, g: number, fele = false) => svg(60, 60, pieceBody(t, g) + (fele ? FELURE : ""));
+/** Un carreau de frise, cadre 60 × 60 : le galbe, en porcelaine, sur sa teinte. */
+export const carreauBody = (teinte: number, galbe: number): string => { const c = TEINTE[teinte % 4]!; return shape("M6 3H54C56 3 57 4 57 6V54C57 56 56 57 54 57H6C4 57 3 56 3 54V6C3 4 4 3 6 3Z", c, { in: cell("M3 3H57L3 57Z", CLAIR[c]!, 0.55) + ([shape(ring(30, 30, 16), C.porcelaine, { w: 2, in: wire(spirale(30, 30, 10, 1.500), 1.500) }), shape("M30 10C33 19 45 26 45 36 45 44 38 49 30 49S15 44 15 36C15 26 27 19 30 10Z", C.porcelaine, { w: 2 }), shape([0, 1, 2, 3].map((i) => petale(30, 30, 1, 20, (i / 4) * TAU, 0.82)).join(""), C.porcelaine, { w: 2 }) + dot(30, 30, 3.400, C.fil)][galbe % 3]!) }); };
+export const carreauSvg = (t: number, g: number) => svg(60, 60, carreauBody(t, g));
+export const CARREAU_VIDE = svg(60, 60, `<path d="M6 3H54C56 3 57 4 57 6V54C57 56 56 57 54 57H6C4 57 3 56 3 54V6C3 4 4 3 6 3Z" fill="${C.porcelaine}" opacity=".55"/><path d="M6 3H54C56 3 57 4 57 6V54C57 56 56 57 54 57H6C4 57 3 56 3 54V6C3 4 4 3 6 3Z" fill="none" stroke="${C.fil}" stroke-width="2.400" stroke-dasharray="5 6" stroke-linecap="round"/>`);
+/** Le galbe seul, en or : pour un vœu ou une consigne. Cadre 40 × 40. */
+export const galbeBody = (g: number, c: string = C.safran) => [shape(ring(20, 20, 14), c, { w: 2.200 }), shape("M20 3C23 12 34 18 34 26 34 34 28 37 20 37S6 34 6 26C6 18 17 12 20 3Z", c, { w: 2.200 }), shape([0, 1, 2, 3].map((i) => petale(20, 20, 1, 17, (i / 4) * TAU + Math.PI / 4, 0.82)).join(""), c, { w: 2.200 })][g % 3]!;
+
+/** Le poinçon : la marque que l'atelier frappe sur une pièce réussie. Cadre 60 × 60. */
+const OCT = "M20 4H40L56 20V40L40 56H20L4 40V20Z";
+const PAUME = "M22 46C18 40 15 34 14 29 17 27 19 29 21 32V17C21 14 25 14 25 17V27 13C25 10 29.500 10 29.500 13V27 14C29.500 11 34 11 34 14V28 18C34 15 38 15 38 18V34C38 40 36 43 34 46Z";
+export const POINCON = svg(60, 60, shape(OCT, C.safran, { w: 2.800, in: cell("M20 4H40L56 20 4 40V20Z", "#ffe082") }) + shape(PAUME, C.vermillon, { w: 1.900, in: cell("M14 29C17 27 19 29 21 32V17C21 14 25 14 25 17V46H22C18 40 15 34 14 29Z", "#ff8764") }) + shine("M12 20 20 11", 2.600));
+export const POINCON_VIDE = svg(60, 60, `<path d="${OCT}" fill="#ffffff" opacity=".5"/><path d="${OCT}" fill="none" stroke="${C.lilas2}" stroke-width="3.200"/><path d="${PAUME}" fill="${C.lilas}"/>`);
+/** Le trophée : la Main d'Or. Cadre 120 × 170. */
+export const MAIN_OR = shape("M44 118C28 98 18 78 14 62 12 54 20 50 26 56L38 72V30C38 20 51 20 51 30V58 18C51 8 64 8 64 18V58 24C64 14 77 14 77 24V62 36C77 27 89 27 89 36V84C89 100 82 110 76 118Z", C.safran, { w: 3, in: cell("M14 62C12 54 20 50 26 56L38 72V30C38 20 51 20 51 30V118H44C28 98 18 78 14 62Z", "#ffe082") + wire(spirale(62, 88, 15, 2), 2.400) + shine("M43 30V52M57 18V40", 2.800) }) + shape("M40 116H80L86 132H34Z", C.vermillon) + shape("M26 132H94L100 156H20Z", C.cobalt, { in: cell("M26 132H60L54 156H20Z", "#3f72ec") + disc(60, 144, 7, C.safran, 1.800) }) + shape("M12 156H108V166H12Z", C.prune);
+
+// ───────── outils et meubles ─────────
+
+/** Un bocal, cadre 70 × 92. `c` : sa couleur ; `ouvert` : le tissu est levé. */
+export const bocalBody = (c: string, ouvert: boolean) => shape("M14 26H56C62 34 64 42 64 52V78C64 86 58 89 50 89H20C12 89 6 86 6 78V52C6 42 8 34 14 26Z", ouvert ? "#eaf7fd" : c, { in: ouvert ? cell("M7 50H63V78C63 86 58 88 50 88H20C12 88 7 86 7 78Z", CLAIR[c] ?? c) + line("M7 50C16 46 24 54 34 50S54 46 63 50", C.fil, 1.800) + shine("M14 40C14 36 16 33 18 31M14 58V74", 2.800) : cell("M14 26H35L24 89H20C12 89 6 86 6 78V52C6 42 8 34 14 26Z", CLAIR[c] ?? c) + line("M35 27V88", C.fil, 1.800) + disc(35, 58, 12, C.porcelaine, 2) }) + (ouvert ? shape("M12 18H58V27H12Z", C.safran, { w: 2 }) : shape("M8 30C10 12 24 6 35 6S60 12 62 30C54 25 50 33 44 28 38 33 32 33 26 28 20 33 16 25 8 30Z", C.porcelaine, { w: 2.200 }) + line("M14 23C26 18 44 18 56 23", C.vermillon, 2.600) + disc(35, 5, 4, C.safran, 1.600));
+/** La cloche de présentation, cadre 120 × 96. */
+export const CLOCHE = shape("M10 82C10 40 30 18 60 18S110 40 110 82Z", C.lilas, { w: 3, in: cell("M10 82C10 40 30 18 60 18 42 32 34 56 34 82Z", "#ffffff") + line("M60 20C52 40 50 62 50 82M60 20C78 36 88 58 90 82", C.fil, 1.700) + shine("M24 66C26 50 32 40 40 32", 3.400) }) + shape("M4 82H116C116 90 112 92 106 92H14C8 92 4 90 4 82Z", C.safran) + disc(60, 11, 7.5, C.vermillon, 2.200);
+/** Un socle, cadre 130 × 74. */
+export const socleBody = (c: string) => shape("M6 4H124C126 12 122 18 114 18H16C8 18 4 12 6 4Z", C.porcelaine) + shape("M20 18H110L100 62H30Z", c, { in: cell("M20 18H60L54 62H30Z", CLAIR[c] ?? c) + line("M60 18 56 62M84 18 80 62", C.fil, 1.800) + disc(70, 40, 8, C.safran, 2) }) + shape("M18 62H112V73H18Z", C.porcelaine);
+/** Le four de l'atelier, cadre 150 × 170. `feu` de 0 à 1. */
+export const fourBody = (feu: number) => shape("M58 2H92V40H58Z", C.prune) + shape("M50 0H100V10H50Z", C.safran, { w: 2 }) + shape("M10 168C4 90 30 36 75 36S146 90 140 168Z", C.vermillon, { w: 3.200, in: cell("M10 168C4 90 30 36 75 36 50 56 36 100 38 168Z", "#ff7a5c") + line("M14 120H34M12 146H32M116 120H136M118 146H138M30 84C36 76 42 70 50 66M120 84C114 76 108 70 100 66", C.fil, 2) }) + shape("M38 156C34 108 52 78 75 78S116 108 112 156Z", C.nuit, { w: 3, in: [0, 1, 2].map((i) => `<path d="M${46 + i * 22} 156C${40 + i * 22} ${134 - feu * 18} ${54 + i * 22} ${128 - feu * 26} ${57 + i * 22} ${118 - feu * 30} ${60 + i * 22} ${130 - feu * 20} ${72 + i * 22} ${138 - feu * 14} ${66 + i * 22} 156Z" fill="${[C.corail, C.safran, C.corail][i]}"/>`).join("") }) + shape("M30 156H120V168H30Z", C.safran);
+/** Une corbeille, cadre 200 × 120. */
+export const CORBEILLE = shape("M8 34H192C188 74 176 112 160 116H40C24 112 12 74 8 34Z", C.safran, { w: 3, in: [[12, 176, 36], [18, 164, 63], [30, 140, 90]].map(([x, w, y], r) => seq(8).map((i) => cell(`M${x! + (i * w!) / 8} ${y}h${w! / 8}v25h${-w! / 8}Z`, (i + r) % 2 ? "#e79a22" : "#ffd766")).join("")).join("") + line("M12 62H188M22 89H178", C.fil, 2.400) + seq(9).map((i) => line(`M${20 + i * 20} 36 ${36 + i * 16} 114`, C.fil, 1.800)).join("") }) + shape("M0 24H200C202 34 196 38 188 38H12C4 38-2 34 0 24Z", C.vermillon, { in: seq(12).map((i) => cell(`M${4 + i * 17} 25h8l-5 13h-8Z`, C.corail)).join("") });
+function seq(n: number) { return Array.from({ length: n }, (_, i) => i); }
+/** Un médaillon : le cadre d'une notion, cadre 100 × 100. */
+export const medaillonBody = (c: string, plein: boolean) => shape(seq(8).map((i) => petale(50, 50, 20, 47, (i / 8) * TAU, 0.4)).join(""), plein ? c : C.lilas, { w: 2.200, in: seq(4).map((i) => cell(petale(50, 50, 20, 47, (i / 4) * TAU, 0.4), plein ? CLAIR[c] ?? c : "#ffffff")).join("") }) + disc(50, 50, 30, plein ? C.porcelaine : "#ffffff", 2.800);
+/** Un étal du marché, cadre 130 × 120 : l'auvent, le comptoir. */
+export const etalBody = (c: string) => shape("M14 40H20V116H14ZM110 40H116V116H110Z", C.prune, { w: 1.800 }) + shape("M10 76H120V116H10Z", C.porcelaine, { in: seq(5).map((i) => cell(`M${12 + i * 22} 78h20v37h-20Z`, i % 2 ? C.lilas : "#ffffff")).join("") + line("M32 78V115M54 78V115M76 78V115M98 78V115", C.fil, 1.600) }) + shape("M6 74H124V82H6Z", C.safran, { w: 2 }) + shape("M16 6H114L128 38C128 48 112 48 112 40 112 48 96 48 96 40 96 48 80 48 80 40 80 48 64 48 64 40 64 48 48 48 48 40 48 48 32 48 32 40 32 48 16 48 16 40 16 48 2 48 2 38Z", c, { in: seq(4).map((i) => cell(`M${28.2 + i * 24.5} 7h12.200L${33.500 + i * 31.500 + 15.700} 44h-15.700Z`, "#ffffff", 0.85)).join("") });
+/** Le coffret d'une énigme, cadre 60 × 62. `etat` : fermé, réussi, raté. */
+export const coffretBody = (c: string, etat: "ferme" | "bon" | "rate") => shape("M4 24H56V56C56 59 54 60 52 60H8C6 60 4 59 4 56Z", c, { in: cell("M4 24H30V60H8C6 60 4 59 4 56Z", CLAIR[c] ?? c) }) + shape("M2 24C2 8 14 3 30 3S58 8 58 24Z", c, { in: cell("M2 24C2 8 14 3 30 3 22 8 18 16 18 24Z", CLAIR[c] ?? c) + shine("M9 17C11 12 15 9 20 8", 2.400) }) + (etat === "ferme" ? disc(30, 31, 12, C.porcelaine, 2.200, line("M25.500 28C25 22 35 22 34.500 28 34 32 30 31 30 35M30 39.500V39.600", C.nuit, 3.200)) : etat === "bon" ? disc(30, 31, 12, C.jade, 2.200, line("M24 31 29 36 37 25", "#fff", 3.600)) : disc(30, 31, 12, C.lilas2, 2.200, line("M25 31H35", C.nuit, 3.400)));
+/** Un lampion : une voix de la salle. Cadre 40 × 56. */
+export const lampionBody = (c: string, allume: boolean) => (allume ? dot(20, 30, 20, CLAIR[c] ?? c).replace("/>", ' opacity=".5"/>') : "") + line("M20 2V12", C.fil, 2) + shape("M20 12C32 12 37 20 37 30S32 48 20 48 3 40 3 30 8 12 20 12Z", allume ? c : C.lilas2, { w: 2.200, in: (allume ? cell("M20 12C14 12 8 14 5 22 3 32 5 42 14 47 10 34 12 22 20 12Z", CLAIR[c] ?? c) : "") + line("M20 12C14 22 14 38 20 48M20 12C27 22 27 38 20 48", C.fil, 1.500) }) + shape("M13 10H27V15H13ZM13 46H27V51H13Z", C.safran, { w: 1.400 });
+/** Le tour : le plateau qui présente l'œuvre, cadre 200 × 60. */
+export const TOUR = shape("M100 20C154 20 194 26 194 34S154 50 100 50 6 42 6 34 46 20 100 20Z", C.prune, { w: 3 }) + shape("M100 6C150 6 186 12 186 20S150 34 100 34 14 28 14 20 50 6 100 6Z", C.porcelaine, { w: 2.800, in: cell("M100 6C50 6 14 12 14 20 14 26 34 31 64 33 48 24 60 10 100 6Z", "#ffffff") + line("M40 20C40 14 160 14 160 20S40 26 40 20", C.fil, 1.600) });
+/** Le cadran d'un critère, cadre 100 × 62 : quatre crans, de 0 à 3. */
+export const CADRAN = shape("M4 56C4 24 24 4 50 4S96 24 96 56Z", C.porcelaine, { w: 3, in: [C.vermillon, C.safran, C.turquoise, C.jade].map((c, i) => { const a = (k: number) => Math.PI + (k / 4) * Math.PI, p = (k: number, r: number) => `${50 + Math.cos(a(k)) * r} ${56 + Math.sin(a(k)) * r * 1.02}`; return cell(`M${p(i, 42)}A42 43 0 0 1 ${p(i + 1, 42)}L${p(i + 1, 26)}A26 26.500 0 0 0 ${p(i, 26)}Z`, c) + line(`M${p(i, 42)}L${p(i, 26)}`, C.fil, 1.800); }).join("") });
+/** Une dose, cadre 40 × 44 : une cuillère et ses gouttes. */
+export const doseBody = (n: number) => shape("M4 30C4 24 12 21 20 21S36 24 36 30 30 40 20 40 4 36 4 30Z", C.ciel, { w: 2 }) + seq(n).map((i) => at(20 + (i - (n - 1) / 2) * 10 - 5, 12 - (i % 2) * 3 + (n === 1 ? 2 : 0), shape("M5 0C6 4 10 7 10 11S8 16 5 16 0 14 0 11 4 4 5 0Z", C.vermillon, { w: 1.300 }))).join("");
+/** Le creuset, cadre 160 × 130. */
+export const creusetBody = (c: string) => shape("M34 112 24 128H40L46 114ZM126 112 136 128H120L114 114Z", C.fil, { w: 2 }) + shape("M14 30H146C148 76 132 116 80 116S12 76 14 30Z", C.nuit, { w: 3.200, in: cell("M14 30H56C50 60 56 96 76 116 30 114 12 76 14 30Z", "#4c2b60") + line("M20 62C50 76 110 76 140 62", C.fil, 2.200) + seq(4).map((i) => disc(44 + i * 24, 84 + (i === 0 || i === 3 ? -5 : 0), 5, TEINTE[i]!, 1.500)).join("") }) + shape("M80 18C120 18 150 23 150 30S120 42 80 42 10 37 10 30 40 18 80 18Z", C.safran, { w: 2.600, in: cell("M80 23C114 23 140 26 140 30S114 37 80 37 20 34 20 30 46 23 80 23Z", c) + shine("M36 29C46 26 56 25.500 66 25.400", 2.400) });
+/** Un rideau de scène, un pan, cadre 100 × 300. */
+export const rideauBody = (c: string) => shape("M0 0H100C96 60 84 120 60 168 74 176 78 230 74 300H0Z", c, { w: 3, in: [[8, 0.5], [34, 0.4], [60, 0.35]].map(([x, o]) => cell(`M${x} 0h13C${x! + 11} 70 ${x! * 0.7 + 8} 130 ${x! * 0.55 + 4} 168h-8C${x! * 0.6} 120 ${x! + 1} 60 ${x} 0Z`, CLAIR[c] ?? c, o!)).join("") + line("M24 0C23 70 16 130 10 168V300M50 0C48 70 36 130 26 168 30 210 32 250 32 300M78 0C74 70 58 130 44 168 52 210 54 250 54 300", C.fil, 1.800) }) + shape("M0 160H58C66 164 66 176 58 180H0Z", C.safran, { w: 2.200 });
+/** Icône d'un vœu, cadre 44 × 44. */
+export function voeuBody(k: string, n: number): string {
+  if (k === "leger") return shape("M8 36C6 20 18 6 38 6 38 24 26 36 12 34Z", C.ciel, { w: 2.200, in: cell("M8 36C6 20 18 6 38 6Z", C.porcelaine) + line("M6 39 30 14M14 30H22M18 25H27", C.fil, 1.800) });
+  if (k === "plein") return [0, 1, 2].map((i) => shape(`M${6 + i * 3} ${30 - i * 11}H${38 - i * 3}V${39 - i * 11}H${6 + i * 3}Z`, TEINTE[i]!, { w: 2 })).join("");
+  if (k === "sobre") return seq(n).map((i) => at(n === 1 ? 10 : i * 20, n === 1 ? 8 : 12, pieceMini(n === 1 ? 0 : i), { s: n === 1 ? 0.58 : 0.5 })).join("");
+  if (k === "varie") return [0, 1, 2].map((i) => at([1, 21, 11][i]!, [1, 1, 20][i]!, galbeBody(i, TEINTE[3]), { s: 0.55 })).join("");
+  if (k === "sans") return at(7, 7, pieceMini(n), { s: 0.5 }) + line("M6 38 38 6", "#fff", 7) + line("M6 38 38 6", C.nuit, 3.800);
+  return at(2, 2, galbeBody(n));
+}
+const pieceMini = (t: number) => disc(30, 30, 24, TEINTE[t % 4]!, 4, shine("M16 22C18 17 22 14 27 13", 3.600));
+export const voeuSvg = (k: string, n: number) => svg(44, 44, voeuBody(k, n));
+/** Un établi vu de face, cadre 120 × 50. */
+export const etabliBody = (c: string) => shape("M4 4H116V14H4Z", C.safran, { w: 2.200 }) + shape("M12 14H30L26 48H14ZM90 14H108L106 48H94Z", C.prune, { w: 2 }) + shape("M34 14H86V32H34Z", c, { w: 2, in: dot(60, 23, 2.600, C.fil) });
+/** Une petite flamme, cadre 40 × 56. */
+export const FLAMME = svg(40, 56, shape("M20 2C23 16 38 24 36 40 34 50 28 54 20 54S6 50 4 40C2 28 16 20 20 2Z", C.vermillon, { w: 2.400, in: cell("M20 22C22 30 30 34 29 43 28 49 24 52 20 52S12 49 11 43C10 36 18 32 20 22Z", C.safran) }));
+/** Un éclat d'or : ce qui jaillit quand une pièce sonne juste. Cadre 40 × 40. */
+export const ETINCELLE = svg(40, 40, shape("M20 1 24 16 39 20 24 24 20 39 16 24 1 20 16 16Z", C.safran, { w: 1.800, in: dot(20, 20, 4, "#fff") }));
+/** Un sablier, cadre 60 × 90. `t` : part de sable en haut. */
+export const sablierBody = (t: number) => shape("M14 12H46C46 30 36 38 33 45 36 52 46 60 46 78H14C14 60 24 52 27 45 24 38 14 30 14 12Z", "#eaf7fd", { w: 2.600, in: cell(`M${15 + (1 - t) * 11} ${14 + (1 - t) * 26}H${45 - (1 - t) * 11}C42 34 35 40 31.500 44H28.500C25 40 18 34 ${15 + (1 - t) * 11} ${14 + (1 - t) * 26}Z`, C.safran) + cell(`M15 78C15 ${72 - (1 - t) * 18} 24 ${70 - (1 - t) * 22} 30 ${68 - (1 - t) * 22} 36 ${70 - (1 - t) * 22} 45 ${72 - (1 - t) * 18} 45 78Z`, C.safran) + shine("M19 18C19 24 21 28 23 31", 2.400) }) + shape("M8 4H52V13H8ZM8 77H52V86H8Z", C.vermillon, { w: 2.200 });
+/** Un pavillon de spécialité, cadre 110 × 130. */
+export const pavillonBody = (c: string) => line("M55 4V22", C.fil, 3) + shape("M55 4 78 10 55 17Z", C.safran, { w: 1.800 }) + shape("M55 20C78 34 98 42 106 62H4C12 42 32 34 55 20Z", c, { w: 2.800, in: cell("M55 20C52 36 42 50 40 62H4C12 42 32 34 55 20Z", CLAIR[c] ?? c) + line("M55 20C54 36 52 50 52 62M55 20C66 36 76 50 78 62", C.fil, 1.800) }) + shape("M2 62C2 72 16 72 16 62 16 72 32 72 32 62 32 72 48 72 48 62 48 72 64 72 64 62 64 72 80 72 80 62 80 72 96 72 96 62 96 72 108 72 108 62Z", C.porcelaine, { w: 2 }) + shape("M12 68H20V126H12ZM90 68H98V126H90Z", C.safran, { w: 1.800 }) + shape("M8 96H102V126H8Z", c, { w: 2.600, in: cell("M8 96H40V126H8Z", CLAIR[c] ?? c) + line("M40 96V126M70 96V126", C.fil, 1.800) });

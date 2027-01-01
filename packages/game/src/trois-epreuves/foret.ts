@@ -1,4 +1,4 @@
-import { type ForetView } from "@p2/pedagogy";
+import type { ForetView } from "@p2/pedagogy/client";
 import { E, aplat, bambou, brume, courbe, degrade, estampe, filet, main, mont, parasol, rond, sapin, svg, tour, trait, type P } from "./encre";
 import { EpreuveScene, echarpe, type Art } from "./scene";
 import type { SceneEvent, SceneModel } from "./types";

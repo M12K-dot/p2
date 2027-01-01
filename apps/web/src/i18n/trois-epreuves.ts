@@ -48,6 +48,11 @@ export const epreuvesFr = {
     signal: ["À toi", "Je prends celle-là", "On y va ensemble", "J'ai un doute", "Attention", "Bien joué"] as L,
   },
   words: { you: "Toi", team: (n: number) => `Équipe ${n}`, wardens: "Gardiens", safe: "À l'abri", maps: "Cartes", exit: "Sortie", virgule: ",", roles: ["Porter", "Ouvrir", "Caler"] as L, voies: ["Sûre", "Audace", "Aider"] as L },
+  volume: {
+    load: "La brume se lève", pick: "Choisis une pierre", judge: "Juger cette pierre", follow: "Suivre les traces", leap: "D'un coup de doigt, élance-toi vers une pierre. Ou touche-la deux fois.", leapMouse: "Clique et élance-toi vers une pierre. Ou clique deux fois dessus.", see: "Voir la correction", breath: (n: number) => `${n} souffle${s(n)}`, stone: (n: number, l: string, sure: boolean) => `Pierre ${n}, ${l}${sure ? ", un équipier y est passé" : ""}`, allies: (n: number) => `, choisie par ${n} équipier${s(n)}`,
+    say: { juste: "Bien jugé", marque: "Piège marqué", souffle: "Un souffle en moins", arrive: "Traversé !", recule: "Un pas en arrière" } as Record<string, string>,
+    image: "Image", levels: { auto: "Automatique", haute: "Belle", moyenne: "Moyenne", legere: "Légère", dessin: "Dessinée, sans 3D" } as Record<string, string>, back2d: "Ton appareil garde la version dessinée : elle reste fluide.",
+  },
   act: {
     worth: (n: number) => `${n} point${s(n)}`, hidden: "Valeur cachée", taken: "Déjà répondue", q: "Prendre cette question", whisper: "Souffler à", whisperHint: "Question facile. S'il ou elle se trompe, la moitié des points est sauvée.", tenth: "Dixième question", vote: "La dixième question ?", yes: "On la tente", yesHint: (n: number) => `Deux réponses justes sur trois doublent vos points. Sinon, vous en perdez la moitié. Vous avez ${n}.`, no: "On s'arrête là", noHint: "Vous gardez vos points, tels quels.", together: "La même question pour les trois.",
     go: "Avancer", danger: (n: number) => (n ? `Danger ${n}` : "Calme"), unknownDanger: "Danger caché", food: "Un fruit à cueillir", shortcut: "Raccourci : question plus dure.", pick: "Cueillir", pickHint: "Question facile. Un vivre de plus pour l'équipe.", tower: "La tour",
@@ -136,6 +141,11 @@ export const epreuvesEn: Epreuves = {
     signal: ["Your turn", "I'll take this one", "Let's go together", "I'm not sure", "Careful", "Well played"],
   },
   words: { you: "You", team: (n) => `Team ${n}`, wardens: "Wardens", safe: "Safe", maps: "Maps", exit: "Exit", virgule: ".", roles: ["Carry", "Scout", "Pad"], voies: ["Safe", "Bold", "Help"] },
+  volume: {
+    load: "The mist is lifting", pick: "Pick a stone", judge: "Judge this stone", follow: "Follow the tracks", leap: "Flick your finger to leap toward a stone. Or tap it twice.", leapMouse: "Click and flick toward a stone. Or click it twice.", see: "See the correction", breath: (n) => `${n} breath${pl(n)}`, stone: (n, l, sure) => `Stone ${n}, ${l}${sure ? ", a teammate crossed here" : ""}`, allies: (n) => `, chosen by ${n} teammate${pl(n)}`,
+    say: { juste: "Well judged", marque: "Trap marked", souffle: "One breath lost", arrive: "Across!", recule: "One step back" },
+    image: "Picture", levels: { auto: "Automatic", haute: "Best", moyenne: "Medium", legere: "Light", dessin: "Drawn, no 3D" }, back2d: "Your device keeps the drawn version: it stays smooth.",
+  },
   act: {
     worth: (n) => `${n} point${pl(n)}`, hidden: "Hidden value", taken: "Already answered", q: "Take this question", whisper: "Whisper to", whisperHint: "Easy question. If they're wrong, half the points are saved.", tenth: "Tenth question", vote: "The tenth question?", yes: "Let's try it", yesHint: (n) => `Two right answers out of three double your points. Otherwise you lose half. You have ${n}.`, no: "We stop here", noHint: "You keep your points as they are.", together: "The same question for all three.",
     go: "Move on", danger: (n) => (n ? `Danger ${n}` : "Quiet"), unknownDanger: "Hidden danger", food: "A fruit to pick", shortcut: "Shortcut: harder question.", pick: "Pick", pickHint: "Easy question. One more food for the team.", tower: "The tower",

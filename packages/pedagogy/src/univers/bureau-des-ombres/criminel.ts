@@ -4,12 +4,13 @@
  * Chacun suit une piste ; une bonne réponse épingle une fiche au tableau, signée. Les fiches
  * des enquêteurs sont vraies. Celles du criminel disent ce qu'il veut, vrai ou faux. Deux
  * fiches qui se contredisent ont donc un menteur derrière elles. À mi-chemin, un conseil fait
- * vérifier la dernière fiche de quelqu'un ; à la fin, on désigne le criminel.
+ * vérifier la fiche la plus douteuse de quelqu'un ; à la fin, on désigne le criminel.
  */
 import { z } from "zod";
 import { Rng, type Difficulty } from "../../rng";
 import { RuleError, asIndex, clamp, clone, drawTopics, field, hit, ranked, type Engine, type Ev, type Outcome, type Topic } from "../moteur";
 import { TRAITS, VALUES, secretCamp } from "./affaire";
+import { doubtful, grounds, recall, suspects, weigh } from "./soupcon";
 
 export const CriminelRules = z.object({
   rounds: z.int().min(4).max(12).default(7), shortRounds: z.int().min(4).max(9).default(5),
@@ -23,6 +24,8 @@ export type CriminelView = {
   round: number; rounds: number; phase: "enquete" | "conseil" | "verdict"; mine: "enqueteur" | "criminel" | null; pistes: { topic: string; subject: string }[];
   cards: Card[]; /** Ce que le criminel sait déjà : les vrais détails. */ truth: number[] | null; agents: { points: number; vote: number | null }[]; liar: number | null;
 };
+/** Part des anciennes fiches des autres que retient un guerrier, face à un élève ou à un autre guerrier : mentir peu et bien doit pouvoir passer. */
+const KEEP = { pupil: 0.15, bot: 0.7 };
 const council = (s: CriminelState) => Math.ceil(s.rounds / 2);
 
 export const criminel: Engine<CriminelState, CriminelChoice, CriminelView, R> = {
@@ -48,23 +51,21 @@ export const criminel: Engine<CriminelState, CriminelChoice, CriminelView, R> = 
   bot(s, i, r) {
     const n = s.points.length, others = Array.from({ length: n }, (_, k) => k).filter((k) => k !== i);
     if (s.phase === "enquete") {
-      const seen = TRAITS.map((_, t) => s.cards.filter((c) => c.t === t)), dark = TRAITS.map((_, t) => t).filter((t) => !seen[t]!.length), piste = dark.length && r.next() < 0.7 ? r.pick(dark) : r.int(0, TRAITS.length - 1);
-      if (i !== s.liar) return { piste };
-      const calm = s.round === council(s) || r.next() < 0.35;
-      return { piste, v: calm ? s.truth[piste]! : (s.truth[piste]! + r.int(1, VALUES - 1)) % VALUES };
+      const on = TRAITS.map((_, t) => s.cards.filter((c) => c.t === t && c.by !== i)), dark = TRAITS.map((_, t) => t).filter((t) => !on[t]!.length), split = TRAITS.map((_, t) => t).filter((t) => new Set(s.cards.filter((c) => c.t === t).map((c) => c.v)).size > 1);
+      // un enquêteur éclaire ce qu'on ignore, et va recouper ce qui se contredit
+      if (i !== s.liar) return { piste: split.length && r.next() < 0.3 ? r.pick(split) : dark.length && r.next() < 0.6 ? r.pick(dark) : r.int(0, TRAITS.length - 1) };
+      // le criminel brouille ce que personne n'a encore recoupé, et confirme le reste pour endormir
+      const lies = s.cards.filter((c) => c.by === i && c.v !== s.truth[c.t]).length, due = lies * 3 < s.round, risky = TRAITS.map((_, t) => t).filter((t) => on[t]!.length === 1 && on[t]![0]!.checked === null), fog = dark.length ? dark : risky, lie = fog.length > 0 && r.next() < (due ? 0.85 : 0.3), piste = lie ? r.pick(fog) : r.int(0, TRAITS.length - 1), said = s.cards.find((c) => c.by === i && c.t === piste);
+      return { piste, v: said ? said.v : lie ? (s.truth[piste]! + r.int(1, VALUES - 1)) % VALUES : s.truth[piste]! };
     }
-    if (i === s.liar) return r.next() < 0.4 ? { pass: true } : { vote: r.pick(others) };
-    // face à un élève, les guerriers hésitent, et chaque fausse fiche épinglée les trouble davantage : bien répondre protège le criminel
-    if (!s.bots[s.liar] && r.next() < 0.2 + 0.14 * Math.min(4, s.lies)) return { vote: r.pick(others) };
-    // ce qu'un enquêteur peut établir seul : sa fiche est vraie, une fiche vérifiée fausse a un auteur
-    const caught = s.cards.find((c) => c.checked === false); if (caught && caught.by !== i) return { vote: caught.by };
-    const mine = s.cards.filter((c) => c.by === i || c.checked === true), against = s.cards.find((c) => c.by !== i && mine.some((m) => m.t === c.t && m.v !== c.v)); if (against) return { vote: against.by };
-    const clash = s.cards.filter((c) => s.cards.some((d) => d.t === c.t && d.v !== c.v)).map((c) => c.by).filter((k) => k !== i);
-    if (clash.length) return { vote: r.pick(clash) };
-    // sans contradiction, on soupçonne qui a le moins apporté au tableau
-    if (s.phase !== "verdict") return { pass: true };
-    const given = others.map((k) => s.cards.filter((c) => c.by === k).length), few = Math.min(...given);
-    return { vote: r.pick(others.filter((_, k) => given[k] === few)) };
+    if (i === s.liar) {
+      // il détourne les regards vers qui le contredit
+      const against = s.cards.filter((c) => c.by !== i && s.cards.some((d) => d.by === i && d.t === c.t && d.v !== c.v)).map((c) => c.by); return { vote: r.pick(against.length ? against : others) };
+    }
+    const list = suspects(recall(s, i, s.bots[s.liar] ? KEEP.bot : KEEP.pupil, r), n, i), top = Math.max(...list.map((a) => a.w)), sum = list.reduce((a, b) => a + b.w, 0);
+    // au conseil, on ne vise personne sans raison
+    if (s.phase === "conseil" && top / sum < 1.3 / list.length) return { pass: true };
+    return { vote: weigh(list, 1.8, r) };
   },
   camp: (s, i) => secretCamp(s.bots, s.liar, i),
   resolve(prev, moves, r) {
@@ -83,9 +84,9 @@ export const criminel: Engine<CriminelState, CriminelChoice, CriminelView, R> = 
     }
     const votes = Array.from({ length: n }, (_, i) => { const c = moves.find((m) => m.seat === i)?.choice; return c && "vote" in c ? c.vote : null; }), count = Array.from({ length: n }, (_, i) => votes.filter((v) => v === i).length), top = Math.max(...count), heads = count.flatMap((c, i) => (c === top && top > 0 ? [i] : []));
     // au conseil, « muet » ne dit pas qui a visé qui
-    if (s.variant !== "muet" || s.phase === "verdict") votes.forEach((v, i) => { if (v !== null) ev.push({ k: "voix", s: i, o: v }); });
+    if (s.variant !== "muet" || s.phase === "verdict") votes.forEach((v, i) => { if (v !== null) ev.push({ k: "voix", s: i, o: v, ...grounds(s.cards, n, i, v) }); });
     if (s.phase === "conseil") {
-      const on = heads.length ? r.pick(heads) : null, card = on === null ? null : s.cards.filter((c) => c.by === on && c.checked === null).at(-1) ?? null;
+      const on = heads.length ? r.pick(heads) : null, card = on === null ? null : doubtful(s.cards, on);
       if (card) { card.checked = card.v === s.truth[card.t]; ev.push({ k: card.checked ? "fiche-vraie" : "fiche-fausse", s: card.by, t: card.t, n: card.v }); } else ev.push({ k: "conseil-vide" });
       s.phase = "enquete"; s.round++;
       return { state: s, events: ev, outcome: null };

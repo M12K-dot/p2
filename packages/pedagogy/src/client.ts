@@ -32,4 +32,7 @@ export { VOIES, type Notes, type Voie } from "./univers/trois-epreuves/promotion
 export type { EcritView, EliminatoiresView, ForetView, GuetView, LivraisonView, ParcheminsView, PiegesView, PromotionView, RelaisView, Signe, StrategieView, TournoiView, VoileView, Ligne } from "./univers";
 // Le Bureau des Ombres : listes, carte et vues, rangées sous un seul nom.
 export * as ombres from "./univers/bureau-des-ombres/client";
+// L'Âge de l'Étincelle : les vues seulement, les règles restent sur le serveur.
+export { chantierDe, type Cite } from "./univers/age-de-l-etincelle/etages";
+export type { CatastropheView, ChaineView, CivilisationView, CommerceView, ConseilView, EnergieView, EtincelleMode, GrandeInventionView, IndustrieView, MarcheView, RevolutionView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "./univers";
 export * as royaume from "./univers/royaume-des-regles/client";

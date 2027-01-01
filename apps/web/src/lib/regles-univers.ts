@@ -1,3 +1,4 @@
+import { ETINCELLE_LABELS } from "./regles-etincelle";
 import { ROYAUME_LABELS } from "./regles-royaume";
 
 /** Noms des réglages de modes, pour l'écran d'administration. */
@@ -17,6 +18,7 @@ export const RULE_LABELS: Record<string, string> = {
 };
 /** Un même réglage peut porter un autre sens dans un autre univers : ses mots à lui passent avant les mots communs. */
 const PAR_UNIVERS: Record<string, Record<string, string>> = {
+  "age-de-l-etincelle": ETINCELLE_LABELS,
   selection: {
     rooms: "Salles, partie complète", shortRooms: "Salles, partie courte", turns: "Tours avant le gong", pass: "Ego d'une passe", parry: "Ego d'une parade", dare: "Ego d'une provocation",
     head: "Cibles déjà tombées en partie courte", streak: "Réussites de suite pour enflammer le ballon", armoured: "Cibles blindées", extra: "Cibles du deuxième mur pour le troisième anneau",

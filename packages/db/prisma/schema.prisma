@@ -742,6 +742,7 @@ model AcademicLevel {
   chapters         Chapter[]
   arenaTournaments ArenaTournament[]
   matches          Match[]
+  sharedWorlds     SharedWorld[]
   students         Student[]
   classes          Class[]
   tracks           LevelTrack[]
@@ -2029,9 +2030,10 @@ model PlayMode {
   createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  universe Universe          @relation(fields: [universeId], references: [id], onDelete: Cascade)
-  versions PlayModeVersion[]
-  matches  Match[]
+  universe     Universe          @relation(fields: [universeId], references: [id], onDelete: Cascade)
+  versions     PlayModeVersion[]
+  matches      Match[]
+  sharedWorlds SharedWorld[]
 
   @@unique([universeId, code])
   @@map("play_modes")
@@ -2183,6 +2185,25 @@ model MatchTurn {
   @@index([matchId, turn])
   @@index([studentId])
   @@map("match_turns")
+}
+
+/// Un monde que bâtissent ensemble toutes les parties d'un mode, pour un niveau et une saison.
+model SharedWorld {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  modeId          String   @map("mode_id") @db.Uuid
+  academicLevelId String   @map("academic_level_id") @db.Uuid
+  season          Int
+  state           Json
+  matches         Int      @default(0)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  mode          PlayMode      @relation(fields: [modeId], references: [id], onDelete: Cascade)
+  academicLevel AcademicLevel @relation(fields: [academicLevelId], references: [id], onDelete: Cascade)
+
+  @@unique([modeId, academicLevelId, season])
+  @@index([academicLevelId])
+  @@map("shared_worlds")
 }
 
 /// Avancée d'un élève dans un univers : mérite, objets gagnés, meilleur résultat par mode.

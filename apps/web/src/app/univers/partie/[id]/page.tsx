@@ -5,6 +5,7 @@ import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Bureau } from "@/components/univers/bureau-des-ombres/porte";
+import { Cites } from "@/components/univers/cites-libres/porte";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
 import { AmbianceProvider as AmbianceEpreuves } from "@/components/univers/trois-epreuves/ambiance";
@@ -28,6 +29,7 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   const v = await matchView(s.user.id, id, { lang: locale, open: true }).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
   if (v!.universe === "trois-epreuves") return <AmbianceEpreuves><div className="epreuves"><PlayEpreuves key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/trois-epreuves"} /></div></AmbianceEpreuves>;
   if (v!.universe === "bureau-des-ombres") return <Bureau key={id} initial={v!} />;
+  if (v!.universe === "cites-libres") return <Cites key={id} initial={v!} />;
   // chaque univers a son propre écran de jeu
   if (v!.universe === "selection") return <SelectionAmbiance><div className="cratere"><SelectionPlay key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/selection"} /></div></SelectionAmbiance>;
   return <AmbianceProvider><div className="furtif">{<Play key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/classe-furtive"} />}</div></AmbianceProvider>;

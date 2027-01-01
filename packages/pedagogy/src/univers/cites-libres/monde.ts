@@ -24,7 +24,7 @@ export const MondeRules = z.object({
   perDay: z.int().min(1).max(20).default(4),
   /** Places d'une guilde, et monde plein. */
   members: z.int().min(3).max(40).default(12), season: z.int().min(2).max(12).default(4),
-  keep: z.int().min(2).max(12).default(5), hold: z.int().min(0).max(30).default(6), warriors: z.int().min(0).max(40).default(7), trades: z.int().min(0).max(30).default(6),
+  keep: z.int().min(2).max(12).default(5), hold: z.int().min(0).max(30).default(6), warriors: z.int().min(0).max(40).default(7),
   mission: z.int().min(4).max(200).default(9), missionEach: z.int().min(0).max(60).default(4), threat: z.int().min(4).max(200).default(12), threatEach: z.int().min(0).max(60).default(4), petition: z.int().min(3).max(200).default(10), petitionEach: z.int().min(0).max(40).default(4),
 });
 export type MondeRules = z.infer<typeof MondeRules>;

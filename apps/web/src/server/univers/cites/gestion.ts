@@ -5,21 +5,21 @@ import type { Prisma } from "@p2/db";
 import { system } from "../../db";
 import { assertTeachesClass, type Actor } from "../../authz";
 import { LearningError } from "../../learning/service";
-import { CLE_REGLAGES, Reglages, mondeDeClasse, reglages, vueNue, type VueMonde } from "./monde";
+import { CLE_REGLAGES, Reglages, exigerOuvert, mondeDeClasse, reglages, vueNue, type VueMonde } from "./monde";
 
 /** Les Cités Libres, côté enseignant et côté administration. */
 export type MondeClasse = { vue: Omit<VueMonde, "moi">; classe: { id: string; name: string }; eleves: { id: string; nom: string; cite: number | null; metier: number; parties: number; chef: boolean }[] };
 /** Le monde d'une classe de l'enseignant. Il voit qui habite où et qui a joué ; jamais un bulletin. */
 export async function mondeEnseignant(actor: Actor, classId: string, now = new Date()): Promise<MondeClasse> {
   if (!z.uuid().safeParse(classId).success) throw new LearningError(404, "Classe introuvable."); const db = system("monde d'une classe : enseignant de la classe vérifié");
-  await assertTeachesClass(db, actor, classId); const c = await db.class.findFirst({ where: { id: classId, archivedAt: null }, select: { id: true, name: true } }); if (!c) throw new LearningError(404, "Classe introuvable.");
+  await exigerOuvert(db); await assertTeachesClass(db, actor, classId); const c = await db.class.findFirst({ where: { id: classId, archivedAt: null }, select: { id: true, name: true } }); if (!c) throw new LearningError(404, "Classe introuvable.");
   return db.$transaction(async (tx) => {
     const g = await reglages(tx), w = await mondeDeClasse(tx, classId, now, g.regles), vue = await vueNue(tx, w, "classe", c.name, now);
     const rows = await tx.classMembership.findMany({ where: { classId, status: "ACTIVE" }, select: { studentId: true, student: { select: { user: { select: { profile: { select: { displayName: true } } } }, freeMembers: { where: { worldId: w.id } }, _count: { select: { freeDeeds: { where: { worldId: w.id } } } } } } } });
     return { vue, classe: c, eleves: rows.map((x) => { const m = x.student.freeMembers[0]; return { id: x.studentId, nom: x.student.user.profile?.displayName ?? "Élève", cite: m?.city ?? null, metier: m?.job ?? 0, parties: x.student._count.freeDeeds, chef: m?.founder ?? false }; }).sort((a, b) => a.nom.localeCompare(b.nom, "fr")) };
   }, { timeout: 20_000, maxWait: 10_000 });
 }
-export const classesEnseignant = (actor: Actor) => system("classes de l'enseignant connecté").class.findMany({ where: { teacherId: actor.id, archivedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } });
+export const classesEnseignant = async (actor: Actor) => { const db = system("classes de l'enseignant connecté"); await exigerOuvert(db); return db.class.findMany({ where: { teacherId: actor.id, archivedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } }); };
 
 export type Champ = { key: string; value: number; min: number; max: number };
 /** Les mondes ouverts et leurs réglages. Administrateur vérifié par la page. */

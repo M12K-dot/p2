@@ -8,8 +8,8 @@ import type { CitesEvent, CitesModel, CitesOptions } from "./types";
 
 const FONT = '"Archivo Variable", system-ui, sans-serif', hex = (c: string) => parseInt(c.slice(1, 7), 16);
 type Img = Phaser.GameObjects.Image; type Mot = Phaser.GameObjects.Text;
-/** Une même image garde le même nom d'un plan à l'autre : les numéros internes ne comptent pas. */
-function cle(svg: string): string { const s = svg.replace(/(id="|url\(#)([a-z]+)\d+/g, "$1$2"); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31 + c) | 0; } return `c${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}${s.length}`; }
+/** Une même image garde le même nom d'un plan à l'autre. */
+function cle(s: string): string { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31 + c) | 0; } return `c${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}${s.length}`; }
 async function raster(svg: string, res: number): Promise<HTMLCanvasElement> {
   const img = new Image(); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; await img.decode();
   const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(img.width * res)); c.height = Math.max(1, Math.ceil(img.height * res)); c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height); return c;

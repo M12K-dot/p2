@@ -79,7 +79,8 @@ async function releve(tx: Tx, id: string, m: Monde, r: cites.MondeRules): Promis
   const all = await tx.freeMember.findMany({ where: { worldId: id }, orderBy: [{ activeWeek: "desc" }, { createdAt: "asc" }], select: { id: true, city: true, founder: true, activeWeek: true } });
   for (let g = 0; g < cites.CITES; g++) { const here = all.filter((x) => x.city === g), chief = here.find((x) => x.founder), next = here[0]; if (!m.guildes[g]!.fondee) { if (chief) await tx.freeMember.update({ where: { id: chief.id }, data: { founder: false } }); continue; } if (!next || next === chief || (chief && m.semaine - chief.activeWeek <= r.season) || (chief && next.activeWeek <= chief.activeWeek)) continue; if (chief) await tx.freeMember.update({ where: { id: chief.id }, data: { founder: false } }); await tx.freeMember.update({ where: { id: next.id }, data: { founder: true } }); }
 }
-async function exigerOuvert(tx: Tx): Promise<void> { if (!(await tx.universe.count({ where: { code: "cites-libres", status: "PUBLISHED" } }))) throw new LearningError(404, "Univers introuvable."); }
+/** L'univers est-il ouvert ? Fermé, aucune de ses pages ne répond. */
+export async function exigerOuvert(tx: Tx | ReturnType<typeof system>): Promise<void> { if (!(await tx.universe.count({ where: { code: "cites-libres", status: "PUBLISHED" } }))) throw new LearningError(404, "Univers introuvable."); }
 
 // ───────── ce que l'élève fait dans le monde ─────────
 

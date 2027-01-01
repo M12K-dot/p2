@@ -1,13 +1,12 @@
 /** Le gymnase de l'annexe, la nuit : murs, parquet, charpente, agrès, et sa lumière cuite. Mètres ; l'automate est à l'origine. */
 import * as THREE from "three";
-import { MOTIF, ajoute, boite, boule, bruit, plaque, pose, rond, tore, tour, tuyau, vide, type Maille, type Matiere, type V3 } from "./maille";
-import { cuit, type Jeu, type Lampe } from "./paquet";
+import { ajoute, boite, boule, bruit, pan, plaque, pose, rond, tore, tour, tuyau, vide, type Maille, type Matiere, type V3 } from "../maille";
+import { dir, eclaire, type PlanLampe } from "../lumiere";
+import type { Jeu, Lampe } from "../paquet";
 
 export const SALLE = { x: 8, h: 8, dos: -5.2, face: 10 } as const;
 const J = { jaune: "#f5b400", encre: "#1b1620", rouge: "#c9250f", brique: "#8d1d0c", jade: "#0c6b58", fonce: "#084a3d", blanc: "#efe6cf", kraft: "#c39a62", bois: "#a87442", noyer: "#5d3a1f" } as const;
 const p = (c: string, r = 0.5): Matiere => ({ c, r, p: "email", u: 1 }), acier: Matiere = { c: "#77797f", r: 0.45, m: 1, p: "acier", u: 0.5 }, sombre: Matiere = { c: "#2e2b33", r: 0.5, m: 0.8, p: "acier", u: 0.7 }, bois = (c: string = J.bois, a: "X" | "Y" | "Z" = "X"): Matiere => ({ c, r: 0.5, p: `bois${a}`, u: 0.4 }), cuir: Matiere = { c: "#6d3a1e", r: 0.5, p: "caoutchouc", u: 0.3 };
-/** Grand plan découpé en carreaux : la lumière cuite se pose sur les sommets. */
-function pan(o: V3, u: V3, v: V3, nu: number, nv: number): THREE.BufferGeometry { const pos: number[] = [], nor: number[] = [], idx: number[] = [], n = new THREE.Vector3(...u).cross(new THREE.Vector3(...v)).normalize(); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { for (let k = 0; k < 3; k++) pos.push(o[k]! + (u[k]! * i) / nu + (v[k]! * j) / nv); nor.push(n.x, n.y, n.z); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g; }
 
 export function gymnase(): Jeu {
   const sol = vide(), murs = vide(), objets = vide(), { x: X, h: H, dos: D, face: F } = SALLE, L = F - D;
@@ -47,19 +46,12 @@ export function gymnase(): Jeu {
 }
 
 /** Lampes du gymnase. La poursuite est une vraie lampe du jeu (avec ombres) : on n'en cuit que le rebond. */
-export const POURSUITE = { p: [2.6, 7.4, 4.6] as V3, vers: [0, 1.35, 0] as V3, c: [1, 0.8, 0.56] as V3, force: 300, angle: 0.4, doux: 0.55 };
-const dir = (a: V3, b: V3): V3 => { const d = b.map((x, i) => x - a[i]!) as V3, l = Math.hypot(...d); return [d[0] / l, d[1] / l, d[2] / l]; };
+export const POURSUITE: PlanLampe = { p: [2.6, 7.4, 4.6] as V3, vers: [0, 1.35, 0] as V3, c: [1, 0.8, 0.56] as V3, force: 300, angle: 0.4, doux: 0.55 };
+const X0 = SALLE.x;
 const lampes = (): Lampe[] => { const k = POURSUITE, mul = (c: V3, f: number): V3 => [c[0] * f, c[1] * f, c[2] * f], l: Lampe[] = [{ p: k.p, d: dir(k.p, k.vers), c: mul(k.c, k.force), co: Math.cos(k.angle), ci: Math.cos(k.angle * (1 - k.doux)), seul: true }];
   for (const [x, z] of [[-4.6, -2.6], [4.6, -2.6], [-4.6, 2.6], [4.6, 2.6]] as const) l.push({ p: [x, 5.68, z], d: [0, -1, 0], c: mul([1, 0.66, 0.34], 17), co: 0.25, ci: 0.8 });
   for (const c of [-3.2, 0.2, 3.6]) l.push({ p: [-X0 - 9, 15, c + 1.5], d: dir([-X0 - 9, 15, c + 1.5], [-3.5, 0, c - 1]), c: mul([0.42, 0.62, 1.15], 620), co: 0.9, ci: 0.93 });
   for (const s of [-1, 1]) l.push({ p: [s * 3.4, 0.25, -4.1], d: dir([s * 3.4, 0.25, -4.1], [s * 0.6, 4.2, SALLE.dos]), c: mul([1, 0.42, 0.16], 9), co: 0.35, ci: 0.9 });
   return l; };
-const X0 = SALLE.x;
-/** Cuit la lumière du décor, sommet par sommet, automate et pupitres absents. */
-export function eclaire(j: Jeu, rayons = 260) {
-  const C = new THREE.Color(), mats = new Map<string, number>(), matieres: { al: V3; em: V3 }[] = [], tris: number[] = [], ids: number[] = [];
-  for (const { m } of Object.values(j)) for (let t = 0; t < m.idx.length; t += 3) { const a = m.idx[t]!; for (let k = 0; k < 3; k++) { const i = m.idx[t + k]! * 3; tris.push(m.pos[i]!, m.pos[i + 1]!, m.pos[i + 2]!); }
-    let hex = `${m.col[a * 4]!.toFixed(2)},${m.col[a * 4 + 1]!.toFixed(2)},${m.col[a * 4 + 2]!.toFixed(2)}`; const e = m.mot[a] === MOTIF.lueur ? m.mat[a * 4 + 2]! : 0; if (m.mot[a] === 12) { const x = m.pos[a * 3]!, y = m.pos[a * 3 + 1]! - 3.35, r = Math.hypot(x, y); hex = r < 3.2 ? (Math.floor(r / 0.64) % 2 ? "0.93,0.88,0.78" : "0.72,0.12,0.06") : m.pos[a * 3 + 1]! < 1.9 ? "0.03,0.29,0.24" : "0.8,0.6,0.25"; } if (m.mot[a] === 11) hex = "0.5,0.31,0.17";
-    const cle = `${hex}|${e}`; let id = mats.get(cle); if (id === undefined) { const [r, g, b] = hex.split(",").map(Number) as V3; C.setRGB(r, g, b, THREE.SRGBColorSpace); const al: V3 = [C.r * 0.85, C.g * 0.85, C.b * 0.85]; id = matieres.length; mats.set(cle, id); matieres.push({ al: e ? [0, 0, 0] : al, em: [C.r * e * 6, C.g * e * 6, C.b * e * 6] }); } ids.push(id); }
-  for (const q of Object.values(j)) q.lum = cuit({ mode: 1, tris, mats: ids, points: q.m.pos, normales: q.m.nor, rayons, matieres, lampes: lampes() });
-}
+/** Cuit la lumière du décor, automate et pupitres absents. Le mur peint et le parquet renvoient la couleur de leur motif. */
+export const cuitGymnase = (j: Jeu, rayons = 320) => eclaire(j, lampes(), rayons, { mur: (x, y) => { const r = Math.hypot(x, y - 3.35); return r < 3.2 ? (Math.floor(r / 0.64) % 2 ? "#ede0c7" : "#b81f0f") : y < 1.9 ? "#084a3d" : "#cc9940"; }, sol: () => "#804f2b" });

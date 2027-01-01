@@ -7,7 +7,9 @@ import * as THREE from "three";
 
 export type V3 = [number, number, number];
 /** Motifs reconnus par la matière du jeu (`../src/trois-d/matiere.ts`). */
-export const MOTIF = { email: 0, boisX: 1, boisY: 2, boisZ: 3, acier: 4, tissu: 5, caoutchouc: 6, lueur: 7, mat: 8, peau: 9, cheveux: 10 } as const;
+export const MOTIF = { email: 0, boisX: 1, boisY: 2, boisZ: 3, acier: 4, tissu: 5, caoutchouc: 6, lueur: 7, mat: 8, peau: 9, cheveux: 10, /** Les trois surfaces peintes d'un lieu, voir `PlanLieu`. */ sol: 11, mur: 12, toile: 13 } as const;
+/** Couleurs réservées : le jeu les remplace par celles du personnage (cheveux, habit, liseré, peau dans La Classe Furtive ; à chaque univers son emploi). */
+export const CANAL = ["#0000ff", "#0055ff", "#00aaff", "#00ffff"] as const;
 export type Matiere = { c: string; r?: number; m?: number; e?: number; p?: keyof typeof MOTIF; /** Usure des arêtes, 0 à 1. */ u?: number };
 export type Maille = { pos: number[]; nor: number[]; col: number[]; mat: number[]; mot: number[]; idx: number[] };
 export const vide = (): Maille => ({ pos: [], nor: [], col: [], mat: [], mot: [], idx: [] });
@@ -109,6 +111,9 @@ export function plie(g: THREE.BufferGeometry, f: (p: THREE.Vector3) => void, ang
 // ───── bruit ─────
 const H = (x: number, y: number, z: number) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 export function bruit(x: number, y: number, z: number): number { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), s = (t: number) => t * t * (3 - 2 * t), u = s(x - i), v = s(y - j), w = s(z - k), L = (a: number, b: number, t: number) => a + (b - a) * t; return L(L(L(H(i, j, k), H(i + 1, j, k), u), L(H(i, j + 1, k), H(i + 1, j + 1, k), u), v), L(L(H(i, j, k + 1), H(i + 1, j, k + 1), u), L(H(i, j + 1, k + 1), H(i + 1, j + 1, k + 1), u), v), w) * 2 - 1; }
+
+/** Grand plan découpé en carreaux, de `o` le long de `u` et `v` : la lumière cuite se pose sur les sommets. Il regarde vers u × v. */
+export function pan(o: V3, u: V3, v: V3, nu: number, nv: number): THREE.BufferGeometry { const pos: number[] = [], nor: number[] = [], idx: number[] = [], n = new THREE.Vector3(...u).cross(new THREE.Vector3(...v)).normalize(); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { for (let k = 0; k < 3; k++) pos.push(o[k]! + (u[k]! * i) / nu + (v[k]! * j) / nv); nor.push(n.x, n.y, n.z); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); } return geo(pos, nor, idx); }
 
 // ───── volumes sculptés : champ de distance, puis surface ─────
 export type Champ = (x: number, y: number, z: number) => number;

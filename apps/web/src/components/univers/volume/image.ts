@@ -1,7 +1,7 @@
-/** L'image choisie par l'élève sur cet appareil. `auto` : l'appareil décide, et baisse d'un cran s'il peine. */
+/** L’image choisie par l’élève sur cet appareil, pour tous les univers. `auto` : l’appareil décide, et baisse d’un cran s’il peine. */
 export const IMAGES = ["auto", "haute", "moyenne", "legere", "dessin"] as const;
 export type ImageVoulue = (typeof IMAGES)[number];
-const CLE = "p2-furtif-image", AIDE = "p2-furtif-visee";
+const CLE = "p2-univers-image", AIDE = "p2-univers-visee";
 export function lisImage(): ImageVoulue { try { const x = localStorage.getItem(CLE) as ImageVoulue; return IMAGES.includes(x) ? x : "auto"; } catch { return "auto"; } }
 export function garde(x: ImageVoulue): void { try { localStorage.setItem(CLE, x); } catch { /* navigation privée : ce choix ne vaut que pour cette page */ } }
 /** L'aide à la visée disparaît une fois le geste réussi deux fois. */

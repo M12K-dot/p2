@@ -33,7 +33,7 @@ attribute vec4 lumiere;varying vec3 vLum;
 const PARS_F = /* glsl */ `varying vec4 vTeinte;varying vec4 vMat;varying float vMotif;varying vec3 vLoc;varying vec3 vLn;uniform sampler2D uDetail;uniform float uLueur;uniform vec3 uTeinteLueur;uniform vec3 uLisere;
 uniform vec3 uR0d;uniform vec3 uR0c;uniform vec3 uR1d;uniform vec3 uR1c;uniform vec3 uAmb;
 #ifdef DECOR
-varying vec3 vLum;uniform sampler2D uSol;uniform sampler2D uMur;uniform vec3 uTeinteMur;
+varying vec3 vLum;uniform sampler2D uSol;uniform sampler2D uMur;uniform sampler2D uToile;uniform vec3 uTeinteMur;
 #endif
 #ifdef REFLET
 uniform sampler2D uReflet;uniform float uRefletOn;uniform vec2 uEcran;
@@ -58,26 +58,35 @@ else if(mo==8){base*=mix(.9,1.06,df.g)*mix(.95,1.03,df.a);hB=df.a*.15;}
 else if(mo==10){float s=texture2D(uDetail,vec2(atan(vLoc.x,vLoc.z)*1.6,vLoc.y*.35)).b;base*=mix(.84,1.14,s);rough+=(.5-s)*.25;hB=s*.14;}
 #endif
 #ifdef DECOR
-if(mo==11){vec4 q=texture2D(uSol,vLoc.xz/8.);base=pow(q.rgb,vec3(2.2));rough=q.a+(dt_g-.5)*.16;metal=0.;
-  // tracés du terrain, usés
-  float d=length(vLoc.xz),fw=fwidth(d)+.004,us=smoothstep(.25,.6,dt_g+q.r*.5);float l1=1.-smoothstep(.035,.035+fw,abs(d-2.7)),l2=1.-smoothstep(.03,.03+fw,abs(vLoc.z-4.1)),l3=1.-smoothstep(.03,.03+fw,abs(abs(vLoc.x)-6.4));
-  base=mix(base,vec3(.78,.7,.55),max(l1,l3)*us*.85);base=mix(base,vec3(.55,.03,.015),l2*us*.85);}
-else if(mo==12){vec4 q=texture2D(uMur,vec2(vLoc.x/16.+.5,vLoc.y/8.));base=pow(q.rgb,vec3(2.2))*mix(.82,1.08,dt_g);rough=q.a;metal=0.;}
+if(mo==11){vec4 q=texture2D(uSol,vLoc.xz/PAS_SOL);base=pow(q.rgb,vec3(2.2));rough=q.a+(dt_g-.5)*.16;metal=0.;
+TRACE_SOL
+}
+else if(mo==12){vec4 q=texture2D(uMur,vec2(vLoc.x/MUR_L+.5,vLoc.y/MUR_H));base=pow(q.rgb,vec3(2.2))*mix(.82,1.08,dt_g);rough=q.a;metal=0.;}
+else if(mo==13){vec3 o=vLoc-TOILE_O,n=abs(vLn);vec2 k=n.x>.6?vec2(-o.z*sign(vLn.x),o.y):n.y>.6?vec2(o.x,-o.z):vec2(o.x*sign(vLn.z),o.y);vec4 q=texture2D(uToile,k/vec2(TOILE_L,TOILE_H)+.5);base=pow(q.rgb,vec3(2.2))*mix(.86,1.06,dt_g);rough=q.a;metal=0.;}
 #endif
 // la crasse se loge dans les creux
 base*=mix(vec3(.5,.45,.45),vec3(1.),smoothstep(.15,.85,vTeinte.a));
 rough=clamp(rough,.06,1.);diffuseColor.rgb=base;`;
 
-export type Options = { /** Grain, rayures et relief : pas sur un petit téléphone. */ fin: boolean; /** Quatre couleurs propres à l’élève (cheveux, veste, liseré, peau). */ couleurs?: [Color, Color, Color, Color]; /** Décor fixe : sa lumière est cuite, ses grandes surfaces ont leur texture. */ decor?: { /** Reflet du parquet, rendu à part. */ reflet?: { image: { value: unknown }; actif: { value: number }; ecran: { value: unknown } }; sol: { value: Texture | null }; mur: { value: Texture | null }; teinte: { value: Color } } };
+/** Ce qui est propre à un lieu : ses surfaces peintes et leurs tailles. */
+export type Peintures = { sol: { value: Texture | null }; mur: { value: Texture | null }; toile?: { value: Texture | null }; teinte: { value: Color }; /** Côté du motif du sol, en mètres. */ pasSol: number; tailleMur: [number, number]; tailleToile?: [number, number]; origineToile?: [number, number, number]; /** GLSL ajouté sur le sol : marquages, flaques, usure. */ trace?: string; nom: string };
+export type Options = {
+  /** Grain, rayures et relief : pas sur un petit téléphone. */ fin: boolean;
+  /** Quatre couleurs propres à un personnage. Dans l'atelier : `CANAL` de `maille.ts`. */ couleurs?: [Color, Color, Color, Color];
+  /** Décor fixe : sa lumière est cuite, ses grandes surfaces ont leur texture. */ decor?: Peintures & { /** Reflet du sol, rendu à part. */ reflet?: { image: { value: unknown }; actif: { value: number }; ecran: { value: unknown } } };
+  /** Laisse voir à travers : verre, fantôme, encre. 1 : opaque. */ opacite?: number;
+};
+const f1 = (x: number) => x.toFixed(3);
 /** La matière de toutes les pièces sorties de l'atelier. */
 export function matiere(c: Commun, o: Options): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1 }), cols = o.couleurs;
-  m.defines = { ...m.defines, ...(o.fin ? { FIN: 1 } : {}), ...(cols ? { COULEURS: 1 } : {}), ...(o.decor ? { DECOR: 1 } : {}), ...(o.decor?.reflet ? { REFLET: 1 } : {}) };
+  if (o.opacite !== undefined) { m.transparent = true; m.opacity = o.opacite; }
+  const D = o.decor; m.defines = { ...m.defines, ...(o.fin ? { FIN: 1 } : {}), ...(cols ? { COULEURS: 1 } : {}), ...(D ? { DECOR: 1, PAS_SOL: f1(D.pasSol), MUR_L: f1(D.tailleMur[0]), MUR_H: f1(D.tailleMur[1]), TOILE_L: f1(D.tailleToile?.[0] ?? 4), TOILE_H: f1(D.tailleToile?.[1] ?? 4), TOILE_O: `vec3(${(D.origineToile ?? [0, 0, 0]).map(f1).join(",")})` } : {}), ...(o.decor?.reflet ? { REFLET: 1 } : {}) };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uDetail = c.detail; s.uniforms.uLueur = c.lueur; s.uniforms.uTeinteLueur = c.teinteLueur; s.uniforms.uLisere = c.lisere; s.uniforms.uR0d = c.r0d; s.uniforms.uR0c = c.r0c; s.uniforms.uR1d = c.r1d; s.uniforms.uR1c = c.r1c; s.uniforms.uAmb = c.amb; if (o.decor) { s.uniforms.uSol = o.decor.sol; s.uniforms.uMur = o.decor.mur; s.uniforms.uTeinteMur = o.decor.teinte; if (o.decor.reflet) { s.uniforms.uReflet = o.decor.reflet.image; s.uniforms.uRefletOn = o.decor.reflet.actif; s.uniforms.uEcran = o.decor.reflet.ecran; } } s.uniforms.uC0 = { value: cols?.[0] ?? new Color() }; s.uniforms.uC1 = { value: cols?.[1] ?? new Color() }; s.uniforms.uC2 = { value: cols?.[2] ?? new Color() }; s.uniforms.uC3 = { value: cols?.[3] ?? new Color() };
+    s.uniforms.uDetail = c.detail; s.uniforms.uLueur = c.lueur; s.uniforms.uTeinteLueur = c.teinteLueur; s.uniforms.uLisere = c.lisere; s.uniforms.uR0d = c.r0d; s.uniforms.uR0c = c.r0c; s.uniforms.uR1d = c.r1d; s.uniforms.uR1c = c.r1c; s.uniforms.uAmb = c.amb; if (o.decor) { s.uniforms.uSol = o.decor.sol; s.uniforms.uMur = o.decor.mur; s.uniforms.uToile = o.decor.toile ?? { value: null }; s.uniforms.uTeinteMur = o.decor.teinte; if (o.decor.reflet) { s.uniforms.uReflet = o.decor.reflet.image; s.uniforms.uRefletOn = o.decor.reflet.actif; s.uniforms.uEcran = o.decor.reflet.ecran; } } s.uniforms.uC0 = { value: cols?.[0] ?? new Color() }; s.uniforms.uC1 = { value: cols?.[1] ?? new Color() }; s.uniforms.uC2 = { value: cols?.[2] ?? new Color() }; s.uniforms.uC3 = { value: cols?.[3] ?? new Color() };
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${PARS_V}`).replace("#include <begin_vertex>", "#include <begin_vertex>\nvTeinte=teinte;vMat=matiere;vMotif=motif;vLoc=position;vLn=normal;\n#ifdef DECOR\nvec3 lq=lumiere.rgb*lumiere.a;vLum=lq*lq*16.;\n#endif");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vViewPosition;\n" + PARS_F).replace("varying vec3 vViewPosition;\n#include <common>", "#include <common>")
-      .replace("#include <map_fragment>", COULEUR).replace("#include <roughnessmap_fragment>", "float roughnessFactor=rough;").replace("#include <metalnessmap_fragment>", "float metalnessFactor=metal;")
+      .replace("#include <map_fragment>", o.decor ? COULEUR.replace("TRACE_SOL", o.decor.trace ?? "") : COULEUR).replace("#include <roughnessmap_fragment>", "float roughnessFactor=rough;").replace("#include <metalnessmap_fragment>", "float metalnessFactor=metal;")
       .replace("#include <normal_fragment_maps>", o.fin ? "#include <normal_fragment_maps>\nnormal=bosse(normal,hB,.0045);" : "#include <normal_fragment_maps>")
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=mo==7?base*vMat.z*6.*uLueur*uTeinteLueur:vec3(0.);")
       .replace("#include <lights_fragment_begin>", `#include <lights_fragment_begin>
@@ -101,6 +110,6 @@ if(uRefletOn>.5){vec2 ru=gl_FragCoord.xy/uEcran;ru.x=1.-ru.x;ru+=(vec2(dt_g,df.g
     // `vViewPosition` est déjà déclaré par Three plus haut : une seule fois suffit
     const k = s.fragmentShader.indexOf("varying vec3 vViewPosition;"), l = s.fragmentShader.indexOf("varying vec3 vViewPosition;", k + 10); if (l > 0) s.fragmentShader = s.fragmentShader.slice(0, l) + s.fragmentShader.slice(l + "varying vec3 vViewPosition;".length);
   };
-  m.customProgramCacheKey = () => `atelier-${o.fin}-${!!cols}-${!!o.decor}-${!!o.decor?.reflet}`;
+  m.customProgramCacheKey = () => `atelier-${o.fin}-${!!cols}-${D?.nom ?? ""}-${!!D?.reflet}-${o.opacite !== undefined}`;
   return m;
 }

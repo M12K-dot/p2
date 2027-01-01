@@ -1,6 +1,6 @@
 /** Les agents de la classe et leurs affaires, en volume. Mêmes coiffures, masques et vestes que leurs dessins (`../src/furtive/agents.ts`). */
-import { ajoute, allege, boite, boule, bruit, cercle, helice, plaque, pose, roue, rond, sculpte, sdf, tore, tour, tuyau, vide, type Champ, type Maille, type Matiere, type V3 } from "./maille";
-import type { Jeu } from "./paquet";
+import { ajoute, allege, boite, boule, bruit, cercle, helice, plaque, pose, roue, rond, sculpte, sdf, tore, tour, tuyau, vide, type Champ, type Maille, type Matiere, type V3 } from "../maille";
+import type { Jeu } from "../paquet";
 
 /** Couleurs remplacées à l'écran par celles de l'élève. */
 const CHEVEUX = "#0000ff", VESTE = "#0055ff", LISERE = "#00aaff", PEAU = "#00ffff";

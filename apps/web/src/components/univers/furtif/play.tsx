@@ -25,8 +25,9 @@ import { Finish } from "./finish";
 import { Countdown321, Lobby } from "./lobby";
 import { hud, narrate } from "./narration";
 import { Stage, type StageRef } from "./stage";
-import { EcranVolume } from "./volume/ecran";
-import { IMAGES, garde, lisImage, saitVolume, type ImageVoulue } from "./volume/image";
+import { IMAGES, garde, lisImage, saitVolume, type ImageVoulue } from "../volume/image";
+import { EcranFurtif } from "./volume/ecran";
+import { MODES } from "./volume/modes";
 
 type Outcome = { verdict: Verdict; solution: string[]; review: Review };
 const lastTurn = (v: MatchView) => v.log.at(-1)?.turn ?? 0;
@@ -38,9 +39,9 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const [draft, setDraft] = useState<Draft>(() => forced(initial)), [question, setQuestion] = useState(initial.question), [values, setValues] = useState(() => initialValues(initial.question)), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notice, setNotice] = useState<{ tone: "attention" | "erreur"; text: string } | null>(null), [lost, setLost] = useState(false), [leaving, setLeaving] = useState(false), [counting, setCounting] = useState(initial.status === "PLAYING" && initial.turn === 1 && initial.step === "choose");
   const stage = useRef<StageRef>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), ver = useRef(initial.version), polls = useRef(0), sending = useRef(false), was = useRef(initial.status);
-  // La Cible se joue en volume quand l'appareil sait le faire. `null` : pas encore essayé.
-  const [image, setImage] = useState<ImageVoulue>("auto"), [volume, setVolume] = useState<boolean | null>(initial.mode === "la-cible" && initial.status !== "FINISHED" ? null : false), [relit, setRelit] = useState(false);
-  useEffect(() => { if (initial.mode !== "la-cible" || initial.status === "FINISHED") return; const x = lisImage(); setImage(x); setVolume(x !== "dessin" && saitVolume()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Un mode qui a sa scène en volume la montre quand l'appareil sait le faire. `null` : pas encore essayé.
+  const enVolume = !!MODES[initial.mode as FurtiveMode], [image, setImage] = useState<ImageVoulue>("auto"), [volume, setVolume] = useState<boolean | null>(enVolume && initial.status !== "FINISHED" ? null : false), [relit, setRelit] = useState(false);
+  useEffect(() => { if (!enVolume || initial.status === "FINISHED") return; const x = lisImage(); setImage(x); setVolume(x !== "dessin" && saitVolume()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const choisitImage = (x: ImageVoulue) => { garde(x); setImage(x); setVolume(x !== "dessin" && saitVolume()); dialog.current?.close(); };
   const repli = useCallback(() => { setVolume(false); setNotice({ tone: "attention", text: t.volume.back2d }); }, [t]);
 
@@ -136,13 +137,13 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
     <dialog ref={dialog} onClose={() => setLeaving(false)} className="feuille m-auto max-w-sm bg-transparent px-6 py-6 text-encre backdrop:bg-[#120b16]/80">
       <p className="affiche text-3xl">{p.leave}</p><p className="mt-2 leading-snug">{v.access === "SOLO" ? p.leaveSolo : p.leaveSure}</p>
       <div className="mt-5 flex flex-col gap-3"><button type="button" autoFocus className="ticket" onClick={() => dialog.current?.close()}>{p.stay}</button>{v.access === "SOLO" ? <Link href={back} className="ticket jade">{p.pause}</Link> : null}<button type="button" className="ticket encre" disabled={pending} onClick={leave}>{p.yesLeave}</button><span className="sm:hidden self-center"><SoundSwitch /></span></div>
-      {v.mode === "la-cible" && volume !== null ? <fieldset className="mt-5"><legend className="font-bold">{t.volume.image}</legend><select className="mt-1 min-h-11 w-full border-2 border-encre bg-white px-2 font-bold" value={volume ? image : "dessin"} onChange={(e) => choisitImage(e.target.value as ImageVoulue)} aria-label={t.volume.image}>{IMAGES.map((x) => <option key={x} value={x}>{t.volume.levels[x]}</option>)}</select></fieldset> : null}
+      {enVolume && volume !== null ? <fieldset className="mt-5"><legend className="font-bold">{t.volume.image}</legend><select className="mt-1 min-h-11 w-full border-2 border-encre bg-white px-2 font-bold" value={volume ? image : "dessin"} onChange={(e) => choisitImage(e.target.value as ImageVoulue)} aria-label={t.volume.image}>{IMAGES.map((x) => <option key={x} value={x}>{t.volume.levels[x]}</option>)}</select></fieldset> : null}
     </dialog>
   ) : null, perdu = lost ? <p role="status" className="fixed inset-x-0 top-12 z-40 bg-[var(--rouge)] px-4 py-2 text-center font-bold text-[#fff8e8]">{p.lost}</p> : null, signaux = v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null;
 
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><p className="affiche text-4xl">{p.cancelled}</p><Link href={back} className="ticket mt-6">{t.end.other}</Link></main>;
   if (volume === null && v.status === "PLAYING") return <main className="fixed inset-0 bg-[#120b16]" />; // un instant : l'appareil est essayé
-  if (volume && v.status !== "LOBBY") return <><EcranVolume key={image} ref={stage} v={v} head={head} model={model} hold={hold} busy={busy} pending={pending} counting={counting} asking={asking} done={done} draft={draft} image={image} report={report} set={setDraft} fire={(d) => run(() => chooseAction(v.id, v.turn, d))} onCounted={() => setCounting(false)} onLeave={() => setLeaving(true)} onRepli={repli} onEnd={() => setTimeout(() => void poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={alert} signals={signaux} finish={done ? <Finish v={v} volume /> : null} />{perdu}{sortie}</>;
+  if (volume && v.status !== "LOBBY") return <><EcranFurtif key={image} complet={complete(v, draft)} ref={stage} v={v} head={head} model={model} hold={hold} busy={busy} pending={pending} counting={counting} asking={asking} done={done} draft={draft} image={image} report={report} set={setDraft} fire={(d) => run(() => chooseAction(v.id, v.turn, d))} onCounted={() => setCounting(false)} onLeave={() => setLeaving(true)} onRepli={repli} onEnd={() => setTimeout(() => void poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={alert} signals={signaux} finish={done ? <Finish v={v} volume /> : null} />{perdu}{sortie}</>;
   if (done) return <main><Finish v={v} /></main>;
   if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pt-5 pb-14"><Lobby v={v} busy={pending} onStart={() => run(() => startMatchAction(v.id))} onSwitch={() => run(() => switchTeamAction(v.id))} onLeave={leave} onEnd={() => setTimeout(() => void poll(true), 500)} />{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}</main>;
   return (

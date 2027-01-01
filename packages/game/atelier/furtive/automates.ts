@@ -4,9 +4,9 @@
  * Mètres, Y vers le haut, face à +Z. Cinq points faibles, toujours aux mêmes endroits.
  */
 import * as THREE from "three";
-import { ajoute, boite, boule, bruit, cercle, helice, joint, plaque, plie, pose, rond, rot, roue, tore, tour, tuyau, vide, type Maille, type Matiere, type V3 } from "./maille";
-import { allege, sculpte, sdf } from "./maille";
-import type { Jeu } from "./paquet";
+import { ajoute, boite, boule, bruit, cercle, helice, joint, plaque, plie, pose, rond, rot, roue, tore, tour, tuyau, vide, type Maille, type Matiere, type V3 } from "../maille";
+import { allege, sculpte, sdf } from "../maille";
+import type { Jeu } from "../paquet";
 
 export const POINTS: V3[] = [[0, 2.74, 0.36], [-1.06, 1.74, 0.2], [1.06, 1.74, 0.2], [0, 0.52, 0.42], [0, 1.6, 0.36]];
 const J = { jaune: "#f5b400", ocre: "#c98a00", encre: "#1b1620", prune: "#40264a", rouge: "#c9250f", brique: "#8d1d0c", jade: "#0c6b58", fonce: "#084a3d", blanc: "#efe6cf", kraft: "#c39a62", bois: "#a87442", noyer: "#6b4023", laiton: "#c9962e", acier: "#8b8d92", chrome: "#c9ccd2" } as const;

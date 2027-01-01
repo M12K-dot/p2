@@ -7,7 +7,7 @@ const M = {
   vent: ["Vent", "Wind"], brume: ["Brume", "Fog"], partager: ["à partager", "to share"], siassez: ["si {n} réussissent", "if {n} succeed"], quai: ["À quai", "Stays in port"], part: ["Il part !", "It sails!"], hier: ["justes", "right"],
   caravane: ["Caravane", "Caravan"], demain: ["Demain", "Tomorrow"], depot: ["Dépôt", "Store"], lots: ["caisses", "crates"],
   jour: ["Le jour", "Daylight"], outils: ["Outils", "Tools"], dehors: ["Dehors !", "Out!"], corde: ["Corde", "Rope"], ardoise: ["Ardoise", "Slate"],
-  taux: ["Taux", "Rate"], jusqua: ["jusqu'à", "up to"], ferme: ["Fermé", "Closed"], seul: ["Sans banque", "No bank"], prepare: ["Projet prêt", "Project ready"], tonguichet: ["Ton guichet", "Your counter"], comptes: ["Comptes justes", "Books balance"], projet: ["Ton projet", "Your project"],
+  taux: ["Taux", "Rate"], jusqua: ["jusqu'à", "up to"], seul: ["Sans banque", "No bank"], prepare: ["Projet prêt", "Project ready"], tonguichet: ["Ton guichet", "Your counter"], comptes: ["Comptes justes", "Books balance"], projet: ["Ton projet", "Your project"],
   atoi: ["À toi", "Your move"], pendant: ["Pendant ce temps", "Meanwhile"], maison: ["La maison", "The house"], lanterne: ["Lanterne !", "Lantern!"],
   mesbillets: ["Tes billets", "Your notes"], table: ["La table", "The table"], vrai: ["Vrai", "True"], faux: ["Faux", "False"], achetee: ["Achetée", "Bought"], aube: ["L'aube", "Dawn"],
   verrou: ["Verrouillé", "Locked"], million: ["Le million !", "The million!"], retombe: ["Retour au verrou", "Back to the lock"],

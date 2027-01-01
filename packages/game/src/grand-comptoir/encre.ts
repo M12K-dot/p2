@@ -33,8 +33,8 @@ export const pose = (x: number, y: number, body: string, o: { r?: number; s?: nu
 export const grave = (d: string, fill: string, ombre: string, o: { ang?: number; gap?: number; w?: number; c?: string } = {}) => p(d, fill) + p(ombre, tailles(o.ang ?? 45, o.gap ?? 3, o.w ?? 1.1, o.c ?? E.encre));
 
 /** Rosace de guilloche : des cercles ondulés, chacun décalé du précédent, comme au tour à guillocher. */
-export function rosace(cx: number, cy: number, r: number, o: { n?: number; petales?: number; creux?: number; tours?: number; c?: string; w?: number; trou?: number } = {}): string {
-  const { n = 9, petales = 12, creux = 0.13, tours = 0.9, c = E.encre, w = 0.8, trou = 0.32 } = o, pts = Math.max(90, petales * 10); let d = "";
+export function rosace(cx: number, cy: number, r: number, o: { n?: number; petales?: number; creux?: number; tours?: number; c?: string; w?: number; trou?: number; /** Points par pétale : moins, c'est plus léger. */ fin?: number } = {}): string {
+  const { n = 9, petales = 12, creux = 0.13, tours = 0.9, c = E.encre, w = 0.8, trou = 0.32, fin = 10 } = o, pts = Math.max(fin < 10 ? 0 : 90, petales * fin); let d = "";
   for (let k = 0; k < n; k++) {
     const R = r * (trou + ((1 - trou) * (k + 1)) / n), ph = (k / n) * tours * Math.PI * 2;
     for (let i = 0; i <= pts; i++) { const a = (i / pts) * Math.PI * 2, q = R * (1 - creux + creux * Math.sin(petales * a + ph)); d += `${i ? "L" : "M"}${f(cx + Math.cos(a) * q)} ${f(cy + Math.sin(a) * q)}`; }
@@ -42,6 +42,8 @@ export function rosace(cx: number, cy: number, r: number, o: { n?: number; petal
   }
   return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
 }
+/** La même frise en quelques octets, pour les images nombreuses d'une page. */
+export const ondes = (x: number, y: number, w: number, h: number, pas: number, c: string, e = 0.8) => `<path d="${[1, -1, 0.5, -0.5].map((k) => `M${f(x)} ${f(y + h / 2)}q${f(pas / 4)} ${f(k * h)} ${f(pas / 2)} 0${`t${f(pas / 2)} 0`.repeat(Math.max(1, Math.floor((w / pas) * 2) - 1))}`).join("")}" fill="none" stroke="${c}" stroke-width="${e}"/>`;
 /** Frise de guilloche : des ondes entrelacées, dans une bande de `w` sur `h`. */
 export function frise(x: number, y: number, w: number, h: number, o: { n?: number; pas?: number; c?: string; e?: number } = {}): string {
   const { n = 5, pas = 26, c = E.encre, e = 0.8 } = o, step = pas / 8; let d = "";

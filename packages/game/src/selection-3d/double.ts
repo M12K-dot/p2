@@ -36,7 +36,7 @@ export class DoubleScene extends SceneVolume<SceneModel, SoundName, DitSelection
     this.pose(); this.coupe();
   }
   private get w() { return this.m.world as DoubleView; }
-  private athlete(i: number, camp: 0 | 1): Athlete { let a = this.gens.get(i); if (!a) { const s = this.m.seats[i]!; a = new Athlete(this.packs.joueurs, s.look, this.c, this.r.r.fin, i, camp, s.me && this.r.r.niveau !== "legere" ? this.matAura : undefined); a.ombre(true); a.mobile(); this.gens.set(i, a); this.s.add(a.g); } return a; }
+  private athlete(i: number, camp: 0 | 1, joue = true): Athlete { let a = this.gens.get(i); if (!a) { const s = this.m.seats[i]!; a = new Athlete(this.packs.joueurs, s.look, this.c, this.r.r.fin, i, camp, s.me && this.r.r.niveau !== "legere" ? this.matAura : undefined); a.ombre(joue); if (joue) a.mobile(); this.gens.set(i, a); this.s.add(a.g); } return a; }
 
   // ───── mise en place ─────
   /** Le match que l'on voit : le mien, ou celui de deux autres quand je me repose ou que je suis sorti. */
@@ -45,7 +45,7 @@ export class DoubleScene extends SceneVolume<SceneModel, SoundName, DitSelection
     const w = this.w, n = this.match(w); const neuf = !this.paire || !n || this.paire[0] !== n[0] || this.paire[1] !== n[1]; if (neuf) { for (const [i, a] of this.gens) { a.detruit(); this.s.remove(a.g); this.gens.delete(i); } this.public_ = []; this.tirs = [Array(w.shots).fill(-1) as number[], Array(w.shots).fill(-1) as number[]]; this.paire = n; this.duo = [null, null]; }
     if (w.shot === 1 && !neuf) this.tirs = [Array(w.shots).fill(-1) as number[], Array(w.shots).fill(-1) as number[]];
     if (n) { this.duo = [this.athlete(n[0], 0), this.athlete(n[1], 1)]; this.marque = w.score && n[0] === this.m.me ? [...w.score] : [w.players[n[0]]!.goals, w.players[n[1]]!.goals]; } this.tab.ecrit(this.marque[0], this.marque[1], this.tirs);
-    const reste = this.m.seats.filter((x) => w.players[x.i]!.losses < 2 && !n?.includes(x.i)).slice(0, Math.max(0, this.r.r.agents - 4)); if (!this.public_.length) this.public_ = reste.map((x, k) => { const a = this.athlete(x.i, (k % 2) as 0 | 1); a.ombre(false); const s = k % 2 ? 1 : -1, z = -2.9 + Math.floor(k / 2) * 1.5; a.place(V(s * (5.1 + (k % 3) * 0.2), 0, z), s * -1.2); a.vise.set(0, 1.2, -2); a.passe(k % 3 ? "bras" : "debout"); return a; });
+    const reste = this.m.seats.filter((x) => w.players[x.i]!.losses < 2 && !n?.includes(x.i)).slice(0, Math.max(0, this.r.r.agents - 4)); if (!this.public_.length) this.public_ = reste.map((x, k) => { const a = this.athlete(x.i, (k % 2) as 0 | 1, false); const s = k % 2 ? 1 : -1, z = -2.9 + Math.floor(k / 2) * 1.5; a.place(V(s * (5.1 + (k % 3) * 0.2), 0, z), s * -1.2); a.vise.set(0, 1.2, -2); a.passe(k % 3 ? "bras" : "debout"); return a; });
     this.range_(); this.auraVers = 0; this.feu = 0;
   }
   /** Place le tireur derrière le ballon et l'autre dans la cage. `inverse` : l'autre tire, je garde. */
@@ -67,7 +67,7 @@ export class DoubleScene extends SceneVolume<SceneModel, SoundName, DitSelection
     const L = this.large, f = this.champ.bind(this), at = this.accroche, pt = at === null ? V(0, 1.1, BUT) : COINS[at]!;
     if (this.ph === "fin") { const a = this.duo[0]?.g.position ?? V(), q = Math.sin(this.t * 0.25) * 0.45; return this.gagne ? { p: V(a.x + Math.sin(q) * 3.1, 0.75, a.z + Math.cos(q) * 3.1), c: V(a.x, 1.3, a.z), f: f(0.75, 1.25, 3.1) } : { p: V(3.2 + q, 1.5, a.z + 3.4), c: V(a.x + 0.4, 0.95, a.z), f: f(1.1, 1.2, 4.6) }; }
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) { const p = V(pt.x * 0.25 + 0.95, 1.15, POINT + 3.1); return { p, c: V(pt.x * 0.45 - 0.05, 1.12, BUT + 1), f: f(1.95, 1.5, p.z - BUT) }; }
-    const k = this.viseur?.force ?? 0, x = (this.viseur ? pt.x : 0) * 0.14, p = L ? V(0.35 + x, 1.55, 8.3 - k * 0.5) : V(0.1 + x, 2.5, 8.2 - k * 0.6); return { p, c: V(x * 1.5, L ? 1.62 : 0.55, BUT), f: f(L ? 3.3 : 2.5, 3.15, p.z - BUT) * (1 - k * 0.05) };
+    const k = this.viseur?.force ?? 0, x = (this.viseur ? pt.x : 0) * 0.14, p = L ? V(0.35 + x, 1.9, 8.6 - k * 0.5) : V(0.1 + x, 2.3, 8.2 - k * 0.6); return { p, c: V(x * 1.5, L ? 1.25 : 0.0, BUT), f: f(L ? 3.3 : 2.5, 3.5, p.z - BUT) * (1 - k * 0.05) };
   }
 
   // ───── chaque image ─────

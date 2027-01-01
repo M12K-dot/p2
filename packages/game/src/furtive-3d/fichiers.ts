@@ -4,6 +4,6 @@ export const FICHIERS: Record<string, string> = {
   "automate-1": "automate-1.46e95191fb.bin",
   "automate-2": "automate-2.8bb28cc88c.bin",
   "automate-3": "automate-3.70437d8ef1.bin",
-  "eleves": "eleves.395bb729bf.bin",
+  "eleves": "eleves.6d972b0892.bin",
   "gymnase": "gymnase.a848ace257.bin",
 };

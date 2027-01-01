@@ -12,17 +12,26 @@ const aplati = (f: Champ, kx: number, ky: number, kz: number): Champ => (x, y, z
 const crane: Champ = S.union(0.06, S.boule([0, 0.015, -0.008], [0.15, 0.162, 0.162]), S.cone([0, -0.06, 0.045], [0, -0.125, 0.06], 0.085, 0.045), S.miroir(S.boule([0.07, -0.055, 0.06], 0.06)));
 const tete: Champ = S.union(0.018, crane, S.cone([0, -0.02, 0.15], [0, -0.045, 0.168], 0.01, 0.014), S.miroir(S.boule([0.152, -0.025, -0.005], [0.018, 0.036, 0.026])), S.cone([0, -0.08, -0.03], [0, -0.23, -0.035], 0.058, 0.062));
 const enfle = (f: Champ, k: number): Champ => (x, y, z) => f(x, y, z) - k;
-const oeilForme = (sorte: number): Champ => (x0, y) => { const x = Math.abs(x0) - 0.062; if (sorte === 1) return Math.max(Math.abs(x) - 0.036, Math.abs(y - 0.004 - x * 0.12) - 0.008 + Math.abs(x) * 0.1); if (sorte === 3) return Math.max(Math.abs(x) - 0.034, Math.abs(y - 0.016 + x * x * 16) - 0.0085); const a = x * 0.96 + y * 0.28, b = y * 0.96 - x * 0.28; return Math.hypot(a / 0.036, (b - 0.002) / 0.02) * 0.02 - 0.02; };
+const oeilForme = (sorte: number): Champ => (x0, y) => { const x = Math.abs(x0) - 0.062; if (sorte === 1) return Math.max(Math.hypot(x / 0.037, (y - 0.002) / 0.022) * 0.022 - 0.022, y - 0.009 - x * 0.1); if (sorte === 3) return Math.max(Math.abs(x) - 0.034, Math.abs(y - 0.016 + x * x * 16) - 0.0085); const a = x * 0.96 + y * 0.28, b = y * 0.96 - x * 0.28; return Math.hypot(a / 0.037, (b - 0.002) / 0.026) * 0.026 - 0.026; };
 const surVisage = (f2: Champ, e: number): Champ => (x, y, z) => (z < 0.02 ? 1 : Math.max(crane(x, y, z) - e, f2(x, y, z)));
 function visage(): Jeu {
   const t = vide(); ajoute(t, taille(tete, [-0.2, -0.25, -0.2], [0.2, 0.2, 0.22], 0.012, 1100), peau);
-  const bandeau: Champ = (x, y, z) => Math.max(crane(x, y, z) - 0.007, Math.abs(y - 0.004 - z * 0.06) - (z > 0 ? 0.042 : 0.03)); ajoute(t, taille(bandeau, [-0.19, -0.08, -0.2], [0.19, 0.08, 0.2], 0.0085, 900), noir);
+  const bandeau: Champ = (x, y, z) => Math.max(crane(x, y, z) - 0.007, Math.abs(y - 0.004 - z * 0.06) - (z > 0 ? 0.042 : 0.03)); ajoute(t, taille(bandeau, [-0.19, -0.08, -0.2], [0.19, 0.08, 0.2], 0.0085, 900), veste);
   ajoute(t, taille(surVisage((x, y) => Math.max(Math.abs(x) - 0.026, Math.abs(y + 0.105 - x * x * 12) - 0.0042), 0.003), [-0.05, -0.13, 0.05], [0.05, -0.08, 0.16], 0.0048, 90), { c: "#4a1a16", r: 0.6, p: "mat", u: 0 });
   const j: Jeu = { tete: { m: t } }, v = (nom: string, f: Champ, e: number, min: V3, max: V3, pas: number, n: number, mat: Matiere) => { const m = vide(); ajoute(m, taille(surVisage(f, e), min, max, pas, n), mat); j[nom] = { m, avec: [] }; };
-  for (const k of [0, 1, 3]) v(`yeux-${k}`, oeilForme(k), 0.0105, [-0.12, -0.04, 0.05], [0.12, 0.05, 0.19], 0.005, 220, { ...blanc, e: 0.1, p: "lueur" });
+  // des yeux vivants : le blanc, l'iris sombre, et un point de lumière qui ne s'éteint jamais
+  const rondOeil = (cx: number, cy: number, r2: number): Champ => (x0, y) => Math.hypot(Math.abs(x0) - cx, y - cy) - r2;
+  for (const k of [0, 1, 3]) {
+    const m = vide(), pose2 = (f: Champ, e2: number, pas: number, n: number, mat: Matiere) => ajoute(m, taille(surVisage(f, e2), [-0.12, -0.04, 0.05], [0.12, 0.05, 0.19], pas, n), mat);
+    pose2(oeilForme(k), 0.0105, 0.005, 220, { ...blanc, c: k === 3 ? "#f3e6cf" : "#e9dcc6" });
+    if (k !== 3) { const forme = oeilForme(k); pose2((x, y, z) => Math.max(rondOeil(0.058, 0, 0.0165)(x, y, z), forme(x, y, z) + 0.001), 0.0125, 0.0042, 160, { c: "#0c0402", r: 0.8, p: "caoutchouc", u: 0 }); pose2((x0, y) => Math.hypot(x0 - 0.064, y - 0.006) - 0.0052, 0.0145, 0.003, 30, { ...blanc, c: "#ffffff", e: 0.5, p: "lueur" }); pose2((x0, y) => Math.hypot(x0 + 0.052, y - 0.006) - 0.0052, 0.0145, 0.003, 30, { ...blanc, c: "#ffffff", e: 0.5, p: "lueur" }); }
+    j[`yeux-${k}`] = { m, avec: [] };
+  }
+  // le grand sourire de la victoire, posé par-dessus la bouche
+  { const m = vide(), bouche: Champ = (x, y) => Math.max(Math.hypot(x / 0.046, (y + 0.082) / 0.044) * 0.044 - 0.044, y + 0.084 - x * x * 5); ajoute(m, taille(surVisage(bouche, 0.0045), [-0.06, -0.14, 0.04], [0.06, -0.06, 0.17], 0.0045, 160), { c: "#4a1216", r: 0.5, p: "mat", u: 0 }); ajoute(m, taille(surVisage((x, y, z) => Math.max(bouche(x, y, z) + 0.003, -(y + 0.0985 - x * x * 5)), 0.0065), [-0.06, -0.14, 0.04], [0.06, -0.06, 0.17], 0.004, 90), { ...blanc, c: "#efe4d2" }); j.rire = { m, avec: [] }; }
   v("marque-1", (x, y) => Math.max(Math.min(Math.abs(x - 0.088 + y * 0.18) - 0.0045, Math.max(Math.abs(y + 0.07) - 0.004, Math.abs(x - 0.094) - 0.016), Math.max(Math.abs(y + 0.09) - 0.004, Math.abs(x - 0.09) - 0.016)), Math.abs(y + 0.075) - 0.035), 0.004, [0.05, -0.13, 0.03], [0.14, -0.03, 0.16], 0.005, 120, blanc);
   v("marque-2", (x, y) => { const a = Math.abs(x); return Math.max(Math.abs(y + 0.07 - (a - 0.09) * 0.2) - 0.01, Math.abs(a - 0.09) - 0.032 + (y + 0.07) * 0.5); }, 0.004, [-0.15, -0.1, 0.02], [0.15, -0.04, 0.16], 0.006, 160, lisere);
-  v("marque-3", (x, y) => Math.max(Math.abs(y + 0.035 - x * 0.1) - 0.011, Math.abs(x) - 0.03), 0.026, [-0.05, -0.06, 0.1], [0.05, -0.01, 0.21], 0.006, 100, blanc);
+  v("marque-3", (x, y) => Math.max(Math.abs(y + 0.035 - x * 0.1) - 0.011, Math.abs(x) - 0.03), 0.026, [-0.05, -0.06, 0.1], [0.05, -0.01, 0.21], 0.006, 100, { c: "#d8a274", r: 0.8, p: "tissu", u: 0 });
   v("marque-4", (x, y) => Math.abs(x) / 0.02 + Math.abs(y - 0.088) / 0.03 - 1, 0.004, [-0.04, 0.05, 0.08], [0.04, 0.13, 0.18], 0.005, 80, { c: "#ffc61a", r: 0.4, p: "email", u: 0 });
   return j;
 }

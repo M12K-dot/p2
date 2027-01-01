@@ -3,7 +3,7 @@ import type { AgentLook } from "../furtive/agents";
 import { fusionne, type Pieces } from "../trois-d/lire";
 import { matiere, type Commun } from "../trois-d/matiere";
 
-const PEAU = ["#8a5230", "#6b3e26", "#a9683f", "#4f2d1e"], CHEVEUX = ["#2a2233", "#f3ead6", "#d22c14", "#f0762a", "#2c4aa6", "#0e7a64"], VESTE = [["#4a2f54", "#f5b400"], ["#d22c14", "#f3ead6"], ["#0c6b58", "#f5b400"], ["#e9dfc6", "#d22c14"], ["#5b4a63", "#f3ead6"]] as const;
+const PEAU = ["#b06c45", "#8f5a3a", "#cb8c60", "#784a32"], CHEVEUX = ["#2a2233", "#f3ead6", "#d22c14", "#f0762a", "#2c4aa6", "#0e7a64"], VESTE = [["#4a2f54", "#f5b400"], ["#d22c14", "#f3ead6"], ["#0c6b58", "#f5b400"], ["#e9dfc6", "#d22c14"], ["#5b4a63", "#f3ead6"]] as const;
 const Y = new Vector3(0, 1, 0), a = new Vector3(), b = new Vector3(), c = new Vector3(), d = new Vector3(), M = new Matrix4(), Q = new Quaternion();
 /** Fourches de la fronde, dans son repère. */
 export const FOURCHES = [new Vector3(-0.062, 0.166, 0), new Vector3(0.062, 0.166, 0)];
@@ -15,11 +15,11 @@ export type Humeur = "pret" | "tir" | "rate" | "abri" | "terre" | "joie" | "tris
 export class Agent {
   readonly g = new Group(); readonly mat: MeshStandardMaterial; readonly fronde = new Group(); readonly poche = new Group();
   /** Ce qu'il regarde, en coordonnées du monde. */ readonly vise = new Vector3(0, 1.8, 0); tension = 0; /** La fronde remonte devant les yeux quand on vise. */ leve = 0; humeur: Humeur = "pret"; accroupi = 0.5; /** Décalage de respiration. */ readonly phase: number; recul = 0;
-  private t0 = 0; private bassin = new Group(); private tete = new Group(); private torse: Mesh; private br: Mesh[] = []; private av: Mesh[] = []; private cu: Mesh[] = []; private ti: Mesh[] = []; private bande: Mesh[] = []; private mg = new Vector3(); private md = new Vector3(); private geoTete: BufferGeometry; private geoBande = new CylinderGeometry(0.0055, 0.0055, 1, 5, 1); private matBande = new MeshStandardMaterial({ color: 0xb5651d, roughness: 0.7 }); private tangue = 0;
+  private t0 = 0; private bassin = new Group(); private tete = new Group(); private torse: Mesh; private br: Mesh[] = []; private av: Mesh[] = []; private cu: Mesh[] = []; private ti: Mesh[] = []; private bande: Mesh[] = []; private mg = new Vector3(); private md = new Vector3(); private geoTete: BufferGeometry; private geoBande = new CylinderGeometry(0.0055, 0.0055, 1, 5, 1); private matBande = new MeshStandardMaterial({ color: 0xb5651d, roughness: 0.7 }); private tangue = 0; private rire: Mesh;
   constructor(p: Pieces, look: AgentLook, cm: Commun, fin: boolean, readonly i: number) {
     const [v, l] = VESTE[look.outfit % 5]!; this.mat = matiere(cm, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(l), new Color(PEAU[look.skin % 4])] }); this.phase = i * 1.7;
     const G = p.geo, m = (k: string) => new Mesh(G[k]!, this.mat), e = look.eyes % 4, oeil = e === 1 ? 1 : e === 3 ? 3 : 0, mk = look.mark % 5; this.geoTete = fusionne([G.tete!, G[`yeux-${oeil}`]!, ...(mk ? [G[`marque-${mk}`]!] : []), G[`cheveux-${look.hair % 8}`]!]);
-    this.tete.add(new Mesh(this.geoTete, this.mat)); this.torse = m("torse"); this.bassin.add(this.torse, this.tete); this.g.add(this.bassin);
+    this.rire = m("rire"); this.rire.visible = false; this.tete.add(new Mesh(this.geoTete, this.mat), this.rire); this.torse = m("torse"); this.bassin.add(this.torse, this.tete); this.g.add(this.bassin);
     for (const s of [0, 1]) { const x = m("bras"), y = m("avant"), u = m("cuisse"), w = m("tibia"); if (s) y.scale.x = 1; this.br.push(x); this.av.push(y); this.cu.push(u); this.ti.push(w); this.bassin.add(x, y); this.g.add(u, w); }
     this.fronde.add(m("fronde")); this.poche.add(m("poche")); this.bassin.add(this.fronde, this.poche); for (let k = 0; k < 2; k++) { const q = new Mesh(this.geoBande, this.matBande); this.bande.push(q); this.bassin.add(q); }
     this.g.rotation.y = Math.PI;
@@ -30,7 +30,7 @@ export class Agent {
   oeil(v: boolean) { this.tete.visible = this.torse.visible = !v; }
   ombre(v: boolean) { this.g.traverse((o: Object3D) => { if ((o as Mesh).isMesh) { o.castShadow = v; o.receiveShadow = true; } }); }
   couches(n: number) { this.g.traverse((o: Object3D) => o.layers.enable(n)); }
-  passe(h: Humeur) { if (h !== this.humeur) { this.humeur = h; this.t0 = 0; } }
+  passe(h: Humeur) { if (h !== this.humeur) { this.humeur = h; this.t0 = 0; } this.rire.visible = h === "joie"; }
   /** Position de la poche dans le monde : d'où part la boulette. */
   depart(v: Vector3) { return this.poche.getWorldPosition(v); }
   avance(dt: number, t: number) {

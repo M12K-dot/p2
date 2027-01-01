@@ -25,6 +25,10 @@ const EN: Record<string, string> = {
   "age-de-l-etincelle/la-grande-expedition": "The Great Expedition", "age-de-l-etincelle/la-crise-energetique": "The Energy Crisis", "age-de-l-etincelle/la-guerre-des-inventions": "The War of Inventions",
   "age-de-l-etincelle/la-revolution-scientifique": "The Scientific Revolution", "age-de-l-etincelle/la-grande-invention": "The Great Invention", "age-de-l-etincelle/la-chaine-de-production": "The Production Line",
   "age-de-l-etincelle/le-commerce-des-civilisations": "The Trade of Civilisations", "age-de-l-etincelle/le-conseil-scientifique": "The Scientific Council", "age-de-l-etincelle/la-catastrophe": "The Catastrophe", "age-de-l-etincelle/l-industrialisation": "Industrialisation", "age-de-l-etincelle/le-marche-des-inventions": "The Market of Inventions", "age-de-l-etincelle/la-civilisation-ultime": "The Ultimate Civilisation",
+  "academie-des-sceaux": "The Academy of Seals",
+  "academie-des-sceaux/exorcisme": "Exorcism", "academie-des-sceaux/tournoi-des-ecoles": "Tournament of Schools", "academie-des-sceaux/missions-d-exorcisme": "Exorcism Missions", "academie-des-sceaux/techniques-maudites": "Cursed Techniques", "academie-des-sceaux/domaine-absolu": "Absolute Domain",
+  "academie-des-sceaux/combat-des-fleaux": "Battle of the Plagues", "academie-des-sceaux/reliques-maudites": "Cursed Relics", "academie-des-sceaux/eclair-noir": "Black Lightning", "academie-des-sceaux/transfiguration": "Transfiguration", "academie-des-sceaux/la-nuit-des-breches": "The Night of Breaches",
+  "academie-des-sceaux/echange-entre-ecoles": "School Exchange", "academie-des-sceaux/entrainement-des-exorcistes": "Exorcist Training", "academie-des-sceaux/chasse-aux-fleaux": "Plague Hunt", "academie-des-sceaux/les-vingt-fragments": "The Twenty Fragments", "academie-des-sceaux/la-loi-des-barrieres": "The Law of Barriers",
   ...cartes.CARTES_EN,
 };
 export const REWARDS = { base: 15, win: 35, star: 10 };

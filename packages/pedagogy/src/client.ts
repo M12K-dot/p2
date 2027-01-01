@@ -35,5 +35,6 @@ export * as ombres from "./univers/bureau-des-ombres/client";
 // L'Âge de l'Étincelle : les vues seulement, les règles restent sur le serveur.
 export { chantierDe, type Cite } from "./univers/age-de-l-etincelle/etages";
 export type { CatastropheView, ChaineView, CivilisationView, CommerceView, ConseilView, EnergieView, EtincelleMode, GrandeInventionView, IndustrieView, MarcheView, RevolutionView, ExpeditionView, InventionsView, LaboratoireView, RenaissanceView, RessourcesView } from "./univers";
+export * as sceaux from "./univers/academie-des-sceaux/client";
 // Les Cent Cartes : la forme des vues et des défis, sans aucun moteur.
 export * as cartes from "./univers/cent-cartes/client";

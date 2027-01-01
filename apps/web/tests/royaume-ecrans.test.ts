@@ -95,7 +95,7 @@ describe.each(MODES)("%s à l'écran", (mode) => {
   }, 120_000);
   it("en anglais, au salon puis en jeu, sans un mot de français des textes de l'univers", async () => {
     S.who = u.ben!; S.lang = "en"; const id = await U.createMatch(S.who, { universe: "royaume-des-regles", mode, access: "CODE", basket: {}, config: { short: true, seconds: 90 } }, at(7200), "en"), v = (await U.matchView(S.who, id, { now: at(), lang: "en" }))!, s = await mount(v, "en");
-    expect(v.status).toBe("LOBBY"); expect(s.text()).toContain(v.code!); const start = s.box.all((n) => n.nodeName === "BUTTON" && cls(n).includes("r-touche") && cls(n).includes("grand"))[0]; expect(start, s.text()).toBeTruthy(); await s.click(start!); await settle(60);
-    const gate = s.box.all((n) => cls(n).includes("fixed inset-0 z-50"))[0]; expect(gate, s.text()).toBeTruthy(); await s.click(gate!); expect(s.one("data-valider")).toBeTruthy(); expect(s.text()).not.toMatch(/Valider|Touche le|Manche|undefined/); expect(s.errors).toEqual([]); await s.end(); await U.leaveMatch(S.who, id, at());
+    expect(v.status).toBe("LOBBY"); expect(s.text()).toContain(v.code!); const start = s.box.all((n) => n.nodeName === "BUTTON" && cls(n).includes("r-touche") && cls(n).includes("grand"))[0]; expect(start, s.text()).toBeTruthy(); await s.click(start!); const porte = () => s.box.all((n) => cls(n).includes("fixed inset-0 z-50"))[0]; for (let k = 0; k < 60 && !porte(); k++) await settle(60); // la machine peut être chargée
+    const gate = porte(); expect(gate, s.text()).toBeTruthy(); await s.click(gate!); expect(s.one("data-valider")).toBeTruthy(); expect(s.text()).not.toMatch(/Valider|Touche le|Manche|undefined/); expect(s.errors).toEqual([]); await s.end(); await U.leaveMatch(S.who, id, at());
   }, 60_000);
 });

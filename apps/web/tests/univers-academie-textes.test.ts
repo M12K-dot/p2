@@ -27,6 +27,8 @@ describe.each(KEYS)("%s", (key) => {
         const v = { mode, me: 0, variant: "x", teams: e.teams, seats: seats.map((x, i) => ({ i, short: `Nom${i}`, team: x.team })), subjects: {}, world: e.view(s, 0) } as unknown as MatchView;
         for (const ev of out.events) if (!t.ev[mode]?.[ev.k]) missing.add(ev.k);
         for (const l of [...narrate(v, out.events as never, t), ...hud(v, t)]) expect(l).not.toMatch(/undefined|NaN|\{|\}|^\s|: $|\bnull\b/);
+        // l'élève se reconnaît : « (toi) » suit son nom, et jamais celui d'un autre
+        for (const l of narrate(v, out.events as never, t)) { expect(l).not.toMatch(t === academieFr ? /Nom0(?! \(toi\))/ : /Nom0(?! \(you\))/); expect(l).not.toMatch(/Nom(?:[1-9]\d*) \((?:toi|you)\)/); }
         end = out.outcome;
       }
       expect(end).not.toBeNull(); reasons.add(end!.reason);

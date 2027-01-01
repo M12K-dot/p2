@@ -30,9 +30,9 @@ function cible(v: MatchView, x: Ev, t: AcademieText): string {
 export const clairiere = (k: number) => `${"ABCD"[Math.floor(k / 5)] ?? ""}${(k % 5) + 1}`;
 /** Un événement, son lieu s'il en a un, et ce qu'il change. */
 export const alerte = (t: AcademieText, k: string, ou: string) => { const e = t.loi.evenements[k]; return e ? `${e[0]}${k === "maree" || k === "offrande" ? `, ${ou}` : ""}. ${e[1]}` : ""; };
-/** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. */
+/** Raconte la manche en phrases : pour lire ce que la scène montre, et pour ceux qui ne la voient pas. L'élève y est nommé avec « (toi) ». */
 export function narrate(v: MatchView, events: Ev[], t: AcademieText): string[] {
-  const name = (i?: number) => (i === undefined ? "" : (v.seats[i]?.short ?? "")), said = t.ev[v.mode] ?? {};
+  const name = (i?: number) => (i === undefined ? "" : `${v.seats[i]?.short ?? ""}${i === v.me ? ` (${t.play.you.toLowerCase()})` : ""}`), said = t.ev[v.mode] ?? {};
   const mien = (x: Ev) => (x.k === "retenue" ? 1 : v.me !== null && x.s === v.me && MANQUES.has(x.k) ? 0 : 2), all = [...events].sort((a, b) => mien(a) - mien(b)).flatMap((x) => { const s = x.k === "retenue" ? t.held : said[x.k]; if (!s) return []; const w = x.k === "nomme" ? (t.act.foret.beasts[Number(x.x)] ?? "") : (x.x ?? ""); return [{ x, l: dire(s, { a: name(x.s), b: name(x.o), n: x.n ?? 0, t: cible(v, x, t), x: (v.mode === "la-loi-des-barrieres" ? (x.k === "evenement" ? alerte(t, w, cible(v, x, t)) : (t.loi.lois[w]?.[0] ?? w)) : t.act.techs[w]?.[0] ?? t.act.laws[w]?.[0] ?? t.act.relics[w]?.[0] ?? t.act.forms[w] ?? (w === "frappe" ? t.act.simple : w)).replace(/^\S/, (c) => (x.k === "evenement" ? c : c.toLowerCase())) }).replace(/^\S/, (c) => c.toUpperCase()) }]; });
   if (all.length <= 9) return all.map((r) => r.l);
   // à beaucoup, dix fois « X frappe » n'apprend rien : on garde ce qui change la partie, puis le joueur

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Countdown } from "@/components/arena/countdown";
 import { ActionBar } from "@/components/learning/action-bar";
 import { CorrectionView, Mark, reviewedOf } from "@/components/learning/correction";
@@ -8,6 +8,7 @@ import { HintButton, HintList } from "@/components/learning/hints";
 import { QuestionFields, QuestionText } from "@/components/learning/question-fields";
 import { Alert } from "@/components/ui/card";
 import { useT } from "@/i18n/client";
+import { useU } from "@/i18n/univers-client";
 import { cn } from "@/lib/cn";
 import { showCorrection } from "@/lib/show-correction";
 import type { MatchView } from "@/server/univers/service";
@@ -20,15 +21,34 @@ import { usePartie, type Partie } from "./partie";
 import { hud } from "./recit";
 import { Compte, Salle } from "./salle";
 import { Stage } from "./stage";
+import { IMAGES, garde, lisImage, saitVolume, type ImageVoulue } from "../volume/image";
+import { EcranRoyaume } from "./volume/ecran";
+import { MODES } from "./volume/modes";
 
 /** Une partie, de l'attente autour du plateau au dernier coup : la scène, et le panneau où l'on décide. */
 export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const g = usePartie(initial, back), { r, v } = g, p = r.play, [leaving, setLeaving] = useState(false), dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { document.title = `${initial.modeName} | ${r.name}`; }, [initial.modeName, r.name]);
   useEffect(() => { if (leaving) dialog.current?.showModal(); }, [leaving]);
+  // Un mode qui a sa scène en volume la montre quand l'appareil sait le faire. `null` : pas encore essayé.
+  const tv = useU().f.volume, enVolume = !!MODES[initial.mode], [image, setImage] = useState<ImageVoulue>("auto"), [volume, setVolume] = useState<boolean | null>(enVolume && initial.status !== "FINISHED" ? null : false), [relit, setRelit] = useState(false), { outcome, next, avertit } = g;
+  const essaie = (x: ImageVoulue) => { setImage(x); setVolume(x !== "dessin" && saitVolume()); }, repli = useCallback(() => { setVolume(false); avertit({ tone: "attention", text: tv.back2d }); }, [avertit, tv]);
+  useEffect(() => { if (enVolume && initial.status !== "FINISHED") essaie(lisImage()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // en volume, une réponse entièrement juste laisse vite la place au coup ; une erreur garde sa correction
+  const file = !!volume && !!outcome?.verdict.correct && !relit;
+  useEffect(() => { if (!outcome) { setRelit(false); return; } if (file) { const id = setTimeout(next, 1100); return () => clearTimeout(id); } }, [outcome, file]); // eslint-disable-line react-hooks/exhaustive-deps
   const alert = g.notice ? <Alert tone={g.notice.tone}>{g.notice.text}</Alert> : null;
 
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-3xl">{p.cancelled}</h1><Link href={back} className="r-bois r-touche mt-6">{r.end.other}</Link></main>;
+  const perdu = g.lost ? <p role="status" className="fixed inset-x-0 top-14 z-40 bg-[var(--cerise)] px-4 py-2 text-center font-bold text-white">{p.lost}</p> : null, sortie = leaving ? (
+    <dialog ref={dialog} onClose={() => setLeaving(false)} className="m-auto max-w-sm bg-transparent p-3 backdrop:bg-[#1f0d3d]/80">
+      <div className="r-bois px-6 py-6"><h2 className="text-2xl">{p.leave}</h2><p className="mt-2 leading-snug">{v.access === "SOLO" ? p.leaveSolo : p.leaveSure}</p>
+        <div className="mt-5 grid gap-2.5"><button type="button" autoFocus className="r-bois r-touche" onClick={() => dialog.current?.close()}>{p.stay}</button>{v.access === "SOLO" ? <Link href={back} className="r-bois r-touche violet">{p.pause}</Link> : null}<button type="button" className="r-bois r-touche rose" disabled={g.pending} onClick={g.leave}>{p.yesLeave}</button><span className="justify-self-center sm:hidden"><SoundSwitch /></span></div>
+        {enVolume && volume !== null ? <label className="mt-4 block font-bold">{tv.image}<select className="mt-1 min-h-11 w-full border-2 border-encre bg-white px-2 font-bold" value={volume ? image : "dessin"} onChange={(e) => { const x = e.target.value as ImageVoulue; garde(x); essaie(x); dialog.current?.close(); }}>{IMAGES.map((x) => <option key={x} value={x}>{tv.levels[x]}</option>)}</select></label> : null}</div>
+    </dialog>
+  ) : null;
+  if (volume === null && v.status === "PLAYING") return <main className="fixed inset-0 bg-[var(--ciel)]" />; // un instant : l'appareil est essayé
+  if (volume && v.status !== "LOBBY") return <><EcranRoyaume key={image} g={g} image={image} onLeave={() => setLeaving(true)} onRepli={repli} alert={alert} signals={v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={g.signal} busy={g.pending} r={r} /> : null} sheet={g.asking ? <Asked g={g} alert={alert} volume file={file} relit={() => setRelit(true)} /> : null} finish={g.done ? <Cloture v={v} volume /> : null} />{perdu}{sortie}</>;
   if (g.done) return <main><Cloture v={v} /></main>;
   if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pt-6 pb-14"><Salle v={v} busy={g.pending} onStart={g.start} onSwitch={g.swap} onLeave={g.leave} onEnd={() => setTimeout(() => void g.poll(true), 500)} />{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}</main>;
   return (
@@ -53,18 +73,13 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
               {v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={g.signal} busy={g.pending} r={r} /> : null}
               {g.report.length ? <details><summary className="r-lien cursor-pointer">{p.report}</summary><ul className="space-y-1">{g.report.map((x, i) => <li key={i} className="leading-snug">{x}</li>)}</ul></details> : null}
               {v.until && v.step === "choose" ? <p className="text-sm">{p.hurry}</p> : null}
-              {v.step === "choose" ? <div className="sticky bottom-0 z-10 -mx-4 bg-[var(--ivoire)] px-4 pt-2 pb-[max(0.7rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6"><button type="button" data-valider className="r-bois r-touche rose grand w-full" disabled={g.pending || !complete(v, g.draft)} aria-busy={g.pending} onClick={g.confirm}>{p.confirm}</button></div> : <div className="h-6" />}
+              {v.step === "choose" ? <div className="sticky bottom-0 z-10 -mx-4 bg-[var(--ivoire)] px-4 pt-2 pb-[max(0.7rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6"><button type="button" data-valider className="r-bois r-touche rose grand w-full" disabled={g.pending || !complete(v, g.draft)} aria-busy={g.pending} onClick={() => g.confirm()}>{p.confirm}</button></div> : <div className="h-6" />}
             </div>
           )}
         </div>
       </div>
-      {g.lost ? <p role="status" className="fixed inset-x-0 top-14 z-40 bg-[var(--cerise)] px-4 py-2 text-center font-bold text-white">{p.lost}</p> : null}
-      {leaving ? (
-        <dialog ref={dialog} onClose={() => setLeaving(false)} className="m-auto max-w-sm bg-transparent p-3 backdrop:bg-[#1f0d3d]/80">
-          <div className="r-bois px-6 py-6"><h2 className="text-2xl">{p.leave}</h2><p className="mt-2 leading-snug">{v.access === "SOLO" ? p.leaveSolo : p.leaveSure}</p>
-            <div className="mt-5 grid gap-2.5"><button type="button" autoFocus className="r-bois r-touche" onClick={() => dialog.current?.close()}>{p.stay}</button>{v.access === "SOLO" ? <Link href={back} className="r-bois r-touche violet">{p.pause}</Link> : null}<button type="button" className="r-bois r-touche rose" disabled={g.pending} onClick={g.leave}>{p.yesLeave}</button><span className="justify-self-center sm:hidden"><SoundSwitch /></span></div></div>
-        </dialog>
-      ) : null}
+      {perdu}
+      {sortie}
     </main>
   );
 }
@@ -77,24 +92,24 @@ function Waiting({ v, g }: { v: MatchView; g: Partie }) {
     <ul className="mt-2 flex flex-wrap gap-1">{v.seats.map((s) => <li key={s.i} className={cn("w-12 text-center text-[0.7rem] leading-tight font-bold transition-opacity", s.ready ? "" : "opacity-35")}><Pion look={s.look} team={v.teams ? s.team : undefined} /><span className="block truncate">{s.me ? p.you : s.short}</span></li>)}</ul></div>;
 }
 /** La question du cours. Plein écran sur téléphone : rien ne distrait pendant qu'on réfléchit. */
-function Asked({ g, alert }: { g: Partie; alert: React.ReactNode }) {
-  const { r, question: q, outcome: o } = g, p = r.play, all = useT(), sheet = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null);
+function Asked({ g, alert, volume, file, relit }: { g: Partie; alert: React.ReactNode; /** Dans la feuille d'un jeu en volume. */ volume?: boolean; /** La réponse est juste : la scène reprend toute seule, sauf si on demande à relire. */ file?: boolean; relit?: () => void }) {
+  const { r, question: q, outcome: o } = g, p = r.play, all = useT(), see = useU().f.volume.see, sheet = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null);
   useEffect(() => { sheet.current?.scrollTo({ top: 0 }); }, []);
-  useEffect(() => { if (o) showCorrection(panel.current, after.current, o.review); }, [o]);
+  useEffect(() => { if (!o || file) return; if (!volume) { showCorrection(panel.current, after.current, o.review); return; } const f = after.current?.closest(".fiche"); f?.scrollTo({ top: f.scrollTop + after.current!.getBoundingClientRect().top - f.getBoundingClientRect().top - 14, behavior: "smooth" }); }, [o, file, volume]);
   if (!q) return null;
   const good = !!o && o.verdict.score >= 0.6;
   return (
-    <div ref={sheet} className="r-pose fixed inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--ivoire)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
+    <div ref={sheet} className={volume ? "flex min-h-full flex-1 flex-col" : "r-pose fixed inset-x-0 top-14 bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--ivoire)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible"}>
       <p className="text-sm font-bold text-encre-3">{p.answer}</p>
       <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
         <QuestionText q={q} />
         <form id="repondre" className="mt-4 space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); g.send(); }}><QuestionFields key={g.stamp} q={q} values={g.values} onChange={g.setValues} disabled={g.pending || !!o} reviewed={reviewedOf(o?.verdict, o?.review)} />{alert}</form>
         <HintList hints={q.hints} shown={g.hints} note={all.games.hintNote} />
       </div>
-      {o ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={q.layout === "pairs" || q.layout === "memory"} verdict={o.verdict} solution={o.solution} review={o.review} partLabels={q.parts ? Object.fromEntries(q.parts.map((x) => [x.id, x.label])) : undefined} /></div> : null}
+      {o && !file ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={q.layout === "pairs" || q.layout === "memory"} verdict={o.verdict} solution={o.solution} review={o.review} partLabels={q.parts ? Object.fromEntries(q.parts.map((x) => [x.id, x.label])) : undefined} /></div> : null}
       <div className="mt-auto" />
       <ActionBar tone={!o ? "libre" : o.verdict.correct ? "juste" : o.verdict.score > 0 ? "presque" : "faux"} tabs={false}>
-        {o ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={o.verdict.correct} score={o.verdict.score} size={32} /><b className="r-titre text-xl">{good ? p.ok : o.verdict.score > 0 ? p.half : p.ko}</b></span><button type="button" data-suite className="r-bois r-touche rose" onClick={g.next}>{g.behind ? p.seeRound : p.goOn}</button></>
+        {o ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={o.verdict.correct} score={o.verdict.score} size={32} /><b className="r-titre text-xl">{good ? p.ok : o.verdict.score > 0 ? p.half : p.ko}</b></span><button type="button" data-suite className="r-bois r-touche rose" onClick={file ? relit : g.next}>{file ? see : g.behind ? p.seeRound : p.goOn}</button></>
           : <><button type="submit" form="repondre" className="r-bois r-touche rose max-sm:flex-1" disabled={g.pending} aria-busy={g.pending}>{g.pending ? p.judging : p.send}</button><HintButton used={g.hints} total={q.hints.length} onClick={g.hint} disabled={g.pending} /></>}
       </ActionBar>
     </div>

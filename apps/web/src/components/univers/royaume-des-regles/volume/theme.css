@@ -1,0 +1,20 @@
+/* Le Royaume des Règles en volume : des planches de bois laqué posées devant une cour en plein jour. */
+.volume.royaume-volume {
+  --v-nuit: #3a1473; --v-clair: #fff6e6; --v-encre: #1f0d3d; --v-vif: #c22a63; --v-accent: #ffe14a; --v-alerte: #ff7a2f; --v-aide: #7fe3cf; --v-perdu: #ffe14a; --v-fiche: #fff6e6; --v-fiche-encre: #1f0d3d; --v-lettres: var(--font-display); --v-etroit: 96%; --v-gras: 800; --v-attente: repeating-linear-gradient(112deg, transparent 0 4.5rem, rgb(255 255 255 / 0.2) 4.5rem 9rem), #ff9ec4;
+  --v-bord-fiche: polygon(0 0.9rem, 0.9rem 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% 100%, 0 100%); --v-bord-fiche-cote: polygon(0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%, 0 calc(100% - 0.9rem), 0 0.9rem); --v-bord-nom: polygon(0.3rem 0, calc(100% - 0.3rem) 0, 100% 0.3rem, 100% calc(100% - 0.3rem), calc(100% - 0.3rem) 100%, 0.3rem 100%, 0 calc(100% - 0.3rem), 0 0.3rem); --v-bord-vie: var(--v-bord-nom);
+}
+/* En plein jour, pas de voile : juste de quoi lire, en haut et en bas. */
+.royaume-volume .ombre-h { height: 6.5rem; background: linear-gradient(rgb(58 20 115 / 0.72), rgb(58 20 115 / 0.34) 55%, transparent); } .royaume-volume .ombre-b { height: 9rem; background: linear-gradient(transparent, rgb(58 20 115 / 0.5)); }
+.royaume-volume .gestes { cursor: grab; } .royaume-volume .gestes:active { cursor: grabbing; } .royaume-volume .gestes[data-off] { cursor: default; }
+.royaume-volume .commande { padding: 0.7rem 1rem 0.55rem; }
+.royaume-volume .attente { justify-content: center; color: var(--v-encre); } .royaume-volume .attente .vie { --v-encre: #1f0d3d; }
+/* Une case visée : un carré couché sur le damier est déjà dans la scène ; l'anneau ne sert qu'au clavier. */
+.royaume-volume .point[data-discret] .anneau { opacity: 0 !important; } .royaume-volume .point[data-discret]:focus-visible .anneau { opacity: 1 !important; }
+.royaume-volume .point[data-zone]:not([data-discret]) .anneau { opacity: 0; } .royaume-volume .point[data-zone]:not([data-discret]):focus-visible .anneau { opacity: 1; }
+.royaume-volume .dit { text-shadow: 0 0.05em 0 var(--v-cote, #8a1743), 0 0.09em 0 var(--v-cote, #8a1743), 0 0.13em 0 var(--v-cote, #8a1743); } .royaume-volume .dit.rate b { clip-path: var(--v-bord-nom); }
+.royaume-volume .dit.lanternes { font-size: clamp(3rem, 15vw, 5.4rem); color: var(--v-accent); --v-cote: #7a4a00; animation-duration: 1.35s; } .royaume-volume .dit.trouve { font-size: clamp(2.6rem, 12.5vw, 5rem); color: var(--v-accent); --v-cote: #8a1743; animation-duration: 1.9s; }
+.royaume-volume .dit.brume { font-size: clamp(2.2rem, 10vw, 3.6rem); --v-cote: #4b1d8f; animation-duration: 1.4s; } .royaume-volume .dit.sien { font-size: 1.3rem; --v-cote: #1f0d3d; animation-duration: 1.9s; } .royaume-volume .compte { text-shadow: 0 0.03em 0 #c22a63, 0 0.06em 0 #c22a63, 0 0.09em 0 #c22a63; }
+.royaume-carnet { width: min(94vw, 34rem); max-height: 84dvh; margin: auto; padding: 0.3rem 0.3rem 0.7rem; background: transparent; color: #1f0d3d; } .royaume-carnet::backdrop { background: rgb(31 13 61 / 0.62); }
+.royaume-mini { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 8.5rem; padding: 4px; background: #c22a63; } .royaume-mini i { display: grid; place-items: center; aspect-ratio: 1; padding: 2px; background: #fbe8cb; } .royaume-mini i:nth-child(8n + 2), .royaume-mini i:nth-child(8n + 4), .royaume-mini i:nth-child(8n + 5), .royaume-mini i:nth-child(8n + 7) { background: #cdb6f5; } .royaume-mini svg { width: 100%; height: auto; display: block; }
+/* Sur un grand écran, la planche se range à gauche : le damier et les trois coussins restent libres. */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .royaume-volume .bas { right: auto; left: 0.75rem; width: min(27vw, 24rem); margin: 0; } .royaume-volume .ombre-b { display: none; } }

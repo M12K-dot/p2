@@ -1,0 +1,25 @@
+import type { ReactNode } from "react";
+import type { DitRoyaume, MODES_3D } from "@p2/game/src/royaume-3d/types";
+import type { RegleSound } from "@p2/game/src/royaume-des-regles/types";
+import type { SorteGeste } from "@p2/game/src/trois-d/gestes";
+import type { RoyaumeTexte } from "@/i18n/royaume";
+import type { MatchView } from "@/server/univers/service";
+import type { PointVu } from "../../volume/salle";
+import type { Draft } from "../choix";
+import { inconnu } from "./inconnu";
+
+/** Ce qu'un mode lit pour écrire son écran. */
+export type Ecrit = { v: MatchView; /** La partie telle qu'elle était avant la manche racontée. */ head: MatchView; d: Draft; r: RoyaumeTexte; /** Nom court d'une matière. */ sujet: (code: string) => string; /** Matière et chapitre en toutes lettres. */ lecon: (x: { subject: string; topic: string }) => string; nom: (i: number) => string; souris: boolean };
+/**
+ * Un mode du Royaume joué en volume : ce que la page écrit autour de sa scène. Les points sont dans le même ordre que
+ * `places()` de la scène ; un point sans choix est un nom, pas un bouton.
+ */
+export type ModeVolume = {
+  /** Un seul geste, ou un par moment de la partie. */ geste: SorteGeste | ((c: Ecrit) => SorteGeste); sonGeste?: RegleSound; points(c: Ecrit): (PointVu & { choix: Draft })[];
+  /** Un objet posé : le choix que cela fait, ou null si cet objet ne va pas là. */ glisse?(at: number, de: number | null, c: Ecrit): Draft;
+  /** Le choix en cours, en mots ; null : rien n'est choisi. */ choisi(c: Ecrit): { titre: string; sous?: string; note?: string } | null; /** Ce qu'on invite à faire, tant que le choix n'est pas complet. */ invite?(c: Ecrit): string; /** Le mot du grand bouton. */ bouton(c: Ecrit): string;
+  /** Ce qui surgit dans la salle. Sans réponse : le mot commun. */ dire?(a: { sorte: DitRoyaume; n?: number; qui?: number }, c: Ecrit): string | undefined;
+  /** Dans le carnet, après ce que la partie a déjà appris. */ carnet?(c: Ecrit): ReactNode;
+};
+/** Les modes du Royaume qui se jouent en volume : la même liste que le catalogue des scènes, le type l'impose. */
+export const MODES: Partial<Record<string, ModeVolume>> = { "le-jeu-inconnu": inconnu } satisfies Record<(typeof MODES_3D)[number], ModeVolume>;

@@ -1,0 +1,61 @@
+import type { Look } from "@p2/pedagogy/client";
+import { Color, Group, Mesh, type MeshStandardMaterial } from "three";
+import type { Pieces } from "../trois-d/lire";
+import { matiere, type Commun } from "../trois-d/matiere";
+import { Personnage, type Posture, type Squelette } from "../trois-d/personnage";
+
+/** Plus petit et plus rond qu'un élève d'un autre univers : la tête fait le quart de la taille. */
+const COUR: Squelette = { hanche: 0.6, epaule: [0.158, 0.262], cou: 0.535, bras: 0.19, avant: 0.24, cuisse: 0.27, tibia: 0.262, ecart: 0.072, cheville: 0.09 };
+const PEAU = ["#9c5c37", "#77442c", "#b57146", "#804b30", "#6e3d28", "#c4875a", "#8b5433", "#dca678"], CHEVEUX = ["#1b1220", "#3a1d12", "#6e2f14", "#c77d24", "#8e1f45", "#0b4a50"];
+/** Habit et parement : deux jeux par coupe, pour que deux voisins ne se ressemblent pas. */
+const HABITS: [string, string][][] = [[["#d92f6b", "#f6ead4"], ["#00908e", "#ffd630"]], [["#4a1f96", "#ffc928"], ["#e5531a", "#f6ead4"]], [["#00706f", "#ffb3cf"], ["#5a2aa3", "#5fd8bf"]], [["#f0a81c", "#a81d52"], ["#5fbfae", "#4a1f96"]], [["#f2e6cf", "#c2315f"], ["#c2315f", "#ffd630"]]];
+/** Coupe de chaque habit : bras, avant-bras, jambes ou jupe. */
+const COUPE = [{ bras: 0, avant: 0, jupe: 0 }, { bras: 1, avant: 1, jambe: 0 }, { bras: 0, avant: 0, jambe: 1 }, { bras: 1, avant: 1, jambe: 1 }, { bras: 2, avant: 2, jupe: 4 }] as const;
+export type Humeur = "calme" | "joie" | "oh" | "moue";
+
+const s = Math.sin, doux = (k: number) => { const t = Math.max(0, Math.min(1, k)); return t * t * (3 - 2 * t); };
+/** La cour est raide : on se tient droit, on salue, on désigne. Chacun fête à sa façon. */
+const MANIERES: Record<string, Posture> = {
+  droit: (o, { q, phase }) => { o.tangue = 0; o.suit = 0.12; o.coudes = 0.9; o.mg.set(-0.07, 0.07, 0.17); o.md.set(0.07, 0.085 + s(q * 0.8 + phase) * 0.004, 0.185); },
+  /** Un sceptre tenu droit, à côté de soi. */
+  sceptre: (o, { q }) => { o.tangue = -0.02; o.suit = 0.12; o.coudes = 0.9; o.mg.set(-0.16, 0.02, 0.1); o.md.set(0.27, 0.14 + s(q * 0.9) * 0.005, 0.13); },
+  mains: (o) => { o.tangue = -0.03; o.suit = 0.15; o.coudes = 1.1; o.mg.set(-0.2, 0.01, 0.07); o.md.set(0.2, 0.01, 0.07); },
+  /** Salut : le buste plonge d'un bloc, une main sur le cœur, l'autre s'ouvre. */
+  salut: (o, { q }) => { const k = doux(q / 0.35) * (1 - doux((q - 1.15) / 0.5)); o.suit = 0; o.tangue = 0.78 * k; o.acc = 0.16 * k; o.tete = [0.28 * k, 0, 0]; o.coudes = 0.9; o.md.set(0.03, 0.2, 0.15); o.mg.set(-0.22 - 0.2 * k, 0.02 + 0.12 * k, 0.05 - 0.12 * k); },
+  /** Il porte une pièce devant lui, à deux mains. */
+  porte: (o, { q }) => { o.suit = 0.2; o.tangue = -0.04; o.coudes = 0.8; o.mg.set(-0.11, 0.17 + s(q * 2) * 0.004, 0.27); o.md.set(0.11, 0.17 + s(q * 2) * 0.004, 0.27); },
+  /** La main se lève d'un coup, puis désigne la case. */
+  ordonne: (o, { q, haut }) => { const k = doux(q / 0.32), v = doux((q - 0.45) / 0.22); o.vif = true; o.suit = 0.35; o.tangue = 0.02 + 0.2 * v; o.lacet = -0.2 * k; o.coudes = 0.7; o.mg.set(-0.19, 0.04, 0.08); o.md.set(0.25 - 0.05 * v, 0.3 + 0.4 * k - (0.42 - haut * 0.1) * v, 0.1 + 0.34 * v); o.tete = [-0.1 + 0.25 * v, 0, 0]; },
+  regarde: (o) => { o.suit = 0.1; o.tangue = -0.07; o.coudes = 0.9; o.mg.set(-0.07, 0.07, 0.17); o.md.set(0.07, 0.09, 0.18); },
+  oups: (o, { q }) => { const k = doux(q / 0.25); o.suit = 0.05; o.tangue = 0.05 + 0.06 * k; o.roulis = 0.05 * k; o.coudes = 0.3; o.mg.set(-0.17, 0.05, 0.12); o.md.set(0.15, 0.28 + 0.24 * k, 0.02 - 0.06 * k); o.tete = [0.12 * k, s(q * 9) * 0.07 * Math.exp(-q * 1.3), 0.16 * k]; },
+  /* fêtes */
+  tourne: (o, { q }) => { o.vif = true; o.suit = 0; const u = s(q * 3.6); o.lacet = u * 0.55; o.saut = Math.abs(u) * 0.06; o.roulis = -u * 0.07; o.coudes = 0.5; o.mg.set(-0.34, 0.14 - u * 0.1, 0.09); o.md.set(0.34, 0.14 + u * 0.1, 0.09); o.tete = [-0.06, -u * 0.35, u * 0.1]; },
+  bravo: (o, { q }) => { const k = Math.abs(s(q * 8.5)) * 0.09; o.suit = 0.1; o.coudes = 0.8; o.saut = Math.abs(s(q * 4.2)) * 0.03; o.vif = true; o.mg.set(-0.025 - k, 0.3, 0.2); o.md.set(0.025 + k, 0.3, 0.2); o.tete = [-0.08, 0, s(q * 4.2) * 0.08]; },
+  poing: (o, { q, phase }) => { o.vif = true; o.suit = 0; o.saut = Math.max(0, s(q * 5.4 + phase)) * 0.13; o.coudes = 0.35; o.mg.set(-0.17, 0.02, 0.12); o.md.set(0.19, 0.62 + s(q * 10.8) * 0.02, 0.06); o.tete = [-0.16, 0, -0.06]; },
+  joues: (o, { q }) => { o.vif = true; o.suit = 0; o.coudes = 0.5; o.roulis = s(q * 5) * 0.1; o.saut = Math.abs(s(q * 5)) * 0.04; o.mg.set(-0.15, 0.39, 0.13); o.md.set(0.15, 0.39, 0.13); o.tete = [-0.06, 0, s(q * 5) * 0.1]; },
+  fier: (o, { q }) => { o.suit = 0; o.tangue = -0.1; o.coudes = 1.2; o.mg.set(-0.14, 0, 0.09); o.md.set(0.14, 0, 0.09); o.tete = [-0.14, s(q * 2.2) * 0.22, 0]; },
+};
+export const FETES = ["poing", "bravo", "joues", "tourne", "fier"] as const;
+
+/** Un enfant de la cour : ses habits, son visage qui change d'humeur, ses yeux qui suivent et qui clignent. */
+export class Courtisan extends Personnage {
+  readonly mat: MeshStandardMaterial; readonly jupe: Mesh | null; private visages: Record<Humeur, Mesh>; private yeux = new Group(); private iris: Mesh; private cligne = 1; private balance = 0;
+  constructor(p: Pieces, readonly look: Look, cm: Commun, fin: boolean, readonly i: number) {
+    const k = look.outfit % 5, c = COUPE[k]!, [v, q] = HABITS[k]![look.hairColor % 2]!, mk = look.mark % 5, mat = matiere(cm, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(q), new Color(PEAU[(look.skin % 4) + (look.hairColor % 3 === 2 ? 4 : 0)])] });
+    super({ pieces: p, matiere: mat, tete: ["tete", `cheveux-${look.hair % 8}`, ...(mk ? [`marque-${mk}`] : [])], corps: { torse: `torse-${k}`, bras: `bras-${c.bras}`, avant: `avant-${c.avant}`, cuisse: `cuisse-${"jambe" in c ? c.jambe : 0}`, tibia: `tibia-${"jambe" in c ? c.jambe : 0}` }, squelette: COUR, phase: i * 1.7, postures: MANIERES }); this.mat = mat; this.posture = "droit";
+    const m = (x: string) => new Mesh(p.geo[x]!, mat); this.jupe = "jupe" in c ? m(`jupe-${c.jupe}`) : null; if (this.jupe) { this.g.add(this.jupe); this.jambes = false; }
+    this.iris = m("iris"); this.yeux.add(m(`oeil-${look.eyes % 4}`), this.iris); this.visages = { calme: m("h-calme"), joie: m("h-joie"), oh: m("h-oh"), moue: m("h-moue") }; this.tete.add(this.yeux, ...Object.values(this.visages)); this.humeur = "calme";
+  }
+  set humeur(h: Humeur) { for (const [k, o] of Object.entries(this.visages)) o.visible = k === h; }
+  /** Sa fête à lui. */
+  get fete() { return FETES[(this.look.hair + this.look.outfit * 2 + this.i) % FETES.length]!; }
+  override avance(dt: number, t: number) {
+    super.avance(dt, t); const b = this.bassin; if (this.jupe) { this.balance += (b.position.z * 0.5 - this.balance) * (1 - Math.exp(-dt * 8)); this.jupe.position.set(0, b.position.y - COUR.hanche, this.balance); this.jupe.rotation.set(-this.balance * 0.5, b.rotation.y * 0.8, b.rotation.z * 0.7); if (this.jupe.position.y < 0) { this.jupe.scale.y = (COUR.hanche + this.jupe.position.y) / COUR.hanche; this.jupe.position.y = 0; } else this.jupe.scale.y = 1; }
+    // un battement de paupières toutes les trois ou quatre secondes, jamais en même temps que le voisin
+    const w = (t * 0.29 + this.phase * 0.37) % 1, f = w < 0.035 ? Math.abs(w / 0.0175 - 1) : 1; this.cligne += (f - this.cligne) * (1 - Math.exp(-dt * 40)); this.yeux.scale.y = Math.max(0.07, this.cligne); this.yeux.position.y = 0.012 * (1 - this.yeux.scale.y);
+    this.iris.position.x = Math.max(-0.009, Math.min(0.009, this.tete.rotation.y * 0.02 + s(t * 0.7 + this.phase) * 0.003));
+  }
+  /** Les yeux et la bouche n'ont pas d'ombre à eux ; en image légère, seuls la tête, le buste et la jupe en portent une. */
+  ombres(fin: boolean) { this.ombre(true); const garde = new Set<unknown>([this.tete, this.bassin]); this.g.traverse((o) => { const x = o as Mesh; if (x.isMesh && (x.parent === this.yeux || Object.values(this.visages).includes(x) || (!fin && x !== this.jupe && !garde.has(x.parent) && !garde.has(x)))) x.castShadow = false; }); }
+  override detruit() { super.detruit(); this.mat.dispose(); }
+}

@@ -28,6 +28,11 @@ const MANIERES: Record<string, Posture> = {
   ordonne: (o, { q, haut }) => { const k = doux(q / 0.32), v = doux((q - 0.45) / 0.22); o.vif = true; o.suit = 0.35; o.tangue = 0.02 + 0.2 * v; o.lacet = -0.2 * k; o.coudes = 0.7; o.mg.set(-0.19, 0.04, 0.08); o.md.set(0.25 - 0.05 * v, 0.3 + 0.4 * k - (0.42 - haut * 0.1) * v, 0.1 + 0.34 * v); o.tete = [-0.1 + 0.25 * v, 0, 0]; },
   regarde: (o) => { o.suit = 0.1; o.tangue = -0.07; o.coudes = 0.9; o.mg.set(-0.07, 0.07, 0.17); o.md.set(0.07, 0.09, 0.18); },
   oups: (o, { q }) => { const k = doux(q / 0.25); o.suit = 0.05; o.tangue = 0.05 + 0.06 * k; o.roulis = 0.05 * k; o.coudes = 0.3; o.mg.set(-0.17, 0.05, 0.12); o.md.set(0.15, 0.28 + 0.24 * k, 0.02 - 0.06 * k); o.tete = [0.12 * k, s(q * 9) * 0.07 * Math.exp(-q * 1.3), 0.16 * k]; },
+  /* Le Jeu inversé : debout sur un plateau de velours, les mains sur ses deux rubans */
+  suspendu: (o, { q, phase }) => { const u = s(q * 0.9 + phase); o.suit = 0.2; o.tangue = 0.02; o.roulis = u * 0.02; o.coudes = 0.7; o.mg.set(-0.35, 0.3, 0.05); o.md.set(0.35, 0.3, 0.05); },
+  glissade: (o, { q }) => { o.vif = true; o.suit = 0; o.acc = 0.2; o.tangue = -0.12; o.coudes = 0.5; o.mg.set(-0.33, 0.47, 0.03); o.md.set(0.33, 0.47, 0.03); o.tete = [0.16, s(q * 7) * 0.05, s(q * 9) * 0.06]; },
+  plongeon: (o, { q }) => { o.vif = true; o.suit = 0; o.acc = 0.55 * doux(q / 0.3); o.tangue = -0.16; o.coudes = 0.3; o.mg.set(-0.3, 0.55, 0.06); o.md.set(0.3, 0.55, 0.06); o.tete = [0.1, 0, 0]; },
+  grince: (o, { q }) => { const k = Math.exp(-q * 1.8); o.suit = 0; o.acc = 0.16 * k; o.tangue = 0.03; o.roulis = s(q * 30) * 0.03 * k; o.coudes = 0.35; o.mg.set(-0.3, 0.37, 0.07); o.md.set(0.3, 0.37, 0.07); o.tete = [-0.34 * doux(q / 0.3) * (1 - doux((q - 1) / 0.4)), 0, 0.1]; },
   /* fêtes */
   tourne: (o, { q }) => { o.vif = true; o.suit = 0; const u = s(q * 3.6); o.lacet = u * 0.55; o.saut = Math.abs(u) * 0.06; o.roulis = -u * 0.07; o.coudes = 0.5; o.mg.set(-0.34, 0.14 - u * 0.1, 0.09); o.md.set(0.34, 0.14 + u * 0.1, 0.09); o.tete = [-0.06, -u * 0.35, u * 0.1]; },
   bravo: (o, { q }) => { const k = Math.abs(s(q * 8.5)) * 0.09; o.suit = 0.1; o.coudes = 0.8; o.saut = Math.abs(s(q * 4.2)) * 0.03; o.vif = true; o.mg.set(-0.025 - k, 0.3, 0.2); o.md.set(0.025 + k, 0.3, 0.2); o.tete = [-0.08, 0, s(q * 4.2) * 0.08]; },

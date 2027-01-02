@@ -1,4 +1,4 @@
-import { Color, MathUtils, Matrix4, Quaternion, SpotLight, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from "three";
+import { Color, InstancedMesh, MathUtils, Matrix4, PlaneGeometry, Quaternion, ShaderMaterial, SpotLight, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from "three";
 import { doux, droit } from "../trois-d/anime";
 import { monteLieu, reflets, type Carte, type Lieu, type PlanLieu } from "../trois-d/lieu";
 import type { Pieces } from "../trois-d/lire";
@@ -55,11 +55,15 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   /** Crée un candidat la première fois qu'on le voit. Dans une équipe, aucun ne ressemble à un autre. */
   protected candidat(s: SceneSeat, couleur: string): Candidat {
     let c = this.gens.get(s.i); if (c) return c; const d = Math.floor(s.i / 3) * 3, trio = this.m.seats.filter((x) => x.i >= d && x.i < d + 3).sort((a, b) => a.i - b.i), t = equipe(trio.map((x) => x.look), trio.findIndex((x) => x.me))[trio.findIndex((x) => x.i === s.i)] ?? { look: s.look, corps: 0 };
-    c = new Candidat(this.base.candidats, t.look, couleur, this.c, this.r.r.fin, this.brume, s.i, this.postures, t.corps); c.ombre(true); if (s.me) c.g.traverse((x) => x.layers.enable(MOBILE)); c.dans(this.s); c.g.rotation.y = Math.PI; this.gens.set(s.i, c); return c;
+    c = new Candidat(this.base.candidats, t.look, couleur, this.c, this.r.r.fin, this.brume, s.i, this.postures, t.corps); c.ombre(s.me || this.r.r.niveau !== "legere"); if (s.me) c.g.traverse((x) => x.layers.enable(MOBILE)); c.dans(this.s); c.g.rotation.y = Math.PI; this.gens.set(s.i, c); return c;
   }
   protected echarpe(equipe: number) { return ECHARPES_3D[equipe % ECHARPES_3D.length]!; }
   protected pos(i: number) { const v = this.ou.get(i) ?? V(); this.ou.set(i, v); return v; }
-  protected avanceGens(dt: number, t: number) { if (!this.libre && !this.viseur) { const v = this.vueDe(); if (this.cur.c.clone().sub(this.cur.p).normalize().dot(VA.subVectors(v.c, v.p).normalize()) < 0.3) this.coupe(); } for (const c of this.gens.values()) { c.vent.copy(this.vent); c.avance(dt, t); } }
+  protected avanceGens(dt: number, t: number) { if (!this.libre && !this.viseur) { const v = this.vueDe(); if (this.cur.c.clone().sub(this.cur.p).normalize().dot(VA.subVectors(v.c, v.p).normalize()) < 0.3) this.coupe(); } for (const c of this.gens.values()) { c.vent.copy(this.vent); c.avance(dt, t); } this.pastille(); }
+  /** En qualité légère, seul mon candidat porte une vraie ombre : les autres ont une tache douce sous les pieds. */
+  private taches2: InstancedMesh | null = null;
+  private pastille() { if (this.r.r.niveau !== "legere") return; const x = (this.taches2 ??= this.taches3()); let n = 0; for (const c of this.gens.values()) { if (n >= 12 || !c.g.visible || c === this.moi || c.sol < -1.5 || c.g.position.y - c.sol > 0.6) continue; PV.makeTranslation(c.g.position.x, c.sol + 0.035, c.g.position.z); x.setMatrixAt(n++, PV); } x.count = n; x.instanceMatrix.needsUpdate = true; }
+  private taches3() { const g = this.tient(new PlaneGeometry(1.1, 0.9)); g.rotateX(-Math.PI / 2); const m = this.tient(new ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 v;void main(){float d=1.-smoothstep(.1,1.,length(v));gl_FragColor=vec4(.02,.02,.05,d*.5);}" })), x = new InstancedMesh(g, m, 12); x.frustumCulled = false; x.count = 0; this.s.add(x); return x; }
   /** Le côté d'où filmer : celui où aucun équipier ne passe devant. */
   protected flanc(c: Candidat, p: Vector3) { let g = 0, d = 0; for (const x of this.gens.values()) { if (x === c || !x.g.visible || Math.abs(x.g.position.z - p.z) > 3.4) continue; if (x.g.position.x > p.x) d++; else g++; } return d > g ? -1 : 1; }
 
@@ -84,9 +88,9 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   /** La réponse n'a pas été envoyée à temps : un mot, et la partie continue. */
   protected async retenue(ev: Fait[], v: Vector3) { if (ev.some((e) => e.k === "retenue")) { this.dis("tenu", v); await this.an.attend(700, true); } }
   protected override apres(_f: Fait[]) { this.joue_ = false; this.net = null; for (const c of this.gens.values()) { c.g.rotation.x = 0; c.mine(null); } }
-  protected override range() { this.lieu.detruit(); this.ciel?.detruit(); this.mer?.detruit(); this.libere(); for (const c of this.gens.values()) c.detruit(); }
+  protected override range() { this.lieu.detruit(); this.ciel?.detruit(); this.mer?.detruit(); this.libere(); this.taches2?.dispose(); for (const c of this.gens.values()) c.detruit(); }
   /** Le maître de l'épreuve : plus grand, cheveux de cendre, écharpe grenade. */
-  protected maitre(i = 99): Candidat { const c = new Candidat(this.base.candidats, { hair: 3, hairColor: 1, skin: 1, eyes: 1, mark: 0, outfit: 0 }, "#b3303f", this.c, this.r.r.fin, this.brume, i, this.postures, 3); c.ombre(true); c.g.scale.setScalar(1.14); c.dans(this.s); this.gens.set(i, c); return c; }
+  protected maitre(i = 99): Candidat { const c = new Candidat(this.base.candidats, { hair: 3, hairColor: 1, skin: 1, eyes: 1, mark: 0, outfit: 0 }, "#b3303f", this.c, this.r.r.fin, this.brume, i, this.postures, 3); c.ombre(this.r.r.niveau !== "legere"); c.g.scale.setScalar(1.14); c.dans(this.s); this.gens.set(i, c); return c; }
   /** Mon équipe, ses sièges. */ protected get trio() { const d = Math.floor((this.m.me ?? 0) / 3) * 3; return this.m.seats.filter((x) => x.i >= d && x.i < d + 3).sort((a, b) => a.i - b.i); }
   /** Sa place dans la photo de groupe : moi au milieu, -1 et 1 de chaque côté. */ protected rang(i: number) { return this.m.me === null ? (i % 3) - 1 : ((i - this.m.me + 31) % 3) - 1; }
   /** Ce qu'un mode a créé lui-même. */

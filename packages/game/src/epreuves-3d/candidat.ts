@@ -8,6 +8,8 @@ import type { Brume } from "./brume";
 /** Plus élancés que les élèves de La Classe Furtive : jambes longues, épaules étroites, tête ronde. */
 export const CANDIDAT: Squelette = { hanche: 0.835, epaule: [0.168, 0.352], cou: 0.61, bras: 0.245, avant: 0.262, cuisse: 0.385, tibia: 0.375, ecart: 0.082, cheville: 0.1 };
 const PEAU = ["#a5673f", "#7d4b30", "#bf8052", "#5f3825"], /** Encre, cendre claire, prune, châtain sombre, bleu, vert : jamais de blond ni de roux. */ CHEVEUX = ["#1a1b24", "#dedbd2", "#7d2c52", "#4b2b1b", "#2c6fa3", "#2b8a67"], /** Marine, grenade, lin, violet, ocre. */ TUNIQUE = ["#2b4f86", "#a92f47", "#e4d5ae", "#6a3f86", "#c2861f"];
+/** Teintes de peau du public et des équipages, du plus sombre au plus clair. */
+export const PEAUX = ["#8f5a3a", "#b87a50", "#6f442c", "#d09a6c", "#a3683f", "#e2b488"] as const;
 /** L'écharpe de chaque équipe, en volume : six teintes franches, loin des cheveux et des tuniques. */
 export const ECHARPES_3D = ["#14b8a6", "#f2b705", "#e0518a", "#7c5cff", "#ef5b4a", "#8fd14f"] as const;
 /** Dans une équipe, personne ne se ressemble : si un trait est déjà pris, on passe au suivant. Toujours le même résultat pour la même équipe. */

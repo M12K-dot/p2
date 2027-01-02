@@ -30,6 +30,7 @@ export class Halo {
 export class Luciole {
   readonly g = new Group(); private coeur: Mesh; private aura: Halo; readonly p = new Vector3();
   constructor(readonly c: Color, private k = 1) { this.coeur = new Mesh(new SphereGeometry(0.045 * k, 12, 9), new MeshBasicMaterial({ color: c.clone().multiplyScalar(3.2).lerp(new Color(3, 3, 2.4), 0.4), toneMapped: false })); this.aura = new Halo(c, false); this.g.add(this.coeur, this.aura.mesh); this.g.visible = false; }
-  regle(p: Vector3, cam: PerspectiveCamera, t: number, a = 1) { this.p.copy(p); this.g.visible = a > 0.01; this.g.position.copy(p); this.aura.mesh.quaternion.copy(cam.quaternion); this.aura.mesh.visible = true; this.aura.u.a.value = a * (0.8 + 0.2 * Math.sin(t * 11)); this.aura.mesh.scale.setScalar(0.42 * this.k * (0.94 + 0.06 * Math.sin(t * 7))); this.coeur.scale.setScalar(a); }
+  /** `tenue` : couvée dans les mains, sa lueur se fait petite pour laisser voir le visage. */
+  regle(p: Vector3, cam: PerspectiveCamera, t: number, a = 1, tenue = false) { this.p.copy(p); this.g.visible = a > 0.01; this.g.position.copy(p); this.aura.mesh.quaternion.copy(cam.quaternion); this.aura.mesh.visible = true; this.aura.u.a.value = a * (tenue ? 0.34 : 0.8 + 0.2 * Math.sin(t * 11)); this.aura.mesh.scale.setScalar((tenue ? 0.24 : 0.42) * this.k * (0.94 + 0.06 * Math.sin(t * 7))); this.coeur.scale.setScalar(a * (tenue ? 0.62 : 1)); }
   detruit() { this.coeur.geometry.dispose(); this.coeur.material.dispose(); this.aura.detruit(); }
 }

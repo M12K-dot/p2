@@ -7,7 +7,9 @@ export * from "./types";
  * demande : les pages de l'univers, elles, n'emploient que les dessins (`art`).
  */
 export async function mountFurtive(parent: HTMLElement, m: SceneModel, o: FurtiveOptions): Promise<FurtiveHandle> {
-  const load = { "la-cible": () => import("./target").then((x) => x.TargetScene), "les-defenses": () => import("./target").then((x) => x.ShieldsScene), "classe-contre-classe": () => import("./bases").then((x) => x.BasesScene), "les-deux-camps": () => import("./camps").then((x) => x.CampsScene), "la-mission-secrete": () => import("./building").then((x) => x.BuildingScene), infiltration: () => import("./floorplan").then((x) => x.FloorScene) }[m.mode];
+  const load = { "la-cible": () => import("./target").then((x) => x.TargetScene), "les-defenses": () => import("./target").then((x) => x.ShieldsScene), "classe-contre-classe": () => import("./bases").then((x) => x.BasesScene), "les-deux-camps": () => import("./camps").then((x) => x.CampsScene), "la-mission-secrete": () => import("./building").then((x) => x.BuildingScene), infiltration: () => import("./floorplan").then((x) => x.FloorScene),
+    "la-traque": () => import("./traque").then((x) => x.HuntScene), "protection-du-professeur": () => import("./professeur").then((x) => x.LessonScene), "operation-ile": () => import("./ile").then((x) => x.IslandScene), "examen-impossible": () => import("./examen").then((x) => x.ExamScene), "eleve-traitre": () => import("./traitre").then((x) => x.GliderScene), "dernier-survivant": () => import("./survivant").then((x) => x.BridgeScene),
+    "conseil-des-elites": () => import("./conseil").then((x) => x.CouncilScene), "vol-des-notes": () => import("./vol").then((x) => x.LockersScene), "bataille-generale": () => import("./bataille").then((x) => x.FrontsScene) }[m.mode];
   const [Phaser, Scene] = await Promise.all([import("phaser"), load(), document.fonts?.ready]);
   const w = parent.clientWidth, h = parent.clientHeight, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), scene = new Scene(m, o, w, h, k);
   const game = new Phaser.Game({

@@ -2,8 +2,8 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import {
-  FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, drawFighters, engineOf, fighterOf, generate, grade, holdBack, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
-  type Engine, type Ev, type Fact, type Look, type Move, type Outcome, type Topic, type Verdict,
+  FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, copieDe, drawFighters, engineOf, fighterOf, generate, grade, holdBack, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
+  type Engine, type Enonce, type Ev, type Fact, type Ligne, type Look, type Move, type Outcome, type Topic, type Verdict, type cartes,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
@@ -17,7 +17,20 @@ import { stableUuid } from "../learning/token";
 import { drawFacts } from "./affirmations";
 import { REFUS_ECOLE } from "./refus-ecole";
 import { classee, compterPartie, gains, reglagesDe, titreDe } from "./saisons";
-import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
+import { REFUS_ROYAUME } from "./refus-royaume";
+import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Pool, type Question } from "./basket";
+import { REFUS_COMPTOIR } from "./refus-comptoir";
+import { matiereDe, saisonPour, type Matiere } from "./atelier";
+import { REFUS_ATELIER } from "./refus-atelier";
+import { REFUS_EPREUVES } from "./refus-epreuves";
+import { REFUS_CITES } from "./refus-cites";
+import { laisserAuMonde, regardPour } from "./cites/monde";
+import { REFUS_PLATEAU } from "./refus-plateau";
+import { REFUS_CARTES, aLui, coupDeCartes, exigeCartes, juger, paquetPour, revueDe, vueDe } from "./cent-cartes";
+import { REFUS_DOMAINE } from "./refus-domaine";
+import { assez, tireEnonces } from "./enonces";
+import { REFUS_SIX } from "./refus-six";
+import { rencontres } from "./rencontres";
 
 /**
  * Les parties de tous les univers : salon, départ, manches, coupures, fin.
@@ -56,6 +69,8 @@ export const Config = z.object({
   rivals: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).default(0),
   /** Des spectateurs peuvent entrer. */
   watch: z.boolean().default(false),
+  /** Cent Cartes : plus de temps pour regarder et pour toucher, la vitesse ne départage plus. */
+  calme: z.boolean().default(false),
 });
 export type Config = z.infer<typeof Config>;
 /** Les règles d'une partie : celles du mode, plus les changements permis. Hors bornes : refusé. */
@@ -69,7 +84,7 @@ const RIVALS = [null, [0.4, 0.55], [0.58, 0.72], [0.78, 0.92]] as const;
 
 type Log = { turn: number; events: Ev[] };
 /** Tout ce que le navigateur ne doit pas savoir. `skill` : niveau de chaque guerrier. */
-type Secret = { engine: unknown; topics: Topic[]; skill: number[]; misses: number[]; away: boolean[]; log: Log[]; signals: { seat: number; key: number; turn: number }[]; turnAt: string; outcome: Outcome | null };
+type Secret = { engine: unknown; topics: Topic[]; skill: number[]; misses: number[]; away: boolean[]; log: Log[]; signals: { seat: number; key: number; turn: number }[]; turnAt: string; outcome: Outcome | null; /** Monde partagé que cette partie agrandira. */ world?: World };
 type MatchRow = Prisma.MatchGetPayload<{ include: { mode: { include: { universe: true } }; seats: true } }>;
 const FULL = { mode: { include: { universe: true } }, seats: { orderBy: { position: "asc" as const } } };
 
@@ -92,7 +107,7 @@ export async function openMode(tx: Tx, universe: string, code: string) {
   if (!mode || !engineOf(universe, code)) throw new LearningError(404, "Mode introuvable.");
   return mode;
 }
-async function pay(tx: Tx, userId: string, now: Date, lang: Lang) {
+export async function pay(tx: Tx, userId: string, now: Date, lang: Lang) {
   try { await consumeActivity(tx, userId, now); } catch (e) { if (e instanceof QuotaExceeded) throw new LearningError(402, quotaMessage(e, lang)); throw e; }
 }
 
@@ -111,12 +126,15 @@ export type NewMatch = { universe: string; mode: string; access: "SOLO" | "LEVEL
 /** Un élève ouvre une partie : seul, avec son niveau, ou avec un code. */
 export async function createMatch(userId: string, o: NewMatch, now = new Date(), lang: Lang = "fr"): Promise<string> {
   const st = await studentOf(userId), basket = Basket.parse(o.basket), config = Config.parse(o.config), t = T(lang);
-  const { mode, topics } = await asUser(userId, async (tx) => { const mode = await openMode(tx, o.universe, o.mode); return { mode, topics: topicsOf(await poolFor(tx, userId, st), basket, { whole: false, withShapes: false }) }; });
-  if (!topics.length) throw new LearningError(404, t("Aucune question n'est prête avec ce choix. Prends une autre matière.", "No question is ready for that choice. Pick another subject."));
+  const { mode, topics, pool, ready } = await asUser(userId, async (tx) => { const mode = await openMode(tx, o.universe, o.mode), pool = await poolFor(tx, userId, st), e = engineFor({ mode });
+    return { mode, pool, ready: !e.stock || (await matiereDe(tx, e, { assis: [{ place: st, pool }], basket, seats: e.seats.max, short: config.short, rules: e.rules.parse({}), seed: 1 })) !== null, topics: topicsOf(pool, basket, { whole: false, withShapes: false }) }; });
+  if (!topics.length || !ready) throw new LearningError(404, t("Aucune question n'est prête avec ce choix. Prends une autre matière.", "No question is ready for that choice. Pick another subject."));
   const e = engineFor({ mode });
   if (config.variant && !e.variants.includes(config.variant)) throw new LearningError(422, t("Variante inconnue.", "Unknown variant."));
   tunedRules(e, {}, config.tune);
-  if (e.facts) await enoughFacts(userId, st, basket, e, config, t);
+  if (e.facts && !e.sansFaits) await enoughFacts(userId, st, basket, e, config, lang);
+  await exigeCartes(e, pool, basket, config, lang);
+  verifieEnonces(pool, e, basket, config, lang);
   if (o.access === "LEVEL" && Object.keys(config.tune).length) await onCouncil(userId, mode.universeId, st.academicLevelId, now, t);
   return system("ouverture d'une partie par l'élève connecté").$transaction(async (tx) => {
     // deux touchers sur « Jouer » : la partie en attente qu'on vient d'ouvrir sert
@@ -136,15 +154,21 @@ export async function createMatch(userId: string, o: NewMatch, now = new Date(),
   });
 }
 type Say = ReturnType<typeof T>;
-/** Un mode à affirmations a besoin d'assez de cartes : on le dit avant d'ouvrir, pas au départ. */
-async function enoughFacts(userId: string, st: Student, basket: Basket, e: Engine, c: Config, t: Say): Promise<void> {
-  const pool = await asUser(userId, (tx) => poolFor(tx, userId, st)), n = e.facts!({ seats: Math.max(e.seats.min, e.seats.fill), short: c.short, rules: tunedRules(e, {}, c.tune) });
-  if (drawFacts(pool, topicsOf(pool, basket, { whole: false, withShapes: false }), basket.difficulty, n, 1).length < n) throw new LearningError(404, t(...REFUS_ECOLE["sans-affirmation"]!));
-}
 /** Proposer ses règles à tout un niveau : le privilège de son conseil. */
 async function onCouncil(userId: string, universeId: string, levelId: string, now: Date, t: Say): Promise<void> {
   const ok = await system("siège au conseil de l'élève connecté").$transaction(async (tx) => { const c = await reglagesDe(tx, universeId); return !!c && !!(await titreDe(tx, universeId, userId, levelId, c, now)); });
   if (!ok) throw new LearningError(403, t("Seul le conseil de ton niveau propose ses règles à tout le monde. Joue-les avec un code.", "Only your level's council may offer house rules to everyone. Play yours with a code."));
+}
+/** Un mode à affirmations a besoin d'assez de cartes : on le dit avant d'ouvrir, pas au départ. */
+async function enoughFacts(userId: string, st: Student, basket: Basket, e: Engine, c: Config, lang: Lang): Promise<void> {
+  const pool = await asUser(userId, (tx) => poolFor(tx, userId, st)), n = e.facts!({ seats: Math.max(e.seats.min, e.seats.fill), short: c.short, rules: tunedRules(e, {}, c.tune) });
+  if (drawFacts(pool, topicsOf(pool, basket, { whole: false, withShapes: false }), basket.difficulty, n, 1).length < n) throw new LearningError(404, REFUS_ROYAUME["sans-affirmation"]![lang === "en" ? 1 : 0]);
+}
+/** Un mode qui montre des énoncés n'ouvre que si le choix en offre assez, et le dit avant de compter la partie. */
+export function verifieEnonces(pool: Pool, e: Engine, basket: Basket, c: Config, lang: Lang): void {
+  if (!e.enonces) return;
+  const n = assez(e.enonces({ seats: Math.max(e.seats.min, e.seats.fill), short: c.short, rules: e.rules.parse({}) }));
+  if (tireEnonces(pool, topicsOf(pool, basket, { whole: false, withShapes: false }), basket.difficulty, n, 1).length < n) throw new LearningError(404, T(lang)(...REFUS_SIX["sans-enonce"]!));
 }
 async function freeCode(tx: Tx): Promise<string> {
   for (let i = 0; i < 20; i++) { const code = newCode(); if (!(await tx.match.count({ where: { code } }))) return code; }
@@ -307,26 +331,52 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   if (!version) throw new Error(`règles absentes : ${m.mode.code} v${m.modeVersion}`);
   const people = m.seats, seats = people.map((s, position) => ({ id: s.id, position, team: s.team }));
   // seul, on joue aux modes qui le permettent sans compagnon ; à plusieurs, on complète jusqu'au nombre conseillé
-  let free = Math.max(0, Math.min(e.seats.max, Math.max(e.seats.min, e.seats.fill)) - people.length);
+  // un mode peut demander un nombre de places précis (par paires, par huit) : c'est alors lui qui compte
+  let free = Math.max(0, Math.min(e.seats.max, e.room?.(people.length) ?? Math.max(e.seats.min, e.seats.fill)) - people.length);
   const size = (t: number) => seats.filter((s) => s.team === t).length;
+  // des équipes de `by`, par ordre des sièges : la dernière se complète aussi
+  if (e.by) free = Math.min(e.seats.max, Math.ceil((people.length + free) / e.by) * e.by) - people.length;
   if (e.teams) free = Math.max(free, Math.abs(size(0) - size(1)) + (people.length === 1 ? 1 : 0));
   const faces = drawFighters(arenaSeed(m.seed, "visages"), free, people.map((p) => p.fighterSeed)), extra: { position: number; team: number; fighterSeed: number }[] = [];
   for (let i = 0; i < free; i++) { const team = e.teams ? (size(1) < size(0) ? 1 : 0) : 0; extra.push({ position: people.length + i, team, fighterSeed: faces[i]! }); seats.push({ id: "", position: people.length + i, team }); }
   for (const s of seats) if (s.id && people[s.position]!.position !== s.position) await tx.matchSeat.update({ where: { id: s.id }, data: { position: s.position } });
   if (extra.length) await tx.matchSeat.createMany({ data: extra.map((x) => ({ ...x, matchId: m.id })) });
 
-  const topics = await matchTopics(tx, m, basket, m.mode.code === "les-defenses");
-  if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
-  const band = RIVALS[config.rivals], skill = seats.map(() => (band ? Math.round((band[0] + (band[1] - band[0]) * r.next()) * 1000) / 1000 : botSkill(r))), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
-  const rules = tunedRules(e, version.rules, config.tune) as { niveau?: number }, house = await reglagesDe(tx, m.mode.universeId);
+  const rules = tunedRules(e, version.rules, config.tune) as { niveau?: number }, house = await reglagesDe(tx, m.mode.universeId), eleves = seats.map((_, i) => people[i]?.studentId ?? null);
   if (config.rivals && typeof rules.niveau === "number") rules.niveau = config.rivals;
+  // un mode qui fabrique à partir des leçons reçoit ses pièces ; ses questions portent sur les mêmes leçons
+  const matiere: Matiere | null = e.stock ? await matiereDe(tx, e, { assis: await Promise.all((await placesOf(tx, m)).map(async (p) => ({ place: p, pool: await poolFor(tx, p.userId, p) }))), basket, seats: seats.length, short: config.short, rules, seed: m.seed, modeId: m.modeId, levelId: m.academicLevelId, eleves: eleves.filter((x) => x !== null) }) : null;
+  const topics = e.stock ? matiere?.topics ?? [] : await matchTopics(tx, m, basket, m.mode.code === "les-defenses" || !!e.shapes);
+  if (!topics.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
+  const paquet = e.cartes ? await paquetPour(basket, e.cartes({ rules: e.rules.parse(version.rules), short: config.short, seats: seats.length }), arenaSeed(m.seed, "paquet"), (b) => matchRows(tx, m, b)) : null;
+  const band = RIVALS[config.rivals], skill = seats.map(() => (band ? Math.round((band[0] + (band[1] - band[0]) * r.next()) * 1000) / 1000 : botSkill(r))), week = Math.floor((now.getTime() / 86_400_000 + 3) / 7);
   const facts = e.facts ? await matchFacts(tx, m, topics, basket, e.facts({ seats: seats.length, short: config.short, rules })) : null;
-  if (facts && !facts.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
-  const engine = e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules, difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(facts ? { facts } : {}), ...(house ? { temperaments: house.adversaires } : {}) });
-  const s: Secret = { engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
+  if (facts && !facts.length && !e.sansFaits) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
+  const home: World | null = e.shared && m.academicLevelId ? { modeId: m.modeId, academicLevelId: m.academicLevelId, season: e.shared.season(week) } : null;
+  const world = home ? await readWorld(tx, home) : null;
+  const missed = e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {};
+  const pieces = matiere ? { stock: matiere.stock, vitrine: matiere.vitrine, saison: await saisonPour(tx, e, { modeId: m.modeId, levelId: m.academicLevelId, eleves }, now) } : {};
+  // les Cités Libres se jouent sur la carte du monde qui dure
+  const monde = await regardPour(tx, m, seats.length, now);
+  const pret = () => e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules, difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(facts ? { facts } : {}), ...pieces, ...missed, ...(home ? { world } : {}), ...(monde ? { monde } : {}), ...(paquet ? { paquet, calme: config.calme } : {}), ...(enonces ? { enonces } : {}), ...passe, ...(house ? { temperaments: house.adversaires } : {}) });
+  const enonces = e.enonces ? await matchEnonces(tx, m, topics, basket, e.enonces({ seats: seats.length, short: config.short, rules })) : null;
+  if (enonces && !enonces.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
+  const passe = e.memoire ? { passe: await rencontres(tx, m) } : {};
+  let engine: unknown; try { engine = pret(); } catch (x) { if (!paquet || !(x instanceof RuleError) || x.code !== "sans-sujet") throw x; await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
+  const s: Secret = { ...(home ? { world: home } : {}), engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
 const deadline = (m: { access: string }, present: number, c: Config, now: Date) => (c.seconds && (present > 1 || (m.access === "CLASS" && present > 0)) ? new Date(now.getTime() + c.seconds * 1000) : null);
+
+/** Le monde partagé d'un mode : un par niveau et par saison. */
+type World = { modeId: string; academicLevelId: string; season: number };
+const readWorld = async (tx: Tx, w: World): Promise<unknown> => (await tx.sharedWorld.findUnique({ where: { modeId_academicLevelId_season: w }, select: { state: true } }))?.state ?? null;
+/** Une partie finie y laisse ce qu'elle a bâti, une seule fois, à la suite des autres. */
+async function leaveInWorld(tx: Tx, w: World, gift: unknown, add: (world: unknown, gift: unknown) => unknown): Promise<void> {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`monde:${w.modeId}:${w.academicLevelId}:${w.season}`}))::text`;
+  const state = add(await readWorld(tx, w), gift) as Json;
+  await tx.sharedWorld.upsert({ where: { modeId_academicLevelId_season: w }, create: { ...w, state, matches: 1 }, update: { state, matches: { increment: 1 } } });
+}
 
 /** Les affirmations d'une partie, au programme du premier joueur ; vide si, même en élargissant, il en manque. */
 async function matchFacts(tx: Tx, m: MatchRow, topics: Topic[], basket: Basket, n: number): Promise<Fact[]> {
@@ -336,15 +386,39 @@ async function matchFacts(tx: Tx, m: MatchRow, topics: Topic[], basket: Basket, 
   const more = drawFacts(pool, topicsOf(pool, { subjects: [], chapters: [], difficulty: basket.difficulty }, { whole: false, withShapes: false }), basket.difficulty, n, m.seed + 1);
   const all = [...got, ...more.filter((x) => !got.some((g) => g.ask === x.ask && g.left === x.left))]; return all.length >= n ? all.slice(0, n) : [];
 }
+/** Les énoncés d'une partie, au programme du premier joueur ; vide si, même en élargissant aux autres matières, il en manque. */
+async function matchEnonces(tx: Tx, m: MatchRow, topics: readonly Topic[], basket: Basket, n: number): Promise<Enonce[]> {
+  const first = m.seats.find((s) => s.studentId)!.studentId!, st = await tx.student.findUniqueOrThrow({ where: { userId: first }, select: { academicLevelId: true, trackId: true } }), pool = await poolFor(tx, first, { academicLevelId: st.academicLevelId!, trackId: st.trackId });
+  const got = tireEnonces(pool, topics, basket.difficulty, n, m.seed); if (got.length >= assez(n)) return got;
+  const more = tireEnonces(pool, topicsOf(pool, { subjects: [], chapters: [], difficulty: basket.difficulty }, { whole: false, withShapes: false }), basket.difficulty, n, m.seed + 1);
+  const all = [...got, ...more.filter((x) => !got.some((g) => g.texte === x.texte))].slice(0, n); return all.length >= assez(n) ? all : [];
+}
+/** Les classes et séries autour de la table, chacune avec un de ses élèves. */
+async function placesOf(tx: Tx, m: MatchRow): Promise<(Place & { userId: string })[]> {
+  const people = await tx.student.findMany({ where: { userId: { in: m.seats.flatMap((s) => (s.studentId ? [s.studentId] : [])) } }, select: { userId: true, academicLevelId: true, trackId: true } });
+  return [...new Map(people.filter((p) => p.academicLevelId).map((p) => [`${p.academicLevelId}/${p.trackId ?? ""}`, { userId: p.userId, academicLevelId: p.academicLevelId!, trackId: p.trackId }])).values()];
+}
 /** Les sujets de la partie : les chapitres d'un même niveau, ou les matières communes de plusieurs. */
 async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: boolean): Promise<Topic[]> {
-  const people = await tx.student.findMany({ where: { userId: { in: m.seats.flatMap((s) => (s.studentId ? [s.studentId] : [])) } }, select: { userId: true, academicLevelId: true, trackId: true } });
-  const places = [...new Map(people.filter((p) => p.academicLevelId).map((p) => [`${p.academicLevelId}/${p.trackId ?? ""}`, { userId: p.userId, academicLevelId: p.academicLevelId!, trackId: p.trackId }])).values()];
+  const places = await placesOf(tx, m);
   const levels = new Set(places.map((p) => p.academicLevelId)), whole = levels.size > 1, all: Topic[][] = [];
   for (const p of places) all.push(topicsOf(await poolFor(tx, p.userId, p), whole ? { ...basket, chapters: [] } : basket, { whole, withShapes }));
   // ce que tous ont à leur programme ; à défaut, ce que le premier a
   const [first = [], ...rest] = all, shared = first.filter((t) => rest.every((ts) => ts.some((x) => x.id === t.id)));
   return shared.length ? shared : first;
+}
+
+/** Les exercices d'une partie de cartes : ceux des sujets communs, dans le programme du premier élève. */
+async function matchRows(tx: Tx, m: MatchRow, basket: Basket) {
+  const ids = new Set((await matchTopics(tx, m, basket, false)).map((t) => t.id)), first = m.seats.find((s) => s.studentId)!.studentId!, p = await tx.student.findUniqueOrThrow({ where: { userId: first }, select: { academicLevelId: true, trackId: true } });
+  return (await poolFor(tx, first, { academicLevelId: p.academicLevelId!, trackId: p.trackId })).rows.filter((r) => ids.has(`c:${r.chapterId}`) || ids.has(`s:${r.subject}`));
+}
+
+/** Les sujets où les élèves assis se sont trompés le plus ces trente derniers jours : de quoi prendre sa revanche. */
+async function missedTopics(tx: Tx, students: string[], topics: readonly Topic[], now: Date): Promise<string[]> {
+  const rows = await tx.exerciseAttempt.findMany({ where: { studentId: { in: students }, isCorrect: false, createdAt: { gte: new Date(now.getTime() - 30 * 86_400_000) } }, orderBy: { createdAt: "desc" }, take: 200, select: { exercise: { select: { chapterId: true, chapter: { select: { subject: { select: { code: true } } } } } } } });
+  const n = new Map<string, number>(); for (const { exercise: x } of rows) for (const id of [`c:${x.chapterId}`, `s:${x.chapter?.subject.code}`]) n.set(id, (n.get(id) ?? 0) + 1);
+  return topics.map((t) => t.id).filter((id) => n.has(id)).sort((a, b) => n.get(b)! - n.get(a)! || a.localeCompare(b));
 }
 
 // ───────── horloge ─────────
@@ -377,7 +451,7 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
   for (let i = 0; i < n; i++) {
     if (!e.active(s.engine, i)) continue;
     const row = bySeat.get(m.seats[i]!.id);
-    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1, ...(row.question ? { ms: Math.max(0, row.answeredAt.getTime() - row.createdAt.getTime()) } : {}) }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
+    if (row?.answeredAt) { moves.push({ seat: i, choice: row.choice, score: row.question ? Number(row.score) : 1, strength: row.question ? Number(row.strength) : 1, ...(row.question ? { ms: Math.max(0, row.answeredAt.getTime() - row.createdAt.getTime()) } : {}), ...coupDeCartes(row) }); if (waiting.includes(i)) s.misses[i] = 0; continue; }
     if (m.seats[i]!.studentId && !s.away[i]) {
       // pas de réponse à temps : ni gain, ni faute ; au deuxième oubli, un guerrier prend le relais
       if (++s.misses[i]! >= AWAY_TURNS) s.away[i] = true;
@@ -392,7 +466,9 @@ async function step(tx: Tx, id: string, now: Date): Promise<boolean> {
   s.signals = s.signals.filter((x) => x.turn >= m.turn);
   if (out.outcome) {
     for (const r of out.outcome.results) await tx.matchSeat.update({ where: { id: m.seats[r.seat]!.id }, data: { won: r.won, rank: r.rank, score: r.score, stars: r.stars } });
+    if (s.world && e.shared) await leaveInWorld(tx, s.world, e.shared.gift(s.engine), e.shared.add);
     await save(tx, id, s, { status: "FINISHED", finishedAt: now, turnEndsAt: null, code: null });
+    await laisserAuMonde(tx, m, s.engine, now);
     return false;
   }
   const here = m.seats.filter((x, i) => x.studentId && !s.away[i]).length, c = Config.parse(m.config);
@@ -410,12 +486,63 @@ const botChoice = (e: Engine, s: Secret, seed: number, turn: number, seat: numbe
 // ───────── jouer ─────────
 
 const refuse = (e: unknown, lang: Lang): never => { if (e instanceof RuleError) throw new LearningError(409, RULE_TEXT[e.code]?.[lang === "en" ? 1 : 0] ?? T(lang)("Ce choix n'est pas possible maintenant.", "That choice isn't possible right now.")); throw e; };
-const RULE_TEXT: Record<string, [string, string]> = {
+export const RULE_TEXT: Record<string, [string, string]> = {
   "ressort-ferme": ["Le ressort est encore protégé : brise d'abord deux points.", "The mainspring is still covered: break two points first."], "deja-brise": ["Celui-là est déjà brisé.", "That one is already broken."],
-  "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cette salle n'est pas voisine.", "That room isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
+  "deja-pret": ["Tu es déjà prêt : attaque.", "You are already set: attack."], "trop-loin": ["Cet endroit n'est pas voisin.", "That place isn't next to yours."], "plus-de-leurre": ["Il ne reste plus de leurre.", "No decoys left."],
   "rien-a-fuir": ["Personne ne te cherche : avance.", "Nobody is looking for you: move on."], "soi-meme": ["Choisis quelqu'un d'autre que toi.", "Pick someone other than yourself."], "deja-connu": ["Tu connais déjà son camp.", "You already know their camp."],
-  ...REFUS_ECOLE,
+  "plus-de-the": ["Il ne reste plus de thé.", "There is no tea left."], "en-forme": ["Le professeur est en pleine forme.", "The teacher is in top form."], "deja-barre": ["Cette entrée a déjà sa barrière.", "This entrance already has a barrier."], "entree-vide": ["Rien n'approche de ce côté.", "Nothing is coming from that side."],
+  "pas-dans-le-sac": ["Cet outil n'est pas dans le sac.", "That tool isn't in the bag."], "outil-inutile": ["Cet outil ne sert à rien ici.", "That tool is no use here."], "deja-souffle": ["Quelqu'un lui a déjà soufflé.", "Someone has already whispered to them."], "partie-finie": ["Cette partie est finie et relue.", "That part is finished and proofread."],
+  "deja-juge": ["L'assemblée l'a déjà jugé.", "The assembly has already judged them."], "agent-tombe": ["Cet agent est déjà tombé.", "That agent has already fallen."], "deja-cape": ["Tu as déjà une cape.", "You already have a cape."],
+  "deja-cadenas": ["Cette note a déjà un cadenas.", "That note already has a padlock."], "casier-plein": ["Ton casier est plein.", "Your locker is full."], "deja-vole": ["Tu viens de voler cette personne : change de casier.", "You have just robbed that person: pick another locker."], "plus-pauvre": ["On ne vole pas le casier le plus pauvre.", "Nobody robs the poorest locker."],
+  "hors-de-portee": ["Cette personne s'est éloignée : vise quelqu'un d'autre.", "That player stepped back: aim at someone else."], "deja-sorti": ["Cette personne est déjà sortie.", "That player is already out."],
+  "action-pas-prete": ["Toute ton équipe doit toucher le ballon avant de tirer.", "Your whole team must touch the ball before shooting."], "pas-un-partenaire": ["Passe à quelqu'un de ton équipe.", "Pass to someone on your team."], "pas-un-adversaire": ["Marque quelqu'un de l'autre équipe.", "Mark someone on the other team."],
+  "pas-battu": ["Choisis quelqu'un que ton équipe vient de battre.", "Pick someone your team has just beaten."], "carte-usee": ["Tu as déjà trop imposé cette matière.", "You have used that subject too many times."], "plus-de-nerf": ["Il te reste trop peu de cran pour miser autant.", "You don't have enough nerve left for that stake."],
+  "au-dessus": ["Cette personne est plus haut que toi, ou déjà sortie.", "That player is higher than you, or already out."], "deja-ancre": ["Tu as déjà une ancre ici.", "You already have an anchor here."], "souffle-plein": ["Tu as déjà tout ton souffle.", "You already have all your breath."], "plus-de-pause": ["Tu n'as plus de pause.", "You have no rests left."], "sans-filet": ["Sans filet : on monte, c'est tout.", "No net: you can only go up."],
+  "pas-ta-technique": ["Tu n'as pas cette technique.", "You don't have that technique."], "deja-servie": ["Cette technique a déjà servi dans ce match.", "You have already used that technique this match."], "deja-allies": ["Vous étiez alliés juste avant : choisis quelqu'un d'autre.", "You were allies just before: choose someone else."],
+  "trop-cher": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."], "deja-aligne": ["Cette recrue a déjà joué : choisis-en une autre.", "That recruit has already played: choose another."], "plus-d-essai": ["Tu as utilisé tes essais. Il reste les faces du masque.", "You have used your attempts. The faces of the mask are left."], "face-lisse": ["Rien n'accroche sur cette face : choisis-en une autre.", "Nothing grips on that face: choose another."], "notion-fermee": ["Cette notion n'est pas à jouer maintenant.", "That topic isn't in play right now."],
+  "deja-premier": ["Tu es déjà en haut : garde ta place.", "You are already at the top: hold your place."], "trop-haut": ["Il n'y a personne aussi haut.", "There is nobody that high."],
+  ...REFUS_EPREUVES, ...REFUS_CARTES, ...REFUS_DOMAINE, ...REFUS_CITES, ...REFUS_ECOLE,
+  // L'Âge de l'Étincelle
+  "manque-materiaux": ["Il manque encore des matériaux pour bâtir.", "Some materials are still missing to build."], "geste-fait": ["Ce geste est déjà fait.", "This step is already done."], "carnet-lu": ["Tu as déjà lu tout le carnet.", "You have already read the whole notebook."],
+  "trop-loin-a-pied": ["C'est trop loin pour cette manche.", "That's too far for this round."], epuise: ["Ce terrain est épuisé.", "This field has run out."], "troc-impossible": ["Ce troc n'est pas possible maintenant.", "That trade isn't possible right now."],
+  "rien-a-enseigner": ["Découvre d'abord quelque chose, puis tu pourras l'enseigner.", "Discover something first, then you can teach it."], "branche-fermee": ["Cette découverte n'est pas encore à ta portée.", "This discovery isn't within your reach yet."], "deja-reglee": ["Cette machine est déjà bien réglée.", "This machine is already well tuned."], "reserve-vide": ["Ce poste n'a rien à travailler pour l'instant.", "This station has nothing to work on for now."], "reserve-pleine": ["Il n'y a plus de place derrière ce poste.", "There is no room left behind this station."],
+  "manque-biens": ["Il te manque des biens pour cet étage.", "You are missing goods for this floor."], "vote-pour-soi": ["Vote pour un autre projet que le tien.", "Vote for a project other than your own."], "pilier-en-doute": ["Cette colonne est en doute : réponds d'abord.", "This column is in doubt: answer it first."], "aucun-doute": ["Personne n'a mis cette colonne en doute.", "Nobody has questioned this column."], "doute-impossible": ["On ne peut pas douter de cette colonne maintenant.", "This column can't be questioned right now."],
+  "batiment-tombe": ["Ce bâtiment est déjà tombé.", "This building has already fallen."], "deja-intact": ["Ce bâtiment n'a rien à réparer.", "This building has nothing to repair."], "deja-vide": ["Les gens sont déjà à l'abri.", "People are already sheltered."], "filtre-au-mieux": ["Ton filtre est déjà au mieux.", "Your filter is already at its best."],
+  "sans-plan": ["Il te faut d'abord le plan de cette invention.", "You need this invention's plan first."], "plan-deja-la": ["Tu as déjà ce plan.", "You already have this plan."], "plan-inconnu": ["Personne n'a encore dessiné ce plan.", "Nobody has drawn this plan yet."], "pas-assez-de-jetons": ["Tu n'as pas assez de jetons.", "You don't have enough tokens."],
+  "moral-au-mieux": ["Le moral est déjà au mieux.", "Morale is already at its best."], "quartier-fini": ["Ce quartier est fini. Choisis-en un autre.", "This district is finished. Pick another one."],
+  "sac-incomplet": ["Remplis toutes les places du sac avant de partir.", "Fill every place in the bag before leaving."], "trop-de-fumee": ["Trop de fumée : laisse la centrale se reposer.", "Too much smoke: let the coal plant rest."], "lac-vide": ["Le lac est vide : attends la pluie.", "The lake is empty: wait for rain."],
+  // L'Académie des Sceaux
+  "deja-eclairee": ["Cette leçon est déjà éclairée : prends-en une autre.", "That lesson is already lit: pick another one."], "pas-mur": ["Ce point doit encore mûrir.", "That spot still needs to ripen."], "deja-ferme": ["Ce point est déjà fermé.", "That spot is already closed."], "pas-montre": ["Le maître ne montre pas ce point.", "The master is not showing that spot."],
+  "clairiere-loin": ["Cette clairière est trop loin pour cette manche.", "That clearing is too far for this round."], "pas-accule": ["Cette bête n'est plus acculée.", "That beast is no longer cornered."], "deja-eveille": ["Le Sonneur est déjà là : frappe.", "The Ringer is already here: strike."], "aucun-fragment": ["Trouvez d'abord un fragment.", "Find a fragment first."], "sanctuaire-complet": ["Ce sanctuaire est complet.", "That shrine is complete."], "il-dort": ["Le Sonneur dort encore.", "The Ringer is still asleep."], assourdi: ["Ce sanctuaire est assourdi pour cette manche.", "That shrine is deafened for this round."],
+  "deja-lu": ["Tous ses signes sont déjà lus : trace un sceau.", "All its signs have been read: trace a seal."], "sceau-chaud": ["Ce sceau est encore chaud : prends-en un autre.", "That seal is still hot: pick another one."], "plein-souffle": ["Ton souffle est plein : choisis un lieu.", "Your breath is full: choose a place."],
+  "lieu-calme": ["Ce lieu est calme pour le moment.", "That place is calm for now."], "trop-dangereux": ["Ce lieu est trop dangereux pour ton rang.", "That place is too dangerous for your rank."], "deja-a-terre": ["Cet élève est déjà à terre.", "That student is already down."],
+  serment: ["Ton serment te tient : frappe simple seulement.", "Your oath holds you: simple strike only."], "sel-froid": ["Le mur de sel n'est pas prêt.", "The salt wall isn't ready."], "sans-domaine": ["Aucun domaine n'est ouvert.", "No domain is open."], "ton-domaine": ["C'est ton propre domaine.", "That is your own domain."],
+  "mains-pleines": ["Tes mains sont pleines : purifie ou rends une relique.", "Your hands are full: purify or give back a relic."], "deja-pure": ["Cette relique est déjà purifiée.", "That relic is already pure."], "pas-de-charge": ["Tu n'es pas encore chargé.", "You are not charged yet."], "rien-a-couper": ["Cet élève n'est pas chargé.", "That student is not charged."],
+  "une-seule-forme": ["Cette notion n'a qu'une forme : suis-la.", "This idea has only one shape: follow it."], "forme-du-moment": ["C'est déjà sa forme : parie sur une autre.", "That is its current shape: bet on another one."], "quartier-perdu": ["Ce quartier est submergé pour la nuit.", "That district is drowned for the night."], "quartier-loin": ["Ce quartier est trop loin : passe par un voisin.", "That district is too far: go through a neighbour."],
+  "barriere-fermee": ["Aucune rue n'y mène pour l'instant.", "No street leads there for now."], "seuil-colonie": ["Il te faut plus de points pour entrer dans cette colonie.", "You need more points to enter that colony."], "epreuve-fermee": ["Cet affrontement est fermé : une loi peut l'ouvrir.", "That kind of clash is closed: a law can open it."], "autre-colonie": ["Cette personne n'est pas dans ta colonie.", "That person isn't in your colony."],
+  treve: ["C'est la trêve ici : aucun duel.", "There is a truce here: no duels."], "allie-protege": ["C'est ton allié. Pour le défier, quitte d'abord l'alliance.", "That is your ally. Leave the alliance first to challenge them."], "sans-allie": ["Il te faut un allié pour un duel d'équipe.", "You need an ally for a team duel."], "relique-prise": ["Pas d'éclat à prendre ici pour toi.", "There is no shard for you to take here."],
+  "don-ferme": ["Aucune loi ne permet de donner des points.", "No law allows giving points."], "don-trop-grand": ["Tu ne peux pas donner autant.", "You can't give that much."], "sans-alliance": ["Tu n'as pas d'alliance.", "You have no alliance."], "offre-absente": ["Cette proposition n'est plus valable.", "That offer no longer stands."], "alliance-existante": ["Vous êtes déjà alliés.", "You are already allies."], "alliance-pleine": ["Cette alliance est complète.", "That alliance is full."], "deux-alliances": ["Vous avez chacun votre alliance.", "You each have an alliance already."],
+  "loi-fermee": ["Cette loi n'est pas permise ici.", "That law isn't allowed here."], "points-insuffisants": ["Tu n'as pas assez de points à dépenser.", "You don't have enough points to spend."], "loi-trop-tard": ["C'est trop tard pour écrire une loi.", "It is too late to write a law."], "loi-valeurs": ["Il manque un choix à ta loi.", "Your law is missing a choice."], "loi-deja": ["Cette loi existe déjà.", "That law already exists."], "loi-contraire": ["Une autre loi dit le contraire.", "Another law says the opposite."], "loi-impossible": ["Personne ne pourrait appliquer cette loi.", "Nobody could apply that law."],
+  emprise: ["Ton emprise n'est pas encore pleine.", "Your hold isn't full yet."], "deja-tombe": ["Ce fléau est déjà tombé.", "That plague has already fallen."], "rien-a-barrer": ["Seul le bélier charge : c'est devant lui qu'on se dresse.", "Only the ram charges: stand in front of that one."],
+  ...REFUS_ROYAUME,
+  ...REFUS_COMPTOIR,
+  ...REFUS_PLATEAU,
+  ...REFUS_SIX,
+  ...REFUS_ATELIER,
 };
+
+/** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */
+function withCopy(q: Question, fair: boolean, lang: Lang): Question {
+  for (let k = 0; k < 6; k++) { const seed = k ? arenaSeed(q.seed, "autre", k) : q.seed, copy = copieDe(generate(q.generator, seed, q.difficulty), fair, new Rng(arenaSeed(seed, "copie")), localeOfGenerator(q.generator) === "en" || lang === "en"); if (copy) return { ...q, seed, copy }; }
+  return q;
+}
+const Judged = z.object({ fair: z.boolean() });
+function judge(q: Question, value: unknown, en: boolean): Verdict | { status: "unreadable"; message: string } {
+  const c = q.copy!, v = Judged.safeParse(value), said = (f: boolean) => (f ? (en ? "Right copy" : "Copie juste") : en ? "Wrong copy" : "Copie fausse");
+  if (!v.success) return { status: "unreadable", message: en ? "Say whether the copy is right or wrong." : "Dis si la copie est juste ou fausse." };
+  const ok = v.data.fair === c.fair, at = c.faux.map((i) => (c.lignes[i]!.gauche ? `« ${c.lignes[i]!.gauche} : ${c.lignes[i]!.droite} »` : `« ${c.lignes[i]!.droite} »`)).join(en ? " and " : " et ");
+  return { status: "graded", correct: ok, score: ok ? 1 : 0, errorType: null, given: said(v.data.fair), expected: said(c.fair), feedback: c.fair ? (en ? "Everything on this copy was right." : "Tout était juste sur cette copie.") : en ? `The mistake was here: ${at}.` : `L'erreur était ici : ${at}.`, method: null };
+}
 
 type Ctx = { m: MatchRow; s: Secret; e: Engine; seat: number };
 async function playing(tx: Tx, userId: string, id: string, turn: number, lang: Lang): Promise<Ctx> {
@@ -435,9 +562,15 @@ export async function choose(userId: string, id: string, turn: number, raw: unkn
     if (await tx.matchTurn.count({ where: { seatId: m.seats[seat]!.id, turn } })) throw new LearningError(409, T(lang)("Tu as déjà choisi.", "You have already chosen."));
     let choice: unknown, demand; try { choice = e.check(s.engine, seat, raw); demand = e.demand(s.engine, seat, choice); } catch (x) { return refuse(x, lang); }
     let question: Question | null = null;
-    if (demand) {
-      const used = (await tx.matchTurn.findMany({ where: { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
-      question = drawQuestion(await poolFor(tx, userId, st), Basket.parse(m.basket), demand, s.topics, arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
+    if (demand?.defi) question = { ...demand.defi.ref, defi: demand.defi };
+    else if (demand) {
+      // `same` : le même exercice toute la partie, les mêmes nombres pour tous à cette manche.
+      // `shared` : une question commune à l'équipe, même graine, et ce que toute la partie a déjà vu
+      const common = demand.shared, used = (await tx.matchTurn.findMany({ where: common ? { matchId: id, turn: { lt: turn } } : { seatId: m.seats[seat]!.id }, orderBy: { turn: "asc" }, select: { question: true } })).flatMap((r) => (r.question ? [r.question as unknown as Question] : []));
+      const pool = await poolFor(tx, userId, st), basket = Basket.parse(m.basket);
+      question = demand.same ? { ...drawQuestion(pool, basket, demand, s.topics, arenaSeed(m.seed, "commune", demand.same), []), seed: arenaSeed(m.seed, "commune", demand.same, turn) }
+        : drawQuestion(pool, basket, demand, s.topics, common ? arenaSeed(m.seed, "question", turn, common) : arenaSeed(m.seed, "question", turn, m.seats[seat]!.id), used);
+      if (demand.copy !== undefined) question = withCopy(question, demand.copy, lang);
     }
     await tx.matchTurn.create({ data: { matchId: id, seatId: m.seats[seat]!.id, studentId: userId, turn, choice: choice as Json, ...(question ? { question: question as unknown as Json } : { answeredAt: now }), createdAt: now } });
     s.away[seat] = false; s.misses[seat] = 0;
@@ -453,25 +586,38 @@ export async function answer(userId: string, id: string, turn: number, value: un
   const seat = await seatOf(userId, id, lang);
   const row = await asUser(userId, (tx) => tx.matchTurn.findUnique({ where: { seatId_turn: { seatId: seat.id, turn } } }));
   if (!row?.question || row.answeredAt) throw new LearningError(409, T(lang)("Il n'y a plus de réponse à donner.", "There is no answer left to give."));
-  const q = row.question as unknown as Question, inst = generate(q.generator, q.seed, q.difficulty), ql = localeOfGenerator(q.generator), result = grade(inst.spec, value, ql);
+  const q = row.question as unknown as Question, inst = generate(q.generator, q.seed, q.difficulty), ql = localeOfGenerator(q.generator), carte = q.defi ? juger(q, row.createdAt, value, now, lang) : null, result = carte ?? (q.copy ? judge(q, value, ql === "en" || lang === "en") : grade(inst.spec, value, ql));
   if (result.status === "unreadable") return { unreadable: result.message };
-  const hints = Math.max(0, Math.min(hintsOf({ ...inst, lang: ql }).length, Math.floor(Number(hintsUsed) || 0))), strength = result.score * Math.max(0.25, 1 - 0.25 * hints);
+  const hints = q.defi ? 0 : Math.max(0, Math.min(q.copy ? inst.hints.length : hintsOf({ ...inst, lang: ql }).length, Math.floor(Number(hintsUsed) || 0))), strength = result.score * (q.revu ? 0.5 : Math.max(0.25, 1 - 0.25 * hints));
   const [adaptive, rules] = await Promise.all([loadRules(), loadRewardRules()]);
   const rewards = await system("réponse de partie corrigée par le serveur").$transaction(async (tx) => {
     const { s } = await playing(tx, userId, id, turn, lang);
     await lockStudent(tx, userId);
-    if (!(await tx.matchTurn.updateMany({ where: { id: row.id, answeredAt: null }, data: { answeredAt: now, score: result.score, strength, correct: result.correct, hintsUsed: hints } })).count) throw new LearningError(409, T(lang)("Il n'y a plus de réponse à donner.", "There is no answer left to give."));
+    if (!(await tx.matchTurn.updateMany({ where: { id: row.id, answeredAt: null }, data: { answeredAt: now, score: result.score, strength, correct: result.correct, hintsUsed: hints, ...(carte && "justes" in carte ? { question: { ...q, justes: carte.justes } as unknown as Json } : {}) } })).count) throw new LearningError(409, T(lang)("Il n'y a plus de réponse à donner.", "There is no answer left to give."));
     const attempt = await tx.exerciseAttempt.create({ select: { id: true }, data: {
       studentId: userId, exerciseId: q.exerciseId, exerciseVersion: q.exerciseVersion, context: "GAME", contextId: id, params: { seed: q.seed, difficulty: q.difficulty, round: turn, generator: q.generator, match: true }, answer: value as Json,
       isCorrect: result.correct, score: result.score, errorType: result.errorType, durationMs: Math.max(0, Math.min(30 * 60_000, now.getTime() - row.createdAt.getTime())), hintsUsed: hints, clientAttemptId: stableUuid(`match:${row.id}`),
     } });
-    await recordMastery(tx, userId, q.skillId, result, hints, adaptive, now, ql);
+    // une carte peut venir d'une autre classe quand plusieurs niveaux jouent ensemble : elle ne compte alors dans aucune de ses leçons
+    if (!q.defi || (await aLui(tx, userId, q, poolFor))) await recordMastery(tx, userId, q.skillId, result, hints, adaptive, now, ql);
     const got = await award(tx, userId, [{ kind: "answer", attemptId: attempt.id, skillId: q.skillId, difficulty: q.difficulty, score: result.score, correct: result.correct, hintsUsed: hints }], rules, now, lang);
     await save(tx, id, s, {});
     return got;
   });
   await sync(id, now);
-  return { verdict: result, solution: inst.solution, review: reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), rewards };
+  if (q.defi) return { verdict: result, ...revueDe(q, lang), rewards };
+  return { verdict: result, solution: inst.solution, review: q.copy ? { ...reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), options: null } : reviewOf(inst.spec, inst.solution, q.generator, ql, turn + q.seed), rewards };
+}
+
+/** Cent Cartes : revoir les cartes, une seule fois dans la manche. Elle comptera pour moitié. */
+export async function revoir(userId: string, id: string, turn: number, now = new Date(), lang: Lang = "fr"): Promise<void> {
+  const seat = await seatOf(userId, id, lang);
+  await system("second regard demandé par l'élève assis").$transaction(async (tx) => {
+    const { s } = await playing(tx, userId, id, turn, lang), row = await tx.matchTurn.findUnique({ where: { seatId_turn: { seatId: seat.id, turn } } }), q = row?.question as unknown as Question | null;
+    if (!row || row.answeredAt || !q?.defi?.regard || q.revu) throw new LearningError(409, T(lang)("Tu as déjà revu les cartes.", "You have already looked at the cards again."));
+    await tx.matchTurn.update({ where: { id: row.id }, data: { question: { ...q, revu: now.getTime() } as unknown as Json } });
+    await save(tx, id, s, {});
+  });
 }
 
 /** Signaux tout prêts, à la place d'une messagerie : rien à modérer. */
@@ -511,6 +657,7 @@ async function reward(id: string): Promise<void> {
       if (played.won) items.add(m.mode.code);
       const kind = (m.secret?.state as unknown as Secret | undefined)?.engine as { kind?: number } | undefined;
       if (played.won && m.mode.code === "la-cible" && typeof kind?.kind === "number") items.add(`cible-${kind.kind}`);
+      const trophy = played.won && kind ? engineOf(m.mode.universe.code, m.mode.code)?.trophy?.(kind) : undefined; if (trophy) items.add(trophy);
       const data = { points: (old?.points ?? 0) + points, items: [...items], best: { ...best, [m.mode.code]: { played: b.played + 1, won: b.won + Number(played.won), stars: Math.max(b.stars, played.stars), score: Math.max(b.score, seat.score ?? 0) } } as Json };
       await tx.universeProgress.upsert({ where, create: { ...where.studentId_universeId, ...data }, update: data });
       await compterPartie(tx, { studentId: seat.studentId!, universeId: m.mode.universeId, seatId: seat.id, matchId: m.id, classee: classee(Config.parse(m.config)), joue: { mode: m.mode.code, won: played.won, stars: played.stars, correct: played.correct, at: m.finishedAt ?? new Date() } }, rules);
@@ -529,7 +676,8 @@ export type MatchView = {
   variant: string; short: boolean; difficulty: number; seconds: number; teams: 0 | 2; split: "libre" | "classes"; max: number; fill: number;
   me: number | null; seats: SeatView[]; turn: number; round: number; rounds: number; until: string | null; now: string;
   /** Ce siège joue-t-il cette manche ; a-t-il choisi ; a-t-il fini ? */
-  step: "choose" | "answer" | "wait" | "out" | "watch"; choice: unknown; question: ExerciseView | null; picks: { seat: number; choice: unknown }[];
+  step: "choose" | "answer" | "wait" | "out" | "watch"; choice: unknown; question: ExerciseView | null; /** Copie à juger, à la place des champs de réponse. */ copy: Ligne[] | null; picks: { seat: number; choice: unknown }[];
+  /** Cent Cartes : ce qu'il faut regarder ou toucher ; a-t-il fallu prendre des cartes ailleurs ; partie posée. */ defi?: cartes.DefiView; large?: true; calme?: true;
   signals: { seat: number; key: number }[]; relayed: boolean; world: unknown; log: Log[]; subjects: Record<string, string>; end: EndView | null;
   /** Spectateurs présents ; la partie les accepte-t-elle ; suis-je l'un d'eux ? */
   watchers: number; watchable: boolean; tuned: Config["tune"]; rivals: number;
@@ -562,7 +710,7 @@ export async function matchView(userId: string, id: string, o: { since?: number;
     variant: c.variant || e.variants[0]!, short: c.short, difficulty: Basket.parse(m.basket).difficulty, seconds: c.seconds, teams: e.teams, split: c.split, max: e.seats.max, fill: Math.max(e.seats.min, e.seats.fill),
     me, seats, turn: m.turn, round: clock.round, rounds: clock.rounds, until: (m.status === "LOBBY" ? m.startsAt : live ? m.turnEndsAt : null)?.toISOString() ?? null, now: now.toISOString(),
     step: me === null ? "watch" : !live ? "wait" : !e.active(s.engine, me) ? "out" : !mine ? "choose" : mine.answeredAt ? "wait" : "answer", choice: mine?.choice ?? null,
-    question: live && q && !mine!.answeredAt ? viewOf("", { ...generate(q.generator, q.seed, q.difficulty), lang: localeOfGenerator(q.generator) }) : null,
+    question: live && q && !q.defi && !mine!.answeredAt ? askView(q) : null, ...vueDe(live && !mine?.answeredAt ? q : null, mine?.createdAt ?? now, now, s?.engine), copy: live && q?.copy && !mine!.answeredAt ? q.copy.lignes : null,
     picks: live && me !== null && e.shares ? m.seats.flatMap((_, i) => { if (i === me || !e.shares!(s.engine, me, i)) return []; const ch = chosen(i); return ch === undefined ? [] : [{ seat: i, choice: ch }]; }) : [],
     signals: s && live ? s.signals.filter((x) => x.turn === m.turn && (me === null || !e.teams || m.seats[x.seat]!.team === m.seats[me]!.team)).map(({ seat, key }) => ({ seat, key })) : [],
     relayed: me !== null && !!s?.away[me], world: s ? e.view(s.engine, me) : null, log: s ? s.log.slice(-PUBLIC_LOG).map((l) => ({ turn: l.turn, events: l.events.filter(mayHear).map(({ to: _to, ...v }) => v) })) : [],
@@ -570,6 +718,12 @@ export async function matchView(userId: string, id: string, o: { since?: number;
     end: m.status === "FINISHED" && s?.outcome ? await endView(m, s.outcome, me, userId, lang) : null,
     watchers: c.watch ? await db.matchWatcher.count({ where: { matchId: id } }) : 0, watchable: c.watch, tuned: c.tune, rivals: c.rivals,
   };
+}
+function askView(q: Question): ExerciseView {
+  const inst = generate(q.generator, q.seed, q.difficulty), v = viewOf("", { ...inst, lang: localeOfGenerator(q.generator) });
+  if (!q.copy) return v;
+  // devant une copie, on ne montre ni les choix ni les cases : seulement l'énoncé et ce qui a été écrit
+  const { choices: _c, parts: _p, layout: _l, ...rest } = v; return { ...rest, input: "copie", hints: inst.hints };
 }
 async function comeBack(userId: string, id: string, now: Date): Promise<void> {
   const db = system("retour de l'élève à sa place"), seat = await db.matchSeat.findUnique({ where: { matchId_studentId: { matchId: id, studentId: userId } }, select: { id: true, match: { select: { status: true } } } });

@@ -25,6 +25,8 @@ export type ClassesView = {
   only: "attaque" | "protege" | null;
   flags: { topic: string; subject: string; side: number | null }[]; sides: { wall: number; flags: number }[]; points: number[];
 };
+/** Part de la barricade d'un camp de guerriers, quand il fait face à des élèves. */
+const WORN = 0.7;
 /** « Siège » : un camp attaque, l'autre protège ; on échange à la moitié. */
 const forced = (s: ClassesState, team: number): "attaque" | "protege" | null => {
   if (s.variant !== "siege") return null;
@@ -37,7 +39,9 @@ export const classes: Engine<ClassesState, ClassesChoice, ClassesView, R> = {
   setup(o) {
     const r = new Rng(o.seed); let rounds = o.short ? o.rules.shortRounds : o.rules.rounds;
     if (o.variant === "siege" && rounds % 2) rounds++;
-    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds, topics: drawTopics(o.topics, rounds, r), flags: Array.from({ length: rounds }, () => null), sides: [{ wall: o.rules.wall, flags: 0 }, { wall: o.rules.wall, flags: 0 }], team: o.seats.map((x) => x.team), points: o.seats.map(() => 0), right: o.seats.map(() => 0) };
+    // un camp sans aucun élève joue toujours au complet : face à des élèves, sa barricade est déjà entamée
+    const live = (t: number) => o.seats.some((x) => x.team === t && !x.bot), side = (t: number): Side => ({ wall: Math.round(o.rules.wall * (!live(t) && live(1 - t) ? WORN : 1)), flags: 0 });
+    return { r: o.rules, variant: o.variant, base: o.difficulty, round: 1, rounds, topics: drawTopics(o.topics, rounds, r), flags: Array.from({ length: rounds }, () => null), sides: [side(0), side(1)], team: o.seats.map((x) => x.team), points: o.seats.map(() => 0), right: o.seats.map(() => 0) };
   },
   clock: (s) => ({ round: s.round, rounds: s.rounds }),
   active: () => true,
@@ -54,7 +58,7 @@ export const classes: Engine<ClassesState, ClassesChoice, ClassesView, R> = {
       const seats = s.team.filter((x) => x === t).length, ms = moves.filter((m) => s.team[m.seat] === t), good = ms.filter(hit);
       const sync = good.length === seats && seats >= 2 ? s.r.sync : 1, of = (a: string) => (sum(good.filter((m) => m.choice?.act === a).map((m) => m.strength)) / Math.max(1, seats)) * s.r.power * sync;
       if (sync > 1) ev.push({ k: "synchro", t });
-      return { atk: of("attaque"), def: of("protege") * s.r.guard, mean: sum(ms.map((m) => m.strength)) / Math.max(1, seats) };
+      return { atk: of("attaque"), def: of("protege") * s.r.guard, mean: sum(good.map((m) => m.strength)) / Math.max(1, seats) };
     });
     for (const m of moves) if (m.choice) { if (hit(m)) { s.right[m.seat]!++; s.points[m.seat]! += Math.round(10 * m.strength); } ev.push({ k: hit(m) ? (m.choice.act === "attaque" ? "assaut" : "bouclier") : "rate", s: m.seat, t: s.team[m.seat]! }); }
     // les deux camps frappent en même temps : on calcule d'abord, on applique ensuite

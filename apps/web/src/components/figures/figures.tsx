@@ -143,6 +143,74 @@ const FIGURES = {
   /** Les couloirs d'une piste et la ligne d'arrivée. */
   piste: <><L d="M54 24h52a36 36 0 0 1 0 72H54a36 36 0 0 1 0-72Z" /><L w={1.8} o={0.8} d="M54 36h52a24 24 0 0 1 0 48H54a24 24 0 0 1 0-48Z" /><L w={1.6} o={0.6} d="M54 48h52a12 12 0 0 1 0 24H54a12 12 0 0 1 0-24Z" /><L c={Y} w={3.4} d="M100 72v24" /></>,
 
+  // ── sciences de la vie et de la Terre du secondaire ──
+  /** Une cellule animale : membrane, cytoplasme, noyau. */
+  cellule: <><path d="M80 14c34-4 62 14 62 44s-24 50-58 48c-36 0-66-14-66-46 0-30 28-42 62-46Z" fill={B} fillOpacity={0.16} stroke={W} strokeWidth={2.6} /><circle cx={74} cy={58} r={20} fill={R} fillOpacity={0.3} stroke={Y} strokeWidth={2.4} /><Dot x={80} y={54} r={5} />{[[118, 44, 20], [112, 82, -25], [42, 86, 15]].map(([x, y, r]) => <g key={x} transform={`rotate(${r} ${x} ${y})`}><ellipse cx={x} cy={y} rx={13} ry={6.5} fill="none" stroke={R} strokeWidth={2} /><L c={R} w={1.6} d={`M${x! - 8} ${y}q3-6 5 0t5 0 5 0`} /></g>)}<Dot x={40} y={44} r={2.4} c={W} /><Dot x={48} y={36} r={2.4} c={W} /><Dot x={86} y={92} r={2.4} c={W} /></>,
+  /** La double hélice de l'ADN et les paires qui la tiennent. */
+  adn: <>{Array.from({ length: 13 }, (_, i) => 20 + i * 10).filter((x) => Math.abs(Math.sin(((x - 20) * Math.PI) / 60)) > 0.2).map((x) => { const h = 28 * Math.sin(((x - 20) * Math.PI) / 60); return <L key={x} w={2} c={x % 20 ? B : R} d={`M${x} ${n(60 - h)}V${n(60 + h)}`} />; })}<L d={curve((x) => Math.sin(x), 0, 2 * Math.PI, 20, 60, 120 / (2 * Math.PI), 28)} /><L c={Y} d={curve((x) => -Math.sin(x), 0, 2 * Math.PI, 20, 60, 120 / (2 * Math.PI), 28)} /></>,
+  /** Les deux poumons, la trachée et l'air qui entre. */
+  poumons: <><L w={3} d="M80 10v32M80 42 64 56M80 42l16 14" /><path d="M66 38C44 38 28 66 28 98c0 10 12 10 24 6 12-3 18-8 18-20Z" fill={R} fillOpacity={0.35} stroke={W} strokeWidth={2.4} strokeLinejoin="round" /><path d="M94 38c22 0 38 28 38 60 0 10-12 10-24 6-12-3-18-8-18-20Z" fill={R} fillOpacity={0.35} stroke={W} strokeWidth={2.4} strokeLinejoin="round" /><L w={1.8} d="M64 56 48 74M56 65l2 18M96 56l16 18M104 65l-2 18" /><Arrow x1={108} y1={10} x2={108} y2={30} c={B} /></>,
+  /** Le trajet du repas : œsophage, estomac, intestin. */
+  digestion: <><path d="M72 8v26c-22 2-34 16-28 34 5 14 24 12 36 4 12-9 22-14 22-30 0-12-12-16-22-9V8Z" fill={R} fillOpacity={0.35} stroke={W} strokeWidth={2.4} strokeLinejoin="round" /><L c={Y} w={3.4} d="M46 74c-14 6-14 18 0 18h62c10 0 10-14 0-14H64M108 92c14 0 14 16 0 16H50" /><Arrow x1={122} y1={14} x2={122} y2={44} c={B} /></>,
+  /** Un neurone : dendrites, corps, axone, et le message qui avance. */
+  neurone: <><L w={2.2} d="M30 60 12 40M30 60 10 64M32 66 18 88M36 50 32 26M38 70 40 94" /><circle cx={38} cy={60} r={14} fill={B} fillOpacity={0.35} stroke={W} strokeWidth={2.4} /><Dot x={38} y={60} /><L d="M52 60h70M122 60l18-18M122 60h24M122 60l18 18" />{[62, 84, 106].map((x) => <rect key={x} x={x - 7} y={54} width={15} height={12} rx={5} fill="var(--color-tableau)" stroke={W} strokeWidth={2} />)}<Arrow x1={62} y1={36} x2={114} y2={36} /></>,
+  /** Un microbe et les anticorps qui le reconnaissent. */
+  defense: <><circle cx={64} cy={62} r={22} fill={R} fillOpacity={0.35} stroke={R} strokeWidth={2.4} />{ring(64, 62, 22, 8).map(([x, y], i) => { const [a, b] = ring(64, 62, 33, 8)[i]!; return <g key={i}><L c={R} w={2.2} d={`M${x} ${y}L${a} ${b}`} /><Dot x={a!} y={b!} r={3.4} c={R} /></g>; })}<L c={Y} w={3} d="M104 62h14M118 62l14-13M118 62l14 13" /><L c={Y} w={3} d="M92 25l8-10M100 15l-2-9M100 15l12-1" /><L c={Y} w={3} d="M92 99l8 9M100 108l12 0M100 108l-3 8" /></>,
+  /** Une chaîne alimentaire : l'algue, le petit poisson, le grand. Chaque flèche se lit « est mangé par ». */
+  chaine: <><L c={Y} d="M18 92C10 80 26 72 18 60s6-16 0-26M28 92c-6-10 6-18 0-28" /><Arrow x1={36} y1={64} x2={50} y2={64} c={W} w={2} /><path d="M56 64q7.5 -8.25 16.5 0q-9.0 8.25 -16.5 0ZM71.5 64l6.0 -5.25v10.5Z" fill={B} fillOpacity={0.3} stroke={B} strokeWidth={2.2} strokeLinejoin="round" /><Dot x={59.75} y={62.875} r={1.6} c={B} /><Arrow x1={82} y1={64} x2={95} y2={64} c={W} w={2} /><path d="M100 64q15.0 -16.5 33.0 0q-18.0 16.5 -33.0 0ZM132.0 64l12.0 -10.5v21.0Z" fill={R} fillOpacity={0.3} stroke={R} strokeWidth={2.2} strokeLinejoin="round" /><Dot x={107.5} y={61.75} r={1.6} c={R} /><L w={1.6} o={0.6} d="M10 18q9-6 18 0t18 0 18 0 18 0 18 0 18 0 18 0 16 0M10 98h140" /></>,
+  /** La Terre coupée : croûte, manteau, noyau externe, noyau interne. */
+  globe: <><circle cx={80} cy={60} r={50} fill={B} fillOpacity={0.16} stroke={W} strokeWidth={2.6} /><path d="M80 60 122.4 33.500A50 50 0 0 1 122.4 86.500Z" fill={R} fillOpacity={0.4} stroke={R} strokeWidth={2} strokeLinejoin="round" /><path d="M80 60 104.6 44.600A29 29 0 0 1 104.6 75.400Z" fill={Y} fillOpacity={0.5} stroke={Y} strokeWidth={2} strokeLinejoin="round" /><path d="M80 60 91.9 52.600A14 14 0 0 1 91.9 67.400Z" fill={Y} stroke={Y} strokeWidth={2} strokeLinejoin="round" /><L w={1.6} o={0.7} d="M80 10C50 30 50 90 80 110M30 60h46M38 34h36M38 86h36" /></>,
+
+  // ── histoire et géographie ──
+  /** Une pyramide et son entrée : la pierre, étage par étage. */
+  pyramide: <><L d="M14 98 78 18l68 80ZM78 18l18 80" /><L w={1.5} o={0.65} d="M62 38h20M46 58h41M30 78h61" /><L c={Y} w={3} d="M52 98V86h12v12" /><circle cx={130} cy={28} r={9} fill={Y} /></>,
+  /** Un voilier de commerce et sa route. */
+  navire: <><L d="M30 78h98l-14 20H46ZM60 78V20M98 78V28" /><path d="M60 24c18 6 18 30 0 40ZM98 32c14 5 14 24 0 32Z" fill={W} fillOpacity={0.18} stroke={W} strokeWidth={2.2} strokeLinejoin="round" /><L c={Y} d="M60 20l-12 5 12 4" /><L c={B} d="M10 106q9-7 18 0t18 0 18 0 18 0 18 0 18 0 18 0" /></>,
+  /** Une usine : la vapeur, la machine, les toits en dents de scie. */
+  usine: <><L d="M18 102V62l22-14v14l22-14v14l22-14v54ZM98 102V34h14v68M12 102h136" /><L w={2} c={Y} d="M28 76h10v10H28ZM50 76h10v10H50Z" /><L c={B} d="M105 26q-6-8 3-12t2-10M118 24q-4-6 4-10" /><circle cx={132} cy={88} r={12} fill="none" stroke={W} strokeWidth={2.2} /><L w={1.8} d="M132 76v24M120 88h24" /></>,
+  /** Diagramme de Yaoundé : la pluie en barres, la température en ligne. */
+  climat: <>{[19, 43, 124, 171, 199, 157, 74, 114, 232, 294, 115, 24].map((h, i) => <rect key={i} x={20 + i * 10} y={n(100 - h / 4.2)} width={7} height={n(h / 4.2)} fill={B} fillOpacity={0.65} />)}<L c={R} d={`M${[24, 25, 25, 24, 24, 23, 22, 22, 23, 23, 24, 24].map((t, i) => `${23.5 + i * 10} ${n(100 - t * 3)}`).join("L")}`} /><L w={1.8} d="M16 16v84h128V16" />{"JFMAMJJASOND".split("").map((m, i) => <T key={i} x={23.5 + i * 10} y={112} s={9}>{m}</T>)}</>,
+  /** Une pyramide des âges à base large : une population jeune. */
+  ages: <>{[52, 45, 37, 29, 21, 13, 6].map((w, i) => <g key={i}><rect x={78 - w} y={90 - i * 12} width={w} height={10} fill={B} fillOpacity={0.5} stroke={B} /><rect x={82} y={90 - i * 12} width={w - 1} height={10} fill={R} fillOpacity={0.5} stroke={R} /></g>)}<L w={1.8} d="M80 12v92" /><L c={B} d="M34 30m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M39 25l8-8m-7 0h7v7" /><L c={R} d="M124 22m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M124 29v13m-5-6h10" /></>,
+  /** Des courbes de niveau et la coupe du terrain. */
+  relief: <><L w={2} d="M80 30m-52 0a52 20 0 1 0 104 0 52 20 0 1 0-104 0M80 30m-34 0a34 13 0 1 0 68 0 34 13 0 1 0-68 0M80 30m-16 0a16 6 0 1 0 32 0 16 6 0 1 0-32 0" /><L w={1.3} o={0.6} dash="2 4" d="M28 32v72M46 32v56M64 32v40M96 32v40M114 32v56M132 32v72" /><L c={Y} w={3} d="M14 106C40 104 52 66 80 64s40 40 66 42" /></>,
+
+  // ── économie ──
+  /** L'offre et la demande : leur croisement donne le prix. */
+  offre: <><Axes ox={26} oy={100} x0={22} x1={146} y0={104} y1={10} /><L c={B} d="M36 24 128 90" /><L c={R} d="M36 90 128 24" /><L w={1.6} dash="3 4" d="M26 57h56v43" /><Dot x={82} y={57} r={5} /><T x={14} y={61} s={13} c={Y}>P</T><T x={82} y={114} s={13} c={Y}>Q</T><T x={137} y={94} s={12} c={B}>D</T><T x={137} y={26} s={12} c={R}>S</T></>,
+  /** Ménages et entreprises : le travail dans un sens, l'argent dans l'autre. */
+  marche: <><L d="M14 66 34 48l20 18v28H14ZM28 94V78h12v16M104 94V54l14 10V54l14 10V54l14 10v30Z" /><path d="M40 38C56 12 104 12 122 40" fill="none" stroke={B} strokeWidth={2.4} /><L c={B} d="m114 36 8 4 3-9" /><path d="M118 104c-16 12-60 12-78 0" fill="none" stroke={Y} strokeWidth={2.4} /><L c={Y} d="m48 111-8-7 2 9" /><circle cx={79} cy={80} r={9} fill="none" stroke={Y} strokeWidth={2.2} /><T x={79} y={84.5} s={12} c={Y}>F</T></>,
+
+  // ── informatique ──
+  /** Un organigramme : une question, deux chemins. */
+  algorithme: <><L d="M58 8h44v18H58ZM80 26v12M80 38l30 18-30 18-30-18ZM50 56H26v26M110 56h24v26" /><L c={B} d="M8 82h38v20H8Z" /><L c={Y} d="M114 82h38v20h-38Z" /><T x={80} y={61} s={13}>n &gt; 9 ?</T><L c={B} d="m30 38 9 9m0-9-9 9" /><L c={Y} d="m120 43 5 5 9-11" /></>,
+  /** Des machines reliées à un même commutateur. */
+  reseau: <><L w={2} d="M80 60 32 30M80 60l48-30M80 60 32 92M80 60l48 32" /><path d="M62 50h36v20H62Z" fill="var(--color-tableau)" stroke={Y} strokeWidth={2.6} strokeLinejoin="round" /><L c={Y} w={3} d="M70 60h.1M80 60h.1M90 60h.1" />{[[32, 26], [128, 26], [32, 90], [128, 90]].map(([x, y]) => <g key={`${x}${y}`}><path d={`M${x! - 15} ${y! - 12}h30v20h-30Z`} fill="var(--color-tableau)" stroke={W} strokeWidth={2.2} strokeLinejoin="round" /><L w={2.2} d={`M${x! - 8} ${y! + 14}h16`} /></g>)}</>,
+  /** Un nombre écrit en binaire et les poids de ses chiffres. */
+  binaire: <>{["1", "0", "1", "1"].map((b, i) => <g key={i}><T x={35 + i * 30} y={26} s={12} c={B}>{8 / 2 ** i}</T><path d={`M${22 + i * 30} 36h26v30H${22 + i * 30}Z`} fill={b === "1" ? Y : "none"} fillOpacity={0.25} stroke={W} strokeWidth={2.2} /><T x={35 + i * 30} y={58} s={20} c={b === "1" ? Y : W}>{b}</T></g>)}<T x={80} y={98} s={16}>8 + 2 + 1 = 11</T></>,
+  /** Une table de données : des colonnes, des lignes, une clé. */
+  base: <><L d="M18 20h124v80H18ZM18 40h124M18 60h124M18 80h124M52 20v80M104 20v80" /><path d="M18 20h124v20H18Z" fill={B} fillOpacity={0.35} /><T x={35} y={34} s={11}>id</T><L w={3.2} d="M64 30h28M113 30h20" /><T x={35} y={54} s={11} c={Y}>1</T><T x={35} y={74} s={11} c={Y}>2</T><T x={35} y={94} s={11} c={Y}>3</T><T x={78} y={54} s={11}>Awa</T><T x={78} y={74} s={11}>Ngo</T><T x={78} y={94} s={11}>Fon</T><T x={123} y={54} s={11}>Buea</T><T x={123} y={74} s={11}>Édéa</T><T x={123} y={94} s={11}>Wum</T></>,
+  /** Le code d'une page : une balise ouvrante, une balise fermante. */
+  balise: <><L d="M14 14h132v92H14ZM14 32h132" /><Dot x={24} y={23} r={2.6} c={R} /><Dot x={34} y={23} r={2.6} /><Dot x={44} y={23} r={2.6} c={B} /><T x={26} y={56} s={14} a="start" c={Y}>&lt;h1&gt;</T><T x={62} y={75} s={16} a="start">P2</T><T x={26} y={94} s={14} a="start" c={Y}>&lt;/h1&gt;</T></>,
+
+  // ── langues, littérature, philosophie ──
+  /** An English sentence and its two parts. */
+  sentence: <><T x={40} y={50} s={14}>The girl</T><T x={110} y={50} s={14}>reads a tale.</T><L c={B} d="M12 60v6h52v-6" /><L c={Y} d="M70 60v6h78v-6" /><T x={38} y={84} s={11} c={B}>subject</T><T x={109} y={84} s={11} c={Y}>predicate</T></>,
+  /** Une question et sa réponse, en français. */
+  echange: <><L d="M10 14h98v32H42L30 58V46H10Z" /><T x={59} y={34} s={11}>Comment vas-tu ?</T><L c={Y} d="M60 66h88v30h-12v12l-12-12H60Z" /><T x={104} y={86} s={12} c={Y}>Bien, merci.</T></>,
+  /** Le plan d'un devoir : une question, une thèse, une antithèse, une synthèse. */
+  plan: <><T x={80} y={26} s={20} c={Y}>?</T><L w={2} d="M72 32 42 46M88 32l30 14M42 72l28 16M118 72 90 88" /><L c={B} d="M16 46h52v26H16Z" /><L c={R} d="M92 46h52v26H92Z" /><L c={Y} d="M54 88h52v22H54Z" /><L w={1.8} d="M24 55h36M24 63h26M100 55h36M100 63h26M62 96h36M62 103h24" /></>,
+  /** Les deux masques du théâtre : la comédie et la tragédie. */
+  masques: <><path d="M20 18c18 8 36 8 54 0 4 40-6 62-27 70C26 80 16 58 20 18Z" fill={Y} fillOpacity={0.18} stroke={Y} strokeWidth={2.4} strokeLinejoin="round" /><L c={Y} d="M30 42q6-7 12 0M52 42q6-7 12 0M32 58q15 18 30 0Z" /><path d="M86 34c18 8 36 8 54 0 4 40-6 62-27 70-21-8-31-30-27-70Z" fill="var(--color-tableau)" stroke={W} strokeWidth={2.4} strokeLinejoin="round" /><L d="M97 58q6 6 12-1M117 57q6 7 12 1M100 86q13-16 26 0" /></>,
+  /** Les vers d'un poème et leurs rimes : A, B, A, B. */
+  vers: <>{[[92, "A"], [76, "B"], [98, "A"], [70, "B"]].map(([w, r], i) => <g key={i}><L w={2.2} d={`M18 ${26 + i * 22}h${Number(w) - 16}`} /><L w={4} c={r === "A" ? Y : B} d={`M${8 + Number(w)} ${26 + i * 22}h12`} /><T x={136} y={31 + i * 22} s={14} c={r === "A" ? Y : B}>{r}</T></g>)}</>,
+  /** Un raisonnement : deux prémisses, une conclusion. */
+  syllogisme: <><circle cx={58} cy={60} r={46} fill="none" stroke={W} strokeWidth={2.4} /><circle cx={52} cy={66} r={27} fill={B} fillOpacity={0.22} stroke={B} strokeWidth={2.4} /><Dot x={48} y={74} r={4.5} /><T x={62} y={29} s={14}>M</T><T x={54} y={56} s={14} c={B}>H</T><L w={1.8} c={Y} d="M54 75q30 14 58 2" /><T x={132} y={82} s={14} c={Y}>s ∈ M</T></>,
+  /** La caverne de Platon : l'ombre au mur, l'objet, le feu derrière. */
+  caverne: <><L d="M10 104C8 40 40 12 84 12s68 30 66 92Z" /><path d="M28 92V70l7-9 7 9v22Z" fill={W} fillOpacity={0.4} /><L d="M84 92V74l6-8 6 8v18Z" /><L c={R} d="M124 92c-8-8-2-14 0-22 4 8 10 14 2 22Z" /><L c={Y} w={1.5} dash="3 4" d="M118 78 36 56M118 88 42 92" /><L w={2} d="M22 98h114" /></>,
+  /** Une balance de justice : deux plateaux à la même hauteur. */
+  justice: <><L w={3} d="M80 16v84M56 102h48" /><L d="M30 30h100M30 30 14 66M30 30l16 36M130 30l-16 36M130 30l16 36" /><path d="M12 66h36a18 12 0 0 1-36 0ZM112 66h36a18 12 0 0 1-36 0Z" fill={Y} fillOpacity={0.35} stroke={Y} strokeWidth={2.2} strokeLinejoin="round" /><Dot x={80} y={16} /></>,
+
   // ── révisions et épreuve ──
   cartes: <><path d="M58 22 118 14l10 74-60 8Z" fill="none" stroke={W} strokeWidth={2} opacity={0.6} /><path d="M34 30h64v72H34Z" fill="var(--color-tableau)" stroke={W} strokeWidth={2.4} /><T x={66} y={60} s={14}>a² − b²</T><L w={1.5} d="M44 70h44" /><T x={66} y={90} s={17} c={Y}>?</T></>,
   etapes: <><T x={20} y={34} s={13} a="start">3x + 6 = 18</T><T x={20} y={64} s={13} a="start">3x = 12</T><T x={20} y={94} s={13} a="start" c={Y}>x = 4</T><L c={R} w={1.8} d="M112 30q14 12 0 26m1-7-1 7 7-1M112 60q14 12 0 26m1-7-1 7 7-1" /><T x={140} y={48} s={11} c={R}>− 6</T><T x={140} y={78} s={11} c={R}>÷ 3</T></>,

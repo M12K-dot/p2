@@ -8,7 +8,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { ARCADE_BADGES, ARCADE_MISSIONS, ARCADE_PREFIX, eq2Seconde, generate, isBoard, isLab, type ArcadeChapter, type ArcadeExercise } from "@p2/pedagogy";
-import { ARCADE_CHAPTERS, CEP_CHAPTERS, FSLC_CHAPTERS, PHYSIQUE_CHIMIE } from "@p2/pedagogy/arcade-content";
+import { ARCADE_CHAPTERS, CEP_CHAPTERS, FSLC_CHAPTERS, PHYSIQUE_CHIMIE, SECONDAIRE_CHAPTERS } from "@p2/pedagogy/arcade-content";
 import { publishChapter, recordReview, type createPrisma, type ExerciseType, type Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -28,6 +28,21 @@ export type JeuxReport = { chapters: number; skills: number; lessons: number; ex
 export const seedSciences = (db: Db, opts: { levels?: string[] } = {}) => seedJeux(db, { ...opts, chapters: PHYSIQUE_CHIMIE });
 /** Fin du primaire : CM2 (CEP) et Class 6 (FSLC), toutes les matières. */
 export const seedCep = (db: Db) => seedJeux(db, { chapters: [...CEP_CHAPTERS, ...FSLC_CHAPTERS] });
+
+/** La carte des matières de chaque classe reçoit celles que ces chapitres enseignent et qu'elle n'a pas encore. */
+export async function ensureOfferings(db: Db, chapters: readonly ArcadeChapter[], ref: (level: string) => string): Promise<void> {
+  for (const key of new Set(chapters.map((c) => `${c.curriculum}/${c.level}/${c.subject}`))) {
+    const [curriculum, code, matiere] = key.split("/") as [string, string, string], level = await db.academicLevel.findFirst({ where: { code, curriculum: { code: curriculum } }, select: { id: true } }), subject = await db.subject.findUnique({ where: { code: matiere }, select: { id: true } });
+    if (!level) throw new Error(`Chargement : la classe ${code} est absente de la base, rien n'est chargé.`);
+    if (!subject) throw new Error(`Chargement : la matière ${matiere} est absente de la base, rien n'est chargé.`);
+    if (!(await db.subjectOffering.count({ where: { academicLevelId: level.id, subjectId: subject.id } }))) await db.subjectOffering.create({ data: { academicLevelId: level.id, subjectId: subject.id, sourceRef: ref(code) } });
+  }
+}
+/** Matières du secondaire écrites en fiches. */
+export async function seedSecondaire(db: Db, opts: { levels?: string[] } = {}) {
+  await ensureOfferings(db, SECONDAIRE_CHAPTERS.filter((c) => !opts.levels || opts.levels.includes(c.level)), () => "minesec-programmes-etudes-secondaire");
+  return seedJeux(db, { ...opts, chapters: SECONDAIRE_CHAPTERS });
+}
 
 export async function seedJeux(db: Db, opts: { levels?: string[]; chapters?: readonly ArcadeChapter[]; /** Durée laissée à chaque classe ; à allonger pour un très gros ajout. */ timeoutMs?: number } = {}): Promise<JeuxReport> {
   const report: JeuxReport = { chapters: 0, skills: 0, lessons: 0, exercises: 0, games: 0, skipped: [] };

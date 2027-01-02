@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { Rng, arenaSeed, generate, isBoard, isExtraChapter, isGeneratorKey, isLab, isMemoChapter, type Difficulty, type Demand, type GeneratorKey, type AnswerShape, type Topic } from "@p2/pedagogy";
+import { Rng, arenaSeed, copiable, generate, isBoard, isExtraChapter, isGeneratorKey, isLab, isMemoChapter, type Copie, type Difficulty, type Demand, type GeneratorKey, type AnswerShape, type Topic, type cartes } from "@p2/pedagogy";
 import type { Tx } from "@p2/db";
 import { forStudent } from "../learning/service";
 
@@ -17,10 +17,10 @@ export const Basket = z.object({
   difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
 });
 export type Basket = z.infer<typeof Basket>;
-export type Question = { generator: GeneratorKey; difficulty: Difficulty; seed: number; exerciseId: string; exerciseVersion: number; skillId: string; chapterId: string; subject: string };
-type Row = Omit<Question, "seed">;
+export type Question = { generator: GeneratorKey; difficulty: Difficulty; seed: number; exerciseId: string; exerciseVersion: number; skillId: string; chapterId: string; subject: string; /** Copie à juger : la réponse attendue est alors « juste » ou « fausse ». */ copy?: Copie; /** Défi de cartes, avec ses réponses : jamais envoyé tel quel. */ defi?: cartes.Defi; /** Heure où l'élève a demandé à revoir les cartes. */ revu?: number; /** Ce qui était juste, carte par carte. */ justes?: boolean[] };
+type Row = Omit<Question, "seed" | "copy" | "defi" | "revu" | "justes">;
 export type ChapterInfo = { id: string; title: string; subject: string };
-type Pool = { rows: Row[]; chapters: ChapterInfo[] };
+export type Pool = { rows: Row[]; chapters: ChapterInfo[] };
 export type Place = { academicLevelId: string; trackId: string | null };
 
 const TTL = 5 * 60_000, pools = new Map<string, { at: number; pool: Promise<Pool> }>();
@@ -53,7 +53,7 @@ async function load(tx: Tx, st: Place): Promise<Pool> {
   return { rows: out, chapters: chapters.filter((c) => used.has(c.id)).map((c) => ({ id: c.id, title: c.title, subject: c.subject.code })) };
 }
 
-const PLACE = new Set(["PLACE", "CELLS", "PTABLE", "COUNT", "SPOTS", "LOGIC"]), BUILD = new Set(["CIRCUIT", "LAB", "MOLECULE", "BALANCE", "MOVES", "SHAPE", "TREE"]);
+const PLACE = new Set(["PLACE", "CELLS", "TOUCHE", "PTABLE", "COUNT", "SPOTS", "LOGIC"]), BUILD = new Set(["CIRCUIT", "LAB", "MOLECULE", "BALANCE", "MOVES", "SHAPE", "TREE"]);
 const shapes = new Map<string, AnswerShape>();
 /** La façon de répondre d'un exercice : on le regarde une fois, elle ne change pas d'une graine à l'autre. */
 export function shapeOf(g: GeneratorKey, d: Difficulty): AnswerShape {
@@ -87,7 +87,8 @@ export function drawQuestion(pool: Pool, b: Basket, d: Demand, topics: readonly 
   const inTopic = (r: Row) => !d.topic ? r.subject === turn : (d.topic.startsWith("c:") ? r.chapterId === d.topic.slice(2) : r.subject === d.topic.slice(2));
   const near = (rs: Row[]) => { for (const k of [d.difficulty, d.difficulty - 1, d.difficulty + 1, d.difficulty - 2, d.difficulty + 2]) { const x = rs.filter((r) => r.difficulty === k); if (x.length) return x; } return rs; };
   const here = base.filter(inTopic), sameSubject = topic ? base.filter((r) => r.subject === topic.subject) : [];
-  const wide = here.length ? here : sameSubject.length ? sameSubject : base, shaped = d.shape ? wide.filter((r) => shapeOf(r.generator, r.difficulty) === d.shape) : [];
+  const able = (rs: Row[]) => rs.filter((r) => copiable(r.generator, r.difficulty)), room = here.length ? here : sameSubject.length ? sameSubject : base;
+  const wide = d.copy === undefined ? room : [here, sameSubject, base].map(able).find((x) => x.length) ?? room, shaped = d.shape ? wide.filter((r) => shapeOf(r.generator, r.difficulty) === d.shape) : [];
   let rows = near(shaped.length ? shaped : wide);
   const fresh = rows.filter((r) => !seen.has(r.generator)); if (fresh.length) rows = fresh;
   // une compétence d'abord, puis un de ses exercices : un chapitre très fourni n'écrase pas les autres

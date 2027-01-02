@@ -16,6 +16,7 @@ export function labStart(b: LabView): string {
     case "angle": return String(b.start);
     case "wave": return b.mode === "loops" ? "1" : ["1", b.ref ? b.ref.per : 4, ...(b.shift ? [0] : [])].join(";");
     case "cells": return "0".repeat(b.cols * b.rows);
+    case "touche": return "0".repeat(b.lines.flat().length);
     default: return "";
   }
 }
@@ -25,8 +26,8 @@ export function labReady(b: LabView, v: string): boolean {
   switch (b.kind) {
     case "place": {
       const placed = v.split(";").reduce((n, p) => n + count(p.split("=")[1] ?? ""), 0), single = b.spots.filter((s) => !s.many).length;
-      // les intrus restent dans la réserve : il suffit que chaque zone simple soit remplie
-      if (single) return v.split(";").filter((p) => /=./.test(p)).length === b.spots.length;
+      // les intrus restent dans la réserve : il suffit que chaque zone simple soit remplie, ou qu'on ait posé ce qu'il faut quand il y a plus de places que d'étiquettes
+      if (single) return v.split(";").filter((p) => /=./.test(p)).length >= (b.need ?? b.spots.length);
       return placed === b.chips.length;
     }
     case "circuit": return count(v) === b.slots.filter((s) => !s.fixed).length;
@@ -35,10 +36,10 @@ export function labReady(b: LabView, v: string): boolean {
     case "moves": case "ptable": case "optic": return v !== "";
     case "levels": return /^\d>\d$/.test(v);
     case "molecule": return v !== "" && v !== "|";
-    case "cells": return v.includes("1");
+    case "cells": case "touche": return v.includes("1");
     case "balance": return v.split(",").every((k) => Number(k) > 0);
     // zéro partout, ou la première onde venue, peut être la bonne réponse
-    case "count": case "vect": case "wave": return true;
+    case "count": case "vect": case "wave": case "plot": return true;
     default: return v !== labStart(b);
   }
 }

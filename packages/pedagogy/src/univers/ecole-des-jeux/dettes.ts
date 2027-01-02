@@ -42,7 +42,7 @@ export const dettes = mode<S & { topics: Topic[] }, DettesChoice, DettesView, R>
     if (emprunt && mine.length >= s.r.prets) throw new RuleError("trop-de-prets");
     if (act !== "projet") {
       const k = nombre(raw, "pret", 0, 3), p = mine[k];
-      if (!p) throw new RuleError("sans-dette");
+      if (!p) throw new RuleError("dette-vide");
       if (act === "renegocier" && p.repris) throw new RuleError("deja-renegocie");
       return { emprunt, act, pret: k };
     }

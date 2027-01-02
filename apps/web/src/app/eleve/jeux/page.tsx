@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Card } from "@/components/ui/card";
+import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/icons";
 import { BackLink, LessonRow, StarBar, SubjectRow, subjectName } from "@/components/game/arena-parts";
 import { GameTile } from "@/components/game/game-tile";
@@ -88,7 +89,13 @@ export default async function ArenePage({ searchParams }: { searchParams: Promis
         </section>
       ) : null}
 
-      {bosses.length ? <ul id="boss" className="grid scroll-mt-24 gap-4">{bosses.map(({ game }) => <GameTile key={game.code} g={game} chapter={BOSS_PLACE} t={t} classBoss />)}</ul> : null}
+      {/* beaucoup de matières : un combat par volet, sinon la page n'en finit pas */}
+      {!subject && bosses.length > 4 ? (
+        <section id="boss" aria-labelledby="combats" className="scroll-mt-24">
+          <h2 id="combats" className="text-2xl font-bold">{t.bossesTitle}</h2>
+          {subjects.flatMap((x) => x.bosses.map(({ game }) => <Fold key={game.code} className="mt-2.5" title={<>{game.name}<span className="block text-sm font-semibold text-encre-3">{subjectName(x, locale)}</span></>}><ul><GameTile g={game} chapter={BOSS_PLACE} t={t} classBoss /></ul></Fold>))}
+        </section>
+      ) : bosses.length ? <ul id="boss" className="grid scroll-mt-24 gap-4">{bosses.map(({ game }) => <GameTile key={game.code} g={game} chapter={BOSS_PLACE} t={t} classBoss />)}</ul> : null}
       {a.total ? null : <Card><Link href="/eleve" className="font-semibold text-ndop-600 hover:underline">{all.chapter.back}</Link></Card>}
     </div>
   );

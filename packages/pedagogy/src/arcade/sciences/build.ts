@@ -14,11 +14,13 @@ import { SCIENCES, SCI_QUESTS, casOf, isNewQuest, premieresOf, questStep, type S
 import { bossOf } from "./boss";
 import { PROGRAMMES, type SciClass, type SciLesson } from "./programmes";
 
-const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct", /* CM2, préparation au CEP */ MATH: "cep", SCIENCES: "sci", LANGUE_FRANCAISE: "fra", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ANGLAIS: "ang", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul", /* Class 6 */ ENGLISH_LANGUAGE: "eng", FRENCH: "fre", CITIZENSHIP: "civ" };
+const SUBJ: Record<string, string> = { PHYSICS: "phy", CHEMISTRY: "chi", PCT: "pct", /* CM2, préparation au CEP */ MATH: "cep", SCIENCES: "sci", LANGUE_FRANCAISE: "fra", HISTORY: "his", GEOGRAPHY: "geo", ECM: "ecm", ANGLAIS: "ang", ICT: "tic", EDUCATION_ARTISTIQUE: "art", EPS: "eps", CULTURES_NATIONALES: "cul", /* Class 6 */ ENGLISH_LANGUAGE: "eng", FRENCH: "fre", CITIZENSHIP: "civ", /* secondaire */ SVTEEHB: "svt", COMPUTER_SCIENCE: "inf", PHILOSOPHY: "phl", LITTERATURE: "lit", BIOLOGY: "bio", ECONOMICS: "eco", LITERATURE_ENGLISH: "len", ACCOUNTING: "acc", COMMERCE: "com", GEOLOGY: "gly", RELIGIOUS_STUDIES: "rel", LOGIC: "log", FOOD_NUTRITION: "foo", HUMAN_BIOLOGY: "hbi" };
 /** Fin du primaire : CM2 et Class 6. */
 const PRIMAIRE = new Set(["CM2", "CLASS_6"]);
 /** Matières de lettres du primaire : on y parle d'exercices, pas de situations de laboratoire. */
-const LETTRES = new Set(["LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES", "ENGLISH_LANGUAGE", "FRENCH", "CITIZENSHIP"]);
+const LETTRES = new Set(["LANGUE_FRANCAISE", "HISTORY", "GEOGRAPHY", "ECM", "ANGLAIS", "ICT", "EDUCATION_ARTISTIQUE", "EPS", "CULTURES_NATIONALES", "ENGLISH_LANGUAGE", "FRENCH", "CITIZENSHIP", "SVTEEHB", "COMPUTER_SCIENCE", "PHILOSOPHY", "LITTERATURE", "BIOLOGY", "ECONOMICS", "LITERATURE_ENGLISH", "ACCOUNTING", "COMMERCE", "GEOLOGY", "RELIGIOUS_STUDIES", "LOGIC", "FOOD_NUTRITION", "HUMAN_BIOLOGY"]);
+/** Classes d'examen du secondaire : les matières écrites en fiches y ont leurs épreuves blanches. */
+const EXAMENS: Readonly<Record<string, string>> = { TROISIEME: "BEPC", PREMIERE: "probatoire", TERMINALE: "baccalauréat", FORM_5: "GCE O Level", UPPER_SIXTH: "GCE A Level" };
 /** Les classes qui débutent la matière n'ont pas de troisième niveau. */
 const MAX2 = new Set(["FORM_1", "FORM_2", "QUATRIEME"]);
 const low = (s: string) => s.toLowerCase().replace(/_/g, "-");
@@ -36,7 +38,7 @@ const GOAL: Record<string, readonly [fr: string, en: string]> = {
   ANGLE: ["tourne le rayon jusqu'au bon angle", "turn the ray to the right angle"], WAVE: ["règle l'onde sur l'écran", "shape the wave on the screen"], LEVELS: ["fais sauter l'électron d'un niveau à l'autre", "make the electron jump between levels"],
   LOGIC: ["choisis les portes qui donnent la bonne sortie", "choose the gates that give the right output"], MOVES: ["avance étape par étape jusqu'au but", "move step by step to the target"],
   LAB: ["fais l'expérience et arrête-toi au bon moment", "run the experiment and stop at the right moment"], PTABLE: ["touche les bonnes cases du tableau périodique", "tap the right boxes of the periodic table"],
-  INTERVAL: ["place les deux bornes sur la droite", "set the two ends on the line"], CELLS: ["remplis les bonnes cases", "fill in the right cells"], BARS: ["monte les barres à la bonne hauteur", "raise the bars to the right height"], ORDER: ["remets les étapes dans l'ordre", "put the steps back in order"],
+  INTERVAL: ["place les deux bornes sur la droite", "set the two ends on the line"], CELLS: ["remplis les bonnes cases", "fill in the right cells"], TOUCHE: ["touche les bons mots dans le texte", "tap the right words in the text"], BARS: ["monte les barres à la bonne hauteur", "raise the bars to the right height"], ORDER: ["remets les étapes dans l'ordre", "put the steps back in order"],
 };
 /** Un sigle, un symbole ou un nom propre garde sa majuscule au milieu d'une phrase. */
 const PROPER = /^(\p{Lu}{2}|\p{Lu}[₀-₉0-9]|pH|pKa|Archim|Kepler|Newton|Doppler|Compton|Young|Kirchhoff|Boyle|Charles|Hess|Faraday|Lewis|Le Chatelier|Venturi|v =|.Raoult)/u;
@@ -72,8 +74,8 @@ const FRESH_MIN = 2;
  * Épreuves blanches du CEP : douze questions prises dans douze leçons, dans l'ordre du programme, comme la première partie de l'épreuve.
  * D'une épreuve à l'autre, une leçon ne ressort jamais avec la même question.
  */
-const BLANCHES: Readonly<Record<string, string>> = { MATH: "de maths", SCIENCES: "de sciences", LANGUE_FRANCAISE: "de français", HISTORY: "d'histoire", GEOGRAPHY: "de géographie", ECM: "d'éducation civique", ANGLAIS: "d'anglais", ICT: "d'informatique", CULTURES_NATIONALES: "de cultures nationales" };
-const MOCKS: Readonly<Record<string, string>> = { MATH: "mathematics", SCIENCES: "science", ENGLISH_LANGUAGE: "English", FRENCH: "French", HISTORY: "history", GEOGRAPHY: "geography", CITIZENSHIP: "citizenship", ICT: "ICT" };
+const BLANCHES: Readonly<Record<string, string>> = { MATH: "de maths", SCIENCES: "de sciences", LANGUE_FRANCAISE: "de français", HISTORY: "d'histoire", GEOGRAPHY: "de géographie", ECM: "d'éducation civique", ANGLAIS: "d'anglais", ICT: "d'informatique", CULTURES_NATIONALES: "de cultures nationales", SVTEEHB: "de SVT", COMPUTER_SCIENCE: "d'informatique", PHILOSOPHY: "de philosophie", LITTERATURE: "de littérature" };
+const MOCKS: Readonly<Record<string, string>> = { MATH: "mathematics", SCIENCES: "science", ENGLISH_LANGUAGE: "English", FRENCH: "French", HISTORY: "history", GEOGRAPHY: "geography", CITIZENSHIP: "citizenship", ICT: "ICT", BIOLOGY: "biology", COMPUTER_SCIENCE: "computer science", ECONOMICS: "economics", LITERATURE_ENGLISH: "literature", ACCOUNTING: "accounting", COMMERCE: "commerce", GEOLOGY: "geology", RELIGIOUS_STUDIES: "religious studies", LOGIC: "logic", FOOD_NUTRITION: "food and nutrition", HUMAN_BIOLOGY: "human biology", PHILOSOPHY: "philosophy" };
 const BLANCHES_N = 10, BLANCHE_ROUNDS = 12;
 
 const cache = new Map<string, ReturnType<typeof generate>>();
@@ -88,7 +90,7 @@ const given = new Map<string, Set<string>>();
 
 function chaptersOf(c: SciClass): ArcadeChapter[] {
   const L: 0 | 1 = c.curriculum === "CM-EN" ? 1 : 0, locale: Loc = L ? "en" : "fr", s = SUBJ[c.subject]!, tr = c.tracks.length ? `-${low(c.tracks.join(""))}` : "";
-  const max: Difficulty = MAX2.has(c.level) ? 2 : 3, levels = ([1, 2, 3] as Difficulty[]).filter((d) => d <= max);
+  const max: Difficulty = MAX2.has(c.level) && !LETTRES.has(c.subject) ? 2 : 3, levels = ([1, 2, 3] as Difficulty[]).filter((d) => d <= max);
   const base = { curriculum: c.curriculum, level: c.level, locale, subject: c.subject, tracks: c.tracks };
   const skillCode = (g: ScienceName) => `${c.level}_${s}${tr}_${g}`.toUpperCase().replace(/-/g, "_"), title = (g: ScienceName) => (L ? SCIENCES[g]!.en : SCIENCES[g]!.fr);
   const uses = (gens: readonly ScienceName[]): ArcadeExercise[] => gens.flatMap((g) => levels.map((difficulty) => ({ generator: arcadeKey(g, locale), difficulty, skill: skillCode(g) })));
@@ -128,7 +130,7 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     const extra = [...new Set(fill)].filter((g) => !scenes.includes(g)), rounds = [...scenes, ...Array.from({ length: Math.max(0, 5 - scenes.length) }, (_, k) => extra[k % extra.length]!)], many = n > 1 ? new Set(rounds.filter((g) => g.startsWith("cas-"))).size : scenes.length, tag = `${L ? (LETTRES.has(c.subject) ? "practice" : "real situations") : LETTRES.has(c.subject) ? "entraînement" : "en situation"}${n > 1 ? ` ${n}` : ""}`;
     return {
       code: `${codeOf(l)}-cas${n > 1 ? `-${n}` : ""}`, name: `${l.title} (${tag})`, scene: s === "chi" ? "forge" : "marche",
-      pitch: LETTRES.has(c.subject) ? L ? `${many} different exercises on the whole lesson: sort, match, put in order.` : `${many} exercices différents sur toute la leçon : trier, relier, remettre en ordre.` : L ? `${many} different situations from daily life${PRIMAIRE.has(c.level) ? "" : " and the laboratory"}, to work out with your hands.` : `${many} situations différentes, de la vie de tous les jours${c.level === "CM2" ? "" : " et du laboratoire"}, à résoudre en manipulant.`,
+      pitch: LETTRES.has(c.subject) ? L ? `${many} different exercises on the whole lesson: ${PRIMAIRE.has(c.level) ? "sort, match, put in order" : "fill in, tap, place, sort"}.` : `${many} exercices différents sur toute la leçon : ${PRIMAIRE.has(c.level) ? "trier, relier, remettre en ordre" : "compléter, toucher, placer, ranger"}.` : L ? `${many} different situations from daily life${PRIMAIRE.has(c.level) ? "" : " and the laboratory"}, to work out with your hands.` : `${many} situations différentes, de la vie de tous les jours${c.level === "CM2" ? "" : " et du laboratoire"}, à résoudre en manipulant.`,
       rules: { version: 1, mechanic: "COMPLETE_FORMULA", lives: 3, passScore: 0.6, winAccuracy: 0.6, rounds: rounds.map((g, k) => round(g, `Situation ${k + 1}`)) },
     };
   };
@@ -199,13 +201,14 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
     };
   });
 
-  const papersOf = L ? MOCKS : BLANCHES;
-  if (PRIMAIRE.has(c.level) && papersOf[c.subject]) {
+  const papersOf = L ? MOCKS : BLANCHES, exam = PRIMAIRE.has(c.level) ? "CEP" : LETTRES.has(c.subject) ? EXAMENS[c.level] : undefined;
+  if (exam && papersOf[c.subject]) {
     const subject = papersOf[c.subject]!, live = c.chapters.filter((ch) => !ch.late), last = chapters[live.flatMap(parts(L)).length - 1]!, all = live.flatMap((ch) => ch.lessons), pool = new Map<string, ArcadeExercise>(), used = new Map<string, number>();
     // la dernière leçon, « Réussir l'épreuve », quand la matière en a une, est dans le même chapitre : l'épreuve porte sur toutes les autres
-    const asked = (L ? !["MATH", "SCIENCES", "ENGLISH_LANGUAGE"].includes(c.subject) : c.subject === "ICT") ? all : all.slice(0, -1);
+    const asked = (!PRIMAIRE.has(c.level) || (L ? !["MATH", "SCIENCES", "ENGLISH_LANGUAGE"].includes(c.subject) : c.subject === "ICT")) ? all : all.slice(0, -1);
     // peu de leçons : toutes reviennent à chaque épreuve, et chacune a huit questions différentes
     const questions = Math.min(...asked.map((l) => l.gens.reduce((n, g) => n + 1 + casOf(g).length, 0))), papers = asked.length <= BLANCHE_ROUNDS ? 8 : Math.min(BLANCHES_N, Math.floor((questions * asked.length) / BLANCHE_ROUNDS));
+    const lettresSvt = c.subject === "SVTEEHB" && c.tracks[0]?.startsWith("A"); // la SVT de Première a deux programmes : séries C et D, séries littéraires
     for (let n = 1; n <= papers; n++) {
       const at = [...new Set(Array.from({ length: BLANCHE_ROUNDS }, (_, j) => (Math.floor((j * asked.length) / BLANCHE_ROUNDS) + n - 1) % asked.length))].sort((a, b) => a - b);
       const picks = at.map((i) => {
@@ -215,8 +218,8 @@ function chaptersOf(c: SciClass): ArcadeChapter[] {
       });
       for (const [g, notion] of picks) for (const e of usesAs([g], notion)) pool.set(`${e.generator}/${e.difficulty}`, e);
       last.games.push({
-        code: `${ARCADE_PREFIX}${low(c.level)}-${s}-blanche-${n}`, name: L ? `Mock paper ${n}: ${subject}` : `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
-        pitch: L ? `${picks.length === 12 ? "Twelve" : picks.length} questions on the whole programme, as on exam day. You have five hearts: read each instruction carefully.` : `${picks.length === 12 ? "Douze" : picks.length} questions sur tout le programme, comme le jour du CEP. Tu as cinq cœurs : lis bien chaque consigne.`,
+        code: `${ARCADE_PREFIX}${low(c.level)}-${s}${lettresSvt ? "-a" : ""}-blanche-${n}`, name: L ? `Mock paper ${n}: ${subject}` : `Épreuve blanche ${subject} n° ${n}`, scene: "portes",
+        pitch: L ? `${picks.length === 12 ? "Twelve" : picks.length} questions on the whole programme, as on exam day. You have five hearts: read each instruction carefully.` : `${picks.length === 12 ? "Douze" : picks.length} questions sur tout le programme, comme le jour du ${exam}. Tu as cinq cœurs : lis bien chaque consigne.`,
         rules: { version: 1, mechanic: "DOOR_SEQUENCE", lives: 5, passScore: 0.6, winAccuracy: 0.5, rounds: picks.map(([g], k) => round(g, `Question ${k + 1}`)) },
       });
     }

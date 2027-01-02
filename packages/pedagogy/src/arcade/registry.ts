@@ -56,9 +56,11 @@ const english = <T>(x: T): T =>
     : Array.isArray(x) ? x.map(english)
     : x !== null && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, english(v)]))
     : x) as T;
+/** Un tirage peut tomber sur un énoncé impossible : on retire à la suite, et les autres tirages ne changent pas. */
+function encore<T>(draw: () => T): T { for (let i = 0; ; i++) { try { return draw(); } catch (e) { if (i === 30) throw e; } } }
 export function runArcade(k: ArcadeKey, r: Rng, d: Difficulty): Body {
   const m = split(k)!;
-  const body = LIB[m[1] as ArcadeName]!(r, d, makeCtx(m[2] as Loc));
+  const body = encore(() => LIB[m[1] as ArcadeName]!(r, d, makeCtx(m[2] as Loc)));
   const once = { ...body, solution: body.solution.filter((x, i) => body.solution.indexOf(x) === i) };
   return m[2] === "en" ? english(once) : once;
 }

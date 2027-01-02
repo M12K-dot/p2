@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ARCADE_CHAPTERS, SCIENCE_CHAPTERS, SCIENCE_PROGRAMMES } from "../src/arcade-content";
 import { GameRules } from "../src";
-import { NOTION_NAMES, SCI_QUESTS, casOf, isCep, isFslc, isLettres, type ScienceName } from "../src/arcade/sciences";
+import { NOTION_NAMES, SCI_QUESTS, casOf, isCep, isFslc, isLettres, isSecondaire, type ScienceName } from "../src/arcade/sciences";
 import { competencesOuvertes } from "../src/epreuve/programmes";
 
 const BASES = ["MATH", "SCIENCES"], tout = SCIENCE_CHAPTERS.filter((c) => c.level === "CM2"), cm2 = tout.filter((c) => BASES.includes(c.subject)), lettres = tout.filter((c) => !BASES.includes(c.subject));
@@ -45,7 +45,7 @@ describe("préparation au CEP", () => {
     expect(times.size).toBe(order.length - 1); expect(Math.min(...times.values())).toBeGreaterThanOrEqual(3);
   });
   it("français, histoire, géographie, éducation civique, anglais, informatique, arts, sport, cultures : 93 leçons, deux notions et trois scènes chacune, trois jeux par leçon", () => {
-    const progs = SCIENCE_PROGRAMMES.filter((c) => c.level === "CM2" && !BASES.includes(c.subject)), lessons = progs.flatMap((p) => p.chapters.flatMap((h) => h.lessons)), names = NOTION_NAMES.filter(isLettres);
+    const progs = SCIENCE_PROGRAMMES.filter((c) => c.level === "CM2" && !BASES.includes(c.subject)), lessons = progs.flatMap((p) => p.chapters.flatMap((h) => h.lessons)), names = NOTION_NAMES.filter((n) => isLettres(n) && !isSecondaire(n));
     expect(Object.fromEntries(progs.map((p) => [p.subject, p.chapters.flatMap((h) => h.lessons).length]))).toEqual({ LANGUE_FRANCAISE: 28, HISTORY: 10, GEOGRAPHY: 11, ECM: 11, ANGLAIS: 10, ICT: 7, EDUCATION_ARTISTIQUE: 5, EPS: 3, CULTURES_NATIONALES: 8 });
     expect(lessons.flatMap((l) => l.gens as readonly string[]).sort()).toEqual([...names].sort()); expect(names.length).toBe(186);
     expect(names.filter((n) => casOf(n).length !== 3)).toEqual([]);
@@ -64,6 +64,6 @@ describe("préparation au CEP", () => {
     expect(createHash("sha256").update(JSON.stringify(old.flatMap((c) => c.games.map((g) => [g.code, g.name, g.rules])))).digest("hex").slice(0, 16)).toBe("df84a0e05b4501f2");
   });
   it("le lecteur d'épreuves ne voit pas les jeux du CM2", () => {
-    for (const m of ["MATH", "PCT"] as const) expect([...competencesOuvertes({ curriculum: "CM-FR", level: "TROISIEME", track: null }, m).keys()].filter(isCep)).toEqual([]);
+    for (const m of ["MATH", "PCT"] as const) expect([...competencesOuvertes({ curriculum: "CM-FR", level: "TROISIEME", track: null }, m).keys()].filter((n) => isCep(n) || isSecondaire(n))).toEqual([]);
   });
 });

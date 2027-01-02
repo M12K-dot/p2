@@ -30,6 +30,7 @@ export class EclairScene extends ModeScene<Vue> {
   private get rivaux() { return this.w.agents.flatMap((a, i) => (a.charged && i !== this.m.me ? [i] : [])); }
   private ou(i: number) { const a = this.eleves.get(i); return a ? a.g.position.clone().setY(1.25) : V((i % 2 ? 1 : -1) * 3.2, 1.3, -1); }
   protected dispose() { this.serie = this.w.agents.map((a) => a.streak); this.mats3.forEach((x, k) => x.position.copy(this.mat3(k))); for (const a of this.eleves.values()) if (a !== this.moi) a.face(V(0, 0, 6), true); }
+  protected override gene() { return [this.perles]; }
   protected points(): Point[] { return [...[0, 1, 2].map((k) => ({ p: this.tete(k), r: 0.44 })), ...this.rivaux.map((i) => ({ p: this.ou(i), r: 0.5, vu: this.eleves.has(i) }))]; }
   private get charge() { return this.m.me !== null && this.w.agents[this.m.me]!.charged; }
   protected signe(at: number) { return { g: this.packs.jeu.geo[at > 2 ? "signe-coupe" : "signe-foudre"]!, c: at > 2 ? ROUGE : this.charge ? VIOLET : FROID }; }

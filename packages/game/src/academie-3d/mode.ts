@@ -151,7 +151,8 @@ export class Lampes {
   constructor(g: BufferGeometry, readonly max: number) { this.m = new InstancedMesh(g, this.mat, max); this.m.frustumCulled = false; this.m.setColorAt(0, this.c); }
   debut() { this.n = 0; }
   pose(p: Vector3, r: number, c: Color, force = 1, q: Quaternion = I, haut = 1) { if (this.n >= this.max || r <= 0) return; M.compose(p, q, S.set(r, r * haut, r)); this.m.setMatrixAt(this.n, M); this.m.setColorAt(this.n, this.c.copy(c).multiplyScalar(force)); this.n++; }
-  fin() { this.m.count = this.n; this.m.visible = this.n > 0; this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true; }
+  /** Éteintes le temps d'un plan de face. */ cache = false;
+  fin() { this.m.count = this.n; this.m.visible = this.n > 0 && !this.cache; this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true; }
   detruit() { this.m.dispose(); this.mat.dispose(); this.m.removeFromParent(); }
 }
 type SceneSeatLike = { i: number };

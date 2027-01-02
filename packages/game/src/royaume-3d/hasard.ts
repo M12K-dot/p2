@@ -88,7 +88,7 @@ export class HasardScene extends CourScene {
   private face(x = 0): Camera { return this.large ? { p: V(x + 0.7, 1.62, -1.0), c: V(x - 0.1, 1.0, 0.8), f: 46 } : { p: V(x + 0.3, 1.85, -1.1), c: V(x - 0.02, 0.98, 0.72), f: 57 }; }
   protected vueDe(): Camera {
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) return this.bout(); if (this.ph !== "fin") return this.haut();
-    const q = Math.sin(this.t * 0.24) * 0.35; if (this.perdu) { const b = this.bout(); b.p.x += q * 0.6; return b; } return this.large ? { p: V(0.3 + q, 1.75, 1.75), c: V(-0.1, 1.12, -1.5), f: this.champ(1.75, 1.25, 3.4) } : { p: V(0.2 + q, 1.8, 1.6), c: V(0, 1.1, -1.5), f: this.champ(1.0, 1.4, 3.1) };
+    const q = Math.sin(this.t * 0.24) * 0.35; return this.large ? { p: V(0.3 + q, 1.75, 1.75), c: V(-0.1, 1.12, -1.5), f: this.champ(1.75, 1.25, 3.4) } : { p: V(0.2 + q, 1.8, 1.6), c: V(0, 1.1, -1.5), f: this.champ(1.0, 1.4, 3.1) };
   }
 
   // ───── chaque image ─────
@@ -155,7 +155,8 @@ export class HasardScene extends CourScene {
   private async finale(w: Vue) {
     const a = this.moi, b = w.lui === null ? undefined : this.gens.get(w.lui), x = w.pris[w.mine], y = w.pris[1 - w.mine]!; this.regard = null; this.gagne = this.m.me !== null && x > y; this.perdu = !this.gagne;
     if (this.gagne && a) { this.o.sound("victoire"); a.place(V(0, 0, -1.42), 0); if (b) b.place(V(-0.95, 0, -1.9), 0.3); this.ph = "fin"; await this.coupeVers(this.vueDe(), true); this.ph = "recit"; void this.confettis(PAPIERS, V(0, 0, -1), 2.4); await this.fete([V(-0.74, 0, -1.3)], 1700); this.ph = "fin"; return; }
-    this.o.sound("defaite"); await this.coupeVers(this.bout(), true); this.tous("salut", "calme"); if (a && x < y) a.humeur = "moue"; await this.va({ p: this.bout().p.add(V(0.25, -0.1, 0)) }, 1600, doux); if (b && y > x) { b.passe(b.fete); b.humeur = "joie"; } this.ph = "fin";
+    // l'autre a gagné : il vient devant la table, et on le salue à côté de lui
+    this.o.sound("defaite"); if (b) b.place(V(0.34, 0, -1.42), 0); if (a) a.place(V(b ? -0.42 : 0, 0, -1.36), b ? 0.3 : 0); this.tous("salut", "calme"); if (a && x < y) a.humeur = "moue"; if (b && y > x) { b.passe(b.fete); b.humeur = "joie"; } this.ph = "fin"; await this.coupeVers(this.vueDe(), true); this.ph = "recit"; await this.an.attend(1500, true); this.ph = "fin";
   }
 }
 

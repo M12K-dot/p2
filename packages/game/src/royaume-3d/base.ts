@@ -40,7 +40,7 @@ export abstract class CourScene extends SceneVolume<RegleModel, RegleSound, DitR
    * canons tirent leurs papiers tant que l'écran de fin est là. `autour` : des places de part et d'autre, dans le monde.
    */
   protected async fete(autour: Vector3[], ms = 1500) {
-    const a = this.moi; if (!a) return; if (this.foule) this.foule.joie = 1; const l = [...this.gens].filter(([i, x]) => i !== this.m.me && x.g.visible); l.forEach(([, x], k) => { const v = autour[k]; x.humeur = "joie"; if (v && !this.o.reduced) { x.passe("bravo"); void x.va(v, 2.6).then(() => { x.g.rotation.y = Math.atan2(a.g.position.x - v.x, 1.6) * 0.5; x.passe(x.fete); }); } else x.passe(x.fete); });
+    const a = this.moi; if (!a) return; if (this.foule) this.foule.joie = 1; const l = [...this.gens].filter(([i, x]) => i !== this.m.me && x.g.visible); l.forEach(([, x], k) => { const v = autour[k]; x.humeur = "joie"; if (v && !this.o.reduced) { x.passe("bravo"); void x.va(v, 2.6).then(() => { const u = Math.atan2(a.g.position.x - v.x, 1.6) * 0.5; x.face(v.clone().add(new Vector3(Math.sin(u), 0, Math.cos(u)))); x.passe(x.fete); }); } else x.passe(x.fete); });
     a.passe(a.fete); a.humeur = "joie"; this.canons.forEach((c, k) => { const s = k ? 1 : -1; c.position.set(a.g.position.x + s * 1.5, a.g.position.y, a.g.position.z + 0.75); c.visible = true; }); this.coiffe = 0; this.salve = 0.35; await this.an.attend(ms, true);
   }
   /** Couronne, papiers et public, à chaque image. */

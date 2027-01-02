@@ -71,7 +71,7 @@ export class VolScene extends ClasseScene {
   /** Les casiers à portée, les notes du casier ouvert, les siennes, les feuilles vierges, son sac, le cadenas, le stylo. */
   places(): Place[] {
     const w = this.w, me = this.m.me, S = w.slots, f = this.focus, ch = this.chez, rien = { x: 0, y: 0, r: 0, vu: false }, liste = w.rivals.slice(0, 8), on = me !== null, miens = on ? w.agents[me]!.notes : [];
-    return [...liste.map((i) => { const c = this.casiers.find((x) => x.seat === i); return c ? this.placeDe(V(c.x, c.y + 0.42, 0.02), 0.33, on && !f && !ch && !this.ferme(i)) : rien; }),
+    return [...liste.map((i) => { const c = this.casiers.find((x) => x.seat === i); return c ? this.placeDe(V(c.x, c.y + (c.y < 1 ? 0.5 : 0.42), 0.02), c.y < 1 ? 0.24 : 0.33, on && !f && !ch && !this.ferme(i)) : rien; }),
       ...Array.from({ length: S }, (_, k) => { const n = f ? w.agents[f.seat!]!.notes[k] : undefined, p = n && this.papiers.get(n.id); return p ? this.placeDe(this.dans(f!, k).add(V(0, 0.13, 0.05)), 0.12, on, true) : rien; }), ...Array.from({ length: S }, (_, k) => (miens[k] ? this.placeDe(this.auMur(k, miens.length).add(V(-0.04, 0.19, 0)), 0.15, ch && !miens[k]!.locked) : rien)),
       ...w.topics.map((_, k) => this.placeDe(this.feuilleEn(k).add(V(0, 0.13, 0)), 0.11, ch && miens.length < S)), f ? this.placeDe(V(f.x, f.y - 0.2, 0.5), 0.22, on) : rien, this.placeDe(this.crochetC.add(V(0, 0.1, 0)), 0.12, ch, true), this.placeDe(this.crochetS.add(V(0, 0.16, 0)), 0.12, ch && miens.length < S, true)];
   }
@@ -80,7 +80,7 @@ export class VolScene extends ClasseScene {
   override vise(v: Visee | null): number | null {
     if (v && !this.saisi) { const l = this.places(), r = this.rangs; let d0 = 70; l.forEach((p, i) => { if (!p.vu || !p.source) return; const d = Math.hypot(p.x - v.x0, p.y - v.y0); if (d < d0) { d0 = d; this.saisi = i === r.e + 1 ? { k: "cadenas", i } : i === r.e + 2 ? { k: "stylo", i } : { k: "note", i: i - r.b }; } }); if (this.saisi) this.o.sound("papier"); } if (!v) this.saisi = null; return super.vise(v);
   }
-  private ensemble(): Camera { const L = this.large; return { p: V(0, L ? 1.75 : 1.85, L ? 5.6 : 6), c: V(0, L ? 1.68 : 1.12, 0), f: this.champ(L ? 2.1 : 1.52, L ? 1.72 : 2, L ? 5.6 : 6, 24, 62) }; }
+  private ensemble(): Camera { const L = this.large; return { p: V(0, L ? 1.75 : 1.85, L ? 5.6 : 6), c: V(0, L ? 1.68 : 1.12 + Math.min(1, this.basV / 0.27) * 0.62, 0), f: this.champ(L ? 2.1 : 1.52, L ? 1.72 : 2, L ? 5.6 : 6, 24, 62) }; }
   private devant(c: { x: number; y: number }, serre = 0): Camera { const L = this.large, d = L ? 1.95 - serre * 0.4 : 2.05 - serre * 0.35; return { p: V(c.x * 0.86, c.y + 0.72, d), c: V(c.x, c.y + (L ? 0.38 : serre ? 0.4 : 0.22), -0.1), f: this.champ(L ? 0.8 : 0.52 - serre * 0.06, 0.56, d, 24, 60) }; }
   private chezSoi(serre = 0): Camera { const L = this.large, d = (L ? 2.7 : 3.1) - serre * 0.5; return { p: V(...chezMoi(-0.25, 1.85, d)), c: V(...chezMoi(0, L ? 1.62 : serre > 0.95 ? 1.62 : 1.34, 0)), f: this.champ(L ? 1.3 : 0.86, 0.86, d, 24, 62) }; }
   protected vueDe(): Camera {

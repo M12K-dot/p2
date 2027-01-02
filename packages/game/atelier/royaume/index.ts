@@ -4,6 +4,8 @@ import { ombres } from "../paquet";
 import { serre } from "./commun";
 import { LUSTRE, couloir, cuitCouloir } from "./couloir";
 import { cour } from "./cour";
+import { jeuInverse } from "./inverse";
+import { SOLEIL_TOUR, cuitTour, tourAlEnvers } from "./tour";
 import { jeuInconnu } from "./inconnu";
 import { portes } from "./portes";
 import { laPorte } from "./porte";
@@ -20,4 +22,6 @@ export const FICHES: Record<string, Fiche> = {
   inconnu: () => { const j = jeuInconnu(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   couloir: () => { const j = couloir(); ombres(j, 0.6, null, process.env.BROUILLON ? 32 : 196); cuitCouloir(j); return { jeu: serre(j, 4), plus: { lampe: LUSTRE } }; },
   portes: () => { const j = portes(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
+  tour: () => { const j = tourAlEnvers(); ombres(j, 0.6, null, 196); cuitTour(j); return { jeu: serre(j, 2), plus: { lampe: SOLEIL_TOUR } }; },
+  inverse: () => { const j = jeuInverse(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
 };

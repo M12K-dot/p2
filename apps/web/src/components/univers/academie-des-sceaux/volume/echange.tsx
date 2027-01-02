@@ -15,6 +15,6 @@ export const echange: ModeVolume = {
   glisse: (at, de, c) => { const w = monde(c), n = w.theirs.length, b = n + w.mine.length; return de === null ? null : de < n ? (at === b + 1 ? { from: "autre", card: de } : null) : at === b && !w.mine[de - n]?.lit ? { from: "mien", card: de - n } : null; },
   choisi: (c) => { const h = tenue(c), p = c.t.act.pont, team = c.v.me === null ? 0 : (c.v.seats[c.v.me]!.team ?? 0) % 2; return h ? { titre: h.mien ? p.light : h.x.lit ? p.takeLit : p.takeDark, sous: c.lecon(h.x), note: h.mien ? p.lightHint : h.x.lit ? p.takeLitHint : p.takeDarkHint, teinte: TEINTE[h.mien ? team : 1 - team] } : null; },
   vide: (c) => m(c).choose, invite: (c) => m(c).invite(lui(c)), charge: (c) => m(c).load, bouton: (c) => (tenue(c)?.mien ? m(c).eclairer : m(c).go),
-  detail: (c) => { const w = c.head.world as sceaux.EchangeView, crew = w.crew === null ? null : w.crews[w.crew]!, p = c.t.act.pont; return crew ? <span className="text-[var(--v-accent)]">{p.knots(crew.knots)}{w.turn === 1 ? `. ${p.turn(1)}` : ""}</span> : null; },
+  detail: (c) => { const w = c.head.world as sceaux.EchangeView, crew = w.crew === null ? null : w.crews[w.crew]!, p = c.t.act.pont; return crew && w.turn === 1 ? <span className="text-[var(--v-accent)]">{p.turn(1)}</span> : null; },
   dire: (x, c) => (x.sorte === "mot" ? m(c).mots[x.n as 0] : undefined),
 };

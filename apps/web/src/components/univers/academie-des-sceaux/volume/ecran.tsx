@@ -36,7 +36,7 @@ export function EcranAcademie(p: Props) {
   useEffect(() => { if (!p.hold) setPerte(0); }, [p.hold]);
   const sujet = useCallback((c: string) => shortSubject(c, v.subjects[c] ?? c, lang), [v.subjects, lang]);
   const c = useMemo((): Ecrit => ({ v, head, d: p.draft, t, sujet, souris, m: MOTS[lang === "en" ? "en" : "fr"], lecon: (x) => [v.subjects[x.subject] ?? x.subject, x.topic].filter(Boolean).join(", "), nom: (i) => (i === v.me ? t.play.you : v.seats[i]!.short) }), [v, head, p.draft, t, sujet, souris, lang]);
-  const points = mode.points(c), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], rang = mode.rang?.(c) ?? [], jauge = mode.jauge?.(c, perte), panneau = mode.panneau?.(c, p.set) ?? null, charge = mode.charge?.(c) ?? k.load, infos = jauge ? [] : hud(head, t), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
+  const points = mode.points(c).map((q) => ({ ...q, long: q.long.replace(/\.{2,}/g, ".") })), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], rang = mode.rang?.(c) ?? [], jauge = mode.jauge?.(c, perte), panneau = mode.panneau?.(c, p.set) ?? null, charge = mode.charge?.(c) ?? k.load, infos = jauge ? [] : hud(head, t), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
   const peut = v.step === "choose" && !p.busy && !p.hold && !p.pending, suspens = p.pending && v.step === "choose" && vise !== null, prets = v.seats.filter((s) => s.ready).length;
   // la feuille se ferme d'elle-même quand la manche part
   useEffect(() => { if (!peut) setFeuille(false); }, [peut]);

@@ -32,7 +32,7 @@
 .academie-volume .fin .galet { --citron: #f2cf7a; }
 
 /* Sur un téléphone, cinq noms tiennent côte à côte : les longs passent sur deux lignes. */
-@media (max-width: 699px) { .academie-volume .point .nom { white-space: normal; width: max-content; max-width: 4.8rem; text-align: center; font-size: 0.76rem; line-height: 1.08; } }
+@media (max-width: 699px) { .academie-volume .point .nom { white-space: normal; width: max-content; max-width: 5.6rem; overflow: visible; text-align: center; font-size: 0.76rem; line-height: 1.08; } }
 
 /* La feuille des accords et des lois : elle se pose par-dessus la carte, sans la quitter. */
 .academie-volume .feuille { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - 4.5rem); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 1.6rem 1.6rem 0 0; color: var(--v-clair); background: #0b2528; box-shadow: inset 0 1.5px 0 rgb(242 207 122 / 0.6), 0 -1rem 3rem #000a; user-select: text; -webkit-user-select: text; animation: fiche-monte 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.02) both; } .academie-volume .feuille::backdrop { background: rgb(4 9 20 / 0.45); }

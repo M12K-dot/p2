@@ -15,3 +15,5 @@
 /* Au chargement : la porte et la brume, peintes. */
 .epreuves-volume .attente { color: var(--v-encre); } .epreuves-volume .attente :is(.pinceau) { text-shadow: none; } .epreuves-volume .attente .image { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; } .epreuves-volume .attente .image + .voile { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 30%, #f7eed6e6 78%); } .epreuves-volume .attente { isolation: isolate; }
 @media (prefers-reduced-motion: reduce) { .epreuves-volume .galet.grand:not(:disabled) { animation: none; } .souffles svg, .epreuves-volume .viseur svg { transition: none; } }
+/* la rangée de jetons défile sans montrer de barre */
+.epreuves-volume .overflow-x-auto { scrollbar-width: none; }

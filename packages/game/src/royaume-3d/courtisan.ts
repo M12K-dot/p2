@@ -32,6 +32,10 @@ const MANIERES: Record<string, Posture> = {
   /** Il lève sa bougie : ma voix est là. */
   voix: (o, { q }) => { const k = doux(q / 0.3); o.suit = 0.2; o.tangue = -0.05; o.coudes = 0.6; o.mg.set(-0.19, 0.02, 0.08); o.md.set(0.2, 0.1 + 0.46 * k, 0.16); o.tete = [-0.08 * k, 0, -0.05]; },
   regarde: (o) => { o.suit = 0.1; o.tangue = -0.07; o.coudes = 0.9; o.mg.set(-0.07, 0.07, 0.17); o.md.set(0.07, 0.09, 0.18); },
+  /** Debout à une table : les mains posées sur son bord. */
+  table: (o, { q }) => { o.tangue = 0.06; o.suit = 0.15; o.coudes = 0.9; o.mg.set(-0.2, 0.19, 0.33); o.md.set(0.2, 0.19 + s(q * 1.1) * 0.003, 0.33); },
+  /** Penché sur elle, la main droite tendue au-dessus des cases. */
+  seme: (o) => { o.tangue = 0.17; o.suit = 0.3; o.coudes = 0.8; o.mg.set(-0.22, 0.16, 0.3); o.md.set(0.16, 0.36, 0.36); o.tete = [0.06, 0, 0]; },
   oups: (o, { q }) => { const k = doux(q / 0.25); o.suit = 0.05; o.tangue = 0.05 + 0.06 * k; o.roulis = 0.05 * k; o.coudes = 0.3; o.mg.set(-0.17, 0.05, 0.12); o.md.set(0.15, 0.28 + 0.24 * k, 0.02 - 0.06 * k); o.tete = [0.12 * k, s(q * 9) * 0.07 * Math.exp(-q * 1.3), 0.16 * k]; },
   /* Le Jeu inversé : debout sur un plateau de velours, les mains sur ses deux rubans */
   suspendu: (o, { q, phase }) => { const u = s(q * 0.9 + phase); o.suit = 0.2; o.tangue = 0.02; o.roulis = u * 0.02; o.coudes = 0.7; o.mg.set(-0.35, 0.3, 0.05); o.md.set(0.35, 0.3, 0.05); },

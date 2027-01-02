@@ -9,6 +9,7 @@ import { SOLEIL_TOUR, cuitTour, tourAlEnvers } from "./tour";
 import { jeuInconnu } from "./inconnu";
 import { portes } from "./portes";
 import { laPorte } from "./porte";
+import { SOLEIL_JARDIN, cuitJardin, jardin, semailles } from "./jardin";
 import { publicDeCour } from "./public";
 import { SOLEIL_REMPARTS, cuitRemparts, remparts } from "./remparts";
 import { SOLEIL, cuitSalle, salle } from "./salle";
@@ -24,4 +25,6 @@ export const FICHES: Record<string, Fiche> = {
   portes: () => { const j = portes(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   tour: () => { const j = tourAlEnvers(); ombres(j, 0.6, null, 196); cuitTour(j); return { jeu: serre(j, 2), plus: { lampe: SOLEIL_TOUR } }; },
   inverse: () => { const j = jeuInverse(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
+  jardin: () => { const j = jardin(); ombres(j, 0.7, null, 196); cuitJardin(j); return { jeu: serre(j, 4), plus: { lampe: SOLEIL_JARDIN } }; },
+  semailles: () => { const j = semailles(); ombres(j, 0.2, null, 196); return { jeu: serre(j) }; },
 };

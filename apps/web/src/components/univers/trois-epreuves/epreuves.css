@@ -65,3 +65,9 @@
 .balance { animation: balance 3.4s ease-in-out infinite; transform-origin: 50% 0; }
 .apparait { animation: apparait 0.4s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .epreuves *, .epreuves *::before, .epreuves *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+
+/* Le choix « 3D » ou « Classique » : encre de nuit, papier de lin, lettres au pinceau. */
+.epreuves .version-choix { --ver-fond: #10262b; --ver-encre: #fffaf0; --ver-vif: #ffb45c; border-radius: 1.4rem 1rem 1.5rem 1.1rem; }
+.epreuves .version-choix h2, .epreuves .version-cartes b { font-family: "P2 Pinceau", "Andika", serif; font-weight: 400; letter-spacing: 0.01em; }
+.epreuves .version-cartes button { overflow: hidden; border-radius: 0.9rem 1.2rem 0.8rem 1.1rem; } .epreuves .version-cartes b { font-size: 1.9rem; }
+.epreuves :is(.version-reglage, .version-reglages) { --ver-trait: #1b2a2f; --ver-papier: #fffaf0; --ver-vif: #c44c20; } .epreuves .version-deux { overflow: hidden; border-radius: 0.8rem 0.6rem 0.9rem 0.7rem; }

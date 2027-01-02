@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MODES_3D } from "@p2/game/src/epreuves-3d/types";
 import { SoundSwitch } from "@/components/univers/trois-epreuves/ambiance";
 import { Maitre, image } from "@/components/univers/trois-epreuves/art";
 import { Prepare } from "@/components/univers/trois-epreuves/prepare";
+import { VersionAvant } from "@/components/univers/volume/version";
 import { getE } from "@/i18n/trois-epreuves-server";
+import { ouvertEn3D } from "@/lib/univers-3d";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { choicesFor, modeSheet } from "@/server/univers/catalog";
@@ -26,6 +29,7 @@ export default async function Etape({ params }: { params: Promise<{ mode: string
         <section>
           <h1 className="tablette relative -mt-9 w-fit px-5 pt-1.5 pb-3 text-5xl sm:-mt-11 sm:text-7xl">{sheet.name}</h1>
           <div className="mt-5 flex items-start gap-4"><Maitre i={act as 0 | 1 | 2} className="w-20 shrink-0 sm:w-28" /><div className="pt-1"><p className="max-w-prose text-lg leading-snug">{text.brief}</p><a href="#invitation" className="galet mt-3 lg:!hidden">{t.prep.title}</a></div></div>
+          {ouvertEn3D("trois-epreuves") && (MODES_3D as readonly string[]).includes(mode) ? <div className="mt-5"><VersionAvant /></div> : null}
           <h2 className="mt-7 text-3xl">{t.prep.rules}</h2>
           <ol className="mt-2 max-w-prose">{text.steps.map((x, i) => <li key={x} className="flex gap-4 border-t-2 border-trait py-3"><span className="pinceau w-7 shrink-0 text-center text-4xl text-[#a93f14]">{i + 1}</span><span className="pt-1 leading-snug">{x}</span></li>)}</ol>
           <dl className="grid max-w-prose border-t-2 border-trait sm:grid-cols-2 sm:gap-6"><div className="py-3"><dt className="pinceau text-2xl text-[#1f4a45]">{t.prep.win}</dt><dd className="leading-snug">{text.win}</dd></div><div className="py-3"><dt className="pinceau text-2xl text-[#a93f14]">{t.prep.lose}</dt><dd className="leading-snug">{text.lose}</dd></div></dl>

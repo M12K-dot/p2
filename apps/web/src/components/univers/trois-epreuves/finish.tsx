@@ -12,7 +12,7 @@ import { Notes } from "./choices";
 
 const SINCE = "p2-epreuves-depuis", HOME = "/univers/trois-epreuves";
 /** La fin : l'aube ou la nuit sur le val, la lettre des maîtres, puis ce que la partie laisse. */
-export function Finish({ v }: { v: MatchView }) {
+export function Finish({ v, volume }: { v: MatchView; /** La scène en volume reste visible derrière le titre. */ volume?: boolean }) {
   const t = useE(), e = t.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = end.reason === "egalite", won = me ? end.mine : end.won, [rest, setRest] = useState(false);
   const before = rankOf(end.merit.points - end.merit.gained), now = rankOf(end.merit.points), up = me && now.rank > before.rank, pct = (p: number) => (now.to ? Math.max(0, Math.min(100, ((p - now.from) / (now.to - now.from)) * 100)) : 100);
   const act = Math.max(0, t.acts.findIndex((x) => x.modes.includes(v.mode))) as 0 | 1 | 2, team = me && TRIOS.has(v.mode) ? v.seats.filter((s) => Math.floor(s.i / 3) === Math.floor(me.i / 3)) : [me ?? v.seats[end.results[0]?.seat ?? 0]!], cast = team.length === 3 ? [team.find((s) => s !== me)!, me!, team.filter((s) => s !== me)[1]!] : team;
@@ -21,15 +21,15 @@ export function Finish({ v }: { v: MatchView }) {
     try { const n = Date.now(), from = Number(sessionStorage.getItem(SINCE)) || n; sessionStorage.setItem(SINCE, String(from)); setRest(n - from > 40 * 60_000); } catch { /* rien */ }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section aria-live="polite" className="pb-12">
-      <div className="relative isolate flex min-h-[58vh] flex-col items-center justify-end overflow-hidden border-b-4 border-encre px-4 pt-8 text-center">
+    <section aria-live="polite" className={volume ? "" : "pb-12"}>
+      <div className={cn("relative isolate flex flex-col items-center px-4 pt-8 text-center", volume ? "min-h-[82dvh] pb-14" : "min-h-[58vh] justify-end overflow-hidden border-b-4 border-encre")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image(won ? "aube" : draw ? "jour" : "soir")} alt="" className={cn("absolute inset-0 -z-10 size-full object-cover object-[50%_30%]", !won && !draw && "brightness-75 saturate-75")} />
+        {volume ? null : <img src={image(won ? "aube" : draw ? "jour" : "soir")} alt="" className={cn("absolute inset-0 -z-10 size-full object-cover object-[50%_30%]", !won && !draw && "brightness-75 saturate-75")} />}
         <h1 className="tablette leve px-7 pt-1 pb-3 text-[clamp(2.8rem,13vw,6rem)]" style={{ background: won ? "#f08a33" : "#f7eed6" }}>{won ? e.win : draw ? e.draw : e.lose}</h1>
-        <p className="tablette mt-3 px-4 py-1.5 text-lg font-bold">{e.reasons[end.reason] ?? ""}</p>
-        <div className="mt-2 flex items-end justify-center">{cast.map((s, i) => <Candidat key={s.i} look={s.look} echarpe={echarpeDe(v, s)} pose={won ? "victoire" : "assis"} className={cn("leve", cast.length === 3 ? (i === 1 ? "w-40 sm:w-52" : "w-28 sm:w-36") : "w-52 sm:w-60")} />)}</div>
+        <p className={cn("tablette px-4 py-1.5 text-lg font-bold", volume ? "mt-auto" : "mt-3")}>{e.reasons[end.reason] ?? ""}</p>
+        {volume ? null : <div className="mt-2 flex items-end justify-center">{cast.map((s, i) => <Candidat key={s.i} look={s.look} echarpe={echarpeDe(v, s)} pose={won ? "victoire" : "assis"} className={cn("leve", cast.length === 3 ? (i === 1 ? "w-40 sm:w-52" : "w-28 sm:w-36") : "w-52 sm:w-60")} />)}</div>}
       </div>
-      <div className="mx-auto max-w-3xl px-5">
+      <div className={cn("mx-auto max-w-3xl px-5", volume && "border-t-4 border-encre bg-[var(--papier)] pb-12 text-encre")}>
         {me ? <>
           <p className="relative z-10 mx-auto -mt-9 flex w-fit gap-3"><span className="sr-only">{t.file.stars(end.stars)}</span>{[1, 2, 3].map((k) => <span key={k} className={end.stars >= k ? "scelle" : ""} style={{ animationDelay: `${250 + k * 220}ms` }}><Lanterne on={end.stars >= k} className={cn("balance", k === 2 ? "w-20" : "w-16")} /></span>)}</p>
           <div className="rouleau">

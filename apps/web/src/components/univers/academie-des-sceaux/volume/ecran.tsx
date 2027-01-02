@@ -54,7 +54,7 @@ export function EcranAcademie(p: Props) {
             {jauge ? <div className="mt-1.5"><Bande part={jauge.part} label={jauge.label} /></div> : null}
             <p className="mt-1.5 flex flex-wrap gap-x-3.5 text-[0.82rem] leading-snug sm:text-sm"><span>{t.play.round(head.round, head.rounds)}</span>{infos.map((x) => <span key={x}>{x}</span>)}{mode.detail?.(c)}</p>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2 pt-1">{v.until && !p.busy ? <p className="grid size-12 place-items-center rounded-full shadow-[inset_0_0_0_1.5px_var(--v-accent)]"><span className="sr-only">{t.play.left}</span><span className="text-[0.95rem] font-semibold tabular-nums"><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></span></p> : null}{p.done ? null : p.version}<Son className="pointer-events-auto max-sm:hidden" /></div>
+          <div className="ml-auto flex shrink-0 flex-col items-end gap-1 pt-1 sm:flex-row sm:items-center sm:gap-2">{v.until && !p.busy ? <p className="grid size-12 place-items-center rounded-full shadow-[inset_0_0_0_1.5px_var(--v-accent)]"><span className="sr-only">{t.play.left}</span><span className="text-[0.95rem] font-semibold tabular-nums"><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></span></p> : null}{p.done ? null : p.version}<Son className="pointer-events-auto max-sm:hidden" /></div>
         </header>
       )}
       commande={(

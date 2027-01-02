@@ -40,7 +40,7 @@ export function Depart({ v, onDone }: { v: MatchView; onDone: () => void }) {
   useEffect(() => { if (i >= t.count.length) { onDone(); return; } a.play(i === t.count.length - 1 ? "gong" : "tambour"); const id = setTimeout(() => setI(i + 1), i === 0 ? 1200 : 560); return () => clearTimeout(id); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const team = Math.floor((v.me ?? 0) / 3), show = TRIOS.has(v.mode) ? v.seats.filter((s) => Math.floor(s.i / 3) === team) : [...v.seats].sort((x, y) => Number(y.me) - Number(x.me)).slice(0, 6);
   return (
-    <div className="apparait fixed inset-0 z-40 grid place-items-center overflow-hidden bg-[var(--nuit)] px-5" onClick={onDone}>
+    <div data-compte className="apparait fixed inset-0 z-40 grid place-items-center overflow-hidden bg-[var(--nuit)] px-5" onClick={onDone}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={image(v.mode)} alt="" className="derive absolute inset-0 size-full scale-110 object-cover opacity-45" />
       <div className="rouleau deroule relative w-full max-w-lg text-center">

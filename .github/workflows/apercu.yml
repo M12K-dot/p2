@@ -1,0 +1,23 @@
+# Essai de construction chez Vercel, hors production : pas de --prod, aucune variable, aucune base. Branche temporaire.
+name: Essai de construction
+on:
+  push:
+    branches: [claude/project-thread-br8ebn]
+permissions:
+  contents: read
+env:
+  VERCEL_ORG_ID: team_SoEIEy2i0TYMrFOWPXJkskC6
+  VERCEL_PROJECT_ID: prj_A7Q04bhrDsSkxAc7DzojYph3aJjZ
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global vercel@latest
+      - run: vercel deploy --yes --build-env VERCEL_BUILD_SYSTEM_REPORT=1 --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

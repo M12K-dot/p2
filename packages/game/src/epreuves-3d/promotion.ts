@@ -1,0 +1,113 @@
+import type { PromotionView } from "@p2/pedagogy/client";
+import { Color, MathUtils, Mesh, type MeshStandardMaterial, type Vector3 } from "three";
+import { doux, droit, entre, sort } from "../trois-d/anime";
+import type { Carte, PlanLieu } from "../trois-d/lieu";
+import type { Pieces } from "../trois-d/lire";
+import type { Posture } from "../trois-d/personnage";
+import type { Rendu } from "../trois-d/rendu";
+import { V, type Camera } from "../trois-d/scene";
+import type { Fait, Options3D, Place } from "../trois-d/types";
+import type { SceneModel, SceneSeat, SoundName } from "../trois-epreuves/types";
+import { Candidat } from "./candidat";
+import { Halo } from "./traits";
+import type { DitEpreuves } from "./types";
+import { FETE, GRENADE, OR, SceneVal, SOLEIL, TERRE, TURQUOISE } from "./val";
+
+/** Terre balayée, en cercles de râteau, et un chemin clair vers chaque voie. */
+const SOL = /* glsl */ `void main(){vec2 p=(fract(vUv+.5)-.5)*24.;float r=length(p-vec2(0.,-1.)),w=fbm(p*.6,64.);float l=.5+.5*sin((r+w*.35)*15.);vec3 t=mix(vec3(.5,.34,.18),vec3(.66,.47,.26),w);t*=.86+.16*smoothstep(.1,.9,l)+.12*vn(p*12.,512.);float h=smoothstep(5.2,6.6,length(p)+fbm(p*.9,32.)*1.6);t=mix(t,mix(vec3(.16,.3,.1),vec3(.34,.46,.16),vn(p*5.,256.)),h);gl_FragColor=vec4(t,.95);}`;
+const LIEU: PlanLieu = { nom: "tribune", sol: SOL, pasSol: 24, cone: 0, poussiere: { boite: [[-4, 0, -6], [4, 4, 4]], c: 0xffdf9c }, ombre: [8, 42] }, CARTES: Carte[] = [[0xffc98a, 7, [-7, 4, 5], 6, 3], [0x8fc8dc, 1.4, [0, 9, 3], 24, 18], [0xffe2b0, 1.2, [5, 1.5, 4], 2, 2], [0x8a6a4a, 0.8, [0, -4, 0], 30, 30]];
+/** Comme à l'atelier : les trois voies, la terrasse, les sièges, les pilotis. */
+const VOIE = ["sure", "audace", "entraide"] as const, X = [-1.75, 0, 1.75], HAUT = 1.5, SIEGES = [V(-1.9, 1.5, -6.4), V(0, 1.75, -6.9), V(1.9, 1.5, -6.4)], PILOTIS = [V(-0.28, 0.5, -0.35), V(0.3, 0.95, -1.05), V(-0.22, 1.5, -1.75)], ICI = V(0, 0, 2.15), VASQUES = [-1.08, -0.36, 0.36, 1.08].map((x) => V(x, HAUT, -4.75 - (Math.abs(x) < 1 ? 0.15 : 0))), FEUX = [new Color("#ffb52e"), new Color("#ff5a3c"), new Color("#2fd6c2"), new Color("#a77bff")], MAITRES = [{ hair: 3, hairColor: 1, skin: 1, eyes: 1, mark: 0, outfit: 0 }, { hair: 1, hairColor: 1, skin: 3, eyes: 0, mark: 2, outfit: 2 }, { hair: 7, hairColor: 1, skin: 0, eyes: 2, mark: 0, outfit: 1 }];
+const GESTES: Record<string, Posture> = {
+  /** En tailleur sur le coussin. */
+  siege: (o, { r }) => { o.acc = 1.62; o.tangue = 0.05 + r * 0.03; o.coudes = 0.6; o.mg.set(-0.28, 0.06, 0.28); o.md.set(0.28, 0.06, 0.28); o.pieds = [V(0.14, 0.12, 0.24), V(-0.14, 0.12, 0.27)]; },
+  juge: (o, { q }) => { const k = Math.min(1, q / 0.25); o.acc = 1.62; o.tangue = 0.12; o.coudes = 0.6; o.mg.set(-0.28, 0.06, 0.28); o.md.set(0.24, 0.06 + 0.62 * k, 0.28); o.pieds = [V(0.14, 0.12, 0.24), V(-0.14, 0.12, 0.27)]; },
+  /** Mains dans le dos, menton levé vers les maîtres. */
+  attend: (o, { r }) => { o.suit = 0.5; o.tangue = -0.07; o.coudes = 1; o.mg.set(-0.13, 0.06, -0.15); o.md.set(0.13, 0.05, -0.16); o.tete = [-0.34 + r * 0.01, 0, 0]; o.pieds = [V(-0.13, 0.11, 0.02), V(0.13, 0.11, 0)]; },
+  /** Main sur main, le long de la corde. */
+  grimpe: (o, { q }) => { const k = Math.sin(q * 11); o.vif = true; o.suit = 0.2; o.tangue = 0.06; o.coudes = 0.4; o.mg.set(-0.03, 0.62 + 0.16 * k, 0.26); o.md.set(0.03, 0.62 - 0.16 * k, 0.26); o.pieds = [V(-0.09, 0.34 + 0.12 * k, 0.28), V(0.09, 0.34 - 0.12 * k, 0.28)]; o.tete = [-0.3, 0, 0]; },
+  /** Il fait la courte échelle. */
+  courte: (o, { r }) => { o.acc = 0.8; o.suit = 0.5; o.tangue = 0.3; o.coudes = 0.4; o.mg.set(-0.07, -0.02 + r * 0.01, 0.36); o.md.set(0.07, -0.02 + r * 0.01, 0.36); o.tete = [-0.5, 0, 0]; o.pieds = [V(-0.22, 0.11, 0.16), V(0.22, 0.11, -0.14)]; },
+  tend: (o, { q }) => { const k = Math.min(1, q / 0.25); o.acc = 0.7; o.suit = 0.5; o.tangue = 0.45; o.coudes = 0.2; o.mg.set(-0.2, 0.05, 0.1); o.md.set(0.1, 0.05 + 0.1 * k, 0.26 + 0.34 * k); o.pieds = [V(-0.18, 0.11, 0.3), V(0.18, 0.11, -0.16)]; },
+  assis: (o, { r }) => { o.acc = 1.45; o.suit = 0.3; o.tangue = 0.28 + r * 0.02; o.coudes = 0.6; o.mg.set(-0.16, 0.05, 0.3); o.md.set(0.16, 0.05, 0.3); o.tete = [0.2, 0, 0]; o.pieds = [V(-0.13, 0.11, 0.42), V(0.13, 0.11, 0.38)]; },
+};
+/** L'heure tourne d'une épreuve à l'autre : aube, plein jour, soir. */
+const TEINTES: [number, number, number][] = [[1, 1, 1], [0.94, 1.02, 1.0], [1.04, 0.9, 0.84]], CIELS: [number, number, number][] = [[1.05, 0.96, 0.9], [0.92, 1.02, 1.06], [1.06, 0.78, 0.86]];
+type Choix = { voie?: string; avec?: number } | null;
+
+/**
+ * La Grande Promotion, en volume. Trois maîtres sur leur terrasse, et trois façons d'y monter : l'escalier, les pilotis, la
+ * corde à deux. On touche la voie qu'on prend. À la fin de chaque épreuve, quatre flammes montent dans leurs vasques : ce
+ * sont les notes.
+ */
+export class TribuneScene extends SceneVal {
+  protected override postures = GESTES; private halo = new Halo(OR, true, true); private flammes: Mesh[] = []; private notes = [0, 0, 0, 0]; private recits: Mesh[]; private maitres: Candidat[] = []; private vus: number[] = []; /** Trop près de l'objectif pendant le récit. */ private cache = new Set<number>(); private choisis = [new Halo(OR, true, false), new Halo(OR, true, false), new Halo(OR, true, false)]; private lueurs: Halo[] = [];
+  constructor(r: Rendu, private packs: { tribune: Pieces; recits: Pieces; candidats: Pieces }, m: SceneModel, o: Options3D<SoundName, DitEpreuves>) {
+    super(r, { lieu: packs.tribune, candidats: packs.candidats }, m, o, { plan: LIEU, cartes: CARTES, fond: 0x8a8a86, env: 0.72, vent: [2.4, 0.8, 1.2], mer: [-3.4, -2.3], brume: { base: -1.7, dens: 0.045, pente: 0.5, froid: [0.52, 0.68, 0.74], chaud: [1.0, 0.76, 0.46], fond: 0.006, pres: [13, 40] }, grade: { exposition: 0.96, contraste: 1.18, saturation: 1.22, ombres: [-0.01, 0.004, 0.014], halo: 0.24, vignette: 0.28 }, contre: { d0: V(-0.8, 0.45, -0.5), c0: [2.1, 1.3, 0.6], d1: V(0.8, 0.45, 0.3), c1: [0.28, 0.54, 0.64], lisere: [0.52, 0.4, 0.22] }, face: { c: 0xfff0da, f: 1.5 } });
+    const G = packs.recits.geo, f = (k: string, mobile = false) => { const x = this.piece(G[k]!, this.mat, { mobile }); this.s.add(x); return x; }; VASQUES.forEach((v, i) => { const x = f(`vasque-${i}`); x.position.copy(v); x.scale.setScalar(0.92); const q = new Mesh(G.flamme!, this.feu(FEUX[i]!)); q.position.copy(v).add(V(0, 0.68, 0)); q.visible = false; this.flammes.push(q); this.s.add(q); const h = new Halo(FEUX[i]!, false); h.mesh.visible = false; this.lueurs.push(h); this.s.add(h.mesh); });
+    this.recits = [0, 1, 2].map((i) => { const x = f(`recit-${i}`); x.position.set(-3.15, HAUT, -5.3); x.rotation.y = 0.55; x.scale.setScalar(0.78); x.visible = false; return x; });
+    MAITRES.forEach((look, i) => { const c = new Candidat(this.base.candidats, look, ["#14b8a6", "#b3303f", "#f2b705"][i]!, this.c, this.r.r.fin, this.brume, 90 + i, GESTES, 3); c.ombre(r.r.niveau !== "legere"); c.g.scale.setScalar(1.12); c.dans(this.s); c.place(SIEGES[i]!.clone().add(V(0, 0.12, 0.05)), -SIEGES[i]!.x * 0.1); c.sol = SIEGES[i]!.y; c.passe("siege"); this.gens.set(90 + i, c); this.maitres.push(c); });
+    this.choisis.forEach((h) => { h.mesh.visible = false; this.s.add(h.mesh); }); this.s.add(this.halo.mesh); this.halo.mesh.visible = false; this.pose(); this.coupe();
+  }
+  private feu(c: Color) { const m = this.tient((this.mat as unknown as { clone(): MeshStandardMaterial }).clone()); m.color = c.clone(); m.emissive = c.clone(); m.emissiveIntensity = 1.3; return m; }
+  private get w() { return this.m.world as PromotionView; }
+  private get choix() { return this.m.pick as Choix; }
+  /** Les autres qu'on montre : d'abord celui qu'on aide. */
+  private autres(): SceneSeat[] { const a = this.choix?.avec, l = this.m.seats.filter((s) => !s.me), n = this.r.r.niveau === "legere" ? 1 : 4; return [...l.filter((s) => s.i === a), ...l.filter((s) => s.i !== a)].slice(0, n).sort((x, y) => x.i - y.i); }
+  private banc(k: number) { return [V(-1.75, 0, 2.75), V(1.7, 0, 2.7), V(-2.9, 0, 1.5), V(2.85, 0, 1.4)][k]!.clone(); }
+  private montre(s: SceneSeat) { return this.candidat(s, s.me ? this.echarpe(0) : this.echarpe(1 + (s.i % 5))); }
+  protected pose() {
+    if (this.fini) return; const l = this.autres(), moi = this.m.seats.find((s) => s.me); this.vus = l.map((s) => s.i); this.cache.clear(); for (const c of this.gens.values()) if (c.i < 90) c.montre(false); if (moi) { const c = this.montre(moi); c.montre(true); c.place(ICI, Math.PI); c.sol = 0; c.passe("attend"); this.pos(c.i).copy(ICI); } l.forEach((s, k) => { const c = this.montre(s), v = this.banc(k), aide = this.choix?.avec === s.i; if (aide) v.set(1.25, 0, 0.9); c.montre(true); c.place(v, Math.PI + (aide ? -0.2 : 0)); c.sol = 0; c.passe("pret"); this.pos(c.i).copy(v); });
+    this.recits.forEach((x, i) => { x.visible = this.w.trial === i + 1; }); const t = this.w.trial; const sol = TEINTES[t - 1]!, ciel = CIELS[t - 1]!; this.lieu.teinte.setRGB(sol[0], sol[1], sol[2]); this.ciel!.u.nuit!.value = t === 3 ? 0.14 : 0; (this.ciel!.u.teinte!.value as Color).setRGB(ciel[0], ciel[1], ciel[2]); const n = this.w.notes; if (n) this.notes = [n.justesse, n.audace, n.entraide, n.rebond]; for (const c of this.maitres) c.passe("siege");
+  }
+
+  // ───── ce que la page demande ─────
+  protected override choisi(pick: unknown): number | null { const i = VOIE.indexOf((pick as Choix)?.voie as never); return i < 0 ? null : i; }
+  private but(i: number) { return V(X[i]!, [0.85, 0.95, 1.35][i]!, [-1.5, -0.9, -2.3][i]!); }
+  private pied(i: number) { return V(X[i]! + (i === 1 ? -0.28 : 0), 0, [0.05, 0.45, -1.75][i]!); }
+  places(): Place[] { return [0, 1, 2].map((i) => this.placeDe(this.but(i), 0.72, i < 2 || this.m.seats.length > 1)); }
+  protected vueDe(): Camera {
+    const G = this.large, q = Math.sin(this.t * 0.15), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 0.55 + q * 0.14, 1.0, 2.0, 1.32, 0.76, 0.88);
+    const a = this.accroche, c = V(0, G ? 1.15 : 1.1, -2.2), p = V(0.5 + q * 0.35, G ? 2.6 : 3.3, G ? 7.3 : 8.3); if (a !== null && this.viseur) c.lerp(this.but(a), 0.1); return { p, c, f: this.champ(G ? 4.3 : 2.75, 2.3, G ? 9.3 : 10.2, 26, 64) };
+  }
+  private vueFin(q: number): Camera { const G = this.large; return this.fini === "perdu" ? { p: V(-0.3 + q * 0.3, 1.35, 3.2), c: V(-1.5, 0.95, -0.4), f: this.champ(1.3, 1.15, 3.6) } : { p: V(0.5 + q * 0.6, HAUT + 1.0, G ? 0.6 : 1.1), c: V(0, HAUT + (G ? 0.95 : 1.15), -4.2), f: this.champ(G ? 2.6 : 1.55, 1.6, G ? 4.4 : 5.0, 24, 64) }; }
+  protected override enPrep(c: Candidat) { c.passe("attend"); }
+
+  // ───── chaque image ─────
+  protected bouge(dt: number, t: number) {
+    const ok = this.ph === "choix" && !this.joue_ && !this.fini, a = this.accroche, b = this.o.reduced ? 0.25 : 1; if (ok && a !== null) { const p = this.pied(a); this.halo.regle(A.set(p.x, 0.05, p.z), 0.72 + 0.04 * Math.sin(t * 5), 0.95, t); } else this.halo.mesh.visible = false; this.choisis.forEach((h, i) => { const p = this.pied(i); h.regle(A.set(p.x, 0.04, p.z), 0.6, ok && a !== i ? 0.28 + 0.1 * Math.sin(t * 2.4 + i * 2) : 0, t); });
+    this.flammes.forEach((x, i) => { const n = this.notes[i]! / 10; x.visible = n > 0.02; const k = (0.35 + n * 1.15) * (1 + 0.06 * Math.sin(t * 13 + i * 2) * b); x.scale.set(k * (0.94 + 0.05 * Math.sin(t * 9 + i) * b), k * (1 + 0.08 * Math.sin(t * 17 + i * 3) * b), k); x.rotation.y = t * 2 + i; this.lueurs[i]!.mesh.quaternion.copy(this.cam.quaternion); this.lueurs[i]!.regle(A.copy(x.position).add(B.set(0, 0.25 * k, 0.05)), 0.75 * k, n > 0.02 ? 0.5 : 0, t); });
+    const moi = this.moi; if (this.joue_ && !this.fini) for (const i of this.vus) { const c = this.gens.get(i)!, loin = c.g.position.distanceTo(D.copy(this.cam.position).setY(c.g.position.y)) > 1.9 || c.g.position.y > 1; if (this.cache.has(i) === loin) { if (loin) this.cache.delete(i); else this.cache.add(i); c.montre(loin); } } for (const c of this.gens.values()) { if (c.i >= 90) { const v = moi && moi.g.visible ? C.copy(moi.g.position).setY(moi.g.position.y + 1.2) : C.set(0, 1, 2); c.vise.lerp(v, 1 - Math.exp(-dt * 4)); continue; } if (!this.joue_ && !this.fini) c.vise.lerp(c === moi && a !== null ? this.but(a) : C.set(SIEGES[c.i % 3]!.x * 0.5, 2.6, -6.5), 1 - Math.exp(-dt * 4)); else if (this.fini === "gagne") c.vise.lerp(this.cam.position, 1 - Math.exp(-dt * 5)); } this.avanceGens(dt, t);
+  }
+
+  // ───── récit ─────
+  protected async raconte(ev: Fait[], next: SceneModel) {
+    this.joue_ = true; const n = next.world as PromotionView, me = this.m.me, moi = this.moi, mien = ev.find((e) => e.s === me && me !== null && e.k !== "releve"), fini = n.trial === this.w.trial && n.step === this.w.step; await this.retenue(ev, V(0, 2.2, 2)); this.conduit();
+    for (const e of ev) { if (e.s === undefined || e.s === me || e.k === "releve" || !this.vus.includes(e.s)) continue; const c = this.gens.get(e.s)!; void this.an.attend(200 + (e.s % 4) * 160).then(() => { if (c.posture === "pret") c.passe(e.k === "trebuche" ? "rate" : "poing"); }); }
+    if (moi && mien) { const k = VOIE.indexOf(mien.k as never), voulu = Math.max(0, VOIE.indexOf((this.choix?.voie ?? "sure") as never)); if (k === 0) await this.escalier(moi); else if (k === 1) await this.pilotis(moi); else if (k === 2) await this.corde(moi, mien.o); else await this.trebuche(moi, voulu, ev.find((e) => e.k === "releve" && e.o === me)?.s); } else await this.an.attend(600, true);
+    if (ev.some((e) => e.k === "avis")) await this.avis(n); if (!fini) { await this.va(this.vueChoix(), 620, entre); return; }
+    if (n.mean !== null && n.mean >= n.pass) await this.promu(); else { if (moi) { moi.montre(true); moi.place(V(X[0]! + 0.1, 0.22, -0.42), 0.15); moi.sol = 0; moi.passe("assis"); } this.fini = "perdu"; void this.va(this.vueFin(0), 900); this.o.sound("defaite"); const g = this.maitres[1]!; g.place(V(X[0]! - 0.75, 0, 0.15), 0.9); g.sol = 0; g.passe("tend"); await this.an.attend(1700, true); }
+  }
+  private vueChoix(): Camera { const a = this.ph; this.ph = "choix"; const x = this.vueDe(); this.ph = a; return x; }
+  private async arrivee(c: Candidat, i: number) { c.sol = HAUT; c.passe("recoit"); this.retombe(c.g.position.clone(), true); this.dis("juste", c.g.position.clone().add(V(0, 2.1, 0))); this.lumiere(c.g.position.clone().add(V(0, 1.4, 0.4)), 6, OR); for (const m of this.maitres) m.passe("juge"); await this.an.attend(300, true); const p = c.g.position; if (i === 2) { const o = this.gens.get(this.choix?.avec ?? -1); c.passe("court"); o?.passe("court"); void o?.va(V(-0.55, HAUT, -3.75), 4.2); await c.va(V(0.35, HAUT, -3.55), 4.2); if (o) { o.face(V(-0.6, 0, 3)); o.passe("rit"); } } void this.va({ p: V(p.x * 0.6 - 0.5, HAUT + 1.25, p.z + 2.9), c: V(p.x * 0.9, HAUT + 1.0, p.z), f: this.champ(1.0, 1.1, 3) }, 620); c.face(V(p.x - 0.5, 0, p.z + 5)); c.passe(["fier", "poing", "rit"][i]!); c.mine("joie"); await this.an.attend(780, true); }
+  /** La voie sûre : on monte d'un pas vif, marche après marche. */
+  private async escalier(c: Candidat) { const a = this.pied(0), b = V(X[0]!, HAUT, -2.95); void this.va({ p: V(-3.9, 1.5, 2.1), c: V(X[0]!, 1.0, -0.7), f: this.champ(1.5, 1.4, 4) }, 560); c.passe("court"); await c.va(a, 5.2); c.sol = -2; this.o.sound("pas"); void this.va({ p: V(-3.7, 2.6, -0.2), c: V(X[0]!, 2.1, -2.4), f: this.champ(1.3, 1.3, 3.6) }, 1100, doux); for (let i = 0; i < 4; i++) void this.an.attend(i * 210).then(() => this.o.sound("pas")); await c.va(b, 3.9); await this.arrivee(c, 0); }
+  /** La voie audacieuse : trois pilotis, et un saut périlleux pour finir. */
+  private async pilotis(c: Candidat) { void this.va({ p: V(2.5, 1.9, 2.4), c: V(0, 0.9, -0.3), f: this.champ(1.35, 1.35, 3.7) }, 520); c.passe("court"); await c.va(this.pied(1), 5.4); for (const [i, v] of PILOTIS.entries()) { await this.saut(c, v.clone(), 400 - i * 20, 0.5, false); this.o.sound("bois"); this.eclats(v.clone().add(V(0, 0.05, 0)), 6, 1.8, SOLEIL); if (i === 1) void this.va({ p: V(2.3, 2.9, 0.4), c: V(0, 2.1, -2.5), f: this.champ(1.2, 1.35, 3.6) }, 700); await this.an.attend(60); } this.an.ralentit(0.45, 420); await this.saut(c, V(0, HAUT, -3.3), 720, 1.1, true); await this.arrivee(c, 1); }
+  /** L'entraide : la courte échelle, la corde, puis une main tendue. */
+  private async corde(c: Candidat, autre?: number) { const s = this.m.seats.find((x) => x.i === autre), o = s ? this.montre(s) : null, p0 = V(X[2]!, 0, -1.72), b = V(X[2]! - 0.1, HAUT, -3.15); void this.va({ p: V(3.7, 1.5, 1.7), c: V(X[2]!, 1.1, -1.7), f: this.champ(1.25, 1.35, 3.8) }, 560); c.passe("court"); const la = V(X[2]! - 0.62, 0, -1.62); if (o) { o.montre(true); o.passe("court"); } await Promise.all([c.va(la, 5.4), o ? o.va(p0, 5.0) : null]); c.face(V(X[2]!, 0, -2)); c.passe("courte"); const grimpe = async (x: Candidat, ms: number) => { x.sol = -2; x.place(V(X[2]!, 0.1, -1.98), Math.PI); x.passe("grimpe"); await this.an.joue(ms, (k) => { x.g.position.y = 0.1 + k * 1.5; if (this.rnd() < 0.12) this.o.sound("souffle"); }, droit); const de = x.g.position.clone(); x.passe("vole"); await this.an.joue(260, (k) => { x.g.position.lerpVectors(de, b, k); x.g.position.y += Math.sin(k * 3.14) * 0.25; }, doux); x.sol = HAUT; x.place(b, 0); x.passe("recoit"); this.o.sound("coup"); }; if (o) { await this.an.attend(140); void this.va({ p: V(3.5, 2.5, 0.6), c: V(X[2]!, 1.9, -2.2), f: this.champ(1.2, 1.35, 3.6) }, 900); await grimpe(o, 620); o.place(b.clone().add(V(-0.75, 0, 0.05)), 0.3); o.sol = HAUT; o.passe("tend"); this.dis("aide", o.g.position.clone().add(V(0, 2.0, 0))); } await grimpe(c, o ? 460 : 620); if (o) { o.face(V(b.x - 1.2, 0, 3)); o.passe("rit"); } await this.arrivee(c, 2); }
+  /** Il glisse au pied de la voie. Rien n'est perdu, et quelqu'un peut le relever. */
+  private async trebuche(c: Candidat, i: number, par?: number) { const a = this.pied(i); void this.va({ p: V(a.x * 0.6 + 1.9, 1.5, a.z + 3.0), c: V(a.x, 0.9, a.z), f: this.champ(1.05, 1.15, 3.4) }, 560); c.passe("court"); await c.va(a.clone().add(V(0, 0, 0.35)), 5); c.face(V(a.x + 1.2, 0, 6)); const s = this.m.seats.find((x) => x.i === par), o = s ? this.montre(s) : null; if (!o) { await this.moue(c, true); return; } c.passe("vacille"); this.o.sound("rate"); this.dis("rate", c.g.position.clone().add(V(0, 1.95, 0))); await this.an.attend(420, true); c.passe("assis"); this.fumee(c.g.position, 6, TERRE, 0.7); await this.an.attend(260, true); o.montre(true); o.passe("court"); await o.va(c.g.position.clone().add(V(0.85, 0, 0.35)), 6.5); o.face(c.g.position); o.passe("tend"); await this.an.attend(360, true); this.o.sound("clochette"); c.passe("pret"); c.face(o.g.position); c.mine("joie"); this.dis("releve", c.g.position.clone().add(V(0.4, 2.0, 0))); this.eclats(c.g.position.clone().add(V(0.4, 1, 0.2)), 12, 2, TURQUOISE); o.passe("rit"); await this.an.attend(760, true); }
+  /** Les quatre notes : une flamme par vasque, aussi haute que la note. */
+  private async avis(n: PromotionView) {
+    const v = n.notes, l = v ? [v.justesse, v.audace, v.entraide, v.rebond] : null, G = this.large; for (const m of this.maitres) m.passe("siege"); const moi = this.moi; if (moi) { moi.place(V(-1.75, HAUT, -4.1), 2.6); moi.sol = HAUT; moi.passe("attend"); } for (const c of this.gens.values()) if (c.i < 90 && c !== moi && c.g.position.y > 1) c.montre(false); await this.plan({ p: V(-1.6, HAUT + 1.35, -0.2), c: V(-0.2, HAUT + 0.95, -4.9), f: this.champ(G ? 2.6 : 1.5, 1.5, 4.9) }, { p: V(0.1, HAUT + 1.5, 0.2), c: V(0, HAUT + 0.95, -4.9) }, 420); this.o.sound("gong"); void this.va({ p: V(0.6, HAUT + 1.45, 0.1) }, 2600, droit); if (!l) { this.dis("muet", V(0, HAUT + 2.3, -5)); await this.an.attend(1100, true); return; }
+    const mots = ["justesse", "audace", "entraide", "rebond"] as const, av = [...this.notes]; for (const i of [0, 1, 2, 3]) { if (i < 3) this.maitres[i]!.passe("juge"); this.o.sound(i < 3 ? "tambour" : "clochette"); const p = VASQUES[i]!.clone().add(V(0, 0.9, 0)); this.eclats(p, 10, 2, FEUX[i]!); this.lumiere(p.clone().add(V(0, 0.3, 0.3)), 4, FEUX[i]!); this.dis(mots[i]!, p.clone().add(V(0, 0.75 + i % 2 * 0.25, 0)), Math.round(l[i]! * 10)); void this.an.joue(420, (k) => { this.notes[i] = av[i]! + (l[i]! - av[i]!) * k; }, sort); await this.an.attend(330, true); } await this.an.attend(260, true); this.dis("moyenne", V(0, HAUT + 2.7, -5.2), Math.round((n.mean ?? 0) * 10)); this.o.sound((n.mean ?? 0) >= n.pass ? "juste" : "souffle"); await this.an.attend(950, true);
+  }
+  /** Promu : les trois maîtres descendent de leur siège, et c'est à eux de s'incliner. */
+  private async promu() {
+    this.fini = "gagne"; const moi = this.moi, l = this.maitres; if (moi) { moi.montre(true); moi.place(V(0, HAUT, -3.55), 0); moi.sol = HAUT; moi.passe("attend"); moi.mine("surprise"); } for (const c of this.gens.values()) if (c.i < 90 && c !== moi) c.montre(false); this.conduit(); const pl = [V(-1.05, HAUT, -4.15), V(0, HAUT, -5.7), V(1.05, HAUT, -4.15)]; l.forEach((c, i) => { c.place(pl[i]!, [0.9, 0, -0.9][i]!); c.sol = HAUT; c.passe("pret"); }); if (this.libre) { this.cur.p.set(-1.9, HAUT + 0.6, -0.9); this.cur.c.set(0, HAUT + 1.1, -4); this.cur.f = this.champ(1.5, 1.5, 3.8); this.coupe(); } void this.va(this.vueFin(0), 1900, doux); await this.an.attend(650, true); for (const c of l) c.passe("salut"); this.o.sound("gong"); await this.an.attend(620, true); this.o.sound("victoire"); void this.confettis(FETE, V(0, HAUT, -3.6), 3); this.onde(V(0, HAUT + 0.06, -3.55), OR, 8, 0.9); this.lumiere(V(0, HAUT + 1.8, -3.1), 8, OR); if (moi) { moi.passe("offre"); moi.mine("joie"); } const de = [...this.notes]; await this.an.joue(1900, (k) => { this.notes = de.map((x) => x + (10 - x) * Math.min(1, k * 2)); if (this.rnd() < 0.4) this.jette({ p: V(this.rnd(-1.5, 1.5), HAUT + 1.2, -4.8), v: V(this.rnd(-0.3, 0.3), this.rnd(0.8, 1.8), this.rnd(0, 0.4)), vie: 1.2, taille: 0.05, c: FEUX[Math.floor(this.rnd(0, 3.99))]!, sorte: 0, poids: -0.05 }); }, droit); if (moi) moi.passe("fier"); for (const c of l) c.passe("fier"); void GRENADE; void MathUtils;
+  }
+  protected override async arrive() { const v = this.vueChoix(); this.o.sound("voile"); this.moi?.mine("decide"); await this.plan({ p: V(0.8, HAUT + 1.9, -8.2), c: V(0, 1.2, 1.5), f: this.champ(2.0, 1.8, 7) }, { p: V(2.6, HAUT + 2.2, -4.2), c: V(0, 1.0, 1.9) }, 1800, entre); await this.va(v, 1300); }
+  protected override libere() { this.halo.detruit(); for (const h of [...this.choisis, ...this.lueurs]) h.detruit(); }
+}
+const A = V(), B = V(), C: Vector3 = V(), D = V();

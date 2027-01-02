@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Verdict } from "@p2/pedagogy";
+import { MODES_3D } from "@p2/game/src/epreuves-3d/types";
 import type { Epreuve, SceneModel } from "@p2/game/src/trois-epreuves/types";
 import { answerAction, chooseAction, leaveMatchAction, signalAction, startMatchAction, switchTeamAction } from "@/app/actions/univers";
 import { Countdown } from "@/components/arena/countdown";
@@ -17,6 +18,7 @@ import { useE } from "@/i18n/trois-epreuves-client";
 import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import { showCorrection } from "@/lib/show-correction";
+import { ouvertEn3D } from "@/lib/univers-3d";
 import type { Review } from "@/server/learning/review";
 import type { MatchView } from "@/server/univers/service";
 import { SoundSwitch, useAmbiance } from "./ambiance";
@@ -26,6 +28,7 @@ import { Finish } from "./finish";
 import { Depart, Lobby } from "./lobby";
 import { hud, narrate } from "./narration";
 import { Stage, type StageRef } from "./stage";
+import { BoutonVersion, ChoixVersion, ReglageVersion, ReglagesJeu, useVersion } from "../volume/version";
 
 type Outcome = { verdict: Verdict; solution: string[]; review: Review };
 const lastTurn = (v: MatchView) => v.log.at(-1)?.turn ?? 0;
@@ -37,6 +40,8 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const [draft, setDraft] = useState<Draft>(() => forced(initial)), [question, setQuestion] = useState(initial.question), [copy, setCopy] = useState(initial.copy), [values, setValues] = useState(() => initialValues(initial.question)), [fair, setFair] = useState<boolean | null>(null), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notice, setNotice] = useState<{ tone: "attention" | "erreur"; text: string } | null>(null), [lost, setLost] = useState(false), [leaving, setLeaving] = useState(false), [counting, setCounting] = useState(initial.status === "PLAYING" && initial.turn === 1 && initial.step === "choose");
   const stage = useRef<StageRef>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), ver = useRef(initial.version), polls = useRef(0), sending = useRef(false), was = useRef(initial.status);
+  // 3D ou Classique : au choix de l'élève, sur cet appareil ; la partie et le serveur sont les mêmes
+  const jeu = useVersion({ possible: ouvertEn3D(initial.universe) && (MODES_3D as readonly string[]).includes(initial.mode) && initial.status !== "FINISHED", charge: () => import("./volume/ecran").then((x) => x.EcranEpreuves), libre: !busy && !counting && !pending, avance: v.status === "LOBBY" ? () => import("@p2/game/src/epreuves-3d").then((x) => x.prechargeUnivers(model)) : null }), { vue, Ecran } = jeu, volume = vue === "3d", [relit, setRelit] = useState(false);
 
   const accept = useCallback((n: MatchView) => {
     if (n.version < ver.current) return; // une réponse plus ancienne, arrivée en retard
@@ -99,17 +104,51 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
     });
   };
   useEffect(() => { document.title = `${v.modeName} · ${t.name}`; }, [v.modeName, t]);
-  useEffect(() => { if (outcome) showCorrection(panel.current, after.current, outcome.review); }, [outcome]);
+  // en volume, une réponse entièrement juste laisse vite la place au saut ; une erreur garde sa correction
+  const file = volume && !!outcome?.verdict.correct && !relit;
+  useEffect(() => { if (!outcome) { setRelit(false); return; } if (file) { const id = setTimeout(() => setOutcome(null), 1100); return () => clearTimeout(id); } if (volume) { const f = after.current?.closest(".fiche"); f?.scrollTo({ top: f.scrollTop + after.current!.getBoundingClientRect().top - f.getBoundingClientRect().top - 20, behavior: "smooth" }); } else showCorrection(panel.current, after.current, outcome.review); }, [outcome, file, volume]);
   const asking = !!question && (v.step === "answer" || !!outcome) && !busy;
   useEffect(() => { if (asking) sheet.current?.scrollTo({ top: 0 }); }, [asking]);
   useEffect(() => { if (leaving) dialog.current?.showModal(); }, [leaving]);
 
   const leave = () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(back); });
-  const alert = notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null, done = v.status === "FINISHED" && !behind && !busy && !outcome, good = !!outcome && outcome.verdict.score >= 0.6;
+  const alert = notice || jeu.mot ? <>{notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}{jeu.mot ? <Alert tone="info">{jeu.mot}</Alert> : null}</> : null, done = v.status === "FINISHED" && !behind && !busy && !outcome, good = !!outcome && outcome.verdict.score >= 0.6;
+
+  const feuille = question ? (
+    <>
+      <p className="pinceau text-2xl text-[#a93f14]">{copy ? p.judge : p.answer}</p>
+      <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
+        <QuestionText q={question} />
+        <form id="coup" className="mt-4 space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); if (!outcome) submit(); }}>
+          {copy ? <Copie lines={copy} fair={fair} set={setFair} off={pending || outcome !== null} t={t} />
+            : <QuestionFields key={stamp} q={question} values={values} onChange={setValues} disabled={pending || outcome !== null} reviewed={reviewedOf(outcome?.verdict, outcome?.review)} />}
+          {alert}
+        </form>
+        <HintList hints={question.hints} shown={hints} note={all.games.hintNote} />
+      </div>
+      {outcome && !file ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={question.layout === "pairs" || question.layout === "memory"} verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={question.parts ? Object.fromEntries(question.parts.map((x) => [x.id, x.label])) : undefined} /></div> : null}
+      <div className="mt-auto" /><ActionBar tone={!outcome ? "libre" : outcome.verdict.correct ? "juste" : outcome.verdict.score > 0 ? "presque" : "faux"} tabs={false}>
+        {outcome ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={outcome.verdict.correct} score={outcome.verdict.score} size={32} /><b className="pinceau text-2xl">{good ? p.ok : outcome.verdict.score > 0 ? p.half : p.ko}</b></span><button type="button" data-suite className="galet" onClick={() => (file ? setRelit(true) : setOutcome(null))}>{file ? t.volume.see : behind ? p.seeRound : p.goOn}</button></>
+          : <><button type="submit" form="coup" className="galet max-sm:flex-1" disabled={pending} aria-busy={pending}>{pending ? p.judging : p.send}</button><HintButton used={hints} total={question.hints.length} onClick={() => setHints((h) => h + 1)} disabled={pending} /></>}
+      </ActionBar>
+    </>
+  ) : null;
+  const sortie = leaving ? (
+    <dialog ref={dialog} onClose={() => setLeaving(false)} aria-label={p.leave} className="m-auto w-[min(92vw,27rem)] overflow-visible bg-transparent px-3 text-encre backdrop:bg-[#1b2a2f]/70">
+      <div className="rouleau"><p className="pinceau text-4xl">{p.leave}</p><p className="mt-2 leading-snug">{alone ? p.leaveSolo : p.leaveSure}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" className="galet" onClick={() => dialog.current?.close()}>{p.stay}</button>{alone ? <Link href={back} className="galet vert">{p.pause}</Link> : null}<button type="button" className="lien px-2" onClick={leave} disabled={pending}>{p.yesLeave}</button></div>
+        <ReglagesJeu jeu={jeu} fait={() => dialog.current?.close()} />
+        <div className="mt-3 border-t-2 border-trait pt-1 sm:hidden"><SoundSwitch /></div></div>
+    </dialog>
+  ) : null;
+  const perdu = lost ? <p role="status" className="fixed inset-x-0 top-12 z-40 bg-[#a93f14] px-4 py-2 text-center font-bold text-white">{p.lost}</p> : null, signaux = v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null;
 
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-5 py-16"><div className="rouleau"><p className="pinceau text-4xl">{p.cancelled}</p><Link href={back} className="galet mt-6">{t.end.other}</Link></div></main>;
+  const choix = jeu.demande ? <ChoixVersion choisir={jeu.choisir} /> : null;
+  if (vue === null && v.status === "PLAYING") return <main className="fixed inset-0 bg-[#a8cbbb]">{choix}</main>; // le choix, ou un instant : la 3D arrive
+  if (volume && Ecran && v.status !== "LOBBY") return <><Ecran key={jeu.image} complet={complete(v, draft)} ref={stage} v={v} head={head} model={model} hold={hold} busy={busy} pending={pending} counting={counting} asking={asking} done={done} draft={draft} image={jeu.image} report={report} set={setDraft} fire={(d) => run(() => chooseAction(v.id, v.turn, d))} onCounted={() => setCounting(false)} onLeave={() => setLeaving(true)} onRepli={jeu.repli} version={<BoutonVersion jeu={jeu} className="pointer-events-auto" />} onEnd={() => setTimeout(() => void poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={alert} signals={signaux} finish={done ? <Finish v={v} volume /> : null} />{perdu}{sortie}{choix}</>;
   if (done) return <main><Finish v={v} /></main>;
-  if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pb-14"><Lobby v={v} busy={pending} onStart={() => run(() => startMatchAction(v.id))} onSwitch={() => run(() => switchTeamAction(v.id))} onLeave={leave} onEnd={() => setTimeout(() => void poll(true), 500)} />{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}</main>;
+  if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pb-14"><Lobby v={v} busy={pending} onStart={() => run(() => startMatchAction(v.id))} onSwitch={() => run(() => switchTeamAction(v.id))} onLeave={leave} onEnd={() => setTimeout(() => void poll(true), 500)} />{jeu.possible ? <div className="mt-6"><ReglageVersion valeur={vue} sait={jeu.sait} vient={jeu.vient} choisir={jeu.choisir} /></div> : null}{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}{choix}</main>;
   return (
     <main className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       {counting ? <Depart v={v} onDone={() => setCounting(false)} /> : null}
@@ -117,7 +156,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
         <button type="button" onClick={() => setLeaving(true)} aria-label={p.leave} className="grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 28 28" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 24 14 4 25 24M10 24V17C10 13 18 13 18 17V24M5 24H23" /></svg></button>
         <div className="min-w-0 flex-1 py-1.5 leading-tight"><h1 className="truncate text-2xl">{v.modeName}</h1><p className="text-sm leading-tight">{p.round(head.round, head.rounds)}{head.world ? hud(head, t).map((x) => <span key={x}>, {x}</span>) : null}</p></div>
         {v.until && !busy ? <p className="shrink-0 text-right leading-none"><span className="sr-only">{p.left}</span><span className="pinceau text-3xl text-[#ffd277]"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void poll(true), 4300)} /></span></p> : null}
-        <span className="max-sm:hidden"><SoundSwitch dark /></span>
+        <BoutonVersion jeu={jeu} className="shrink-0" /><span className="max-sm:hidden"><SoundSwitch dark /></span>
       </header>
       <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[1.45fr_1fr]">
         <Stage ref={stage} model={model} hold={hold} sound={a.play} onPick={(c) => setDraft((d) => merge(v, d, c))} className="h-[min(47dvh,25rem)] min-h-64 w-full shrink-0 overflow-hidden border-b-4 border-encre bg-[var(--celadon)] lg:h-auto lg:min-h-0 lg:border-r-4 lg:border-b-0" />
@@ -126,21 +165,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
             <div className="px-4 py-4 sm:px-6" aria-live="polite"><p className="pinceau text-3xl">{p.report}</p><ul className="mt-2 space-y-1.5">{report.map((x, i) => <li key={`${i}${x}`} className="leve leading-snug" style={{ animationDelay: `${Math.min(i, 8) * 160}ms` }}>{x}</li>)}</ul></div>
           ) : asking ? (
             <div ref={sheet} className="leve fixed inset-x-0 top-[3.9rem] bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--papier)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
-              <p className="pinceau text-2xl text-[#a93f14]">{copy ? p.judge : p.answer}</p>
-              <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
-                <QuestionText q={question} />
-                <form id="coup" className="mt-4 space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); if (!outcome) submit(); }}>
-                  {copy ? <Copie lines={copy} fair={fair} set={setFair} off={pending || outcome !== null} t={t} />
-                    : <QuestionFields key={stamp} q={question} values={values} onChange={setValues} disabled={pending || outcome !== null} reviewed={reviewedOf(outcome?.verdict, outcome?.review)} />}
-                  {alert}
-                </form>
-                <HintList hints={question.hints} shown={hints} note={all.games.hintNote} />
-              </div>
-              {outcome ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={question.layout === "pairs" || question.layout === "memory"} verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={question.parts ? Object.fromEntries(question.parts.map((x) => [x.id, x.label])) : undefined} /></div> : null}
-              <div className="mt-auto" /><ActionBar tone={!outcome ? "libre" : outcome.verdict.correct ? "juste" : outcome.verdict.score > 0 ? "presque" : "faux"} tabs={false}>
-                {outcome ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={outcome.verdict.correct} score={outcome.verdict.score} size={32} /><b className="pinceau text-2xl">{good ? p.ok : outcome.verdict.score > 0 ? p.half : p.ko}</b></span><button type="button" data-suite className="galet" onClick={() => setOutcome(null)}>{behind ? p.seeRound : p.goOn}</button></>
-                  : <><button type="submit" form="coup" className="galet max-sm:flex-1" disabled={pending} aria-busy={pending}>{pending ? p.judging : p.send}</button><HintButton used={hints} total={question.hints.length} onClick={() => setHints((h) => h + 1)} disabled={pending} /></>}
-              </ActionBar>
+              {feuille}
             </div>
           ) : (
             <div className="space-y-4 px-4 py-4 sm:px-6">
@@ -152,20 +177,14 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
                 <div aria-live="polite" className="space-y-3"><p className="pinceau text-3xl">{v.step === "watch" ? p.watch : v.step === "out" ? (v.mode === "eliminatoires" ? t.act.waitDuel : p.out) : p.wait}</p>{v.seats.length > 1 ? <p className="font-bold">{p.ready(v.seats.filter((s) => s.ready).length, v.seats.length)}</p> : null}
                   <ul className="flex flex-wrap gap-2">{v.seats.slice(0, 24).map((s) => <li key={s.i} className={cn("w-14 text-center text-[0.68rem] leading-tight font-bold transition-opacity", s.ready ? "" : "opacity-40")}><Tete look={s.look} echarpe={echarpeDe(v, s)} />{s.me ? p.you : s.short}</li>)}</ul>{alert}</div>
               )}
-              {v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null}
+              {signaux}
               {report.length ? <details><summary className="min-h-11 cursor-pointer py-2 font-bold underline decoration-2 underline-offset-4">{p.report}</summary><ul className="space-y-1">{report.map((x, i) => <li key={i} className="text-sm leading-snug">{x}</li>)}</ul></details> : v.until ? <p className="text-sm text-encre-2">{p.hurry}</p> : null}
             </div>
           )}
         </div>
       </div>
-      {lost ? <p role="status" className="fixed inset-x-0 top-12 z-40 bg-[#a93f14] px-4 py-2 text-center font-bold text-white">{p.lost}</p> : null}
-      {leaving ? (
-        <dialog ref={dialog} onClose={() => setLeaving(false)} aria-label={p.leave} className="m-auto w-[min(92vw,27rem)] overflow-visible bg-transparent px-3 text-encre backdrop:bg-[#1b2a2f]/70">
-          <div className="rouleau"><p className="pinceau text-4xl">{p.leave}</p><p className="mt-2 leading-snug">{alone ? p.leaveSolo : p.leaveSure}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" className="galet" onClick={() => dialog.current?.close()}>{p.stay}</button>{alone ? <Link href={back} className="galet vert">{p.pause}</Link> : null}<button type="button" className="lien px-2" onClick={leave} disabled={pending}>{p.yesLeave}</button></div>
-            <div className="mt-3 border-t-2 border-trait pt-1 sm:hidden"><SoundSwitch /></div></div>
-        </dialog>
-      ) : null}
+      {perdu}
+      {sortie}
     </main>
   );
 }

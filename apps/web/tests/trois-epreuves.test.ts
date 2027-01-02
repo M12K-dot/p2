@@ -88,7 +88,8 @@ describe.each(MODES)("%s", (mode) => {
     for (let i = 0; i < 9 && !r.v.end!.mine; i++) { tick(60); r = await whole("dia", mode, () => true); }
     expect(r.v.end!.mine).toBe(true); expect(r.v.end!.stars).toBeGreaterThanOrEqual(1); expect(r.v.end!.xp).toBeGreaterThan(0); expect(r.v.end!.results).toHaveLength(r.v.seats.length); expect(r.v.end!.review.length).toBeGreaterThan(0);
     if (TRIOS.has(mode)) expect(r.v.seats.length % 3).toBe(0);
-    expect(r.v.log.at(-1)!.events.length).toBeGreaterThan(0);
+    // Parchemins : mon équipe déjà à la tour et les autres gardant leurs parchemins, la dernière manche peut passer sans rien. Les scènes savent la raconter.
+    expect((mode === "parchemins-sacres" ? r.v.log.flatMap((l) => l.events) : r.v.log.at(-1)!.events).length).toBeGreaterThan(0);
     const turns = await db.matchTurn.findMany({ where: { matchId: first.id, question: { not: { equals: null } } as never } }), subjects = new Set(turns.map((t) => (t.question as { subject: string }).subject));
     expect(turns.length).toBeGreaterThanOrEqual(3); expect(subjects.size).toBeGreaterThanOrEqual(2);
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }), n = await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } });

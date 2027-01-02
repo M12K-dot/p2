@@ -4,6 +4,8 @@ import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { CATALOGUE as ACADEMIE } from "../src/academie-3d";
 import { MODES_3D as MODES_ACADEMIE } from "../src/academie-3d/types";
+import { CATALOGUE as EPREUVES } from "../src/epreuves-3d";
+import { MODES_3D as MODES_EPREUVES } from "../src/epreuves-3d/types";
 import { CATALOGUE } from "../src/furtive-3d";
 import { MODES_3D } from "../src/furtive-3d/types";
 import { CATALOGUE as SELECTION } from "../src/selection-3d";
@@ -17,7 +19,7 @@ import { lance } from "../src/trois-d/scene";
 import type { Place } from "../src/trois-d/types";
 
 /** Un univers en volume s'ajoute ici : ses fichiers et son catalogue sont alors vérifiés comme les autres. */
-const UNIVERS: Record<string, { cat: Catalogue<never>; modes: readonly string[]; /** Des mondes d'exemple, pour les modes dont les fichiers en dépendent. */ mondes?: Record<string, unknown[]> }> = { furtive: { cat: CATALOGUE as never, modes: MODES_3D, mondes: { "la-cible": [0, 1, 2, 3].map((kind) => ({ kind })), "la-traque": [0, 1, 2, 3].map((kind) => ({ kind })) } }, selection: { cat: SELECTION as never, modes: SELECTION_3D } };
+const UNIVERS: Record<string, { cat: Catalogue<never>; modes: readonly string[]; /** Des mondes d'exemple, pour les modes dont les fichiers en dépendent. */ mondes?: Record<string, unknown[]> }> = { epreuves: { cat: EPREUVES as never, modes: MODES_EPREUVES }, furtive: { cat: CATALOGUE as never, modes: MODES_3D, mondes: { "la-cible": [0, 1, 2, 3].map((kind) => ({ kind })), "la-traque": [0, 1, 2, 3].map((kind) => ({ kind })) } }, selection: { cat: SELECTION as never, modes: SELECTION_3D } };
 UNIVERS.academie = { cat: ACADEMIE as never, modes: MODES_ACADEMIE, mondes: { exorcisme: ["a", "b", "c", "d"].map((topic) => ({ total: 3, seals: [{ subject: "M", topic }] })) } };
 const DOSSIER = new URL("../../../apps/web/public/univers-3d/", import.meta.url).pathname, nav = (deviceMemory: number, hardwareConcurrency = 8, saveData = false) => ({ deviceMemory, hardwareConcurrency, connection: { saveData } });
 const ELEVES = ["tete", "torse", "bras", "avant", "cuisse", "tibia", "fronde", "poche", "boulette", "pupitre", "garde", "rire", "yeux-0", "yeux-1", "yeux-3", ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `cheveux-${k}`), ...[1, 2, 3, 4].map((k) => `marque-${k}`)];

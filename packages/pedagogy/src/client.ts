@@ -51,3 +51,4 @@ export * as comptoir from "./univers/grand-comptoir/client";
 export * as plateau from "./univers/grand-plateau/client";
 // Les Cent Cartes : la forme des vues et des défis, sans aucun moteur.
 export * as cartes from "./univers/cent-cartes/client";
+export * as six from "./univers/six-sur-le-terrain/client";

@@ -207,6 +207,27 @@ sa scène. Personne n'est attrapé pour de bon : se faire voir par la lanterne r
   `apps/web/tests/univers-domaine.test.ts` (service), `domaine-ecrans.test.ts` et `domaine-joue.test.ts` (l'écran joué au doigt),
   `e2e/17-domaine.mjs`. Équilibre : `npx tsx packages/pedagogy/tests/domaine-equilibre.ts`.
 - **Mise en ligne** : aucune migration. `packages/db/prisma/domaine-au-deploiement.ts`, le temps d'un envoi.
+## Six sur le Terrain
+
+Quinze modes de sport à six, dans Le Hangar 6, une ancienne imprimerie d'affiches devenue gymnase, tenue par Madame Tempo. Quatre murs :
+trouver sa place (Six rôles, Match multidisciplinaire, Rotation, Remplacement), jouer pour l'autre (Passe décisive, Passe aveugle, Coach,
+Combinaison), tenir le point (Service décisif, Blocage, Réception, Synchronisation), gagner le match (Remontée, Match de rivalité,
+Championnat national).
+
+- **Règles** : `packages/pedagogy/src/univers/six-sur-le-terrain`, un fichier par mode, tous bâtis par `jeu()` (`commun.ts`).
+- **Réponse ratée** : rien ne part et personne ne perd de point, dans les quinze modes. `camp` : l'équipe, la paire, le trio ou la salle.
+  Dans La Réception, un ballon ne menace que s'il vient d'une attaque adverse réussie. Au banc (Le Coach), un élève seul ne répond pas :
+  ses guerriers ne suivent que s'il montre le couloir ouvert.
+- **Entre élèves** : des signes et des phrases fournis par le jeu, jamais de texte libre. Le Championnat montre des villes, jamais une école.
+- **Deux besoins de plus au moteur** (`moteur.ts`), facultatifs pour les autres univers : `enonces`, de vrais énoncés à choix tirés des
+  jeux publiés (Le Passe aveugle, `server/univers/enonces.ts`) ; `memoire`, les derniers matchs entre les deux mêmes équipes (Le Match de
+  rivalité, `server/univers/rencontres.ts`). Aucune table nouvelle.
+- **Scènes** : `packages/game/src/six-sur-le-terrain`. Une scène est une fonction pure (`planche.ts`), l'atelier (`atelier.ts`) la tire avec
+  Phaser. Les regarder sans navigateur : `packages/game/dev/six-sur-le-terrain/scenes.mts`, et `affiches.mts` pour les images fixes.
+- **Pages et textes** : `apps/web/src/components/univers/six-sur-le-terrain`, `apps/web/src/i18n/six*.ts`, refus dans `refus-six.ts`.
+- **Essais** : `packages/pedagogy/tests/six-sur-le-terrain.test.ts`, `packages/game/tests/six-sur-le-terrain.test.ts`, dans `apps/web/tests`
+  `six-sur-le-terrain.test.ts` (service), `six-ecrans` (joué au doigt), `six-recit` (textes), et `e2e/19-six-sur-le-terrain.mjs`.
+  `SIX=mode1,mode2` n'en joue qu'une partie.
 
 ## Mise en ligne
 

@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { z } from "zod";
 import {
   FIGHTER_SEED_MAX, Rng, RuleError, arenaSeed, botScore, botSkill, copieDe, drawFighters, engineOf, fighterOf, generate, grade, holdBack, isExtraChapter, localeOfGenerator, matchXp, merit, shortName,
-  type Engine, type Ev, type Fact, type Ligne, type Look, type Move, type Outcome, type Topic, type Verdict, type cartes,
+  type Engine, type Enonce, type Ev, type Fact, type Ligne, type Look, type Move, type Outcome, type Topic, type Verdict, type cartes,
 } from "@p2/pedagogy";
 import { Prisma, type Tx } from "@p2/db";
 import { asUser, system } from "../db";
@@ -16,12 +16,15 @@ import { LearningError, loadRules, recordMastery, viewOf, type ExerciseView } fr
 import { stableUuid } from "../learning/token";
 import { drawFacts } from "./affirmations";
 import { REFUS_ROYAUME } from "./refus-royaume";
-import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Question } from "./basket";
+import { Basket, drawQuestion, poolOf, topicsOf, type Place, type Pool, type Question } from "./basket";
 import { REFUS_COMPTOIR } from "./refus-comptoir";
 import { REFUS_EPREUVES } from "./refus-epreuves";
 import { REFUS_PLATEAU } from "./refus-plateau";
 import { REFUS_CARTES, aLui, coupDeCartes, exigeCartes, juger, paquetPour, revueDe, vueDe } from "./cent-cartes";
 import { REFUS_DOMAINE } from "./refus-domaine";
+import { assez, tireEnonces } from "./enonces";
+import { REFUS_SIX } from "./refus-six";
+import { rencontres } from "./rencontres";
 
 /**
  * Les parties de tous les univers : salon, départ, manches, coupures, fin.
@@ -109,6 +112,7 @@ export async function createMatch(userId: string, o: NewMatch, now = new Date(),
   if (config.variant && !e.variants.includes(config.variant)) throw new LearningError(422, t("Variante inconnue.", "Unknown variant."));
   if (e.facts && !e.sansFaits) await enoughFacts(userId, st, basket, e, config, lang);
   await exigeCartes(e, pool, basket, config, lang);
+  verifieEnonces(pool, e, basket, config, lang);
   return system("ouverture d'une partie par l'élève connecté").$transaction(async (tx) => {
     // deux touchers sur « Jouer » : la partie en attente qu'on vient d'ouvrir sert
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`match-host:${userId}`}))::text`;
@@ -130,6 +134,12 @@ export async function createMatch(userId: string, o: NewMatch, now = new Date(),
 async function enoughFacts(userId: string, st: Student, basket: Basket, e: Engine, c: Config, lang: Lang): Promise<void> {
   const pool = await asUser(userId, (tx) => poolFor(tx, userId, st)), n = e.facts!({ seats: Math.max(e.seats.min, e.seats.fill), short: c.short, rules: e.rules.parse({}) });
   if (drawFacts(pool, topicsOf(pool, basket, { whole: false, withShapes: false }), basket.difficulty, n, 1).length < n) throw new LearningError(404, REFUS_ROYAUME["sans-affirmation"]![lang === "en" ? 1 : 0]);
+}
+/** Un mode qui montre des énoncés n'ouvre que si le choix en offre assez, et le dit avant de compter la partie. */
+export function verifieEnonces(pool: Pool, e: Engine, basket: Basket, c: Config, lang: Lang): void {
+  if (!e.enonces) return;
+  const n = assez(e.enonces({ seats: Math.max(e.seats.min, e.seats.fill), short: c.short, rules: e.rules.parse({}) }));
+  if (tireEnonces(pool, topicsOf(pool, basket, { whole: false, withShapes: false }), basket.difficulty, n, 1).length < n) throw new LearningError(404, T(lang)(...REFUS_SIX["sans-enonce"]!));
 }
 async function freeCode(tx: Tx): Promise<string> {
   for (let i = 0; i < 20; i++) { const code = newCode(); if (!(await tx.match.count({ where: { code } }))) return code; }
@@ -277,7 +287,10 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   const home: World | null = e.shared && m.academicLevelId ? { modeId: m.modeId, academicLevelId: m.academicLevelId, season: e.shared.season(week) } : null;
   const world = home ? await readWorld(tx, home) : null;
   const missed = e.recall ? { missed: await missedTopics(tx, people.flatMap((p) => (p.studentId ? [p.studentId] : [])), topics, now) } : {};
-  const pret = () => e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules, difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(facts ? { facts } : {}), ...missed, ...(home ? { world } : {}), ...(paquet ? { paquet, calme: config.calme } : {}) });
+  const pret = () => e.setup({ seed: arenaSeed(m.seed, "moteur"), seats: seats.map((s, i) => ({ bot: i >= people.length, skill: skill[i]!, team: s.team })), topics, rules, difficulty: basket.difficulty, variant: config.variant || e.variants[0]!, short: config.short, week, ...(facts ? { facts } : {}), ...missed, ...(home ? { world } : {}), ...(paquet ? { paquet, calme: config.calme } : {}), ...(enonces ? { enonces } : {}), ...passe });
+  const enonces = e.enonces ? await matchEnonces(tx, m, topics, basket, e.enonces({ seats: seats.length, short: config.short, rules })) : null;
+  if (enonces && !enonces.length) { await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
+  const passe = e.memoire ? { passe: await rencontres(tx, m) } : {};
   let engine: unknown; try { engine = pret(); } catch (x) { if (!paquet || !(x instanceof RuleError) || x.code !== "sans-sujet") throw x; await tx.match.update({ where: { id: m.id }, data: { status: "CANCELLED", finishedAt: now, version: { increment: 1 } } }); return; }
   const s: Secret = { ...(home ? { world: home } : {}), engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
@@ -301,6 +314,13 @@ async function matchFacts(tx: Tx, m: MatchRow, topics: Topic[], basket: Basket, 
   // plus de joueurs que prévu pour un petit panier : on complète avec les autres matières de la classe
   const more = drawFacts(pool, topicsOf(pool, { subjects: [], chapters: [], difficulty: basket.difficulty }, { whole: false, withShapes: false }), basket.difficulty, n, m.seed + 1);
   const all = [...got, ...more.filter((x) => !got.some((g) => g.ask === x.ask && g.left === x.left))]; return all.length >= n ? all.slice(0, n) : [];
+}
+/** Les énoncés d'une partie, au programme du premier joueur ; vide si, même en élargissant aux autres matières, il en manque. */
+async function matchEnonces(tx: Tx, m: MatchRow, topics: readonly Topic[], basket: Basket, n: number): Promise<Enonce[]> {
+  const first = m.seats.find((s) => s.studentId)!.studentId!, st = await tx.student.findUniqueOrThrow({ where: { userId: first }, select: { academicLevelId: true, trackId: true } }), pool = await poolFor(tx, first, { academicLevelId: st.academicLevelId!, trackId: st.trackId });
+  const got = tireEnonces(pool, topics, basket.difficulty, n, m.seed); if (got.length >= assez(n)) return got;
+  const more = tireEnonces(pool, topicsOf(pool, { subjects: [], chapters: [], difficulty: basket.difficulty }, { whole: false, withShapes: false }), basket.difficulty, n, m.seed + 1);
+  const all = [...got, ...more.filter((x) => !got.some((g) => g.texte === x.texte))].slice(0, n); return all.length >= assez(n) ? all : [];
 }
 /** Les sujets de la partie : les chapitres d'un même niveau, ou les matières communes de plusieurs. */
 async function matchTopics(tx: Tx, m: MatchRow, basket: Basket, withShapes: boolean): Promise<Topic[]> {
@@ -431,6 +451,7 @@ export const RULE_TEXT: Record<string, [string, string]> = {
   ...REFUS_ROYAUME,
   ...REFUS_COMPTOIR,
   ...REFUS_PLATEAU,
+  ...REFUS_SIX,
 };
 
 /** La copie à juger. Si cet exercice ne s'y prête pas, la question reste une question ordinaire. */

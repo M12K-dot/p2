@@ -19,6 +19,7 @@ import { AfficheDomaine } from "@/components/univers/domaine/affiche";
 import { joinCodeAction } from "@/app/actions/univers";
 import { PortailComptoir } from "@/components/univers/grand-comptoir/portail";
 import { PortailCartes } from "@/components/univers/cent-cartes/portail";
+import { PortailSix } from "@/components/univers/six-sur-le-terrain/portail";
 import { Affiche as AfficheEpreuves } from "@/components/univers/trois-epreuves/affiche";
 import { getT } from "@/i18n/server";
 import { getU } from "@/i18n/univers-server";
@@ -60,6 +61,7 @@ export default async function Univers({ searchParams }: { searchParams: Promise<
         {list.filter((w) => w.code === "grand-plateau").map((w) => <li key={w.code}><PlateauPortail w={w} modes={u.portal.modes(w.modes)} enter={u.portal.enter} /></li>)}
         {list.filter((w) => w.code === "cent-cartes").map((w) => <li key={w.code}><PortailCartes w={w} modes={u.portal.modes(w.modes)} entrer={u.portal.enter} /></li>)}
         {list.filter((w) => w.code === "domaine").map((w) => <li key={w.code}><AfficheDomaine w={w} /></li>)}
+        {list.filter((w) => w.code === "six-sur-le-terrain").map((w) => <li key={w.code}><PortailSix w={w} modes={u.portal.modes(w.modes)} entrer={u.portal.enter} /></li>)}
       </ul>
       <form action={joinCodeAction} className="mt-8 flex flex-wrap items-end gap-3"><input type="hidden" name="retour" value="/univers" />
         <label className="font-semibold">{u.portal.code}<input name="code" required maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} aria-label={u.portal.codeLabel} className="mt-1 block h-11 w-44 border-2 border-ndop-700 bg-white px-3 text-xl uppercase" /></label>

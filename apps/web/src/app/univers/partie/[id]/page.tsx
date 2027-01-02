@@ -17,6 +17,7 @@ import PartieDomaine from "@/components/univers/domaine/partie";
 import { AmbianceProvider } from "@/components/univers/furtif/ambiance";
 import { Play } from "@/components/univers/furtif/play";
 import { Comptoir } from "@/components/univers/grand-comptoir/porte";
+import { Hangar } from "@/components/univers/six-sur-le-terrain/porte";
 import { AmbianceProvider as AmbianceEpreuves } from "@/components/univers/trois-epreuves/ambiance";
 import { Play as PlayEpreuves } from "@/components/univers/trois-epreuves/play";
 import { AmbianceProvider as SelectionAmbiance } from "@/components/univers/selection/ambiance";
@@ -40,6 +41,7 @@ export default async function Partie({ params }: { params: Promise<{ id: string 
   const v = await matchView(s.user.id, id, { lang: locale, open: true }).catch((e) => { if (e instanceof LearningError) notFound(); throw e; });
   if (v!.universe === "grand-comptoir") return <Comptoir key={id} initial={v!} />;
   if (v!.universe === "cent-cartes") return <Cartes key={id} initial={v!} />;
+  if (v!.universe === "six-sur-le-terrain") return <Hangar key={id} initial={v!} />;
   if (v!.universe === "trois-epreuves") return <AmbianceEpreuves><div className="epreuves"><PlayEpreuves key={id} initial={v!} back={v!.me === null ? `/enseignant/parties/${id}` : "/univers/trois-epreuves"} /></div></AmbianceEpreuves>;
   if (v!.universe === "bureau-des-ombres") return <Bureau key={id} initial={v!} />;
   if (v!.universe === "domaine") return <PartieDomaine key={id} initial={v!} />;

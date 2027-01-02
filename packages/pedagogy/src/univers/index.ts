@@ -20,6 +20,7 @@ import { survivant } from "./furtif/survivant";
 import { conseil } from "./furtif/conseil";
 import { vol } from "./furtif/vol";
 import { bataille } from "./furtif/bataille";
+import { SIX_ENGINES } from "./six-sur-le-terrain";
 import { TROIS_EPREUVES } from "./trois-epreuves";
 import { SELECTION } from "./selection";
 import { ROYAUME_ENGINES } from "./royaume-des-regles";
@@ -54,6 +55,7 @@ export * as royaume from "./royaume-des-regles";
 export * as comptoir from "./grand-comptoir";
 export * as plateau from "./grand-plateau/client";
 export * as cartes from "./cent-cartes";
+export * as six from "./six-sur-le-terrain";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -82,5 +84,6 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   ...COMPTOIR_ENGINES,
   ...Object.fromEntries(Object.entries(GRAND_PLATEAU).map(([k, e]) => [`grand-plateau/${k}`, e])),
   ...CARTES_ENGINES,
+  ...SIX_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

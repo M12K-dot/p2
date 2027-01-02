@@ -20,7 +20,7 @@ export type Basket = z.infer<typeof Basket>;
 export type Question = { generator: GeneratorKey; difficulty: Difficulty; seed: number; exerciseId: string; exerciseVersion: number; skillId: string; chapterId: string; subject: string; /** Copie à juger : la réponse attendue est alors « juste » ou « fausse ». */ copy?: Copie; /** Défi de cartes, avec ses réponses : jamais envoyé tel quel. */ defi?: cartes.Defi; /** Heure où l'élève a demandé à revoir les cartes. */ revu?: number; /** Ce qui était juste, carte par carte. */ justes?: boolean[] };
 type Row = Omit<Question, "seed" | "copy" | "defi" | "revu" | "justes">;
 export type ChapterInfo = { id: string; title: string; subject: string };
-type Pool = { rows: Row[]; chapters: ChapterInfo[] };
+export type Pool = { rows: Row[]; chapters: ChapterInfo[] };
 export type Place = { academicLevelId: string; trackId: string | null };
 
 const TTL = 5 * 60_000, pools = new Map<string, { at: number; pool: Promise<Pool> }>();

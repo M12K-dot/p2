@@ -66,6 +66,10 @@ const MANIERES: Record<string, Posture> = {
   /** Debout sur un ressort : les bras en balancier, tout le corps suit. */
   ressort: (o, { q }) => { const t = q * 5.2, h = 0.5 + 0.5 * s(t); o.vif = true; o.suit = 0; o.roulis = -s(q * 2.6) * 0.07; o.tangue = -0.05; o.acc = 0.1 * (1 - h); o.coudes = 0.5; o.mg.set(-0.36, 0.2 + 0.3 * h, 0.1); o.md.set(0.36, 0.2 + 0.3 * (1 - h), 0.1); o.tete = [-0.08, 0, s(q * 2.6) * 0.09]; },
   pluie: (o, { q }) => { const t = (q * 1.15) % 1, h = doux(t / 0.32) * (1 - doux((t - 0.55) / 0.4)); o.vif = true; o.suit = 0; o.tangue = 0.22 - 0.34 * h; o.acc = 0.12 * (1 - h); o.coudes = 0.5; o.mg.set(-0.16 - 0.14 * h, 0.08 + 0.58 * h, 0.24 - 0.12 * h); o.md.set(0.16 + 0.14 * h, 0.08 + 0.58 * h, 0.24 - 0.12 * h); o.tete = [0.16 - 0.3 * h, 0, s(q * 2) * 0.05]; },
+  /* Le Jeu à information incomplète : la longue perche à deux mains, puis la pose pour le portrait, une attitude après l'autre */
+  perche: (o, { q }) => { o.suit = 0.45; o.tangue = -0.06; o.coudes = 0.8; o.mg.set(-0.02, 0.16 + s(q * 3) * 0.004, 0.24); o.md.set(0.1, 0.36 + s(q * 3) * 0.006, 0.24); },
+  hisse: (o, { q, phase }) => { o.vif = true; o.suit = 0; o.saut = Math.max(0, s(q * 7)) * 0.11; o.roulis = s(q * 3.5) * 0.08; o.coudes = 0.6; o.mg.set(-0.24, 0.36 + s(q * 7 + phase) * 0.05, 0.16); o.md.set(0.16, 0.34, 0.2); o.tete = [-0.1, -0.15, s(q * 3.5) * 0.08]; },
+  portrait: (o, { q }) => { const t = q / 1.7, n = Math.floor(t) % 3, k = doux((t % 1) / 0.16), e = (x: number, y: number, z: number) => [x, y, z][n]! * k + [z, x, y][n]! * (1 - k); o.suit = 0; o.tangue = -0.06; o.roulis = e(0.05, -0.06, 0.02); o.lacet = e(0.3, -0.3, 0); o.coudes = e(1.2, 0.9, 1.2); o.mg.set(e(-0.17, -0.1, -0.15), e(0, 0.2, 0.02), e(0.07, 0.2, 0.09)); o.md.set(e(0.06, 0.34, 0.15), e(0.36, 0.3, 0.02), e(0.17, 0.14, 0.09)); o.tete = [e(-0.06, -0.12, -0.1), e(-0.2, 0.28, 0), e(0.1, -0.1, 0.03)]; },
   fier: (o, { q }) => { o.suit = 0; o.tangue = -0.1; o.coudes = 1.2; o.mg.set(-0.14, 0, 0.09); o.md.set(0.14, 0, 0.09); o.tete = [-0.14, s(q * 2.2) * 0.22, 0]; },
 };
 export const FETES = ["poing", "bravo", "joues", "tourne", "fier"] as const;

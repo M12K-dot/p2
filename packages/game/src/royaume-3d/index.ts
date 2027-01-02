@@ -7,6 +7,7 @@ import { AlliancesScene } from "./alliances";
 import { ContratScene } from "./contrat";
 import { HandicapScene } from "./handicap";
 import { HasardScene } from "./hasard";
+import { IncompleteScene } from "./incomplete";
 import { InconnuScene } from "./inconnu";
 import { MarcheScene } from "./marche";
 import { InverseScene } from "./inverse";
@@ -30,6 +31,7 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
     "le-marche-des-regles": () => montage({ charge: { lieu: "marche", jeu: "ecus", cour: "cour", fete: "public" }, poids: 770_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new MarcheScene(r, p, x, o) }),
     "le-createur-de-jeu": () => montage({ charge: { lieu: "atelier", jeu: "jouets", cour: "cour", fete: "public" }, poids: 786_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new CreateurScene(r, p, x, o) }),
     "le-jeu-des-alliances": () => montage({ charge: { lieu: "etang", jeu: "lampions", cour: "cour", fete: "public" }, poids: 717_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new AlliancesScene(r, p, x, o) }),
+    "le-jeu-a-information-incomplete": () => montage({ charge: { lieu: "archives", jeu: "plumeau", cour: "cour", fete: "public" }, poids: 750_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new IncompleteScene(r, p, x, o) }),
   },
 };
 export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);

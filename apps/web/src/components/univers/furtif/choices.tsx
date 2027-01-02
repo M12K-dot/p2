@@ -4,24 +4,24 @@ import { FLOOR, MISSIONS } from "@p2/pedagogy/client";
 import { shapeSvg } from "@p2/game/src/furtive/decor";
 import { useLocale } from "@/i18n/client";
 import { useU } from "@/i18n/univers-client";
-import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import type { MatchView } from "@/server/univers/service";
-import { Art } from "./art";
+import { Chips, Detail, type Draft, type Opt } from "./choix";
+import { ChoicesNeuf, RoleCard, completeNeuf, mergeNeuf } from "./choix-neuf";
 
-export type Draft = Record<string, unknown> | null;
+export type { Draft };
 /** Ce que la scène a touché, complété par ce qui était déjà choisi. */
 export function merge(v: MatchView, old: Draft, touch: unknown): Draft {
   const c = touch as Record<string, unknown>;
   if (v.mode === "les-deux-camps" && "on" in c) return { act: old?.act === "rallier" ? "rallier" : (v.world as CampsView).agents[c.on as number]?.camp === null ? "observer" : "rallier", on: c.on };
   if (v.mode === "la-mission-secrete" && "accuse" in c) return { accuse: c.accuse, ...(old?.of ? { of: old.of } : {}) };
-  return c;
+  return mergeNeuf(v, old, c);
 }
 export function complete(v: MatchView, d: Draft): boolean {
   if (!d) return false;
   if (v.mode === "les-deux-camps" && (d.act === "observer" || d.act === "rallier")) return typeof d.on === "number";
   if (v.mode === "la-mission-secrete" && "accuse" in d) return typeof d.accuse === "number" && !!d.of;
-  return true;
+  return completeNeuf(v, d);
 }
 /** Choix imposé : rien à toucher, il reste à le lancer. */
 export function forced(v: MatchView): Draft {
@@ -31,16 +31,6 @@ export function forced(v: MatchView): Draft {
   const only = v.mode === "classe-contre-classe" ? (v.world as ClassesView).only : null;
   return only ? { act: only } : null;
 }
-
-type Opt = { key: string; label: string; note?: string; on: boolean; choice: Draft; off?: boolean; icon?: string };
-function Chips({ list, set, label }: { list: Opt[]; set: (d: Draft) => void; label?: string }) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {list.map((o) => <button key={o.key} type="button" disabled={o.off} aria-pressed={o.on} onClick={() => set(o.choice)} className={cn("inline-flex min-h-11 items-center gap-2 border-2 px-3 py-1 text-left leading-tight font-bold", o.on ? "border-[var(--rouge)] bg-[var(--rouge)] text-[#fff8e8]" : "border-encre bg-white", o.off && "opacity-40")}>{o.icon ? <Art svg={o.icon} className="w-6" /> : null}<span>{o.label}{o.note ? <span className="block text-xs font-normal">{o.note}</span> : null}</span></button>)}
-    </div>
-  );
-}
-const Detail = ({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) => <div key={title} className="monte min-h-[4.6rem] border-l-8 border-[var(--rouge)] pl-3"><p className="affiche text-2xl">{title}</p>{sub ? <p className="font-bold">{sub}</p> : null}{children ? <p className="text-sm leading-snug">{children}</p> : null}</div>;
 
 /** Le panneau d'ordre : ce que le joueur a visé dans la scène, ses autres actions, et la même chose au clavier. */
 export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft) => void }) {
@@ -88,13 +78,14 @@ export function Choices({ v, d, set }: { v: MatchView; d: Draft; set: (d: Draft)
       return <>{to !== null ? <Detail title={`${a.step} ${side(to)}`} sub={sub(w.rooms[to]!.subject, w.rooms[to]!.topic)}>{[door?.locked ? a.lockedDoor : "", hot(to) ? a.danger : ""].filter(Boolean).join(" ") || null}</Detail> : d?.hide ? <Detail title={a.hide}>{a.hideHint}</Detail> : typeof d?.decoy === "number" ? <Detail title={a.decoy} sub={a.guard(d.decoy + 1)}>{a.decoyHint(w.decoys)}</Detail> : none}
         <Chips label={t.play.list} set={set} list={[...w.exits.map((r) => ({ key: `s${r}`, label: `${side(r)} ${brief(w.rooms[r]!.subject)}`, note: hot(r) ? a.danger : undefined, on: to === r, choice: { to: r } })), ...(chased ? [{ key: "cache", label: a.hide, on: !!d?.hide, choice: { hide: true } }] : []), ...(w.decoys ? w.guards.flatMap((g, i) => (g.out > 0 ? [] : [{ key: `g${i}`, label: `${a.decoy}, ${a.guard(i + 1).toLowerCase()}`, on: d?.decoy === i, choice: { decoy: i } }])) : [])]} /></>;
     }
-    default: return null;
+    default: return <ChoicesNeuf v={v} d={d} set={set} />;
   }
 }
 
 /** L'ordre secret du joueur : visible de lui seul. */
 export function Orders({ v }: { v: MatchView }) {
   const t = useU().f, w = v.world as MissionView;
-  if (!w.missions.length) return null;
+  if (v.mode === "eleve-traitre") return <RoleCard v={v} />;
+  if (!w.missions?.length) return null;
   return <div className="space-y-1.5">{w.missions.map((m, i) => <div key={i} className="border-2 border-encre bg-[#ffe59a] px-3 py-2 leading-snug"><p className="flex flex-wrap items-baseline gap-x-2 text-sm"><b>{t.act.mission}{t.colon}{t.missions[m.kind]}</b><span className="machine">{m.done}/{m.need}</span>{m.done >= m.need ? <b className="text-[#0a5748]">{t.act.done}</b> : null}{m.burned ? <b className="text-[#a92412]">{t.act.burned}</b> : null}</p><p>{t.mission[m.kind]!(m.rooms.map((r) => `${t.rooms[r]}${m.marks.includes(r) ? " ✓" : ""}`).join(", "), m.on === null ? "" : v.seats[m.on]!.short)}</p></div>)}</div>;
 }

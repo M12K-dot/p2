@@ -12,6 +12,9 @@
  */
 import type { z } from "zod";
 import { Rng, type Difficulty } from "../rng";
+import type { Defi } from "./cent-cartes/defis";
+import type { Besoin, Paquet } from "./cent-cartes/paquet";
+import type { Besoin as Pieces, Fait, Stock } from "./atelier-d-or/matiere";
 
 /** Façon de répondre qu'impose une situation de jeu. Chaque type d'exercice appartient à une seule. */
 export const SHAPES = ["ranger", "ordonner", "regler", "calculer", "construire"] as const;
@@ -20,11 +23,25 @@ export type AnswerShape = (typeof SHAPES)[number];
 /** Un sujet jouable : un chapitre, ou une matière entière quand plusieurs classes se rencontrent. */
 export type Topic = { id: string; subject: string; label: string; shapes: AnswerShape[] };
 export type SeatSetup = { bot: boolean; /** Part de bonnes réponses d'un guerrier de l'arène. */ skill: number; team: number };
-export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Sujets que les élèves assis ont manqués récemment, pour les moteurs qui les demandent (`recall`). */ missed?: string[]; /** Monde partagé tel qu'il est au départ ; null : encore vide ; absent : cette partie ne le touche pas. */ world?: unknown };
+export type Setup<R> = { seed: number; seats: SeatSetup[]; topics: Topic[]; rules: R; difficulty: Difficulty; variant: string; /** Partie courte. */ short: boolean; /** Semaine, pour ce qui change chaque semaine. */ week: number; /** Sujets que les élèves assis ont manqués récemment, pour les moteurs qui les demandent (`recall`). */ missed?: string[]; /** Affirmations scolaires, pour les modes qui en demandent (`facts`). */ facts?: Fact[]; /** Monde partagé tel qu'il est au départ ; null : encore vide ; absent : cette partie ne le touche pas. */ world?: unknown; /** Les cartes de la partie, pour les moteurs qui en demandent (`cartes`). */ paquet?: Paquet; /** Plus de temps pour regarder et pour toucher : la vitesse ne départage plus personne. */ calme?: boolean; /** Énoncés à réponses proposées, pour les moteurs qui en demandent (`enonces`). */ enonces?: Enonce[]; /** Rencontres passées des deux mêmes camps, pour les moteurs qui s'en souviennent (`memoire`). */ passe?: Passe;
+  /** L'Atelier d'Or : pièces à assembler, créations gardées des parties passées, saison en cours. */
+  stock?: Stock; vitrine?: Fait[]; saison?: Saison };
+/** Saison d'un mode : son numéro, sa semaine, les points de chaque siège avant cette partie, et qui tient le titre. */
+export type Saison = { no: number; semaine: number; semaines: number; points: number[]; titre: number | null };
+/**
+ * Une affirmation tirée d'un exercice publié : « `left` va avec `right` ». `wrong` : ce avec quoi on pourrait
+ * la confondre. `others` : d'autres `left` du même exercice, pour qui `right` est faux. Le moteur sait laquelle
+ * est vraie ; il décide qui l'apprend.
+ */
+export type Fact = { subject: string; topic: string; ask: string; left: string; right: string; wrong: string[]; others?: string[] };
+/** Un exercice publié réduit à son texte et à quatre réponses. `bon` ne quitte le serveur qu'une fois l'échange fini. */
+export type Enonce = { topic: string; subject: string; texte: string; reponses: string[]; bon: number };
+/** `cle` : un nombre par camp, toujours le même pour les mêmes élèves. `matchs` : du plus récent au plus ancien, `inverse` quand le camp 0 d'aujourd'hui y tenait le camp 1. */
+export type Passe = { cle: [number, number]; matchs: { inverse: boolean; gagnant: number | null; etat: unknown }[] };
 
 /** La question qu'un choix exige ; null : ce choix se joue sans question (vote, attente). */
-export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean; /** Une clé : le même exercice toute la partie, et les mêmes nombres pour tous ceux qui la demandent à la même manche. */ same?: string };
-export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number };
+export type Demand = { topic: string | null; shape?: AnswerShape; difficulty: Difficulty; /** Même clé, même question : une équipe répond ensemble. */ shared?: string; /** Au lieu de répondre, juger une copie déjà remplie : vrai si elle est juste, faux si une erreur s'y cache. */ copy?: boolean; /** Une clé : le même exercice toute la partie, et les mêmes nombres pour tous ceux qui la demandent à la même manche. */ same?: string; /** Un défi de cartes, tout prêt, à la place d'un exercice. Jamais envoyé tel quel au navigateur. */ defi?: Defi };
+export type Move<C> = { seat: number; /** null : le joueur n'a rien choisi à temps. */ choice: C | null; /** Réussite brute, de 0 à 1. */ score: number; /** Réussite après indices. */ strength: number; /** Temps de réponse, en millisecondes ; absent pour un guerrier. */ ms?: number; /** Défi de cartes : ce qui est juste, carte par carte. */ justes?: boolean[] };
 /** Un fait à raconter et à animer. `to` : seuls ces sièges l'apprennent. */
 export type Ev = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string; to?: number[] };
 export type SeatResult = { seat: number; won: boolean; rank: number; score: number; stars: 0 | 1 | 2 | 3 };
@@ -44,9 +61,19 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   shapes?: true;
   /** Le mode part des erreurs récentes des élèves (voir `Setup.missed`). */
   recall?: true;
+  /** Le mode se joue avec un paquet de cartes tirées des leçons : ce qu'il lui en faut. */
+  cartes?(o: { rules: R; short: boolean; seats: number }): Besoin;
+  /** Combien d'énoncés à réponses proposées une partie emploie (voir `Setup.enonces`). */
+  enonces?(o: { seats: number; short: boolean; rules: R }): number;
+  /** Le mode se souvient des rencontres passées des deux mêmes camps (voir `Setup.passe`). */
+  memoire?: true;
   /** Places voulues pour ce nombre d'élèves, quand « compléter jusqu'à `fill` » ne suffit pas (duels, tableaux, académies). */
   room?(people: number): number;
   setup(o: Setup<R>): S;
+  /** Nombre d'affirmations scolaires dont une partie a besoin. */
+  facts?(o: { seats: number; short: boolean; rules: R }): number;
+  /** Vrai si la partie s'ouvre même quand le programme choisi n'a pas assez d'affirmations. */
+  sansFaits?: boolean;
   /** Manche en cours (à partir de 1) et dernière manche. */
   clock(s: S): { round: number; rounds: number };
   /** Ce siège joue-t-il cette manche ? */
@@ -70,6 +97,12 @@ export interface Engine<S = unknown, C = unknown, V = unknown, R = unknown> {
   shared?: { season(week: number): number; gift(s: S): unknown; add(world: unknown, gift: unknown): unknown };
   /** Ce que voit ce siège ; null : un spectateur (enseignant). Jamais les secrets des autres. */
   view(s: S, seat: number | null): V;
+  /** Pièces dont ce mode a besoin, tirées des exercices publiés avant le départ. */
+  stock?(o: { seats: number; short: boolean; rules: R }): Pieces;
+  /** Ce mode compte une saison : des points qui s'ajoutent, ou un titre qui passe de main en main. */
+  saison?: "points" | "titre";
+  /** Créations d'élèves que d'autres pourront rejouer, une fois la partie finie. */
+  vitrine?(s: S): Fait[];
   /** Code d'un objet de collection de plus, gagné avec cette partie. Sans cette fonction : seulement celui du mode. */
   trophy?(s: S): string;
 }

@@ -1,0 +1,47 @@
+{
+  "id": "gce-o-chemistry",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "CHI",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-ordinary-level", "gce-o-camgceb-subject-report-2023", "gce-o-camgceb-downloads"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Atomic structure, the periodic table and bonding",
+      "items": [
+        { "code": "GCE-O.CHEM.STR.1", "text": "Atomic structure, proton and nucleon numbers, isotopes and electron configuration", "topicCodes": ["GO.CHEM.ATOMS"] },
+        { "code": "GCE-O.CHEM.STR.2", "text": "The periodic table: groups, periods and trends", "topicCodes": ["PG.CHEM.PERIODIC"] },
+        { "code": "GCE-O.CHEM.STR.3", "text": "Ionic and covalent bonding, writing chemical formulae and equations", "topicCodes": ["GO.CHEM.BONDING"] }
+      ]
+    },
+    {
+      "title": "Stoichiometry",
+      "items": [
+        { "code": "GCE-O.CHEM.MOL.1", "text": "Relative atomic and molecular masses, the mole, molar mass and molar volume of gases", "topicCodes": ["GO.CHEM.MOLE"] },
+        { "code": "GCE-O.CHEM.MOL.2", "text": "Reacting masses from balanced equations and concentration of solutions", "topicCodes": ["GO.CHEM.MOLE"] }
+      ]
+    },
+    {
+      "title": "Acids, bases, salts and analysis",
+      "items": [
+        { "code": "GCE-O.CHEM.ACI.1", "text": "Properties of acids and bases, indicators and the pH scale, neutralisation", "topicCodes": ["GO.CHEM.ACIDS"] },
+        { "code": "GCE-O.CHEM.ACI.2", "text": "Preparation of salts and qualitative analysis of ions and gases", "topicCodes": ["GO.CHEM.ACIDS"] }
+      ]
+    },
+    {
+      "title": "Redox, metals and energetics",
+      "items": [
+        { "code": "GCE-O.CHEM.RED.1", "text": "Oxidation and reduction, electrolysis and the halogens", "topicCodes": ["GO.CHEM.REDOX"] },
+        { "code": "GCE-O.CHEM.RED.2", "text": "Metals: reactivity series, extraction and rusting", "topicCodes": ["PG.CHEM.METALS"] },
+        { "code": "GCE-O.CHEM.ENE.1", "text": "Energy changes, rates of reaction, soils and fertilisers", "topicCodes": ["GO.CHEM.ENERGY_SOILS"] }
+      ]
+    },
+    {
+      "title": "Organic chemistry",
+      "items": [
+        { "code": "GCE-O.CHEM.ORG.1", "text": "Homologous series: alkanes, alkenes, alcohols and carboxylic acids", "topicCodes": ["GO.CHEM.ORGANIC"] }
+      ]
+    }
+  ]
+}

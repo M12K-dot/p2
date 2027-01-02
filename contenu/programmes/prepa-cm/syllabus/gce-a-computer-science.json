@@ -1,0 +1,27 @@
+{
+  "id": "gce-a-computer-science",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "INFO",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Programming and data",
+      "items": [
+        { "code": "GCE-A.INF.PRG.1", "text": "Programming fundamentals: pseudocode, control structures and tracing", "topicCodes": ["GA.INFO.PROGRAMMING"] },
+        { "code": "GCE-A.INF.DST.1", "text": "Data structures: arrays, stacks and queues", "topicCodes": ["GA.INFO.DATA_STRUCT"] },
+        { "code": "GCE-A.INF.DB.1", "text": "Databases and the relational model", "topicCodes": ["GA.INFO.DATABASES"] }
+      ]
+    },
+    {
+      "title": "Systems and ICT",
+      "items": [
+        { "code": "GCE-A.INF.OS.1", "text": "Operating systems and process scheduling", "topicCodes": ["GA.INFO.OS_SCHEDULING"] },
+        { "code": "GCE-A.INF.NET.1", "text": "Networks and data communication", "topicCodes": ["GA.INFO.ICT_NETWORKS"] },
+        { "code": "GCE-A.INF.SEC.1", "text": "Information security and data protection", "topicCodes": ["GA.INFO.ICT_SECURITY"] }
+      ]
+    }
+  ]
+}

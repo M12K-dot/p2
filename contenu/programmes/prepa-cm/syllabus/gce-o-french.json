@@ -1,0 +1,71 @@
+{
+  "id": "gce-o-french",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4",
+    "FORM_3"
+  ],
+  "subject": "FR",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Grammar and vocabulary",
+      "items": [
+        {
+          "code": "GCE-O.FRE.GRM.1",
+          "text": "Agreement of adjectives and past participles",
+          "topicCodes": [
+            "GO.FR.ACCORDS"
+          ]
+        },
+        {
+          "code": "GCE-O.FRE.GRM.2",
+          "text": "Object pronouns: le, la, les, lui, leur, en and y",
+          "topicCodes": [
+            "GO.FR.PRONOMS"
+          ]
+        },
+        {
+          "code": "GCE-O.FRE.GRM.3",
+          "text": "Verb tenses: past, future, conditional and subjunctive",
+          "topicCodes": [
+            "GO.FR.TEMPS"
+          ]
+        },
+        {
+          "code": "GCE-O.FRE.VOC.1",
+          "text": "Vocabulary, prepositions and question words",
+          "topicCodes": [
+            "GO.FR.VOCAB"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Writing and translation",
+      "items": [
+        {
+          "code": "GCE-O.FRE.WRT.1",
+          "text": "Writing in French: letters and narrative",
+          "topicCodes": [
+            "GO.FR.REDACTION"
+          ]
+        },
+        {
+          "code": "GCE-O.FRE.WRT.2",
+          "text": "Translation of short passages from English into French",
+          "topicCodes": [
+            "GO.FR.TRADUCTION"
+          ]
+        }
+      ]
+    }
+  ]
+}

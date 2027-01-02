@@ -1,0 +1,31 @@
+{
+  "id": "premiere-math",
+  "locale": "fr",
+  "exams": ["CL_1ERE", "PROBATOIRE_C", "PROBATOIRE_D"],
+  "subject": "MATH",
+  "level": "Première C et D",
+  "sourceIds": ["premiere-liste-manuels-2025-2026"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Algèbre et analyse (reconstitué, à vérifier sur le programme officiel)",
+      "items": [
+        { "code": "CL1.MATH.POLY", "text": "Polynômes, équations et inéquations du second degré ; factorisation et signe.", "topicCodes": ["FM.POLYNOMES", "MATH.SECOND_DEGRE"] },
+        { "code": "CL1.MATH.FONC_RAT", "text": "Fonctions rationnelles : limites, asymptotes, centre de symétrie.", "topicCodes": ["FM.FONC_RAT", "PF.MATH.LIMITES_1"] },
+        { "code": "CL1.MATH.DERIV", "text": "Nombre dérivé, fonction dérivée, sens de variation, extremums, tangente.", "topicCodes": ["MATH.DERIV1"] },
+        { "code": "CL1.MATH.SUITES", "text": "Suites numériques : suites arithmétiques et géométriques.", "topicCodes": ["MATH.SUITES1"] },
+        { "code": "CL1.MATH.DENOMBR", "text": "Dénombrement : arrangements, permutations, combinaisons.", "topicCodes": ["MATH.DENOMBR"] }
+      ]
+    },
+    {
+      "title": "Trigonométrie et géométrie (reconstitué, à vérifier sur le programme officiel)",
+      "items": [
+        { "code": "CL1.MATH.TRIGO_EQ", "text": "Angles orientés, formules d'addition et de duplication ; équations trigonométriques ; transformation de a cos x + b sin x.", "topicCodes": ["FM.EQ_TRIGO", "MATH.TRIGO"] },
+        { "code": "CL1.MATH.PROD_SCAL", "text": "Produit scalaire dans le plan : définitions, propriétés, théorème de la médiane, Al-Kashi, applications (distances, lignes de niveau).", "topicCodes": ["MATH.PROD_SCAL", "FM.LIGNES_NIVEAU"] },
+        { "code": "CL1.MATH.BARY", "text": "Barycentre de points pondérés.", "topicCodes": ["MATH.VECT_BARY"] },
+        { "code": "CL1.MATH.ROTATIONS", "text": "Rotations et isométries du plan.", "topicCodes": ["FM.ROTATIONS"] },
+        { "code": "CL1.MATH.ESPACE", "text": "Géométrie dans l'espace : droites, plans, orthogonalité.", "topicCodes": ["FM.GEO_ESPACE"] }
+      ]
+    }
+  ]
+}

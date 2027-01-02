@@ -1,0 +1,120 @@
+{
+  "id": "bac-philo-lettres-philo",
+  "locale": "fr",
+  "exams": [
+    "BAC_A",
+    "BAC_C",
+    "BAC_D",
+    "BAC_E",
+    "BAC_TI",
+    "CL_TLE"
+  ],
+  "subject": "PHILO",
+  "level": "Terminale (toutes séries de l'enseignement général)",
+  "sourceIds": [
+    "bac-philo-lettres-minesec-grille-horaire-tle",
+    "bac-philo-lettres-enset-contenus-philo-tle",
+    "bac-philo-lettres-memoire-towa"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Méthodologie de la philosophie",
+      "items": [
+        {
+          "code": "BAC-PHL.PHILO.DISSERTATION",
+          "text": "Dissertation philosophique : analyse du sujet, problématique, plan, introduction et conclusion",
+          "topicCodes": [
+            "FL.PHILO.DISSERTATION",
+            "PHILO.METHODE"
+          ]
+        },
+        {
+          "code": "BAC-PHL.PHILO.TEXTE",
+          "text": "Étude d'un texte philosophique : thème, thèse, problème, structure argumentative, intérêt",
+          "topicCodes": [
+            "FL.PHILO.TEXTE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "L'homme et la connaissance de soi",
+      "items": [
+        {
+          "code": "BAC-PHL.PHILO.CONSCIENCE",
+          "text": "La conscience et l'inconscient : conscience de soi, connaissance de soi, hypothèse de l'inconscient psychique",
+          "topicCodes": [
+            "FL.PHILO.NOTIONS"
+          ]
+        },
+        {
+          "code": "BAC-PHL.PHILO.PASSIONS",
+          "text": "Les passions, l'espace et le temps",
+          "topicCodes": [
+            "PF.PHILO.PASSIONS_TEMPS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "La vie politique",
+      "items": [
+        {
+          "code": "BAC-PHL.PHILO.JUSTICE",
+          "text": "La justice, le droit et l'État : légalité et légitimité, droit naturel et droit positif, fondement et limites de l'État",
+          "topicCodes": [
+            "PF.PHILO.JUSTICE"
+          ]
+        },
+        {
+          "code": "BAC-PHL.PHILO.AFRIQUE",
+          "text": "La question africaine : débat sur la philosophie africaine, panafricanisme, État de droit et démocratie",
+          "topicCodes": [
+            "PF.PHILO.AFRIQUE_DEMOCRATIE",
+            "FL.PHILO.AFRIQUE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Culture, science et croyance",
+      "items": [
+        {
+          "code": "BAC-PHL.PHILO.EPISTEMOLOGIE",
+          "text": "Épistémologie : science, observation, expérience ; logique, mathématiques et connaissance du vivant (séries scientifiques)",
+          "topicCodes": [
+            "FL.PHILO.EPISTEMOLOGIE",
+            "PF.PHILO.LOGIQUE_VIVANT"
+          ]
+        },
+        {
+          "code": "BAC-PHL.PHILO.ART",
+          "text": "L'art et la technique",
+          "topicCodes": [
+            "PF.PHILO.ART_TECHNIQUE"
+          ]
+        },
+        {
+          "code": "BAC-PHL.PHILO.RELIGION",
+          "text": "La religion : foi, raison et société",
+          "topicCodes": [
+            "PF.PHILO.RELIGION"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Agir compétent en philosophie (reconstitué d'après le référentiel de notions, à confirmer)",
+      "items": [
+        {
+          "code": "BAC-PHL.PHILO.AGIR_COMPETENT",
+          "text": "Agir compétent : résoudre une situation en mobilisant notions, auteurs et argumentation",
+          "topicCodes": [
+            "FL.PHILO.AGIR_COMPETENT"
+          ]
+        }
+      ]
+    }
+  ]
+}

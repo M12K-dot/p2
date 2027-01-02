@@ -1,0 +1,21 @@
+{
+  "id": "concours-admin-enieg-calcul",
+  "locale": "fr",
+  "exams": ["ENIEG", "TRESOR", "DOUANES", "GENDARMERIE", "EAUX_FORETS"],
+  "subject": "MATH",
+  "level": "Concours d'entrée (niveau BEPC)",
+  "sourceIds": ["concours-admin-kamerpower-enieg"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Calcul et mathématiques de concours (reconstitué, niveau BEPC)",
+      "items": [
+        { "code": "CONCOURS-ADMIN.CALCUL.NUMERIQUE", "text": "Calcul sans calculatrice : fractions, puissances, radicaux.", "topicCodes": ["CX.MATH.BEPC_CALCUL"] },
+        { "code": "CONCOURS-ADMIN.CALCUL.EQUATIONS", "text": "Équations et inéquations du premier degré, systèmes de deux équations, mise en équation de problèmes concrets.", "topicCodes": ["CX.MATH.EQUATIONS"] },
+        { "code": "CONCOURS-ADMIN.CALCUL.GEOMETRIE", "text": "Théorème de Pythagore, théorème de Thalès, distance et milieu dans un repère.", "topicCodes": ["CX.MATH.GEOMETRIE"] },
+        { "code": "CONCOURS-ADMIN.CALCUL.AIRES_VOLUMES", "text": "Aires et volumes usuels, conversions d'unités (champs, citernes, grumes).", "topicCodes": ["CX.MATH.AIRES_VOLUMES"] },
+        { "code": "CONCOURS-ADMIN.CALCUL.STATS", "text": "Statistiques : moyenne, médiane, mode, étendue, moyenne pondérée.", "topicCodes": ["CX.MATH.STATS"] }
+      ]
+    }
+  ]
+}

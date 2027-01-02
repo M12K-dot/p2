@@ -1,0 +1,24 @@
+{
+  "id": "gce-a-further-maths",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "FMATH",
+  "level": "Upper Sixth",
+  "sourceIds": ["gce-a-775-further-maths-aims", "gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Pure further mathematics",
+      "items": [
+        { "code": "GCE-A.FM.PUR.1", "text": "Summation of finite series: standard results and the method of differences", "topicCodes": ["GA.MATH.FM_SERIES"] },
+        { "code": "GCE-A.FM.PUR.2", "text": "Polar coordinates and conic sections", "topicCodes": ["GA.MATH.FM_POLAR_CONICS"] }
+      ]
+    },
+    {
+      "title": "Further mechanics",
+      "items": [
+        { "code": "GCE-A.FM.MEC.1", "text": "Simple harmonic motion", "topicCodes": ["GA.MATH.FM_SHM"] }
+      ]
+    }
+  ]
+}

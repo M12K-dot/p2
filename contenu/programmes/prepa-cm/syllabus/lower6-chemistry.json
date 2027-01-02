@@ -1,0 +1,23 @@
+{
+  "id": "lower6-chemistry",
+  "locale": "en",
+  "exams": ["LOWER_6", "GCE_A"],
+  "subject": "CHI",
+  "level": "Lower Sixth",
+  "sourceIds": ["lower6-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Chemical bonding",
+      "items": [
+        { "code": "L6.CHI.BON.1", "text": "Shapes of molecules and ions by valence shell electron pair repulsion (VSEPR); bond angles and molecular polarity", "topicCodes": ["GA.CHI.SHAPES"] }
+      ]
+    },
+    {
+      "title": "Chemical energetics",
+      "items": [
+        { "code": "L6.CHI.ENE.1", "text": "Enthalpy changes, standard conditions, Hess's law, enthalpy cycles and average bond energies", "topicCodes": ["GA.CHI.ENERGETICS"] }
+      ]
+    }
+  ]
+}

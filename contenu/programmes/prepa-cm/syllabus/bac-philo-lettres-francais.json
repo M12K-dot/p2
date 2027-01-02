@@ -1,0 +1,113 @@
+{
+  "id": "bac-philo-lettres-francais",
+  "locale": "fr",
+  "exams": [
+    "PROBATOIRE_A",
+    "PROBATOIRE_C",
+    "PROBATOIRE_D",
+    "PROBATOIRE_E",
+    "PROBATOIRE_TI",
+    "BAC_A",
+    "BAC_C",
+    "BAC_D",
+    "BAC_E",
+    "BAC_TI",
+    "CL_1ERE",
+    "CL_TLE"
+  ],
+  "subject": "FR",
+  "level": "Première et Terminale (toutes séries)",
+  "sourceIds": [
+    "bac-philo-lettres-237online-conseils-litterature",
+    "bac-philo-lettres-ens-dissertation-commentaire",
+    "bac-philo-lettres-cameroon-tribune-probatoire-stt"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Exercices écrits de l'examen",
+      "items": [
+        {
+          "code": "BAC-PHL.FR.CONTRACTION",
+          "text": "Contraction de texte (résumé) : repérage des idées, reformulation, respect du nombre de mots demandé",
+          "topicCodes": [
+            "FL.LIT.CONTRACTION"
+          ]
+        },
+        {
+          "code": "BAC-PHL.FR.DISCUSSION",
+          "text": "Discussion argumentée à partir d'une idée du texte résumé",
+          "topicCodes": [
+            "FL.LIT.DISCUSSION"
+          ]
+        },
+        {
+          "code": "BAC-PHL.FR.DISSERTATION",
+          "text": "Dissertation littéraire : analyse du sujet, plans dialectique, analytique et thématique, exemples tirés des œuvres",
+          "topicCodes": [
+            "FL.LIT.DISSERTATION"
+          ]
+        },
+        {
+          "code": "BAC-PHL.FR.COMMENTAIRE",
+          "text": "Commentaire composé : lecture méthodique, centres d'intérêt, analyse des procédés au service du sens",
+          "topicCodes": [
+            "FL.LIT.COMMENTAIRE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Outils d'analyse et culture littéraire",
+      "items": [
+        {
+          "code": "BAC-PHL.FR.STYLISTIQUE",
+          "text": "Figures de style, registres et tonalités",
+          "topicCodes": [
+            "FL.FR.STYLISTIQUE"
+          ]
+        },
+        {
+          "code": "BAC-PHL.FR.ENONCIATION",
+          "text": "Communication et énonciation : marques de la personne, modalisation, point de vue",
+          "topicCodes": [
+            "FL.FR.COMMUNICATION"
+          ]
+        },
+        {
+          "code": "BAC-PHL.FR.OEUVRES",
+          "text": "Étude d'œuvres au programme : genres, mouvements littéraires et littérature africaine",
+          "topicCodes": [
+            "FL.LIT.MOUVEMENTS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Langue et culture générale (reconstitué d'après le référentiel de notions, à confirmer)",
+      "items": [
+        {
+          "code": "BAC-PHL.FR.MORPHOSYNTAXE",
+          "text": "Morphosyntaxe : valeurs des temps et des modes, concordance, subordination, accords",
+          "topicCodes": [
+            "FL.FR.MORPHOSYNTAXE"
+          ]
+        },
+        {
+          "code": "BAC-PHL.FR.LANGUE",
+          "text": "Langue française : grammaire, lexique, registres et qualité de l'expression écrite",
+          "topicCodes": [
+            "FR.LANGUE"
+          ]
+        },
+        {
+          "code": "BAC-PHL.FR.CULTURE_GENERALE",
+          "text": "Culture générale : analyse d'une citation et grands enjeux du monde contemporain",
+          "topicCodes": [
+            "FL.LIT.CULTURE_GENERALE"
+          ]
+        }
+      ]
+    }
+  ]
+}

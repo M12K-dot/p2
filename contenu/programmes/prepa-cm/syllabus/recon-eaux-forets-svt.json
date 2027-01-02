@@ -1,0 +1,27 @@
+{
+  "id": "recon-eaux-forets-svt",
+  "locale": "fr",
+  "exams": [
+    "EAUX_FORETS"
+  ],
+  "subject": "SVT",
+  "level": "Concours Eaux et Forêts (post-BAC)",
+  "sourceIds": [
+    "recon-eaux-forets"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "SVT : sylviculture",
+      "items": [
+        {
+          "code": "REC.CX.SVT.SYLVICULTURE",
+          "text": "Pépinière, taux de germination, régénération naturelle et artificielle, densité de plantation.",
+          "topicCodes": [
+            "CX.SVT.SYLVICULTURE"
+          ]
+        }
+      ]
+    }
+  ]
+}

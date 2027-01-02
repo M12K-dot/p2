@@ -1,0 +1,19 @@
+{
+  "id": "tech-bt-math",
+  "locale": "fr",
+  "exams": ["BT", "BAC_TECH", "PROBATOIRE_TECH"],
+  "subject": "MATH",
+  "level": "Première et Terminale techniques ; BT",
+  "sourceIds": ["tech-minesec-offre-formation"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Mathématiques des séries techniques (reconstitué)",
+      "items": [
+        { "code": "TECH.BT.MAYER", "text": "Statistique à deux variables : nuage de points, point moyen, ajustement affine par la méthode de Mayer, prévision.", "topicCodes": ["CX.MATH.MAYER"] },
+        { "code": "TECH.BT.POLYNOMES", "text": "Polynômes : racine évidente, factorisation, équation du troisième degré.", "topicCodes": ["CX.MATH.POLYNOMES_BT"] },
+        { "code": "TECH.BT.COMPLEXES", "text": "Nombres complexes : forme algébrique, conjugué, module, argument, forme trigonométrique.", "topicCodes": ["CX.MATH.COMPLEXES_TECH"] }
+      ]
+    }
+  ]
+}

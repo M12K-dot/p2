@@ -1,0 +1,149 @@
+{
+ "id": "p-premiere-b1",
+ "subject": "PHYSICS",
+ "curriculum": "CM-FR",
+ "level": "PREMIERE",
+ "track": "D",
+ "lang": "fr",
+ "text": "MINISTÈRE DES ENSEIGNEMENTS SECONDAIRES\nDÉLÉGATION RÉGIONALE DE L'OUEST – LYCÉE CLASSIQUE DE BAFANG-RIVE\nSéquence n° 4        Classe : Première D        Temps : 02 h        Coef : 02\nÉPREUVE THÉORIQUE DE PHYSIQUE\n\nExercice 1 / Travail et énergie cinétique (6 points)\nDans une carrière, un wagonnet de masse m = 250 kg est abandonné sans vitesse au point A. Il descend une voie rectiligne AB longue de 40 m et inclinée de 12° par rapport à l'horizontale, puis aborde une voie horizontale. Les frottements sont négligeables sur AB seulement. Prendre g = 9,8 N.kg^-1.\n1.1- Énoncer le théorème de l'énergie cinétique. (1 pt)\n1.2- Faire l'inventaire des forces appliquées au wagonnet entre A et B et préciser, pour chacune, si son travail est moteur, résistant ou nul. (1,5 pt)\n1.3- Calculer le travail du poids du wagonnet de A à B. (1 pt)\n1.4- Montrer que le wagonnet passe en B à une vitesse voisine de 12,8 m.s^-1. (1 pt)\n1.5- Au-delà de B, il s'immobilise après avoir roulé sur 65 m. En déduire l'intensité de la force de frottement, supposée constante, exercée par la voie horizontale. (1,5 pt)\n\nExercice 2 / Étude d'un générateur (5 points)\nPour étudier une pile, un groupe d'élèves relève la tension U à ses bornes pour différentes intensités I du courant débité.\n\n| I (A) | 0 | 0,5 | 1,0 | 1,5 | 2,0 |\n| U (V) | 9,0 | 8,4 | 7,8 | 7,2 | 6,6 |\n\n2.1- Tracer sur papier millimétré la caractéristique intensité-tension U = f(I) de cette pile. Échelles : 1 cm pour 0,2 A et 1 cm pour 1 V. (1,5 pt)\n2.2- Déterminer la force électromotrice E et la résistance interne r de la pile. (1,5 pt)\n2.3- La pile alimente à présent un conducteur ohmique de résistance 4,8 Ω. Quelle est l'intensité du courant dans le circuit ? (1 pt)\n2.4- Évaluer le rendement électrique de la pile dans ce montage. (1 pt)\n\nExercice 3 / Lentille mince (4 points)\nL'objectif d'un vieil appareil photo est assimilé à une lentille mince (L) de vergence +8 dioptries. Un objet lumineux AB haut de 2 cm est disposé perpendiculairement à l'axe principal, A étant sur l'axe, à 20 cm en avant du centre optique O.\n3.1- Quelle est la distance focale image de (L) ? (0,5 pt)\n3.2- Déterminer par le calcul la position de l'image A'B'. (1,25 pt)\n3.3- Quelle est la taille de cette image ? Est-elle droite ou renversée ? (1 pt)\n3.4- Construire l'image A'B' à une échelle convenable en utilisant deux rayons particuliers. (1,25 pt)\n\nExercice 4 / Évaluation des compétences (5 points)\nAu centre de santé de Yokadouma, l'infirmier de garde doit tenir prêts 20 kg d'eau à 37 °C pour le premier bain d'un nouveau-né. Il dispose d'une réserve d'eau à 22 °C et d'un chauffe-eau d'appoint de puissance électrique 1,5 kW, branché sur le groupe électrogène ; seulement 84 % de l'énergie consommée par cet appareil passe dans l'eau. Son idée : porter une partie de l'eau à 96 °C puis la mélanger au reste de l'eau froide. La sage-femme annonce la naissance dans un quart d'heure.\nDonnées : capacité thermique massique de l'eau : 4180 J.kg^-1.K^-1 ; chaleur latente de fusion de la glace : 3,34×10^5 J.kg^-1. On néglige les pertes pendant le mélange.\n4.1- Quelle masse d'eau l'infirmier doit-il porter à 96 °C ? (1,5 pt)\n4.2- Le bain sera-t-il prêt à temps ? On supposera que le chauffage commence au moment de l'annonce. (2 pts)\n4.3- Les vaccins du centre voyagent dans une glacière contenant 500 g de glace à 0 °C. Quelle quantité de chaleur cette glace peut-elle absorber avant d'avoir complètement fondu ? (1,5 pt)",
+ "questions": [
+  {
+   "start": "Énoncer le théorème de l'énergie cinétique.",
+   "skills": [
+    "p-energie-cinetique"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Faire l'inventaire des forces appliquées au wagonnet en",
+   "skills": [
+    "p-travail-signe"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer le travail du poids du wagonnet de A à B.",
+   "skills": [
+    "p-travail"
+   ],
+   "answer": "2,04×10^4 J"
+  },
+  {
+   "start": "Montrer que le wagonnet passe en B à une vitesse voisin",
+   "skills": [
+    "p-energie-cinetique",
+    "p-energie-mecanique"
+   ],
+   "answer": "12,8 m.s^-1"
+  },
+  {
+   "start": "Au-delà de B, il s'immobilise après avoir roulé sur 65",
+   "skills": [
+    "p-energie-cinetique",
+    "p-travail"
+   ],
+   "answer": "313 N"
+  },
+  {
+   "start": "Tracer sur papier millimétré la caractéristique intensi",
+   "skills": [
+    "e-generateur",
+    "z-pente"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Déterminer la force électromotrice E et la résistance i",
+   "skills": [
+    "e-generateur",
+    "z-pente"
+   ],
+   "answer": "E = 9,0 V ; r = 1,2 Ω"
+  },
+  {
+   "start": "La pile alimente à présent un conducteur ohmique de rés",
+   "skills": [
+    "e-generateur"
+   ],
+   "answer": "1,5 A"
+  },
+  {
+   "start": "Évaluer le rendement électrique de la pile dans ce mont",
+   "skills": [
+    "e-bilan-generateur",
+    "p-rendement"
+   ],
+   "answer": "80 %"
+  },
+  {
+   "start": "Quelle est la distance focale image de (L) ?",
+   "skills": [
+    "o-vergence"
+   ],
+   "answer": "12,5 cm"
+  },
+  {
+   "start": "Déterminer par le calcul la position de l'image A'B'.",
+   "skills": [
+    "o-lentille"
+   ],
+   "answer": "33,3 cm"
+  },
+  {
+   "start": "Quelle est la taille de cette image ? Est-elle droite o",
+   "skills": [
+    "o-lentille"
+   ],
+   "answer": "3,3 cm"
+  },
+  {
+   "start": "Construire l'image A'B' à une échelle convenable en uti",
+   "skills": [
+    "o-lentille"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Quelle masse d'eau l'infirmier doit-il porter à 96 °C ?",
+   "skills": [
+    "t-melange",
+    "t-calorimetrie"
+   ],
+   "answer": "4,05 kg"
+  },
+  {
+   "start": "Le bain sera-t-il prêt à temps ? On supposera que le ch",
+   "skills": [
+    "t-calorimetrie",
+    "p-puissance",
+    "p-rendement"
+   ],
+   "answer": "995 s"
+  },
+  {
+   "start": "Les vaccins du centre voyagent dans une glacière conten",
+   "skills": [
+    "t-latente"
+   ],
+   "answer": "1,67×10^5 J"
+  }
+ ],
+ "p2": [
+  null,
+  null,
+  "W(P) = 20 375 J",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  "f' ≈ 12,5 cm",
+  "OA' = 33,3 cm",
+  "A'B' = 3,33 cm, image renversée",
+  null,
+  null,
+  null,
+  null
+ ]
+}

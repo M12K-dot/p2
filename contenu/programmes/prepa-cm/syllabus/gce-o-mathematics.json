@@ -1,0 +1,55 @@
+{
+  "id": "gce-o-mathematics",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "MATH",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-ordinary-level", "gce-o-camgceb-subject-report-2023", "gce-o-570-mathematics-aims", "gce-o-camgceb-downloads"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Number and arithmetic",
+      "items": [
+        { "code": "GCE-O.MATH.NUM.1", "text": "Types of numbers, factors and multiples, LCM and HCF, laws of indices, standard form, significant figures and approximation", "topicCodes": ["GO.MATH.NUMBERS"] },
+        { "code": "GCE-O.MATH.NUM.2", "text": "Number bases: conversion between base ten and other bases, operations in a given base", "topicCodes": ["PG.MATH.BASES"] },
+        { "code": "GCE-O.MATH.NUM.3", "text": "Ratio, proportion and direct, inverse and joint variation", "topicCodes": ["PG.MATH.VARIATION"] },
+        { "code": "GCE-O.MATH.NUM.4", "text": "Percentages, profit and loss, discount, simple and compound interest, commission and taxes", "topicCodes": ["GO.MATH.PERCENT"] },
+        { "code": "GCE-O.MATH.NUM.5", "text": "Logarithms: laws of logarithms and their use in calculations", "topicCodes": ["PG.MATH.LOGS"] }
+      ]
+    },
+    {
+      "title": "Sets",
+      "items": [
+        { "code": "GCE-O.MATH.SETS.1", "text": "Set notation, subsets, union, intersection, complement; Venn diagrams with two or three sets and word problems", "topicCodes": ["GO.MATH.SETS"] }
+      ]
+    },
+    {
+      "title": "Algebra",
+      "items": [
+        { "code": "GCE-O.MATH.ALG.1", "text": "Algebraic expressions, factorisation, change of subject of a formula", "topicCodes": ["GO.MATH.ALGEBRA"] },
+        { "code": "GCE-O.MATH.ALG.2", "text": "Linear equations and simultaneous linear equations in two unknowns (substitution, elimination, graphical method) and word problems", "topicCodes": ["GO.MATH.ALGEBRA"] },
+        { "code": "GCE-O.MATH.ALG.3", "text": "Quadratic equations, linear inequalities and sequences", "topicCodes": ["GO.MATH.ALGEBRA"] }
+      ]
+    },
+    {
+      "title": "Geometry, mensuration and trigonometry",
+      "items": [
+        { "code": "GCE-O.MATH.GEO.1", "text": "Pythagoras' theorem, angle properties, circle theorems, trigonometric ratios, angles of elevation and depression, bearings", "topicCodes": ["GO.MATH.GEOM_TRIG"] },
+        { "code": "GCE-O.MATH.GEO.2", "text": "Perimeters and areas of plane figures, length of arc and area of sector", "topicCodes": ["PG.MATH.MENSURATION_2D"] },
+        { "code": "GCE-O.MATH.GEO.3", "text": "Volumes and surface areas of prisms, cylinders, cones, pyramids and spheres", "topicCodes": ["PG.MATH.MENSURATION_3D"] }
+      ]
+    },
+    {
+      "title": "Matrices, vectors and transformations",
+      "items": [
+        { "code": "GCE-O.MATH.MV.1", "text": "Matrix operations, determinant and inverse of a 2 × 2 matrix, vectors in two dimensions, transformations of the plane", "topicCodes": ["GO.MATH.MATRIX_VECT"] }
+      ]
+    },
+    {
+      "title": "Statistics and probability",
+      "items": [
+        { "code": "GCE-O.MATH.STAT.1", "text": "Collection and representation of data, mean, median, mode, cumulative frequency; simple probability", "topicCodes": ["GO.MATH.STATS_PROB"] }
+      ]
+    }
+  ]
+}

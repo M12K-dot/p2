@@ -1,0 +1,31 @@
+{
+  "id": "form3-4-physics",
+  "locale": "en",
+  "exams": ["FORM_3", "FORM_4"],
+  "subject": "PHY",
+  "level": "Form 3 - Form 4",
+  "sourceIds": ["form3-4-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Measurement",
+      "items": [
+        { "code": "F34.PHY.MEA.1", "text": "Physical quantities and SI units, measuring instruments, mass, volume and density", "topicCodes": ["GO.PHY.MEASURE"] }
+      ]
+    },
+    {
+      "title": "Mechanics",
+      "items": [
+        { "code": "F34.PHY.MEC.1", "text": "Pressure in solids, pressure in liquids and atmospheric pressure", "topicCodes": ["PG.PHY.PRESSURE"] },
+        { "code": "F34.PHY.MEC.2", "text": "Forces, moments, work, energy and power", "topicCodes": ["GO.PHY.FORCES_ENERGY"] }
+      ]
+    },
+    {
+      "title": "Electricity and sound",
+      "items": [
+        { "code": "F34.PHY.ELE.1", "text": "Static electricity, simple circuits, current and potential difference", "topicCodes": ["GO.PHY.ELEC"] },
+        { "code": "F34.PHY.SOU.1", "text": "Production and propagation of sound, echoes", "topicCodes": ["PG.PHY.SOUND"] }
+      ]
+    }
+  ]
+}

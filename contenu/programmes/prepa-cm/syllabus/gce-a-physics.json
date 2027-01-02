@@ -1,0 +1,33 @@
+{
+  "id": "gce-a-physics",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "PHY",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Measurement and thermal physics",
+      "items": [
+        { "code": "GCE-A.PHY.MEA.1", "text": "Physical quantities, SI units and dimensional analysis", "topicCodes": ["GA.PHY.DIMENSIONS"] },
+        { "code": "GCE-A.PHY.THE.1", "text": "Thermometry and calorimetry", "topicCodes": ["GA.PHY.THERMAL"] },
+        { "code": "GCE-A.PHY.THE.2", "text": "Ideal gases and the kinetic theory", "topicCodes": ["GA.PHY.GASES"] }
+      ]
+    },
+    {
+      "title": "Fields and electricity",
+      "items": [
+        { "code": "GCE-A.PHY.FLD.1", "text": "Electrostatics: Coulomb's law, electric field strength, field lines, uniform fields between parallel plates", "topicCodes": ["GA.PHY.ELECTROSTATICS"] },
+        { "code": "GCE-A.PHY.ELE.1", "text": "D.C. circuits: e.m.f., internal resistance, Kirchhoff's laws", "topicCodes": ["GA.PHY.CIRCUITS"] },
+        { "code": "GCE-A.PHY.ELE.2", "text": "Alternating currents and RLC circuits", "topicCodes": ["GA.PHY.AC_RLC"] }
+      ]
+    },
+    {
+      "title": "Modern physics",
+      "items": [
+        { "code": "GCE-A.PHY.MOD.1", "text": "Photoelectric effect, photons and the quantum nature of light", "topicCodes": ["GA.PHY.PHOTOELECTRIC"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "bac-pc-physique",
+  "locale": "fr",
+  "exams": ["PROBATOIRE_C", "PROBATOIRE_D", "PROBATOIRE_E", "BAC_C", "BAC_D", "BAC_E"],
+  "subject": "PHY",
+  "level": "Seconde C à Terminale C, D, E",
+  "sourceIds": ["bac-pc-minesec-physique-2nde-c", "bac-pc-minesec-portail"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Seconde C — modules du projet de programme MINESEC",
+      "items": [
+        { "code": "BAC-PC.PHY.2.MESURES", "text": "Mesures et incertitudes : grandeurs, unités SI, chiffres significatifs, incertitude d'une mesure.", "topicCodes": ["PF.PHY.MESURES"] },
+        { "code": "BAC-PC.PHY.2.MOUVEMENT", "text": "Mouvements et interactions mécaniques : référentiel, trajectoire, vitesse, forces, poids, équilibre d'un solide.", "topicCodes": ["FX.PHY.MOUVEMENT", "FX.PHY.FORCES", "PHY.CINEMATIQUE", "PF.PHY.MOMENT"] },
+        { "code": "BAC-PC.PHY.2.LUMIERE", "text": "Propagation rectiligne de la lumière : sources, faisceaux, ombres, réflexion et réfraction.", "topicCodes": ["PHY.OPTIQUE"] },
+        { "code": "BAC-PC.PHY.2.ELECTRONIQUE", "text": "Résistors, diodes, transistors bipolaires et portes logiques.", "topicCodes": ["FX.PHY.DIPOLES", "PF.PHY.TRANSISTOR", "PF.PHY.PORTES_LOGIQUES"] }
+      ]
+    },
+    {
+      "title": "Première C, D, E — énergie, champs et électricité (reconstitué)",
+      "items": [
+        { "code": "BAC-PC.PHY.1.ENERGIE", "text": "Travail d'une force, puissance, énergie cinétique, énergie potentielle et énergie mécanique.", "topicCodes": ["PHY.ENERGIE"] },
+        { "code": "BAC-PC.PHY.1.QDM", "text": "Quantité de mouvement, conservation et chocs.", "topicCodes": ["PF.PHY.QDM_CHOCS"] },
+        { "code": "BAC-PC.PHY.1.CALORIMETRIE", "text": "Calorimétrie : quantité de chaleur, capacité thermique, changements d'état.", "topicCodes": ["FS.PHY.CALORIMETRIE"] },
+        { "code": "BAC-PC.PHY.1.CHAMP_ELEC", "text": "Champ et potentiel électrostatiques ; travail de la force électrique.", "topicCodes": ["FS.PHY.CHAMP_ELEC"] },
+        { "code": "BAC-PC.PHY.1.CHAMP_MAG", "text": "Champ magnétique ; force de Laplace.", "topicCodes": ["FS.PHY.CHAMP_MAG"] },
+        { "code": "BAC-PC.PHY.1.INDUCTION", "text": "Induction électromagnétique et auto-induction.", "topicCodes": ["FS.PHY.INDUCTION"] },
+        { "code": "BAC-PC.PHY.1.GENERATEURS", "text": "Générateurs et récepteurs ; point de fonctionnement d'un circuit.", "topicCodes": ["PF.PHY.GENERATEURS"] },
+        { "code": "BAC-PC.PHY.1.OPTIQUE", "text": "Lentilles minces, instruments d'optique, spectres lumineux.", "topicCodes": ["FX.PHY.LENTILLES", "PF.PHY.INSTRUMENTS", "PF.PHY.SPECTRES"] }
+      ]
+    },
+    {
+      "title": "Terminale C, D, E — mécanique (reconstitué)",
+      "items": [
+        { "code": "BAC-PC.PHY.T.NEWTON", "text": "Lois de Newton : référentiel galiléen, principe d'inertie, théorème du centre d'inertie, principe des actions réciproques.", "topicCodes": ["PHY.MECANIQUE"] },
+        { "code": "BAC-PC.PHY.T.PESANTEUR", "text": "Mouvements dans le champ de pesanteur uniforme : chute libre, projectile, équations horaires et trajectoire.", "topicCodes": ["PHY.MECANIQUE"] },
+        { "code": "BAC-PC.PHY.T.PARTICULES", "text": "Mouvement d'une particule chargée dans un champ électrique uniforme ou un champ magnétique uniforme.", "topicCodes": ["FS.PHY.CHAMP_ELEC", "FS.PHY.CHAMP_MAG"] },
+        { "code": "BAC-PC.PHY.T.GRAVITATION", "text": "Gravitation universelle et mouvement des satellites.", "topicCodes": ["FS.PHY.GRAVITATION"] },
+        { "code": "BAC-PC.PHY.T.OSC_MECA", "text": "Oscillateurs mécaniques : pendule élastique, pendule simple, période propre, énergie.", "topicCodes": ["FS.PHY.OSC_MECA"] }
+      ]
+    },
+    {
+      "title": "Terminale C, D, E — électricité, ondes et physique moderne (reconstitué)",
+      "items": [
+        { "code": "BAC-PC.PHY.T.RC", "text": "Condensateur et dipôle RC : charge, décharge, constante de temps, énergie stockée.", "topicCodes": ["PHY.ELECTRICITE"] },
+        { "code": "BAC-PC.PHY.T.LC", "text": "Dipôle RL, oscillations électriques libres dans un circuit LC.", "topicCodes": ["PHY.ELECTRICITE", "FS.PHY.INDUCTION"] },
+        { "code": "BAC-PC.PHY.T.RLC", "text": "Tension sinusoïdale, impédance, circuit RLC série en régime forcé, résonance.", "topicCodes": ["FS.PHY.ALTERNATIF"] },
+        { "code": "BAC-PC.PHY.T.ONDES", "text": "Ondes mécaniques progressives, interférences, nature ondulatoire de la lumière.", "topicCodes": ["FS.PHY.ONDES"] },
+        { "code": "BAC-PC.PHY.T.PHOTON", "text": "Effet photoélectrique, photon, niveaux d'énergie de l'atome.", "topicCodes": ["FS.PHY.PHOTON"] },
+        { "code": "BAC-PC.PHY.T.NUCLEAIRE", "text": "Radioactivité, loi de décroissance, réactions nucléaires.", "topicCodes": ["PHY.NUCLEAIRE", "PF.PHY.FISSION_FUSION"] }
+      ]
+    },
+    {
+      "title": "Terminale C, D, E — capteurs, effets Doppler et Compton, radioprotection (reconstitué, à vérifier sur le programme officiel)",
+      "items": [
+        { "code": "BAC-PC.PHY.T.CAPTEURS", "text": "Dipôles commandés et capteurs : thermistance CTN, photorésistance LDR, transistor en commutation.", "topicCodes": ["PF.PHY.CAPTEURS"] },
+        { "code": "BAC-PC.PHY.T.DOPPLER", "text": "Effet Doppler : variation de la fréquence perçue par un récepteur en mouvement relatif par rapport à la source.", "topicCodes": ["PF.PHY.DOPPLER"] },
+        { "code": "BAC-PC.PHY.T.COMPTON", "text": "Effet Compton : diffusion d'un photon par un électron, conservation de l'énergie et de la quantité de mouvement.", "topicCodes": ["PF.PHY.COMPTON"] },
+        { "code": "BAC-PC.PHY.T.RADIOPROTECTION", "text": "Radioprotection : dose absorbée, dose équivalente, effets biologiques des rayonnements, moyens de protection.", "topicCodes": ["PF.PHY.RADIOPROTECTION"] }
+      ]
+    }
+  ]
+}

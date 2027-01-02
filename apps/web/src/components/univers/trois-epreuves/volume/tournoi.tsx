@@ -1,0 +1,16 @@
+import type { TournoiView } from "@p2/pedagogy/client";
+import type { Ecrit, ModeVolume } from "./modes";
+
+const monde = (c: Ecrit) => c.v.world as TournoiView, prep = (c: Ecrit) => monde(c).phase === "prep", lecon = (c: Ecrit, i: number) => { const f = monde(c).fields[i]!; return f.subject ? c.lecon(f) : "?"; }, court = (c: Ecrit, i: number) => { const f = monde(c).fields[i]!; return f.subject ? c.sujet(f.subject) : "?"; }, rien = (nom: string) => ({ nom: "", long: nom, ouvert: false, choix: null }), num = (x: unknown) => (typeof x === "number" ? x : null);
+/** Avant le duel : moi, les trois mannequins, l'autre, le coussin. Pendant : le poing, le bouclier, ses trois domaines, les miens. */
+export const tournoi: ModeVolume = {
+  geste: "glisser", sonGeste: "pose",
+  points: (c) => { const w = monde(c), a = c.t.act, k = c.t.volume.tournoi, d = c.d ?? {}; if (prep(c)) return [rien(k.me), ...w.fields.map((_, i) => ({ nom: court(c, i), long: `${a.train}, ${lecon(c, i)}`, ouvert: true, choix: { entraine: i } })), { nom: k.spy, long: `${a.spyFoe}. ${a.spyFoeHint}`, ouvert: w.foe !== null, choix: { observe: true } }, { nom: k.rest, long: `${a.breathe}. ${a.breatheHint}`, ouvert: true, choix: { souffle: true } }];
+    return [rien(k.fist), rien(k.shield), ...w.fields.map((_, i) => ({ nom: court(c, i), long: `${a.attack} ${lecon(c, i)}${w.me?.trained === i ? `. ${a.trained}` : ""}`, ouvert: true, choix: { ...d, at: i } })), ...w.fields.map((_, i) => ({ nom: court(c, i), long: `${a.guardOn} ${lecon(c, i)}`, ouvert: true, choix: { ...d, garde: i } }))]; },
+  choisi: (c) => { const a = c.t.act, k = c.t.volume.tournoi, d = c.d, w = monde(c); if (!d) return null; if (prep(c)) { const i = num(d.entraine); return i !== null ? { titre: a.train, sous: lecon(c, i), note: a.trainHint } : d.observe ? { titre: a.spyFoe, note: a.spyFoeHint } : d.souffle ? { titre: a.breathe, note: a.breatheHint } : null; }
+    const at = num(d.at), g = num(d.garde); if (at === null && g === null) return null; return { titre: at === null ? k.nowFist : g === null ? k.nowShield : k.ready, sous: at === null ? undefined : `${a.attack} ${lecon(c, at)}`, note: [g === null ? "" : `${a.guardOn}${c.t.colon}${court(c, g)}.`, at !== null && w.me?.trained === at ? a.trainHint : ""].filter(Boolean).join(" ") || undefined }; },
+  appel: (c) => (prep(c) ? c.t.volume.tournoi.before : c.t.volume.tournoi.pick), invite: (c) => { const k = c.t.volume.tournoi, a = c.t.act, w = monde(c); return [prep(c) ? (c.souris ? k.beforeMouse : k.beforeHint) : c.souris ? k.hintMouse : k.hint, w.spied && !prep(c) ? [w.spied.trained !== null ? a.foeTrained(court(c, w.spied.trained)) : "", w.spied.lastGuard !== null ? a.foeGuard(court(c, w.spied.lastGuard)) : ""].filter(Boolean).join(" ") : w.alone ? a.master : ""].filter(Boolean).join(" "); },
+  prete: (c, d) => prep(c) || (num(d?.at) !== null && num(d?.garde) !== null),
+  bouton: (c) => (prep(c) ? (c.d?.observe ? c.t.act.spyFoe : c.d?.souffle ? c.t.act.breathe : c.t.act.train) : c.t.volume.tournoi.go),
+  dire: (x, c) => { const k = c.t.volume.tournoi, n = x.n ?? 0; return x.sorte === "touche" ? k.hit(n) : x.sorte === "bloque" ? k.blocked(n) : (k.say as Record<string, string>)[x.sorte]; },
+};

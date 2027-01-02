@@ -1,0 +1,35 @@
+{
+  "id": "concours-sci-physique",
+  "locale": "fr",
+  "exams": ["ENSP", "ENS_SCIENCES", "ENSET", "ENSTP", "ENSPT", "ENSAI", "FMSB"],
+  "subject": "PHY",
+  "level": "Bachelier C, D, E (concours d'entrée post-BAC)",
+  "sourceIds": ["concours-sci-kamerpower-enspy", "concours-sci-minesup-fmsb-2021", "concours-sci-minesup-ens-yde-2022"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Mécanique (reconstitué à partir du programme de Terminale, niveau concours)",
+      "items": [
+        { "code": "CONC-SCI.PHY.DIMENSIONS", "text": "Analyse dimensionnelle et contrôle d'homogénéité des résultats.", "topicCodes": ["CS.PHY.MECA_QCM"] },
+        { "code": "CONC-SCI.PHY.CINEMATIQUE", "text": "Mouvements rectilignes et paraboliques ; formules de la portée et de la flèche.", "topicCodes": ["CS.PHY.MECA_QCM", "PHY.MECANIQUE"] },
+        { "code": "CONC-SCI.PHY.ENERGIE", "text": "Théorème de l'énergie cinétique, conservation de l'énergie mécanique, plan incliné.", "topicCodes": ["CS.PHY.MECA_QCM", "PHY.MECANIQUE"] },
+        { "code": "CONC-SCI.PHY.OSC_GRAV", "text": "Oscillateurs mécaniques, gravitation et satellites.", "topicCodes": ["FS.PHY.OSC_MECA", "FS.PHY.GRAVITATION"] }
+      ]
+    },
+    {
+      "title": "Électricité et magnétisme (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.PHY.ELEC", "text": "Circuits RC, RL, LC, RLC ; champs électrique et magnétique ; induction.", "topicCodes": ["CS.PHY.ELEC_QCM", "PHY.ELECTRICITE", "FS.PHY.INDUCTION"] }
+      ]
+    },
+    {
+      "title": "Physique moderne et ondes (reconstitué)",
+      "items": [
+        { "code": "CONC-SCI.PHY.RADIO", "text": "Radioactivité : lois de conservation, décroissance, demi-vie, activité, énergie de liaison ; rayons X.", "topicCodes": ["CS.PHY.RADIO_RX"] },
+        { "code": "CONC-SCI.PHY.PHOTON", "text": "Ondes, photon, effet photoélectrique, niveaux d'énergie.", "topicCodes": ["CS.PHY.ONDES_PHOTON", "FS.PHY.PHOTON"] },
+        { "code": "CONC-SCI.PHY.OPTIQUE", "text": "Optique géométrique et œil (concours de médecine).", "topicCodes": ["CS.PHY.OPTIQUE_OEIL"] },
+        { "code": "CONC-SCI.PHY.FLUIDES", "text": "Fluides et chaleur.", "topicCodes": ["CS.PHY.FLUIDES_THERMO"] }
+      ]
+    }
+  ]
+}

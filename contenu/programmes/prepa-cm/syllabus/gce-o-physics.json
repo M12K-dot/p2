@@ -1,0 +1,49 @@
+{
+  "id": "gce-o-physics",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "PHY",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-ordinary-level", "gce-o-camgceb-subject-report-2023", "gce-o-camgceb-downloads"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Measurement and mechanics",
+      "items": [
+        { "code": "GCE-O.PHY.MEC.1", "text": "Physical quantities, SI units, measuring instruments and density", "topicCodes": ["GO.PHY.MEASURE"] },
+        { "code": "GCE-O.PHY.MEC.2", "text": "Motion, Newton's laws and momentum", "topicCodes": ["GO.PHY.MOTION"] },
+        { "code": "GCE-O.PHY.MEC.3", "text": "Moments, Hooke's law, work, energy, power and efficiency", "topicCodes": ["GO.PHY.FORCES_ENERGY"] },
+        { "code": "GCE-O.PHY.MEC.4", "text": "Pressure in solids, liquids and gases", "topicCodes": ["PG.PHY.PRESSURE"] }
+      ]
+    },
+    {
+      "title": "Thermal physics",
+      "items": [
+        { "code": "GCE-O.PHY.THE.1", "text": "Temperature and thermometers, specific heat capacity, specific latent heat and heat transfer", "topicCodes": ["GO.PHY.THERMAL"] },
+        { "code": "GCE-O.PHY.THE.2", "text": "The gas laws", "topicCodes": ["PG.PHY.GAS_LAWS"] }
+      ]
+    },
+    {
+      "title": "Waves, light and sound",
+      "items": [
+        { "code": "GCE-O.PHY.WAV.1", "text": "Wave properties, reflection, refraction, total internal reflection and the electromagnetic spectrum", "topicCodes": ["GO.PHY.WAVES"] },
+        { "code": "GCE-O.PHY.WAV.2", "text": "Thin lenses and ray diagrams", "topicCodes": ["PG.PHY.LENSES"] },
+        { "code": "GCE-O.PHY.WAV.3", "text": "Sound: speed, echoes, pitch and loudness", "topicCodes": ["PG.PHY.SOUND"] }
+      ]
+    },
+    {
+      "title": "Electricity and magnetism",
+      "items": [
+        { "code": "GCE-O.PHY.ELE.1", "text": "Static electricity, current, potential difference, e.m.f., resistance and Ohm's law", "topicCodes": ["GO.PHY.ELEC"] },
+        { "code": "GCE-O.PHY.ELE.2", "text": "Series and parallel circuits, electrical energy and power, cost of electricity", "topicCodes": ["GO.PHY.ELEC"] },
+        { "code": "GCE-O.PHY.ELE.3", "text": "Magnetism, electromagnets, electromagnetic induction and transformers", "topicCodes": ["GO.PHY.MAGNET"] }
+      ]
+    },
+    {
+      "title": "Atomic physics",
+      "items": [
+        { "code": "GCE-O.PHY.ATO.1", "text": "Radioactivity, half-life, conductors and semiconductors", "topicCodes": ["GO.PHY.ATOMIC"] }
+      ]
+    }
+  ]
+}

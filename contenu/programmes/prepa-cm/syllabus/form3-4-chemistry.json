@@ -1,0 +1,25 @@
+{
+  "id": "form3-4-chemistry",
+  "locale": "en",
+  "exams": ["FORM_3", "FORM_4"],
+  "subject": "CHI",
+  "level": "Form 3 - Form 4",
+  "sourceIds": ["form3-4-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Atoms and the periodic table",
+      "items": [
+        { "code": "F34.CHEM.ATO.1", "text": "Protons, neutrons and electrons, atomic number, mass number, isotopes and electron configuration", "topicCodes": ["GO.CHEM.ATOMS"] },
+        { "code": "F34.CHEM.ATO.2", "text": "Arrangement of elements in groups and periods", "topicCodes": ["PG.CHEM.PERIODIC"] }
+      ]
+    },
+    {
+      "title": "Bonding and reactions",
+      "items": [
+        { "code": "F34.CHEM.BON.1", "text": "Ionic and covalent bonding, writing chemical formulae", "topicCodes": ["GO.CHEM.BONDING"] },
+        { "code": "F34.CHEM.ACI.1", "text": "Acids, bases and indicators", "topicCodes": ["GO.CHEM.ACIDS"] }
+      ]
+    }
+  ]
+}

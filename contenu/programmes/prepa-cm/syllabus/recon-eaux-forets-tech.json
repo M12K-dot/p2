@@ -1,0 +1,27 @@
+{
+  "id": "recon-eaux-forets-tech",
+  "locale": "fr",
+  "exams": [
+    "EAUX_FORETS"
+  ],
+  "subject": "TECH",
+  "level": "Concours Eaux et Forêts (post-BAC)",
+  "sourceIds": [
+    "recon-eaux-forets"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Technologie : exploitation forestière",
+      "items": [
+        {
+          "code": "REC.CX.TECH.EXPLOITATION_FORESTIERE",
+          "text": "Inventaire d'exploitation, abattage, volume d'une grume (formule de Huber), rendement.",
+          "topicCodes": [
+            "CX.TECH.EXPLOITATION_FORESTIERE"
+          ]
+        }
+      ]
+    }
+  ]
+}

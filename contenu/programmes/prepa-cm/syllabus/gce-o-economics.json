@@ -1,0 +1,29 @@
+{
+  "id": "gce-o-economics",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "ECO",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-subject-report-2023", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Basic economic ideas and the market",
+      "items": [
+        { "code": "GCE-O.ECO.BAS.1", "text": "Scarcity, choice, opportunity cost and the basic economic questions", "topicCodes": ["GO.ECO.BASICS"] },
+        { "code": "GCE-O.ECO.MKT.1", "text": "Demand, supply and market equilibrium", "topicCodes": ["GO.ECO.DEMAND_SUPPLY"] },
+        { "code": "GCE-O.ECO.MKT.2", "text": "Price elasticity of demand and supply", "topicCodes": ["GO.ECO.ELASTICITY"] },
+        { "code": "GCE-O.ECO.MKT.3", "text": "Costs of production and the firm", "topicCodes": ["GO.ECO.COSTS"] }
+      ]
+    },
+    {
+      "title": "Money, trade and the economy of Cameroon",
+      "items": [
+        { "code": "GCE-O.ECO.MON.1", "text": "Money, banking and the financial system", "topicCodes": ["GO.ECO.MONEY_BANK"] },
+        { "code": "GCE-O.ECO.MON.2", "text": "Public finance: taxation and government spending", "topicCodes": ["GO.ECO.PUBLIC_FIN"] },
+        { "code": "GCE-O.ECO.TRD.1", "text": "International trade and the balance of payments", "topicCodes": ["GO.ECO.TRADE"] },
+        { "code": "GCE-O.ECO.POP.1", "text": "Population, labour and development in Cameroon", "topicCodes": ["GO.ECO.POPULATION"] }
+      ]
+    }
+  ]
+}

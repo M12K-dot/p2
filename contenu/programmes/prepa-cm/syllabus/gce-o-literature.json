@@ -1,0 +1,26 @@
+{
+  "id": "gce-o-literature",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "LIT",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-subject-report-2023", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Literary appreciation",
+      "items": [
+        { "code": "GCE-O.LIT.APP.1", "text": "Figures of speech and poetic devices: simile, metaphor, personification, imagery, sound devices", "topicCodes": ["GO.LIT.DEVICES"] },
+        { "code": "GCE-O.LIT.APP.2", "text": "Unseen poetry: theme, tone, structure and effect", "topicCodes": ["GO.LIT.POETRY"] }
+      ]
+    },
+    {
+      "title": "Set texts",
+      "items": [
+        { "code": "GCE-O.LIT.SET.1", "text": "Prose: character, plot, setting and theme", "topicCodes": ["GO.LIT.PROSE"] },
+        { "code": "GCE-O.LIT.SET.2", "text": "Drama: dramatic techniques and conflict", "topicCodes": ["GO.LIT.DRAMA"] },
+        { "code": "GCE-O.LIT.SET.3", "text": "Shakespeare: Macbeth", "topicCodes": ["GO.LIT.MACBETH"] }
+      ]
+    }
+  ]
+}

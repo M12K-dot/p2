@@ -1,0 +1,26 @@
+{
+  "id": "gce-o-computer-science",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "CS",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-subject-report-2023", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Data representation and logic",
+      "items": [
+        { "code": "GCE-O.CS.NUM.1", "text": "Number systems: binary, denary and hexadecimal, and conversions between them", "topicCodes": ["GO.CS.NUMBERS"] },
+        { "code": "GCE-O.CS.LOG.1", "text": "Logic gates and truth tables", "topicCodes": ["GO.CS.LOGIC"] }
+      ]
+    },
+    {
+      "title": "Systems and algorithms",
+      "items": [
+        { "code": "GCE-O.CS.HW.1", "text": "Computer hardware: input, processing, storage and output", "topicCodes": ["GO.CS.HARDWARE"] },
+        { "code": "GCE-O.CS.SYS.1", "text": "Operating systems and application software", "topicCodes": ["GO.CS.SYSTEMS"] },
+        { "code": "GCE-O.CS.ALG.1", "text": "Algorithms, flowcharts and pseudocode", "topicCodes": ["GO.CS.ALGO"] }
+      ]
+    }
+  ]
+}

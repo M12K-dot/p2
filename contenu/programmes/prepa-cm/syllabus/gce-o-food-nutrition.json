@@ -1,0 +1,57 @@
+{
+  "id": "gce-o-food-nutrition",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4",
+    "FORM_3"
+  ],
+  "subject": "NUTR",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Food and health",
+      "items": [
+        {
+          "code": "GCE-O.NUT.FOO.1",
+          "text": "Nutrients and their functions",
+          "topicCodes": [
+            "GO.NUTR.NUTRIENTS"
+          ]
+        },
+        {
+          "code": "GCE-O.NUT.FOO.2",
+          "text": "Malnutrition and deficiency diseases",
+          "topicCodes": [
+            "GO.NUTR.MALNUTRITION"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Food preparation",
+      "items": [
+        {
+          "code": "GCE-O.NUT.PRE.1",
+          "text": "Cooking methods, energy saving and meal planning",
+          "topicCodes": [
+            "GO.NUTR.COOKING"
+          ]
+        },
+        {
+          "code": "GCE-O.NUT.PRE.2",
+          "text": "Food hygiene and preservation",
+          "topicCodes": [
+            "GO.NUTR.HYGIENE"
+          ]
+        }
+      ]
+    }
+  ]
+}

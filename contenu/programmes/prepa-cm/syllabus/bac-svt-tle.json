@@ -1,0 +1,69 @@
+{
+  "id": "bac-svt-tle",
+  "locale": "fr",
+  "exams": ["BAC_D", "PROBATOIRE_D", "CL_TLE", "CL_1ERE", "CL_2NDE"],
+  "subject": "SVT",
+  "level": "Seconde, Première et Terminale D",
+  "sourceIds": ["bac-svt-minesec-prog-2nde", "bac-svt-minesec-sous-systeme-francophone", "bac-svt-dres-sud-bac-d-2026", "bac-svt-dres-sud-proba-c-2026", "bac-svt-kuate-cours-1ere-d"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Seconde : la cellule, unité du vivant",
+      "items": [
+        { "code": "BAC-SVT.2NDE.CELLULE", "text": "Observer et décrire la cellule animale et végétale ; organites et membrane plasmique", "topicCodes": ["SVT.CELLULE", "FX.SVT.MICROSCOPE"] },
+        { "code": "BAC-SVT.2NDE.ECHANGES", "text": "Échanges entre la cellule et son milieu : diffusion, osmose, transport actif", "topicCodes": ["FX.SVT.OSMOSE"] },
+        { "code": "BAC-SVT.2NDE.MITOSE", "text": "Division cellulaire : la mitose et la conservation du caryotype", "topicCodes": ["FX.SVT.MITOSE"] }
+      ]
+    },
+    {
+      "title": "Première D : identité biologique et défense de l'organisme",
+      "items": [
+        { "code": "BAC-SVT.1ERE.SOI", "text": "Soi et non-soi : marqueurs du soi (CMH, groupes sanguins), greffes et rejets", "topicCodes": ["SVT.IMMUNO"] },
+        { "code": "BAC-SVT.1ERE.IMMUNITE", "text": "Réponses immunitaires non spécifique et spécifiques (humorale et cellulaire) ; vaccination et sérothérapie", "topicCodes": ["SVT.IMMUNO", "FX.SVT.C_IMMUNITE"] },
+        { "code": "BAC-SVT.1ERE.VIH", "text": "Dysfonctionnements du système immunitaire : cycle du VIH et sida, maladies tropicales", "topicCodes": ["SVT.IMMUNO", "FS.SVT.MICROBIO"] }
+      ]
+    },
+    {
+      "title": "Première D : énergie et métabolisme",
+      "items": [
+        { "code": "BAC-SVT.1ERE.RESPIRATION", "text": "Respiration cellulaire : glycolyse, cycle de Krebs, chaîne respiratoire, bilan énergétique", "topicCodes": ["FS.SVT.RESPI_FERM"] },
+        { "code": "BAC-SVT.1ERE.FERMENTATION", "text": "Fermentations alcoolique et lactique ; rendement comparé ; applications (bâton de manioc, vin de palme)", "topicCodes": ["FS.SVT.RESPI_FERM", "PF.SVT.BIOTECH_ALIM"] }
+      ]
+    },
+    {
+      "title": "Première D : la Terre, planète active",
+      "items": [
+        { "code": "BAC-SVT.1ERE.GLOBE", "text": "Structure du globe terrestre : croûte, manteau, noyau ; lithosphère et asthénosphère", "topicCodes": ["FS.SVT.TECTONIQUE"] },
+        { "code": "BAC-SVT.1ERE.TECTONIQUE", "text": "Tectonique des plaques : dorsales, subduction, volcanisme et séismes ; la Ligne du Cameroun", "topicCodes": ["FS.SVT.TECTONIQUE", "PF.SVT.CATASTROPHES"] }
+      ]
+    },
+    {
+      "title": "Terminale D : reproduction et hérédité",
+      "items": [
+        { "code": "BAC-SVT.TLE.MEIOSE", "text": "Méiose et fécondation : évolution de la quantité d'ADN, brassages interchromosomique et intrachromosomique", "topicCodes": ["PF.SVT.MEIOSE"] },
+        { "code": "BAC-SVT.TLE.MONOHYBRIDISME", "text": "Transmission d'un caractère : monohybridisme, dominance, codominance, croisement-test ; drépanocytose", "topicCodes": ["SVT.GENETIQUE"] },
+        { "code": "BAC-SVT.TLE.DIHYBRIDISME", "text": "Transmission de deux caractères : gènes indépendants et gènes liés, recombinaison", "topicCodes": ["SVT.GENETIQUE"] },
+        { "code": "BAC-SVT.TLE.HEREDITE_HUMAINE", "text": "Hérédité humaine : analyse de pedigrees, groupes sanguins ABO et Rhésus, hérédité liée au sexe, diagnostic prénatal", "topicCodes": ["FX.SVT.C_GROUPES_SANGUINS", "SVT.GENETIQUE"] },
+        { "code": "BAC-SVT.TLE.REPRO_HORM", "text": "Régulation hormonale de la reproduction : cycles ovarien et utérin, folliculogenèse, axe hypothalamo-hypophysaire, contraception", "topicCodes": ["FS.SVT.REPRO_HORM"] }
+      ]
+    },
+    {
+      "title": "Terminale D : communication nerveuse et hormonale",
+      "items": [
+        { "code": "BAC-SVT.TLE.NEURONE", "text": "Le neurone : potentiel de repos, potentiel d'action, propagation du message nerveux", "topicCodes": ["SVT.NERF"] },
+        { "code": "BAC-SVT.TLE.SYNAPSE", "text": "Transmission synaptique et intégration ; effets de drogues et de toxiques", "topicCodes": ["SVT.NERF"] },
+        { "code": "BAC-SVT.TLE.GLYCEMIE", "text": "Régulation de la glycémie : insuline, glucagon et diabètes", "topicCodes": ["FS.SVT.GLYCEMIE"] }
+      ]
+    },
+    {
+      "title": "Terminale D : génie génétique, évolution, environnement et santé (reconstitué, à vérifier sur le programme officiel)",
+      "items": [
+        { "code": "BAC-SVT.TLE.GENIE_GEN", "text": "Génie génétique : ADN recombinant, OGM, enzymes de restriction, applications et enjeux éthiques", "topicCodes": ["FS.SVT.GENIE_GEN"] },
+        { "code": "BAC-SVT.TLE.EVOLUTION", "text": "Évolution : origine de la Terre et de la vie, mécanismes de la spéciation, lignée humaine", "topicCodes": ["PF.SVT.EVOLUTION"] },
+        { "code": "BAC-SVT.TLE.SECOURISME", "text": "Paramètres physiologiques (pouls, tension, température, fréquence respiratoire) et gestes de premiers secours", "topicCodes": ["PF.SVT.SECOURISME"] },
+        { "code": "BAC-SVT.TLE.BIOTECH_ALIM", "text": "Biotechnologies alimentaires, lutte biologique et valorisation des déchets", "topicCodes": ["PF.SVT.BIOTECH_ALIM"] },
+        { "code": "BAC-SVT.TLE.CATASTROPHES", "text": "Catastrophes naturelles, risques et énergies renouvelables", "topicCodes": ["PF.SVT.CATASTROPHES"] }
+      ]
+    }
+  ]
+}

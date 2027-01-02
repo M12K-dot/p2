@@ -1,0 +1,63 @@
+{
+  "id": "bac-hg-ecm-ecm",
+  "locale": "fr",
+  "exams": [
+    "PROBATOIRE_A",
+    "PROBATOIRE_C",
+    "PROBATOIRE_D",
+    "BAC_A",
+    "BAC_C",
+    "BAC_D",
+    "CL_1ERE",
+    "CL_TLE"
+  ],
+  "subject": "ECM",
+  "level": "Terminale",
+  "sourceIds": [
+    "bac-hg-ecm-liste-manuels-2025-2026",
+    "bac-hg-ecm-camer-manuels-nationalistes",
+    "bac-hg-ecm-dicames-decolonisation-tle",
+    "bac-hg-ecm-scribd-ecm-terminale"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Terminale, éducation à la citoyenneté et à la morale : le Cameroun dans les relations internationales",
+      "items": [
+        {
+          "code": "BAC-HG.TLE.ECM_ORG_INTERNATIONALES",
+          "text": "Le Cameroun et les organisations internationales et régionales (ONU, UA, CEMAC, Commonwealth, Francophonie) ; règlement pacifique des différends",
+          "topicCodes": [
+            "FH.ECM.ORG_INTERNATIONALES"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Terminale, ECM : institutions, citoyenneté et environnement (reconstitué d'après le référentiel de notions, à confirmer)",
+      "items": [
+        {
+          "code": "BAC-HG.TLE.ECM_DECENTRALISATION",
+          "text": "La décentralisation : collectivités territoriales décentralisées (régions, communes), compétences transférées, contrôle de l'État",
+          "topicCodes": [
+            "FH.ECM.DECENTRALISATION"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.ECM_ENVIRONNEMENT",
+          "text": "Environnement et développement durable : enjeux, menaces, protection et responsabilité du citoyen",
+          "topicCodes": [
+            "FH.ECM.ENVIRONNEMENT"
+          ]
+        },
+        {
+          "code": "BAC-HG.TLE.ECM_MEDIAS",
+          "text": "Les médias et la liberté de la presse : rôle, droits, limites et responsabilité",
+          "topicCodes": [
+            "FH.ECM.MEDIAS"
+          ]
+        }
+      ]
+    }
+  ]
+}

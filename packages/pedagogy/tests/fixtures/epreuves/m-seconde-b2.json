@@ -1,0 +1,157 @@
+{
+ "id": "m-seconde-b2",
+ "subject": "MATH",
+ "curriculum": "CM-FR",
+ "level": "SECONDE",
+ "track": "C",
+ "lang": "fr",
+ "text": "MINISTÈRE DES ENSEIGNEMENTS SECONDAIRES\nCOLLÈGE POLYVALENT LES FLAMBEAUX DE SANGMÉLIMA\nÉpreuve de Mathématiques – Seconde C – 5e évaluation – Durée : 3 h – Coef : 5\n\nEXERCICE 1 : 4 points\nLes questions sont indépendantes.\n1. Résoudre dans ℝ l'équation |2x − 5| = 3. [1 pt]\n2. Résoudre dans ℝ l'inéquation |x + 1| ≤ 4 et donner l'ensemble des solutions sous forme d'intervalle. [1 pt]\n3. Écrire le nombre 6/(3 − √3) sans radical au dénominateur. [1 pt]\n4. Soit α un réel de l'intervalle ]π/2 ; π[ tel que sin α = 3/5. Calculer la valeur exacte de cos α. [1 pt]\n\nEXERCICE 2 : 4 points\nOn considère le polynôme P défini par P(x) = 2x³ − 3x² − 11x + 6.\n1. Vérifier que 3 est une racine de P. [0,5 pt]\n2. Déterminer trois réels a, b et c tels que P(x) = (x − 3)(ax² + bx + c). [1,25 pt]\n3. Résoudre dans ℝ l'équation P(x) = 0. [1 pt]\n4. À l'aide d'un tableau de signes, résoudre l'inéquation P(x) ≤ 0. [1,25 pt]\n\nEXERCICE 3 : 2 points\nSoit f la fonction définie sur ℝ par f(x) = 3x/(x² + 1).\na) Démontrer que f est une fonction impaire. Que peut-on en déduire pour sa courbe ? [1 pt]\nb) Déterminer les antécédents éventuels de 3/2 par f. [1 pt]\n\nEXERCICE 4 : 5 points\n1. Quand dit-on que deux vecteurs du plan sont colinéaires ? [0,5 pt]\n2. Dans le plan muni d'un repère orthonormé (O ; i, j), on donne A(1 ; 5), B(−3 ; 1), C(5 ; −1) et E(9 ; −2).\n   a) Placer ces quatre points. [1 pt]\n   b) Déterminer une équation cartésienne de la droite (BC). [1 pt]\n   c) Le point E est-il aligné avec B et C ? Justifier la réponse. [1 pt]\n   d) Calculer les coordonnées du point G, barycentre des points pondérés (A ; 1), (B ; 1) et (C ; 2). [1,5 pt]\n\nSITUATION : 4,5 points\nLe GIC « Terre Verte » de la vallée du Ntem possède un champ rectangulaire de 700 m² entouré d'une clôture de 110 m. L'an dernier, les cinq parcelles de ce champ ont donné respectivement 12, 15, 9, 14 et 10 sacs de maïs. Le président du GIC veut connaître les dimensions du champ et savoir si la production est régulière d'une parcelle à l'autre ; il la juge régulière lorsque l'écart type ne dépasse pas 2,5 sacs.\n1. Aide le président à trouver la longueur et la largeur du champ. [2,25 pts]\n2. Calcule l'écart type de la production, puis dis si elle est régulière au sens du président. [2,25 pts]\nPrésentation : 0,5 pt",
+ "questions": [
+  {
+   "start": "Résoudre dans ℝ l'équation |2x − 5| = 3.",
+   "skills": [
+    "valeur-absolue"
+   ],
+   "answer": "S = {1 ; 4}"
+  },
+  {
+   "start": "Résoudre dans ℝ l'inéquation |x + 1| ≤ 4 et donner",
+   "skills": [
+    "valeur-absolue",
+    "intervalles"
+   ],
+   "answer": "[−5 ; 3]"
+  },
+  {
+   "start": "Écrire le nombre 6/(3 − √3) sans radical au dénominateur.",
+   "skills": [
+    "radicaux"
+   ],
+   "answer": "3 + √3"
+  },
+  {
+   "start": "Soit α un réel de l'intervalle ]π/2 ; π[ tel que sin",
+   "skills": [
+    "valeurs-trigo",
+    "cercle-trigo"
+   ],
+   "answer": "−4/5"
+  },
+  {
+   "start": "Vérifier que 3 est une racine de P.",
+   "skills": [
+    "reste-polynome"
+   ],
+   "answer": "P(3) = 54 − 27 − 33 + 6 = 0"
+  },
+  {
+   "start": "Déterminer trois réels a, b et c tels que P(x) = (x",
+   "skills": [
+    "reste-polynome",
+    "factoriser"
+   ],
+   "answer": "a = 2 ; b = 3 ; c = −2"
+  },
+  {
+   "start": "Résoudre dans ℝ l'équation P(x) = 0.",
+   "skills": [
+    "reste-polynome",
+    "signe-trinome"
+   ],
+   "answer": "S = {−2 ; 1/2 ; 3}"
+  },
+  {
+   "start": "À l'aide d'un tableau de signes, résoudre l'inéquation",
+   "skills": [
+    "signe-trinome",
+    "reste-polynome"
+   ],
+   "answer": "S = ]−∞ ; −2] ∪ [1/2 ; 3]"
+  },
+  {
+   "start": "Démontrer que f est une fonction impaire. Que peut-on",
+   "skills": [
+    "parite"
+   ],
+   "answer": "f(−x) = −f(x) ; courbe symétrique par rapport à O"
+  },
+  {
+   "start": "Déterminer les antécédents éventuels de 3/2 par f.",
+   "skills": [
+    "affine-image"
+   ],
+   "answer": "x = 1"
+  },
+  {
+   "start": "Quand dit-on que deux vecteurs du plan sont colinéaires",
+   "skills": [
+    "colinearite"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Placer ces quatre points.",
+   "skills": [
+    "distance-milieu"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Déterminer une équation cartésienne de la droite (BC).",
+   "skills": [
+    "droite-lecture",
+    "colinearite"
+   ],
+   "answer": "x + 4y − 1 = 0"
+  },
+  {
+   "start": "Le point E est-il aligné avec B et C ? Justifier la",
+   "skills": [
+    "colinearite",
+    "droite-lecture"
+   ],
+   "answer": "oui"
+  },
+  {
+   "start": "Calculer les coordonnées du point G, barycentre des",
+   "skills": [
+    "barycentre"
+   ],
+   "answer": "G(2 ; 1)"
+  },
+  {
+   "start": "Aide le président à trouver la longueur et la largeur",
+   "skills": [
+    "somme-produit",
+    "systeme-marche"
+   ],
+   "answer": "35 m et 20 m"
+  },
+  {
+   "start": "Calcule l'écart type de la production, puis dis si",
+   "skills": [
+    "ecart-type"
+   ],
+   "answer": "σ ≈ 2,28 sacs ; production régulière"
+  }
+ ],
+ "p2": [
+  "S = {1 ; 4}",
+  "S = [−5 ; 3]",
+  "3 + √3",
+  "cos α = −4/5",
+  "P(3) = 0",
+  "a = 2 ; b = 3 ; c = −2",
+  "S = {−2 ; 1/2 ; 3}",
+  "S = ]−∞ ; −2] ∪ [1/2 ; 3]",
+  "f est impaire",
+  "S = {1}",
+  null,
+  null,
+  "x + 4y − 1 = 0",
+  null,
+  null,
+  null,
+  null
+ ]
+}

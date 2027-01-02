@@ -1,0 +1,51 @@
+{
+  "id": "recon-tech-commun-phy",
+  "locale": "fr",
+  "exams": [
+    "CAP"
+  ],
+  "subject": "PHY",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Physique-chimie : chimie de base",
+      "items": [
+        {
+          "code": "REC.TE.PHY.CHIMIE",
+          "text": "Corps purs et mélanges, atomes, molécules, réactions, acides et bases, pH, métaux et corrosion.",
+          "topicCodes": [
+            "TE.PHY.CHIMIE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physique : énergie",
+      "items": [
+        {
+          "code": "REC.TE.PHY.ENERGIE",
+          "text": "Énergie, puissance, travail, rendement, énergie électrique en kWh et facture.",
+          "topicCodes": [
+            "TE.PHY.ENERGIE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physique : mécanique",
+      "items": [
+        {
+          "code": "REC.TE.PHY.MECA",
+          "text": "Vitesse, force, poids, pression, moment, équilibre d'un levier.",
+          "topicCodes": [
+            "TE.PHY.MECA"
+          ]
+        }
+      ]
+    }
+  ]
+}

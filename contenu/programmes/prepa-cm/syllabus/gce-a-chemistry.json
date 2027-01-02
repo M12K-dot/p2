@@ -1,0 +1,28 @@
+{
+  "id": "gce-a-chemistry",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "CHI",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Physical chemistry",
+      "items": [
+        { "code": "GCE-A.CHEM.PHY.1", "text": "Chemical bonding and shapes of molecules (VSEPR)", "topicCodes": ["GA.CHI.SHAPES"] },
+        { "code": "GCE-A.CHEM.PHY.2", "text": "Energetics: enthalpy changes, bond energies and Hess's law", "topicCodes": ["GA.CHI.ENERGETICS"] },
+        { "code": "GCE-A.CHEM.PHY.3", "text": "Reaction kinetics", "topicCodes": ["GA.CHI.KINETICS"] },
+        { "code": "GCE-A.CHEM.PHY.4", "text": "Chemical equilibria: dynamic equilibrium, Kc and Kp, Le Chatelier's principle, industrial applications", "topicCodes": ["GA.CHI.EQUILIBRIUM"] },
+        { "code": "GCE-A.CHEM.PHY.5", "text": "Acids, bases, pH and buffer solutions", "topicCodes": ["GA.CHI.ACIDS_BUFFERS"] }
+      ]
+    },
+    {
+      "title": "Inorganic and organic chemistry",
+      "items": [
+        { "code": "GCE-A.CHEM.INO.1", "text": "Period 3 elements, transition metals and redox titrations", "topicCodes": ["GA.CHI.INORGANIC"] },
+        { "code": "GCE-A.CHEM.ORG.1", "text": "Organic chemistry: nomenclature, functional groups and isomerism", "topicCodes": ["GA.CHI.ORGANIC"] }
+      ]
+    }
+  ]
+}

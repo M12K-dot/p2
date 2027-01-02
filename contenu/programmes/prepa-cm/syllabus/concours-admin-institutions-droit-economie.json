@@ -1,0 +1,30 @@
+{
+  "id": "concours-admin-institutions-droit-economie",
+  "locale": "fr",
+  "exams": ["ENAM", "IRIC", "POLICE", "GENDARMERIE", "DOUANES", "TRESOR", "ESSTIC"],
+  "subject": "ECM",
+  "level": "Bachelier ou licencié (concours administratifs)",
+  "sourceIds": ["concours-admin-kamerpower-enam-programme-cycle-a", "concours-admin-prc-constitution", "concours-admin-wipo-loi-2008-001", "concours-admin-prc-arrete-dgsn"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Droit constitutionnel et institutions du Cameroun (reconstitué à partir des rubriques du programme ENAM)",
+      "items": [
+        { "code": "CONC-ADM.INST.CONSTITUTION", "text": "La Constitution de 1996 révisée en 2008 : principes, pouvoir exécutif, pouvoir législatif, pouvoir judiciaire, Conseil constitutionnel, révision.", "topicCodes": ["CG.ECM.DROIT_CONSTIT", "CG.CG.INSTITUTIONS"] },
+        { "code": "CONC-ADM.INST.DECENTRALISATION", "text": "Décentralisation et déconcentration : régions, communes, tutelle, statut spécial des régions du Nord-Ouest et du Sud-Ouest.", "topicCodes": ["CG.ECM.DECENTRALISATION", "FH.ECM.DECENTRALISATION"] }
+      ]
+    },
+    {
+      "title": "Droit (reconstitué : droit public, droit administratif)",
+      "items": [
+        { "code": "CONC-ADM.DROIT.SOURCES", "text": "Sources du droit, hiérarchie des normes, distinction droit public / droit privé, organisation judiciaire camerounaise.", "topicCodes": ["CONCADM.DROIT_INTRO"] }
+      ]
+    },
+    {
+      "title": "Économie (reconstitué : microéconomie, macroéconomie, économie monétaire et internationale)",
+      "items": [
+        { "code": "CONC-ADM.ECO.AGREGATS", "text": "Agrégats de la comptabilité nationale : production, valeur ajoutée, PIB nominal et réel, croissance, PIB par habitant.", "topicCodes": ["CG.ECO.AGREGATS"] }
+      ]
+    }
+  ]
+}

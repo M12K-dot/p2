@@ -1,0 +1,27 @@
+{
+  "id": "recon-enieg-math",
+  "locale": "fr",
+  "exams": [
+    "ENIEG"
+  ],
+  "subject": "MATH",
+  "level": "Concours ENIEG (post-BAC)",
+  "sourceIds": [
+    "recon-enieg"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Mathématiques niveau BAC",
+      "items": [
+        {
+          "code": "REC.CX.MATH.BAC_ENIEG",
+          "text": "Valeur absolue, équations et inéquations avec |x|, logarithme népérien, exponentielle.",
+          "topicCodes": [
+            "CX.MATH.BAC_ENIEG"
+          ]
+        }
+      ]
+    }
+  ]
+}

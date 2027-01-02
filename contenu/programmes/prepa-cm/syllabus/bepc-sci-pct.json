@@ -1,0 +1,67 @@
+{
+  "id": "bepc-sci-pct",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_4E", "CL_3E"],
+  "subject": "PCT",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-sci-cameroon-tribune-apc-2022"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "La matière et ses transformations",
+      "items": [
+        { "code": "BEPC-SCI.PCT.MAT.1", "text": "Distinguer mélanges et corps purs ; séparer les constituants d'un mélange (décantation, filtration, distillation).", "topicCodes": ["FS.CHI.MELANGES"] },
+        { "code": "BEPC-SCI.PCT.MAT.2", "text": "Décrire les états de la matière et les changements d'état ; calculer une masse volumique (ρ = m / V).", "topicCodes": ["FX.CHI.ETATS_4E"] },
+        { "code": "BEPC-SCI.PCT.MAT.3", "text": "Décrire l'atome, la molécule et l'ion ; écrire et équilibrer une équation-bilan simple.", "topicCodes": ["FX.CHI.MOLECULES_4E", "CHI.ATOME_PH"] },
+        { "code": "BEPC-SCI.PCT.MAT.4", "text": "Connaître la composition de l'air ; étudier la combustion du carbone, du butane et les dangers des combustions incomplètes.", "topicCodes": ["FS.CHI.MELANGES"] },
+        { "code": "BEPC-SCI.PCT.MAT.5", "text": "Caractériser une solution acide, basique ou neutre par son pH ; dilution et précautions d'emploi.", "topicCodes": ["CHI.ATOME_PH"] },
+        { "code": "BEPC-SCI.PCT.MAT.6", "text": "Étudier les métaux usuels, leur corrosion et sa protection ; calculer une concentration massique.", "topicCodes": ["FS.CHI.METAUX"] },
+        { "code": "BEPC-SCI.PCT.MAT.7", "text": "Connaître les engrais minéraux (azote, phosphore, potassium), lire une formule NPK et mesurer leur intérêt et leurs risques pour le sol et l'eau.", "topicCodes": ["PF.CHI.ENGRAIS_4E"] },
+        { "code": "BEPC-SCI.PCT.MAT.8", "text": "Connaître l'origine du pétrole, ses produits de distillation et les matières plastiques (usages, déchets, recyclage).", "topicCodes": ["PF.CHI.PETROLE_PLASTIQUES"] }
+      ]
+    },
+    {
+      "title": "Mécanique",
+      "items": [
+        { "code": "BEPC-SCI.PCT.MEC.1", "text": "Distinguer masse et poids ; utiliser la relation P = m × g.", "topicCodes": ["FX.PHY.POIDS_4E", "PHY.FORCES_MVT"] },
+        { "code": "BEPC-SCI.PCT.MEC.2", "text": "Décrire un mouvement ; calculer une vitesse moyenne (v = d / t) et convertir les unités.", "topicCodes": ["PHY.FORCES_MVT"] },
+        { "code": "BEPC-SCI.PCT.MEC.3", "text": "Utiliser la poussée d'Archimède et les conditions de flottaison.", "topicCodes": ["PF.PHY.ARCHIMEDE_4E"] },
+        { "code": "BEPC-SCI.PCT.MEC.4", "text": "Utiliser les machines simples : levier, poulie, palan.", "topicCodes": ["PF.PHY.MACHINES_SIMPLES"] },
+        { "code": "BEPC-SCI.PCT.MEC.5", "text": "Reconnaître et représenter les actions mécaniques réciproques (contact, à distance) ; principe des actions réciproques.", "topicCodes": ["PF.PHY.ACTIONS_RECIP_4E"] }
+      ]
+    },
+    {
+      "title": "Électricité",
+      "items": [
+        { "code": "BEPC-SCI.PCT.ELE.1", "text": "Réaliser des circuits en série et en dérivation ; mesurer intensité et tension ; lois d'additivité.", "topicCodes": ["FX.PHY.CIRCUITS_4E"] },
+        { "code": "BEPC-SCI.PCT.ELE.2", "text": "Utiliser la loi d'Ohm (U = R × I) pour un conducteur ohmique.", "topicCodes": ["PHY.ELEC_BASE"] },
+        { "code": "BEPC-SCI.PCT.ELE.3", "text": "Calculer une puissance (P = U × I) et une énergie électrique (E = P × t) ; lire une facture d'électricité.", "topicCodes": ["FS.PHY.ENERGIE_ELEC"] },
+        { "code": "BEPC-SCI.PCT.ELE.4", "text": "Décrire la production d'électricité et caractériser une tension alternative (période, fréquence).", "topicCodes": ["PF.PHY.ALTERNATIF_3E"] },
+        { "code": "BEPC-SCI.PCT.ELE.5", "text": "Connaître l'installation électrique domestique et les règles de sécurité.", "topicCodes": ["PF.PHY.MOTEUR_INSTALLATION"] },
+        { "code": "BEPC-SCI.PCT.ELE.6", "text": "Étudier les aimants : pôles, attraction et répulsion, aimantation, champ magnétique et boussole.", "topicCodes": ["PF.PHY.AIMANTS_4E"] }
+      ]
+    },
+    {
+      "title": "Optique",
+      "items": [
+        { "code": "BEPC-SCI.PCT.OPT.1", "text": "Décrire la propagation rectiligne de la lumière ; expliquer ombres et éclipses.", "topicCodes": ["FX.PHY.LUMIERE_4E"] }
+      ]
+    },
+    {
+      "title": "Technologie",
+      "items": [
+        { "code": "BEPC-SCI.PCT.TEC.1", "text": "Décrire les transmissions de mouvement et le fonctionnement du moteur à quatre temps.", "topicCodes": ["FS.PHY.TECHNO"] }
+      ]
+    },
+    {
+      "title": "Informatique (reconstitué, à vérifier)",
+      "items": [
+        { "code": "BEPC-SCI.INFO.1", "text": "Décrire l'architecture d'un ordinateur : unité centrale, mémoires, périphériques d'entrée et de sortie.", "topicCodes": ["FS.INFO.ARCHI"] },
+        { "code": "BEPC-SCI.INFO.2", "text": "Connaître les règles du citoyen numérique : protection des données, mots de passe, respect d'autrui en ligne.", "topicCodes": ["FS.INFO.CITOYEN"] },
+        { "code": "BEPC-SCI.INFO.3", "text": "Comprendre le codage de l'information : binaire, bit et octet, conversions simples.", "topicCodes": ["FS.INFO.CODAGE"] },
+        { "code": "BEPC-SCI.INFO.4", "text": "Résoudre un problème par un algorithme et un programme simple (séquence, test, boucle).", "topicCodes": ["FS.INFO.PROG"] },
+        { "code": "BEPC-SCI.INFO.5", "text": "Utiliser un tableur : cellules, formules et fonctions de base, tri et graphique.", "topicCodes": ["FS.INFO.TABLEUR"] }
+      ]
+    }
+  ]
+}

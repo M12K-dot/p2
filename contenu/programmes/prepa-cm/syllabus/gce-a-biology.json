@@ -1,0 +1,29 @@
+{
+  "id": "gce-a-biology",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "SVT",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Molecular biology and genetics",
+      "items": [
+        { "code": "GCE-A.BIO.GEN.1", "text": "DNA structure, replication and protein synthesis", "topicCodes": ["GA.SVT.DNA"] },
+        { "code": "GCE-A.BIO.GEN.2", "text": "Monohybrid and dihybrid crosses, test crosses, linkage and the chi-squared test", "topicCodes": ["GA.SVT.GENETICS"] },
+        { "code": "GCE-A.BIO.GEN.3", "text": "Population genetics: the Hardy-Weinberg principle", "topicCodes": ["GA.SVT.GENETICS"] }
+      ]
+    },
+    {
+      "title": "Physiology and ecology",
+      "items": [
+        { "code": "GCE-A.BIO.PHY.1", "text": "Photosynthesis: pigments, light-dependent and light-independent reactions, C3 and C4 plants", "topicCodes": ["GA.SVT.PHOTOSYNTHESIS"] },
+        { "code": "GCE-A.BIO.PHY.2", "text": "Transport of respiratory gases and the cardiac cycle", "topicCodes": ["GA.SVT.TRANSPORT"] },
+        { "code": "GCE-A.BIO.PHY.3", "text": "Nerve impulse and synaptic transmission", "topicCodes": ["GA.SVT.NERVE"] },
+        { "code": "GCE-A.BIO.PHY.4", "text": "Homeostasis: kidney, blood glucose and temperature regulation", "topicCodes": ["GA.SVT.HOMEOSTASIS"] },
+        { "code": "GCE-A.BIO.ECO.1", "text": "Ecology: energy flow and human impact", "topicCodes": ["GA.SVT.ECOLOGY"] }
+      ]
+    }
+  ]
+}

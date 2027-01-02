@@ -1,0 +1,56 @@
+{
+  "id": "gce-o-human-biology",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5",
+    "FORM_4"
+  ],
+  "subject": "SVT",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Body systems",
+      "items": [
+        {
+          "code": "GCE-O.HBI.SYS.1",
+          "text": "The heart and blood circulation",
+          "topicCodes": [
+            "GO.HBIO.CIRCULATION"
+          ]
+        },
+        {
+          "code": "GCE-O.HBI.SYS.2",
+          "text": "Skeleton, joints and muscles",
+          "topicCodes": [
+            "GO.HBIO.SKELETON"
+          ]
+        },
+        {
+          "code": "GCE-O.HBI.SYS.3",
+          "text": "Human reproduction and reproductive health",
+          "topicCodes": [
+            "GO.HBIO.REPRO"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Health",
+      "items": [
+        {
+          "code": "GCE-O.HBI.HEA.1",
+          "text": "Hormones, diseases and health",
+          "topicCodes": [
+            "GO.HBIO.HEALTH"
+          ]
+        }
+      ]
+    }
+  ]
+}

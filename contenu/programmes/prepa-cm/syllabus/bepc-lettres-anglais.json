@@ -1,0 +1,32 @@
+{
+  "id": "bepc-lettres-anglais",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_3E", "CL_4E"],
+  "subject": "ANG",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-lettres-ct-manuels-2024"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Grammar and structures",
+      "items": [
+        { "code": "BEPC-LET.ANG.GR.1", "text": "Use the simple and continuous tenses, the present perfect and the future forms.", "topicCodes": ["FL.ANG.TENSES"] },
+        { "code": "BEPC-LET.ANG.GR.2", "text": "Change active sentences into the passive voice and the reverse.", "topicCodes": ["FL.ANG.STRUCTURES"] },
+        { "code": "BEPC-LET.ANG.GR.3", "text": "Form question tags; report statements and questions (reported speech).", "topicCodes": ["FL.ANG.STRUCTURES"] }
+      ]
+    },
+    {
+      "title": "Vocabulary",
+      "items": [
+        { "code": "BEPC-LET.ANG.VO.1", "text": "Use everyday vocabulary (school, family, health, environment, town and village life) and word formation.", "topicCodes": ["FL.ANG.VOCABULARY"] }
+      ]
+    },
+    {
+      "title": "Reading and writing",
+      "items": [
+        { "code": "BEPC-LET.ANG.RW.1", "text": "Read a short text and answer comprehension questions (true/false, short answers, vocabulary).", "topicCodes": ["FL.ANG.READING"] },
+        { "code": "BEPC-LET.ANG.RW.2", "text": "Write a short guided composition or a friendly letter.", "topicCodes": ["FL.ANG.COMPOSITION"] }
+      ]
+    }
+  ]
+}

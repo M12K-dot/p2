@@ -1,0 +1,27 @@
+{
+  "id": "gce-a-pg-logic",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "MATH",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Logic and sets (reconstructed, to be checked)",
+      "items": [
+        {
+          "code": "GCE-A.MATH.PG.5",
+          "text": "Logic, sets and binary relations",
+          "topicCodes": [
+            "PG.AMATH.LOGIC_SETS"
+          ]
+        }
+      ]
+    }
+  ]
+}

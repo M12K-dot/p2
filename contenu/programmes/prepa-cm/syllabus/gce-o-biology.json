@@ -1,0 +1,48 @@
+{
+  "id": "gce-o-biology",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "SVT",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-ordinary-level", "gce-o-camgceb-subject-report-2023", "gce-o-camgceb-downloads"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Variety of life and the cell",
+      "items": [
+        { "code": "GCE-O.BIO.LIFE.1", "text": "Characteristics of living things and classification of organisms", "topicCodes": ["PG.BIO.CLASSIFICATION"] },
+        { "code": "GCE-O.BIO.LIFE.2", "text": "Cell structure, plant and animal cells, movement of substances: diffusion, osmosis and active transport", "topicCodes": ["GO.BIO.CELLS"] },
+        { "code": "GCE-O.BIO.LIFE.3", "text": "Cell division: mitosis and meiosis", "topicCodes": ["PG.BIO.CELL_DIVISION"] }
+      ]
+    },
+    {
+      "title": "Nutrition",
+      "items": [
+        { "code": "GCE-O.BIO.NUT.1", "text": "Photosynthesis: raw materials, products, limiting factors, leaf structure and starch test", "topicCodes": ["GO.BIO.PLANTS"] },
+        { "code": "GCE-O.BIO.NUT.2", "text": "Human nutrition: food classes, food tests, enzymes and digestion", "topicCodes": ["GO.BIO.DIGESTION"] }
+      ]
+    },
+    {
+      "title": "Transport, respiration and excretion",
+      "items": [
+        { "code": "GCE-O.BIO.TRA.1", "text": "Transport in plants: water uptake and transpiration", "topicCodes": ["GO.BIO.PLANTS"] },
+        { "code": "GCE-O.BIO.TRA.2", "text": "Respiration, gas exchange and excretion", "topicCodes": ["GO.BIO.RESP_EXCR"] }
+      ]
+    },
+    {
+      "title": "Coordination and reproduction",
+      "items": [
+        { "code": "GCE-O.BIO.COR.1", "text": "The nervous system, reflex action and the eye", "topicCodes": ["GO.BIO.COORD"] },
+        { "code": "GCE-O.BIO.REP.1", "text": "Reproduction in flowering plants: pollination, fertilisation, seeds and germination", "topicCodes": ["GO.BIO.REPRO"] },
+        { "code": "GCE-O.BIO.REP.2", "text": "Genetics, variation and natural selection", "topicCodes": ["PG.BIO.GENETICS", "PG.BIO.VARIATION"] }
+      ]
+    },
+    {
+      "title": "Ecology and health",
+      "items": [
+        { "code": "GCE-O.BIO.ECO.1", "text": "Food chains and webs, nutrient cycles, pollution and conservation", "topicCodes": ["GO.BIO.ECOLOGY", "PG.BIO.CYCLES"] },
+        { "code": "GCE-O.BIO.ECO.2", "text": "Micro-organisms, disease and immunity, HIV/AIDS and malaria", "topicCodes": ["PG.BIO.MICROBES", "PG.BIO.HIV_MALARIA"] }
+      ]
+    }
+  ]
+}

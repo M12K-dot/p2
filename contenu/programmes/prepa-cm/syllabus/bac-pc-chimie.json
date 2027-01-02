@@ -1,0 +1,43 @@
+{
+  "id": "bac-pc-chimie",
+  "locale": "fr",
+  "exams": ["PROBATOIRE_C", "PROBATOIRE_D", "PROBATOIRE_E", "BAC_C", "BAC_D", "BAC_E"],
+  "subject": "CHI",
+  "level": "Seconde C à Terminale C, D, E",
+  "sourceIds": ["bac-pc-minesec-portail"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Seconde — atomes, mole et réaction chimique (reconstitué)",
+      "items": [
+        { "code": "BAC-PC.CHI.2.ATOME", "text": "L'atome : noyau, isotopes, ions ; configuration électronique.", "topicCodes": ["FX.CHI.NOYAU", "CHI.ATOME_PH"] },
+        { "code": "BAC-PC.CHI.2.STRUCTURE", "text": "Classification périodique, liaisons chimiques, structure de Lewis et géométrie des molécules.", "topicCodes": ["FS.CHI.STRUCTURE", "PF.CHI.LEWIS"] },
+        { "code": "BAC-PC.CHI.2.MOLE", "text": "Mole, masse molaire, volume molaire et concentration.", "topicCodes": ["CHI.MOLE", "PF.CHI.VOLUME_MOLAIRE"] },
+        { "code": "BAC-PC.CHI.2.SOLUTIONS", "text": "Solutions : dissolution, dilution, tests d'identification des ions.", "topicCodes": ["FX.CHI.SOLUTIONS", "PF.CHI.TESTS_IONS"] },
+        { "code": "BAC-PC.CHI.2.REACTION", "text": "Réaction chimique : équation-bilan, réactif limitant, bilan de matière.", "topicCodes": ["FX.CHI.REACTION"] },
+        { "code": "BAC-PC.CHI.2.ORGA", "text": "Introduction à la chimie organique, analyse élémentaire.", "topicCodes": ["PF.CHI.ORGA_INTRO"] }
+      ]
+    },
+    {
+      "title": "Première C, D, E — chimie organique et oxydoréduction (reconstitué)",
+      "items": [
+        { "code": "BAC-PC.CHI.1.HYDROCARBURES", "text": "Alcanes, alcènes, alcynes, composés aromatiques : nomenclature et réactions.", "topicCodes": ["CHI.ORGANIQUE", "PF.CHI.AROMATIQUES"] },
+        { "code": "BAC-PC.CHI.1.ALCOOLS", "text": "Alcools, aldéhydes et cétones : classes, oxydation ménagée.", "topicCodes": ["FS.CHI.ALCOOLS"] },
+        { "code": "BAC-PC.CHI.1.REDOX", "text": "Oxydoréduction : couples, demi-équations, classification des couples, équation-bilan.", "topicCodes": ["CHI.REDOX"] },
+        { "code": "BAC-PC.CHI.1.PILES", "text": "Piles électrochimiques et électrolyse.", "topicCodes": ["FS.CHI.PILES"] },
+        { "code": "BAC-PC.CHI.1.DOSAGE_REDOX", "text": "Dosages d'oxydoréduction.", "topicCodes": ["FS.CHI.DOSAGE"] }
+      ]
+    },
+    {
+      "title": "Terminale C, D, E — acides-bases, cinétique, chimie organique (reconstitué)",
+      "items": [
+        { "code": "BAC-PC.CHI.T.PH", "text": "pH, autoprotolyse de l'eau, acides et bases forts et faibles, couples acide/base, Ka et pKa.", "topicCodes": ["CHI.ACIDE_BASE"] },
+        { "code": "BAC-PC.CHI.T.DOSAGE", "text": "Dosages acido-basiques : équivalence, indicateurs colorés, courbes pH = f(V).", "topicCodes": ["FS.CHI.DOSAGE", "CHI.ACIDE_BASE"] },
+        { "code": "BAC-PC.CHI.T.TAMPONS", "text": "Solutions tampons.", "topicCodes": ["PF.CHI.TAMPONS"] },
+        { "code": "BAC-PC.CHI.T.CINETIQUE", "text": "Cinétique chimique : vitesse de réaction, facteurs cinétiques, temps de demi-réaction, catalyse.", "topicCodes": ["FS.CHI.CINETIQUE"] },
+        { "code": "BAC-PC.CHI.T.ESTERS", "text": "Acides carboxyliques et dérivés ; estérification, hydrolyse, saponification.", "topicCodes": ["FS.CHI.ESTERS", "PF.CHI.DERIVES_ACIDES"] },
+        { "code": "BAC-PC.CHI.T.AMINES", "text": "Amines, acides α-aminés et peptides.", "topicCodes": ["FS.CHI.AMINES_AA"] }
+      ]
+    }
+  ]
+}

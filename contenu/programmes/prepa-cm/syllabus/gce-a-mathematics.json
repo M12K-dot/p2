@@ -1,0 +1,39 @@
+{
+  "id": "gce-a-mathematics",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "MATH",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level", "gce-a-775-further-maths-aims"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Pure Mathematics (0765 / 0770)",
+      "items": [
+        { "code": "GCE-A.MATH.PURE.1", "text": "Sequences and series, binomial expansion, numerical methods", "topicCodes": ["GA.MATH.SERIES_NUM"] },
+        { "code": "GCE-A.MATH.PURE.2", "text": "Logarithmic and exponential functions", "topicCodes": ["GA.MATH.LOG_EXP"] },
+        { "code": "GCE-A.MATH.PURE.3", "text": "Integration: standard integrals, substitution, integration by parts, definite integrals and areas", "topicCodes": ["GA.MATH.INTEGRATION"] },
+        { "code": "GCE-A.MATH.PURE.4", "text": "First-order differential equations", "topicCodes": ["GA.MATH.DIFF_EQ"] },
+        { "code": "GCE-A.MATH.PURE.5", "text": "Complex numbers: algebraic form, modulus and argument, Argand diagram, polar form", "topicCodes": ["GA.MATH.COMPLEX"] },
+        { "code": "GCE-A.MATH.PURE.6", "text": "Vectors in three dimensions: lines and planes", "topicCodes": ["GA.MATH.VECTORS_3D"] },
+        { "code": "GCE-A.MATH.PURE.7", "text": "Matrices and transformations", "topicCodes": ["GA.MATH.MATRICES"] }
+      ]
+    },
+    {
+      "title": "Mechanics (0765)",
+      "items": [
+        { "code": "GCE-A.MATH.MEC.1", "text": "Forces, friction and motion on inclined planes", "topicCodes": ["GA.MATH.FRICTION"] },
+        { "code": "GCE-A.MATH.MEC.2", "text": "Projectiles: horizontal and vertical components, time of flight, range, greatest height", "topicCodes": ["GA.MATH.PROJECTILES"] },
+        { "code": "GCE-A.MATH.MEC.3", "text": "Momentum, impulse, collisions, work, energy and power", "topicCodes": ["GA.MATH.MOMENTUM"] }
+      ]
+    },
+    {
+      "title": "Statistics (0770)",
+      "items": [
+        { "code": "GCE-A.MATH.STA.1", "text": "Probability: events, combined events, conditional probability and independence", "topicCodes": ["GA.MATH.PROBABILITY"] },
+        { "code": "GCE-A.MATH.STA.2", "text": "Discrete random variables, expectation and variance, binomial distribution", "topicCodes": ["GA.MATH.RANDOM_VAR"] },
+        { "code": "GCE-A.MATH.STA.3", "text": "Grouped data, correlation and regression, the normal distribution", "topicCodes": ["GA.MATH.STATS_DATA"] }
+      ]
+    }
+  ]
+}

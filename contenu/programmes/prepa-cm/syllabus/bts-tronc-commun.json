@@ -1,0 +1,51 @@
+{
+  "id": "bts-tronc-commun",
+  "locale": "fr",
+  "exams": ["BTS", "BTS_CGE", "BTS_GLT", "BTS_BQF", "BTS_ACC", "BTS_GRH", "BTS_SD", "BTS_COM", "BTS_ASR", "BTS_CI", "BTS_GL", "BTS_RT", "BTS_ELT", "BTS_EL", "BTS_MIP", "BTS_MAVA", "BTS_GC", "BTS_FC", "BTS_MECA", "BTS_IAA"],
+  "subject": "Tronc commun",
+  "level": "BTS (toutes filières)",
+  "sourceIds": ["bts-minesup-offre-formation"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture générale et expression",
+      "items": [
+        {
+          "code": "BTS.TC.EXPR.1",
+          "text": "Lire et analyser un texte argumentatif ; dégager thèse, arguments et exemples.",
+          "topicCodes": ["BTS.EXPRESSION"]
+        },
+        {
+          "code": "BTS.TC.EXPR.2",
+          "text": "Rédiger une synthèse de documents et une note professionnelle claire et structurée.",
+          "topicCodes": ["BTS.EXPRESSION"]
+        }
+      ]
+    },
+    {
+      "title": "Anglais professionnel",
+      "items": [
+        {
+          "code": "BTS.TC.ANG.1",
+          "text": "Comprendre et produire des messages professionnels courants en anglais (courriel, téléphone, présentation).",
+          "topicCodes": ["BTS.ANGLAIS"]
+        }
+      ]
+    },
+    {
+      "title": "Mathématiques et statistiques appliquées",
+      "items": [
+        {
+          "code": "BTS.TC.MATH.1",
+          "text": "Exploiter pourcentages, proportions et taux de variation dans des situations de gestion.",
+          "topicCodes": ["BTS.MATHS_APP"]
+        },
+        {
+          "code": "BTS.TC.MATH.2",
+          "text": "Décrire une série statistique : moyenne, médiane, écart-type ; lire un tableau et un graphique.",
+          "topicCodes": ["BTS.MATHS_APP"]
+        }
+      ]
+    }
+  ]
+}

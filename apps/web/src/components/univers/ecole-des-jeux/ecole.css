@@ -1,0 +1,83 @@
+/*
+ * Le Lycée Sang-Froid : diplôme gravé et papier de sûreté. Les composants de réponse du site gardent
+ * leur code et prennent ici d'autres encres : seules les variables changent. Tout est tenu sous `.ecole`.
+ */
+.ecole {
+  --papier: #dfe9e0; --papier2: #cbdccf; --clair: #f3f8f3; --nuit: #0a1f1c; --vert: #1d5a4c; --prune: #8a1c45; --lie: #5c1130; --laiton: #8f6812; --or: #dcb653;
+  --color-white: #fafdf9; --color-craie: #f3f8f3; --color-craie-2: #dfe9e0; --color-encre: #0d2b28; --color-encre-2: #2f4f49; --color-encre-3: #4a6a62; --color-trait: #a9c2b2; --color-carreau: #cbdccf; --color-marge: #8a1c45;
+  --color-ndop-50: #e6f0e8; --color-ndop-100: #cbdccf; --color-ndop-200: #a9c2b2; --color-ndop-300: #7da793; --color-ndop-400: #4d8672; --color-ndop-500: #2f6e5c; --color-ndop-600: #1d5a4c; --color-ndop-700: #14463b;
+  --color-ndop-800: #0f362e; --color-ndop-900: #0d2b28; --color-ndop-950: #0a1f1c; --color-tableau: #123832; --color-tableau-2: #1d5a4c; --color-craie-blanche: #eef5ee; --color-craie-jaune: #dcb653; --color-craie-bleue: #a9d3c4; --color-craie-rose: #e7a3ba;
+  --color-laterite-50: #f7e6ec; --color-laterite-100: #efcad7; --color-laterite-300: #d98aa5; --color-laterite-500: #8a1c45; --color-laterite-600: #741538; --color-laterite-700: #5c1130;
+  --color-soleil-100: #f4e9c4; --color-soleil-300: #e6c872; --color-soleil-400: #dcb653; --color-soleil-500: #b98a26; --color-soleil-700: #6b4d0a;
+  --color-kola-50: #e2f0e6; --color-kola-100: #c2dfcd; --color-kola-500: #2f7a5f; --color-kola-600: #1f624b; --color-kola-700: #174c3a; --color-piment-50: #f7e6ec; --color-piment-500: #a3224f; --color-piment-700: #741538;
+  --radius-md: 2px; --radius-lg: 2px; --radius-xl: 3px; --radius-2xl: 3px; --radius-3xl: 3px; --radius-card: 3px; --radius-pill: 3px;
+  background-color: var(--papier); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22'%3E%3Cpath d='M0 5q12-9 24 0t24 0M0 16q12-9 24 0t24 0' fill='none' stroke='%23b3cbbb' stroke-width='.8'/%3E%3C/svg%3E");
+  color: var(--color-encre); min-height: 100dvh; overflow-x: clip;
+}
+.ecole :is(h1, h2, h3, .titre) { font-family: var(--font-display); font-stretch: 118%; font-weight: 780; letter-spacing: -0.012em; line-height: 1.04; text-wrap: balance; }
+.ecole :focus-visible { outline: 3px solid var(--prune); outline-offset: 3px; }
+.ecole .laque { background-color: var(--nuit); background-image: none; color: #eef5ee; }
+.ecole .laque :focus-visible { outline-color: var(--or); }
+.ecole .lien { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+.ecole .mono { font-family: ui-monospace, "Cascadia Mono", "Roboto Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+/* Bouton : une plaque gravée, double filet, qui s'enfonce d'un pixel. */
+.ecole .plaque { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.45rem 1.5rem; background: var(--vert); color: #f3f8f3; font-family: var(--font-display); font-stretch: 106%; font-weight: 740; font-size: 1.06rem; line-height: 1.1; text-align: center; box-shadow: inset 0 0 0 2px var(--vert), inset 0 0 0 3px rgb(243 248 243 / 0.55), 0 3px 0 #0c2f27; transition: transform 0.1s, box-shadow 0.1s; }
+.ecole .plaque:hover { background: #246b5a; }
+.ecole .plaque:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--vert), inset 0 0 0 3px rgb(243 248 243 / 0.55), 0 1px 0 #0c2f27; }
+.ecole .plaque:disabled { opacity: 0.5; pointer-events: none; }
+.ecole .plaque.prune { background: var(--prune); box-shadow: inset 0 0 0 2px var(--prune), inset 0 0 0 3px rgb(243 248 243 / 0.5), 0 3px 0 #430b22; }
+.ecole .plaque.pale { background: var(--clair); color: var(--color-encre); box-shadow: inset 0 0 0 2px var(--color-encre), inset 0 0 0 3px var(--clair), inset 0 0 0 4px var(--color-trait), 0 3px 0 #7d9a8b; }
+.ecole .plaque.petite { min-height: 2.75rem; padding: 0.3rem 1rem; font-size: 0.96rem; }
+
+/* Feuille imprimée : filet double, comme le bord d'un diplôme. */
+.ecole .feuillet { background: var(--clair); box-shadow: 0 0 0 1px var(--color-encre-2), inset 0 0 0 4px var(--clair), inset 0 0 0 5px var(--color-trait); }
+/* Une salle : un billet, rosace à gauche, talon à droite. */
+.ecole .billet { position: relative; display: grid; grid-template-columns: 6.2rem 1fr; height: 100%; background: var(--clair); box-shadow: 0 0 0 1px var(--color-encre-2); transition: transform 0.18s, box-shadow 0.18s; }
+.ecole .billet::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--color-trait); pointer-events: none; }
+.ecole a.billet:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--color-encre), 0 8px 18px -8px rgb(13 43 40 / 0.5); }
+
+/* Jeton de choix. */
+.ecole .jeton { position: relative; display: flex; align-items: center; gap: 0.65rem; min-height: 3rem; padding: 0.45rem 0.8rem; background: var(--clair); box-shadow: inset 0 0 0 1.5px var(--color-encre-3); text-align: left; font-weight: 700; line-height: 1.2; }
+.ecole .jeton .note { display: block; margin-top: 0.1rem; font-size: 0.875rem; font-weight: 400; line-height: 1.3; color: var(--color-encre-2); }
+.ecole .jeton[aria-pressed="true"] { background: var(--vert); color: #f3f8f3; box-shadow: inset 0 0 0 1.5px var(--vert), inset 0 0 0 3.5px var(--or); }
+.ecole .jeton.faux[aria-pressed="true"] { background: var(--prune); box-shadow: inset 0 0 0 1.5px var(--prune), inset 0 0 0 3.5px var(--or); }
+.ecole .jeton[aria-pressed="true"] .note { color: #e2efe6; }
+.ecole .jeton:disabled { opacity: 0.45; }
+.ecole .jeton.petit { min-height: 2.75rem; padding: 0.3rem 0.75rem; }
+.ecole .dit { border-left: 5px solid var(--vert); padding-left: 0.8rem; }
+
+/* Carton d'affirmation, et son cachet. */
+.ecole .carton { position: relative; background: var(--clair); padding: 0.75rem 1rem; box-shadow: 0 0 0 1px var(--color-encre-3), inset 0 0 0 3px var(--clair), inset 0 0 0 4px var(--color-trait); }
+.ecole .carton.touche { display: block; cursor: pointer; }
+.ecole .carton.choisi { box-shadow: 0 0 0 3px var(--vert), inset 0 0 0 3px var(--clair), inset 0 0 0 4px var(--or); }
+.ecole .carton.barre { background: #f7e6ec; box-shadow: 0 0 0 3px var(--prune), inset 0 0 0 3px #f7e6ec, inset 0 0 0 4px #d98aa5; }
+.ecole .cachet { display: inline-block; margin-top: 0.35rem; padding: 0.05rem 0.6rem; border: 2px solid; font-family: var(--font-display); font-stretch: 110%; font-weight: 800; transform: rotate(-2.5deg); }
+.ecole .cachet.vrai { color: var(--color-kola-700); } .ecole .cachet.faux { color: var(--prune); }
+
+/* Quantité : une réglette graduée. */
+.ecole .dose { display: grid; grid-template-columns: 2.9rem 1fr 2.9rem; align-items: center; gap: 0.2rem 0.6rem; }
+.ecole .dose label { grid-column: 1 / 3; font-weight: 700; } .ecole .dose output { font-family: var(--font-display); font-stretch: 118%; font-weight: 800; font-size: 1.5rem; line-height: 1; text-align: right; grid-column: 3; white-space: nowrap; justify-self: end; font-variant-numeric: tabular-nums; }
+.ecole .dose button { height: 2.9rem; font-size: 1.5rem; font-weight: 700; line-height: 1; background: var(--clair); box-shadow: inset 0 0 0 1.5px var(--color-encre-3); } .ecole .dose button:disabled { opacity: 0.35; }
+.ecole .dose input { width: 100%; height: 2.9rem; accent-color: var(--vert); cursor: pointer; }
+.ecole .choixliste { min-height: 2.9rem; padding: 0 0.7rem; background: var(--clair); border: 1.5px solid var(--color-encre-3); font-weight: 700; max-width: 100%; }
+
+/* Cases de la fiche d'inscription. */
+.ecole .option { position: relative; display: flex; align-items: flex-start; gap: 0.7rem; min-height: 3rem; padding: 0.7rem 0.85rem; cursor: pointer; background: #fafdf9; box-shadow: inset 0 0 0 1px var(--color-trait); }
+.ecole .option:has(:checked) { background: #e2f0e6; box-shadow: inset 0 0 0 2px var(--vert); } .ecole .option:has(:focus-visible) { outline: 3px solid var(--prune); outline-offset: 2px; }
+.ecole .option input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ecole .option .marque { flex: none; width: 1.3rem; height: 1.3rem; margin-top: 0.1rem; border: 2px solid var(--color-encre); border-radius: 50%; background: #fafdf9; } .ecole .option .marque.carree { border-radius: 0; }
+.ecole .option :checked ~ .marque { background: radial-gradient(circle, var(--vert) 0 45%, transparent 50%); } .ecole .option :checked ~ .marque.carree { background: var(--vert); box-shadow: inset 0 0 0 3px #fafdf9; }
+.ecole .option:has(:disabled) { opacity: 0.5; cursor: default; }
+
+.ecole .rangs { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .ecole .rangs :is(th, td) { padding: 0.55rem 0.5rem; text-align: left; border-bottom: 1px solid var(--color-trait); } .ecole .rangs th { font-size: 0.875rem; color: var(--color-encre-2); border-bottom: 2px solid var(--color-encre); } .ecole .rangs .n { text-align: right; } .ecole .rangs tr.moi { background: #d2e6d8; font-weight: 700; }
+
+@keyframes ecole-pose { from { opacity: 0; transform: translateY(0.7rem); } to { opacity: 1; transform: none; } }
+@keyframes ecole-frappe { 0% { opacity: 0; transform: scale(2.1) rotate(-9deg); } 65% { opacity: 1; transform: scale(0.95) rotate(-3deg); } 100% { transform: scale(1) rotate(-3deg); } }
+@keyframes ecole-tourne { to { transform: rotate(360deg); } }
+@keyframes ecole-rideau { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+.ecole .pose { animation: ecole-pose 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ecole .estampe { animation: ecole-frappe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.ecole .rideau { animation: ecole-rideau 0.6s cubic-bezier(0.6, 0, 0.2, 1) both; }
+.ecole .tourne-lent { animation: ecole-tourne 160s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ecole :is(.pose, .estampe, .rideau, .tourne-lent) { animation: none; } .ecole :is(.plaque, .billet, .jeton) { transition: none; } }

@@ -1,0 +1,27 @@
+{
+  "id": "premiere-svt",
+  "locale": "fr",
+  "exams": ["CL_1ERE", "PROBATOIRE_C", "PROBATOIRE_D"],
+  "subject": "SVT",
+  "level": "Première C et D",
+  "sourceIds": ["premiere-liste-manuels-2025-2026", "premiere-sujet-probatoire-d-2026"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Nutrition et métabolisme (reconstitué, à vérifier sur le programme officiel)",
+      "items": [
+        { "code": "CL1.SVT.DIGESTION", "text": "Digestion des aliments : enzymes digestives, conditions d'action, simplification moléculaire, absorption intestinale.", "topicCodes": ["FS.SVT.DIGESTION"] },
+        { "code": "CL1.SVT.PHOTOSYNTHESE", "text": "Photosynthèse : chloroplaste, pigments, phase photochimique et phase non photochimique, facteurs limitants.", "topicCodes": ["FS.SVT.PHOTOSYNTHESE"] },
+        { "code": "CL1.SVT.RESPIRATION", "text": "Respiration cellulaire et fermentations.", "topicCodes": ["FS.SVT.RESPI_FERM"] }
+      ]
+    },
+    {
+      "title": "Communication dans l'organisme et géologie (reconstitué)",
+      "items": [
+        { "code": "CL1.SVT.NERF", "text": "Système nerveux et message nerveux.", "topicCodes": ["SVT.NERF"] },
+        { "code": "CL1.SVT.IMMUNO", "text": "Immunologie : défense de l'organisme.", "topicCodes": ["SVT.IMMUNO"] },
+        { "code": "CL1.SVT.TECTONIQUE", "text": "Structure du globe et tectonique des plaques.", "topicCodes": ["FS.SVT.TECTONIQUE"] }
+      ]
+    }
+  ]
+}

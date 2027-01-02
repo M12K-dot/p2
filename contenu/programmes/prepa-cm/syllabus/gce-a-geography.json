@@ -1,0 +1,27 @@
+{
+  "id": "gce-a-geography",
+  "locale": "en",
+  "exams": ["GCE_A"],
+  "subject": "GEO",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": ["gce-a-camgceb-advanced-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Human geography",
+      "items": [
+        { "code": "GCE-A.GEO.HUM.1", "text": "Population: growth, structure, distribution and the demographic transition", "topicCodes": ["GA.GEO.POPULATION"] },
+        { "code": "GCE-A.GEO.HUM.2", "text": "Settlement: patterns, hierarchy and urbanisation", "topicCodes": ["GA.GEO.SETTLEMENT"] },
+        { "code": "GCE-A.GEO.HUM.3", "text": "Agriculture and rural land use systems", "topicCodes": ["GA.GEO.AGRICULTURE"] }
+      ]
+    },
+    {
+      "title": "Physical geography and techniques",
+      "items": [
+        { "code": "GCE-A.GEO.PHY.1", "text": "Weather, climate and climatic regions", "topicCodes": ["GA.GEO.CLIMATE"] },
+        { "code": "GCE-A.GEO.PHY.2", "text": "Soils: formation, properties and conservation", "topicCodes": ["GA.GEO.SOILS"] },
+        { "code": "GCE-A.GEO.TEC.1", "text": "Map work and statistical techniques", "topicCodes": ["GA.GEO.MAPWORK"] }
+      ]
+    }
+  ]
+}

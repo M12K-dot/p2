@@ -1,0 +1,40 @@
+{
+  "id": "recon-tech-commun-compta",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BTS"
+  ],
+  "subject": "COMPTA",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Gestion : financement",
+      "items": [
+        {
+          "code": "REC.CX.COMPTA.FINANCEMENT",
+          "text": "Financement par capitaux propres, emprunt à amortissement constant, crédit-bail ; ratio d'autonomie financière.",
+          "topicCodes": [
+            "CX.COMPTA.FINANCEMENT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Gestion : investissement",
+      "items": [
+        {
+          "code": "REC.CX.COMPTA.INVESTISSEMENT",
+          "text": "Capacité d'autofinancement, délai de récupération, valeur actuelle nette et indice de profitabilité.",
+          "topicCodes": [
+            "CX.COMPTA.INVESTISSEMENT"
+          ]
+        }
+      ]
+    }
+  ]
+}

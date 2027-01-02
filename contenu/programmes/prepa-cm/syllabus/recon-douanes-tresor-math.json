@@ -1,0 +1,27 @@
+{
+  "id": "recon-douanes-tresor-math",
+  "locale": "fr",
+  "exams": [
+    "DOUANES"
+  ],
+  "subject": "MATH",
+  "level": "Concours Douanes et Trésor (post-BAC)",
+  "sourceIds": [
+    "recon-douanes-tresor"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Mathématiques : calculs douaniers",
+      "items": [
+        {
+          "code": "REC.CX.MATH.DOUANE_CALCUL",
+          "text": "Valeur CAF, droits ad valorem, TVA à l'importation, conversion de devises.",
+          "topicCodes": [
+            "CX.MATH.DOUANE_CALCUL"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+ "id": "p-form5-b1",
+ "subject": "PHYSICS",
+ "curriculum": "CM-EN",
+ "level": "FORM_5",
+ "track": null,
+ "lang": "en",
+ "text": "SAINT BARNABAS COMPREHENSIVE COLLEGE, FUNDONG ROAD\nDepartment of Physics                                   Third Sequence Evaluation\nClass: Form Five Science            Duration: 1 h 45 min            Total: 60 marks\n\nInstructions: Write legibly. Show every step of your working. All questions are compulsory.\nConstants: g = 10 N kg⁻¹; speed of sound in air = 340 m s⁻¹\n\nQUESTION ONE (8 marks)\nA. Distinguish between a scalar quantity and a vector quantity, giving one example of each. [4]\nB. A motor mechanic at Ndop fits a spanner to a wheel nut and pushes at right angles to its free end, 25 cm from the centre of the nut, with a force of 80 N.\n   1. What turning effect does the mechanic produce about the centre of the nut? [2]\n   2. The apprentice can only push with 50 N. How far from the centre of the nut must the apprentice push to obtain the same turning effect? [2]\n\nQUESTION TWO (10 marks)\nA fixed mass of dry air is trapped in a glass tube. The readings below were taken.\n\nPressure / kPa      100     125     160     200\nVolume / cm³         40      32      25      20\n\nA. Name the physical quantity, other than the mass of air, which must not change while the readings are being taken. [2]\nB. Use the readings to show that the air obeys Boyle's law. [4]\nC. What volume will the air occupy when its pressure is raised to 250 kPa? [4]\n\nQUESTION THREE (6 marks)\nDuring a school excursion, Ngwa stands facing a high cliff and blows a whistle. The echo comes back 1.8 s later.\nA. How far is Ngwa from the cliff? [3]\nB. The whistle gives out a note of frequency 680 Hz. Work out the wavelength of this note in air. [3]\n\nQUESTION FOUR (12 marks)\nA 6 Ω resistor and a 3 Ω resistor are joined in parallel. This arrangement is then put in series with a 4 Ω resistor and a 12 V battery whose internal resistance can be ignored.\nA. Draw the circuit diagram, adding an ammeter that reads the total current. [3]\nB. Find the total resistance in the circuit. [4]\nC. What does the ammeter read? [2]\nD. Determine the potential difference across the 3 Ω resistor. [3]\n\nQUESTION FIVE (12 marks)\nA loaded truck of total mass 4000 kg is moving at 15 m/s along the Bamenda Ring Road when a goat runs into the way. The driver applies the brakes and the truck slows down uniformly, coming to rest after 5 s.\nA. Calculate the deceleration of the truck. [4]\nB. What is the size of the braking force? [4]\nC. The goat was 45 m ahead of the truck when the brakes came on. Was the goat hit? Justify by calculation. [4]\n\nQUESTION SIX: LIFE SITUATION (12 marks)\nMadam Bih sells iced ginger drink near the Food Market. Every morning at 6:00 she puts 2.0 kg of the drink, at 30 °C, into her freezer, and she wants it completely frozen at 0 °C before the first customers arrive at 7:30. The freezer extracts heat from the drink at a steady rate of 150 W. The freezer itself takes 250 W from the mains and is left on day and night. ENEO charges 79 francs for each kilowatt-hour.\nTake the drink to behave like water: specific heat capacity 4200 J kg⁻¹ K⁻¹, specific latent heat of fusion 336 000 J kg⁻¹.\nA. Find the total heat that must be removed from the drink. [5]\nB. Will Madam Bih be ready for her first customers? Support your answer with figures. [3]\nC. How much does the freezer add to her electricity bill in a month of 30 days? [4]",
+ "questions": [
+  {
+   "start": "Distinguish between a scalar quantity and a vector quan",
+   "skills": [
+    "p-scalaire-vecteur"
+   ],
+   "answer": null
+  },
+  {
+   "start": "What turning effect does the mechanic produce about the",
+   "skills": [
+    "p-moment"
+   ],
+   "answer": "20 N m"
+  },
+  {
+   "start": "The apprentice can only push with 50 N. How far from th",
+   "skills": [
+    "p-moment"
+   ],
+   "answer": "40 cm"
+  },
+  {
+   "start": "Name the physical quantity, other than the mass of air,",
+   "skills": [
+    "t-boyle",
+    "z-variables"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Use the readings to show that the air obeys Boyle's law",
+   "skills": [
+    "t-boyle"
+   ],
+   "answer": "p × V = 4000 kPa cm³ (constant)"
+  },
+  {
+   "start": "What volume will the air occupy when its pressure is ra",
+   "skills": [
+    "t-boyle"
+   ],
+   "answer": "16 cm³"
+  },
+  {
+   "start": "How far is Ngwa from the cliff?",
+   "skills": [
+    "w-echo"
+   ],
+   "answer": "306 m"
+  },
+  {
+   "start": "The whistle gives out a note of frequency 680 Hz. Work",
+   "skills": [
+    "w-celerite"
+   ],
+   "answer": "0.50 m"
+  },
+  {
+   "start": "Draw the circuit diagram, adding an ammeter that reads",
+   "skills": [
+    "e-serie-derivation",
+    "e-symboles"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Find the total resistance in the circuit.",
+   "skills": [
+    "e-association"
+   ],
+   "answer": "6 Ω"
+  },
+  {
+   "start": "What does the ammeter read?",
+   "skills": [
+    "e-ohm"
+   ],
+   "answer": "2 A"
+  },
+  {
+   "start": "Determine the potential difference across the 3 Ω resis",
+   "skills": [
+    "e-ohm",
+    "e-lois-tension"
+   ],
+   "answer": "4 V"
+  },
+  {
+   "start": "Calculate the deceleration of the truck.",
+   "skills": [
+    "p-mrua"
+   ],
+   "answer": "3 m/s²"
+  },
+  {
+   "start": "What is the size of the braking force?",
+   "skills": [
+    "p-newton2",
+    "p-newton-calcul"
+   ],
+   "answer": "12000 N"
+  },
+  {
+   "start": "The goat was 45 m ahead of the truck when the brakes ca",
+   "skills": [
+    "p-distance-aire",
+    "p-mrua"
+   ],
+   "answer": "37.5 m"
+  },
+  {
+   "start": "Find the total heat that must be removed from the drink",
+   "skills": [
+    "t-calorimetrie",
+    "t-latente"
+   ],
+   "answer": "924 000 J"
+  },
+  {
+   "start": "Will Madam Bih be ready for her first customers? Suppor",
+   "skills": [
+    "t-calorimetrie",
+    "p-puissance"
+   ],
+   "answer": "6160 s"
+  },
+  {
+   "start": "How much does the freezer add to her electricity bill i",
+   "skills": [
+    "e-facture",
+    "e-energie"
+   ],
+   "answer": "14 220 FCFA"
+  }
+ ],
+ "p2": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  "d = 306 m",
+  null,
+  "I = 2 A",
+  "R = 6 Ω",
+  "I = 2 A",
+  "U = 4 V",
+  null,
+  null,
+  null,
+  null,
+  null,
+  "14 220 F"
+ ]
+}

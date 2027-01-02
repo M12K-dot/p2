@@ -2,13 +2,13 @@
  * Photographie une vraie partie en volume :
  *   banc3d/lance.sh partie.mts <univers> <mode> <dossier> [LxH] [niveau] [scénario]
  * scénario : choix | vise | question | entree:n | recit:n (n images) | tout (choix, question, puis le récit).
- * Réglages : N joueurs, SEED, VARIANTE, SEMAINE, MANCHES déjà jouées, CHOIX (JSON) du joueur, RATE=1, CHERCHE=<fait> à voir,
+ * Réglages : N joueurs, SEED, VARIANTE, SEMAINE, MANCHES déjà jouées (JUSTE=1 : toutes réussies, 0 : toutes ratées), CHOIX (JSON) du joueur, RATE=1, CHERCHE=<fait> à voir,
  * LIEUX=1 écrit les points à toucher à côté de l'image,
  * PAS secondes entre deux images, DEBUT, SONS=1, PLACES=1, REDUIT=1, VISE=<point>, DUREE=1, MOI=<siège>.
  */
 import { mkdirSync, writeFileSync } from "node:fs"; import { E, UNIVERS, monteAuBanc, partie, taille } from "./outils.mts";
 const [u = "furtive", mode = "la-cible", dir = "/tmp/banc3d/images", size = "390x844", niv = "haute", scen = "choix"] = process.argv.slice(2), T = taille(size); mkdirSync(dir, { recursive: true });
-const p = partie(UNIVERS[u]?.code ?? u, mode, { N: E.N ? Number(E.N) : undefined, graine: Number(E.SEED ?? 7), variante: E.VARIANTE, semaine: Number(E.SEMAINE ?? 1), court: E.COURT === "1" }); for (let i = 0; i < Number(E.MANCHES ?? 0); i++) if (p.manche().fin) break;
+const p = partie(UNIVERS[u]?.code ?? u, mode, { N: E.N ? Number(E.N) : undefined, graine: Number(E.SEED ?? 7), variante: E.VARIANTE, semaine: Number(E.SEMAINE ?? 1), court: E.COURT === "1" }); for (let i = 0; i < Number(E.MANCHES ?? 0); i++) if (p.manche(E.JUSTE ? Number(E.JUSTE) : undefined).fin) break;
 const b = await monteAuBanc(u, mode, p.modele(true), T, niv as "haute", dir), vise = Number(E.VISE ?? 0), choix = E.CHOIX ? JSON.parse(E.CHOIX) : undefined, haut = T[0] < T[1]; b.s.set(p.modele(true)); const nom = (x: string) => (E.NOM ? `${E.NOM}-${x}` : x);
 const questionne = async () => { b.s.set(p.modele(false, choix ?? { at: vise })); b.s.cadre(haut ? 0.6 : 0, haut ? 0 : 0.4); b.s.phase("question"); await b.tic(1.6); b.photo(nom("question")); };
 if (scen.startsWith("entree")) { void b.s.entree(); for (let i = 0; i < Number(scen.split(":")[1] ?? 6); i++) { await b.tic(Number(E.PAS ?? 0.45)); b.photo(nom(`e${i}`)); } process.exit(0); }

@@ -7,5 +7,6 @@ export const UNIVERS_3D: readonly string[] = [
   "selection",
   "trois-epreuves",
   "academie-des-sceaux",
+  "grand-comptoir",
 ];
 export const ouvertEn3D = (univers: string) => UNIVERS_3D.includes(univers);

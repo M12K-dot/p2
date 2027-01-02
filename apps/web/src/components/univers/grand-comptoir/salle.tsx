@@ -41,7 +41,7 @@ export function Ouverture({ v, fini }: { v: MatchView; fini: () => void }) {
   useEffect(() => { if (i > dernier) { fini(); return; } a.play(i === dernier ? "cloche" : "compte"); const t = setTimeout(() => setI(i + 1), i === 0 ? 1100 : 600); return () => clearTimeout(t); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const gens = [...v.seats].sort((x, y) => Number(y.me) - Number(x.me)).slice(0, 8);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-hidden bg-[var(--encre)] text-[var(--clair)]" onClick={fini}>
+    <div className="compte fixed inset-0 z-50 grid place-items-center overflow-hidden bg-[var(--encre)] text-[var(--clair)]" onClick={fini}>
       <Gravure svg={ROSACE} className="tourne absolute w-[min(150vw,64rem)]" />
       <div className="relative w-full px-4 text-center">
         <div className="mx-auto flex w-fit max-w-4xl justify-center bg-[var(--encre)] px-3 py-1.5 text-[clamp(1.5rem,6vw,3rem)]"><Titre clair className="justify-center">{v.modeName}</Titre></div>

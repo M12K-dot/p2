@@ -13,7 +13,7 @@ import { nombre } from "./recit";
 
 const DEPUIS = "p2-comptoir-depuis";
 /** La clôture : l'image, le renom gagné, ce qu'il faut revoir, puis le registre de la partie. */
-export function Cloture({ v }: { v: MatchView }) {
+export function Cloture({ v, volume }: { v: MatchView; /** La halle en volume reste visible au-dessus du registre. */ volume?: boolean }) {
   const g = useG(), f = g.fin, a = useAmbiance(), fin = v.end!, me = v.me === null ? null : v.seats[v.me]!, gagne = me ? fin.mine : fin.won, [pause, setPause] = useState(false);
   const avant = rankOf(fin.merit.points - fin.merit.gained), la = rankOf(fin.merit.points), monte = !!me && la.rank > avant.rank, part = (x: number) => (la.to ? Math.max(0, Math.min(100, ((x - la.from) / (la.to - la.from)) * 100)) : 100), vedette = me ?? v.seats[fin.results[0]?.seat ?? 0]!;
   useEffect(() => {
@@ -22,10 +22,10 @@ export function Cloture({ v }: { v: MatchView }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section aria-live="polite" className="pb-12">
-      <div className="relative bg-[var(--encre)]">
+      {volume ? <div className="h-[calc(100dvh-15rem)] min-h-64 lg:h-[calc(100dvh-8rem)]" aria-hidden /> : <div className="relative bg-[var(--encre)]">
         <Gravure svg={cloture(vedette.look, gagne, v.mode)} plein className="imprime mx-auto h-56 max-w-6xl sm:h-[26rem]" />
-      </div>
-      <div className="mx-auto max-w-5xl px-4">
+      </div>}
+      <div className={volume ? "bg-[var(--clair)] px-4 pb-12 [&>*]:mx-auto [&>*]:max-w-5xl" : "mx-auto max-w-5xl px-4"}>
         <div className="feuillet relative -mt-10 px-5 py-6 sm:-mt-16 sm:px-9">
           <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
             <div className="min-w-0 flex-1 basis-72"><h1 className="text-[clamp(1.9rem,8vw,3.6rem)]"><Titre>{gagne ? f.gagne : f.perdu}</Titre></h1><p className="mt-2 text-lg leading-snug font-bold">{f.raisons[fin.reason] ?? ""}</p></div>

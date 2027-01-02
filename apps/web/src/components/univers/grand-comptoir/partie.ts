@@ -99,7 +99,7 @@ export function usePartie(depart: MatchView, retour: string) {
     g, v, tete: garde ? affichee.current : v, model, garde, enRetard, recit, envoi, lignes, choix, question, valeurs, setValeurs, aides, issue, avis, coupe, ouverture, scene, moment, son: a.play, relis, reponds,
     aRepondre: !!question && (v.step === "answer" || !!issue) && !recit, close: v.status === "FINISHED" && !enRetard && !recit && !issue, pret: complet(v, choix),
     choisis: (c: Choix) => { a.play("touche"); setChoix(c); }, toucheScene: (c: unknown) => { a.play("touche"); setChoix((old) => touche(v, old, c)); }, aide: () => setAides((n) => n + 1), continuer: () => setIssue(null), ouvert: () => setOuverture(false),
-    valide: () => fais(() => chooseAction(v.id, v.turn, choix)), lance: () => fais(() => startMatchAction(v.id)), signe: (k: number) => fais(() => signalAction(v.id, v.turn, k)),
+    valide: () => fais(() => chooseAction(v.id, v.turn, choix)), /** Joue ce choix-là, sans attendre qu'il soit affiché. */ pars: (c: Choix) => { setChoix(c); fais(() => chooseAction(v.id, v.turn, c)); }, /** Une manche a déjà été racontée ici. */ raconte: vue > 0 && lignes.length > 0, lance: () => fais(() => startMatchAction(v.id)), signe: (k: number) => fais(() => signalAction(v.id, v.turn, k)),
     quitte: () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(retour); }),
   };
 }

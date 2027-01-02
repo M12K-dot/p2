@@ -6,6 +6,7 @@ import { SOLEIL_CHEMIN, chemin, cuitChemin, jeuDeCourse } from "./chemin";
 import { LUSTRE, couloir, cuitCouloir } from "./couloir";
 import { cour } from "./cour";
 import { JOUR, chancellerie, cuitChancellerie, jeuDuContrat } from "./chancellerie";
+import { COUCHANT, cuitEtang, etang, lampions } from "./etang";
 import { SOLEIL_FOIRE, cuitFoire, foire, jeuDeMaillet } from "./foire";
 import { jeuInverse } from "./inverse";
 import { SOLEIL_TOUR, cuitTour, tourAlEnvers } from "./tour";
@@ -40,6 +41,8 @@ export const FICHES: Record<string, Fiche> = {
   course: () => { const j = jeuDeCourse(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   marche: () => { const j = marche(); ombres(j, 0.6, null, 196); cuitMarche(j); return { jeu: serre(j, 6), plus: { lampe: SOLEIL_MARCHE } }; },
   ecus: () => { const j = jeuDuMarche(); ombres(j, 0.25, null, 196); return { jeu: serre(j) }; },
-  atelier: () => { const j = atelier(); ombres(j, 0.6, null, 196); cuitAtelier(j); return { jeu: serre(j, 4), plus: { lampe: MATIN } }; },
-  jouets: () => { const j = jouets(); ombres(j, 0.2, null, 196); return { jeu: serre(j) }; },
+  atelier: () => { const j = atelier(); ombres(j, 0.6, null, 196); cuitAtelier(j); return { jeu: serre(j, 12), plus: { lampe: MATIN } }; },
+  jouets: () => { const j = jouets(); ombres(j, 0.2, null, 196); return { jeu: serre(j, 32) }; },
+  etang: () => { const j = etang(); ombres(j, 0.6, null, 196); cuitEtang(j); return { jeu: serre(j, 8), plus: { lampe: COUCHANT } }; },
+  lampions: () => { const j = lampions(); ombres(j, 0.15, null, 196); return { jeu: serre(j, 24) }; },
 };

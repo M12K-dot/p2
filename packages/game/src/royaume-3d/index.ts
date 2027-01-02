@@ -3,6 +3,7 @@ import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { CacheeScene } from "./cachee";
 import { CreateurScene } from "./createur";
+import { AlliancesScene } from "./alliances";
 import { ContratScene } from "./contrat";
 import { HandicapScene } from "./handicap";
 import { HasardScene } from "./hasard";
@@ -27,7 +28,8 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
     "le-contrat": () => montage({ charge: { lieu: "chancellerie", jeu: "contrat", cour: "cour", fete: "public" }, poids: 598_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new ContratScene(r, p, x, o) }),
     "la-partie-a-handicap": () => montage({ charge: { lieu: "chemin", jeu: "course", cour: "cour", fete: "public" }, poids: 588_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HandicapScene(r, p, x, o) }),
     "le-marche-des-regles": () => montage({ charge: { lieu: "marche", jeu: "ecus", cour: "cour", fete: "public" }, poids: 770_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new MarcheScene(r, p, x, o) }),
-    "le-createur-de-jeu": () => montage({ charge: { lieu: "atelier", jeu: "jouets", cour: "cour", fete: "public" }, poids: 827_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new CreateurScene(r, p, x, o) }),
+    "le-createur-de-jeu": () => montage({ charge: { lieu: "atelier", jeu: "jouets", cour: "cour", fete: "public" }, poids: 786_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new CreateurScene(r, p, x, o) }),
+    "le-jeu-des-alliances": () => montage({ charge: { lieu: "etang", jeu: "lampions", cour: "cour", fete: "public" }, poids: 717_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new AlliancesScene(r, p, x, o) }),
   },
 };
 export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);

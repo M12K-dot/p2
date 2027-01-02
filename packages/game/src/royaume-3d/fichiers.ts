@@ -1,6 +1,6 @@
 /** Écrit par `atelier/fabrique.mts` : ne pas corriger à la main. */
 export const FICHIERS: Record<string, string> = {
-  "atelier": "atelier.5dcbd3f6a3.bin",
+  "atelier": "atelier.150b3754fb.bin",
   "chancellerie": "chancellerie.b82f93ed18.bin",
   "chemin": "chemin.72cd341fe4.bin",
   "contrat": "contrat.c8ea702677.bin",
@@ -8,11 +8,13 @@ export const FICHIERS: Record<string, string> = {
   "cour": "cour.bf4faff24d.bin",
   "course": "course.b84556a417.bin",
   "ecus": "ecus.bb9858da67.bin",
+  "etang": "etang.6a28ae47f2.bin",
   "foire": "foire.042293ea71.bin",
   "inconnu": "inconnu.5549fb7ef2.bin",
   "inverse": "inverse.63ba57af94.bin",
   "jardin": "jardin.c2eea6f925.bin",
-  "jouets": "jouets.ca2fcfe135.bin",
+  "jouets": "jouets.2df79e4bb1.bin",
+  "lampions": "lampions.4b5ed81408.bin",
   "maillet": "maillet.4609991a55.bin",
   "marche": "marche.d011bf6ee2.bin",
   "porte": "porte.9466193714.bin",

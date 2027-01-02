@@ -6,6 +6,7 @@ import type { RoyaumeTexte } from "@/i18n/royaume";
 import type { MatchView } from "@/server/univers/service";
 import type { PointVu } from "../../volume/salle";
 import type { Draft } from "../choix";
+import { alliances } from "./alliances";
 import { cachee } from "./cachee";
 import { contrat } from "./contrat";
 import { createur } from "./createur";
@@ -33,4 +34,4 @@ export type ModeVolume = {
   /** Dans le carnet, après ce que la partie a déjà appris. */ carnet?(c: Ecrit): ReactNode;
 };
 /** Les modes du Royaume qui se jouent en volume : la même liste que le catalogue des scènes, le type l'impose. */
-export const MODES: Partial<Record<string, ModeVolume>> = { "le-jeu-inconnu": inconnu, "la-double-verite": verite, "la-regle-cachee": cachee, "le-jeu-inverse": inverse, "le-jeu-sans-hasard": hasard, "le-pari-intellectuel": pari, "le-contrat": contrat, "la-partie-a-handicap": handicap, "le-marche-des-regles": marche, "le-createur-de-jeu": createur } satisfies Record<(typeof MODES_3D)[number], ModeVolume>;
+export const MODES: Partial<Record<string, ModeVolume>> = { "le-jeu-inconnu": inconnu, "la-double-verite": verite, "la-regle-cachee": cachee, "le-jeu-inverse": inverse, "le-jeu-sans-hasard": hasard, "le-pari-intellectuel": pari, "le-contrat": contrat, "la-partie-a-handicap": handicap, "le-marche-des-regles": marche, "le-createur-de-jeu": createur, "le-jeu-des-alliances": alliances } satisfies Record<(typeof MODES_3D)[number], ModeVolume>;

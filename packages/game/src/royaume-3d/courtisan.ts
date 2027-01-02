@@ -61,6 +61,8 @@ const MANIERES: Record<string, Posture> = {
   serre: (o, { q }) => { const u = s(q * 2.6); o.suit = 0; o.tangue = -0.1; o.roulis = u * 0.07; o.coudes = 1.1; o.mg.set(-0.2, 0.17, 0.35); o.md.set(0.2, 0.21, 0.35); o.tete = [-0.04, 0, u * 0.1]; },
   triomphe: (o, { q }) => { const k = doux(q / 0.3); o.vif = true; o.suit = 0; o.tangue = -0.07; o.roulis = s(q * 2.4) * 0.03; o.coudes = 0.7; o.mg.set(-0.19, 0.03, 0.09); o.md.set(0.24, 0.14 + 0.55 * k + s(q * 5) * 0.015, 0.1); o.ad.set(0.08, 0.95, 0.12); o.tete = [-0.12, 0, -0.06]; },
   /** Il jette ses écus en l'air, à pleines mains. */
+  /** Suspendu à un anneau, à deux mains : les jambes ballantes. */
+  emporte: (o, { q }) => { o.vif = true; o.suit = 0; o.tangue = 0.06 * s(q * 1.35); o.acc = 0; o.coudes = 0.35; o.mg.set(-0.2, 0.84, 0.06); o.md.set(0.2, 0.84, 0.06); o.tete = [-0.16, 0, s(q * 1.1) * 0.06]; },
   /** Debout sur un ressort : les bras en balancier, tout le corps suit. */
   ressort: (o, { q }) => { const t = q * 5.2, h = 0.5 + 0.5 * s(t); o.vif = true; o.suit = 0; o.roulis = -s(q * 2.6) * 0.07; o.tangue = -0.05; o.acc = 0.1 * (1 - h); o.coudes = 0.5; o.mg.set(-0.36, 0.2 + 0.3 * h, 0.1); o.md.set(0.36, 0.2 + 0.3 * (1 - h), 0.1); o.tete = [-0.08, 0, s(q * 2.6) * 0.09]; },
   pluie: (o, { q }) => { const t = (q * 1.15) % 1, h = doux(t / 0.32) * (1 - doux((t - 0.55) / 0.4)); o.vif = true; o.suit = 0; o.tangue = 0.22 - 0.34 * h; o.acc = 0.12 * (1 - h); o.coudes = 0.5; o.mg.set(-0.16 - 0.14 * h, 0.08 + 0.58 * h, 0.24 - 0.12 * h); o.md.set(0.16 + 0.14 * h, 0.08 + 0.58 * h, 0.24 - 0.12 * h); o.tete = [0.16 - 0.3 * h, 0, s(q * 2) * 0.05]; },

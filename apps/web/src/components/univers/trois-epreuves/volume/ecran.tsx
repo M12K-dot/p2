@@ -22,7 +22,7 @@ import "./theme.css";
 
 type Props = {
   v: MatchView; /** La partie telle qu'elle était avant la manche racontée. */ head: MatchView; model: SceneModel; hold: boolean; busy: boolean; pending: boolean; counting: boolean; asking: boolean; done: boolean; draft: Draft; image: ImageVoulue; report: string[]; /** Le choix est complet : on peut le lancer. */ complet: boolean;
-  set: (d: Draft) => void; fire: (d: Draft) => void; onCounted: () => void; onLeave: () => void; onRepli: () => void; onEnd: () => void;
+  set: (d: Draft) => void; fire: (d: Draft) => void; onCounted: () => void; onLeave: () => void; onRepli: () => void; onEnd: () => void; /** Le bouton vers la version Classique. */ version?: ReactNode;
   /** La question et sa correction. */ sheet: ReactNode; sheetRef: Ref<HTMLDivElement>; alert: ReactNode; signals: ReactNode; finish: ReactNode; ref?: Ref<StageRef>;
 };
 const monte = (el: HTMLElement, m: SceneModel, o: Options3D): Promise<Volume<SceneModel>> => import("@p2/game/src/epreuves-3d").then((x) => x.monteUnivers(el, m, o as never));
@@ -44,12 +44,12 @@ export function EcranEpreuves(p: Props) {
   return (
     <EcranVolume theme="epreuves-volume" ref={p.ref as never} peut={peut} raconte={p.busy} suspens={suspens} finie={p.done} recit={p.report.join(" ")} question={p.asking ? p.sheet : null} ficheRef={p.sheetRef} fin={p.finish} decompte={p.counting ? t.count : null} onCompte={p.onCounted} onMot={(_, dernier) => a.play(dernier ? "gong" : "tambour")}
       onTouche={(e, can) => { if (!can) return; const ici = Number((document.activeElement as HTMLElement | null)?.dataset.point ?? NaN), i = auClavier(e, points, mode.depose ? (Number.isNaN(ici) ? null : ici) : vise); if (i !== null && !mode.depose) choisit(i); }}
-      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" || p.image === "dessin" ? undefined : p.image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as SoundName), viseur: <Viseur />, onVise: (i) => { if (i !== vise && !mode.depose) p.set(points[i]!.choix); }, onJoue: (i, de) => { aVise(); if (mode.depose) pose(i, de); else joue(i); }, onTouche: (i) => { if (mode.depose) pose(i, null); else if (vise === i) joue(i); else choisit(i); }, onRepli: p.onRepli }}
+      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" ? undefined : p.image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as SoundName), viseur: <Viseur />, onVise: (i) => { if (i !== vise && !mode.depose) p.set(points[i]!.choix); }, onJoue: (i, de) => { aVise(); if (mode.depose) pose(i, de); else joue(i); }, onTouche: (i) => { if (mode.depose) pose(i, null); else if (vise === i) joue(i); else choisit(i); }, onRepli: p.onRepli }}
       tete={(
         <header className="tete sombre pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.25rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
           <button type="button" onClick={p.onLeave} aria-label={t.play.leave} className="pointer-events-auto grid size-12 shrink-0 place-items-center"><Porte /></button>
           <div className="min-w-0 flex-1 pt-1.5"><h1 className="truncate text-[1.7rem] sm:text-4xl">{v.modeName}</h1><div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1"><Fil a={head.round} b={head.rounds} label={t.play.round(head.round, head.rounds)} />{detail ?? hud(head, t).map((x) => <p key={x} className="text-sm font-bold">{x}</p>)}</div></div>
-          <div className="shrink-0 pt-1 text-right">{v.until && !p.busy ? <p className="pinceau px-2 text-4xl text-[#ffd9a0]"><span className="sr-only">{t.play.left}</span><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></p> : null}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch dark /></span></div>
+          <div className="shrink-0 pt-1 text-right">{v.until && !p.busy ? <p className="pinceau px-2 text-4xl text-[#ffd9a0]"><span className="sr-only">{t.play.left}</span><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></p> : null}<span className="flex items-center justify-end">{p.done ? null : p.version}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch dark /></span></span></div>
         </header>
       )}
       commande={(

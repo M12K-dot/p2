@@ -1,5 +1,5 @@
 import type { SceneModel, SoundName } from "../trois-epreuves/types";
-import { monte, montage, type Catalogue } from "../trois-d/monte";
+import { monte, montage, precharge, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { CielScene } from "./ciel";
 import { DuelScene } from "./duel";
@@ -35,3 +35,5 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitEpreuves> = {
   },
 };
 export const monteUnivers = (parent: HTMLElement, m: SceneModel, o: OptionsEpreuves) => monte(parent, CATALOGUE, m.mode, m, o);
+/** Au salon : charge d'avance les fichiers du mode. */
+export const prechargeUnivers = (m: SceneModel) => precharge(CATALOGUE, m.mode, m);

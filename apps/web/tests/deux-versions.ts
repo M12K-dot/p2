@@ -113,11 +113,12 @@ export async function choisit(e: Ecran): Promise<boolean> {
 /** Valide le choix, puis répond, juste ou non. `avant` : ce qui se passe entre la question et la réponse. */
 export async function repond(e: Ecran, bien: boolean, avant?: () => Promise<void>): Promise<void> {
   S.app = e.app; expect(eteint(valider(e)!), `bouton bloqué : ${e.texte().slice(0, 300)}`).toBe(false); const q = () => e.tous((n) => n.nodeName === "FORM" && n.getAttribute("id") === "coup")[0]; await e.clique(valider(e)); for (let k = 0; k < 200 && !q(); k++) { await calme(15); if (k > 4 && (await e.vue()).step !== "answer" && (await e.vue()).step !== "choose") break; } await calme(20);
-  if (q()) { await avant?.(); S.app = e.app; S.bien = bien; await e.clique(q(), "submit"); await jusqua(() => !occupe(e)); await calme(20); sûr(e.texte()); await suite(e); }
+  if (q()) { await avant?.(); S.app = e.app; S.bien = bien; /* une copie à juger : il faut trancher avant d'envoyer */ const juge = e.tous((n) => a(n, "data-juge") && !eteint(n))[0]; if (juge) await e.clique(juge); await e.clique(q(), "submit"); await jusqua(() => !occupe(e)); await calme(20); sûr(e.texte()); await suite(e); }
 }
 /** Lit la correction et la referme, puis laisse la manche se raconter. */
 export async function suite(e: Ecran): Promise<void> { S.app = e.app; for (let k = 0; k < 6; k++) { const n = e.tous((x) => x.nodeName === "BUTTON" && a(x, "data-suite"))[0]; if (!n) break; await e.clique(n); await calme(20); const m = e.tous((x) => x.nodeName === "BUTTON" && a(x, "data-suite"))[0]; if (m && m === n) await calme(300); } }
-export const pretAJouer = async (e: Ecran) => { S.app = e.app; for (let k = 0; k < 300 && (!e.version() || (e.version() === "3d" && !e.app.lache) || e.tous((n) => /(^| )(compte|iris fixed)( |$)/.test(classe(n))).length); k++) await calme(10); return e.version(); };
+/** Le compte à rebours d'un univers se reconnaît à ses classes, ou à la marque `data-compte`. */
+export const pretAJouer = async (e: Ecran) => { S.app = e.app; const pas = () => !e.version() || (e.version() === "3d" && !e.app.lache) || e.tous((n) => a(n, "data-compte") || /(^| )(compte|iris fixed)( |$)/.test(classe(n))).length > 0; for (let k = 0, bon = 0; k < 300 && bon < 3; k++) { bon = pas() ? 0 : bon + 1; if (bon < 3) await calme(10); } return e.version(); };
 export const garde = (mode: string, app: Appareil) => { const d = process.env.TRACES; if (!d || !app.traces.length) return; mkdirSync(d, { recursive: true }); writeFileSync(`${d}/${mode}.json`, JSON.stringify(app.traces)); };
 
 type Essai = { univers: string; modes: readonly string[]; ecran: (v: MatchView) => ReactNode; eleves: () => [string, string]; /** Réglages de la partie, pour un mode qui en demande. */ config?: (mode: string) => object; describe: typeof import("vitest").describe; it: typeof import("vitest").it; expect: typeof import("vitest").expect };

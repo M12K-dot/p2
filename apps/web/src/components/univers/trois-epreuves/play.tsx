@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Verdict } from "@p2/pedagogy";
+import { MODES_3D } from "@p2/game/src/epreuves-3d/types";
 import type { Epreuve, SceneModel } from "@p2/game/src/trois-epreuves/types";
 import { answerAction, chooseAction, leaveMatchAction, signalAction, startMatchAction, switchTeamAction } from "@/app/actions/univers";
 import { Countdown } from "@/components/arena/countdown";
@@ -17,6 +18,7 @@ import { useE } from "@/i18n/trois-epreuves-client";
 import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import { showCorrection } from "@/lib/show-correction";
+import { ouvertEn3D } from "@/lib/univers-3d";
 import type { Review } from "@/server/learning/review";
 import type { MatchView } from "@/server/univers/service";
 import { SoundSwitch, useAmbiance } from "./ambiance";
@@ -26,9 +28,7 @@ import { Finish } from "./finish";
 import { Depart, Lobby } from "./lobby";
 import { hud, narrate } from "./narration";
 import { Stage, type StageRef } from "./stage";
-import { IMAGES, garde, lisImage, saitVolume, type ImageVoulue } from "../volume/image";
-import { EcranEpreuves } from "./volume/ecran";
-import { MODES } from "./volume/modes";
+import { BoutonVersion, ChoixVersion, ReglageVersion, ReglagesJeu, useVersion } from "../volume/version";
 
 type Outcome = { verdict: Verdict; solution: string[]; review: Review };
 const lastTurn = (v: MatchView) => v.log.at(-1)?.turn ?? 0;
@@ -40,11 +40,8 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const [draft, setDraft] = useState<Draft>(() => forced(initial)), [question, setQuestion] = useState(initial.question), [copy, setCopy] = useState(initial.copy), [values, setValues] = useState(() => initialValues(initial.question)), [fair, setFair] = useState<boolean | null>(null), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notice, setNotice] = useState<{ tone: "attention" | "erreur"; text: string } | null>(null), [lost, setLost] = useState(false), [leaving, setLeaving] = useState(false), [counting, setCounting] = useState(initial.status === "PLAYING" && initial.turn === 1 && initial.step === "choose");
   const stage = useRef<StageRef>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), ver = useRef(initial.version), polls = useRef(0), sending = useRef(false), was = useRef(initial.status);
-  // Un mode qui a sa scène en volume la montre quand l'appareil sait le faire. `null` : pas encore essayé.
-  const enVolume = !!MODES[initial.mode as Epreuve], [image, setImage] = useState<ImageVoulue>("auto"), [volume, setVolume] = useState<boolean | null>(enVolume && initial.status !== "FINISHED" ? null : false), [relit, setRelit] = useState(false);
-  useEffect(() => { if (!enVolume || initial.status === "FINISHED") return; const x = lisImage(); setImage(x); setVolume(x !== "dessin" && saitVolume()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const choisitImage = (x: ImageVoulue) => { garde(x); setImage(x); setVolume(x !== "dessin" && saitVolume()); dialog.current?.close(); };
-  const repli = useCallback(() => { setVolume(false); setNotice({ tone: "attention", text: t.volume.back2d }); }, [t]);
+  // 3D ou Classique : au choix de l'élève, sur cet appareil ; la partie et le serveur sont les mêmes
+  const jeu = useVersion({ possible: ouvertEn3D(initial.universe) && (MODES_3D as readonly string[]).includes(initial.mode) && initial.status !== "FINISHED", charge: () => import("./volume/ecran").then((x) => x.EcranEpreuves), libre: !busy && !counting && !pending, avance: v.status === "LOBBY" ? () => import("@p2/game/src/epreuves-3d").then((x) => x.prechargeUnivers(model)) : null }), { vue, Ecran } = jeu, volume = vue === "3d", [relit, setRelit] = useState(false);
 
   const accept = useCallback((n: MatchView) => {
     if (n.version < ver.current) return; // une réponse plus ancienne, arrivée en retard
@@ -108,14 +105,14 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   };
   useEffect(() => { document.title = `${v.modeName} · ${t.name}`; }, [v.modeName, t]);
   // en volume, une réponse entièrement juste laisse vite la place au saut ; une erreur garde sa correction
-  const file = !!volume && !!outcome?.verdict.correct && !relit;
+  const file = volume && !!outcome?.verdict.correct && !relit;
   useEffect(() => { if (!outcome) { setRelit(false); return; } if (file) { const id = setTimeout(() => setOutcome(null), 1100); return () => clearTimeout(id); } if (volume) { const f = after.current?.closest(".fiche"); f?.scrollTo({ top: f.scrollTop + after.current!.getBoundingClientRect().top - f.getBoundingClientRect().top - 20, behavior: "smooth" }); } else showCorrection(panel.current, after.current, outcome.review); }, [outcome, file, volume]);
   const asking = !!question && (v.step === "answer" || !!outcome) && !busy;
   useEffect(() => { if (asking) sheet.current?.scrollTo({ top: 0 }); }, [asking]);
   useEffect(() => { if (leaving) dialog.current?.showModal(); }, [leaving]);
 
   const leave = () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(back); });
-  const alert = notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null, done = v.status === "FINISHED" && !behind && !busy && !outcome, good = !!outcome && outcome.verdict.score >= 0.6;
+  const alert = notice || jeu.mot ? <>{notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}{jeu.mot ? <Alert tone="info">{jeu.mot}</Alert> : null}</> : null, done = v.status === "FINISHED" && !behind && !busy && !outcome, good = !!outcome && outcome.verdict.score >= 0.6;
 
   const feuille = question ? (
     <>
@@ -140,17 +137,18 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
     <dialog ref={dialog} onClose={() => setLeaving(false)} aria-label={p.leave} className="m-auto w-[min(92vw,27rem)] overflow-visible bg-transparent px-3 text-encre backdrop:bg-[#1b2a2f]/70">
       <div className="rouleau"><p className="pinceau text-4xl">{p.leave}</p><p className="mt-2 leading-snug">{alone ? p.leaveSolo : p.leaveSure}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" className="galet" onClick={() => dialog.current?.close()}>{p.stay}</button>{alone ? <Link href={back} className="galet vert">{p.pause}</Link> : null}<button type="button" className="lien px-2" onClick={leave} disabled={pending}>{p.yesLeave}</button></div>
-        {enVolume && volume !== null ? <label className="mt-4 flex items-center gap-3 font-bold">{t.volume.image}<select className="min-h-11 flex-1 rounded-lg border-2 border-encre bg-white px-2" value={volume ? image : "dessin"} onChange={(e) => choisitImage(e.target.value as ImageVoulue)}>{IMAGES.map((x) => <option key={x} value={x}>{t.volume.levels[x]}</option>)}</select></label> : null}
+        <ReglagesJeu jeu={jeu} fait={() => dialog.current?.close()} />
         <div className="mt-3 border-t-2 border-trait pt-1 sm:hidden"><SoundSwitch /></div></div>
     </dialog>
   ) : null;
   const perdu = lost ? <p role="status" className="fixed inset-x-0 top-12 z-40 bg-[#a93f14] px-4 py-2 text-center font-bold text-white">{p.lost}</p> : null, signaux = v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null;
 
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-5 py-16"><div className="rouleau"><p className="pinceau text-4xl">{p.cancelled}</p><Link href={back} className="galet mt-6">{t.end.other}</Link></div></main>;
-  if (volume === null && v.status === "PLAYING") return <main className="fixed inset-0 bg-[#a8cbbb]" />; // un instant : l'appareil est essayé
-  if (volume && v.status !== "LOBBY") return <><EcranEpreuves key={image} complet={complete(v, draft)} ref={stage} v={v} head={head} model={model} hold={hold} busy={busy} pending={pending} counting={counting} asking={asking} done={done} draft={draft} image={image} report={report} set={setDraft} fire={(d) => run(() => chooseAction(v.id, v.turn, d))} onCounted={() => setCounting(false)} onLeave={() => setLeaving(true)} onRepli={repli} onEnd={() => setTimeout(() => void poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={alert} signals={signaux} finish={done ? <Finish v={v} volume /> : null} />{perdu}{sortie}</>;
+  const choix = jeu.demande ? <ChoixVersion choisir={jeu.choisir} /> : null;
+  if (vue === null && v.status === "PLAYING") return <main className="fixed inset-0 bg-[#a8cbbb]">{choix}</main>; // le choix, ou un instant : la 3D arrive
+  if (volume && Ecran && v.status !== "LOBBY") return <><Ecran key={jeu.image} complet={complete(v, draft)} ref={stage} v={v} head={head} model={model} hold={hold} busy={busy} pending={pending} counting={counting} asking={asking} done={done} draft={draft} image={jeu.image} report={report} set={setDraft} fire={(d) => run(() => chooseAction(v.id, v.turn, d))} onCounted={() => setCounting(false)} onLeave={() => setLeaving(true)} onRepli={jeu.repli} version={<BoutonVersion jeu={jeu} className="pointer-events-auto" />} onEnd={() => setTimeout(() => void poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={alert} signals={signaux} finish={done ? <Finish v={v} volume /> : null} />{perdu}{sortie}{choix}</>;
   if (done) return <main><Finish v={v} /></main>;
-  if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pb-14"><Lobby v={v} busy={pending} onStart={() => run(() => startMatchAction(v.id))} onSwitch={() => run(() => switchTeamAction(v.id))} onLeave={leave} onEnd={() => setTimeout(() => void poll(true), 500)} />{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}</main>;
+  if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pb-14"><Lobby v={v} busy={pending} onStart={() => run(() => startMatchAction(v.id))} onSwitch={() => run(() => switchTeamAction(v.id))} onLeave={leave} onEnd={() => setTimeout(() => void poll(true), 500)} />{jeu.possible ? <div className="mt-6"><ReglageVersion valeur={vue} sait={jeu.sait} vient={jeu.vient} choisir={jeu.choisir} /></div> : null}{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}{choix}</main>;
   return (
     <main className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       {counting ? <Depart v={v} onDone={() => setCounting(false)} /> : null}
@@ -158,7 +156,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
         <button type="button" onClick={() => setLeaving(true)} aria-label={p.leave} className="grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 28 28" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 24 14 4 25 24M10 24V17C10 13 18 13 18 17V24M5 24H23" /></svg></button>
         <div className="min-w-0 flex-1 py-1.5 leading-tight"><h1 className="truncate text-2xl">{v.modeName}</h1><p className="text-sm leading-tight">{p.round(head.round, head.rounds)}{head.world ? hud(head, t).map((x) => <span key={x}>, {x}</span>) : null}</p></div>
         {v.until && !busy ? <p className="shrink-0 text-right leading-none"><span className="sr-only">{p.left}</span><span className="pinceau text-3xl text-[#ffd277]"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void poll(true), 4300)} /></span></p> : null}
-        <span className="max-sm:hidden"><SoundSwitch dark /></span>
+        <BoutonVersion jeu={jeu} className="shrink-0" /><span className="max-sm:hidden"><SoundSwitch dark /></span>
       </header>
       <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[1.45fr_1fr]">
         <Stage ref={stage} model={model} hold={hold} sound={a.play} onPick={(c) => setDraft((d) => merge(v, d, c))} className="h-[min(47dvh,25rem)] min-h-64 w-full shrink-0 overflow-hidden border-b-4 border-encre bg-[var(--celadon)] lg:h-auto lg:min-h-0 lg:border-r-4 lg:border-b-0" />

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef, type PointerEvent as Doigt, type ReactNode, type Ref } from "react";
+import { rangeur } from "./etiquettes";
 import { GESTES, Geste, type SorteGeste } from "@p2/game/src/trois-d/gestes";
 import type { Annonce, Fait, Niveau, Options3D, Phase, Place, Volume } from "@p2/game/src/trois-d/types";
 
@@ -10,7 +11,7 @@ export type PropsSalle<M> = {
   /** Charge et monte la scène : `(el, m, o) => import("@p2/game/src/…-3d").then((x) => x.monte…(el, m, o))`. */ monte: (el: HTMLElement, m: M, o: Options3D) => Promise<Volume<M>>;
   model: M; /** La manche n'est pas encore racontée : garde l'image d'avant. */ hold: boolean; niveau?: Niveau; points: PointVu[]; vise: number | null; /** Le geste de ce mode. */ geste: SorteGeste;
   /** Ce qu'on écrit par-dessus l'image ; une chaîne vide : rien. */ dire: (a: Annonce) => string; sound: (n: string) => void; /** Bruits du geste : quand il commence. */ sonGeste?: string;
-  /** Combien de temps au plus un récit peut retenir la partie, en millisecondes ; vingt secondes d'ordinaire. */ patience?: number;
+  /** Range les noms posés sur la scène : entiers, sous l'en-tête, sans se recouvrir. */ range?: boolean; /** Combien de temps au plus un récit peut retenir la partie, en millisecondes ; vingt secondes d'ordinaire. */ patience?: number;
   onVise: (at: number) => void; /** Le geste est allé au bout : on joue ce point. */ onJoue: (at: number, de: number | null) => void; /** Un point simplement touché : le choisir, ou le jouer s'il l'était déjà. */ onTouche: (at: number) => void; onRepli: () => void; /** Le viseur de l'univers, dans un carré de 100 ; sinon quatre mâchoires. */ viseur?: ReactNode;
 };
 type Props<M> = PropsSalle<M> & { phase: Phase; bas: number; droite: number; /** Part de l'écran que les commandes couvrent pendant le choix. */ panneau?: number; largeur?: number; can: boolean; onPret: () => void; onProgres: (k: number) => void; children?: ReactNode; ref?: Ref<SalleRef> };
@@ -22,7 +23,7 @@ export function Salle<M>(p: Props<M>) {
   useEffect(() => { live.current = p; const s = h.current; if (!s) return; if (!p.hold) s.set(p.model); s.phase(p.phase); s.cadre(p.bas, p.droite, p.panneau, p.largeur); });
   useEffect(() => {
     const el = box.current!; let parti = false, taille: ResizeObserver | null = null;
-    const image = (l: Place[]) => { places.current = l; l.forEach((q, i) => { const b = boutons.current[i]; if (!b) return; b.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`; b.style.setProperty("--r", `${q.r.toFixed(1)}px`); const vu = q.vu && live.current.phase === "choix" ? "oui" : "non"; if (b.dataset.vu !== vu) b.dataset.vu = vu; }); };
+    const noms = live.current.range ? rangeur(el) : null, image = (l: Place[]) => { places.current = l; l.forEach((q, i) => { const b = boutons.current[i]; if (!b) return; b.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`; b.style.setProperty("--r", `${q.r.toFixed(1)}px`); const vu = q.vu && live.current.phase === "choix" ? "oui" : "non"; if (b.dataset.vu !== vu) b.dataset.vu = vu; }); noms?.(boutons.current, l); };
     const annonce = (a: Annonce) => { const t = live.current.dire(a), c = dits.current; if (!t || !c) return; const s = document.createElement("span"), b = document.createElement("b"); s.className = `dit ${a.sorte}`; b.textContent = t; s.append(b); s.style.left = `${Math.max(50, Math.min(c.clientWidth - 50, a.x))}px`; s.style.top = `${Math.max(90, Math.min(c.clientHeight - 80, a.y))}px`; c.append(s); setTimeout(() => s.remove(), Math.max(2100, parseFloat(getComputedStyle(s).animationDuration) * 1000 || 0)); while (c.childElementCount > 14) c.firstElementChild!.remove(); };
     const repli = () => { if (!parti) live.current.onRepli(); };
     pret.current = live.current.monte(el, live.current.model, { reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches, sound: (n) => live.current.sound(n), onImage: image, annonce, onRepli: repli, niveau: live.current.niveau, progres: (k) => { if (!parti) live.current.onProgres(k); } }).then((x) => {

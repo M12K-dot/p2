@@ -16,7 +16,7 @@ import { InverseScene } from "./inverse";
 import { PariScene } from "./pari";
 import { RealiteScene } from "./realite";
 import type { DitRoyaume, OptionsRoyaume } from "./types";
-import { TOURNOI, monteTournoi } from "./tournoi";
+import { TOURNOI, epreuve, monteTournoi } from "./tournoi";
 import { VeriteScene } from "./verite";
 
 export * from "./types";
@@ -45,4 +45,6 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
 const monteSeul = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);
 /** Pendant l'attente des joueurs : les fichiers du mode, sans rien monter. Au tournoi, l'arène ; l'épreuve, elle, n'est pas encore tirée. */
 export const prechargeRoyaume = (m: RegleModel) => precharge(CATALOGUE, m.mode, m);
-export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => (m.mode === TOURNOI ? monteTournoi(parent, m, o, monteSeul) : monteSeul(parent, m, o));
+/** Pendant la dernière manche d'une épreuve : les fichiers de l'arène, puis ceux de l'épreuve suivante. */
+const avanceTournoi = async (m: RegleModel, arene: boolean) => { if (arene) return prechargeRoyaume(m); const x = epreuve(m); if ((m.world as { jeu: string }).jeu.startsWith("classe-furtive/")) await (await import("../furtive-3d")).prechargeFurtif(x as never); else await prechargeRoyaume(x); };
+export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => (m.mode === TOURNOI ? monteTournoi(parent, m, o, monteSeul, avanceTournoi) : monteSeul(parent, m, o));

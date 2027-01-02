@@ -112,7 +112,7 @@ export async function choisit(e: Ecran): Promise<boolean> {
 }
 /** Valide le choix, puis répond, juste ou non. `avant` : ce qui se passe entre la question et la réponse. */
 export async function repond(e: Ecran, bien: boolean, avant?: () => Promise<void>): Promise<void> {
-  S.app = e.app; expect(eteint(valider(e)!), `bouton bloqué : ${e.texte().slice(0, 300)}`).toBe(false); const q = () => e.tous((n) => n.nodeName === "FORM" && n.getAttribute("id") === "coup")[0]; await e.clique(valider(e)); for (let k = 0; k < 200 && !q(); k++) { await calme(15); if (k > 4 && (await e.vue()).step !== "answer" && (await e.vue()).step !== "choose") break; } await calme(20);
+  S.app = e.app; const t0 = (await e.vue()).turn; expect(eteint(valider(e)!), `bouton bloqué : ${e.texte().slice(0, 300)}`).toBe(false); const q = () => e.tous((n) => n.nodeName === "FORM" && n.getAttribute("id") === "coup")[0]; await e.clique(valider(e)); for (let k = 0; k < 200 && !q(); k++) { await calme(15); if (k > 4) { const w = await e.vue(); if (w.turn !== t0 || (w.step !== "answer" && w.step !== "choose")) break; /* un choix sans question : la manche est déjà jouée */ } } await calme(20);
   if (q()) { await avant?.(); S.app = e.app; S.bien = bien; /* une copie à juger : il faut trancher avant d'envoyer */ const juge = e.tous((n) => a(n, "data-juge") && !eteint(n))[0]; if (juge) await e.clique(juge); await e.clique(q(), "submit"); await jusqua(() => !occupe(e)); await calme(20); sûr(e.texte()); await suite(e); }
 }
 /** Lit la correction et la referme, puis laisse la manche se raconter. */
@@ -121,9 +121,9 @@ export async function suite(e: Ecran): Promise<void> { S.app = e.app; for (let k
 export const pretAJouer = async (e: Ecran) => { S.app = e.app; const pas = () => !e.version() || (e.version() === "3d" && !e.app.lache) || e.tous((n) => a(n, "data-compte") || /(^| )(compte|iris fixed)( |$)/.test(classe(n))).length > 0; for (let k = 0, bon = 0; k < 300 && bon < 3; k++) { bon = pas() ? 0 : bon + 1; if (bon < 3) await calme(10); } return e.version(); };
 export const garde = (mode: string, app: Appareil) => { const d = process.env.TRACES; if (!d || !app.traces.length) return; mkdirSync(d, { recursive: true }); writeFileSync(`${d}/${mode}.json`, JSON.stringify(app.traces)); };
 
-type Essai = { univers: string; modes: readonly string[]; ecran: (v: MatchView) => ReactNode; eleves: () => [string, string]; /** Réglages de la partie, pour un mode qui en demande. */ config?: (mode: string) => object; describe: typeof import("vitest").describe; it: typeof import("vitest").it; expect: typeof import("vitest").expect };
+type Essai = { univers: string; modes: readonly string[]; ecran: (v: MatchView) => ReactNode; eleves: () => [string, string]; /** Réglages de la partie, pour un mode qui en demande. */ config?: (mode: string) => object; /** Un mode où l'on joue l'un après l'autre, ou qui a des manches sans question : un tour des deux élèves peut y faire plusieurs manches. */ alterne?: (mode: string) => boolean; describe: typeof import("vitest").describe; it: typeof import("vitest").it; expect: typeof import("vitest").expect };
 /** Ce que chaque mode doit réussir pour être mis en ligne avec ses deux versions. */
-export function essais({ univers, modes, ecran, eleves, config, describe, it }: Essai) {
+export function essais({ univers, modes, ecran, eleves, config, alterne = () => false, describe, it }: Essai) {
   const salon = async (mode: string, o: object = {}) => { const [x] = eleves(); const id = await U.createMatch(x, { universe: univers, mode, access: "CODE", basket: {}, config: { short: true, seconds: 90, ...config?.(mode), ...o } }, at(7200)), code = (await U.matchView(x, id, { now: at() }))!.code!; await U.joinByCode(eleves()[1], code, at()); return id; };
   const depart = async (e: Ecran) => { S.app = e.app; await U.startMatch(e.app.id, e.id, at()); };
   /** Une manche des deux élèves ; rend faux quand la partie est finie. */
@@ -132,26 +132,27 @@ export function essais({ univers, modes, ecran, eleves, config, describe, it }: 
     it("une partie à deux, l'un en 3D, l'autre en Classique, jusqu'au bilan ; chacun change de version en route", async () => {
       const [x, y] = eleves(), A = appareil("3D", x, { local: new Map([["p2-univers-version", "3d"]]) }), B = appareil("Classique", y, { local: new Map([["p2-univers-version", "classique"]]) }), id = await salon(mode);
       const a = await ouvre(A, id, ecran), b = await ouvre(B, id, ecran); expect((await a.vue()).seats.filter((s) => s.me)).toHaveLength(1); await depart(a); await a.relit(); expect(await pretAJouer(a)).toBe("3d"); await b.relit(); expect(await pretAJouer(b)).toBe("classique");
-      const faits = new Map<number, [number, number]>(); let va = true, n = 0;
+      const faits = new Map<number, [number, number]>(), tours = alterne(mode), passe = new Set<number>(); let va = true, n = 0, revenu = false;
       for (; va && n < 60; n++) {
         const t = (await a.vue()).turn, r = [A.recits.length, B.recits.length]; let change = false;
-        va = await manche([a, b], [n % 3 !== 1, n % 3 !== 1 && n % 2 === 0], n === 1 ? async (k) => {
+        va = await manche([a, b], [n % 3 !== 1, n % 3 !== 1 && n % 2 === 0], n === 1 || (tours && n > 1) ? async (k) => {
+          if (passe.has(k)) return; passe.add(k);
           // la question est à l'écran : on passe à l'autre version, puis on répond à la même question
-          const e = [a, b][k]!, q = (await e.vue()).question!, avant = e.version()!, vers: Version = avant === "3d" ? "classique" : "3d"; await e.clique(e.bouton(vers)); await calme(30); expect(e.version()).toBe(vers); const w = await e.vue(); expect(w.question).toEqual(q); expect(w.step).toBe("answer"); expect(w.turn).toBe(t); expect(w.until).toBeTruthy(); change = true;
+          const e = [a, b][k]!, { question: q, turn: t } = await e.vue(), avant = e.version()!, vers: Version = avant === "3d" ? "classique" : "3d"; await e.clique(e.bouton(vers)); await calme(30); expect(e.version()).toBe(vers); const w = await e.vue(); expect(w.question).toEqual(q); expect(w.step).toBe("answer"); expect(w.turn).toBe(t); expect(w.until).toBeTruthy(); change = true;
         } : undefined);
         // la manche a été racontée une fois à chacun, avec les mêmes faits
-        const fa = A.recits.slice(r[0]), fb = B.recits.slice(r[1]); faits.set(t, [fa.length, fb.length]); expect([fa.length, fb.length], `manche ${t} : ${a.texte().slice(0, 300)} / ${b.texte().slice(0, 300)}`).toEqual([1, 1]); const publics = (l: Fait[]) => l.filter((f) => JSON.stringify(fa[0]!.faits).includes(JSON.stringify(f)) && JSON.stringify(fb[0]!.faits).includes(JSON.stringify(f))); expect(publics(fa[0]!.faits).length).toBe(publics(fb[0]!.faits).length); expect(fa[0]!.faits.length * fb[0]!.faits.length).toBeGreaterThan(0);
-        if (n === 1) { expect(change || (await a.vue()).status === "FINISHED").toBe(true); if (a.version() === "classique" && b.version() === "3d") { expect(A.recits.at(-1)!.version).toBe("classique"); expect(B.recits.at(-1)!.version).toBe("3d"); } }
-        if (n === 2 && va && a.version() === "classique") { S.app = A; await a.clique(a.bouton("3d")); await calme(30); expect(a.version()).toBe("3d"); S.app = B; await b.clique(b.bouton("classique")); await calme(30); expect(b.version()).toBe("classique"); }
+        const fa = A.recits.slice(r[0]), fb = B.recits.slice(r[1]); faits.set(t, [fa.length, fb.length]); expect(tours ? [Math.min(1, fa.length), fb.length] : [fa.length, fb.length], `manche ${t} : ${a.texte().slice(0, 300)} / ${b.texte().slice(0, 300)}`).toEqual([1, tours ? fa.length : 1]); const la = fa.flatMap((x) => x.faits), lb = fb.flatMap((x) => x.faits), publics = (l: Fait[]) => l.filter((f) => JSON.stringify(la).includes(JSON.stringify(f)) && JSON.stringify(lb).includes(JSON.stringify(f))); expect(publics(la).length).toBe(publics(lb).length); expect(la.length * lb.length).toBeGreaterThan(0);
+        if (n === 1 && !tours) { expect(change || (await a.vue()).status === "FINISHED").toBe(true); if (a.version() === "classique" && b.version() === "3d") { expect(A.recits.at(-1)!.version).toBe("classique"); expect(B.recits.at(-1)!.version).toBe("3d"); } }
+        if ((tours ? !revenu && !change && passe.size === 2 : n === 2) && va && a.version() === "classique") { revenu = true; S.app = A; await a.clique(a.bouton("3d")); await calme(30); expect(a.version()).toBe("3d"); S.app = B; await b.clique(b.bouton("classique")); await calme(30); expect(b.version()).toBe("classique"); }
       }
-      expect(va, `pas de fin : ${a.texte().slice(0, 300)}`).toBe(false); for (const e of [a, b]) { await e.relit(); await suite(e); await e.relit(); }
+      if (tours) { expect(passe.size).toBe(2); expect(new Set(A.recits.map((x) => x.version)).size * new Set(B.recits.map((x) => x.version)).size).toBe(4); } expect(va, `pas de fin : ${a.texte().slice(0, 300)}`).toBe(false); for (const e of [a, b]) { await e.relit(); await suite(e); await e.relit(); }
       const [va2, vb2] = [await a.vue(), await b.vue()]; expect(va2.status).toBe("FINISHED"); expect(va2.end!.results).toEqual(vb2.end!.results); expect(va2.end!.reason).toBe(vb2.end!.reason);
       for (const e of [a, b]) { expect(e.tous((q) => q.nodeName === "A" && (q.getAttribute("href") ?? "").startsWith(`/univers/${univers}`)).length, `pas de bilan : ${e.texte().slice(0, 300)}`).toBeGreaterThan(0); sûr(e.texte()); expect(e.erreurs.slice(0, 3)).toEqual([]); await e.ferme(); }
       garde(mode, A); garde(`${mode}-b`, B);
     }, 120_000);
     it("les deux ratent : rien n'avance, et les deux versions racontent le même raté", async () => {
       const [x, y] = eleves(), A = appareil("3D", x, { local: new Map([["p2-univers-version", "3d"]]) }), B = appareil("Classique", y, { local: new Map([["p2-univers-version", "classique"]]) }), id = await salon(mode), a = await ouvre(A, id, ecran), b = await ouvre(B, id, ecran); await depart(a);
-      await manche([a, b], [false, false]); const k = (l: Appareil) => l.recits.at(-1)!.faits.filter((f) => !f.to).map((f) => f.k).sort(); expect(k(A).filter((z) => k(B).includes(z)).length).toBeGreaterThan(0); expect(A.recits).toHaveLength(1); expect(B.recits).toHaveLength(1); for (const e of [a, b]) { expect(e.erreurs.slice(0, 3)).toEqual([]); await e.ferme(); } await U.leaveMatch(x, id, at()); await U.leaveMatch(y, id, at());
+      await manche([a, b], [false, false]); const k = (l: Appareil) => l.recits.at(-1)!.faits.filter((f) => !f.to).map((f) => f.k).sort(); expect(k(A).filter((z) => k(B).includes(z)).length).toBeGreaterThan(0); if (!alterne(mode)) { expect(A.recits).toHaveLength(1); expect(B.recits).toHaveLength(1); } expect(A.recits.length).toBe(B.recits.length); for (const e of [a, b]) { expect(e.erreurs.slice(0, 3)).toEqual([]); await e.ferme(); } await U.leaveMatch(x, id, at()); await U.leaveMatch(y, id, at());
     }, 60_000);
   });
   describe("le choix de la version", () => {

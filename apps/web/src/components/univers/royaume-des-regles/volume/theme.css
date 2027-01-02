@@ -8,6 +8,10 @@
 .royaume-volume .gestes { cursor: grab; } .royaume-volume .gestes:active { cursor: grabbing; } .royaume-volume .gestes[data-off] { cursor: default; }
 .royaume-volume .commande { padding: 0.7rem 1rem 0.55rem; }
 .royaume-volume .attente { justify-content: center; color: var(--v-encre); } .royaume-volume .attente .vie { --v-encre: #1f0d3d; }
+/* Petit écran : la planche se serre pour laisser voir la scène. */
+@media (max-height: 700px) and (max-width: 899px) { .royaume-volume .commande { padding: 0.45rem 0.8rem 0.4rem; } .royaume-volume .commande .mots { min-height: 1.6rem; } .royaume-volume .commande:has(.compose) .mots p + p { display: none; } .royaume-volume .commande summary.r-lien { min-height: 0; } }
+/* Un nom long passe sur deux lignes plutôt que d'être coupé. */
+.royaume-volume .point .nom { width: max-content; max-width: 8.4rem; white-space: normal; overflow: visible; text-align: center; text-wrap: balance; line-height: 1.08; padding-block: 0.16rem 0.14rem; }
 /* Une case visée : un carré couché sur le damier est déjà dans la scène ; l'anneau ne sert qu'au clavier. */
 .royaume-volume .point[data-discret] .anneau { opacity: 0 !important; } .royaume-volume .point[data-discret]:focus-visible .anneau { opacity: 1 !important; }
 .royaume-volume .point[data-zone]:not([data-discret]) .anneau { opacity: 0; } .royaume-volume .point[data-zone]:not([data-discret]):focus-visible .anneau { opacity: 1; }
@@ -15,7 +19,7 @@
 .royaume-volume .dit.lanternes { font-size: clamp(3rem, 15vw, 5.4rem); color: var(--v-accent); --v-cote: #7a4a00; animation-duration: 1.35s; } .royaume-volume .dit.trouve { font-size: clamp(2.6rem, 12.5vw, 5rem); color: var(--v-accent); --v-cote: #8a1743; animation-duration: 1.9s; }
 .royaume-volume .dit.brume { font-size: clamp(2.2rem, 10vw, 3.6rem); --v-cote: #4b1d8f; animation-duration: 1.4s; } .royaume-volume .dit.sien { font-size: 1.3rem; --v-cote: #1f0d3d; animation-duration: 1.9s; } .royaume-volume .compte { text-shadow: 0 0.03em 0 #c22a63, 0 0.06em 0 #c22a63, 0 0.09em 0 #c22a63; }
 /* Écrit par-dessus la scène, sous le titre. */
-.royaume-volume .affiche { position: absolute; z-index: 10; inset: max(4.1rem, calc(env(safe-area-inset-top) + 3.9rem)) 0.4rem auto; pointer-events: none; user-select: text; }
+.royaume-volume .affiche { position: absolute; z-index: 10; inset: max(4.1rem, calc(env(safe-area-inset-top) + 3.9rem), calc(var(--tete, 0px) + 0.2rem)) 0.4rem auto; pointer-events: none; user-select: text; }
 /* La Double vérité : l'affirmation en haut, et chaque phrase au-dessus de sa porte, dans sa couleur. */
 .verite-dits p { margin: 0; text-align: center; text-wrap: balance; font-weight: 700; line-height: 1.16; } .verite-dits .dit-haut { padding: 0.34rem 0.7rem 0.38rem; background: #fff6e6; color: #1f0d3d; font-size: 1rem; clip-path: var(--v-bord-nom); } .verite-dits .dit-haut b { font-family: var(--font-display); font-weight: 800; color: #a5174a; font-size: 1.12em; }
 .verite-dits .dit-portes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-top: 0.35rem; align-items: start; } .verite-dits .dit-portes p { position: relative; padding: 0.4rem 0.45rem 0.95rem; color: #fff; --c: #a81d52; background: var(--c); clip-path: polygon(0.35rem 0, calc(100% - 0.35rem) 0, 100% 0.35rem, 100% calc(100% - 0.9rem), calc(100% - 0.35rem) calc(100% - 0.55rem), calc(50% + 0.65rem) calc(100% - 0.55rem), 50% 100%, calc(50% - 0.65rem) calc(100% - 0.55rem), 0.35rem calc(100% - 0.55rem), 0 calc(100% - 0.9rem), 0 0.35rem); }

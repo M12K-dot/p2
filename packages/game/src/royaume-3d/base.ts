@@ -29,7 +29,7 @@ export abstract class CourScene extends SceneVolume<RegleModel, RegleSound, DitR
   protected get moi() { return this.m.me === null ? undefined : this.gens.get(this.m.me); }
   protected enfant(i: number) { let a = this.gens.get(i); if (!a) { const x = this.m.seats[i]!; a = new Courtisan(this.cour, this.habille(x.look), this.c, this.r.r.fin, i); a.ombres(this.r.r.niveau !== "legere"); if (x.me) a.couches(MOBILE, REFLETE); a.g.rotation.y = 0; this.gens.set(i, a); this.s.add(a.g); } return a; }
   /** Sur ordinateur, nos commandes sont rangées dans le coin gauche : la caméra n'a rien à éviter au milieu. */
-  override cadre(bas: number, droite: number, panneau = 0, largeur = 1) { super.cadre(bas, droite, this.W >= 900 && this.W >= this.H ? 0 : panneau, largeur); }
+  override cadre(bas: number, droite: number, panneau = 0, largeur = 1) { const p = this.W >= 900 && this.W >= this.H ? 0 : panneau; super.cadre(bas, droite, p, largeur); this.panneau = Math.max(0, Math.min(0.56, p)); /* nos planches à trois rangées dépassent les 45 % du code commun sur un petit téléphone */ }
   /** Deux voisins ne portent jamais la même coupe tant qu'il en reste une autre. */
   private habille(l: Look): Look { const pris = [...this.gens.values()].map((a) => a.look.outfit % 5); let k = l.outfit % 5; for (let i = 0; i < 5 && pris.includes(k); i++) k = (k + 1) % 5; return { ...l, outfit: k }; }
   protected bougeGens(dt: number, t: number) { for (const a of this.gens.values()) if (a.g.visible) a.avance(dt, t); }

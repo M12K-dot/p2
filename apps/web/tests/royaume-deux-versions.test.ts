@@ -22,4 +22,4 @@ const ecran = (v: Parameters<Parameters<typeof D.ouvre>[2]>[0]) => h(AmbiancePro
 D.S.planche = (n) => n.getAttribute("aria-pressed") === "false" && !n.hasAttribute("data-version");
 let id: Record<string, string> = {};
 beforeAll(async () => { id = await D.prepare("royaume-des-regles", ["awa", "ben"]); }, 300_000); afterAll(() => D.db?.$disconnect());
-D.essais({ univers: "royaume-des-regles", modes, ecran, eleves: () => [id.awa!, id.ben!], describe, it, expect });
+D.essais({ univers: "royaume-des-regles", modes, ecran, eleves: () => [id.awa!, id.ben!], alterne: (m) => ["le-jeu-sans-hasard", "le-contrat", "le-defi-du-maitre-du-jeu", "le-pari-intellectuel", "le-marche-des-regles", "le-grand-tournoi-des-jeux"].includes(m), describe, it, expect });

@@ -23,7 +23,7 @@ export const handicap: ModeVolume = {
     const w = monde(c), a = c.r.act, q = charge(c), d = c.d ?? {}, due = mene(c), { charge: _, ...sans } = d, prend = (x: royaume.Charge) => touche({ ...d, charge: x, ...(x === "brouillard" ? { t: w.impose } : {}) });
     return <>
       {due || libre(c) ? <div className="tuiles" role="group" aria-label={due ? a.load : a.loadFree}>{w.offres.map((x) => <button key={x} type="button" aria-pressed={q === x} onClick={() => prend(x)}>{c.r.charges[x]![0]}</button>)}{due ? null : <button type="button" aria-pressed={q === null} onClick={() => touche(sans)}>{a.noLoad}</button>}</div> : null}
-      <div className="tuiles" role="group" aria-label={a.pace}>{royaume.PAS.map((n, k) => <button key={n} type="button" aria-pressed={pas(c) === k} onClick={() => touche({ ...d, a: k })}>{c.r.allures[k]}<small>{a.steps(n)}</small></button>)}</div>
+      <div className="tuiles" role="group" aria-label={a.pace}>{royaume.PAS.map((n, k) => <button key={n} type="button" aria-pressed={pas(c) === k} onClick={() => touche({ ...d, a: k })}>{c.r.allures[k]}<small>{a.steps(n)}</small><small>{a.levels[k]}</small></button>)}</div>
     </>;
   },
   invite: (c) => (mene(c) && !charge(c) ? c.r.volume.handicap.due : c.souris ? c.r.volume.handicap.mouse : c.r.volume.handicap.pull), bouton: (c) => c.r.volume.handicap.go,

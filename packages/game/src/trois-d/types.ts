@@ -15,7 +15,7 @@ export type Phase = "entree" | "choix" | "question" | "attente" | "recit" | "fin
 export type Fait = { k: string; s?: number; o?: number; t?: number; n?: number; x?: string };
 export type Options3D<Son extends string = string, Dit extends string = string> = {
   /** L'élève a demandé moins d'animations. */ reduced: boolean; sound(n: Son): void; /** À chaque image : où sont les points à toucher. */ onImage(p: Place[]): void; annonce(a: Annonce<Dit>): void;
-  /** L'image 3D ne tient pas : la page revient à la scène dessinée. */ onRepli(): void; niveau?: Niveau; progres?(part: number): void;
+  /** L'image 3D ne tient pas : la page revient à la scène dessinée. */ onRepli(): void; niveau?: Niveau; progres?(part: number): void; /** Le pas du temps de la scène, pour un récit qu'il faut presser ; 1 d'ordinaire. */ allure?(): number;
 };
 /** Le doigt sur la scène. `force` : avancée du geste, de 0 à 1. `x0`, `y0` : où il s'est posé. */
 export type Visee = { x: number; y: number; force: number; x0: number; y0: number };

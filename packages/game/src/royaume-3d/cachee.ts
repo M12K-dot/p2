@@ -92,7 +92,8 @@ export class CacheeScene extends CourScene {
     if (mien?.k === "porte") await this.maCarte(mien); else if (mien) await this.uneLoi(mien, w1, true); else if (rate) await this.monRate(); if (ev.some((e) => e.k === "retenue")) { this.dis("tenu", V(0, 2, 1)); await this.an.attend(900, true); }
     for (const e of ev) if (e.k === "rate" && e.s !== me) { const a = this.gens.get(e.s!); if (a?.g.visible) { a.passe("oups"); a.humeur = "moue"; } }
     const eux = ev.filter((e) => e.k === "porte" && e.s !== me), autres = ev.filter((e) => e.k === "presente" && e.s !== me); if (eux.length) await this.leursCartes(eux); if (autres.length) await this.enFace(autres);
-    for (const e of ev) if ((e.k === "loi-fausse" || e.k === "loi-dite") && e !== mien) await this.uneLoi(e, w1, false); if (ev.some((e) => e.k === "loi-revelee")) await this.revele(ev, w1);
+    // à beaucoup, les lois fausses des autres ne se montrent pas toutes : la dernière suffit, le carnet garde la liste
+    const leurs = ev.filter((e) => e.k === "loi-fausse" && e !== mien).slice(-1); for (const e of ev) if (leurs.includes(e) || (e.k === "loi-dite" && e !== mien)) await this.uneLoi(e, w1, false); if (ev.some((e) => e.k === "loi-revelee")) await this.revele(ev, w1);
   }
   private depart(i: number | undefined) { const a = i === undefined ? undefined : this.gens.get(i); return a?.g.visible ? a.g.position.clone().add(V(0, 1.1, 0.3)) : V(this.m.seats[i ?? 0]?.team === this.m.seats[this.m.me ?? 0]?.team ? -2.6 : 2.6, 1.2, 2.4); }
   /** Un objet file d'un point à l'autre en tournant. */

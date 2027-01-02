@@ -17,6 +17,8 @@ export type Montage<M extends Modele, S extends string, D extends string, P exte
 export type Catalogue<M extends Modele, S extends string = string, D extends string = string> = { /** Dossier dans `public/univers-3d/`. */ univers: string; /** Liste écrite par l'atelier : nom, puis fichier. */ fichiers: Record<string, string>; /** Par mode de jeu. */ modes: Record<string, (m: M) => Montage<M, S, D>> };
 /** Écrit un montage sans perdre les noms de ses fichiers. */
 export const montage = <M extends Modele, S extends string, D extends string, P extends string>(x: Montage<M, S, D, P>) => x as unknown as Montage<M, S, D>;
+/** Charge d'avance les fichiers d'un mode, sans rien monter : pendant l'attente des joueurs. Ce qui dépend d'une partie pas encore tirée attendra. */
+export async function precharge<M extends Modele, S extends string, D extends string>(cat: Catalogue<M, S, D>, mode: string, modele: M): Promise<void> { const m = { ...modele, world: (modele as { world?: unknown }).world ?? {} } as M; await Promise.all(Object.values(cat.modes[mode]!(m).charge).map((nom) => (cat.fichiers[nom] ? prend(`/univers-3d/${cat.univers}/${cat.fichiers[nom]}`, () => {}) : null))); }
 /**
  * Monte le mode demandé dans `parent` : charge ses fichiers, choisit le niveau d'image, tourne, baisse d'un cran si
  * l'appareil peine, et rend la main à la version dessinée s'il le faut. Ensuite, plus rien n'est demandé au réseau.

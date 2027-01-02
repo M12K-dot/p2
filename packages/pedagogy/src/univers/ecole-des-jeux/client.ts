@@ -1,0 +1,21 @@
+/** Ce que les écrans ont le droit d'importer : noms de règles, calculs sans secret, et la forme de chaque vue. */
+export * from "./regles";
+export type { AlliancesView } from "./alliances";
+export type { BluffView } from "./bluff";
+export type { CacheeView } from "./cachee";
+export type { Enonce, Sujet } from "./commun";
+export type { ConseilView } from "./conseil";
+export type { DefiView } from "./defi";
+export type { DettesView, Pret } from "./dettes";
+export type { DoubleView } from "./double";
+export type { DuelVue } from "./duels";
+export type { EncheresView } from "./encheres";
+export type { HandicapView } from "./handicap";
+export type { EcoleMode } from "./index";
+export type { Abattage, MainView } from "./main-secrete";
+export type { MensongesView } from "./mensonges";
+export type { ReineView } from "./reine";
+export type { RevolutionView } from "./revolution";
+export type { RoueView } from "./roue";
+export type { TableView } from "./table";
+export type { Temperament } from "./adversaires";

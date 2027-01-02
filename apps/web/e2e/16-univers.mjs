@@ -5,7 +5,9 @@ const HUB = "/univers/classe-furtive", { open, drop, coded, code } = state().uni
 let r = await get("/univers"); check("univers sans session → connexion", r.status === 307 && r.loc.includes("/connexion"), `${r.status} ${r.loc}`);
 r = await get(`/api/parties/${open}`); check("lecture d'une partie sans session refusée", [401, 307].includes(r.status), String(r.status));
 r = await get("/univers", "jeux.cm2"); check("portail : La Classe Furtive, et rien qui soit en construction", r.status === 200 && r.html.includes(`href="${HUB}"`) && !/La Sélection|en construction/i.test(text(r.html)), String(r.status));
-r = await get("/eleve", "jeux.cm2"); check("Univers est dans le menu de l'élève", r.html.includes('href="/univers"'));
+// le menu garde une minute en mémoire qu'un univers est ouvert : on lui laisse ce délai
+for (const t0 = Date.now(); ; await new Promise((x) => setTimeout(x, 3000))) { r = await get("/eleve", "jeux.cm2"); if (r.html.includes('href="/univers"') || Date.now() - t0 > 66_000) break; }
+check("Univers est dans le menu de l'élève", r.html.includes('href="/univers"'));
 r = await get(HUB, "jeux.cm2"); check("annexe : quinze modes", r.status === 200 && MODES.every((m) => r.html.includes(`href="${HUB}/${m}"`)), String(r.status));
 for (const m of MODES) { r = await get(`${HUB}/${m}`, "jeux.cm2"); check(`ordre de mission : ${m}`, r.status === 200 && r.html.includes('id="ordre"'), String(r.status)); }
 r = await get(`${HUB}/mode-inconnu`, "jeux.cm2"); check("mode inconnu → 404", r.status === 404, String(r.status));
@@ -33,7 +35,7 @@ await post(`/enseignant/parties/${drop}`, "univers.prof", (f) => f.includes("Arr
 
 const mode = (await q("select m.id from play_modes m join universes u on u.id = m.universe_id where u.code = 'classe-furtive' and m.code = 'la-cible'"))[0].id, fiche = `/admin/univers/${mode}`;
 r = await get("/admin/univers", "jeux.cm2"); check("l'administration des univers est fermée aux élèves", r.status === 307, String(r.status));
-r = await get("/admin/univers", "e2e.admin"); check("administration : 210 modes", r.status === 200 && text(r.html).includes("210 modes"), `${r.status} ${r.loc}`);
+r = await get("/admin/univers", "e2e.admin"); check("administration : 225 modes", r.status === 200 && text(r.html).includes("225 modes"), `${r.status} ${r.loc}`);
 r = await post(fiche, "e2e.admin", (f) => f.includes('name="r.rounds"'), { "r.rounds": "7", note: "essai" }); check("nouvelle version des règles", (await q("select count(*)::int n from play_mode_versions where mode_id = $1", [mode]))[0].n === 2, String(r.status));
 r = await post(fiche, "e2e.admin", (f) => f.includes('name="r.rounds"'), { "r.rounds": "9999" }); check("règle hors limites refusée", (await q("select count(*)::int n from play_mode_versions where mode_id = $1", [mode]))[0].n === 2, String(r.status));
 await post(fiche, "e2e.admin", (f) => f.includes("Remettre en service")); r = await get(fiche, "e2e.admin"); check("retour à la première version", /Règles en service[\s\S]{0,200}Version 1/.test(text(r.html)));

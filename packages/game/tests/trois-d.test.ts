@@ -33,8 +33,11 @@ it("les élèves de La Classe Furtive ont toutes leurs pièces", async () => { c
 
 describe("ce que les pages ont le droit de charger", () => {
   const LEGERS = ["gestes", "son", "types"], racine = new URL("../../../apps/web/src/", import.meta.url).pathname;
-  it("le moteur 3D n'arrive qu'à l'ouverture du jeu", () => { const fautes = readdirSync(racine, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).filter((f) => [...readFileSync(racine + f, "utf8").matchAll(/^import (?!type).*from "(three|@p2\/game\/src\/(?:trois-d|[a-z-]+-3d)[^"]*)"/gm)].some((m) => !LEGERS.some((l) => m[1] === `@p2/game/src/trois-d/${l}`))); expect(fautes).toEqual([]); });
-  it("les fichiers légers n'ont pas Three.js", () => { for (const l of LEGERS) expect(readFileSync(new URL(`../src/trois-d/${l}.ts`, import.meta.url), "utf8")).not.toMatch(/^(import|export) (?!type).*from/m); });
+  it("le moteur 3D n'arrive qu'à l'ouverture du jeu", () => { const fautes = readdirSync(racine, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).filter((f) => [...readFileSync(racine + f, "utf8").matchAll(/^import (?!type).*from "(three|@p2\/game\/src\/(?:trois-d|[a-z-]+-3d)[^"]*)"/gm)].some((m) => !LEGERS.some((l) => m[1] === `@p2/game/src/trois-d/${l}`) && !/^@p2\/game\/src\/[a-z-]+-3d\/types$/.test(m[1]!))); expect(fautes).toEqual([]); });
+  it("les fichiers légers n'ont pas Three.js", () => {
+    const src = new URL("../src/", import.meta.url).pathname, types = readdirSync(src).filter((d) => d.endsWith("-3d") && existsSync(`${src}${d}/types.ts`)).map((d) => `${d}/types.ts`);
+    for (const f of [...LEGERS.map((l) => `trois-d/${l}.ts`), ...types]) expect(readFileSync(src + f, "utf8"), f).not.toMatch(/^(import|export) (?!type|const).*from/m);
+  });
 });
 
 describe("gestes", () => {

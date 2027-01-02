@@ -1,5 +1,5 @@
 /**
- * Les 14 univers et les 210 modes de P2 : une fiche par mode, avec la règle qui le distingue.
+ * Les 15 univers et les 225 modes de P2 : une fiche par mode, avec la règle qui le distingue.
  * Une fiche sans moteur construit reste « en construction » : elle existe pour l'administration, jamais pour les élèves.
  * Les noms sont ceux de P2 ; aucun ne reprend un terme propre à une œuvre.
  */
@@ -245,5 +245,22 @@ export const UNIVERSES: readonly UniverseCard[] = [
     { code: "les-saisons-du-monde", name: "Les Saisons du monde", families: ["MONDE"], rule: "La carte et les règles changent à chaque saison." },
     { code: "la-revolution", name: "La Révolution", families: ["MONDE"], rule: "Renverser une loi par une campagne collective." },
     { code: "le-monde-vivant", name: "Le Monde vivant", families: ["MONDE"], rule: "Les décisions passées transforment durablement la carte." },
+  ] },
+  { code: "ecole-des-jeux", name: "Le Lycée Sang-Froid", modes: [
+    { code: "la-table-des-engagements", name: "La Table des Engagements", families: ["ECONOMIE", "EQUIPE"], rule: "Deux camps engagent des jetons en secret, puis tiennent, relancent ou se retirent." },
+    { code: "le-bluff", name: "Le Bluff", families: ["ROLES", "ENQUETE"], rule: "Chacun sait si sa carte dit vrai ; les autres doivent le deviner." },
+    { code: "la-main-secrete", name: "La Main Secrète", families: ["CARTES"], rule: "Des cartes de matières, que les épreuves scellent et renforcent." },
+    { code: "le-systeme-des-dettes", name: "Le Système des Dettes", families: ["ECONOMIE"], rule: "Emprunter, investir et rembourser à temps." },
+    { code: "le-conseil-des-eleves", name: "Le Conseil des élèves", families: ["LIGUE", "REGLES"], rule: "Défier, être élu et choisir la loi de la session." },
+    { code: "la-revolution", name: "La Révolution", families: ["TERRITOIRE", "EQUIPE"], rule: "Trois bannières renversent l’Ordre établi, et l’on peut changer de camp." },
+    { code: "le-jeu-des-mensonges", name: "Le Jeu des Mensonges", families: ["ENQUETE"], rule: "Trouver les affirmations fausses malgré les témoignages." },
+    { code: "la-roue-des-contraintes", name: "La Roue des Contraintes", families: ["REGLES"], rule: "La roue impose la même situation à tous, à chacun de s’adapter." },
+    { code: "les-encheres", name: "Les Enchères", families: ["ECONOMIE"], rule: "Un seul budget pour acheter des avantages toute la partie." },
+    { code: "le-match-a-handicap", name: "Le Match à handicap", families: ["COMBAT", "EQUIPE"], rule: "Un camp partage les avantages, l’autre choisit son lot." },
+    { code: "la-bataille-des-alliances", name: "La Bataille des Alliances", families: ["REGLES", "EQUIPE"], rule: "Signer, tenir ou trahir, avec un objectif secret." },
+    { code: "le-jeu-a-information-cachee", name: "Le Jeu à information cachée", families: ["ENQUETE"], rule: "Chacun tient une partie des indices du coffre." },
+    { code: "double-ou-rien", name: "Double ou Rien", families: ["LIGUE"], rule: "Mettre ses gains à l’abri ou les engager plus haut." },
+    { code: "le-defi-du-conseil", name: "Le Défi du Conseil", families: ["COMBAT", "ROLES"], rule: "Cinq membres, cinq jeux et cinq caractères à battre." },
+    { code: "la-reine-du-jeu", name: "La Reine du jeu", families: ["LIGUE"], rule: "Le championnat en neuf phases, jusqu’au titre de la saison." },
   ] },
 ];

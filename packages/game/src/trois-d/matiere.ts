@@ -69,7 +69,7 @@ base*=mix(vec3(.5,.45,.45),vec3(1.),smoothstep(.15,.85,vTeinte.a));
 rough=clamp(rough,.06,1.);diffuseColor.rgb=base;`;
 
 /** Ce qui est propre à un lieu : ses surfaces peintes et leurs tailles. */
-export type Peintures = { sol: { value: Texture | null }; mur: { value: Texture | null }; toile?: { value: Texture | null }; teinte: { value: Color }; /** Côté du motif du sol, en mètres. */ pasSol: number; tailleMur: [number, number]; tailleToile?: [number, number]; origineToile?: [number, number, number]; /** GLSL ajouté sur le sol : marquages, flaques, usure. */ trace?: string; nom: string };
+export type Peintures = { sol: { value: Texture | null }; mur: { value: Texture | null }; toile?: { value: Texture | null }; teinte: { value: Color }; /** Côté du motif du sol, en mètres. */ pasSol: number; tailleMur: [number, number]; tailleToile?: [number, number]; origineToile?: [number, number, number]; /** GLSL ajouté sur le sol : marquages, flaques, usure. */ trace?: string; /** Force du miroir au sol : 1 pour un sol ciré, 3 ou 4 pour un liquide noir. */ miroir?: number; nom: string };
 export type Options = {
   /** Grain, rayures et relief : pas sur un petit téléphone. */ fin: boolean;
   /** Quatre couleurs propres à un personnage. Dans l'atelier : `CANAL` de `maille.ts`. */ couleurs?: [Color, Color, Color, Color];
@@ -81,7 +81,7 @@ const f1 = (x: number) => x.toFixed(3);
 export function matiere(c: Commun, o: Options): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1 }), cols = o.couleurs;
   if (o.opacite !== undefined) { m.transparent = true; m.opacity = o.opacite; }
-  const D = o.decor; m.defines = { ...m.defines, ...(o.fin ? { FIN: 1 } : {}), ...(cols ? { COULEURS: 1 } : {}), ...(D ? { DECOR: 1, PAS_SOL: f1(D.pasSol), MUR_L: f1(D.tailleMur[0]), MUR_H: f1(D.tailleMur[1]), TOILE_L: f1(D.tailleToile?.[0] ?? 4), TOILE_H: f1(D.tailleToile?.[1] ?? 4), TOILE_O: `vec3(${(D.origineToile ?? [0, 0, 0]).map(f1).join(",")})` } : {}), ...(o.decor?.reflet ? { REFLET: 1 } : {}) };
+  const D = o.decor; m.defines = { ...m.defines, ...(o.fin ? { FIN: 1 } : {}), ...(cols ? { COULEURS: 1 } : {}), ...(D ? { DECOR: 1, PAS_SOL: f1(D.pasSol), MIROIR: f1(D.miroir ?? 1), MUR_L: f1(D.tailleMur[0]), MUR_H: f1(D.tailleMur[1]), TOILE_L: f1(D.tailleToile?.[0] ?? 4), TOILE_H: f1(D.tailleToile?.[1] ?? 4), TOILE_O: `vec3(${(D.origineToile ?? [0, 0, 0]).map(f1).join(",")})` } : {}), ...(o.decor?.reflet ? { REFLET: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     s.uniforms.uDetail = c.detail; s.uniforms.uLueur = c.lueur; s.uniforms.uTeinteLueur = c.teinteLueur; s.uniforms.uLisere = c.lisere; s.uniforms.uR0d = c.r0d; s.uniforms.uR0c = c.r0c; s.uniforms.uR1d = c.r1d; s.uniforms.uR1c = c.r1c; s.uniforms.uAmb = c.amb; if (o.decor) { s.uniforms.uSol = o.decor.sol; s.uniforms.uMur = o.decor.mur; s.uniforms.uToile = o.decor.toile ?? { value: null }; s.uniforms.uTeinteMur = o.decor.teinte; if (o.decor.reflet) { s.uniforms.uReflet = o.decor.reflet.image; s.uniforms.uRefletOn = o.decor.reflet.actif; s.uniforms.uEcran = o.decor.reflet.ecran; } } s.uniforms.uC0 = { value: cols?.[0] ?? new Color() }; s.uniforms.uC1 = { value: cols?.[1] ?? new Color() }; s.uniforms.uC2 = { value: cols?.[2] ?? new Color() }; s.uniforms.uC3 = { value: cols?.[3] ?? new Color() };
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${PARS_V}`).replace("#include <begin_vertex>", "#include <begin_vertex>\nvTeinte=teinte;vMat=matiere;vMotif=motif;vLoc=position;vLn=normal;\n#ifdef DECOR\nvec3 lq=lumiere.rgb*lumiere.a;vLum=lq*lq*16.;\n#endif");
@@ -104,7 +104,7 @@ float ao=clamp(vTeinte.a,0.,1.);reflectedLight.indirectDiffuse*=ao;reflectedLigh
       // liseré de contre-jour : détache la silhouette du fond
       float fr=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.);reflectedLight.indirectDiffuse+=uLisere*fr*ao*(.35+.65*saturate((viewMatrix*vec4(0.,1.,0.,0.)).xyz.y*geometryNormal.y+.3))*(.25+diffuseColor.rgb);`);
     if (o.decor?.reflet) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `#ifdef REFLET
-if(uRefletOn>.5){vec2 ru=gl_FragCoord.xy/uEcran;ru.x=1.-ru.x;ru+=(vec2(dt_g,df.g)-.5)*vec2(.012,.03);float f=.035+.75*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),4.);vec3 rf=textureLod(uReflet,ru,clamp(rough*7.-.8,0.,5.)).rgb;outgoingLight+=min(rf,vec3(6.))*f*(1.15-rough);}
+if(uRefletOn>.5){vec2 ru=gl_FragCoord.xy/uEcran;ru.x=1.-ru.x;ru+=(vec2(dt_g,df.g)-.5)*vec2(.012,.03)*MIROIR;float f=.035*MIROIR*MIROIR+.75*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),4.);vec3 rf=textureLod(uReflet,ru,clamp(rough*7.-.8,0.,5.)).rgb;outgoingLight+=min(rf,vec3(6.))*f*(1.15-rough);}
 #endif
 #include <opaque_fragment>`);
     // `vViewPosition` est déjà déclaré par Three plus haut : une seule fois suffit

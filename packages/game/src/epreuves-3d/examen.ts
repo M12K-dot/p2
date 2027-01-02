@@ -64,14 +64,14 @@ export class ExamenScene extends SceneVal {
   private get autres() { return this.trio.filter((s) => s.i !== this.m.me); }
   places(): Place[] {
     const w = this.w; if (w.phase === "vote") return [-1, 1].map((s) => this.placeDe(V(s * 0.78, 2.15, -0.9), 0.5)); if (w.phase === "dixieme") return [this.placeDe(V(0, 2.4, -0.9), 0.75)];
-    return [...this.feuilles.map((_, i) => this.placeDe(this.centre(i), 0.4, w.teams[this.k]!.done[i] === null)), ...this.autres.map((s) => this.placeDe(this.siege(s.i).add(V(0, 1.02, 0.1)), 0.32))];
+    return [...this.feuilles.map((_, i) => this.placeDe(this.centre(i), 0.4, w.teams[this.k]!.done[i] === null)), ...this.autres.map((s) => this.placeDe(this.siege(s.i).add(V(0, 0.72, 0.2)), 0.32))];
   }
   // ───── caméra ─────
   protected vueDe(): Camera {
     const L = this.large, q = Math.sin(this.t * 0.17), w = this.w, me = this.moi;
     if (this.ph === "fin" || this.fini) return this.vueFin(q);
-    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const x = me.g.position; return { p: V(x.x + 0.85 + q * 0.2, 1.42, x.z + 2.35), c: V(x.x, 1.08, x.z), f: this.champ(0.62, 0.85, 2.4) }; }
-    const k = this.viseur?.force ?? 0, a = this.accroche, v = a !== null && w.phase === "feuille" && a < 9 ? this.centre(a, A) : null, haut = w.phase === "feuille" ? 1.95 : 1.85, c = V(0, L ? 1.9 : haut, -0.9), p = V(q * 0.35, L ? 2.15 : 2.35, L ? 5.6 : 7.1); if (v && k) { c.lerp(v, 0.16 * k); p.lerp(v, 0.06 * k); } return { p, c, f: this.champ(L ? 2.9 : 1.8, 1.95, L ? 6.5 : 7.6, 28, 62) };
+    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const x = me.g.position; return { p: V(x.x + 0.85 + q * 0.2, 1.42, x.z + 2.35), c: V(x.x, 0.96, x.z), f: this.champ(0.66, 0.95, 2.4) }; }
+    const k = this.viseur?.force ?? 0, a = this.accroche, v = a !== null && w.phase === "feuille" && a < 9 ? this.centre(a, A) : null, haut = w.phase === "feuille" ? 1.95 : 1.85, c = V(0, L ? 1.58 : haut, -0.9), p = V(q * 0.35, L ? 2.15 : 2.35, L ? 5.6 : 7.1); if (v && k) { c.lerp(v, 0.16 * k); p.lerp(v, 0.06 * k); } return { p, c, f: this.champ(L ? 2.9 : 1.8, 1.95, L ? 6.5 : 7.6, 28, 62) };
   }
   private vueFin(q: number): Camera { const L = this.large; return { p: V((L ? 0.5 : 0.1) + q * 0.4, 1.5, L ? 4.6 : 5.7), c: V(L ? 0 : -0.1, L ? 1.25 : 1.35, 0.1), f: this.champ(L ? 2.1 : 1.4, 1.35, L ? 4.2 : 5.0, 20, 66) }; }
   protected override change(p: Phase) { const me = this.moi; if (!me || this.fini) return; if (p === "question") me.passe("ecrit"); else if (p === "choix") me.passe("assis"); }

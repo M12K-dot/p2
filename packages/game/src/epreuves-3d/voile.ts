@@ -43,7 +43,7 @@ export class VoileScene extends SceneVal {
   }
   private get w() { return this.m.world as VoileView; }
   private get k() { return this.w.mine ?? 0; }
-  private place(i: number, v = V()) { const k = (i % 3) - 1; return v.set(k * 1.05, 0.01, 2.15 - (k ? 0 : 0.25)); }
+  private place(i: number, v = V()) { const k = (i % 3) - 1; return v.set(k * 1.0, 0.01, 2.75 - (k ? 0 : 0.25)); }
   private centre(i: number) { return SOCLES[i]!.clone().add(V(0, 0.55, 0)); }
   protected pose() {
     const w = this.w; w.things.slice(0, 6).forEach((x, i) => { const c = this.choses[i]!; if (c.kind !== x.kind) { c.kind = x.kind; c.o.geometry = this.packs.choses.geo[x.kind] ?? this.packs.choses.geo.jarre!; c.o.rotation.y = ((i * 37) % 10) * 0.06 - 0.3; } c.o.visible = true; c.o.scale.setScalar(1); c.su = x.known === "vraie" ? 1 : x.known === "fausse" ? 2 : 0; c.flou = c.su ? 0 : 1; c.u.a.value = c.su ? 0 : x.doubt ? 1.25 : 1; c.u.trou.value = 0; });
@@ -56,7 +56,7 @@ export class VoileScene extends SceneVal {
   protected vueDe(): Camera {
     const L = this.large, q = Math.sin(this.t * 0.16), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); const a = this.accroche;
     if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const b = a === null ? V(0, 0.8, -1) : this.centre(a), M = me.g.position, d = b.clone().sub(M).setY(0).normalize(); return { p: V(M.x + d.x * 1.9 + 0.95 * this.flanc(me, M) + q * 0.2, 1.45, M.z + d.z * 1.9), c: V(M.x, 1.2, M.z), f: this.champ(0.66, 0.9, 2.3) }; }
-    const k = this.viseur?.force ?? 0, c = V(0, L ? 0.95 : 0.9, -1.1), p = V(0.35 + q * 0.3, L ? 2.35 : 2.95, L ? 5.3 : 6.5); if (a !== null && k) { c.lerp(this.centre(a), 0.25 * k); p.lerp(this.centre(a), 0.08 * k); } return { p, c, f: this.champ(L ? 3.1 : 2.65, 2.0, L ? 6.2 : 7.6, 28, 66) };
+    const k = this.viseur?.force ?? 0, c = V(0, L ? 0.95 : 0.9, -1.1), p = V(0.35 + q * 0.3, L ? 2.7 : 3.55, L ? 6.0 : 6.9); if (a !== null && k) { c.lerp(this.centre(a), 0.25 * k); p.lerp(this.centre(a), 0.08 * k); } return { p, c, f: this.champ(L ? 3.1 : 2.65, 2.0, L ? 6.2 : 7.6, 28, 66) };
   }
   private vueFin(q: number): Camera { const L = this.large; if (this.fini === "perdu") return { p: V(0.6 + q * 0.4, 1.5, -1.2), c: V(0, 1.05, 2.1), f: this.champ(L ? 1.9 : 1.5, 1.2, 3.4) }; return { p: V(0.6 + q * 0.6, 1.25, L ? 6.3 : 7.0), c: V(0, L ? 1.4 : 1.5, 2.1), f: this.champ(L ? 2.2 : 1.6, 1.5, L ? 4.2 : 4.8) }; }
   protected override change(p: Phase) { const me = this.moi; if (me && !this.fini && p === "question") me.passe(this.designe ? "pointe" : "souffle2"); }

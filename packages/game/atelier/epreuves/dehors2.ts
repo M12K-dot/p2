@@ -92,7 +92,7 @@ export function nacelles(): Jeu {
 }
 
 // ───── l'arène : un puits de sable, des gradins tressés, toute la promotion autour ─────
-export const PLEIN: PlanLampe = { p: [11, 22, 5], vers: [0, 0, -0.5], c: [1, 0.9, 0.7], force: 6600, angle: 0.34, doux: 0.12 };
+export const PLEIN: PlanLampe = { p: [11, 22, 5], vers: [0, 0, -0.5], c: [1, 0.9, 0.7], force: 4700, angle: 0.34, doux: 0.12 };
 /** Gradins : rayon et hauteur de chaque rang, comme dans la scène. */
 export const RANGS: [number, number][] = [[6.1, 1.0], [7.1, 1.65], [8.1, 2.3]];
 function arene(): Maille {
@@ -129,7 +129,8 @@ function cime(): Maille {
   for (const a of [0.95, 2.3, -2.3, -0.95]) ruche(m, pose([Math.sin(a) * 5.7, -0.2, Math.cos(a) * 5.7], [0, a + Math.PI, 0]), 0.95, 2.3, { porte: [0], n: 8, seg: 18 }); embleme(m, pose([0, 3.5, -5.3]), 3.1, true); for (const s of [-1, 1]) { ajoute(m, tuyau([[s * 1.5, -0.2, -5.4], [s * 1.75, 1.6, -5.55], [s * 0.9, 3.0, -5.5]], 0.14, 10, 8), bois(T.bois)); pot(m, pose([s * 3.6, 0, 1.6]), 0.9); pot(m, pose([s * 3.9, 0, -2.0]), 0.9); }
   separe(m); return m;
 }
-export function lieuCime(): Jeu { const sol = vide(); ajoute(sol, tour([[0, 0], [1.5, 0], [3, 0], [4.2, 0], [5.05, 0]], 48, 0), { c: "#ffffff", r: 0.9, p: "sol", u: 0 }); { const p = sol.pos, u = sol.uv0 as number[] | undefined; void p; void u; } return { sol: { m: sol }, cime: { m: cime() } }; }
+/** Le plancher rond : une nappe de 24 m dont on ne garde que le disque. */
+export function lieuCime(): Jeu { const sol = vide(), g = pan([-12, 0, 12], [24, 0, 0], [0, 0, -24], 60, 60), x = g.index!, q = g.getAttribute("position"), ok: number[] = []; for (let i = 0; i < x.count; i += 3) { const t = [x.getX(i), x.getX(i + 1), x.getX(i + 2)]; if (t.every((k) => Math.hypot(q.getX(k), q.getZ(k)) < 5.5)) ok.push(...t); } g.setIndex(ok); ajoute(sol, g, { c: "#ffffff", r: 0.9, p: "sol", u: 0 }); return { sol: { m: sol }, cime: { m: cime() } }; }
 export function cuitCime(j: Jeu) { const E: V3[] = [[-3.6, 0.8, 1.6], [3.6, 0.8, 1.6], [-3.9, 0.8, -2], [3.9, 0.8, -2]]; cuis(j, COUCHANT, [...E.map((p) => ampoule(p, [1, 0.6, 0.28], 1.6)), ampoule([0, 3.4, -4.3], [1, 0.7, 0.45], 5)], voute("#ff9560", "#6b5fb0", 0.2, 0.6, -0.9, "#7c6a9a", 0.1)); }
 /** Les totems des trois domaines, le mannequin, le poing et le bouclier qu'on glisse. */
 export function totems(): Jeu {

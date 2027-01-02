@@ -2,11 +2,13 @@ import type { SceneModel, SoundName } from "../trois-epreuves/types";
 import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { CielScene } from "./ciel";
+import { DuelScene } from "./duel";
 import { ExamenScene } from "./examen";
 import { ForetScene } from "./foret";
 import { GuetScene } from "./guet";
 import { PiegesScene } from "./pieges";
 import { RelaisScene } from "./relais";
+import { SommetScene } from "./sommet";
 import { VoileScene } from "./voile";
 import type { DitEpreuves, OptionsEpreuves } from "./types";
 
@@ -22,6 +24,8 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitEpreuves> = {
     "voile-d-illusion": () => montage({ charge: { cour: "cour", choses: "choses", candidats: "candidats" }, poids: 790_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new VoileScene(r, p, x, o) }),
     "foret-de-la-mort": () => montage({ charge: { foret: "foret", fourres: "fourres", candidats: "candidats" }, poids: 800_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new ForetScene(r, p, x, o) }),
     "parchemins-sacres": () => montage({ charge: { ciel: "ciel", nacelles: "nacelles", candidats: "candidats" }, poids: 560_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new CielScene(r, p, x, o) }),
+    eliminatoires: () => montage({ charge: { arene: "arene", disques: "disques", candidats: "candidats" }, poids: 560_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new DuelScene(r, p, x, o) }),
+    "tournoi-final": () => montage({ charge: { cime: "cime", totems: "totems", candidats: "candidats" }, poids: 540_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new SommetScene(r, p, x, o) }),
   },
 };
 export const monteUnivers = (parent: HTMLElement, m: SceneModel, o: OptionsEpreuves) => monte(parent, CATALOGUE, m.mode, m, o);

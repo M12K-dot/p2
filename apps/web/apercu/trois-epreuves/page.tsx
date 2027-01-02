@@ -17,6 +17,7 @@ import { strategie } from "../../../../packages/pedagogy/src/univers/trois-epreu
 import { tournoi } from "../../../../packages/pedagogy/src/univers/trois-epreuves/tournoi";
 import { voile } from "../../../../packages/pedagogy/src/univers/trois-epreuves/voile";
 import { AmbianceProvider, useAmbiance } from "../../src/components/univers/trois-epreuves/ambiance";
+import { LocaleProvider } from "../../src/i18n/client";
 import { Play } from "../../src/components/univers/trois-epreuves/play";
 import { monteCopie, type JeuCopie } from "../outils/seuil";
 
@@ -28,4 +29,4 @@ function Seuil({ jeux: l, entre, mesure, setMesure }: { jeux: JeuCopie[]; entre:
     <ul className="mt-5 space-y-3">{l.map((j) => <li key={j.code}><button type="button" className="galet w-full !justify-start !py-3 !text-left" onClick={() => go(j.code)}><span><span className="block text-2xl leading-none">{j.nom}</span><span className="mt-1 block font-sans text-sm leading-snug">{j.regle}</span></span></button></li>)}</ul>
     <label className="mt-5 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5" checked={son} onChange={(e) => setSon(e.target.checked)} />Avec le son</label><label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5" checked={mesure} onChange={(e) => setMesure(e.target.checked)} />Montrer les images par seconde</label><p className="mt-2 text-sm">Copie d'essai. Élèves inventés, rien n'est enregistré.</p></div></main>;
 }
-monteCopie({ univers: { code: "trois-epreuves", moteurs }, jeux, partie: (v) => <div className="epreuves"><Play initial={v} back="/" /></div>, seuil: (x) => <div className="epreuves"><Seuil {...x} /></div> }, (x) => <AmbianceProvider>{x}</AmbianceProvider>);
+monteCopie({ univers: { code: "trois-epreuves", moteurs }, jeux, partie: (v) => <div className="epreuves"><Play initial={v} back="/" /></div>, seuil: (x) => <div className="epreuves"><Seuil {...x} /></div> }, (x) => <LocaleProvider locale={new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr"}><AmbianceProvider>{x}</AmbianceProvider></LocaleProvider>);

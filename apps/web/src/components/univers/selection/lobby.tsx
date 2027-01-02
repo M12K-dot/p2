@@ -41,7 +41,7 @@ export function Kickoff({ v, onDone }: { v: MatchView; onDone: () => void }) {
   useEffect(() => { if (i >= t.count.length) { onDone(); return; } a.play(i === t.count.length - 1 ? "sifflet" : "compte"); const id = setTimeout(() => setI(i + 1), i === 0 ? 1100 : 560); return () => clearTimeout(id); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = [...v.seats].sort((x, y) => Number(y.me) - Number(x.me)).slice(0, 8);
   return (
-    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[var(--terre)] px-4 text-center" onClick={onDone}>
+    <div className="compte fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[var(--terre)] px-4 text-center" onClick={onDone}>
       <div aria-hidden className="absolute top-1/2 left-1/2 size-[150vmax] -translate-1/2 rounded-full" style={{ background: "repeating-radial-gradient(circle, #96300f 0 3.2vmax, #b93d17 3.2vmax 6.4vmax, #f7f5ef 6.4vmax 6.8vmax, #b93d17 6.8vmax 10vmax)" }} />
       <p className="relative rounded-2xl bg-[var(--nuit)] px-6 py-5 text-[clamp(1.5rem,6.5vw,3.2rem)]"><Mots colors={LIME} className="justify-center">{v.modeName}</Mots></p>
       <ul className="relative mt-6 flex max-w-2xl flex-wrap justify-center gap-3">{show.map((x, k) => <li key={x.i} className="entre w-16 sm:w-20" style={{ animationDelay: `${k * 70}ms` }}><Bust look={x.look} team={x.team} ring={x.me ? COLORS.citron : undefined} /><span className={cn("mt-1 inline-block rounded-full px-2 text-xs font-bold", x.me ? "bg-[var(--citron)] text-encre" : "bg-[var(--nuit)]")}>{x.me ? t.play.you : x.short}</span></li>)}</ul>

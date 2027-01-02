@@ -16,7 +16,7 @@ export type SceneEvent = { k: string; s?: number; o?: number; t?: number; n?: nu
 export type SceneModel = {
   mode: SelectionMode; world: unknown; seats: SceneSeat[]; me: number | null; /** Vrai quand le joueur peut toucher la scène. */ can: boolean;
   /** Choix en cours ou confirmé du joueur. */ pick: unknown; /** Choix visibles des coéquipiers. */ picks: { seat: number; choice: unknown }[];
-  subjects: Record<string, string>; /** Mots criés par le stade, déjà traduits. */ words: Record<string, string>;
+  /** La partie est finie, et je l'ai gagnée ou non. */ fin?: { gagne: boolean }; subjects: Record<string, string>; /** Mots criés par le stade, déjà traduits. */ words: Record<string, string>;
 };
 export type SoundName = "tir" | "impact" | "but" | "rate" | "gong" | "foule" | "sifflet" | "pas" | "monte" | "brise" | "toucher" | "compte" | "victoire" | "defaite" | "feu";
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import type { Verdict } from "@p2/pedagogy";
 import type { DoubleView } from "@p2/pedagogy/client";
 import type { SceneModel, SelectionMode } from "@p2/game/src/selection/plan";
+import { MODES_3D } from "@p2/game/src/selection-3d/types";
 import { answerAction, chooseAction, leaveMatchAction, signalAction, startMatchAction, switchTeamAction } from "@/app/actions/univers";
 import { Countdown } from "@/components/arena/countdown";
 import { ActionBar } from "@/components/learning/action-bar";
@@ -16,6 +17,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { shortSubject } from "@/lib/matieres-courtes";
 import { showCorrection } from "@/lib/show-correction";
+import { ouvertEn3D } from "@/lib/univers-3d";
 import type { Review } from "@/server/learning/review";
 import type { MatchView } from "@/server/univers/service";
 import { SoundSwitch, useAmbiance } from "./ambiance";
@@ -26,6 +28,7 @@ import { Kickoff, Lobby } from "./lobby";
 import { hud, narrate } from "./narration";
 import { Stage, type StageRef } from "./stage";
 import { useS } from "./text";
+import { BoutonVersion, ChoixVersion, ReglageVersion, ReglagesJeu, useVersion } from "../volume/version";
 
 type Outcome = { verdict: Verdict; solution: string[]; review: Review };
 const lastTurn = (v: MatchView) => v.log.at(-1)?.turn ?? 0;
@@ -37,6 +40,8 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const [draft, setDraft] = useState<Draft>(() => forced(initial)), [question, setQuestion] = useState(initial.question), [values, setValues] = useState(() => initialValues(initial.question)), [hints, setHints] = useState(0), [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notice, setNotice] = useState<{ tone: "attention" | "erreur"; text: string } | null>(null), [lost, setLost] = useState(false), [leaving, setLeaving] = useState(false), [counting, setCounting] = useState(initial.status === "PLAYING" && initial.turn === 1 && initial.step === "choose");
   const stage = useRef<StageRef>(null), panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null), ver = useRef(initial.version), polls = useRef(0), sending = useRef(false), was = useRef(initial.status);
+  // 3D ou Classique : au choix de l'élève, sur cet appareil ; la partie et le serveur sont les mêmes
+  const jeu = useVersion({ possible: ouvertEn3D(initial.universe) && (MODES_3D as readonly string[]).includes(initial.mode) && initial.status !== "FINISHED", charge: () => import("./volume/ecran").then((x) => x.EcranSelection), libre: !busy && !counting && !pending, avance: v.status === "LOBBY" ? () => import("@p2/game/src/selection-3d").then((x) => x.prechargeSelection(model)) : null }), { vue, Ecran } = jeu, volume = vue === "3d", [relit, setRelit] = useState(false);
 
   const accept = useCallback((n: MatchView) => {
     if (n.version < ver.current) return; // une réponse plus ancienne, arrivée en retard
@@ -59,7 +64,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
     if (!behind || busy || outcome || counting) return;
     const fresh = v.log.filter((l) => l.turn > told), lines = fresh.flatMap((l) => narrate(v, l.events, t));
     setBusy(true); setReport(lines.length ? lines : [p.quiet]);
-    const next: SceneModel = { ...model, can: v.step === "choose", pick: v.step === "choose" ? forced(v) : null };
+    const next: SceneModel = { ...model, can: v.step === "choose", pick: v.step === "choose" ? forced(v) : null, fin: v.status === "FINISHED" && v.end ? { gagne: v.me === null ? v.end.won : v.end.mine } : undefined };
     void (stage.current?.play(fresh.at(-1)!.events, next) ?? Promise.resolve()).finally(() => { setTold(lastTurn(v)); setBusy(false); });
   }, [behind, busy, outcome, counting]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -98,7 +103,9 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
       } catch { setNotice({ tone: "erreur", text: tp.networkError }); } finally { sending.current = false; }
     });
   };
-  useEffect(() => { if (outcome) showCorrection(panel.current, after.current, outcome.review); }, [outcome]);
+  // en volume, une réponse entièrement juste laisse vite la place au geste ; une erreur garde sa correction
+  const file = volume && !!outcome?.verdict.correct && !relit;
+  useEffect(() => { if (!outcome) { setRelit(false); return; } if (file) { const id = setTimeout(() => setOutcome(null), 1100); return () => clearTimeout(id); } if (volume) { const f = after.current?.closest(".fiche"); f?.scrollTo({ top: f.scrollTop + after.current!.getBoundingClientRect().top - f.getBoundingClientRect().top - 14, behavior: "smooth" }); } else showCorrection(panel.current, after.current, outcome.review); }, [outcome, file, volume]);
   const asking = !!question && (v.step === "answer" || !!outcome) && !busy;
   useEffect(() => { if (asking) sheet.current?.scrollTo({ top: 0 }); }, [asking]);
   useEffect(() => { if (leaving) dialog.current?.showModal(); }, [leaving]);
@@ -107,14 +114,42 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   useEffect(() => { document.title = `${v.modeName}, ${t.name}`; }, [v.modeName, t]);
 
   const leave = () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(back); });
-  const alert = notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null, done = v.status === "FINISHED" && !behind && !busy && !outcome, ready = v.seats.filter((s) => s.ready).length;
+  const alert = notice || jeu.mot ? <>{notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}{jeu.mot ? <Alert tone="info">{jeu.mot}</Alert> : null}</> : null, done = v.status === "FINISHED" && !behind && !busy && !outcome, ready = v.seats.filter((s) => s.ready).length;
   const good = outcome ? outcome.verdict.score >= 0.6 : false;
   // sorti pour de bon, ou seulement en attente de ce tour : ce n'est pas la même phrase
   const gone = ["premiere-selection", "duel-des-egos", "zone-des-repeches", "test-d-eveil"].includes(v.mode) || (v.mode === "double-elimination" && (v.world as DoubleView | null)?.mine?.losses === 2);
 
+  const feuille = question ? (
+    <>
+      <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
+        <QuestionText q={question} />
+        <form id="coup" className="mt-4 space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); if (!outcome) submit(); }}>
+          <QuestionFields key={stamp} q={question} values={values} onChange={setValues} disabled={pending || outcome !== null} reviewed={reviewedOf(outcome?.verdict, outcome?.review)} />
+          {alert}
+        </form>
+        <HintList hints={question.hints} shown={hints} note={all.games.hintNote} />
+      </div>
+      {outcome && !file ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={question.layout === "pairs" || question.layout === "memory"} verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={question.parts ? Object.fromEntries(question.parts.map((x) => [x.id, x.label])) : undefined} /></div> : null}
+      <div className="mt-auto" /><div className="papier-chaux !rounded-none"><ActionBar tone={!outcome ? "libre" : outcome.verdict.correct ? "juste" : outcome.verdict.score > 0 ? "presque" : "faux"} tabs={false}>
+        {outcome ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={outcome.verdict.correct} score={outcome.verdict.score} size={32} /><b className="large text-xl">{good ? p.ok : outcome.verdict.score > 0 ? p.half : p.ko}</b></span><button type="button" data-suite className="depart mr-1.5" onClick={() => (file ? setRelit(true) : setOutcome(null))}>{file ? t.volume.see : behind ? p.seeRound : p.goOn}</button></>
+          : <><button type="submit" form="coup" className="depart ml-1.5 max-sm:flex-1" disabled={pending} aria-busy={pending}>{pending ? p.judging : p.send}</button><HintButton used={hints} total={question.hints.length} onClick={() => setHints((h) => h + 1)} disabled={pending} /></>}
+      </ActionBar></div>
+    </>
+  ) : null;
+  const sortie = leaving ? (
+    <dialog ref={dialog} onClose={() => setLeaving(false)} className="papier-chaux m-auto max-w-sm px-6 py-6 backdrop:bg-[#0b0e20]/80">
+      <p className="large text-2xl">{p.leave}</p><p className="mt-2 leading-snug">{v.access === "SOLO" ? p.leaveSolo : p.leaveSure}</p>
+      <div className="mt-6 flex flex-col gap-5 px-1.5"><button type="button" autoFocus className="depart" onClick={() => dialog.current?.close()}>{p.stay}</button>{v.access === "SOLO" ? <Link href={back} className="depart terre">{p.pause}</Link> : null}<button type="button" className="lien self-center" disabled={pending} onClick={leave}>{p.yesLeave}</button><span className="self-center sm:hidden"><SoundSwitch light /></span></div>
+      <ReglagesJeu jeu={jeu} fait={() => dialog.current?.close()} />
+    </dialog>
+  ) : null, perdu = lost ? <p role="status" className="fixed inset-x-3 top-[4.2rem] z-40 mx-auto max-w-md rounded-full bg-[var(--braise)] px-4 py-2 text-center font-bold text-encre">{p.lost}</p> : null, signaux = v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null;
+
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-5 py-16"><p className="large text-4xl">{p.cancelled}</p><Link href={back} className="depart mt-8">{t.end.other}</Link></main>;
+  const choix = jeu.demande ? <ChoixVersion choisir={jeu.choisir} /> : null;
+  if (vue === null && v.status === "PLAYING") return <main className="fixed inset-0 bg-[#0b0e20]">{choix}</main>; // le choix, ou un instant : la 3D arrive
+  if (volume && Ecran && v.status !== "LOBBY") return <><Ecran key={jeu.image} complet={complete(v, draft)} sorti={gone} ref={stage} v={v} head={head} model={model} hold={hold} busy={busy} pending={pending} counting={counting} asking={asking} done={done} draft={draft} image={jeu.image} report={report} set={setDraft} fire={(d) => run(() => chooseAction(v.id, v.turn, d))} onCounted={() => setCounting(false)} onLeave={() => setLeaving(true)} onRepli={jeu.repli} version={<BoutonVersion jeu={jeu} className="pointer-events-auto" />} onEnd={() => setTimeout(() => void poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={alert} signals={signaux} finish={done ? <Finish v={v} volume /> : null} />{perdu}{sortie}{choix}</>;
   if (done) return <main><Finish v={v} /></main>;
-  if (v.status === "LOBBY") return <main className="gradins"><div className="mx-auto max-w-5xl px-4 pt-6 pb-14"><Lobby v={v} busy={pending} onStart={() => run(() => startMatchAction(v.id))} onSwitch={() => run(() => switchTeamAction(v.id))} onLeave={leave} onEnd={() => setTimeout(() => void poll(true), 500)} />{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}</div></main>;
+  if (v.status === "LOBBY") return <main className="gradins"><div className="mx-auto max-w-5xl px-4 pt-6 pb-14"><Lobby v={v} busy={pending} onStart={() => run(() => startMatchAction(v.id))} onSwitch={() => run(() => switchTeamAction(v.id))} onLeave={leave} onEnd={() => setTimeout(() => void poll(true), 500)} />{jeu.possible ? <div className="version-nuit mt-6"><ReglageVersion valeur={vue} sait={jeu.sait} vient={jeu.vient} choisir={jeu.choisir} /></div> : null}{alert ? <div className="mt-4 max-w-xl">{alert}</div> : null}{choix}</div></main>;
   return (
     <main className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       {counting ? <Kickoff v={v} onDone={() => setCounting(false)} /> : null}
@@ -122,7 +157,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
         <button type="button" onClick={() => setLeaving(true)} aria-label={p.leave} className="grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 24 24" className="size-7" aria-hidden><path d="M20 3H10A7 7 0 0 0 3 10V14A7 7 0 0 0 10 21H20" fill="none" stroke="#f7f5ef" strokeWidth="2.500" /><path d="M20 12H9M13 7.500 8.500 12 13 16.500" fill="none" stroke="#ff7a35" strokeWidth="2.500" /></svg></button>
         <div className="min-w-0 flex-1 py-1.5 leading-tight"><h1 className="truncate text-lg">{v.modeName}</h1><p className="text-sm leading-tight">{p.round(head.round, head.rounds)}{hud(head, t).map((x) => <span key={x}>, <span className="whitespace-nowrap">{x}</span></span>)}</p></div>
         {v.until && !busy ? <p className="shrink-0 text-right leading-none"><span className="sr-only">{p.left}</span><span className="large text-3xl text-craie-jaune tabular-nums"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void poll(true), 4300)} /></span></p> : null}
-        <span className="max-sm:hidden"><SoundSwitch /></span>
+        <BoutonVersion jeu={jeu} className="shrink-0" /><span className="max-sm:hidden"><SoundSwitch /></span>
       </header>
       <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[1.5fr_1fr]">
         <Stage ref={stage} model={model} hold={hold} sound={a.play} onPick={(c) => setDraft((d) => merge(v, d, c))} className="h-[min(46dvh,25rem)] min-h-64 w-full shrink-0 overflow-hidden bg-[var(--nuit)] lg:h-auto lg:min-h-0" />
@@ -132,19 +167,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
           ) : asking ? (
             <div ref={sheet} className="leve fixed inset-x-0 top-[3.75rem] bottom-0 z-30 flex flex-col overflow-y-auto bg-[var(--chaux)] px-4 pt-4 sm:px-6 lg:static lg:z-auto lg:min-h-full lg:overflow-visible">
               <p className="text-sm font-bold text-laterite-600">{p.answer}</p>
-              <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
-                <QuestionText q={question} />
-                <form id="coup" className="mt-4 space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); if (!outcome) submit(); }}>
-                  <QuestionFields key={stamp} q={question} values={values} onChange={setValues} disabled={pending || outcome !== null} reviewed={reviewedOf(outcome?.verdict, outcome?.review)} />
-                  {alert}
-                </form>
-                <HintList hints={question.hints} shown={hints} note={all.games.hintNote} />
-              </div>
-              {outcome ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={question.layout === "pairs" || question.layout === "memory"} verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={question.parts ? Object.fromEntries(question.parts.map((x) => [x.id, x.label])) : undefined} /></div> : null}
-              <div className="mt-auto" /><div className="papier-chaux !rounded-none"><ActionBar tone={!outcome ? "libre" : outcome.verdict.correct ? "juste" : outcome.verdict.score > 0 ? "presque" : "faux"} tabs={false}>
-                {outcome ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={outcome.verdict.correct} score={outcome.verdict.score} size={32} /><b className="large text-xl">{good ? p.ok : outcome.verdict.score > 0 ? p.half : p.ko}</b></span><button type="button" data-suite className="depart mr-1.5" onClick={() => setOutcome(null)}>{behind ? p.seeRound : p.goOn}</button></>
-                  : <><button type="submit" form="coup" className="depart ml-1.5 max-sm:flex-1" disabled={pending} aria-busy={pending}>{pending ? p.judging : p.send}</button><HintButton used={hints} total={question.hints.length} onClick={() => setHints((h) => h + 1)} disabled={pending} /></>}
-              </ActionBar></div>
+              {feuille}
             </div>
           ) : (
             <div className="papier-chaux space-y-4 !rounded-none px-4 py-4 sm:px-6">
@@ -157,19 +180,14 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
                   <ul className="flex flex-wrap gap-2">{v.seats.slice(0, 24).map((s) => <li key={s.i} className={cn("w-14 text-center text-[0.72rem] leading-tight font-bold transition-opacity", s.ready ? "" : "opacity-40")}><Bust look={s.look} team={s.team} ring={s.ready ? COLORS.terre : COLORS.cendre} />{s.me ? p.you : s.short}</li>)}</ul>
                   {alert}</div>
               )}
-              {v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null}
+              {signaux}
               {report.length ? <details><summary className="min-h-11 cursor-pointer py-2 font-bold underline decoration-2 underline-offset-4">{p.report}</summary><ul className="space-y-1">{report.map((x, i) => <li key={i} className="text-sm leading-snug">{x}</li>)}</ul></details> : v.until ? <p className="text-sm text-encre-2">{p.hurry}</p> : null}
             </div>
           )}
         </div>
       </div>
-      {lost ? <p role="status" className="fixed inset-x-3 top-[4.2rem] z-40 mx-auto max-w-md rounded-full bg-[var(--braise)] px-4 py-2 text-center font-bold text-encre">{p.lost}</p> : null}
-      {leaving ? (
-        <dialog ref={dialog} onClose={() => setLeaving(false)} className="papier-chaux m-auto max-w-sm px-6 py-6 backdrop:bg-[#0b0e20]/80">
-          <p className="large text-2xl">{p.leave}</p><p className="mt-2 leading-snug">{v.access === "SOLO" ? p.leaveSolo : p.leaveSure}</p>
-          <div className="mt-6 flex flex-col gap-5 px-1.5"><button type="button" autoFocus className="depart" onClick={() => dialog.current?.close()}>{p.stay}</button>{v.access === "SOLO" ? <Link href={back} className="depart terre">{p.pause}</Link> : null}<button type="button" className="lien self-center" disabled={pending} onClick={leave}>{p.yesLeave}</button><span className="self-center sm:hidden"><SoundSwitch light /></span></div>
-        </dialog>
-      ) : null}
+      {perdu}
+      {sortie}
     </main>
   );
 }

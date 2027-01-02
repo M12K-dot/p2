@@ -38,7 +38,8 @@ export class ExorcismeScene extends CrypteScene<Packs> {
 
   // ───── mise en place ─────
   /** Place d'un sceau : un éventail au-dessus des mains, les deux bouts un peu plus hauts et un peu en retrait. */
-  private siege(k: number): Vector3 { const d = k - 2, l = this.large; return l ? V(d * 0.66, 1.98 + d * d * 0.045, 4.05 - d * d * 0.07) : V(d * 0.405, 1.8 + d * d * 0.062, 4.3 - d * d * 0.05); }
+  private siege(k: number): Vector3 { const d = k - 2, l = this.large; return l ? V(d * 0.66, 1.98 + d * d * 0.045, 4.05 - d * d * 0.07) : V(d * 0.405, 1.93 + d * d * 0.03, 4.3 - d * d * 0.05); }
+  /** Hauteur de la caméra au choix : au téléphone, plus haut, pour que ma tête ne cache pas le sceau du milieu. */ private get oeil() { return this.large ? 2.35 : 3.05; }
   private get rayon() { return this.large ? 0.235 : 0.184; }
   private appelle(at: number) { if (this.betes === at && this.bete) return; this.bete?.detruit(); this.bete = new Fleau(this.packs[`fleau-${silhouette(this.w, at)}`]!, this.packs.sceaux, this.c, this.r.r.fin, this.temps, this.mat); this.betes = at; this.s.add(this.bete.g); }
   protected pose() {
@@ -61,7 +62,7 @@ export class ExorcismeScene extends CrypteScene<Packs> {
     const large = this.large, at = this.accroche, f = this.champ.bind(this);
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) { const d = 7.4; return { p: V(0, 2.5, d), c: V(0, large ? 2.75 : 2.62, 0), f: this.champLibre(1.5, large ? 2.2 : 1.95, d - 0.6) }; }
     if (this.ph === "fin" || this.issue) { const q = Math.sin(this.t * 0.2) * 0.35; return this.issue === "apaise" ? { p: V(q, 1.5, 8.5), c: V(0, large ? 1.7 : 1.95, 4.4), f: f(large ? 1.5 : 0.95, 1.15, 3.3) } : { p: V(q, 2, 9.1), c: V(0, 2.7, 0), f: f(1.9, 2.9, 9.1) }; }
-    const k = this.viseur?.force ?? 0, x = at !== null && at < 5 ? this.siege(at).x : 0, z = large ? 9.1 : 8.95; return { p: V(x * 0.42, 2.35, z - k * 0.55), c: V(x * 0.34, large ? 2.62 : 2.66, 0), f: f(1.9, large ? 2.62 : 3.55, z) * (1 - k * 0.05) };
+    const k = this.viseur?.force ?? 0, x = at !== null && at < 5 ? this.siege(at).x : 0, z = large ? 9.1 : 8.95; return { p: V(x * 0.42, this.oeil, z - k * 0.55), c: V(x * 0.34, large ? 2.62 : 2.66, 0), f: f(1.9, large ? 2.62 : 3.55, z) * (1 - k * 0.05) };
   }
 
   // ───── chaque image ─────
@@ -110,7 +111,7 @@ export class ExorcismeScene extends CrypteScene<Packs> {
     if (ev.some(est("apaise")) && !ev.some(est("arrive"))) await this.victoire(); else if (!this.issue) { await this.recule(420); }
   }
   /** Retour au cadre large, dans l'axe. */
-  private async recule(ms = 380) { const v = { p: V(0, 2.35, 9), c: V(0, 2.64, 0), f: this.champ(1.9, this.large ? 2.62 : 3.4, 9) }; if (this.libre && this.cur.p.z < 7.2) { this.cur.p.set(0, 2.3, 8.6); this.cur.c.copy(v.c); this.cur.f = v.f; this.coupe(); } await this.va(v, ms); }
+  private async recule(ms = 380) { const v = { p: V(0, this.oeil, 9), c: V(0, 2.64, 0), f: this.champ(1.9, this.large ? 2.62 : 3.4, 9) }; if (this.libre && this.cur.p.z < 7.2) { this.cur.p.set(0, 2.3, 8.6); this.cur.c.copy(v.c); this.cur.f = v.f; this.coupe(); } await this.va(v, ms); }
   private choque(p: Vector3, c: Color, k = 1) { const f = this.bete!; f.peau.teinte.copy(c).multiplyScalar(1.6 * k); f.peau.frappe.value.set(p.x, p.y, p.z, 0); void this.an.joue(950, (q) => { f.peau.frappe.value.w = q; }, droit); }
 
   /** Mon sceau : les mains se ramassent, la lumière de la crypte baisse, puis tout part d'un coup. */
@@ -137,7 +138,7 @@ export class ExorcismeScene extends CrypteScene<Packs> {
     const x = this.sceaux[e.t!]!; this.accroche = e.t!; x.libre = false; const p0 = x.g.position.clone(), r0 = x.g.scale.x, bas = V(me.x, 1.16, me.z - 0.46); this.autour(false);
     void this.va({ p: V(large ? 1.1 : 0.72, 1.62, me.z - 2.05), c: V(me.x - 0.02, 1.36, me.z - 0.1), f: large ? 42 : 56 }, 1); this.coupe(); a.trace = 0.5; a.passe("trace"); x.eclat = 2.6; x.halo = 1; x.vacille = 0.9; x.g.position.set(me.x, 1.5, me.z - 0.5); this.lampe.color.copy(TEINTES[x.k]!); this.lampe.position.copy(x.g.position).add(V(0, 0, -0.3)); this.lampeV = 3; await this.an.attend(430, true);
     a.passe("rate"); this.bete!.rire = 1.4; this.o.sound("rate"); this.dis("rate", V(me.x, 1.95, me.z - 0.3)); x.eclat = 0; x.halo = 0; x.tour = 0; this.lampe.color.copy(FLAMME); this.lampe.position.set(me.x + 0.5, 1.9, me.z - 1.5); this.lampeV = 1.5; const h0 = x.g.position.clone(); this.fumee(h0.clone().add(V(-0.34, -0.3, 0)), 2, new Color(0.05, 0.055, 0.055), 0.2); this.fumee(h0.clone().add(V(0.34, -0.3, 0)), 2, new Color(0.05, 0.055, 0.055), 0.2); await this.an.joue(420, (k) => { x.g.position.lerpVectors(h0, bas, k); x.g.rotation.x = -1.25 * k; }, entre, true); this.o.sound("compte"); await this.an.attend(620, true); this.lampeV = 0; this.coupe();
-    x.g.rotation.x = 0; x.g.position.copy(p0); x.g.scale.setScalar(r0); x.libre = true; x.vacille = 0; x.vers.copy(this.siege(x.k)); x.taille = this.rayon; x.eclat = 0.4; x.tour = 0.2; this.autour(true); const l = this.large; if (this.libre) { this.cur.p.set(0, 2.35, 9); this.cur.c.set(0, 2.64, 0); this.cur.f = this.champ(1.9, l ? 2.62 : 3.4, 9); }
+    x.g.rotation.x = 0; x.g.position.copy(p0); x.g.scale.setScalar(r0); x.libre = true; x.vacille = 0; x.vers.copy(this.siege(x.k)); x.taille = this.rayon; x.eclat = 0.4; x.tour = 0.2; this.autour(true); const l = this.large; if (this.libre) { this.cur.p.set(0, this.oeil, 9); this.cur.c.set(0, 2.64, 0); this.cur.f = this.champ(1.9, l ? 2.62 : 3.4, 9); }
   }
   /** Je lis : ma main se lève, une nappe de clarté passe sur lui. */
   private async maLecture(a: Exorciste) { const f = this.bete!, c = f.centre(V()); a.passe("lit"); this.o.sound("lit"); void this.va({ p: V(0, 2.4, 6.4), c: V(0, 3, 0), f: this.large ? 46 : 62 }, 900); this.choque(V(c.x, c.y - 0.2, c.z + 1), LAGUNE, 0.9); f.sommeil = 0.3; this.lampe.color.copy(LAGUNE); this.lampe.position.set(0, 2.4, 2.4); this.lampeV = 8; await this.an.attend(780, true); this.lampeV = 0; f.sommeil = 0; }

@@ -23,6 +23,8 @@ export type Visee = { x: number; y: number; force: number; x0: number; y0: numbe
 export type Volume<M> = {
   set(m: M): void; /** Raconte les faits de la manche, puis montre `next`. */ play(faits: Fait[], next: M): Promise<void>; resize(w: number, h: number): void; destroy(): void; phase(p: Phase): void;
   /** Suit le doigt ; rend le point accroché, ou null. `null` : on lâche. */ vise(v: Visee | null): number | null;
-  /** Part de l'écran couverte par la question, en bas ou à droite : l'action reste visible à côté. */ cadre(bas: number, droite: number): void;
+  /** Part de l'écran couverte par la question, en bas ou à droite : l'action reste visible à côté.
+   * `panneau`, `largeur` : part couverte par les commandes pendant le choix ; la caméra remonte juste ce qu'il faut pour qu'aucun point ne soit dessous. */
+  cadre(bas: number, droite: number, panneau?: number, largeur?: number): void;
   /** Entrée en scène, pendant le décompte. */ entree(): Promise<void>; niveau(): Niveau;
 };

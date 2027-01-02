@@ -10,6 +10,7 @@ export type PropsSalle<M> = {
   /** Charge et monte la scène : `(el, m, o) => import("@p2/game/src/…-3d").then((x) => x.monte…(el, m, o))`. */ monte: (el: HTMLElement, m: M, o: Options3D) => Promise<Volume<M>>;
   model: M; /** La manche n'est pas encore racontée : garde l'image d'avant. */ hold: boolean; niveau?: Niveau; points: PointVu[]; vise: number | null; /** Le geste de ce mode. */ geste: SorteGeste;
   /** Ce qu'on écrit par-dessus l'image ; une chaîne vide : rien. */ dire: (a: Annonce) => string; sound: (n: string) => void; /** Bruits du geste : quand il commence. */ sonGeste?: string;
+  /** Combien de temps au plus un récit peut retenir la partie, en millisecondes ; vingt secondes d'ordinaire. */ patience?: number;
   onVise: (at: number) => void; /** Le geste est allé au bout : on joue ce point. */ onJoue: (at: number, de: number | null) => void; /** Un point simplement touché : le choisir, ou le jouer s'il l'était déjà. */ onTouche: (at: number) => void; onRepli: () => void; /** Le viseur de l'univers, dans un carré de 100 ; sinon quatre mâchoires. */ viseur?: ReactNode;
 };
 type Props<M> = PropsSalle<M> & { phase: Phase; bas: number; droite: number; /** Part de l'écran que les commandes couvrent pendant le choix. */ panneau?: number; largeur?: number; can: boolean; onPret: () => void; onProgres: (k: number) => void; children?: ReactNode; ref?: Ref<SalleRef> };
@@ -31,8 +32,8 @@ export function Salle<M>(p: Props<M>) {
     }).catch((e) => { console.error(e); repli(); });
     return () => { parti = true; taille?.disconnect(); h.current?.destroy(); h.current = null; };
   }, []);
-  // une image figée ne retient jamais la partie plus de vingt secondes
-  useImperativeHandle(p.ref, () => { const borne = (x: Promise<void>, ms: number) => Promise.race([x, new Promise<void>((r) => setTimeout(r, ms))]); return { play: async (e, n) => { await pret.current; if (h.current) await borne(h.current.play(e, n as M), 20_000); }, entree: async () => { await pret.current; if (h.current) await borne(h.current.entree(), 6_000); } }; }, []);
+  // une image figée ne retient jamais la partie plus de vingt secondes, sauf si le mode en demande plus
+  useImperativeHandle(p.ref, () => { const borne = (x: Promise<void>, ms: number) => Promise.race([x, new Promise<void>((r) => setTimeout(r, ms))]); return { play: async (e, n) => { await pret.current; if (h.current) await borne(h.current.play(e, n as M), live.current.patience ?? 20_000); }, entree: async () => { await pret.current; if (h.current) await borne(h.current.entree(), 6_000); } }; }, []);
 
   const montre = (x: number, y: number, t: number, pris: boolean) => { const v = vis.current!; v.dataset.on = ""; v.style.transform = `translate3d(${x}px,${y}px,0)`; v.style.setProperty("--t", t.toFixed(3)); if (pris) v.dataset.pris = ""; else delete v.dataset.pris; };
   const cache = () => { const v = vis.current; if (v) { delete v.dataset.on; delete v.dataset.pris; } };

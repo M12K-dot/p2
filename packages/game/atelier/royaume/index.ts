@@ -5,6 +5,7 @@ import { serre } from "./commun";
 import { SOLEIL_CHEMIN, chemin, cuitChemin, jeuDeCourse } from "./chemin";
 import { VERRIERE, archives, cuitArchives, epoussetage } from "./archives";
 import { MIDI, cuitHorloge, horloge, leviers } from "./horloge";
+import { SOLEIL_ARENE, arene, cuitArene, tournoiDesBannieres } from "./arene";
 import { AUBE, cuitObservatoire, observatoire, petitMonde } from "./observatoire";
 import { LUSTRE, couloir, cuitCouloir } from "./couloir";
 import { cour } from "./cour";
@@ -54,4 +55,6 @@ export const FICHES: Record<string, Fiche> = {
   leviers: () => { const j = leviers(); ombres(j, 0.15, null, 196); return { jeu: serre(j, 24) }; },
   observatoire: () => { const j = observatoire(); ombres(j, 0.6, null, 196); cuitObservatoire(j); return { jeu: serre(j, 12), plus: { lampe: AUBE } }; },
   monde: () => { const j = petitMonde(); ombres(j, 0.12, null, 196); return { jeu: serre(j, 24) }; },
+  arene: () => { const j = arene(); ombres(j, 0.6, null, 196); cuitArene(j); return { jeu: serre(j, 12), plus: { lampe: SOLEIL_ARENE } }; },
+  bannieres: () => { const j = tournoiDesBannieres(); ombres(j, 0.15, null, 196); return { jeu: serre(j, 24) }; },
 };

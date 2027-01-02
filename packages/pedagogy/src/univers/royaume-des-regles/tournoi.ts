@@ -35,8 +35,8 @@ export const EPREUVES: Readonly<Record<string, { e: Engine; regles: object }>> =
 export const NB_EPREUVES = 5;
 const Rules = z.object({ premier: z.int().min(1).max(20).default(6), pas: z.int().min(0).max(6).default(2), bonus: z.int().min(0).max(10).default(2) });
 type R = z.infer<typeof Rules>;
-export type TournoiState = Base & { r: R; seed: number; week: number; tirage: string[]; k: number; sub: unknown; team: number[]; topics: Topic[]; facts: Fact[]; pts: number[]; places: number[][]; bots: boolean[] };
-export type TournoiView = { k: number; /** null : pas encore dévoilée. */ tirage: (string | null)[]; jeu: string; manche: { round: number; rounds: number }; monde: unknown; teams: 0 | 2; team: number[]; pts: number[]; places: number[][] };
+export type TournoiState = Base & { r: R; seed: number; week: number; tirage: string[]; k: number; sub: unknown; team: number[]; topics: Topic[]; facts: Fact[]; pts: number[]; places: number[][]; bots: boolean[]; /** L'épreuve qui vient de finir, telle qu'elle était à la fin. */ close?: { k: number; sub: unknown } | null };
+export type TournoiView = { k: number; /** null : pas encore dévoilée. */ tirage: (string | null)[]; jeu: string; manche: { round: number; rounds: number }; monde: unknown; teams: 0 | 2; team: number[]; pts: number[]; places: number[][]; /** Juste après la fin d'une épreuve, son dernier état : de quoi la montrer jusqu'au bout. Jamais un choix, jamais un secret de la suivante. */ close?: unknown };
 const jeu = (s: TournoiState) => EPREUVES[s.tirage[s.k]!]!.e;
 /** Affirmations dont chaque épreuve a besoin au plus. */
 const FAITS = 8;
@@ -67,7 +67,7 @@ export const tournoi: Engine<TournoiState, unknown, TournoiView, R> = {
   camp(s, i) { const e = jeu(s); return e.camp ? e.camp(s.sub, i) : e.teams ? s.team[i]! : 0; },
   shares: (s, a, b) => jeu(s).shares?.(s.sub, a, b) ?? false,
   resolve(prev, moves, r) {
-    const s = clone(prev), e = jeu(s);
+    const s = clone(prev), e = jeu(s); s.close = null;
     for (const m of moves) if (m.choice !== null && e.demand(prev.sub, m.seat, m.choice)) { if (hit(m)) s.bien[m.seat]!++; }
     s.tours.forEach((_, i) => { if (e.active(prev.sub, i)) s.tours[i]!++; });
     const out = e.resolve(s.sub, moves, r), ev: Ev[] = [...out.events]; s.sub = out.state; if (!out.outcome) return { state: s, events: ev, outcome: null };
@@ -76,8 +76,8 @@ export const tournoi: Engine<TournoiState, unknown, TournoiView, R> = {
     // sans aucune réussite dans l'épreuve, pas de couronne ; gagner l'épreuve en donne un peu plus
     for (const x of out.outcome.results) { const n = x.score > 0 ? Math.max(1, s.r.premier - s.r.pas * (x.rank - 1)) + (x.won ? s.r.bonus : 0) : 0; s.pts[x.seat]! += n; ev.push({ k: "couronnes", s: x.seat, n }); }
     if (s.k + 1 >= NB_EPREUVES || s.k + 1 >= s.tirage.length) { s.over = true; return { state: s, events: ev, outcome: bilan(s, { reason: "tournoi-clos", won: premier(s.pts), scores: s.pts, rangs: ranked(s.pts) }) }; }
-    s.k++; s.round = s.k + 1; ouvrir(s); ev.push({ k: "epreuve-ouvre", x: s.tirage[s.k]!, n: s.k + 1 });
+    s.close = { k: s.k, sub: s.sub }; s.k++; s.round = s.k + 1; ouvrir(s); ev.push({ k: "epreuve-ouvre", x: s.tirage[s.k]!, n: s.k + 1 });
     return { state: s, events: ev, outcome: null };
   },
-  view: (s, i) => ({ k: s.k, tirage: s.tirage.map((x, k) => (s.variant === "surprise" && k > s.k && !s.over ? null : x)), jeu: s.tirage[s.k]!, manche: jeu(s).clock(s.sub), monde: jeu(s).view(s.sub, i), teams: jeu(s).teams, team: [...s.team], pts: [...s.pts], places: clone(s.places) }),
+  view: (s, i) => ({ k: s.k, tirage: s.tirage.map((x, k) => (s.variant === "surprise" && k > s.k && !s.over ? null : x)), jeu: s.tirage[s.k]!, manche: jeu(s).clock(s.sub), monde: jeu(s).view(s.sub, i), teams: jeu(s).teams, team: [...s.team], pts: [...s.pts], places: clone(s.places), ...(s.close ? { close: EPREUVES[s.tirage[s.close.k]!]!.e.view(s.close.sub, i) } : {}) }),
 };

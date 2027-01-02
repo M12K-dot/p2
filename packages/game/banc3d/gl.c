@@ -252,8 +252,10 @@ F(readPixels){ARGS p_readPixels(A(0),A(1),A(2),A(3),A(4),A(5),B(e,v[6],0));retur
 F(drawBuffers){ARGS size_t l;void*p=B(e,v[0],&l);p_drawBuffers(l/4,p);return 0;}
 F(getIntegerv){ARGS int x[16]={0};p_getIntegerv(A(0),x);return N(e,x[0]);}
 F(getString){ARGS return S(e,p_getString(A(0)));}
+/* Une deuxième scène sur la même toile : Mesa se plaint à X de la toile de papier, sans conséquence. */
+static int tait(Display*d,XErrorEvent*e){return 0;}
 F(init){ARGS int w=A(0),h=A(1);void*L=dlopen("libGL.so.1",RTLD_NOW|RTLD_GLOBAL);if(!L)return S(e,dlerror());
- void*(*ga)(const char*)=dlsym(L,"glXGetProcAddressARB");Display*d=XOpenDisplay(0);if(!d)return S(e,"pas d'écran X");
+ void*(*ga)(const char*)=dlsym(L,"glXGetProcAddressARB");Display*d=XOpenDisplay(0);XSetErrorHandler(tait);if(!d)return S(e,"pas d'écran X");
  void**(*cf)(Display*,int,const int*,int*)=dlsym(L,"glXChooseFBConfig");unsigned long(*pb)(Display*,void*,const int*)=dlsym(L,"glXCreatePbuffer");int(*mc)(Display*,unsigned long,void*)=dlsym(L,"glXMakeCurrent");
  int at[]={0x8010,4,0x8011,1,8,8,9,8,10,8,11,8,12,24,13,8,0};int k=0;void**fb=cf(d,DefaultScreen(d),at,&k);if(!k)return S(e,"pas de FBConfig");
  int pa[]={0x8041,w,0x8040,h,0};unsigned long P=pb(d,fb[0],pa);void*(*cc)(Display*,void*,void*,int,const int*)=ga("glXCreateContextAttribsARB");int ca[]={0x2091,3,0x2092,2,0x9126,4,0};void*x=cc(d,fb[0],0,1,ca);if(!x)return S(e,"pas de contexte");if(!mc(d,P,x))return S(e,"MakeCurrent");

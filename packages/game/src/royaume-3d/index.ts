@@ -3,6 +3,7 @@ import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { CacheeScene } from "./cachee";
 import { CreateurScene } from "./createur";
+import { BanniereScene } from "./banniere";
 import { AlliancesScene } from "./alliances";
 import { ContratScene } from "./contrat";
 import { HandicapScene } from "./handicap";
@@ -15,6 +16,7 @@ import { InverseScene } from "./inverse";
 import { PariScene } from "./pari";
 import { RealiteScene } from "./realite";
 import type { DitRoyaume, OptionsRoyaume } from "./types";
+import { TOURNOI, monteTournoi } from "./tournoi";
 import { VeriteScene } from "./verite";
 
 export * from "./types";
@@ -36,6 +38,9 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
     "le-jeu-a-information-incomplete": () => montage({ charge: { lieu: "archives", jeu: "plumeau", cour: "cour", fete: "public" }, poids: 750_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new IncompleteScene(r, p, x, o) }),
     "le-defi-du-maitre-du-jeu": () => montage({ charge: { lieu: "horloge", jeu: "leviers", cour: "cour", fete: "public" }, poids: 695_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new MaitreScene(r, p, x, o) }),
     "la-realite-inversee": () => montage({ charge: { lieu: "observatoire", jeu: "monde", cour: "cour", fete: "public" }, poids: 622_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new RealiteScene(r, p, x, o) }),
+    // l'arène, entre deux épreuves : chaque épreuve, elle, se joue avec les fichiers de son propre jeu
+    "le-grand-tournoi-des-jeux": () => montage({ charge: { lieu: "arene", jeu: "bannieres", cour: "cour", fete: "public" }, poids: 727_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new BanniereScene(r, p, x, o) }),
   },
 };
-export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);
+const monteSeul = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);
+export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => (m.mode === TOURNOI ? monteTournoi(parent, m, o, monteSeul) : monteSeul(parent, m, o));

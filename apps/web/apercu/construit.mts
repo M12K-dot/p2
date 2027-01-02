@@ -12,7 +12,7 @@ import { build, type Plugin } from "esbuild";
 import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
 import { questions } from "./outils/questions.mts";
-const [univers = "classe-furtive", sortie = `/tmp/copie-${univers}`] = process.argv.slice(2), ici = dirname(fileURLToPath(import.meta.url)), moi = join(ici, univers), copie = JSON.parse(readFileSync(join(moi, "copie.json"), "utf8")) as { titre: string; texte: string; trois: string }, web = resolve(ici, ".."), out = resolve(sortie), EXT = process.env.EXT ?? ".bin";
+const [univers = "classe-furtive", sortie = `/tmp/copie-${univers}`] = process.argv.slice(2), ici = dirname(fileURLToPath(import.meta.url)), moi = join(ici, univers), copie = JSON.parse(readFileSync(join(moi, "copie.json"), "utf8")) as { titre: string; texte: string; trois: string; /** Fichiers 3D empruntés à un autre univers : son dossier, puis leurs noms. */ emprunte?: Record<string, string[]> }, web = resolve(ici, ".."), out = resolve(sortie), EXT = process.env.EXT ?? ".bin";
 mkdirSync(join(out, "univers-3d"), { recursive: true }); for (const f of readdirSync(out)) if (/\.(js|css|json|html)$/.test(f)) rmSync(join(out, f));
 const alias: Plugin = { name: "copie", setup(b) {
   b.onResolve({ filter: /^next\/(link|navigation)$/ }, () => ({ path: join(ici, "outils/liens.tsx") }));
@@ -26,6 +26,7 @@ const r = await build({ entryPoints: { page: join(moi, "page.tsx") }, outdir: ou
 if (process.env.IMAGES) cpSync(process.env.IMAGES, join(out, "images"), { recursive: true });
 writeFileSync(join(out, "questions.json"), JSON.stringify(questions()));
 for (const f of readdirSync(join(web, "public/univers-3d", copie.trois))) cpSync(join(web, "public/univers-3d", copie.trois, f), join(out, "univers-3d", copie.trois, f.replace(/\.bin$/, EXT)));
+for (const [u, noms] of Object.entries(copie.emprunte ?? {})) for (const f of readdirSync(join(web, "public/univers-3d", u))) if (noms.includes(f.split(".")[0]!)) cpSync(join(web, "public/univers-3d", u, f), join(out, "univers-3d", u, f.replace(/\.bin$/, EXT)));
 writeFileSync(join(out, "index.html"), `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${copie.titre}</title>
 <meta name="claude:search" content="${copie.texte}">

@@ -1,7 +1,9 @@
 /** Écrit par `atelier/fabrique.mts` : ne pas corriger à la main. */
 export const FICHIERS: Record<string, string> = {
   "archives": "archives.a73a0a45c6.bin",
+  "arene": "arene.7942007231.bin",
   "atelier": "atelier.150b3754fb.bin",
+  "bannieres": "bannieres.a271060025.bin",
   "chancellerie": "chancellerie.b82f93ed18.bin",
   "chemin": "chemin.72cd341fe4.bin",
   "contrat": "contrat.c8ea702677.bin",

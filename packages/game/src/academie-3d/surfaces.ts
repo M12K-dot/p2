@@ -34,5 +34,5 @@ else if(su==12){vec3 q=vec3(P.x*2.,P.y*.35,P.z*2.);vec4 a=tri(q,pw),b=tri(P*1.3,
 export const SURFACES = `}\nelse ${CORPS}`;
 /** Les mêmes matières pour les pièces qui bougent. */
 export function habille<M extends MeshStandardMaterial>(m: M): M {
-  const base = m.onBeforeCompile.bind(m), cle = m.customProgramCacheKey(); m.onBeforeCompile = (s) => { base(s); s.fragmentShader = s.fragmentShader.replace("// la crasse se loge dans les creux", `${CORPS}}`); }; m.customProgramCacheKey = () => `${cle}-habit`; return m;
+  const base = m.onBeforeCompile.bind(m), cle = m.customProgramCacheKey(); m.onBeforeCompile = (s) => { base(s); s.fragmentShader = s.fragmentShader.replace("base*=mix(vec3(.5,.45,.45)", `${CORPS}}\nbase*=mix(vec3(.5,.45,.45)`); }; m.customProgramCacheKey = () => `${cle}-habit`; return m;
 }

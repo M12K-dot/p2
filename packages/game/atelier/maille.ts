@@ -77,7 +77,7 @@ export function tour(profil: [number, number][], n = 32, doux = 0.012): THREE.Bu
 }
 /** Cylindre plein à bords adoucis, axe Y, centré. */
 export const rond = (r: number, h: number, n = 24, b = 0.012, r2 = r) => tour([[0, -h / 2], [r, -h / 2], [r2, h / 2], [0, h / 2]], n, b);
-export const tore = (R: number, r: number, n = 32, k = 10) => new THREE.TorusGeometry(R, r, k, n);
+export const tore = (R: number, r: number, n = 32, k = 10, /** Part de tour, en radians. */ arc = Math.PI * 2) => new THREE.TorusGeometry(R, r, k, n, arc);
 export const boule = (r: number, n = 24, k = 16) => new THREE.SphereGeometry(r, n, k);
 /** Tuyau le long d'une courbe, de rayon fixe ou variable. */
 export function tuyau(pts: V3[], r: number | ((t: number) => number), n = 24, k = 10, bouts = true): THREE.BufferGeometry {

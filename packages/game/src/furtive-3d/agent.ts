@@ -1,10 +1,11 @@
 import { Color, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from "three";
 import type { AgentLook } from "../furtive/agents";
 import type { Pieces } from "../trois-d/lire";
+import { CARRURES, VICTOIRES } from "./victoires";
 import { matiere, type Commun } from "../trois-d/matiere";
 import { Personnage, Y, type Posture } from "../trois-d/personnage";
 
-const PEAU = ["#b06c45", "#8f5a3a", "#cb8c60", "#784a32"], CHEVEUX = ["#2a2233", "#f3ead6", "#d22c14", "#f0762a", "#2c4aa6", "#0e7a64"], VESTE = [["#4a2f54", "#f5b400"], ["#d22c14", "#f3ead6"], ["#0c6b58", "#f5b400"], ["#e9dfc6", "#d22c14"], ["#5b4a63", "#f3ead6"]] as const;
+const PEAU = ["#b87a52", "#9a6340", "#c99265", "#80503a"], CHEVEUX = ["#2a2233", "#f3ead6", "#d22c14", "#f0762a", "#2c4aa6", "#0e7a64"], VESTE = [["#4a2f54", "#f5b400"], ["#d22c14", "#f0b63c"], ["#0c6b58", "#f5b400"], ["#e9dfc6", "#d22c14"], ["#5b4a63", "#6fb9a8"]] as const;
 const a = new Vector3(), b = new Vector3(), c = new Vector3(), Q = new Quaternion();
 /** Fourches de la fronde, dans son repère. */
 export const FOURCHES = [new Vector3(-0.062, 0.166, 0), new Vector3(0.062, 0.166, 0)];
@@ -12,8 +13,9 @@ export const FOURCHES = [new Vector3(-0.062, 0.166, 0), new Vector3(0.062, 0.166
 export function tenueDe(look: AgentLook, cm: Commun, fin: boolean, camp?: readonly [string, string]) {
   const [v, l] = camp ?? VESTE[look.outfit % 5]!, e = look.eyes % 4, mk = look.mark % 5; return { matiere: matiere(cm, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(v), new Color(l), new Color(PEAU[look.skin % 4])] }), tete: ["tete", `yeux-${e === 1 ? 1 : e === 3 ? 3 : 0}`, ...(mk ? [`marque-${mk}`] : []), `cheveux-${look.hair % 8}`] };
 }
+const HEUREUX = Object.keys(VICTOIRES).filter((x) => x !== "complice");
 /** Un élève de La Classe Furtive, sans rien en main. */
-export class Eleve extends Personnage { readonly mat: MeshStandardMaterial; constructor(p: Pieces, look: AgentLook, cm: Commun, fin: boolean, readonly i: number, postures?: Record<string, Posture>, camp?: readonly [string, string]) { const t = tenueDe(look, cm, fin, camp); super({ pieces: p, matiere: t.matiere, tete: t.tete, sourire: "rire", phase: i * 1.7, postures }); this.mat = t.matiere; } override detruit() { super.detruit(); this.mat.dispose(); } }
+export class Eleve extends Personnage { readonly mat: MeshStandardMaterial; constructor(p: Pieces, look: AgentLook, cm: Commun, fin: boolean, readonly i: number, postures?: Record<string, Posture>, camp?: readonly [string, string]) { const t = tenueDe(look, cm, fin, camp); super({ pieces: p, matiere: t.matiere, tete: t.tete, sourire: "rire", phase: i * 1.7, postures: { ...VICTOIRES, ...postures }, heureux: HEUREUX }); this.mat = t.matiere; const [h, l] = CARRURES[(look.hair * 2 + look.skin + look.outfit) % CARRURES.length]!; this.g.scale.set(l, h, l); } override detruit() { super.detruit(); this.mat.dispose(); } }
 
 export type Humeur = "pret" | "tir" | "rate" | "abri" | "terre" | "joie" | "triste";
 /** Un élève qui tient une fronde : la main gauche porte la fourche, la droite tend la poche. */

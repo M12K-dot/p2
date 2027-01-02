@@ -33,6 +33,7 @@ const GESTES: Record<string, Posture> = {
  * tombe. Raté : le ballon se dégonfle dans la main.
  */
 export class ClassesScene extends ClasseScene {
+  protected override gestesFin = ["rangee"];
   private murs: Mur[] = []; private fanions: { m: Mesh; camp: number | null | undefined; tour: number }[] = []; private papier: MeshStandardMaterial[]; private balle: Mesh; private para = new Map<number, { g: Group; k: number; but: number }>(); private joue = false; private tailles: number[]; private pieces: Mesh[] = [];
   constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; eleves: Pieces }, m: SceneModel, o: Options3D<SoundName, DitFurtif>) {
     super(r, packs.eleves, m, o, REFLETS_COUR, 0x3a2848, 0.9); this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, COUR); this.s.background = new Color(0x3a2444); const P = packs.jeu.geo; this.tailles = PIECES.map((_, k) => P[`mur-${k}`]!.index!.count);
@@ -131,7 +132,7 @@ export class ClassesScene extends ClasseScene {
   }
   /** Le fanion de la manche tourne et prend la couleur du camp qui a le mieux répondu. */
   private async plante(i: number, camp: number | null) { const f = this.fanions[i]; if (!f) return; const p = f.m.position; await this.va({ p: V(p.x * 0.6, 3.4, 3.4), c: V(p.x * 0.9, 3.9, FIL.z), f: this.champ(0.95, 1.1, 5) }, 480); f.tour = 1; this.o.sound("papier"); await this.an.attend(200, true); f.camp = camp; f.m.material = this.papier[camp ?? 2]!; this.lumiere(p.clone().add(V(0, -0.3, 0.3)), 10, camp === null ? T.or : ENCRE[camp]!); this.o.sound(camp === this.nous ? "cloche" : "verrou"); this.dis("fanion", p.clone().add(V(0, -0.95, 0)), undefined, camp ?? -1); await this.an.attend(780, true); }
-  private async finit(k: number | null) { const nous = this.nous, moi = this.m.me === null || k === nous; for (const [i, a] of this.gens) a.passe(k === null ? "applaudit" : this.m.seats[i]!.team === k ? "joie" : "triste"); this.balle.visible = false; for (const p of this.para.values()) p.g.visible = false; this.para.clear(); if (k !== null && moi) { this.murs[nous]!.g.visible = false; await this.fete(undefined, -1, 4.2); return; } this.o.sound(k === null ? "cloche" : "defaite"); await this.va({ p: V(-1.8, 1.9, 6.4), c: V(0.4, 1.2, -3), f: this.champ(1.5, 1.8, 6) }, 1400); this.ph = "fin"; }
+  private async finit(k: number | null) { const nous = this.nous, moi = this.m.me === null || k === nous; for (const [i, a] of this.gens) a.passe(k === null ? "applaudit" : this.m.seats[i]!.team === k ? "rangee" : "triste"); this.balle.visible = false; for (const p of this.para.values()) p.g.visible = false; this.para.clear(); if (k !== null && moi) { this.murs[nous]!.g.visible = false; await this.fete(undefined, -1, 4.2); return; } this.o.sound(k === null ? "cloche" : "defaite"); await this.va({ p: V(-1.8, 1.9, 6.4), c: V(0.4, 1.2, -3), f: this.champ(1.5, 1.8, 6) }, 1400); this.ph = "fin"; }
   protected override async arrive() { const a = this.ph; this.ph = "choix"; const v = this.vueDe(); this.ph = a; await this.plan({ p: V(1.6, 5.4, -3.2), c: V(0.4, 5.6, -11), f: this.large ? 46 : 62 }, { p: V(0.2, 1.3, -7.9), c: V(0, 1.1, Z[1]) }, 1400, entre); this.o.sound("cloche"); await this.plan({ p: V(-3, 1.1, -1.6), c: V(0, 1.1, -5), f: this.large ? 46 : 62 }, v, 1250, sort); }
 }
 export type { Eleve };

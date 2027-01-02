@@ -52,19 +52,19 @@ export class Personnage {
   /** Mains, pour y attacher ce qu'il tient : Y le long de la poignée, Z devant. */ readonly mains: [Group, Group] = [new Group(), new Group()];
   readonly bassin = new Group(); readonly tete = new Group(); readonly torse: Mesh; readonly mg = new Vector3(-0.24, 0, 0.06); readonly md = new Vector3(0.24, 0, 0.06);
   protected t0 = 0; protected br: Mesh[] = []; protected av: Mesh[] = []; protected cu: Mesh[] = []; protected ti: Mesh[] = []; private geoTete: BufferGeometry; private sourire: Mesh | null; private tangue = 0; private lac = 0; private pas = 0; private allure = 0; private coude = 1; private cap: number | null = null; private but: { v: Vector3; vite: number; fin: () => void } | null = null;
-  constructor(o: { pieces: Pieces; matiere: Material; /** Pièces fondues en une seule tête : visage, yeux, cheveux, marque. */ tete: string[]; /** Pièce montrée quand il est heureux. */ sourire?: string; /** Noms des segments, si l'atelier en a plusieurs jeux. */ corps?: { torse?: string; bras?: string; avant?: string; cuisse?: string; tibia?: string }; squelette?: Squelette; /** Décalage de respiration. */ phase?: number; postures?: Record<string, Posture> }) {
-    const G = o.pieces.geo, n = o.corps ?? {}, m = (k: string) => new Mesh(G[k]!, o.matiere); this.k = o.squelette ?? ELEVE; this.phase = o.phase ?? 0; this.postures = { ...POSTURES, ...o.postures }; this.geoTete = fusionne(o.tete.map((x) => G[x]!)); this.sourire = o.sourire ? m(o.sourire) : null;
+  constructor(o: { pieces: Pieces; matiere: Material; /** Pièces fondues en une seule tête : visage, yeux, cheveux, marque. */ tete: string[]; /** Pièce montrée quand il est heureux. */ sourire?: string; /** Noms des segments, si l'atelier en a plusieurs jeux. */ corps?: { torse?: string; bras?: string; avant?: string; cuisse?: string; tibia?: string }; squelette?: Squelette; /** Décalage de respiration. */ phase?: number; postures?: Record<string, Posture>; /** Autres postures où il sourit. */ heureux?: readonly string[] }) {
+    const G = o.pieces.geo, n = o.corps ?? {}, m = (k: string) => new Mesh(G[k]!, o.matiere); this.k = o.squelette ?? ELEVE; this.phase = o.phase ?? 0; this.postures = { ...POSTURES, ...o.postures }; this.heureux = new Set(["joie", "applaudit", ...(o.heureux ?? [])]); this.geoTete = fusionne(o.tete.map((x) => G[x]!)); this.sourire = o.sourire ? m(o.sourire) : null;
     this.tete.add(new Mesh(this.geoTete, o.matiere)); if (this.sourire) { this.sourire.visible = false; this.tete.add(this.sourire); } this.torse = m(n.torse ?? "torse"); this.bassin.add(this.torse, this.tete, ...this.mains); this.g.add(this.bassin);
     for (let s = 0; s < 2; s++) { const x = m(n.bras ?? "bras"), y = m(n.avant ?? "avant"), u = m(n.cuisse ?? "cuisse"), w = m(n.tibia ?? "tibia"); this.br.push(x); this.av.push(y); this.cu.push(u); this.ti.push(w); this.bassin.add(x, y); this.g.add(u, w); } this.g.rotation.y = Math.PI; this.g.rotation.order = "YXZ";
   }
-  readonly k: Squelette; readonly phase: number; private postures: Record<string, Posture>;
+  readonly k: Squelette; readonly phase: number; private postures: Record<string, Posture>; private heureux: Set<string>;
   /** Montre ou cache les jambes : inutiles derrière un pupitre. */
   set jambes(v: boolean) { for (const x of [...this.cu, ...this.ti]) x.visible = v; }
   /** Vu par ses yeux : on ne garde que les bras et ce qu'il tient. */
   oeil(v: boolean) { this.tete.visible = this.torse.visible = !v; }
   ombre(v: boolean) { this.g.traverse((o: Object3D) => { if ((o as Mesh).isMesh) { o.castShadow = v; o.receiveShadow = true; } }); }
   couches(...n: number[]) { this.g.traverse((o: Object3D) => { for (const x of n) o.layers.enable(x); }); }
-  passe(h: string) { if (h !== this.posture) { this.posture = h; this.t0 = 0; } if (this.sourire) this.sourire.visible = h === "joie" || h === "applaudit"; }
+  passe(h: string) { if (h !== this.posture) { this.posture = h; this.t0 = 0; } if (this.sourire) this.sourire.visible = this.heureux.has(h); }
   /** Tourne sur place vers un point du monde. */
   face(v: Vector3, net = false) { const x = v.x - this.g.position.x, z = v.z - this.g.position.z; if (Math.hypot(x, z) < 1e-3) return; this.cap = Math.atan2(x, z); if (net) this.g.rotation.y = this.cap; }
   /** Va à pied jusqu'à un point, en ligne droite, à `vite` mètres par seconde. */

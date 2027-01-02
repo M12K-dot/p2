@@ -27,6 +27,12 @@ type Props = {
 };
 const monte = (el: HTMLElement, m: SceneModel, o: Options3D): Promise<Volume<SceneModel>> => import("@p2/game/src/furtive-3d").then((x) => x.monteFurtif(el, m, o as never));
 
+/** Le feuillet qu'on relit : un papier qui se déplie au-dessus des choix, et que la touche Échap referme. */
+function Feuillet({ titre, alerte, corps, ferme, ouvre }: { titre: string; alerte?: string; corps: ReactNode; ferme: string; ouvre: () => void }) {
+  const [vu, setVu] = useState(false);
+  return <div className="mb-1" onKeyDown={(e) => { if (vu && e.key === "Escape") { e.stopPropagation(); setVu(false); } }}>{vu ? <div className="feuillet mb-2 max-h-[46dvh] space-y-2 overflow-y-auto overscroll-contain bg-[#fff8e8] p-3 text-encre">{corps}</div> : null}<button type="button" className="ticket ordre !min-h-11" aria-expanded={vu} onClick={() => { ouvre(); setVu(!vu); }}><span>{vu ? ferme : titre}</span>{alerte && !vu ? <span className="text-xs font-bold opacity-80">{alerte}</span> : null}</button></div>;
+}
+
 /** Un mode de La Classe Furtive en volume : la salle prend tout l'écran, on joue du doigt, et la question monte dans l'action. */
 export function EcranFurtif(p: Props) {
   const { v, head } = p, t = useU().f, k = t.volume, a = useAmbiance(), lang = useLocale(), mode = MODES[v.mode as FurtiveMode]!, [perte, setPerte] = useState(0), [aide, setAide] = useState(false), [souris, setSouris] = useState(false);
@@ -35,7 +41,7 @@ export function EcranFurtif(p: Props) {
   useEffect(() => { if (!p.hold) setPerte(0); }, [p.hold]);
   const sujet = useCallback((c: string) => shortSubject(c, v.subjects[c] ?? c, lang), [v.subjects, lang]);
   const c = useMemo((): Ecrit => ({ v, head, d: p.draft, t, lang, sujet, souris, lecon: (x) => [v.subjects[x.subject] ?? x.subject, x.topic].filter(Boolean).join(", "), nom: (i) => (i === v.me ? t.play.you : v.seats[i]!.short) }), [v, head, p.draft, t, lang, sujet, souris]);
-  const points = mode.points(c), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], jauge = mode.jauge?.(c, perte), infos = jauge ? [] : hud(head, t), pareil = (x: Draft, y: Draft) => !!x && !!y && JSON.stringify(x) === JSON.stringify(y), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
+  const points = mode.points(c), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], jauge = mode.jauge?.(c, perte), carnet = mode.carnet?.(c) ?? null, infos = jauge ? [] : hud(head, t), pareil = (x: Draft, y: Draft) => !!x && !!y && JSON.stringify(x) === JSON.stringify(y), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
   const peut = v.step === "choose" && !p.busy && !p.hold && !p.pending, suspens = p.pending && v.step === "choose" && vise !== null, prets = v.seats.filter((s) => s.ready).length;
   const tire = (d: Draft) => { if (!peut || !d) return; a.play(mode.sonGeste ?? "papier"); p.fire(d); }, choisit = (i: number) => { a.play("verrou"); p.set(points[i]!.choix); };
   const dire = (x: { sorte: string; n?: number; qui?: number }) => { const s = x.sorte as DitFurtif; if (s === "degats" || s === "mien") setPerte((n) => n + (x.n ?? 0)); return mode.dire?.({ ...x, sorte: s }, c) ?? (s === "degats" || s === "mien" ? `−${x.n ?? 0}` : s === "groupe" ? k.group(x.n ?? 2) : s === "rate" ? t.play.ko : s === "tenu" ? t.ev.retenue : s === "abri" ? k.back : ""); };
@@ -58,6 +64,7 @@ export function EcranFurtif(p: Props) {
         <div className="nuit">
           {p.signals}
           {v.relayed ? <p className="mb-1 font-bold text-craie-jaune">{t.play.relayed}</p> : null}
+          {carnet ? <Feuillet {...carnet} ferme={k.traitre.close} ouvre={() => a.play("papier")} /> : null}
           <div className="min-h-[4.4rem] leading-snug" aria-live="polite">{choisi ? <><p className="affiche text-[1.7rem]">{choisi.titre}</p>{choisi.sous ? <p className="truncate">{choisi.sous}</p> : null}{choisi.note ? <p className="text-sm text-[#ffe59a]">{choisi.note}</p> : null}</> : <><p className="affiche text-[1.7rem]">{t.play.choose}</p>{mode.invite && (aide || head.round <= 1) ? <p>{mode.invite(c)}</p> : null}</>}</div>
           {p.alert}
           <div className={cn("mt-2 flex items-stretch gap-3", ordres.length > 2 && "flex-col gap-2")}>

@@ -1,0 +1,27 @@
+/** Les fichiers 3D de La Classe Furtive. */
+import type { Fiche } from "../fiche";
+import { ombres } from "../paquet";
+import { AUTOMATES } from "./automates";
+import { LAMPE as LAMPE_CHAUFFERIE, chaufferie, cuitChaufferie, machine } from "./chaufferie";
+import { LAMPE as LAMPE_ANNEXE, annexe, cuitAnnexe, mission } from "./annexe";
+import { LAMPE as LAMPE_BALANCE, cuitBalance, masques, salleBalance } from "./balance";
+import { LAMPE as LAMPE_COUR, bataille, cour, cuitCour } from "./cour";
+import { eleves } from "./eleves";
+import { LAMPE as LAMPE_NUIT, cuitNuit, galerie, nuit } from "./galerie";
+import { POURSUITE, cuitGymnase, gymnase } from "./gymnase";
+
+export const FICHES: Record<string, Fiche> = {
+  gymnase: () => { const j = gymnase(); ombres(j, 0.7, null, 196); cuitGymnase(j); return { jeu: j, plus: { lampe: POURSUITE } }; },
+  chaufferie: () => { const j = chaufferie(); ombres(j, 0.7, null, 196); cuitChaufferie(j); return { jeu: j, plus: { lampe: LAMPE_CHAUFFERIE } }; },
+  machine: () => { const j = machine(); ombres(j, 0.35, null, 196); return { jeu: j }; },
+  cour: () => { const j = cour(); ombres(j, 0.8, null, 196); cuitCour(j); return { jeu: j, plus: { lampe: LAMPE_COUR } }; },
+  bataille: () => { const j = bataille(); ombres(j, 0.3, null, 196); return { jeu: j }; },
+  balance: () => { const j = salleBalance(); ombres(j, 0.7, null, 196); cuitBalance(j); return { jeu: j, plus: { lampe: LAMPE_BALANCE } }; },
+  masques: () => { const j = masques(); ombres(j, 0.25, null, 196); return { jeu: j }; },
+  annexe: () => { const j = annexe(); ombres(j, 0.5, null, 196); cuitAnnexe(j); return { jeu: j, plus: { lampe: LAMPE_ANNEXE } }; },
+  mission: () => { const j = mission(); ombres(j, 0.3, null, 196); return { jeu: j }; },
+  nuit: () => { const j = nuit(); cuitNuit(j); return { jeu: j, plus: { lampe: LAMPE_NUIT } }; },
+  galerie: () => { const j = galerie(); ombres(j, 0.4, 0, 196); return { jeu: j }; },
+  eleves: () => { const j = eleves(); ombres(j, 0.35, null, 196); return { jeu: j }; },
+  ...Object.fromEntries(AUTOMATES.map((f, k) => [`automate-${k}`, (): ReturnType<Fiche> => { const j = f(); ombres(j, 0.8, 0, 196); return { jeu: j }; }])),
+};

@@ -1,0 +1,25 @@
+import type { SceneModel, SoundName } from "../furtive/types";
+import { monte, montage, type Catalogue } from "../trois-d/monte";
+import { CibleScene } from "./cible";
+import { CampsScene } from "./camps";
+import { InfiltrationScene } from "./infiltration";
+import { MissionScene } from "./mission";
+import { ClassesScene } from "./classes";
+import { DefensesScene } from "./defenses";
+import { FICHIERS } from "./fichiers";
+import type { DitFurtif, OptionsFurtif } from "./types";
+
+export * from "./types";
+/** Les modes de La Classe Furtive qui se jouent en volume. La page en tient la liste dans `types.ts`, sans rien charger. */
+export const CATALOGUE: Catalogue<SceneModel, SoundName, DitFurtif> = {
+  univers: "furtive", fichiers: FICHIERS,
+  modes: {
+    "la-cible": (m) => montage({ charge: { salle: "gymnase", eleves: "eleves", automate: `automate-${(m.world as { kind: number }).kind}` }, poids: 760_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new CibleScene(r, p, x, o) }),
+    "les-defenses": () => montage({ charge: { salle: "chaufferie", machine: "machine", eleves: "eleves" }, poids: 690_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new DefensesScene(r, p, x, o) }),
+    "classe-contre-classe": () => montage({ charge: { salle: "cour", jeu: "bataille", eleves: "eleves" }, poids: 600_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new ClassesScene(r, p, x, o) }),
+    "les-deux-camps": () => montage({ charge: { salle: "balance", jeu: "masques", eleves: "eleves" }, poids: 700_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new CampsScene(r, p, x, o) }),
+    "la-mission-secrete": () => montage({ charge: { salle: "annexe", jeu: "mission", eleves: "eleves" }, poids: 780_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new MissionScene(r, p, x, o) }),
+    infiltration: () => montage({ charge: { salle: "nuit", jeu: "galerie", eleves: "eleves" }, poids: 450_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new InfiltrationScene(r, p, x, o) }),
+  },
+};
+export const monteFurtif = (parent: HTMLElement, m: SceneModel, o: OptionsFurtif) => monte(parent, CATALOGUE, m.mode, m, o);

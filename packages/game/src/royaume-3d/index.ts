@@ -6,6 +6,7 @@ import { ContratScene } from "./contrat";
 import { HandicapScene } from "./handicap";
 import { HasardScene } from "./hasard";
 import { InconnuScene } from "./inconnu";
+import { MarcheScene } from "./marche";
 import { InverseScene } from "./inverse";
 import { PariScene } from "./pari";
 import type { DitRoyaume, OptionsRoyaume } from "./types";
@@ -16,14 +17,15 @@ export * from "./types";
 export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
   univers: "royaume", fichiers: FICHIERS,
   modes: {
-    "le-jeu-inconnu": () => montage({ charge: { salle: "salle", jeu: "inconnu", cour: "cour", fete: "public" }, poids: 750_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new InconnuScene(r, p, x, o) }),
-    "la-double-verite": () => montage({ charge: { couloir: "couloir", portes: "portes", cour: "cour", fete: "public" }, poids: 775_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new VeriteScene(r, p, x, o) }),
-    "la-regle-cachee": () => montage({ charge: { lieu: "remparts", jeu: "porte", cour: "cour", fete: "public" }, poids: 689_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new CacheeScene(r, p, x, o) }),
-    "le-jeu-inverse": () => montage({ charge: { lieu: "tour", jeu: "inverse", cour: "cour", fete: "public" }, poids: 721_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new InverseScene(r, p, x, o) }),
-    "le-jeu-sans-hasard": () => montage({ charge: { salle: "jardin", jeu: "semailles", cour: "cour", fete: "public" }, poids: 738_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HasardScene(r, p, x, o) }),
-    "le-pari-intellectuel": () => montage({ charge: { lieu: "foire", jeu: "maillet", cour: "cour", fete: "public" }, poids: 626_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new PariScene(r, p, x, o) }),
-    "le-contrat": () => montage({ charge: { lieu: "chancellerie", jeu: "contrat", cour: "cour", fete: "public" }, poids: 597_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new ContratScene(r, p, x, o) }),
-    "la-partie-a-handicap": () => montage({ charge: { lieu: "chemin", jeu: "course", cour: "cour", fete: "public" }, poids: 573_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HandicapScene(r, p, x, o) }),
+    "le-jeu-inconnu": () => montage({ charge: { salle: "salle", jeu: "inconnu", cour: "cour", fete: "public" }, poids: 752_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new InconnuScene(r, p, x, o) }),
+    "la-double-verite": () => montage({ charge: { couloir: "couloir", portes: "portes", cour: "cour", fete: "public" }, poids: 777_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new VeriteScene(r, p, x, o) }),
+    "la-regle-cachee": () => montage({ charge: { lieu: "remparts", jeu: "porte", cour: "cour", fete: "public" }, poids: 690_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new CacheeScene(r, p, x, o) }),
+    "le-jeu-inverse": () => montage({ charge: { lieu: "tour", jeu: "inverse", cour: "cour", fete: "public" }, poids: 722_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new InverseScene(r, p, x, o) }),
+    "le-jeu-sans-hasard": () => montage({ charge: { salle: "jardin", jeu: "semailles", cour: "cour", fete: "public" }, poids: 739_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HasardScene(r, p, x, o) }),
+    "le-pari-intellectuel": () => montage({ charge: { lieu: "foire", jeu: "maillet", cour: "cour", fete: "public" }, poids: 628_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new PariScene(r, p, x, o) }),
+    "le-contrat": () => montage({ charge: { lieu: "chancellerie", jeu: "contrat", cour: "cour", fete: "public" }, poids: 598_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new ContratScene(r, p, x, o) }),
+    "la-partie-a-handicap": () => montage({ charge: { lieu: "chemin", jeu: "course", cour: "cour", fete: "public" }, poids: 588_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HandicapScene(r, p, x, o) }),
+    "le-marche-des-regles": () => montage({ charge: { lieu: "marche", jeu: "ecus", cour: "cour", fete: "public" }, poids: 770_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new MarcheScene(r, p, x, o) }),
   },
 };
 export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);

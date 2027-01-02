@@ -47,3 +47,6 @@
 /* Des réglages en tuiles, trois ou quatre de front : une allure, une charge. */
 .tuiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem; margin-top: 0.35rem; } .tuiles button { min-height: 2.75rem; padding: 0.15rem 0.2rem; font-weight: 800; font-size: 0.95rem; line-height: 1.05; background: #fffdf8; color: #1f0d3d; clip-path: var(--v-bord-nom); } .tuiles button[aria-pressed="true"] { background: #ffc81e; } .tuiles button:disabled { background: #e6d3b4; color: #6b4f33; } .tuiles small { display: block; font-size: 0.8rem; font-weight: 600; }
 .royaume-volume .dit:is(.cases, .panache) { font-size: clamp(2.2rem, 10.5vw, 4.2rem); color: var(--v-accent); --v-cote: #8a1743; animation-duration: 1.4s; } .royaume-volume .dit.panache { --v-cote: #4b1d8f; }
+/* Le Marché des règles. */
+.royaume-volume .dit:is(.vendue, .gain, .redevance) { font-size: clamp(2rem, 9.5vw, 3.8rem); color: var(--v-accent); --v-cote: #7a2b00; animation-duration: 1.4s; } .royaume-volume .dit.gain { font-size: clamp(3rem, 15vw, 5.2rem); } .royaume-volume .dit.gainLui { font-size: 1.6rem; --v-cote: #1f0d3d; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .m-le-marche-des-regles .affiche { top: 4.6rem; right: auto; left: 0.75rem; width: min(27vw, 24rem); } .marche-lois { justify-items: stretch; } }

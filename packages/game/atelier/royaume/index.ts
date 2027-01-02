@@ -11,6 +11,7 @@ import { jeuInverse } from "./inverse";
 import { SOLEIL_TOUR, cuitTour, tourAlEnvers } from "./tour";
 import { jeuInconnu } from "./inconnu";
 import { portes } from "./portes";
+import { SOLEIL_MARCHE, cuitMarche, jeuDuMarche, marche } from "./marche";
 import { laPorte } from "./porte";
 import { SOLEIL_JARDIN, cuitJardin, jardin, semailles } from "./jardin";
 import { publicDeCour } from "./public";
@@ -36,4 +37,6 @@ export const FICHES: Record<string, Fiche> = {
   contrat: () => { const j = jeuDuContrat(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   chemin: () => { const j = chemin(); ombres(j, 0.6, null, 196); cuitChemin(j); return { jeu: serre(j, 6), plus: { lampe: SOLEIL_CHEMIN } }; },
   course: () => { const j = jeuDeCourse(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
+  marche: () => { const j = marche(); ombres(j, 0.6, null, 196); cuitMarche(j); return { jeu: serre(j, 6), plus: { lampe: SOLEIL_MARCHE } }; },
+  ecus: () => { const j = jeuDuMarche(); ombres(j, 0.25, null, 196); return { jeu: serre(j) }; },
 };

@@ -30,6 +30,8 @@ const M = new Matrix4(), P = new Vector3(), S = new Vector3(), I = new Quaternio
  * Ce que partagent les modes de L'Académie en volume : on choisit un point, la lumière monte entre les mains, un fil de
  * grains montre où elle ira. Juste, elle part ; ratée, elle s'éteint chez l'élève et rien ne part.
  */
+/** Les faits qui disent que mon geste a échoué. */
+const RATE = /rat|vacille|manque|faux|glisse|bouscule|perdu|romp|mauvais|brise|absent|chute|barriere|avalee|gardee/;
 export abstract class ModeScene<W extends { round: number } = { round: number }> extends CrypteScene<PacksMode> {
   protected joue_ = false; protected issue: "" | "gagne" | "perdu" = ""; /** La lumière que je tiens. */ protected mien: Sceau; /** Celles des autres. */ protected vols: Sceau[]; private halo: ReturnType<typeof disque>; private haloC = new Color(1, 1, 1); private fil: InstancedMesh; private filM: MeshBasicMaterial; /** Ce qui pend, tourne ou flotte dans le lieu. */ protected vivant: ((t: number, dt: number, b: number) => void)[] = [];
   constructor(r: Rendu, packs: PacksMode, m: SceneModel, o: OptionsAcademie, decor: Decor, vols = 4) {
@@ -83,8 +85,11 @@ export abstract class ModeScene<W extends { round: number } = { round: number }>
   protected override apres() { this.joue_ = false; for (const x of this.vols) { x.g.visible = false; x.nu = false; } if (!this.issue) { this.mien.libre = true; this.mien.vacille = 0; this.mien.g.visible = false; this.mien.g.rotation.set(0, 0, 0); } this.gainV = 1; this.lampeV = 0; }
   /** La partie s'arrête sur cette manche : le serveur n'a pas ouvert la suivante. */
   protected finit(next: SceneModel) { return (next.world as W).round === this.w.round; }
-  /** Retour au cadre du choix. */
-  protected async recule(ms = 380) { const v = this.voit(this.cadres().choix); if (this.libre && this.cur.p.distanceTo(v.p) > 2.6 && ms > 0) { this.cur.p.copy(v.p).add(V(0, -0.05, -0.4)); this.cur.c.copy(v.c); this.cur.f = v.f; this.coupe(); } await this.va(v, ms); }
+  /** Ma réussite de la manche, tant qu'on ne m'a pas montré de face ; et les gestes qu'elle me tire. */
+  private reussi: Color | null = null; protected joies = ["poing", "leve", "vague", "danse"];
+  override play(ev: SceneEvent[], next: SceneModel): Promise<void> { const me = this.m.me, l = ev.filter((e) => e.s === me && me !== null), at = this.choisi(this.m.pick); this.reussi = this.m.pick && l.length && !l.some((e) => RATE.test(e.k)) && !this.finit(next) ? (at === null ? FLAMME.clone() : this.signe(at).c.clone()) : null; return super.play(ev, next); }
+  /** Retour au cadre du choix, après un regard de face si je viens de réussir. `sans` : pas tout de suite. */
+  protected async recule(ms = 380, sans = false) { const moi = this.moi; if (this.reussi && !sans) { const c = this.reussi; this.reussi = null; if (moi?.g.visible) { const g = moi.posture; await this.face(moi, this.joies[(this.w.round + this.m.mode.length) % this.joies.length]!, c); moi.passe(g === "pousse" || g === "jette" ? this.tenue[0] : g); } } const v = this.voit(this.cadres().choix); if (this.libre && this.cur.p.distanceTo(v.p) > 2.6 && ms > 0) { this.cur.p.copy(v.p).add(V(0, -0.05, -0.4)); this.cur.c.copy(v.c); this.cur.f = v.f; this.coupe(); } await this.va(v, ms); }
   protected get lents() { return this.r.r.eclats; }
   /** Mon action : les mains se ramassent près du visage, le lieu baisse, puis la lumière file et s'imprime. */
   protected async monCoup(a: Exorciste, e: Coup) {

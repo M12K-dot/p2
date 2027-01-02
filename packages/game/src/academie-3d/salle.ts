@@ -13,6 +13,7 @@ import type { DitAcademie, OptionsAcademie } from "./types";
 
 const DIR = new Vector3();
 export const LAGUNE = new Color(0.34, 0.95, 0.92), FLAMME = new Color(1, 0.52, 0.2), LILAS = new Color(0.95, 0.24, 0.62), CENDRE = new Color(0.05, 0.03, 0.06), OUATE = new Color(0.95, 0.98, 0.92);
+const BLANC = new Color(1, 1, 1);
 /** Cape et liseré de chaque école. */
 export const ECOLES = [["#14756a", "#9ff0dc"], ["#9c2f62", "#ffc3dc"]] as const;
 const SOIR = { exposition: 1.3, contraste: 1.1, saturation: 1.1, ombres: [-0.006, 0.012, 0.02] as [number, number, number], lumieres: [1.02, 1.01, 0.95] as [number, number, number], vignette: 0.6, halo: 0.34, grain: 0.024 };
@@ -54,6 +55,13 @@ export abstract class CrypteScene<P extends { salle: Pieces; eleves: Pieces; sce
     this.lampe.intensity += (this.lampeV - this.lampe.intensity) * (1 - Math.exp(-dt * 10)); for (const a of this.eleves.values()) a.avance(dt, t);
     // l'ouate du fromager descend doucement dans la lune
     this.ouate -= dt * b; if (this.ouate < 0 && D.ouate && this.r.r.niveau !== "legere") { this.ouate = 0.7; this.flocon(V(this.rnd(-2.2, 2.2), this.rnd(5.2, 6.6), this.rnd(-4.5, 0.5))); }
+  }
+  /** Réussi : une coupe de face, tout près. Il lève les yeux, son visage s'ouvre, la couleur du coup danse sur lui, puis on revient au jeu. */
+  /** Distance de ce plan : moins de 1 là où le décor serre. */ protected presF = 1;
+  protected async face(a: Exorciste, geste: string, c: Color, ms = 760) {
+    const e = a.g.scale.y / 1.05, K = this.presF, l = this.large, d = a.g.getWorldDirection(new Vector3()).setY(0).normalize(), q = new Vector3(d.z, 0, -d.x), t = a.g.position.clone().add(new Vector3(0, 1.47 * e, 0)), de = t.clone().addScaledVector(d, (l ? 2.05 : 1.95) * e * K).addScaledVector(q, 0.62 * e * K).add(new Vector3(0, -0.02 * e, 0)), vers = t.clone().addScaledVector(q, l ? 0.12 * e : 0).add(new Vector3(0, -0.04 * e, 0)), g0 = this.gainV, vis = [...this.eleves.values()].filter((x) => x !== a && x.g.visible && x.g.position.clone().sub(a.g.position).dot(d) > -0.9 * e && x.g.position.distanceTo(a.g.position) < 2.6 * e); for (const x of vis) x.g.visible = false;
+    a.vise.copy(de); a.passe("arme"); a.gai = true; this.lampe.color.copy(c).lerp(BLANC, 0.62); this.lampe.position.copy(t).addScaledVector(d, 0.9 * e).addScaledVector(q, -0.55 * e).add(new Vector3(0, 0.25 * e, 0)); this.lampeV = 1.9 * e * e; this.gainV = 1.1; this.o.sound("compte");
+    void this.an.attend(110, true).then(() => { a.passe(geste); this.eclats(t.clone().addScaledVector(d, -0.5 * e).add(new Vector3(0, 0.1, 0)), 14, 2.2 * e, c); }); await this.plan({ p: de, c: vers, f: (l ? 32 : 53) / K ** 0.9 }, { p: de.clone().addScaledVector(d, -0.26 * e).addScaledVector(q, -0.22 * e), c: vers, f: (l ? 30 : 50) / K ** 0.9 }, ms); await this.an.attend(140, true); a.gai = false; this.lampeV = 0; this.gainV = g0; for (const x of vis) x.g.visible = true;
   }
   /** Un flocon d'ouate. */
   protected flocon(p: Vector3, k = 1) { const R = this.rnd; this.jette({ p, v: V(R(-0.16, 0.16), R(-0.34, -0.16), R(-0.05, 0.14)), vie: R(5, 8), taille: R(0.035, 0.075) * k, c: OUATE.clone().multiplyScalar(0.5), sorte: 2, poids: 0, grandit: 0.1 }); }

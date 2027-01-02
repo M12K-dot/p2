@@ -20,7 +20,7 @@ const tablier = (z: number) => { const k = (Z0 - z) / (Z0 - Z1); return k <= 0 |
 export class EchangeScene extends ModeScene<Vue> {
   private lan: Lanterne[] = []; private pool: { o: Mesh; f: Corps }[]; private petits: Lampes; private noeud: Corps; private pris: number | null = null; private ronde = 0; private envol: { p: Vector3; v: number; c: Color }[] = [];
   constructor(r: Rendu, packs: PacksMode, m: SceneModel, o: OptionsAcademie) {
-    super(r, packs, m, o, DECOR_GORGE); const fl = this.corps("papier", 10); this.pool = fl.map((f) => { const q = this.objet("lampion"); q.visible = false; return { o: q, f }; }); this.petits = new Lampes(packs.jeu.geo.flamme!, 60); this.s.add(this.petits.m); this.noeud = this.corps("noeud", 1)[0]!; this.tenue = ["pret", "lit", "tientObjet"]; this.avecFil = false; this.regard.set(0, 1.2, -1); this.pose(); this.coupe();
+    super(r, packs, m, o, DECOR_GORGE); this.presF = 0.7; const fl = this.corps("papier", 10); this.pool = fl.map((f) => { const q = this.objet("lampion"); q.visible = false; return { o: q, f }; }); this.petits = new Lampes(packs.jeu.geo.flamme!, 60); this.s.add(this.petits.m); this.noeud = this.corps("noeud", 1)[0]!; this.tenue = ["pret", "lit", "tientObjet"]; this.avecFil = false; this.regard.set(0, 1.2, -1); this.pose(); this.coupe();
   }
   protected override get avecSceau() { return false; }
   protected override choisi(x: unknown) { const p = x as { from?: string; card?: number } | null, n = this.w.theirs.length; return typeof p?.card !== "number" ? null : p.from === "autre" ? p.card : n + p.card; }

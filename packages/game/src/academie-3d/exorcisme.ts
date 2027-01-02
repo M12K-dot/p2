@@ -93,7 +93,7 @@ export class ExorcismeScene extends CrypteScene<Packs> {
     this.joue_ = true; this.conduit(); const autres = ev.filter((e) => e.s !== undefined && e.s !== me && e.k !== "lit"), lisent = ev.filter((e) => e.k === "lit" && e.s !== me);
     if (rate && moi) await this.monRate(moi, rate); if (lu && moi) await this.maLecture(moi); if (ev.some(est("retenue"))) { this.dis("tenu", V(0, 2.5, 2)); await this.an.attend(1100, true); }
     if (lisent.length) { for (const e of lisent) this.eleves.get(e.s!)?.passe("lit"); this.o.sound("lit"); await this.an.attend(260); } const signe = ev.find(est("signe")); if (signe) await this.revele(signe.n!);
-    if (mien && moi) await this.monSceau(moi, mien);
+    if (mien && moi) { await this.monSceau(moi, mien); if (mien.k !== "frappe-avalee" && !ev.some(est("apaise"))) { for (const x of this.sceaux) x.g.visible = false; await this.face(moi, ["poing", "leve", "vague"][this.m.picks.length % 3]!, TEINTES[mien.t!]!); moi.passe("pret"); this.autour(true); } }
     const partis = autres.filter((e) => e.k.startsWith("frappe")); for (const e of autres) if (!e.k.startsWith("frappe") && e.s !== undefined) { const a = this.eleves.get(e.s); a?.passe("rate"); }
     if (partis.length) { await this.recule(); await Promise.all(partis.map(async (e, i) => { await this.an.attend(Math.min(i, 9) * 170); await this.sceauDe(e, i); })); }
     for (const e of ev) if (e.k === "accord") { const c = this.bete!.centre(V()); this.dis("groupe", c.clone().add(V(0, 0.5, 0)), e.n); this.o.sound("forte"); this.lumiere(c, 12, TEINTES[e.t!]!); this.choque(c, TEINTES[e.t!]!); await this.an.attend(320, true); }

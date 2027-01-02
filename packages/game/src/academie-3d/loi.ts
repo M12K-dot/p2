@@ -113,7 +113,7 @@ export class LoiScene extends ModeScene<Vue> {
     if (moi && c !== null) {
       if (rate) { await this.va(this.pres(c, 0.85), 460); const p = moi.g.position; moi.passe("rate"); this.o.sound("rate"); this.dis("rate", V(p.x, p.y + 1.1, p.z)); this.fumee(V(p.x, p.y + 0.8, p.z + 0.1), 3, new Color(0.1, 0.1, 0.11), 0.2); await this.an.attend(900, true); moi.passe("pret"); }
       if (duel) { const z = c; await this.va(this.pres(z, 0.88), 460); const o = this.eleves.get(duel.s === me ? duel.o! : duel.s!), moiA = duel.s === me; if (["absent", "melee"].includes(duel.k)) { moi.passe("salue"); this.dis("mot", moi.g.position.clone().add(V(0, 1.1, 0)), 4); await this.an.attend(700, true); } else await this.choc(moi, o, z, duel.k === "egalite" || duel.k === "pare" ? null : moiA ? "a" : "b", duel.n, true); if (duel.k === "pare") this.dis("mot", this.de(z, 0, 1.2), 2); }
-      if (k) { await this.va(this.pres(c, 0.9), 460); await this.agit(k, moi, c); moi.passe("pret"); }
+      if (k) { await this.va(this.pres(c, 0.9), 460); await this.agit(k, moi, c); if (!this.finit(next)) await this.face(moi, ["poing", "leve", "vague", "danse"][this.w.round % 4]!, this.couleur(c)); moi.passe("pret"); }
       if (va) { await this.va(this.pres(this.ou[me!]!, 1), 420); await this.passe3(me!, va.t!, va.k === "franchit", true); }
     }
     // la carte entière : les autres bougent tous en même temps

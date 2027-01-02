@@ -15,7 +15,7 @@ const furtif = (m: RegleModel): SceneModel => { const { words, mode, ...x } = m;
 export type Monteur = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => Promise<VolumeRoyaume>;
 /** Une épreuve prêtée par La Classe Furtive garde sa salle, ses élèves et son geste ; seuls ses bruits prennent ceux d'ici. */
 /** Un récit entre deux épreuves tient en douze secondes : la dernière manche se presse un peu, et le rideau n'attend pas la fin des bravos. */
-const SALLE = 5600, PRESSE = 1.3, pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const SALLE = 4600, PRESSE = 1.45, pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const prete: Monteur = async (parent, m, o) => { const { monteFurtif } = await import("../furtive-3d"), v = await monteFurtif(parent, furtif(m), { ...o, sound: (n: SoundName) => o.sound(BRUITS[n] ?? "bois") } as never); return { ...v, set: (x) => v.set(furtif(x)), play: (e, n) => v.play(e, furtif(n)) }; };
 
 /**

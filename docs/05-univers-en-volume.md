@@ -99,6 +99,11 @@ une posture est une fonction qui place le buste, la tête et les deux mains. C'e
 - Les couleurs propres à chacun passent par `CANAL` (quatre teintes réservées dans l'atelier, remplacées en jeu).
 - **Ne reprends pas les élèves de La Classe Furtive** (masque, écharpe, cartable). Refais un corps, une tête, des habits à ton univers.
 - Pièce `sourire` montrée dans les postures heureuses : une victoire bouche fermée fait peur.
+- **La peau passe par le motif `peau`** (`p: "peau"`), mains comprises : elle ne prend ni crasse ni grosse ombre cuite, et la lumière de trop est retenue. Un
+  visage presque noir, taché, aux yeux blancs et à la bouche rouge se lit comme une caricature blessante : agrandis un visage de près, dans la scène la plus
+  sombre et dans la plus claire, et vérifie qu'on voit un brun naturel, des traits doux, des iris larges. Varie les teintes. Pas d'écharpe ni de col blanc sous
+  le menton : vu de haut, on lit une barbe. Même règle pour un public simplifié.
+- Téléphone en hauteur : quand le panneau du bas est levé (`basV`), vise plus haut, sinon le haut du lieu passe sous le bandeau.
 
 ## 6. Les gestes
 

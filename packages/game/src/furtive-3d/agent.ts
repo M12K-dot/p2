@@ -4,7 +4,7 @@ import type { Pieces } from "../trois-d/lire";
 import { matiere, type Commun } from "../trois-d/matiere";
 import { Personnage, Y, type Posture } from "../trois-d/personnage";
 
-const PEAU = ["#b06c45", "#8f5a3a", "#cb8c60", "#784a32"], CHEVEUX = ["#2a2233", "#f3ead6", "#d22c14", "#f0762a", "#2c4aa6", "#0e7a64"], VESTE = [["#4a2f54", "#f5b400"], ["#d22c14", "#f3ead6"], ["#0c6b58", "#f5b400"], ["#e9dfc6", "#d22c14"], ["#5b4a63", "#f3ead6"]] as const;
+const PEAU = ["#b87a52", "#9a6340", "#c99265", "#80503a"], CHEVEUX = ["#2a2233", "#f3ead6", "#d22c14", "#f0762a", "#2c4aa6", "#0e7a64"], VESTE = [["#4a2f54", "#f5b400"], ["#d22c14", "#f0b63c"], ["#0c6b58", "#f5b400"], ["#e9dfc6", "#d22c14"], ["#5b4a63", "#6fb9a8"]] as const;
 const a = new Vector3(), b = new Vector3(), c = new Vector3(), Q = new Quaternion();
 /** Fourches de la fronde, dans son repère. */
 export const FOURCHES = [new Vector3(-0.062, 0.166, 0), new Vector3(0.062, 0.166, 0)];

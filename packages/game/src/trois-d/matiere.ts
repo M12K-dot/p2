@@ -43,10 +43,11 @@ vec4 tri(vec3 p,vec3 w){return texture2D(uDetail,p.zy)*w.x+texture2D(uDetail,p.x
 vec3 bosse(vec3 n,float h,float k){vec3 X=dFdx(vViewPosition),Y=dFdy(vViewPosition);vec3 a=cross(Y,n),b=cross(n,X);float d=dot(X,a);vec3 g=sign(d)*(dFdx(h)*a+dFdy(h)*b);return normalize(abs(d)*n-k*g);}`;
 const COULEUR = /* glsl */ `
 vec3 pw=pow(abs(vLn),vec3(5.));pw/=pw.x+pw.y+pw.z+1e-5;int mo=int(vMotif+.5);float hB=0.,rough=vMat.x,metal=vMat.y;
-vec3 base=pow(clamp(vTeinte.rgb,0.,1.),vec3(2.2));float dt_g=.5;vec4 dt=vec4(0.,.5,.5,.5),df=dt;
+vec3 base=pow(clamp(vTeinte.rgb,0.,1.),vec3(2.2));float dt_g=.5,peau=mo==9?1.:0.;vec4 dt=vec4(0.,.5,.5,.5),df=dt;
 #ifdef COULEURS
   if(vTeinte.b>.999&&vTeinte.r<.001){float q=vTeinte.g;base=q<.16?uC0:q<.5?uC1:q<.83?uC2:uC3;}
 #endif
+rough=max(rough,.62*peau);
 #ifdef FIN
 dt=tri(vLoc*1.15,pw);df=tri(vLoc*3.7+.37,pw);dt_g=dt.g;
 if(mo==0){float us=smoothstep(.5,.9,vMat.w*1.15+(df.g-.5)*1.5);float sc=dt.r*.55;base*=mix(.82,1.1,dt.g);base=mix(base,base*1.5+.03,sc*.35);base=mix(base,vec3(.42,.41,.4),us*.9);metal=mix(metal,.9,us);rough=mix(rough+(dt.g-.5)*.3+sc*.25,.42,us);hB=(df.g*.25-sc*.5-us*.5);}
@@ -64,8 +65,8 @@ TRACE_SOL
 else if(mo==12){vec4 q=texture2D(uMur,vec2(vLoc.x/MUR_L+.5,vLoc.y/MUR_H));base=pow(q.rgb,vec3(2.2))*mix(.82,1.08,dt_g);rough=q.a;metal=0.;}
 else if(mo==13){vec3 o=vLoc-TOILE_O,n=abs(vLn);vec2 k=n.x>.6?vec2(-o.z*sign(vLn.x),o.y):n.y>.6?vec2(o.x,-o.z):vec2(o.x*sign(vLn.z),o.y);vec4 q=texture2D(uToile,k/vec2(TOILE_L,TOILE_H)+.5);base=pow(q.rgb,vec3(2.2))*mix(.86,1.06,dt_g);rough=q.a;metal=0.;}
 #endif
-// la crasse se loge dans les creux
-base*=mix(vec3(.5,.45,.45),vec3(1.),smoothstep(.15,.85,vTeinte.a));
+// la crasse se loge dans les creux, jamais sur la peau : elle garde sa couleur, même à l'ombre
+base*=mix(vec3(.5,.45,.45),vec3(1.),max(peau,smoothstep(.15,.85,vTeinte.a)));
 rough=clamp(rough,.06,1.);diffuseColor.rgb=base;`;
 
 /** Ce qui est propre à un lieu : ses surfaces peintes et leurs tailles. */
@@ -91,7 +92,7 @@ export function matiere(c: Commun, o: Options): MeshStandardMaterial {
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=mo==7?base*vMat.z*6.*uLueur*uTeinteLueur:vec3(0.);")
       .replace("#include <lights_fragment_begin>", `#include <lights_fragment_begin>
 #ifndef DECOR
-{IncidentLight q;q.visible=true;float oc=smoothstep(.1,.7,vTeinte.a);q.direction=normalize((viewMatrix*vec4(uR0d,0.)).xyz);q.color=uR0c*oc;RE_Direct(q,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+{IncidentLight q;q.visible=true;float oc=max(peau*.8,smoothstep(.1,.7,vTeinte.a));q.direction=normalize((viewMatrix*vec4(uR0d,0.)).xyz);q.color=uR0c*oc;RE_Direct(q,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
 q.direction=normalize((viewMatrix*vec4(uR1d,0.)).xyz);q.color=uR1c*oc;RE_Direct(q,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
 #endif`)
       .replace("#include <aomap_fragment>", `
@@ -100,9 +101,11 @@ reflectedLight.indirectDiffuse=vLum*uTeinteMur*BRDF_Lambert(material.diffuseColo
 #else
 reflectedLight.indirectDiffuse*=uAmb;reflectedLight.indirectSpecular*=uAmb;
 #endif
-float ao=clamp(vTeinte.a,0.,1.);reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=clamp(pow(saturate(dot(geometryNormal,geometryViewDir))+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.)*mix(.35,1.,ao);reflectedLight.directDiffuse*=mix(.6,1.,ao);
+float ao=mix(clamp(vTeinte.a,0.,1.),1.,peau*.75);reflectedLight.indirectDiffuse+=peau*diffuseColor.rgb*.045;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=clamp(pow(saturate(dot(geometryNormal,geometryViewDir))+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.)*mix(.35,1.,ao);reflectedLight.directDiffuse*=mix(.6,1.,ao);
       // liseré de contre-jour : détache la silhouette du fond
-      float fr=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.);reflectedLight.indirectDiffuse+=uLisere*fr*ao*(.35+.65*saturate((viewMatrix*vec4(0.,1.,0.,0.)).xyz.y*geometryNormal.y+.3))*(.25+diffuseColor.rgb);`);
+      float fr=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.);reflectedLight.indirectDiffuse+=uLisere*fr*ao*(.35+.65*saturate((viewMatrix*vec4(0.,1.,0.,0.)).xyz.y*geometryNormal.y+.3))*(.25+diffuseColor.rgb);
+// une peau brune reste brune en plein soleil : la lumière de trop est retenue
+if(peau>.5){vec3 w=vec3(.3,.5,.2);float e=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,w)/max(dot(diffuseColor.rgb,w),.004),k=e>.45?(.45+(e-.45)/(1.+(e-.45)*2.2))/e:1.;reflectedLight.directDiffuse*=k;reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=.3;reflectedLight.directSpecular*=.5;}`);
     if (o.decor?.reflet) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `#ifdef REFLET
 if(uRefletOn>.5){vec2 ru=gl_FragCoord.xy/uEcran;ru.x=1.-ru.x;ru+=(vec2(dt_g,df.g)-.5)*vec2(.012,.03)*MIROIR;float f=.035*MIROIR*MIROIR+.75*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),4.);vec3 rf=textureLod(uReflet,ru,clamp(rough*7.-.8,0.,5.)).rgb;outgoingLight+=min(rf,vec3(6.))*f*(1.15-rough);}
 #endif

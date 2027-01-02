@@ -176,7 +176,7 @@ function Copie({ lines, fair, set, off, t }: { lines: { gauche: string; droite: 
   return (
     <div>
       <p className="text-sm text-encre-2">{p.judgeHint}</p>
-      <ul className="tablette mt-2 divide-y-2 divide-trait px-4 py-1 [--fond:#fffaf0]">{lines.map((l, i) => <li key={i} className="flex flex-wrap items-baseline gap-x-3 py-2 leading-snug">{l.gauche ? <span className="min-w-24 flex-1"><MathText>{l.gauche}</MathText></span> : null}<b className={l.gauche ? "flex-1" : "w-full text-center text-xl"}><MathText>{l.droite}</MathText></b></li>)}</ul>
+      <ul className="tablette mt-2 divide-y-2 divide-trait px-4 py-1 [--fond:#fffaf0]">{lines.map((l, i) => <li key={i} className="flex flex-wrap items-baseline gap-x-3 py-2 leading-snug">{l.gauche ? <span className={/^\d+$/.test(l.gauche) ? "w-6 shrink-0 tabular-nums" : "min-w-24 flex-1"}><MathText>{l.gauche}</MathText></span> : null}<b className={l.gauche ? "flex-1" : "w-full text-center text-xl"}><MathText>{l.droite}</MathText></b></li>)}</ul>
       <div role="radiogroup" aria-label={p.judge} className="mt-4 grid grid-cols-2 gap-3">{([true, false] as const).map((x) => <button key={String(x)} type="button" role="radio" aria-checked={fair === x} data-juge={String(x)} disabled={off} onClick={() => set(x)} className="jeton !min-h-14 justify-center aria-checked:bg-[var(--kaki)] text-center">{x ? p.fair : p.unfair}</button>)}</div>
     </div>
   );

@@ -15,7 +15,7 @@ export const FICHIERS: Record<string, string> = {
   "couloir": "couloir.8342462450.bin",
   "cour": "cour.8b23c8d494.bin",
   "ecole": "ecole.3794370938.bin",
-  "eleves": "eleves.6d972b0892.bin",
+  "eleves": "eleves.6f0179554a.bin",
   "escrime": "escrime.173692757b.bin",
   "etude": "etude.ef8681ede0.bin",
   "flottants": "flottants.fdfe8d3e91.bin",

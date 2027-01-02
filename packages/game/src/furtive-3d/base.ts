@@ -37,9 +37,14 @@ export abstract class ClasseScene extends SceneVolume<SceneModel, SoundName, Dit
   protected bouffee(p: Vector3, n = 6, c: Color = TEINTES.fumee, k = 1) { this.fumee(p, n, c, k); }
   /** Petit ressort amorti : `v` rejoint `but`. */
   protected vers(v: number, but: number, k: number, dt: number) { return v + (but - v) * (1 - Math.exp(-dt * k)); }
+  private ecartes = new Set<Eleve>();
+  /** Efface le camarade qui passe juste devant la caméra, le temps qu'il gêne. */
+  protected degage(min = 2, sauf?: Eleve) { for (const a of this.gens.values()) { const p = a.g.position, pres = a !== sauf && a !== this.moi && Math.hypot(this.cur.p.x - p.x, this.cur.p.y - p.y - 0.9, this.cur.p.z - p.z) < min; if (pres && a.g.visible) { a.g.visible = false; this.ecartes.add(a); } else if (!pres && this.ecartes.delete(a)) a.g.visible = true; } }
+  /** Comment ce mode fête une victoire : une posture de `victoires.ts` par élève, à tour de rôle. */
+  protected gestesFin: readonly string[] = ["joie"];
   /** La classe saute de joie devant la caméra, sous une lampe à elle. `dos` : vers où elle regardait. */
   protected async fete(centre?: Vector3, dos = -1, recul = 4.6) {
-    this.gagne = true; for (const a of this.gens.values()) a.passe("joie"); this.o.sound("victoire"); const a = centre ?? this.moi?.g.position ?? V(0, 0, 3); void this.confettis(PAPIERS, V(a.x, 0, a.z + dos * 0.5), 3.5);
+    this.gagne = true; let n = 0; for (const a of this.gens.values()) a.passe(this.gestesFin[n++ % this.gestesFin.length]!); this.o.sound("victoire"); const a = centre ?? this.moi?.g.position ?? V(0, 0, 3); void this.confettis(PAPIERS, V(a.x, 0, a.z + dos * 0.5), 3.5);
     for (const x of this.gens.values()) x.g.rotation.y = dos < 0 ? Math.PI : 0;
     if (this.libre) { this.coupe(); const d = dos; await this.an.joue(2400, (k) => { this.cur.p.set(a.x + 1.5 - k * 1.1, 1.15 + k * 0.25, a.z + d * (3.3 - k * 0.5)); this.cur.c.set(a.x + 0.15, 1.16, a.z); this.cur.f = this.large ? 42 : 56; this.eclaireGens(a, d, recul); }, doux, true); } else await this.an.attend(600, true); this.ph = "fin";
   }

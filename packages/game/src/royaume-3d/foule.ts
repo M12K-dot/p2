@@ -16,7 +16,7 @@ const TEINTES: [string, string, string, string][][] = [
 export type Habille = (c: [Color, Color, Color, Color]) => Material;
 /** Le public : au plus douze tenues à la fois, quel que soit son nombre. Il se balance, puis il saute quand on l'y invite. */
 export class Foule {
-  private m: InstancedMesh[] = []; private s: (Siege & { f: number; ph: number; e: number; j: number })[]; /** De 0 (sage) à 1 (en fête). */ joie = 0; private elan = 0; private looks = 0;
+  private m: InstancedMesh[] = []; private s: (Siege & { f: number; ph: number; e: number; j: number })[]; /** De 0 (sage) à 1 (en fête). */ joie = 0; /** Un public posé sur un décor qui défile : de combien il a avancé, la longueur de la boucle et où elle commence. */ defile: { z: number; long: number; de: number } | null = null; private elan = 0; private looks = 0;
   constructor(p: Pieces, habille: Habille, scene: Scene, l: Siege[], niveau: Niveau) {
     const part = niveau === "haute" ? 1 : niveau === "moyenne" ? 0.7 : 0.45, garde = l.filter((_, i) => (i * 0.618) % 1 < part), jeux = niveau === "haute" ? 2 : 1, looks = FAMILLES * jeux; this.looks = looks;
     this.s = garde.map((x, i) => { const f = (i * 5 + Math.floor(i / looks) * 3 + Math.floor(i / 4)) % looks; return { ...x, f, ph: i * 2.4, e: (x.e ?? 1) * ((f % FAMILLES) % 2 ? 0.96 : 0.87) * (0.94 + ((i * 0.37) % 1) * 0.2), j: 0 }; });
@@ -29,7 +29,7 @@ export class Foule {
     this.elan = Math.max(0, this.elan - dt); const n = this.m.map(() => 0), b = Math.max(this.joie, this.elan > 0 ? 1 : 0);
     for (const x of this.s) {
       const veut = b > 0.5 && (x.ph * 0.37) % 1 < 0.92 ? 1 : 0; x.j += (veut - x.j) * (1 - Math.exp(-dt * (5 + (x.ph % 3)))); const haut = x.j > 0.5, q = reduit ? 0 : 1, saut = haut ? Math.abs(Math.sin(t * 6.2 + x.ph)) * 0.16 * q : 0, v = Math.sin(t * (haut ? 6.2 : 1.1) + x.ph) * (haut ? 0.1 : 0.035) * q;
-      Q.setFromAxisAngle(HAUT, x.cap + Math.sin(t * 0.5 + x.ph) * 0.12 * q); M.compose(P.set(x.x, x.y + saut, x.z), Q, E.set(x.e ** 0.7 * (1 - v * 0.2), x.e * (1 + v * 0.3), x.e ** 0.7)); M.elements[4]! += v * 0.5; const k = (haut ? this.looks : 0) + x.f; this.m[k]!.setMatrixAt(n[k]!++, M);
+      Q.setFromAxisAngle(HAUT, x.cap + Math.sin(t * 0.5 + x.ph) * 0.12 * q); const d = this.defile, z = d ? d.de + ((((x.z + d.z - d.de) % d.long) + d.long) % d.long) : x.z; M.compose(P.set(x.x, x.y + saut, z), Q, E.set(x.e ** 0.7 * (1 - v * 0.2), x.e * (1 + v * 0.3), x.e ** 0.7)); M.elements[4]! += v * 0.5; const k = (haut ? this.looks : 0) + x.f; this.m[k]!.setMatrixAt(n[k]!++, M);
     }
     this.m.forEach((x, k) => { x.count = n[k]!; x.visible = n[k]! > 0; x.instanceMatrix.needsUpdate = true; });
   }

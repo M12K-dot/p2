@@ -3,6 +3,7 @@ import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { CacheeScene } from "./cachee";
 import { ContratScene } from "./contrat";
+import { HandicapScene } from "./handicap";
 import { HasardScene } from "./hasard";
 import { InconnuScene } from "./inconnu";
 import { InverseScene } from "./inverse";
@@ -22,6 +23,7 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
     "le-jeu-sans-hasard": () => montage({ charge: { salle: "jardin", jeu: "semailles", cour: "cour", fete: "public" }, poids: 738_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HasardScene(r, p, x, o) }),
     "le-pari-intellectuel": () => montage({ charge: { lieu: "foire", jeu: "maillet", cour: "cour", fete: "public" }, poids: 626_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new PariScene(r, p, x, o) }),
     "le-contrat": () => montage({ charge: { lieu: "chancellerie", jeu: "contrat", cour: "cour", fete: "public" }, poids: 597_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new ContratScene(r, p, x, o) }),
+    "la-partie-a-handicap": () => montage({ charge: { lieu: "chemin", jeu: "course", cour: "cour", fete: "public" }, poids: 573_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HandicapScene(r, p, x, o) }),
   },
 };
 export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);

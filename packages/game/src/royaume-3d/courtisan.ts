@@ -46,6 +46,9 @@ const MANIERES: Record<string, Posture> = {
   maillet: (o, { q }) => { o.suit = 0.2; o.tangue = -0.03; o.coudes = 0.9; o.mg.set(-0.16, 0.02, 0.09); o.md.set(0.2, 0.17 + s(q * 1.1) * 0.004, 0.16); o.ad.set(0.16, 0.86, -0.5); },
   arme: (o, { q }) => { const k = doux(q / 0.3); o.vif = true; o.suit = 0.1; o.tangue = -0.14 * k; o.coudes = 0.4; o.mg.set(-0.05, 0.2 + 0.3 * k, 0.16); o.md.set(0.08, 0.24 + 0.34 * k, 0.12 - 0.02 * k); o.ad.set(0.04, 0.7, -0.15 - 0.75 * k); o.ag.copy(o.ad); o.tete = [0.14 * k, 0, 0]; },
   abat: (o, { q }) => { const k = Math.min(1, q / 0.13) ** 2, r = doux((q - 0.5) / 0.4); o.vif = true; o.suit = 0; o.tangue = -0.14 + 0.66 * k - 0.3 * r; o.acc = 0.2 * k * (1 - r); o.coudes = 0.4; o.mg.set(-0.05, 0.5 - 0.5 * k, 0.16 + 0.2 * k); o.md.set(0.07, 0.58 - 0.52 * k, 0.1 + 0.27 * k); o.ad.set(0, 0.7 - 1.05 * k, -0.9 + 1.75 * k); o.ag.copy(o.ad); o.tete = [-0.1 * k, 0, 0]; },
+  /* La Partie à handicap : les rênes d'une main, la lance de l'autre ; puis la lance pointée */
+  cavalier: (o, { q }) => { o.tangue = -0.03; o.suit = 0.2; o.coudes = 0.8; o.mg.set(-0.1, 0.16, 0.28); o.md.set(0.25, 0.17 + s(q * 1.2) * 0.004, 0.1); },
+  vise_l: (o) => { o.tangue = 0.1; o.suit = 0.3; o.coudes = 0.7; o.mg.set(-0.1, 0.17, 0.3); o.md.set(0.22, 0.26, 0.17); o.tete = [-0.06, 0, 0]; },
   /* fêtes */
   tourne: (o, { q }) => { o.vif = true; o.suit = 0; const u = s(q * 3.6); o.lacet = u * 0.55; o.roulis = -u * 0.07; o.coudes = 0.5; o.mg.set(-0.34, 0.14 - u * 0.1, 0.09); o.md.set(0.34, 0.14 + u * 0.1, 0.09); o.tete = [-0.06, -u * 0.35, u * 0.1]; },
   bravo: (o, { q }) => { const k = Math.abs(s(q * 8.5)) * 0.09; o.suit = 0.1; o.coudes = 0.8; o.vif = true; o.mg.set(-0.025 - k, 0.3, 0.2); o.md.set(0.025 + k, 0.3, 0.2); o.tete = [-0.08, 0, s(q * 4.2) * 0.08]; },

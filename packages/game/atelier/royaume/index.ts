@@ -2,6 +2,7 @@
 import type { Fiche } from "../fiche";
 import { ombres } from "../paquet";
 import { serre } from "./commun";
+import { SOLEIL_CHEMIN, chemin, cuitChemin, jeuDeCourse } from "./chemin";
 import { LUSTRE, couloir, cuitCouloir } from "./couloir";
 import { cour } from "./cour";
 import { JOUR, chancellerie, cuitChancellerie, jeuDuContrat } from "./chancellerie";
@@ -33,4 +34,6 @@ export const FICHES: Record<string, Fiche> = {
   maillet: () => { const j = jeuDeMaillet(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   chancellerie: () => { const j = chancellerie(); ombres(j, 0.6, null, 196); cuitChancellerie(j); return { jeu: serre(j, 4), plus: { lampe: JOUR } }; },
   contrat: () => { const j = jeuDuContrat(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
+  chemin: () => { const j = chemin(); ombres(j, 0.6, null, 196); cuitChemin(j); return { jeu: serre(j, 6), plus: { lampe: SOLEIL_CHEMIN } }; },
+  course: () => { const j = jeuDeCourse(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
 };

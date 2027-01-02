@@ -50,7 +50,6 @@ export const selFr = {
   volume: {
     load: "On allume le Cratère", choose: "Choisis où tu tires", kick: "D'un coup de doigt, envoie le ballon dans un coin.", kickMouse: "Lance le ballon vers un coin avec la souris, ou clique sur ce coin.", shoot: "Tirer", keep: "Tu gardes", sides: ["Gauche", "Centre", "Droite"] as L, strike: "Ton tir est", placed: "Placé", hard: "Appuyé", see: "Voir la correction",
     ...volumeFR,
-    image: "Image", levels: { auto: "Automatique", haute: "Belle", moyenne: "Moyenne", legere: "Légère", dessin: "Dessinée, sans 3D" } as Record<string, string>, back2d: "Ton appareil garde la version dessinée : elle reste fluide.",
   },
   act: {
     stance: { parer: ["Parer", "Si la balle vient vers toi, tu la renvoies au porteur."], loin: ["S'éloigner", "Question plus facile. Au tour suivant, on ne peut pas te viser."], provoquer: ["Provoquer", "Question plus dure, plus d'ego. Mais tu attrapes la balle si elle vient."] } as Record<string, [string, string]>,
@@ -130,7 +129,6 @@ export const selEn: typeof selFr = {
   volume: {
     load: "Lighting up the Crater", choose: "Choose where to shoot", kick: "Flick the ball into a corner with your finger.", kickMouse: "Throw the ball at a corner with the mouse, or click that corner.", shoot: "Shoot", keep: "You guard", sides: ["Left", "Centre", "Right"], strike: "Your shot is", placed: "Placed", hard: "Powerful", see: "See the correction",
     ...volumeEN,
-    image: "Picture", levels: { auto: "Automatic", haute: "Best", moyenne: "Medium", legere: "Light", dessin: "Drawn, no 3D" }, back2d: "Your device keeps the drawn version: it stays smooth.",
   },
   act: {
     stance: { parer: ["Parry", "If the ball comes to you, you send it back to its holder."], loin: ["Step back", "Easier question. Next turn, nobody can aim at you."], provoquer: ["Dare", "Harder question, more ego. But you catch the ball if it comes."] },

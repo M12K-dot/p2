@@ -1,6 +1,6 @@
 import type { SceneModel, SoundName } from "../selection/plan";
 import type { Pieces } from "../trois-d/lire";
-import { monte, montage, type Catalogue } from "../trois-d/monte";
+import { monte, montage, precharge, type Catalogue } from "../trois-d/monte";
 import type { Rendu } from "../trois-d/rendu";
 import { CentScene } from "./cent";
 import { CinqScene } from "./cinq";
@@ -41,3 +41,4 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitSelection> = {
   },
 };
 export const monteSelection = (parent: HTMLElement, m: SceneModel, o: OptionsSelection) => monte(parent, CATALOGUE, m.mode, m, o);
+export const prechargeSelection = (m: SceneModel) => precharge(CATALOGUE, m.mode, m);

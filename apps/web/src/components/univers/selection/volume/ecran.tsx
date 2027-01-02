@@ -21,7 +21,7 @@ import "./theme.css";
 
 type Props = {
   v: MatchView; /** La partie telle qu'elle était avant la manche racontée. */ head: MatchView; model: SceneModel; hold: boolean; busy: boolean; pending: boolean; counting: boolean; asking: boolean; done: boolean; draft: Draft; image: ImageVoulue; report: string[]; /** L'ordre est complet : on peut le lancer. */ complet: boolean; /** Sorti pour de bon, et pas seulement au repos. */ sorti: boolean;
-  set: (d: Draft) => void; fire: (d: Draft) => void; onCounted: () => void; onLeave: () => void; onRepli: () => void; onEnd: () => void;
+  set: (d: Draft) => void; fire: (d: Draft) => void; onCounted: () => void; onLeave: () => void; onRepli: () => void; onEnd: () => void; /** Le bouton vers la version Classique. */ version?: ReactNode;
   /** La question et sa correction. */ sheet: ReactNode; sheetRef: Ref<HTMLDivElement>; alert: ReactNode; signals: ReactNode; finish: ReactNode; ref?: Ref<StageRef>;
 };
 const monte = (el: HTMLElement, m: SceneModel, o: Options3D): Promise<Volume<SceneModel>> => import("@p2/game/src/selection-3d").then((x) => x.monteSelection(el, m, o as never));
@@ -49,12 +49,12 @@ export function EcranSelection(p: Props) {
   return (
     <EcranVolume theme="selection-volume" ref={p.ref as never} peut={peut} raconte={p.busy} suspens={suspens} finie={p.done} recit={p.report.join(" ")} question={p.asking ? p.sheet : null} ficheRef={p.sheetRef} fin={p.finish} decompte={p.counting ? t.count : null} onCompte={p.onCounted} onMot={(_, dernier) => a.play(dernier ? "sifflet" : "compte")}
       onTouche={(e, can) => { if (!can) return; const pas = mode.colonnes && vise !== null ? { ArrowUp: -mode.colonnes, ArrowDown: mode.colonnes }[e.key] : undefined, i = pas ? vise! + pas : auClavier(e, points, vise); if (pas) e.preventDefault(); if (i !== null && points[i]) choisit(i); }}
-      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" || p.image === "dessin" ? undefined : p.image, points, vise, geste, sonGeste: mode.sonGeste, viseur: COULOIRS, dire: (x) => mode.dire({ ...x, sorte: x.sorte as DitSelection }, c), sound: (n) => a.play(n as SoundName), onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i, de) => { aVise(); tire(mode.joue?.(i, de, c) ?? points[i]!.choix); }, onTouche: touche, onRepli: p.onRepli }}
+      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" ? undefined : p.image, points, vise, geste, sonGeste: mode.sonGeste, viseur: COULOIRS, dire: (x) => mode.dire({ ...x, sorte: x.sorte as DitSelection }, c), sound: (n) => a.play(n as SoundName), onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i, de) => { aVise(); tire(mode.joue?.(i, de, c) ?? points[i]!.choix); }, onTouche: touche, onRepli: p.onRepli }}
       tete={(
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.25rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
           <button type="button" onClick={p.onLeave} aria-label={t.play.leave} className="pointer-events-auto grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 24 24" className="size-7" aria-hidden><path d="M20 3H10A7 7 0 0 0 3 10V14A7 7 0 0 0 10 21H20" fill="none" stroke="#f7f5ef" strokeWidth="2.500" /><path d="M20 12H9M13 7.500 8.500 12 13 16.500" fill="none" stroke="#ff7a35" strokeWidth="2.500" /></svg></button>
           <div className="min-w-0 flex-1 pt-2"><h1 className="truncate text-lg sm:text-2xl">{v.modeName}</h1><p className="mt-0.5 text-sm leading-tight font-bold">{t.play.round(head.round, head.rounds)}{infos.map((x) => <span key={x}>, <span className="whitespace-nowrap">{x}</span></span>)}</p></div>
-          <div className="ml-auto flex shrink-0 items-start pt-1">{v.until && !p.busy ? <p className="large pr-2 pt-1 text-3xl text-craie-jaune tabular-nums"><span className="sr-only">{t.play.left}</span><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></p> : null}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch /></span></div>
+          <div className="ml-auto flex shrink-0 items-start pt-1">{v.until && !p.busy ? <p className="large pr-2 pt-1 text-3xl text-craie-jaune tabular-nums"><span className="sr-only">{t.play.left}</span><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></p> : null}{p.done ? null : p.version}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch /></span></div>
         </header>
       )}
       commande={(

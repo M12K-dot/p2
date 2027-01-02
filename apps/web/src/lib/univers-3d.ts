@@ -4,5 +4,6 @@
  */
 export const UNIVERS_3D: readonly string[] = [
   "classe-furtive",
+  "selection",
 ];
 export const ouvertEn3D = (univers: string) => UNIVERS_3D.includes(univers);

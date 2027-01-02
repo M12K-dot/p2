@@ -26,7 +26,7 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
   protected readonly D: Decor; protected lieu: Lieu; protected readonly mat: MeshStandardMaterial; protected readonly J: Record<string, BufferGeometry>; protected readonly O: Record<string, BufferGeometry>; protected readonly balle: Mesh; /** Flammes du ballon, 0 à 1. */ protected feu = 0;
   protected readonly coulee = { value: 1 }; protected readonly aura = { value: 0 }; protected auraVers = 0; protected readonly auraC = { value: CITRON.clone() }; private matAura: Material; private viseurs: { g: Group; vif: { value: number }; c: Color }[] = []; protected gens = new Map<number, Athlete>(); /** La manche se raconte : les joueurs ne flânent plus. */ protected enJeu = false; protected gagne: boolean | null = null; private braises = 0;
   constructor(r: Rendu, protected packs: Packs, m: SceneModel, o: Options3D<SoundName, DitSelection>, lieu: NomLieu) {
-    super(r, m, o); const D = (this.D = DECORS[lieu]), env = this.tient(reflets(r.gl, D.fond, D.cartes)); this.s.environment = env.texture; this.s.environmentIntensity = 0.95; if (D.ciel) this.s.add(ciel(this.temps)); else this.s.background = new Color(0.008, 0.005, 0.007);
+    super(r, m, o); const D = (this.D = DECORS[lieu]), env = this.tient(reflets(r.gl, D.fond, D.cartes)); this.s.environment = env.texture; this.s.environmentIntensity = 0.95; this.c.visage.value = 0.2; /* le Cratère est sombre : les peaux gardent leur brun chaud, même loin du projecteur */ if (D.ciel) this.s.add(ciel(this.temps)); else this.s.background = new Color(0.008, 0.005, 0.007);
     this.lieu = monteLieu(r, this.s, this.c, packs.lieu, this.temps, D.plan); const coule = this.tient(lave(this.temps, this.coulee)); for (const x of this.lieu.groupe.children) if (x.name === "lave") (x as Mesh).material = coule; this.J = packs.joueurs.geo; this.O = packs.objets?.geo ?? {};
     this.mat = this.matiere(); this.matAura = this.tient(auraMat(this.temps, this.aura, this.auraC)); this.balle = this.piece(this.J.ballon!, this.mat); this.balle.visible = false; this.s.add(this.balle);
     r.grade = { exposition: D.exposition, contraste: 1.1, saturation: D.saturation, ombres: [0.0, 0.004, 0.03], lumieres: [1.03, 1, 0.94], vignette: D.vignette, halo: 0.4, grain: 0.02 };
@@ -57,7 +57,7 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
 
   // ───── où l'on joue ─────
   /** Pendant le choix, le terrain s'écarte du panneau : vers le haut au téléphone, vers la gauche sur un grand écran. */
-  override cadre(bas: number, droite: number) { const c = this.ph === "choix", L = this.large; super.cadre(c ? Math.max(bas, L ? 0.12 : 0.27) : bas, c && L ? Math.max(droite, 0.08) : droite); }
+  override cadre(bas: number, droite: number, panneau = 0, largeur = 1) { const c = this.ph === "choix", L = this.large; super.cadre(c ? Math.max(bas, L ? 0.12 : 0.27) : bas, c && L ? Math.max(droite, 0.08) : droite, panneau, largeur); }
   /** Les points à toucher, dans l'ordre où la page les nomme. */
   protected abstract points(): Point[];
   places(): Place[] { return this.points().map((q) => this.placeDe(q.p, q.r ?? 0.34, q.vu !== false && this.m.me !== null, q.source)); }

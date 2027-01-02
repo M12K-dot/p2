@@ -30,7 +30,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (x: string) => S.p
 vi.mock("next/link", async () => { const { createElement } = await import("react"); return { default: (p: object) => createElement("a", p) }; });
 vi.mock("@/components/univers/selection/stage", async () => { const { createElement, useImperativeHandle } = await import("react"); return { Stage: ({ ref, model }: { ref: never; model: { words: object; subjects: object } }) => { useImperativeHandle(ref, () => ({ play: async (e: unknown[]) => { S.told += e.length; } }), []); expect(model.words).toBeTruthy(); S.models++; return createElement("div", { "data-decor": "" }); } }; });
 // l'appareil sait-il dessiner en volume ? Un essai sur deux dit oui : la scène est alors une doublure qui tient le même contrat
-vi.mock("@/components/univers/volume/image", async (real) => ({ ...(await real<object>()), saitVolume: () => S.volume }));
+vi.mock("@/components/univers/volume/image", async (real) => ({ ...(await real<object>()), saitVolume: () => S.volume, lisVersion: () => (S.volume ? "3d" : "classique") }));
 vi.mock("@p2/game/src/selection-3d", () => ({ monteSelection: async (_: unknown, m: { words: object }, o: Options3D) => { expect(m.words).toBeTruthy(); o.progres?.(1); return { set() {}, phase: (p: Phase) => void S.phases.add(p), cadre() {}, resize() {}, destroy() {}, vise: () => null, entree: async () => {}, niveau: () => "moyenne", play: async (e: { k: string }[]) => { S.told += e.length; } }; } }));
 vi.mock("@/lib/show-correction", async (real) => ({ ...(await real<object>()), showCorrection: () => {} }));
 vi.mock("@/components/learning/question-fields", async (real) => ({ ...(await real<object>()), QuestionFields: () => null, allFilled: () => true, answerOf: () => "auto" }));
@@ -98,6 +98,7 @@ describe.each(MODES.filter((m) => (MODES_3D as readonly string[]).includes(m)))(
     Object.assign(g, { ResizeObserver: class { observe() {} disconnect() {} } }); (g.window as { matchMedia: unknown }).matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); S.volume = true; S.who = u.awa!; S.lang = "fr"; S.told = 0; S.phases.clear();
     const id = await U.createMatch(S.who, { universe: "selection", mode, access: "SOLO", basket: {}, config: { short: true } }, at(7200)), s = await mount((await U.matchView(S.who, id, { now: at() }))!);
     try {
+      for (let k = 0; k < 60 && !s.box.all((n) => cls(n).includes("selection-volume")).length; k++) await settle(50); // l'écran 3D arrive à part
       expect(s.box.all((n) => cls(n).includes("selection-volume")).length, s.text()).toBe(1); await settle(3600); // l'entrée et son décompte
       const pts = s.box.all((n) => has(n, "data-point")); expect(pts.length).toBeGreaterThan(0); for (const n of pts) expect(n.getAttribute("aria-label"), mode).toMatch(/\S/);
       expect(await through(s, 70)).toBeGreaterThanOrEqual(2); expect(S.told).toBeGreaterThan(3); expect(s.errors).toEqual([]); for (const p of ["entree", "choix", "question", "recit", "fin"] as const) expect(S.phases, p).toContain(p);

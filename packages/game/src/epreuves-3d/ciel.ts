@@ -71,7 +71,7 @@ export class CielScene extends SceneVal {
     if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 0.55 * this.flanc(me, me.g.position) + q * 0.15, 1.95, 2.0, 1.34, 0.68, 0.75);
     const k = this.viseur?.force ?? 0, c = V(0.1, h * 0.7 + (L ? 0.75 : 0.9), -5), p = V(0.5 + q * 0.35, h + (L ? 2.45 : 2.75), L ? 6.2 : 6.7); if (a !== null && a <= this.autres.length && k) { const b = this.cible(a); c.lerp(b, 0.28 * k); p.lerp(b, 0.05 * k); } return { p, c, f: this.champ(L ? 4.6 : 3.0, 2.6, L ? 11.4 : 12, 30, 64) };
   }
-  private vueFin(q: number): Camera { const L = this.large, N = this.nacelle(this.k), y = N.h, z = N.p.z; if (this.fini === "perdu") return { p: V(0.8 + q * 0.4, y + 1.75, z - 3.6), c: V(0, y + 1.25, z), f: this.champ(L ? 1.9 : 1.5, 1.1, 3.6, 24, 66) }; return { p: V(0.9 + q * 0.7, y + 1.5, z - (L ? 4.1 : 4.7)), c: V(0, y + (L ? 1.75 : 1.95), z), f: this.champ(L ? 2.4 : 1.55, 1.7, L ? 4.1 : 4.7, 24, 66) }; }
+  private vueFin(q: number): Camera { const L = this.large, N = this.nacelle(this.k), y = N.h, z = N.p.z; if (this.fini === "perdu") return { p: V((L ? 0.35 : 0.8) + q * 0.4, y + 1.75, z - 3.6), c: V(0, y + (L ? 1.42 : 1.25), z), f: this.champ(L ? 1.9 : 1.5, 1.1, 3.6, 24, 66) }; return { p: V(0.9 + q * 0.7, y + 1.5, z - (L ? 4.1 : 4.7)), c: V(0, y + (L ? 1.75 : 1.95), z), f: this.champ(L ? 2.4 : 1.55, 1.7, L ? 4.1 : 4.7, 24, 66) }; }
 
   protected override enPrep(c: Candidat) { c.passe(this.epie ? "guette" : this.accroche === this.autres.length + 1 ? "serre" : "penche2"); }
 

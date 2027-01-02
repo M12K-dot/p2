@@ -58,8 +58,10 @@ export function EcranEpreuves(p: Props) {
           {v.relayed ? <p className="mb-1 font-bold text-[#ffd9a0]">{t.play.relayed}</p> : null}
           <div className="min-h-[4.6rem] leading-snug" aria-live="polite">{choisi ? <><p className="pinceau text-[1.65rem]">{choisi.titre}</p>{choisi.sous ? <p className="line-clamp-2 font-bold">{choisi.sous}</p> : null}{choisi.note ? <p className="text-sm">{choisi.note}</p> : null}</> : <><p className="pinceau text-[1.65rem]">{mode.appel?.(c) ?? k.pick}</p>{aide || head.round <= 1 ? <p>{mode.invite(c)}</p> : null}</>}</div>
           {p.alert}
-          {ordres.length ? <div className="-mx-3 mt-2 flex gap-2 overflow-x-auto px-3 pb-1">{ordres.map((o) => <button key={o.key} type="button" className="jeton shrink-0" aria-pressed={o.on} disabled={o.off} onClick={() => { a.play("pose"); p.set(o.on ? null : o.choix); }}><span>{o.label}{o.note ? <span className="block text-xs font-normal">{o.note}</span> : null}</span></button>)}</div> : null}
-          <button type="button" data-valider className="galet grand mt-2 w-full" disabled={!p.complet} onClick={() => tire(p.draft)}>{mode.bouton(c)}</button>
+          <div className="lg:flex lg:items-end lg:gap-3">
+          {ordres.length ? <div className="-mx-3 mt-2 flex gap-2 overflow-x-auto px-3 pb-1 lg:mr-0 lg:min-w-0 lg:pr-0">{ordres.map((o) => <button key={o.key} type="button" className="jeton shrink-0" aria-pressed={o.on} disabled={o.off} onClick={() => { a.play("pose"); p.set(o.on ? null : o.choix); }}><span>{o.label}{o.note ? <span className="block text-xs font-normal">{o.note}</span> : null}</span></button>)}</div> : null}
+          <button type="button" data-valider className="galet grand mt-2 w-full lg:w-auto lg:min-w-72 lg:flex-1" disabled={!p.complet} onClick={() => tire(p.draft)}>{mode.bouton(c)}</button>
+          </div>
         </div>
       )}
       attente={<div className="sombre">{p.signals}<p className="pinceau text-3xl">{v.step === "watch" ? t.play.watch : v.step === "out" ? t.play.out : t.play.wait}</p>{v.seats.length > 1 ? <p className="font-bold">{t.play.ready(prets, v.seats.length)}</p> : null}<ul className="mt-1 flex gap-1 overflow-x-auto">{v.seats.slice(0, 24).map((s) => <li key={s.i} className={cn("w-12 shrink-0 text-center text-[0.68rem] leading-tight font-bold transition-opacity", s.ready ? "" : "opacity-40")}><Tete look={s.look} echarpe={echarpeDe(v, s)} />{s.me ? t.play.you : s.short}</li>)}</ul></div>}

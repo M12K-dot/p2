@@ -28,7 +28,7 @@ export class VolScene extends SceneCratere<VolView> {
   private rang(i: number) { const n = this.miens.length + 1, e = Math.min(this.large ? 0.66 : 0.5, (this.large ? 4 : 2.0) / n), x = (i - (n - 1) / 2) * e; return V(x, 0.34 - 0.06 * x * x, this.large ? 1.75 : 1.5); }
   private haut(i: number) { const n = this.siens.length, p = this.ou(1); return V(p.x + (i - (n - 1) / 2) * 0.34, 2.25, p.z); }
   /** L'autre, moi, le ballon, puis mes médaillons. */
-  protected points(): Point[] { if (this.m.me === null || !this.duo) return []; return [{ p: this.ou(1).setY(1.2), r: 0.46 }, { p: this.ou(0).setY(1.2), r: 0.46 }, { p: this.rang(0), r: 0.25, source: true, nu: true }, ...this.miens.map((x, i) => ({ p: this.rang(i + 1), r: 0.27, source: true, nu: true, vu: !x.use }))]; }
+  protected points(): Point[] { if (this.m.me === null || !this.duo) return []; return [{ p: this.ou(1).setY(1.2), r: 0.46, doux: true }, { p: this.ou(0).setY(1.2), r: 0.46, doux: true }, { p: this.rang(0), r: 0.25, source: true, nu: true }, ...this.miens.map((x, i) => ({ p: this.rang(i + 1), r: 0.27, source: true, nu: true, vu: !x.use }))]; }
   private get pris() { return (this.m.pick as { tech?: Talent | null } | null)?.tech ?? null; }
   protected override choisi(pick: unknown) { const a = (pick as { act?: string } | null)?.act; return a === "attaque" ? 0 : a === "garde" ? 1 : null; }
   protected override elan(a: Athlete) { a.passe(this.choisi(this.m.pick) === 1 ? "garde" : "vise"); }

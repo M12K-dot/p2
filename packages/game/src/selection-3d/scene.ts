@@ -13,7 +13,7 @@ import type { DitSelection } from "./types";
 
 export type Packs = { lieu: Pieces; joueurs: Pieces; objets?: Pieces };
 /** Un endroit où l'on peut jouer. */
-export type Point = { p: Vector3; r?: number; vu?: boolean; source?: boolean; /** Sans anneau dans l'image. */ nu?: boolean };
+export type Point = { p: Vector3; r?: number; vu?: boolean; source?: boolean; /** Sans anneau dans l'image. */ nu?: boolean; /** Un simple repère au repos : l'anneau ne s'ouvre que sous le doigt. */ doux?: boolean };
 export type Vol = { ms: number; haut?: number; courbe?: number; c?: Color; feu?: number; /** Ralenti vers la fin : facteur, durée. */ lent?: [number, number]; suit?: (p: Vector3, k: number) => void; e?: (k: number) => number };
 export const R = 0.148, TERRE = new Color(0.3, 0.12, 0.07), VERRE = [CITRON, CIEL] as const;
 
@@ -44,7 +44,7 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
   /** Le joueur du siège `i`, créé s'il n'existe pas encore. `loin` : visage fondu, pour les rôles de fond. */
   protected joueur(i: number, camp: 0 | 1, loin = false): Athlete {
     let a = this.gens.get(i); if (a && a.camp !== camp) { const p = a.g.position.clone(), q = a.g.rotation.y; this.oublie(i); a = undefined; const b = this.joueur(i, camp, loin); b.place(p, q); return b; }
-    if (!a) { const s = this.m.seats[i]!; if (!s.me) { const n = this.r.r.niveau; loin ||= n === "legere" || (n === "moyenne" && this.gens.size > 3); } a = new Athlete(this.packs.joueurs, s.look, this.c, this.r.r.fin, i, camp, s.me && this.r.r.niveau !== "legere" ? this.matAura : undefined, loin); a.ombre(true); if (!s.me && this.r.r.niveau !== "haute") a.sobre(); a.mobile(); this.gens.set(i, a); this.s.add(a.g); } return a;
+    if (!a) { const s = this.m.seats[i]!; if (!s.me) { const n = this.r.r.niveau; loin ||= n === "legere" || (n === "moyenne" && this.gens.size > (this.m.seats.length > 4 ? 1 : 3)); } a = new Athlete(this.packs.joueurs, s.look, this.c, this.r.r.fin, i, camp, s.me && this.r.r.niveau !== "legere" ? this.matAura : undefined, loin); a.ombre(true); if (!s.me && this.r.r.niveau !== "haute") a.sobre(loin); if (s.me || !loin || this.r.r.niveau === "haute") a.mobile(); this.gens.set(i, a); this.s.add(a.g); } return a;
   }
   protected oublie(i: number) { const a = this.gens.get(i); if (!a) return; a.detruit(); this.s.remove(a.g); this.gens.delete(i); }
   /** Ne garde que ceux-là. */
@@ -63,7 +63,7 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
   places(): Place[] { return this.points().map((q) => this.placeDe(q.p, q.r ?? 0.34, q.vu !== false && this.m.me !== null, q.source)); }
   private bougeViseurs(dt: number) {
     const l = this.points(), libre = this.ph === "choix" || this.ph === "question" || this.ph === "attente", on = libre && this.m.me !== null && !this.enJeu; while (this.viseurs.length < Math.min(l.length, 12)) { const g = new Group(), vif = { value: 0 }, c = CITRON.clone(); g.add(couloirs(this.temps, c, vif)); g.scale.setScalar(0.001); this.viseurs.push({ g, vif, c }); this.s.add(g); }
-    this.viseurs.forEach((x, i) => { const q = l[i], la = !!q && on && q.vu !== false && !q.nu && (this.ph === "choix" || this.accroche === i), v = this.accroche === i ? 1 : 0, b = la ? (1 + 0.12 * v) * ((q.r ?? 0.34) / 0.34) : 0.001, e = x.g.scale.x; x.vif.value += (v - x.vif.value) * (1 - Math.exp(-dt * 10)); x.g.scale.setScalar(e + (b - e) * (1 - Math.exp(-dt * 12))); x.g.visible = x.g.scale.x > 0.02; if (q) { x.g.position.copy(q.p); x.g.quaternion.copy(this.cam.quaternion); } });
+    this.viseurs.forEach((x, i) => { const q = l[i], la = !!q && on && q.vu !== false && !q.nu && (this.ph === "choix" || this.accroche === i), v = this.accroche === i ? 1 : 0, b = la ? (q.doux ? 0.42 + 0.7 * v : 1 + 0.12 * v) * ((q.r ?? 0.34) / 0.34) : 0.001, e = x.g.scale.x; x.vif.value += (v - x.vif.value) * (1 - Math.exp(-dt * 10)); x.g.scale.setScalar(e + (b - e) * (1 - Math.exp(-dt * 12))); x.g.visible = x.g.scale.x > 0.02; if (q) { x.g.position.copy(q.p); x.g.quaternion.copy(this.cam.quaternion); } });
   }
 
   // ───── caméra ─────
@@ -90,7 +90,7 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
     const d = V().copy(this.cur.c).sub(this.cur.p).setY(0).normalize(), g = V(d.z, 0, -d.x); c.r0d.value.copy(d).addScaledVector(g, 0.95).add(V(0, -0.12, 0)).normalize(); c.r0c.value.setRGB(...D.chaud).multiplyScalar(0.86 + 0.28 * b); c.r1d.value.copy(d).addScaledVector(g, -0.9).add(V(0, 0.75, 0)).normalize(); c.r1c.value.setRGB(...D.froid); c.amb.value.setRGB(...D.amb);
     const veut = this.viseur && !this.enJeu ? 0.15 + 0.6 * this.viseur.force : this.auraVers; this.aura.value += (veut - this.aura.value) * (1 - Math.exp(-dt * 5)); this.auraC.value.copy(this.chaud ? BRAISE : CITRON); const me = this.moi; if (me) { me.aura = this.aura.value > 0.03; if (this.aura.value > 0.3 && this.rnd() < dt * 20 * this.aura.value * vif) this.poudre(me.g.position, this.auraC.value); }
     const [r0, r1, y0] = D.braises; this.braises += dt * 9 * vif * this.r.r.eclats; while (this.braises > 1) { this.braises--; const a = this.rnd(0, 6.28), q = this.rnd(r0, r1); this.jette({ p: V(Math.cos(a) * q, y0, Math.sin(a) * q - 0.5), v: V(this.rnd(-0.5, 0.5), this.rnd(1.1, 2.6), this.rnd(-0.5, 0.5)), vie: this.rnd(1.8, 3.6), taille: this.rnd(0.03, 0.06), c: LAVE, sorte: 0, poids: -0.03 }); }
-    if (this.feu > 0.01) { const p = this.balle.getWorldPosition(V()); if (this.rnd() < dt * 90) this.jette({ p: p.clone().add(V(this.rnd(-0.08, 0.08), this.rnd(-0.06, 0.1), this.rnd(-0.08, 0.08))), v: V(this.rnd(-0.4, 0.4), this.rnd(0.3, 1.2), this.rnd(-0.4, 0.4)), vie: this.rnd(0.16, 0.36), taille: 0.15 * this.feu, c: this.rnd() > 0.4 ? LAVE : BRAISE, sorte: 5 }); this.eclat.color.copy(BRAISE); this.eclat.position.copy(p).add(V(0, 0.25, 0)); this.flash = Math.max(this.flash, 6 * this.feu); }
+    if (this.feu > 0.01) { const p = this.balle.getWorldPosition(V()); if (this.rnd() < dt * 90) this.jette({ p: p.clone().add(V(this.rnd(-0.08, 0.08), this.rnd(-0.06, 0.1), this.rnd(-0.08, 0.08))), v: V(this.rnd(-0.4, 0.4), this.rnd(0.3, 1.2), this.rnd(-0.4, 0.4)), vie: this.rnd(0.16, 0.36), taille: 0.15 * this.feu * (this.pres(p) < 0.75 ? 0.5 : 1), c: this.rnd() > 0.4 ? LAVE : BRAISE, sorte: 5 }); this.eclat.color.copy(BRAISE); this.eclat.position.copy(p).add(V(0, 0.25, 0)); this.flash = Math.max(this.flash, this.borne(this.eclat.position, 6 * this.feu)); }
     this.anime(dt, t); const o = this.cam.position; for (const a of this.gens.values()) { a.avance(dt, t); const p = a.g.position; a.g.visible = !a.cache && (Math.hypot(p.x - o.x, p.z - o.z) > 1 || Math.abs(o.y - p.y - 1) > 1.3); } this.bougeViseurs(dt);
   }
   /** Braises qui naissent du sol autour de quelqu'un, jamais sur lui. */
@@ -109,6 +109,12 @@ export abstract class SceneCratere<W> extends SceneVolume<SceneModel, SoundName,
     await this.an.joue(x.ms, (k) => { h(k, o.position); if (x.courbe) o.position.addScaledVector(cote, Math.sin(k * Math.PI) * x.courbe); o.rotation.x -= 0.4; o.rotation.y += 0.12; if (!x.feu && n++ % 2 === 0) this.jette({ p: o.position.clone(), v: V(), vie: 0.3, taille: 0.1, c, sorte: 5 }); if (x.lent && !lent && k > 0.62) { lent = true; this.an.ralentit(...x.lent); } x.suit?.(o.position, k); }, x.e ?? droit); o.position.copy(a);
   }
   /** Le choc d'un pied, d'une main, d'un mur. `k` : sa force. */
+  /** La distance au corps le plus proche. */
+  private pres(p: Vector3) { let d = 9; for (const a of this.gens.values()) if (a.g.visible) { const q = a.g.position; d = Math.min(d, Math.hypot(p.x - q.x, p.z - q.z, p.y - Math.max(q.y + 0.2, Math.min(q.y + 1.6, p.y)))); } return d; }
+  /** Près d'un corps, un éclat se retient : on voit toujours le visage et le maillot. */
+  private borne(p: Vector3, f: number) { const d = this.pres(p); return Math.min(f, Math.max(1.6, 9 * d * d)); }
+  protected override lumiere(p: Vector3, f: number, c: Color) { const d = this.pres(p); super.lumiere(p, f * Math.min(1, 0.4 + Math.max(0, d - 0.5)), c); this.flash = this.borne(this.eclat.position, f); }
+  protected override voile(r: number, g: number, b: number, a: number) { super.voile(r, g, b, Math.min(a, 0.2)); }
   protected choc(p: Vector3, k: number, c: Color, son: SoundName = "impact") { this.o.sound(son); this.lumiere(p, 12 + 26 * k, c); this.secoue(0.18 + 0.45 * k); this.frappe(p, 0.35 + 0.9 * k); this.eclats(p, 7 + 22 * k, 3 + 3.5 * k, c); this.onde(V(p.x, this.sol(p.x, p.z) + 0.03, p.z), c, 4 + 4 * k); }
   protected poussiere(p: Vector3, n = 4) { this.fumee(V(p.x, p.y + 0.05, p.z), n, TERRE, 0.7); }
   /** Raté : rien ne part, rien ne bouge en face. Le joueur perd l'équilibre, ou baisse la tête. */

@@ -83,5 +83,5 @@ export function couloirs(temps: { value: number }, c: Color, vif: { value: numbe
 }
 /** Le liseré : un fil de lumière posé sur le contour du corps. Ni flamme ni fumée ; jamais sur le visage ni les mains. */
 export const auraMat = (temps: { value: number }, force: { value: number }, c: { value: Color }): Material => new ShaderMaterial({ uniforms: { temps, force, c }, transparent: true, depthWrite: false, side: BackSide, blending: AdditiveBlending, toneMapped: false,
-  vertexShader: "uniform float force;varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);vec3 N=normalize(mat3(modelMatrix)*normal+vec3(0.,1e-4,0.));p.xyz+=N*(.004+.009*force);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
-  fragmentShader: "varying vec3 w;uniform float temps;uniform float force;uniform vec3 c;void main(){float l=.72+.28*sin(w.y*7.-temps*5.);gl_FragColor=vec4(c*l*force*.95,1.);}" });
+  vertexShader: "uniform float force;varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);vec3 N=normalize(mat3(modelMatrix)*normal+vec3(0.,1e-4,0.));p.xyz+=N*(.003+.006*force);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
+  fragmentShader: "varying vec3 w;uniform float temps;uniform float force;uniform vec3 c;void main(){float l=.72+.28*sin(w.y*7.-temps*5.);gl_FragColor=vec4(c*l*force*.5,1.);}" });

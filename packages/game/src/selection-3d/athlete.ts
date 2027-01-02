@@ -70,7 +70,7 @@ export class Athlete extends Personnage {
   /** Yeux, sourcils et bouche : posés sur la tête, qui porte déjà leur ombre et leur flou. */
   private get traits(): Mesh[] { const f = this.f; return f ? [f.yeux, f.iris, ...f.s, f.b] : []; }
   /** Aux niveaux modestes, les rôles de fond ne portent que l'ombre du corps et des jambes. */
-  sobre() { for (const m of [...this.br, ...this.av]) m.castShadow = false; }
+  sobre(loin = false) { for (const m of [...this.br, ...this.av]) m.castShadow = false; if (loin) this.g.traverse((o) => { const m = o as Mesh; if (m.isMesh && m !== this.torse && !this.cu.includes(m)) m.castShadow = false; }); }
   mobile() { const t = new Set<Object3D>(this.traits); this.g.traverse((o) => { if (!o.userData.coque && !t.has(o)) o.layers.enable(MOBILE); }); }
   override avance(dt: number, t: number) {
     super.avance(dt, t); const f = this.f; if (!f) return; const q = this.t0, k = 1 - Math.exp(-dt * 12), M = MINES[this.humeur ?? (this.posture === "glisse" && q > 0.7 ? "decu" : HUMEUR[this.posture] ?? "calme")]!, b = (t + this.phase * 1.3) % 3.4, ferme = M.yeux === "clos" || (M.yeux === "ouverts" && (b < 0.11 || (this.i % 3 === 0 && b > 0.22 && b < 0.32)));

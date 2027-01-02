@@ -45,7 +45,7 @@ export function EcranSelection(p: Props) {
   const geste = typeof mode.geste === "function" ? mode.geste(c) : mode.geste, rappel = mode.rappel?.(c), tenu = useRef(0), prend = (d: Draft) => { tenu.current = v.turn; a.play("toucher"); p.set(d); };
   // un choix réglé d'avance se confirme d'abord : le toucher une fois ne le joue pas
   // un ordre encore incomplet se garde ; il ne part que lorsqu'il a tout ce qu'il lui faut
-  const tire = (d: Draft) => { if (!peut || !d) return; if (!complete(v, d)) { prend(d); return; } a.play("toucher"); p.fire(d); }, choisit = (i: number) => prend(points[i]!.choix), touche = (i: number) => { if ((vise === i && tenu.current === v.turn) || points[i]!.depot) tire(points[i]!.choix); else choisit(i); };
+  const tire = (d: Draft) => { if (!peut || !d) return; if (!complete(v, d)) { prend(d); return; } a.play("toucher"); p.fire(d); }, choisit = (i: number) => prend(points[i]!.choix), touche = (i: number) => { if (tenu.current === v.turn && (vise === i || points[i]!.depot)) tire(points[i]!.choix); else choisit(i); };
   return (
     <EcranVolume theme="selection-volume" ref={p.ref as never} peut={peut} raconte={p.busy} suspens={suspens} finie={p.done} recit={p.report.join(" ")} question={p.asking ? p.sheet : null} ficheRef={p.sheetRef} fin={p.finish} decompte={p.counting ? t.count : null} onCompte={p.onCounted} onMot={(_, dernier) => a.play(dernier ? "sifflet" : "compte")}
       onTouche={(e, can) => { if (!can) return; const pas = mode.colonnes && vise !== null ? { ArrowUp: -mode.colonnes, ArrowDown: mode.colonnes }[e.key] : undefined, i = pas ? vise! + pas : auClavier(e, points, vise); if (pas) e.preventDefault(); if (i !== null && points[i]) choisit(i); }}

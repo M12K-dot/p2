@@ -101,7 +101,7 @@ reflectedLight.indirectDiffuse=vLum*uTeinteMur*BRDF_Lambert(material.diffuseColo
 #else
 reflectedLight.indirectDiffuse*=uAmb;reflectedLight.indirectSpecular*=uAmb;
 #endif
-float ao=mix(clamp(vTeinte.a,0.,1.),1.,peau*.75);reflectedLight.indirectDiffuse+=peau*diffuseColor.rgb*.045;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=clamp(pow(saturate(dot(geometryNormal,geometryViewDir))+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.)*mix(.35,1.,ao);reflectedLight.directDiffuse*=mix(.6,1.,ao);
+float ao=mix(clamp(vTeinte.a,0.,1.),1.,peau*.75);reflectedLight.indirectDiffuse+=peau*diffuseColor.rgb*.13;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=clamp(pow(saturate(dot(geometryNormal,geometryViewDir))+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.)*mix(.35,1.,ao);reflectedLight.directDiffuse*=mix(.6,1.,ao);
       // liseré de contre-jour : détache la silhouette du fond
       float fr=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.);reflectedLight.indirectDiffuse+=uLisere*fr*ao*(.35+.65*saturate((viewMatrix*vec4(0.,1.,0.,0.)).xyz.y*geometryNormal.y+.3))*(.25+diffuseColor.rgb);
 // une peau brune reste brune en plein soleil : la lumière de trop est retenue

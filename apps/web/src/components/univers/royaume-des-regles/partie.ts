@@ -94,7 +94,7 @@ export function usePartie(initial: MatchView, back: string) {
   return {
     r, a, v, head: hold ? shown.current : v, model, hold, behind, busy, pending, report, draft, question, values, setValues, hints, outcome, notice, lost, counting, stage, stamp,
     asking: !!question && (v.step === "answer" || !!outcome) && !busy, done: v.status === "FINISHED" && !behind && !busy && !outcome,
-    hint: () => setHints((h) => h + 1), set: (d: Draft) => { a.play("bois"); setDraft(d); }, touch: (c: unknown) => setDraft((d) => merge(v, d ?? fresh(v), c)), next: () => setOutcome(null), pose: setDraft, avertit: setNotice, counted: () => setCounting(false), poll, send,
+    hint: () => setHints((h) => h + 1), set: (d: Draft) => { a.play("bois"); setDraft(d); }, touch: (c: unknown) => setDraft((d) => merge(v, d ?? fresh(v), c)), next: () => setOutcome(null), pose: setDraft, counted: () => setCounting(false), poll, send,
     confirm: (d: Draft = draft) => run(() => chooseAction(v.id, v.turn, d)), start: () => run(() => startMatchAction(v.id)), swap: () => run(() => switchTeamAction(v.id)), signal: (k: number) => run(() => signalAction(v.id, v.turn, k)),
     leave: () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(back); }),
   };

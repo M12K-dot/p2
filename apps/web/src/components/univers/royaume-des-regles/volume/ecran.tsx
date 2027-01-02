@@ -21,7 +21,7 @@ import { TOURNOI, ici } from "./tournoi";
 import { MODES, type Ecrit } from "./modes";
 import "./theme.css";
 
-type Props = { g: Partie; image: ImageVoulue; onLeave: () => void; onRepli: () => void; /** La question et sa correction. */ sheet: ReactNode | null; alert: ReactNode; signals: ReactNode; finish: ReactNode };
+type Props = { g: Partie; image: ImageVoulue; onLeave: () => void; onRepli: () => void; /** Le bouton vers la version Classique. */ version?: ReactNode; /** La question et sa correction. */ sheet: ReactNode | null; alert: ReactNode; signals: ReactNode; finish: ReactNode };
 const monte = (el: HTMLElement, m: RegleModel, o: Options3D): Promise<Volume<RegleModel>> => import("@p2/game/src/royaume-3d").then((x) => x.monteRoyaume(el, m, o as never));
 const cle = (x: NonNullable<Draft>) => JSON.stringify(Object.entries(x).filter(([, v]) => v !== undefined).sort(([a], [b]) => (a < b ? -1 : 1))), pareil = (x: Draft, y: Draft) => !!x && !!y && cle(x) === cle(y);
 /** Plusieurs manches arrivent d'un coup quand les autres finissent sans nous : notre coup, puis la dernière. */
@@ -49,13 +49,13 @@ export function EcranRoyaume(p: Props) {
     <>
       <EcranVolume theme={`royaume-volume m-${g.hold ? jeu.head.mode : jeu.v.mode}`} ref={ecran} peut={peut} raconte={g.busy} suspens={suspens} finie={g.done} recit={g.report.join(" ")} question={p.sheet} fin={p.finish} decompte={g.counting ? r.count.slice(1) : null} onCompte={g.counted} onMot={(_, dernier) => a.play(dernier ? "porte" : "compte")}
         onTouche={(e, can) => { if (!can) return; const i = auClavier(e, points, vise); if (i !== null) choisit(i); }}
-        salle={{ monte, patience: epreuve ? 34_000 : undefined, model: g.model, hold: g.hold, niveau: image === "auto" || image === "dessin" ? undefined : image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as RegleSound), onVise: (i) => { if (i !== vise) choisit(i); }, onJoue: (i, de) => { const x = mode.glisse ? mode.glisse(i, de, c) : points[i]!.choix; if (!x) return; aVise(); if (complete(v, x) && !pose) { g.pose(x); joue(x); } else g.set(x); }, onTouche: (i) => { const x = points[i]!.choix; if (pareil(x, draft) && complete(v, x) && !pose) joue(x); else choisit(i); }, onRepli: p.onRepli }}
+        salle={{ monte, patience: epreuve ? 34_000 : undefined, model: g.model, hold: g.hold, niveau: image === "auto" ? undefined : image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as RegleSound), onVise: (i) => { if (i !== vise) choisit(i); }, onJoue: (i, de) => { const x = mode.glisse ? mode.glisse(i, de, c) : points[i]!.choix; if (!x) return; aVise(); if (complete(v, x) && !pose) { g.pose(x); joue(x); } else g.set(x); }, onTouche: (i) => { const x = points[i]!.choix; if (pareil(x, draft) && complete(v, x) && !pose) joue(x); else choisit(i); }, onRepli: p.onRepli }}
         tete={(<>
           {mode.affiche && !p.sheet && !g.busy && !g.counting && !suspens ? <div className="affiche">{mode.affiche(c)}</div> : null}
           <header className="r-nuit pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.25rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
             <button type="button" onClick={p.onLeave} aria-label={t.leave} className="pointer-events-auto grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 24 24" className="size-7" aria-hidden><path d="M11 3 2 12l9 9v-6h11V9H11Z" fill="var(--citron)" stroke="#1f0d3d" strokeWidth="1.200" /></svg></button>
             <div className="min-w-0 max-w-xl flex-1 pt-1.5"><h1 className="truncate text-xl sm:text-2xl">{epreuve ? nomDuJeu(r, epreuve.jeu) : v.modeName}</h1><p className="mt-0.5 flex flex-wrap gap-x-3 text-sm leading-tight font-bold"><span>{t.round(jeu.head.round, jeu.head.rounds)}</span>{infos.map((x) => <span key={x} className="text-[var(--citron)]">{x}</span>)}</p>{mode.tete?.(c, perte)}</div>
-            <div className="ml-auto shrink-0 pt-1 text-right">{v.until && !g.busy ? <p className="r-titre px-2 text-3xl text-[var(--citron)] tabular-nums"><span className="sr-only">{t.left}</span><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void g.poll(true), 4300)} /></p> : null}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch /></span></div>
+            <div className="ml-auto shrink-0 pt-1 text-right">{v.until && !g.busy ? <p className="r-titre px-2 text-3xl text-[var(--citron)] tabular-nums"><span className="sr-only">{t.left}</span><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void g.poll(true), 4300)} /></p> : null}<span className="flex items-center justify-end">{g.done ? null : p.version}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch /></span></span></div>
           </header>
         </>)}
         commande={(

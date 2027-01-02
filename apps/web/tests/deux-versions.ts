@@ -32,7 +32,7 @@ export type Appareil = {
 };
 export const appareil = (nom: string, id: string, o: Partial<Appareil> = {}): Appareil => ({ nom, id, lang: "fr", local: new Map(), session: new Map(), webgl: true, panne: false, toiles: [], recits: [], lache: null, prend: null, horloges: new Map(), pret: 0, traces: [], ...o });
 /** Un seul appareil agit à la fois : tout ce que fait la page va à celui qui a la main. */
-export const S = { app: null as unknown as Appareil, clock: Date.now(), bien: true };
+export const S = { app: null as unknown as Appareil, clock: Date.now(), bien: true, /** D'autres boutons qui font choisir en 3D, pour un univers dont les planches n'ont pas la classe « ordre ». */ planche: (_: MiniNode): boolean => false };
 export const at = (s = 0) => new Date((S.clock += s * 1000));
 
 const { doc, body } = installDom(), g = globalThis as unknown as Record<string, unknown>, memoire = (k: "local" | "session") => ({ getItem: (x: string) => S.app[k].get(x) ?? null, setItem: (x: string, v: string) => void S.app[k].set(x, String(v)), removeItem: (x: string) => void S.app[k].delete(x) });
@@ -106,7 +106,7 @@ const valider = (e: Ecran) => e.tous((n) => a(n, "data-valider"))[0], sûr = (t:
 /** Choisit comme un élève : en 3D on touche les points et les boutons ; en Classique on touche le décor. Rend faux s'il n'y a rien à choisir. */
 export async function choisit(e: Ecran): Promise<boolean> {
   S.app = e.app; if (!valider(e)) return false; const v = await e.vue(); if (v.step !== "choose") return false;
-  if (e.version() === "3d") for (let k = 0; k < 60 && eteint(valider(e)!); k++) { const l = e.tous((n) => n.nodeName === "BUTTON" && (a(n, "data-point") || classe(n).includes("ordre")) && !eteint(n) && n.getAttribute("aria-pressed") !== "true" && !a(n, "aria-expanded")); expect(l.length, `rien à toucher en 3D : ${e.texte().slice(0, 300)}`).toBeGreaterThan(0); await e.clique(l[hasard(l.length)]); }
+  if (e.version() === "3d") for (let k = 0; k < 60 && eteint(valider(e)!); k++) { const l = e.tous((n) => n.nodeName === "BUTTON" && (a(n, "data-point") || classe(n).includes("ordre") || S.planche(n)) && !eteint(n) && n.getAttribute("aria-pressed") !== "true" && !a(n, "aria-expanded")); expect(l.length, `rien à toucher en 3D : ${e.texte().slice(0, 300)}`).toBeGreaterThan(0); await e.clique(l[hasard(l.length)]); }
   else { const c = await coup(e, v); await act(async () => e.app.prend!(c)); await calme(6); for (let k = 0; k < 40 && eteint(valider(e)!); k++) { const l = e.tous((n) => n.nodeName === "BUTTON" && n.getAttribute("aria-pressed") === "false" && !eteint(n) && !a(n, "data-version")); expect(l.length, `rien à toucher en Classique : ${e.texte().slice(0, 300)}`).toBeGreaterThan(0); await e.clique(l[hasard(l.length)]); } }
   sûr(e.texte()); return true;
 }

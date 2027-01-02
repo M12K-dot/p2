@@ -81,4 +81,9 @@
 .r-tombe { transform-origin: 78% 92%; animation: regle-tombe 0.7s cubic-bezier(0.5, 0, 0.8, 0.6) 0.45s both; }
 .r-couronne { animation: regle-couronne 0.6s cubic-bezier(0.5, 0, 0.6, 1) 0.35s both; }
 .r-ouvre { animation: regle-case 0.4s steps(6) both; }
+/* Le choix entre la 3D et la version Classique, en bois laqué lui aussi. */
+.regles { --ver-trait: var(--encre); --ver-papier: #fffdf8; --ver-vif: var(--cerise); }
+.regles .version-choix { --ver-fond: #3a1473; --ver-encre: var(--ivoire); --ver-vif: var(--citron); clip-path: polygon(0.9rem 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% calc(100% - 0.9rem), calc(100% - 0.9rem) 100%, 0.9rem 100%, 0 calc(100% - 0.9rem), 0 0.9rem); }
+.regles .version-cartes button { color: var(--encre); clip-path: polygon(0.5rem 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0.5rem 100%, 0 calc(100% - 0.5rem), 0 0.5rem); } .regles .version-cartes b { font-family: var(--font-display); font-weight: 800; } .regles .version-cartes button:focus-visible { outline: 0; background: var(--citron); }
+.regles .version-deux button[aria-pressed="true"] { --ver-trait: var(--violet); }
 @media (prefers-reduced-motion: reduce) { .r-pose, .r-couronne, .r-ouvre { animation: none; } .r-tombe { animation: none; transform: rotate(78deg); } .r-touche, .r-tuile, .r-case, .r-vue svg { transition: none; } }

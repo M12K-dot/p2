@@ -80,7 +80,7 @@ async function through(s: Screen, turns = 70): Promise<number> {
       expect(disabled(s.one("data-valider")!), `bouton bloqué : ${s.text().slice(0, 500)}`).toBe(false); choices++; await s.click(s.one("data-valider")!); continue;
     }
     const judge = s.box.all((n) => has(n, "data-juge")); if (judge.length) await s.click(judge[rnd(2)]!);
-    const form = s.box.all((n) => n.getAttribute("id") === "repondre")[0]; if (form) { S.good = rnd(10) < 8; await s.click(form, "submit"); continue; }
+    const form = s.box.all((n) => n.getAttribute("id") === "coup")[0]; if (form) { S.good = rnd(10) < 8; await s.click(form, "submit"); continue; }
     await settle(140);
   }
   throw new Error(`pas de fin : ${s.text().slice(0, 600)}`);

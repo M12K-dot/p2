@@ -1,5 +1,5 @@
 import type { RegleModel, RegleSound } from "../royaume-des-regles/types";
-import { monte, montage, type Catalogue } from "../trois-d/monte";
+import { monte, montage, precharge, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { CacheeScene } from "./cachee";
 import { CreateurScene } from "./createur";
@@ -43,4 +43,6 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
   },
 };
 const monteSeul = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);
+/** Pendant l'attente des joueurs : les fichiers du mode, sans rien monter. Au tournoi, l'arène ; l'épreuve, elle, n'est pas encore tirée. */
+export const prechargeRoyaume = (m: RegleModel) => precharge(CATALOGUE, m.mode, m);
 export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => (m.mode === TOURNOI ? monteTournoi(parent, m, o, monteSeul) : monteSeul(parent, m, o));

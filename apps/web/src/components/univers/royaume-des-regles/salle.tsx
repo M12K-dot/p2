@@ -38,7 +38,7 @@ export function Compte({ v, onDone }: { v: MatchView; onDone: () => void }) {
   useEffect(() => { if (i > last) { onDone(); return; } a.play(i === last ? "porte" : "compte"); const id = setTimeout(() => setI(i + 1), i === 0 ? 2200 : 560); return () => clearTimeout(id); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = [...v.seats].sort((x, y) => Number(y.me) - Number(x.me)).slice(0, 6);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-hidden bg-[var(--citron)] px-4 text-center" onClick={onDone}>
+    <div data-compte="" className="fixed inset-0 z-50 grid place-items-center overflow-hidden bg-[var(--citron)] px-4 text-center" onClick={onDone}>
       <Art svg={cover(VIEW[v.mode] ?? "")} className="r-ouvre absolute inset-0 opacity-25 [&>svg]:h-full" />
       <div className="relative w-full max-w-xl">
         <p className="r-enseigne text-[clamp(1.9rem,8vw,3.8rem)]" style={{ "--face": "var(--ivoire)", "--cote": "var(--violet)" } as React.CSSProperties}>{v.modeName}</p>

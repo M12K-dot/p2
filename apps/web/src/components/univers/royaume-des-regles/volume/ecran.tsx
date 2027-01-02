@@ -41,7 +41,7 @@ export function EcranRoyaume(p: Props) {
     <>
       <EcranVolume theme={`royaume-volume m-${v.mode}`} ref={ecran} peut={peut} raconte={g.busy} suspens={suspens} finie={g.done} recit={g.report.join(" ")} question={p.sheet} fin={p.finish} decompte={g.counting ? r.count.slice(1) : null} onCompte={g.counted} onMot={(_, dernier) => a.play(dernier ? "porte" : "compte")}
         onTouche={(e, can) => { if (!can) return; const i = auClavier(e, points, vise); if (i !== null) choisit(i); }}
-        salle={{ monte, model: g.model, hold: g.hold, niveau: image === "auto" || image === "dessin" ? undefined : image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as RegleSound), onVise: (i) => { if (i !== vise) choisit(i); }, onJoue: (i, de) => { const x = mode.glisse ? mode.glisse(i, de, c) : points[i]!.choix; if (!x) return; aVise(); if (complete(v, x)) { g.pose(x); joue(x); } else g.set(x); }, onTouche: (i) => { const x = points[i]!.choix; if (vise === i && complete(v, x)) joue(x); else choisit(i); }, onRepli: p.onRepli }}
+        salle={{ monte, model: g.model, hold: g.hold, niveau: image === "auto" || image === "dessin" ? undefined : image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as RegleSound), onVise: (i) => { if (i !== vise) choisit(i); }, onJoue: (i, de) => { const x = mode.glisse ? mode.glisse(i, de, c) : points[i]!.choix; if (!x) return; aVise(); if (complete(v, x)) { g.pose(x); joue(x); } else g.set(x); }, onTouche: (i) => { const x = points[i]!.choix; if (pareil(x, draft) && complete(v, x)) joue(x); else choisit(i); }, onRepli: p.onRepli }}
         tete={(<>
           {mode.affiche && !p.sheet && !g.busy && !g.counting && !suspens ? <div className="affiche">{mode.affiche(c)}</div> : null}
           <header className="r-nuit pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.25rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
@@ -54,7 +54,8 @@ export function EcranRoyaume(p: Props) {
           <div className="r-bois commande">
             {p.signals}
             {v.relayed ? <p className="mb-1 font-bold">{t.relayed}</p> : null}
-            <div className="min-h-[3.9rem] leading-snug" aria-live="polite">{choisi ? <><p className="r-titre text-xl">{choisi.titre}</p>{choisi.sous ? <p className="truncate text-[0.95rem]">{choisi.sous}</p> : null}</> : <p className="r-titre text-xl">{k.ask}</p>}{!plein && mode.invite && (aide || head.round <= 1) ? <p className="text-[0.95rem] text-encre-2">{mode.invite(c)}</p> : choisi?.note ? <p className="text-[0.95rem] text-encre-2">{choisi.note}</p> : null}</div>
+            <div className={mode.planche ? "leading-snug" : "min-h-[3.9rem] leading-snug"} aria-live="polite">{mode.tout ? null : choisi ? <><p className="r-titre text-xl">{choisi.titre}</p>{choisi.sous ? <p className="truncate text-[0.95rem]">{choisi.sous}</p> : null}</> : <p className="r-titre text-xl">{k.ask}</p>}{!plein && mode.invite?.(c) && (aide || head.round <= 1) ? <p className="text-[0.95rem] text-encre-2">{mode.invite(c)}</p> : choisi?.note ? <p className="text-[0.95rem] text-encre-2">{choisi.note}</p> : null}</div>
+            {mode.planche?.(c, (d) => { a.play("carte"); g.set(d); })}
             {p.alert}
             <div className="mt-1.5 flex items-stretch gap-3">{notes}<button type="button" data-valider className="r-bois r-touche rose flex-1" disabled={!plein || g.pending} aria-busy={g.pending} onClick={() => joue(draft)}>{mode.bouton(c)}</button></div>
           </div>

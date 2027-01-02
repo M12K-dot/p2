@@ -11,7 +11,7 @@ import { MODES_3D } from "@p2/game/src/royaume-3d/types";
 import { LocaleProvider } from "@/i18n/client";
 import { royaumeEn, royaumeFr } from "@/i18n/royaume";
 import { Carnet } from "@/components/univers/royaume-des-regles/carnet";
-import { complete, fresh, merge, type Draft } from "@/components/univers/royaume-des-regles/choix";
+import { LOI_VIDE, complete, fresh, loiAvec, merge, type Draft } from "@/components/univers/royaume-des-regles/choix";
 import { MODES, type Ecrit } from "@/components/univers/royaume-des-regles/volume/modes";
 import type { MatchView } from "@/server/univers/service";
 
@@ -27,8 +27,8 @@ describe.each([...MODES_3D])("%s", (mode) => {
       const vue = (): MatchView => ({ mode, me: 0, universe: "royaume-des-regles", status: "PLAYING", step: "choose", variant, teams: false, subjects, world: JSON.parse(JSON.stringify(e.view(s, 0))), signals: [], picks: [], seats: skills.map((_, i) => { const f = fighterOf(run * 31 + i * 977); return { i, name: f.name, short: shortName(f.name), look: f.look, me: i === 0, team: 0, ready: false }; }) }) as unknown as MatchView;
       for (let k = 0; k < 30 && !fini; k++) {
         const v = vue(), ecrit = (d: Draft): Ecrit => ({ v, head: v, d, r, sujet: (c) => subjects[c as "MATH"], lecon: (x) => [subjects[x.subject as "MATH"], x.topic].join(", "), nom: (i) => (i === 0 ? r.play.you : v.seats[i]!.short), souris: k % 2 === 0 });
-        const texte = (d: Draft) => { const c = ecrit(d), x = m.choisi(c), mots = [m.bouton(c), m.invite?.(c), x?.titre, x?.sous, x?.note, ...m.points(c).flatMap((p) => [p.nom, p.long]), ...(["rate", "tenu", "lanternes", "brume", "trouve", "sien", "double", "vrai", "salle", "mur", "clos", "sortie"] as const).map((sorte) => m.dire?.({ sorte, n: 2, qui: n - 1 }, c) ?? "")].filter((y) => y !== undefined).join("|"); expect(mots, `${lang} ${mode}`).not.toMatch(HOLE); };
-        const d0 = fresh(v); texte(d0);
+        const texte = (d: Draft) => { const c = ecrit(d), x = m.choisi(c), mots = [m.bouton(c), m.invite?.(c), x?.titre, x?.sous, x?.note, ...m.points(c).flatMap((p) => [p.nom, p.long]), ...(["rate", "tenu", "lanternes", "brume", "trouve", "sien", "double", "vrai", "salle", "mur", "clos", "sortie", "passe", "renvoie", "enonce", "ecartee", "trouvee", "bonne", "crans", "cran", "sol", "prise"] as const).map((sorte) => m.dire?.({ sorte, n: 2, qui: n - 1 }, c) ?? "")].filter((y) => y !== undefined).join("|"); expect(mots, `${lang} ${mode}`).not.toMatch(HOLE); const ecran = renderToStaticMarkup(createElement("div", null, m.affiche?.(c), m.planche?.(c, () => {}))); expect(ecran.replace(/<svg[\s\S]*?<\/svg>/g, ""), `${lang} ${mode}`).not.toMatch(HOLE); };
+        const d0 = fresh(v); texte(d0); if (mode === "la-regle-cachee") for (const d of [LOI_VIDE, loiAvec(loiAvec(null, "c", 1), "n", 2)]) texte(d);
         for (const p of m.points(ecrit(d0))) { if (!p.ouvert) continue; expect(p.choix).toBeTruthy(); const d = merge(v, d0, p.choix); texte(d); if (complete(v, d) && e.active(s, 0)) expect(() => e.check(s, 0, d)).not.toThrow(); }
         const html = renderToStaticMarkup(createElement(LocaleProvider, { locale: lang, children: [createElement(Carnet, { key: "a", v, d: null, set: () => {}, can: false }), createElement("div", { key: "b" }, m.carnet?.(ecrit(null)) as ReactElement)] })); expect(html.replace(/<svg[\s\S]*?<\/svg>/g, "")).not.toMatch(HOLE);
         const coups = skills.flatMap((skill, seat) => (e.active(s, seat) ? [{ seat, choice: e.bot(s, seat, g), score: g.next() < 0.7 ? 1 : 0, strength: 1 }] : [])), out = e.resolve(s, coups, g); s = out.state; fini = !!out.outcome;

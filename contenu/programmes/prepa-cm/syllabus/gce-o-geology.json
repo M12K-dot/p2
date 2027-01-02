@@ -1,0 +1,55 @@
+{
+  "id": "gce-o-geology",
+  "locale": "en",
+  "exams": [
+    "GCE_O",
+    "FORM_5"
+  ],
+  "subject": "GEOL",
+  "level": "Form 5",
+  "sourceIds": [
+    "gce-o-camgceb-ordinary-level",
+    "gce-o-camgceb-downloads"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "The Earth",
+      "items": [
+        {
+          "code": "GCE-O.GEL.EAR.1",
+          "text": "The solar system and the structure of the Earth",
+          "topicCodes": [
+            "GO.GEOL.EARTH"
+          ]
+        },
+        {
+          "code": "GCE-O.GEL.ROC.1",
+          "text": "Rocks, minerals and the rock cycle",
+          "topicCodes": [
+            "GO.GEOL.ROCKS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Earth processes",
+      "items": [
+        {
+          "code": "GCE-O.GEL.STR.1",
+          "text": "Faults, folds, volcanoes and stratification",
+          "topicCodes": [
+            "GO.GEOL.STRUCT"
+          ]
+        },
+        {
+          "code": "GCE-O.GEL.SUR.1",
+          "text": "Weathering, erosion and rivers",
+          "topicCodes": [
+            "GO.GEOL.SURFACE"
+          ]
+        }
+      ]
+    }
+  ]
+}

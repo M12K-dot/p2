@@ -1,0 +1,34 @@
+{
+  "id": "seconde-francais",
+  "locale": "fr",
+  "exams": [
+    "CL_2NDE"
+  ],
+  "subject": "FR",
+  "level": "2nde C et 2nde A",
+  "sourceIds": [
+    "seconde-sujetexa-2nde-c"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Français : lecture et écriture (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL2.FR.1",
+          "text": "Étude de texte : reconnaître les genres, l'énonciation et dégager le sens d'un texte.",
+          "topicCodes": [
+            "FX.FR.ETUDE_TEXTE"
+          ]
+        },
+        {
+          "code": "CL2.FR.2",
+          "text": "Rédaction : résumer un texte et composer un paragraphe argumentatif.",
+          "topicCodes": [
+            "FX.FR.RESUME_ARG"
+          ]
+        }
+      ]
+    }
+  ]
+}

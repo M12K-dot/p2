@@ -1,0 +1,36 @@
+{
+  "id": "bepc-lettres-histoire",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_3E", "CL_4E"],
+  "subject": "HIST",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-lettres-ct-manuels-2024", "bepc-lettres-universalis-cameroun"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "L'Europe et l'Afrique du XVIIIe au XIXe siècle (4e)",
+      "items": [
+        { "code": "BEPC-LET.HIST.4E.1", "text": "Expliquer les révolutions européennes des XVIIIe et XIXe siècles et leurs conséquences.", "topicCodes": ["FX.HIST.EUROPE_4E"] },
+        { "code": "BEPC-LET.HIST.4E.2", "text": "Décrire la traite négrière, ses conséquences pour l'Afrique et les abolitions.", "topicCodes": ["FH.HIST.TRAITE"] },
+        { "code": "BEPC-LET.HIST.4E.3", "text": "Présenter les mouvements de populations et les regroupements politiques africains au XIXe siècle.", "topicCodes": ["FX.HIST.MIGRATIONS_4E", "FX.HIST.ROYAUMES_4E"] }
+      ]
+    },
+    {
+      "title": "Le monde et l'Afrique de la fin du XIXe siècle à 1945 (3e)",
+      "items": [
+        { "code": "BEPC-LET.HIST.3E.1", "text": "Expliquer l'impérialisme européen et la conquête de l'Afrique.", "topicCodes": ["FH.HIST.IMPERIALISME"] },
+        { "code": "BEPC-LET.HIST.3E.2", "text": "Présenter les deux guerres mondiales, la crise de 1929 et la participation de l'Afrique.", "topicCodes": ["FH.HIST.GUERRES_MONDIALES", "PF.HIST.CRISE_1929"] }
+      ]
+    },
+    {
+      "title": "Le Cameroun de 1884 à nos jours (3e)",
+      "items": [
+        { "code": "BEPC-LET.HIST.CAM.1", "text": "Décrire l'installation, l'œuvre et la fin du protectorat allemand au Kamerun (1884-1916) et les résistances.", "topicCodes": ["FH.HIST.CAM_ALLEMAND"] },
+        { "code": "BEPC-LET.HIST.CAM.2", "text": "Expliquer le partage franco-britannique, le mandat de la SDN et la tutelle de l'ONU.", "topicCodes": ["FH.HIST.MANDAT_TUTELLE"] },
+        { "code": "BEPC-LET.HIST.CAM.3", "text": "Retracer la naissance du nationalisme camerounais, l'indépendance et la réunification.", "topicCodes": ["FH.HIST.NATIONALISME"] },
+        { "code": "BEPC-LET.HIST.CAM.4", "text": "Expliquer le passage de l'État fédéral à l'État unitaire.", "topicCodes": ["FH.HIST.ETAT_UNITAIRE"] },
+        { "code": "BEPC-LET.HIST.CAM.5", "text": "Présenter la décolonisation de l'Afrique et la marche vers l'unité africaine.", "topicCodes": ["FH.HIST.DECOLONISATION"] }
+      ]
+    }
+  ]
+}

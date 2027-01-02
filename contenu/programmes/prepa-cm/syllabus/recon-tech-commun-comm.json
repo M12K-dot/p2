@@ -1,0 +1,67 @@
+{
+  "id": "recon-tech-commun-comm",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BTS",
+    "CAP",
+    "HND",
+    "PROBATOIRE_TECH"
+  ],
+  "subject": "COMM",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Commerce : documents",
+      "items": [
+        {
+          "code": "REC.TE.COMM.DOCUMENTS",
+          "text": "Bon de commande, bon de livraison, facture, calculs de HT, TVA, TTC, remises.",
+          "topicCodes": [
+            "TE.COMM.DOCUMENTS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Commerce : effets",
+      "items": [
+        {
+          "code": "REC.TE.COMM.EFFETS",
+          "text": "Lettre de change, billet à ordre, échéance, escompte, valeur nette.",
+          "topicCodes": [
+            "TE.COMM.EFFETS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Commerce : marketing",
+      "items": [
+        {
+          "code": "REC.TE.COMM.MARKETING",
+          "text": "Marketing mix (4P), segmentation, cycle de vie d'un produit, part de marché.",
+          "topicCodes": [
+            "TE.COMM.MARKETING"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Commerce : prix et marges",
+      "items": [
+        {
+          "code": "REC.TE.COMM.PRIX",
+          "text": "Prix d'achat, frais, prix de revient, marge, coefficient multiplicateur, taux de marque.",
+          "topicCodes": [
+            "TE.COMM.PRIX"
+          ]
+        }
+      ]
+    }
+  ]
+}

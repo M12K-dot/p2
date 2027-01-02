@@ -1,0 +1,35 @@
+{
+  "id": "bts-glt",
+  "locale": "fr",
+  "exams": [
+    "BTS_GLT",
+    "BTS_CI"
+  ],
+  "subject": "Logistique",
+  "level": "BTS Gestion logistique et transport (1re année)",
+  "sourceIds": [
+    "bts-minesup-offre-formation"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Gestion des stocks",
+      "items": [
+        {
+          "code": "BTS.GLT.STOCK.1",
+          "text": "Calculer le stock moyen, la rotation et la couverture du stock.",
+          "topicCodes": [
+            "BTS.LOGISTIQUE"
+          ]
+        },
+        {
+          "code": "BTS.GLT.STOCK.2",
+          "text": "Déterminer la quantité économique de commande (modèle de Wilson) et le stock de sécurité.",
+          "topicCodes": [
+            "BTS.LOGISTIQUE"
+          ]
+        }
+      ]
+    }
+  ]
+}

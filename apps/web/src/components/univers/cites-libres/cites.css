@@ -1,0 +1,57 @@
+/*
+ * Les Cités Libres : papier plié au soleil du soir. Tout est bloc : une face claire, une tranche corail
+ * en bas, une tranche indigo à droite, comme dans les scènes. Pas d'arrondi, pas de contour noir.
+ * Les composants de réponse du site gardent leur code ; seules leurs variables changent.
+ */
+.cites {
+  --creme: #fff4e2; --creme-2: #ffe6c4; --nuit: #2b2150; --encre: #33264f; --indigo: #4a3a86; --lilas: #a996d6; --corail: #e8664a; --braise: #b93f27; --or: #f6b544; --peche: #ffcfa8; --jade: #1f7a63; --bas: #d99a78; --cote: #7d6a9c;
+  --color-white: #fffaf1; --color-craie: #fff4e2; --color-craie-2: #ffe6c4; --color-encre: #33264f; --color-encre-2: #4d3d70; --color-encre-3: #66558a; --color-trait: #e0bfa4; --color-carreau: #f4d9bd; --color-marge: #e8664a;
+  --color-ndop-50: #f6efff; --color-ndop-100: #e9defa; --color-ndop-200: #cfbfee; --color-ndop-300: #a996d6; --color-ndop-400: #7f6bb8; --color-ndop-500: #5f4c9c; --color-ndop-600: #4a3a86; --color-ndop-700: #3b2e70; --color-ndop-800: #33264f; --color-ndop-900: #2b2150; --color-ndop-950: #1f1a48;
+  --color-tableau: #2b2150; --color-tableau-2: #3b2e70; --color-craie-blanche: #fff4e2; --color-craie-jaune: #f6b544; --color-craie-bleue: #9fd0e6; --color-craie-rose: #f4a08c;
+  --color-laterite-50: #ffe9e0; --color-laterite-100: #ffd0c0; --color-laterite-300: #f4a08c; --color-laterite-500: #d8502f; --color-laterite-600: #b93f27; --color-laterite-700: #8f2d1b;
+  --color-soleil-100: #fff0c4; --color-soleil-300: #fbd07a; --color-soleil-400: #f6b544; --color-soleil-500: #cf8a1a; --color-soleil-700: #7d4f08;
+  --color-kola-50: #e0f4ea; --color-kola-100: #c0e6d4; --color-kola-500: #2f8f6a; --color-kola-600: #1f7a63; --color-kola-700: #145946; --color-piment-50: #ffe9e0; --color-piment-500: #d8502f; --color-piment-700: #8f2d1b;
+  --radius-md: 0.15rem; --radius-lg: 0.2rem; --radius-xl: 0.25rem; --radius-2xl: 0.25rem; --radius-3xl: 0.3rem; --radius-card: 0.2rem; --radius-pill: 0.3rem;
+  min-height: 100dvh; overflow-x: clip; color: var(--encre); background: linear-gradient(180deg, #ffd3b0 0, #ffe2c4 34rem, #fff0dc 90rem) #fff0dc;
+}
+.cites :is(h1, h2, h3, .titre) { font-family: var(--font-display); font-stretch: 108%; font-weight: 800; letter-spacing: -0.02em; line-height: 1.06; color: inherit; }
+.cites :focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+
+/* Le nom d'un lieu : des lettres découpées, avec leur tranche. */
+.decoupe { font-family: var(--font-display); font-stretch: 116%; font-weight: 900; letter-spacing: -0.035em; line-height: 0.94; color: var(--creme); text-shadow: 0.014em 0.014em 0 var(--corail), 0.028em 0.028em 0 var(--corail), 0.042em 0.042em 0 var(--corail), 0.056em 0.056em 0 #8f3a5a, 0.07em 0.07em 0 #5d3478; }
+.decoupe.encre { color: var(--encre); text-shadow: 0.016em 0.016em 0 #f4a08c, 0.032em 0.032em 0 #f4a08c, 0.048em 0.048em 0 #e8664a; }
+
+/* Un bloc : la face, puis ses deux tranches. */
+:where(.cites) .bloc { position: relative; background: var(--creme); box-shadow: 1px 1px 0 var(--bas), 2px 2px 0 var(--bas), 3px 3px 0 var(--bas), 4px 4px 0 var(--bas), 5px 5px 0 var(--cote), 6px 6px 0 var(--cote); }
+:where(.cites) .bloc.clair { background: #fffaf1; } :where(.cites) .bloc.peche { background: var(--creme-2); } :where(.cites) .bloc.jade { background: #e0f4ea; } :where(.cites) .bloc.nuit { background: var(--indigo); color: var(--creme); box-shadow: 1px 1px 0 #33264f, 2px 2px 0 #33264f, 3px 3px 0 #33264f, 4px 4px 0 #1f1a48, 5px 5px 0 #1f1a48; }
+:where(.cites) a.bloc, :where(.cites) button.bloc { transition: transform 0.14s, box-shadow 0.14s; } :where(.cites) a.bloc:hover { transform: translate(-2px, -3px); } :where(.cites) a.bloc:active, :where(.cites) button.bloc:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--bas), 2px 2px 0 var(--cote); }
+
+/* Ce qui lance : une planche de pont, corail, qui s'enfonce. */
+.planche { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.5rem 1.4rem; font-family: var(--font-display); font-stretch: 104%; font-weight: 800; font-size: 1.06rem; line-height: 1.1; text-align: center; color: #fff; background: linear-gradient(100deg, #c9452b 0 52%, #b93f27 52%); box-shadow: 1px 1px 0 #7c2717, 2px 2px 0 #7c2717, 3px 3px 0 #7c2717, 4px 4px 0 #4d2148, 5px 5px 0 #4d2148; transition: transform 0.1s, box-shadow 0.1s, filter 0.15s; }
+.planche:hover { filter: brightness(1.07); } .planche:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #7c2717; }
+.planche.or { color: var(--encre); background: linear-gradient(100deg, #fbc35c 0 52%, #f0a930 52%); box-shadow: 1px 1px 0 #b3741a, 2px 2px 0 #b3741a, 3px 3px 0 #b3741a, 4px 4px 0 #6a4a7a, 5px 5px 0 #6a4a7a; }
+.planche.indigo { background: linear-gradient(100deg, #56459a 0 52%, #4a3a86 52%); box-shadow: 1px 1px 0 #33264f, 2px 2px 0 #33264f, 3px 3px 0 #33264f, 4px 4px 0 #1f1a48, 5px 5px 0 #1f1a48; }
+.planche:disabled { color: var(--color-encre-2); background: #dccbd6; box-shadow: 1px 1px 0 #b9a5b8, 2px 2px 0 #b9a5b8; pointer-events: none; }
+.planche.petite { min-height: 2.75rem; font-size: 0.97rem; padding: 0.35rem 1rem; }
+.cites .lien { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; text-decoration-color: var(--corail); text-decoration-thickness: 2px; text-underline-offset: 0.28em; }
+
+/* Ce qu'on choisit : une carte à plat. Choisie, elle se lève et devient or. */
+:where(.cites) .carte { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.45rem 0.75rem; text-align: left; line-height: 1.15; font-weight: 700; color: var(--encre); background: #fffaf1; box-shadow: inset 0 0 0 2px #e6c9ae; transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s; }
+:where(.cites) .carte small { display: block; font-weight: 500; font-size: 0.8rem; line-height: 1.28; color: var(--color-encre-2); }
+:where(.cites) .carte[aria-pressed="true"], :where(.cites) .carte:has(:checked) { background: #ffd988; transform: translate(-2px, -2px); box-shadow: inset 0 0 0 2px var(--corail), 1px 1px 0 #c98a1c, 2px 2px 0 #c98a1c, 3px 3px 0 #c98a1c, 4px 4px 0 var(--cote); }
+:where(.cites) .carte:disabled { opacity: 0.5; } :where(.cites) .carte:has(input) { cursor: pointer; align-items: flex-start; } :where(.cites) .carte input:is([type="radio"], [type="checkbox"]) { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+:where(.cites) .carte:has(:focus-visible) { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.cites :is(select, input[type="text"], input[type="number"]).carte { appearance: auto; width: 100%; }
+
+.jauge { display: block; height: 0.6rem; overflow: hidden; background: #d9c2c4; } .jauge > i { display: block; height: 100%; background: linear-gradient(180deg, #f6c96a 0 45%, #f0a930 45%); } .jauge.corail > i { background: linear-gradient(180deg, #f08a6c 0 45%, #e8664a 45%); } .jauge.jade > i { background: linear-gradient(180deg, #58ad8a 0 45%, #2f8f6a 45%); }
+/* Une île de la carte du monde : un losange qui se touche. */
+.ile-zone { position: absolute; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.ile-zone:focus-visible, .ile-zone[aria-pressed="true"] { background: rgb(246 181 68 / 0.55); outline: none; }
+
+@keyframes cites-leve { 0% { opacity: 0; transform: translateY(0.9rem) scaleY(0.72); } 65% { opacity: 1; transform: translateY(-0.15rem) scaleY(1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes cites-flotte { from { transform: translateY(-0.28rem); } to { transform: translateY(0.28rem); } }
+@keyframes cites-pont { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+.surgit { transform-origin: 50% 100%; animation: cites-leve 0.38s ease-out both; }
+.flotte { animation: cites-flotte 3.4s ease-in-out infinite alternate; }
+.deploie { animation: cites-pont 0.6s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .surgit, .flotte, .deploie { animation: none; } .planche, :where(.cites) .carte, :where(.cites) a.bloc, :where(.cites) button.bloc { transition: none; } :where(.cites) a.bloc:hover { transform: none; } }

@@ -1,0 +1,3 @@
+/** Des mots d'attente, tant que la page ne donne pas les siens. */
+import type { PlateauWords } from "../../src/grand-plateau";
+export const WORDS: PlateauWords = { you: "Toi", stones: ["Basalte", "Craie", "Latérite", "Malachite"], missed: "Raté, ta pierre reste sable", held: "Pas de bonne réponse : ton camp attend", clash: "Égalité : case libre", beaten: "Devancé", empty: "Vide", next: "Ensuite", hidden: "Cachée", summit: "Sommet", master: "Socle", hesitates: "Il hésite", seen: "Bien vu", joined: "Reliés !", treaty: "Traité ?", cut: "Coupées :", tide: "Marée : manche", bridge: "Pont ouvert : pose où tu veux", chain: "Chaîne de", last: "Dernière étape : points doublés", lang: "fr" };

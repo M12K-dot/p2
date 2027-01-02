@@ -1,0 +1,29 @@
+{
+  "id": "recon-bt-math",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BT",
+    "CL_TLE"
+  ],
+  "subject": "MATH",
+  "level": "Brevet de technicien (BT)",
+  "sourceIds": [
+    "recon-bt"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Mathématiques : coniques",
+      "items": [
+        {
+          "code": "REC.CX.MATH.CONIQUES",
+          "text": "Équations réduites, foyers, excentricité, asymptotes de l'ellipse, de l'hyperbole et de la parabole.",
+          "topicCodes": [
+            "CX.MATH.CONIQUES"
+          ]
+        }
+      ]
+    }
+  ]
+}

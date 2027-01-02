@@ -1,0 +1,61 @@
+/*
+ * Six sur le Terrain : une affiche tirée en trois encres. Cyan pour les miens, magenta pour les autres, jaune pour
+ * le ballon ; papier blanc froid, encre de nuit, titres étroits et penchés, points de trame, passages décalés.
+ * Les composants de réponse du site gardent leur code et prennent ici d'autres couleurs : seules les variables changent.
+ */
+.hangar {
+  --encre: #1c1a4a; --papier: #f6f8fb; --voile: #dfe7f0; --cyan: #00a7d8; --mer: #0079ad; --magenta: #ec1e79; --prune: #b00f58; --jaune: #ffd400; --rouge: #f2402b; --vert: #0d8f52; --ciel: #9fdcf0; --rose: #f9a9ca; --citron: #fff0a3; --violet: #2f2a8f;
+  --bois: "sans-serif-condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --color-white: #ffffff; --color-craie: #f6f8fb; --color-craie-2: #e3eaf3; --color-encre: #1c1a4a; --color-encre-2: #3f3d73; --color-encre-3: #5d6088; --color-trait: #aab4cb; --color-carreau: #d3dcea; --color-marge: #ec1e79;
+  --color-ndop-50: #e6f6fb; --color-ndop-100: #c9ecf7; --color-ndop-200: #9fdcf0; --color-ndop-300: #55bfe0; --color-ndop-400: #1d8fbd; --color-ndop-500: #00699a; --color-ndop-600: #2f2a8f; --color-ndop-700: #1c1a4a;
+  --color-ndop-800: #1c1a4a; --color-ndop-900: #141238; --color-ndop-950: #0e0c2a; --color-tableau: #1c1a4a; --color-tableau-2: #2f2a8f; --color-craie-blanche: #f6f8fb; --color-craie-jaune: #ffd400; --color-craie-bleue: #9fdcf0; --color-craie-rose: #f9a9ca;
+  --color-laterite-50: #fdeaf2; --color-laterite-100: #fbcfe0; --color-laterite-300: #f27aae; --color-laterite-500: #d4125f; --color-laterite-600: #b00f58; --color-laterite-700: #8a0a45;
+  --color-soleil-100: #fff7cc; --color-soleil-300: #ffe45c; --color-soleil-400: #ffd400; --color-soleil-500: #d9a900; --color-soleil-700: #6f5600;
+  --color-kola-50: #e2f5ec; --color-kola-100: #bfe8d3; --color-kola-500: #0d8f52; --color-kola-600: #0a7242; --color-kola-700: #075631; --color-piment-50: #fdeaf2; --color-piment-500: #d4125f; --color-piment-700: #8a0a45;
+  --radius-md: 2px; --radius-lg: 2px; --radius-xl: 2px; --radius-2xl: 2px; --radius-3xl: 2px; --radius-card: 2px; --radius-pill: 2px;
+  background: var(--papier); color: var(--encre); min-height: 100dvh; overflow-x: clip;
+}
+.hangar :is(h1, h2, h3, legend, .bois) { font-family: var(--bois); font-weight: 800; letter-spacing: -0.005em; line-height: 1.02; }
+.hangar :is(h1, h2, h3) { text-transform: uppercase; font-style: italic; }
+.hangar :focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+/* Le chiffre d'un tableau d'affichage. */
+.hangar .score { font-family: var(--bois); font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums lining-nums; line-height: 0.9; }
+.hangar .trame { background-image: radial-gradient(circle, var(--point, var(--ciel)) 0 2.400px, transparent 2.700px); background-size: 9px 9px; }
+/* Un titre tiré en deux passages : le second, jaune, a glissé. */
+.hangar .titre { text-shadow: 0.07em 0.07em 0 var(--jaune); } .hangar .titre.clair { color: #ffffff; text-shadow: 0.07em 0.07em 0 var(--magenta); }
+/* Un bandeau de couleur coupé en biais. */
+.hangar .biais { clip-path: polygon(0 0, 100% 0, calc(100% - 1.1rem) 100%, 0 100%); } .hangar .biais.droite { clip-path: polygon(1.1rem 0, 100% 0, 100% 100%, 0 100%); }
+/* Une feuille épinglée. */
+.hangar .panneau { background: #ffffff; border: 3px solid var(--encre); box-shadow: 7px 7px 0 var(--ombre, var(--cyan)); }
+
+/* Bouton : un pavé d'encre penché. Le deuxième passage dépasse, et se recale quand on appuie. */
+.coup { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.1rem; padding: 0.4rem 1.7rem; font-family: var(--bois); font-weight: 800; font-size: 1.2rem; line-height: 1.05; text-align: center; color: var(--texte, #ffffff); background: none; border: 0; isolation: isolate; margin: 0 6px 6px 0; }
+.coup::before, .coup::after { content: ""; position: absolute; inset: 0; transform: skewX(-9deg); transition: inset 0.1s; } .coup::before { z-index: -1; background: var(--plein, var(--encre)); } .coup::after { z-index: -2; inset: 6px -6px -6px 6px; background: var(--passage, var(--cyan)); }
+.coup:hover::after { inset: 8px -8px -8px 8px; } .coup:active::before { inset: 4px -4px -4px 4px; } .coup:active::after { inset: 4px -4px -4px 4px; } .coup:disabled { opacity: 0.42; pointer-events: none; }
+.coup.fort { --plein: var(--jaune); --texte: var(--encre); --passage: var(--magenta); } .coup.creux { --plein: #ffffff; --texte: var(--encre); --passage: var(--voile); } .coup.creux::before { box-shadow: inset 0 0 0 3px var(--encre); } .coup.petit { min-height: 2.75rem; padding: 0.25rem 1.15rem; font-size: 1.05rem; }
+.lien-h { min-height: 2.75rem; padding-inline: 0.25rem; font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--cyan); text-underline-offset: 5px; display: inline-flex; align-items: center; } .lien-h:hover { text-decoration-color: var(--magenta); }
+
+/* Le mur des affiches : collées à la main, jamais tout à fait droites. */
+.mur-h { display: grid; gap: 1.6rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 40rem) { .mur-h { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 2.2rem 1.9rem; } }
+.mur-h a { display: block; } .mur-h .collee { position: relative; display: block; container-type: inline-size; transform: rotate(var(--r, -0.9deg)); box-shadow: 5px 6px 0 var(--encre); transition: transform 0.18s, box-shadow 0.18s; }
+.mur-h li:nth-child(3n + 2) { --r: 0.8deg; } .mur-h li:nth-child(4n + 3) { --r: -0.3deg; } .mur-h li:nth-child(5n) { --r: 1.2deg; }
+.mur-h a:is(:hover, :focus-visible) .collee { transform: translate(-3px, -5px); box-shadow: 10px 12px 0 var(--magenta); }
+/* Le nom tient dans le bandeau, quelle que soit la largeur de l'affiche. */
+.mur-h .nom-h { position: absolute; inset: 80.5% 5% 0; display: flex; align-items: center; font-family: var(--bois); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 0.96; font-size: 8.800cqw; }
+
+/* Une carte à jouer : un choix. */
+.carte-h { position: relative; display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 3.5rem; padding: 0.55rem 0.8rem; text-align: left; line-height: 1.2; background: #ffffff; border: 2px solid var(--color-trait); border-bottom: 6px solid var(--bord, var(--cyan)); transition: transform 0.1s; }
+.carte-h:hover:not(:disabled) { border-color: var(--encre); } .carte-h[aria-pressed="true"] { background: var(--jaune); border-color: var(--encre); transform: translateY(-3px); } .carte-h:disabled { opacity: 0.45; }
+/* Choix d'un formulaire : un rond de trame qu'on remplit. */
+.case-h { position: relative; display: flex; align-items: flex-start; gap: 0.7rem; min-height: 3rem; padding: 0.6rem 0.8rem; cursor: pointer; background: #ffffff; border: 2px solid var(--color-trait); }
+.case-h:has(:checked) { border-color: var(--encre); background: var(--citron); } .case-h:has(:focus-visible) { outline: 3px solid var(--magenta); outline-offset: 2px; }
+.case-h input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .case-h .rond { flex: none; width: 1.4rem; height: 1.4rem; margin-top: 0.1rem; border-radius: 50%; border: 3px solid var(--color-encre-3); background: #ffffff; } .case-h :checked ~ .rond { border-color: var(--encre); background: radial-gradient(circle, var(--magenta) 0 48%, #ffffff 52%); }
+.rang-h { display: flex; flex-wrap: wrap; gap: 4px; } .rang-h > * { position: relative; display: grid; place-items: center; min-height: 3rem; flex: 1 1 4.5rem; padding: 0.2rem 0.5rem; text-align: center; line-height: 1.1; font-weight: 700; background: #ffffff; border: 2px solid var(--color-trait); cursor: pointer; }
+.rang-h > :is([aria-pressed="true"], :has(:checked)) { background: var(--encre); color: var(--jaune); border-color: var(--encre); } .rang-h > :disabled { opacity: 0.4; } .rang-h > :has(:focus-visible) { outline: 3px solid var(--magenta); outline-offset: 2px; }
+
+@keyframes colle { from { transform: translateY(-0.9rem) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes claque { 0% { transform: scale(1.9) rotate(-7deg); opacity: 0; } 55% { transform: scale(0.94) rotate(1deg); opacity: 1; } 100% { transform: none; } }
+@keyframes passage { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes glisse { to { background-position: 90px 54px; } }
+.hangar .arrive { animation: colle 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both; } .hangar .claque { animation: claque 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both; } .hangar .passage { animation: passage 0.45s cubic-bezier(0.5, 0, 0.2, 1) both; } .hangar .glisse { animation: glisse 7s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .hangar .glisse { animation: none; } .hangar :is(.arrive, .claque, .passage) { animation-duration: 0.01s; } .hangar :is(.coup::before, .coup::after, .carte-h, .mur-h .collee) { transition: none; } }

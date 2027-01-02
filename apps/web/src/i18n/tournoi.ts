@@ -1,0 +1,85 @@
+/** Textes du Tournoi Suprême. Même règle que messages.ts : l'anglais fournit les mêmes clés. */
+const s = (n: number, one: string, many: string) => (n > 1 ? many : one);
+const pl = (n: number, one: string, many: string) => (n === 1 ? one : many);
+const nth = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? `${n}th` : `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`);
+
+export const tournoiFr = {
+  title: "Tournoi suprême",
+  intro: (level: string) => `Une seule arène pour toute la classe de ${level}. Réponds juste, enchaîne, et reste le dernier debout.`,
+  notReady: "Ta classe n'a pas encore d'exercices pour un tournoi. Reviens bientôt.",
+  you: "Ton combattant", change: "Changer de combattant",
+  quick: {
+    title: "Combat immédiat", text: "16 combattants, 4 assauts. L'arène part dans 30 secondes, avec les élèves de ta classe qui sont là.", go: "Entrer dans l'arène", resume: "Retourner au combat", quota: "Un combat compte pour une activité.",
+  },
+  weekly: {
+    title: "Grand tournoi de la semaine", text: "Un assaut par jour, du jeudi au dimanche. Toute la classe s'affronte.", join: "M'inscrire", joined: "Tu es inscrit", starts: (d: string) => `Premier assaut ${d}`,
+    enrolled: (n: number) => (n === 0 ? "Personne n'est encore inscrit : ouvre la marche." : `${n} élève${s(n, "", "s")} inscrit${s(n, "", "s")}`),
+    live: (r: number, n: number) => `Assaut ${r} sur ${n} en ce moment`, standing: (a: number, b: number) => `${a} encore debout sur ${b}`, fight: "Mener l'assaut du jour", watch: "Voir l'arène", done: "Ton assaut du jour est fait", out: "Tu es tombé de l'arène cette semaine", missed: "Les inscriptions de cette semaine sont closes. Inscris-toi pour la prochaine.",
+  },
+  champions: "Les champions de la classe", noChampion: "Aucun champion pour l'instant. La place est libre.", wins: (n: number) => `${n} tournoi${s(n, "", "s")}`, weeklyWins: (n: number) => `dont ${n} grand${s(n, "", "s")} tournoi${s(n, "", "s")}`,
+  past: "Tes derniers tournois", place: (r: number, n: number) => (r === 1 ? "Champion" : `${r}e sur ${n}`), kinds: { QUICK: "Combat immédiat", WEEKLY: "Grand tournoi" },
+  rules: "Les règles de l'arène",
+  rulesList: [
+    "À chaque assaut, tout le monde a le même nombre de questions, de même difficulté. Les moins puissants tombent.",
+    "Une réponse juste donne 100 de puissance. Chaque bonne réponse d'affilée ajoute 20 %, jusqu'à doubler. Une erreur remet l'enchaînement à zéro.",
+    "Ton aura grandit avec l'enchaînement : blanche, dorée, puis bleue.",
+    "Au dernier coup, tu choisis : frappe sûre, ou attaque ultime, plus difficile mais deux fois plus puissante.",
+    "Un indice retire un quart de la puissance du coup. Répondre vite ne rapporte rien.",
+    "Quand il manque des élèves, des guerriers de l'arène prennent les places libres.",
+    "Les autres ne voient que ton nom de combat et ton visage dessiné, jamais ton prénom.",
+  ],
+  back: "Le tournoi", notFound: "Tournoi introuvable.",
+  lobby: { title: "L'arène se remplit", students: (n: number) => (n > 1 ? `${n} élèves de ta classe sont là` : "Tu es le premier de ta classe"), fills: "Des guerriers de l'arène prendront les places libres.", now: "Commencer maintenant", soon: "Le combat commence…", weekly: "Tu es inscrit. Reviens pour le premier assaut." },
+  round: (r: number, n: number) => (r >= n ? "Assaut final" : `Assaut ${r} sur ${n}`), left: "Fin dans", startsIn: "Départ dans", standing: (n: number) => `${n} debout`,
+  attack: (r: number, n: number) => (r >= n ? "Lancer l'assaut final" : `Lancer l'assaut ${r}`), resume: "Reprendre l'assaut", keep: (n: number) => (n === 1 ? "Un seul restera debout." : `${n} resteront debout.`),
+  blow: (i: number, n: number) => `Coup ${i} sur ${n}`, last: "Dernier coup", ultimateTag: "Attaque ultime", power: "Puissance", powerAria: (n: number) => `${n} de puissance`, aura: ["Pas d'aura", "Aura blanche", "Aura dorée", "Aura bleue"], auraNote: "Enchaîne les bonnes réponses pour la faire grandir.",
+  strike: "Frapper", judging: "Correction…", nextBlow: "Coup suivant", see: "Voir qui tombe", wait: "Voir l'arène",
+  hit: (n: number) => `+${n} de puissance`, miss: "Coup manqué, l'enchaînement repart de zéro", ultimateHit: (n: number) => `Attaque ultime ! +${n}`,
+  choose: { title: "Ton dernier coup", text: "Choisis avant de voir la question. Le choix est définitif.", safe: "Frappe sûre", safeText: "Même difficulté, puissance normale.", ultimate: "Attaque ultime", ultimateText: "Question plus difficile, puissance doublée. Ratée, elle ne donne rien." },
+  waiting: { title: "Ton assaut est fini", quick: "Les autres élèves de ta classe finissent le leur.", weekly: (d: string) => `On saura qui tombe ${d}.` },
+  result: { title: (r: number, n: number) => (r >= n ? "La finale est jouée" : `Fin de l'assaut ${r}`), stay: "Tu restes debout !", fall: "Tu tombes de l'arène", survivors: (a: number, b: number) => `${a} sur ${b} restent debout`, next: "Continuer", you: "toi" },
+  end: { champion: "Dernier debout. Tu es champion !", place: (r: number, n: number) => `Tu finis ${r}e sur ${n}`, winner: (n: string) => `${n} remporte le tournoi`, xp: (n: number) => `+${n} XP de tournoi`, noXp: "Passe un assaut pour gagner de l'XP de tournoi.", again: "Nouveau combat", spectate: "Le tournoi continue sans toi. Reviens voir qui gagne.", cancelled: "Ce tournoi n'a pas eu lieu.", ranking: "Classement" },
+  fallen: (r: number) => `tombé à l'assaut ${r}`, falls: "tombe", others: (n: number) => `et ${n} autre${s(n, "", "s")}`,
+  pick: { title: "Choisis ton combattant", text: "C'est lui que les autres élèves verront, dans l'arène et dans le classement.", choose: "Le prendre", more: "En voir d'autres", current: "Celui d'aujourd'hui" },
+  home: { text: "Affronte les élèves de ta classe. Un seul reste debout.", go: "Entrer dans l'arène" },
+};
+export type TournoiMessages = typeof tournoiFr;
+
+export const tournoiEn: TournoiMessages = {
+  title: "Supreme tournament",
+  intro: (level) => `One arena for the whole of ${level}. Answer correctly, chain your answers, and be the last one standing.`,
+  notReady: "Your class has no exercises for a tournament yet. Come back soon.",
+  you: "Your fighter", change: "Change fighter",
+  quick: { title: "Fight now", text: "16 fighters, 4 rounds. The arena starts in 30 seconds, with the students of your class who are here.", go: "Enter the arena", resume: "Back to the fight", quota: "A fight counts as one activity." },
+  weekly: {
+    title: "Big weekly tournament", text: "One round a day, Thursday to Sunday. The whole class takes part.", join: "Sign up", joined: "You are signed up", starts: (d) => `First round ${d}`,
+    enrolled: (n) => (n === 0 ? "Nobody has signed up yet: go first." : `${n} student${pl(n, "", "s")} signed up`),
+    live: (r, n) => `Round ${r} of ${n} right now`, standing: (a, b) => `${a} of ${b} still standing`, fight: "Fight today's round", watch: "Watch the arena", done: "Today's round is done", out: "You fell out of the arena this week", missed: "Sign-up is closed for this week. Sign up for the next one.",
+  },
+  champions: "Class champions", noChampion: "No champion yet. The spot is free.", wins: (n) => `${n} tournament${pl(n, "", "s")}`, weeklyWins: (n) => `including ${n} big one${pl(n, "", "s")}`,
+  past: "Your last tournaments", place: (r, n) => (r === 1 ? "Champion" : `${nth(r)} of ${n}`), kinds: { QUICK: "Fight now", WEEKLY: "Big tournament" },
+  rules: "Arena rules",
+  rulesList: [
+    "In each round, everyone gets the same number of questions at the same difficulty. The weakest fall.",
+    "A correct answer gives 100 power. Each correct answer in a row adds 20%, up to double. A mistake resets the chain.",
+    "Your aura grows with the chain: white, golden, then blue.",
+    "On the last blow, you choose: a safe strike, or an ultimate attack, harder but twice as powerful.",
+    "A hint takes away a quarter of that blow's power. Answering fast earns nothing.",
+    "When there are not enough students, warriors of the arena take the free places.",
+    "Others only see your fighter name and drawn face, never your first name.",
+  ],
+  back: "Tournament", notFound: "Tournament not found.",
+  lobby: { title: "The arena is filling up", students: (n) => (n > 1 ? `${n} students from your class are here` : "You are the first from your class"), fills: "Warriors of the arena will take the free places.", now: "Start now", soon: "The fight is starting…", weekly: "You are signed up. Come back for the first round." },
+  round: (r, n) => (r >= n ? "Final round" : `Round ${r} of ${n}`), left: "Ends in", startsIn: "Starts in", standing: (n) => `${n} standing`,
+  attack: (r, n) => (r >= n ? "Start the final round" : `Start round ${r}`), resume: "Resume the round", keep: (n) => (n === 1 ? "Only one will be left standing." : `${n} will be left standing.`),
+  blow: (i, n) => `Blow ${i} of ${n}`, last: "Last blow", ultimateTag: "Ultimate attack", power: "Power", powerAria: (n) => `${n} power`, aura: ["No aura", "White aura", "Golden aura", "Blue aura"], auraNote: "Chain correct answers to make it grow.",
+  strike: "Strike", judging: "Marking…", nextBlow: "Next blow", see: "See who falls", wait: "Watch the arena",
+  hit: (n) => `+${n} power`, miss: "Missed, your chain starts again", ultimateHit: (n) => `Ultimate attack! +${n}`,
+  choose: { title: "Your last blow", text: "Choose before you see the question. You can't change it afterwards.", safe: "Safe strike", safeText: "Same difficulty, normal power.", ultimate: "Ultimate attack", ultimateText: "Harder question, double power. If you miss, it gives nothing." },
+  waiting: { title: "Your round is done", quick: "The other students in your class are finishing theirs.", weekly: (d) => `We will know who falls ${d}.` },
+  result: { title: (r, n) => (r >= n ? "The final is over" : `End of round ${r}`), stay: "You are still standing!", fall: "You fall out of the arena", survivors: (a, b) => `${a} of ${b} still standing`, next: "Continue", you: "you" },
+  end: { champion: "Last one standing. You are the champion!", place: (r, n) => `You finish ${nth(r)} of ${n}`, winner: (n) => `${n} wins the tournament`, xp: (n) => `+${n} tournament XP`, noXp: "Survive a round to earn tournament XP.", again: "New fight", spectate: "The tournament goes on without you. Come back to see who wins.", cancelled: "This tournament did not take place.", ranking: "Ranking" },
+  fallen: (r) => `fell in round ${r}`, falls: "falls", others: (n) => `and ${n} more`,
+  pick: { title: "Choose your fighter", text: "This is who other students will see, in the arena and on the leaderboard.", choose: "Take this one", more: "See others", current: "Your current one" },
+  home: { text: "Take on the students of your class. Only one is left standing.", go: "Enter the arena" },
+};

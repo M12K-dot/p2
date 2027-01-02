@@ -1,0 +1,69 @@
+{
+  "id": "recon-concours-admin-ang-en",
+  "locale": "en",
+  "exams": [
+    "EAMAC",
+    "ENAM",
+    "ENS_LETTRES",
+    "ESSTIC",
+    "INJS",
+    "IRIC",
+    "ISSEA"
+  ],
+  "subject": "ANG",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "English grammar essentials",
+      "items": [
+        {
+          "code": "REC.CG.ANG.GRAMMAR",
+          "text": "Tenses, articles, prepositions, modal verbs, conditionals, reported speech.",
+          "topicCodes": [
+            "CG.ANG.GRAMMAR"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading comprehension skills",
+      "items": [
+        {
+          "code": "REC.CG.ANG.READING",
+          "text": "Skimming, scanning, main idea, inference, vocabulary in context, true/false questions.",
+          "topicCodes": [
+            "CG.ANG.READING"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English vocabulary and word formation",
+      "items": [
+        {
+          "code": "REC.CG.ANG.VOCAB",
+          "text": "Prefixes, suffixes, synonyms, antonyms, collocations, phrasal verbs, false friends.",
+          "topicCodes": [
+            "CG.ANG.VOCAB"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Writing: letters and short essays",
+      "items": [
+        {
+          "code": "REC.CG.ANG.WRITING",
+          "text": "Paragraph structure, linking words, formal and informal letters, short essay plan.",
+          "topicCodes": [
+            "CG.ANG.WRITING"
+          ]
+        }
+      ]
+    }
+  ]
+}

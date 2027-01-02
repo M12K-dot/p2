@@ -1,0 +1,41 @@
+{
+  "id": "gce-a-nutrition",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "NUTR",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Food and nutrition (reconstructed, to be checked)",
+      "items": [
+        {
+          "code": "GCE-A.NUT.1",
+          "text": "Nutrients, food tests and energy",
+          "topicCodes": [
+            "GA.NUTR.NUTRIENTS"
+          ]
+        },
+        {
+          "code": "GCE-A.NUT.2",
+          "text": "Malnutrition and food-borne diseases",
+          "topicCodes": [
+            "GA.NUTR.MALNUTRITION"
+          ]
+        },
+        {
+          "code": "GCE-A.NUT.3",
+          "text": "Food processing, water treatment and quality control (HACCP)",
+          "topicCodes": [
+            "GA.NUTR.PROCESSING"
+          ]
+        }
+      ]
+    }
+  ]
+}

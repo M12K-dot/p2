@@ -1,0 +1,56 @@
+{
+  "id": "recon-concours-sci-info",
+  "locale": "fr",
+  "exams": [
+    "COLTECH",
+    "ENSET",
+    "ENSP",
+    "ENSPT",
+    "ENS_SCIENCES",
+    "IUT"
+  ],
+  "subject": "INFO",
+  "level": "Post-BAC (concours)",
+  "sourceIds": [
+    "recon-concours-sci"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Informatique : algorithmique",
+      "items": [
+        {
+          "code": "REC.CS.INFO.ALGO",
+          "text": "Variables, conditions, boucles, trace d'un algorithme.",
+          "topicCodes": [
+            "CS.INFO.ALGO"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Informatique : numération",
+      "items": [
+        {
+          "code": "REC.CS.INFO.NUMERATION",
+          "text": "Binaire, hexadécimal, conversions, bit et octet, capacité d'un codage.",
+          "topicCodes": [
+            "CS.INFO.NUMERATION"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Informatique : réseaux et BD",
+      "items": [
+        {
+          "code": "REC.CS.INFO.RESEAUX_BD",
+          "text": "Réseaux LAN et WAN, adresse IP, DNS, tables, clé primaire, requêtes SQL simples.",
+          "topicCodes": [
+            "CS.INFO.RESEAUX_BD"
+          ]
+        }
+      ]
+    }
+  ]
+}

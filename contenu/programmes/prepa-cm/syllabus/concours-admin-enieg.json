@@ -1,0 +1,48 @@
+{
+  "id": "concours-admin-enieg",
+  "locale": "fr",
+  "exams": [
+    "ENIEG"
+  ],
+  "subject": "CG",
+  "level": "Concours d'entrée ENIEG",
+  "sourceIds": [
+    "concours-admin-kamerpower-enieg"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture, langue et calcul (reconstitué)",
+      "items": [
+        {
+          "code": "CONCOURS-ADMIN.ENIEG.EDUCATION",
+          "text": "Cadre légal, structure, ministères et examens du système éducatif camerounais.",
+          "topicCodes": [
+            "CX.CG.EDUCATION"
+          ]
+        },
+        {
+          "code": "CONCOURS-ADMIN.ENIEG.DICTEE",
+          "text": "Accords (sujet-verbe, participe passé) et homophones grammaticaux.",
+          "topicCodes": [
+            "CX.FR.DICTEE"
+          ]
+        },
+        {
+          "code": "CONCOURS-ADMIN.ENIEG.ENSEMBLES",
+          "text": "Réunion, intersection, complémentaire, cardinaux et diagrammes de Venn.",
+          "topicCodes": [
+            "CX.MATH.ENSEMBLES"
+          ]
+        },
+        {
+          "code": "CONCOURS-ADMIN.ENIEG.PROPORTION",
+          "text": "Proportionnalité, pourcentages, vitesses et échelles.",
+          "topicCodes": [
+            "CX.MATH.PROPORTION"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "recon-concours-sci-svt",
+  "locale": "fr",
+  "exams": [
+    "ENSAI",
+    "FASA"
+  ],
+  "subject": "SVT",
+  "level": "Post-BAC (concours)",
+  "sourceIds": [
+    "recon-concours-sci"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "SVT : biologie appliquée",
+      "items": [
+        {
+          "code": "REC.CS.SVT.AGRO",
+          "text": "Photosynthèse et sol, reproduction des plantes, élevage, indice de consommation, mortalité, taux de ponte.",
+          "topicCodes": [
+            "CS.SVT.AGRO"
+          ]
+        }
+      ]
+    }
+  ]
+}

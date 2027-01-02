@@ -1,0 +1,55 @@
+{
+  "id": "gce-a-english-language",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "ANG",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "English language (reconstructed, to be checked)",
+      "items": [
+        {
+          "code": "GCE-A.ENG.1",
+          "text": "Composition and formal letter writing",
+          "topicCodes": [
+            "GA.ANG.COMPOSITION"
+          ]
+        },
+        {
+          "code": "GCE-A.ENG.2",
+          "text": "Grammar: reported speech, concord and pronouns",
+          "topicCodes": [
+            "GA.ANG.GRAMMAR"
+          ]
+        },
+        {
+          "code": "GCE-A.ENG.3",
+          "text": "Speech work: stress and sounds",
+          "topicCodes": [
+            "GA.ANG.SPEECH"
+          ]
+        },
+        {
+          "code": "GCE-A.ENG.4",
+          "text": "Summary writing",
+          "topicCodes": [
+            "GA.ANG.SUMMARY"
+          ]
+        },
+        {
+          "code": "GCE-A.ENG.5",
+          "text": "Vocabulary and figures of speech",
+          "topicCodes": [
+            "GA.ANG.VOCAB"
+          ]
+        }
+      ]
+    }
+  ]
+}

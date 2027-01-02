@@ -1,0 +1,41 @@
+{
+  "id": "recon-bt-tech",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BT",
+    "PROBATOIRE_TECH"
+  ],
+  "subject": "TECH",
+  "level": "Brevet de technicien (BT)",
+  "sourceIds": [
+    "recon-bt"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Technologie : hydraulique",
+      "items": [
+        {
+          "code": "REC.CX.TECH.HYDRAULIQUE",
+          "text": "Pression, principe de Pascal, force d'un vérin, débit et vitesse.",
+          "topicCodes": [
+            "CX.TECH.HYDRAULIQUE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Technologie : fabrication",
+      "items": [
+        {
+          "code": "REC.CX.TECH.FABRICATION",
+          "text": "Vitesse de coupe, fréquence de rotation, avance et temps d'usinage en tournage et en fraisage.",
+          "topicCodes": [
+            "CX.TECH.FABRICATION"
+          ]
+        }
+      ]
+    }
+  ]
+}

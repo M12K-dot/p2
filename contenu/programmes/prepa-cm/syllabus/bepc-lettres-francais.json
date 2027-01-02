@@ -1,0 +1,54 @@
+{
+  "id": "bepc-lettres-francais",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_3E", "CL_4E"],
+  "subject": "FR",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-lettres-ct-manuels-2024"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Grammaire",
+      "items": [
+        { "code": "BEPC-LET.FR.GR.1", "text": "Identifier la phrase simple et la phrase complexe ; distinguer juxtaposition, coordination et subordination.", "topicCodes": ["FL.FR.PHRASE"] },
+        { "code": "BEPC-LET.FR.GR.2", "text": "Reconnaître et employer les propositions subordonnées relatives, complétives et circonstancielles.", "topicCodes": ["FL.FR.PHRASE"] },
+        { "code": "BEPC-LET.FR.GR.3", "text": "Passer du discours direct au discours indirect et inversement : verbes introducteurs, pronoms, temps et indicateurs de temps et de lieu.", "topicCodes": ["FL.FR.PHRASE"] },
+        { "code": "BEPC-LET.FR.GR.4", "text": "Identifier la nature et la fonction des mots et groupes de mots dans la phrase.", "topicCodes": ["FR.LANGUE"] }
+      ]
+    },
+    {
+      "title": "Conjugaison",
+      "items": [
+        { "code": "BEPC-LET.FR.CJ.1", "text": "Conjuguer les verbes aux temps simples et composés de l'indicatif, du subjonctif, du conditionnel et de l'impératif.", "topicCodes": ["FL.FR.CONJUGAISON"] },
+        { "code": "BEPC-LET.FR.CJ.2", "text": "Appliquer la concordance des temps dans la phrase complexe.", "topicCodes": ["FL.FR.CONJUGAISON"] }
+      ]
+    },
+    {
+      "title": "Orthographe",
+      "items": [
+        { "code": "BEPC-LET.FR.OR.1", "text": "Distinguer les homophones grammaticaux (a/à, et/est, son/sont, ces/ses, ce/se, on/on n', leur/leurs…).", "topicCodes": ["FL.FR.ORTHOGRAPHE"] },
+        { "code": "BEPC-LET.FR.OR.2", "text": "Accorder le verbe avec son sujet, l'adjectif et le participe passé.", "topicCodes": ["FL.FR.ORTHOGRAPHE"] }
+      ]
+    },
+    {
+      "title": "Vocabulaire",
+      "items": [
+        { "code": "BEPC-LET.FR.VO.1", "text": "Utiliser la formation des mots (préfixes, suffixes, familles) et les relations de sens (synonymes, antonymes, champ lexical).", "topicCodes": ["FL.FR.LEXIQUE"] }
+      ]
+    },
+    {
+      "title": "Étude de texte",
+      "items": [
+        { "code": "BEPC-LET.FR.ET.1", "text": "Comprendre un texte : situation d'énonciation, idée générale, idées principales, type de texte.", "topicCodes": ["FL.FR.ETUDE_TEXTE"] },
+        { "code": "BEPC-LET.FR.ET.2", "text": "Répondre à des questions de compréhension en justifiant par le texte ; expliquer un mot en contexte.", "topicCodes": ["FL.FR.ETUDE_TEXTE"] }
+      ]
+    },
+    {
+      "title": "Expression écrite",
+      "items": [
+        { "code": "BEPC-LET.FR.EX.1", "text": "Rédiger un texte argumentatif structuré (introduction, arguments illustrés, conclusion).", "topicCodes": ["FL.FR.EXPRESSION"] },
+        { "code": "BEPC-LET.FR.EX.2", "text": "Rédiger une lettre (familiale, officielle) en respectant ses règles de présentation.", "topicCodes": ["FL.FR.EXPRESSION"] }
+      ]
+    }
+  ]
+}

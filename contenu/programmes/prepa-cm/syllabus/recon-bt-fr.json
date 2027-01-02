@@ -1,0 +1,40 @@
+{
+  "id": "recon-bt-fr",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BT"
+  ],
+  "subject": "FR",
+  "level": "Brevet de technicien (BT)",
+  "sourceIds": [
+    "recon-bt"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Français : compte rendu et rapport",
+      "items": [
+        {
+          "code": "REC.CX.FR.BT_RAPPORT",
+          "text": "Structure du compte rendu de réunion et du rapport technique, qualités de style.",
+          "topicCodes": [
+            "CX.FR.BT_RAPPORT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Français : résumé et discussion",
+      "items": [
+        {
+          "code": "REC.CX.FR.BT_RESUME",
+          "text": "Résumé de texte au quart ou au tiers, marge de tolérance, discussion argumentée.",
+          "topicCodes": [
+            "CX.FR.BT_RESUME"
+          ]
+        }
+      ]
+    }
+  ]
+}

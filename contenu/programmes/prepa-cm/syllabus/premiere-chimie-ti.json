@@ -1,0 +1,35 @@
+{
+  "id": "premiere-chimie-ti",
+  "locale": "fr",
+  "exams": [
+    "CL_1ERE",
+    "PROBATOIRE_TI"
+  ],
+  "subject": "CHI",
+  "level": "Première TI",
+  "sourceIds": [
+    "tech-minesec-offre-formation"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Chimie, séries industrielles TI (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL1.CHITI.1",
+          "text": "Piles, électrolyse et corrosion : couples redox, fonctionnement d'une pile, électrolyse, protection contre la corrosion.",
+          "topicCodes": [
+            "FX.CHI.TI_ELECTROCHIMIE"
+          ]
+        },
+        {
+          "code": "CL1.CHITI.2",
+          "text": "Hydrocarbures et polymères : alcanes, alcènes, polymérisation, matières plastiques.",
+          "topicCodes": [
+            "FX.CHI.TI_ORGANIQUE"
+          ]
+        }
+      ]
+    }
+  ]
+}

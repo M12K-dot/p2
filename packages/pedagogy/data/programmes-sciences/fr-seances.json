@@ -1,0 +1,3609 @@
+{
+  "source": "https://sujetexa.com/wp-content/uploads/2022/08/PCT-Fiches-progressions-harmo.-2021-2022.pdf",
+  "classes": [
+    {
+      "level": "QUATRIEME",
+      "subject": "PCT",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "La matière : ses propriétés et ses transformations",
+          "lessons": [
+            {
+              "title": "Quelques propriétés caractéristiques de la matière",
+              "sessions": [
+                "Température de changement d'état",
+                "Conductibilité électrique, dureté et magnétisme"
+              ]
+            },
+            {
+              "title": "Les aimants, le champ magnétique terrestre",
+              "sessions": [
+                "Les pôles d'un aimant et champ magnétique terrestre",
+                "Quelques usages techniques des aimants permanents et des électroaimants",
+                "Utilisation d'une boussole"
+              ]
+            },
+            {
+              "title": "Notion de réaction chimique",
+              "sessions": [
+                "Transformations chimiques",
+                "Corps purs simples et corps purs composés"
+              ]
+            },
+            {
+              "title": "Notion d'élément chimique",
+              "sessions": [
+                "Élément chimique et tableau périodique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Projet et éléments d'ingénierie",
+          "lessons": [
+            {
+              "title": "Dessin technique",
+              "sessions": [
+                "Généralités sur le dessin technique",
+                "Représentation en perspective cavalière",
+                "La représentation en projection orthogonale",
+                "Cotation"
+              ]
+            },
+            {
+              "title": "Projet technique",
+              "sessions": [
+                "Éléments généraux d'un projet",
+                "Démarche de planification d'un projet",
+                "Réalisation d'un projet technique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Actions mécaniques et énergie électrique",
+          "lessons": [
+            {
+              "title": "Types de circuits électriques en courant continu",
+              "sessions": [
+                "Quelques éléments d'un circuit électrique",
+                "Types de circuits"
+              ]
+            },
+            {
+              "title": "Intensité d'un courant à travers un circuit fermé",
+              "sessions": [
+                "Unité, sens conventionnel, mesure du courant électrique",
+                "Lois de l'intensité du courant"
+              ]
+            },
+            {
+              "title": "Tension électrique",
+              "sessions": [
+                "Unité, appareil de mesure des tensions électriques",
+                "Lois des tensions électriques"
+              ]
+            },
+            {
+              "title": "Résistance d'une portion de circuit électrique",
+              "sessions": [
+                "Unité, appareil de mesure et loi d'Ohm d'un résistor"
+              ]
+            },
+            {
+              "title": "Le poids d'un corps",
+              "sessions": [
+                "Définition, caractéristiques, mesure et unité du poids d'un corps",
+                "Relation entre le poids d'un corps et sa masse"
+              ]
+            },
+            {
+              "title": "La poussée d'Archimède",
+              "sessions": [
+                "Mise en évidence et définition de la poussée d'Archimède",
+                "Caractéristiques et énoncé du théorème d'Archimède"
+              ]
+            },
+            {
+              "title": "Principe des actions réciproques",
+              "sessions": [
+                "Interprétation d'une interaction en termes de forces",
+                "Principe des actions réciproques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Chimie et protection de l'environnement",
+          "lessons": [
+            {
+              "title": "Chimie dans la vie",
+              "sessions": [
+                "La vie courante et domaine d'application"
+              ]
+            },
+            {
+              "title": "Les engrais",
+              "sessions": [
+                "Définition, formule, éléments fertilisants et leurs rôles"
+              ]
+            },
+            {
+              "title": "Inconvénients liés à l'utilisation des produits chimiques",
+              "sessions": [
+                "Pollution de l'air",
+                "Pollution de l'eau",
+                "Pollution du sol"
+              ]
+            },
+            {
+              "title": "Lutte contre la pollution",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Repérage de la température",
+              "sessions": []
+            },
+            {
+              "title": "Identification des pôles d'un aimant",
+              "sessions": []
+            },
+            {
+              "title": "Utilisation d'une boussole",
+              "sessions": []
+            },
+            {
+              "title": "Fabrication des modèles moléculaires",
+              "sessions": []
+            },
+            {
+              "title": "Identification du CO2 et du SO2",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de l'intensité du courant",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la tension électrique aux bornes d'un dipôle",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la résistance électrique",
+              "sessions": []
+            },
+            {
+              "title": "Mesure du poids à l'aide d'un dynamomètre",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de l'intensité de la poussée d'Archimède",
+              "sessions": []
+            },
+            {
+              "title": "Sensibilisation (spot, dépliant, caricature, …) contre la pollution",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "TROISIEME",
+      "subject": "PCT",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "La matière : ses propriétés et ses transformations",
+          "lessons": [
+            {
+              "title": "Les constituants de la matière",
+              "sessions": [
+                "Atome",
+                "Molécules et ions"
+              ]
+            },
+            {
+              "title": "Classification des éléments",
+              "sessions": [
+                "Tableau de classification de Mendeleïev"
+              ]
+            },
+            {
+              "title": "La mole",
+              "sessions": []
+            },
+            {
+              "title": "Notion de réaction chimique",
+              "sessions": [
+                "Réactions chimiques"
+              ]
+            },
+            {
+              "title": "Électrolyse et synthèse de l'eau",
+              "sessions": []
+            },
+            {
+              "title": "Généralités sur les solutions aqueuses",
+              "sessions": []
+            },
+            {
+              "title": "Notion de concentration molaire",
+              "sessions": []
+            },
+            {
+              "title": "Notion de pH",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Action mécanique et énergie électrique",
+          "lessons": [
+            {
+              "title": "Les machines simples",
+              "sessions": [
+                "Généralités sur les machines simples",
+                "Poulie simple",
+                "Palan",
+                "Levier"
+              ]
+            },
+            {
+              "title": "Production du courant alternatif",
+              "sessions": [
+                "Modes de production et transport de l'énergie électrique",
+                "Caractéristiques d'une tension alternative"
+              ]
+            },
+            {
+              "title": "Électricité domestique",
+              "sessions": [
+                "Énergie et puissance électrique",
+                "Adaptateur secteur"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Chimie et protection de l'environnement",
+          "lessons": [
+            {
+              "title": "Pétroles et gaz naturels",
+              "sessions": [
+                "Le pétrole brut, son raffinage",
+                "Utilisation des produits pétroliers et sa pollution",
+                "Les gaz naturels"
+              ]
+            },
+            {
+              "title": "Matières plastiques, définitions et tests d'identification",
+              "sessions": []
+            },
+            {
+              "title": "Utilisation des matières plastiques",
+              "sessions": [
+                "Utilisation et gestion des matières plastiques",
+                "Réglementation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Réalisation d'un projet technique et production d'objet technique",
+          "lessons": [
+            {
+              "title": "Lecture d'un dessin technique",
+              "sessions": []
+            },
+            {
+              "title": "La coupe simple",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Projet et éléments d'ingénierie",
+          "lessons": [
+            {
+              "title": "Généralités sur la transmission du mouvement de rotation",
+              "sessions": []
+            },
+            {
+              "title": "Système poulie-courroie",
+              "sessions": []
+            },
+            {
+              "title": "Engrenages – série d'engrenages – train d'engrenage",
+              "sessions": []
+            },
+            {
+              "title": "Description et classification des moteurs à combustion interne",
+              "sessions": []
+            },
+            {
+              "title": "Principe de fonctionnement des moteurs à quatre et à deux temps",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristiques mécaniques des moteurs",
+              "sessions": []
+            },
+            {
+              "title": "Étude de faisabilité d'un projet de production d'un moteur électrique",
+              "sessions": []
+            },
+            {
+              "title": "Étude théorique et technique d'un moteur électrique",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Réalisation et installation électrique domestique",
+          "lessons": [
+            {
+              "title": "Étude de faisabilité d'un projet d'une installation électrique domestique",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Fabrication des modèles moléculaires",
+              "sessions": []
+            },
+            {
+              "title": "Réaction entre le fer et le soufre",
+              "sessions": []
+            },
+            {
+              "title": "Dissolution de certains composés ioniques dans l'eau (Ca(OH)2, NaCl)",
+              "sessions": []
+            },
+            {
+              "title": "Identification des ions Ca2+, Cl-, SO42-, Na+, K+, H3O+, HO-",
+              "sessions": []
+            },
+            {
+              "title": "Mesure du pH de quelques solutions (eau, hydroxyde de sodium, vinaigre, jus de citron, eau savonneuse, vin de palme)",
+              "sessions": []
+            },
+            {
+              "title": "Identification de certains produits issus de la combustion d'une mèche imbibée de pétrole lampant",
+              "sessions": []
+            },
+            {
+              "title": "Test d'identification de quelques matières plastiques PE, PP, PS et PVC",
+              "sessions": []
+            },
+            {
+              "title": "Réalisation d'une installation allumage simple SA",
+              "sessions": []
+            },
+            {
+              "title": "Réalisation d'une installation va-et-vient",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "EST_3_4",
+      "subject": "PCT",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "3e année EST – La matière : ses propriétés et ses transformations",
+          "lessons": [
+            {
+              "title": "Le chlorure de sodium",
+              "sessions": [
+                "Composition du chlorure de sodium",
+                "Électrolyse du chlorure de sodium en solution aqueuse"
+              ]
+            },
+            {
+              "title": "Test d'identification des ions",
+              "sessions": [
+                "Test d'identification des anions",
+                "Test d'identification des cations"
+              ]
+            },
+            {
+              "title": "Acides forts et bases fortes",
+              "sessions": [
+                "Action des acides forts sur les métaux",
+                "Notion de pH",
+                "Réaction acidobasique : cas de NaOH et HCl"
+              ]
+            },
+            {
+              "title": "Oxydoréduction",
+              "sessions": [
+                "Généralisation de la notion de réaction d'oxydoréduction",
+                "Étude de quelques réactions rédox",
+                "Applications de l'oxydoréduction : étude qualitative des piles et des accumulateurs",
+                "Applications de l'oxydoréduction : électrolyse en solution aqueuse",
+                "Applications de l'oxydoréduction : corrosion et protection des métaux",
+                "Applications de l'oxydoréduction : les détergents"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "3e année EST – L'énergie",
+          "lessons": [
+            {
+              "title": "Caractère relatif du mouvement",
+              "sessions": [
+                "Relativité du mouvement",
+                "Les paramètres cinématiques"
+              ]
+            },
+            {
+              "title": "Étude de quelques mouvements",
+              "sessions": [
+                "La trajectoire d'un mobile",
+                "Mouvement rectiligne uniforme",
+                "Mouvement rectiligne uniformément varié",
+                "Mouvement circulaire uniforme"
+              ]
+            },
+            {
+              "title": "Statique des solides",
+              "sessions": [
+                "Équilibre d'un solide soumis à plusieurs forces coplanaires",
+                "Équilibre d'un solide mobile autour d'un axe fixe",
+                "Moment d'une force : définition et unité"
+              ]
+            },
+            {
+              "title": "Statique des liquides et des gaz",
+              "sessions": [
+                "Propriétés physiques des liquides et des gaz",
+                "Principe fondamental de l'hydrostatique"
+              ]
+            },
+            {
+              "title": "Champ électrique et magnétique",
+              "sessions": [
+                "Champ et forces électriques",
+                "Champ et forces magnétiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "3e année EST – Chimie et protection de l'environnement",
+          "lessons": [
+            {
+              "title": "Les produits chimiques",
+              "sessions": []
+            },
+            {
+              "title": "Les engrais",
+              "sessions": []
+            },
+            {
+              "title": "Inconvénients liés à l'utilisation des produits chimiques : la pollution",
+              "sessions": [
+                "Lutte contre la pollution de l'air",
+                "Lutte contre la pollution des sols"
+              ]
+            },
+            {
+              "title": "Lutte contre la pollution des eaux",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "4e année EST – La matière : ses propriétés et ses transformations",
+          "lessons": [
+            {
+              "title": "Les alcanes",
+              "sessions": [
+                "Formule générale et nomenclature des alcanes",
+                "Les principales réactions sur les alcanes et préparation du méthane"
+              ]
+            },
+            {
+              "title": "Les alcènes et les alcynes",
+              "sessions": [
+                "Formules générales et nomenclature des alcènes et des alcynes linéaires",
+                "Les principales réactions sur les alcènes et alcynes",
+                "Préparation de l'acétylène au laboratoire et principe de fonctionnement du chalumeau oxyacétylénique"
+              ]
+            },
+            {
+              "title": "La métallurgie",
+              "sessions": [
+                "Méthodes générales d'élaboration d'un métal. Cas du fer et de l'aluminium"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "4e année EST – Énergie",
+          "lessons": [
+            {
+              "title": "Étude d'un dipôle générateur",
+              "sessions": [
+                "Généralités et types d'associations de générateurs"
+              ]
+            },
+            {
+              "title": "Quelques composants électroniques usuels",
+              "sessions": [
+                "Étude des résistors",
+                "Étude des diodes"
+              ]
+            },
+            {
+              "title": "Loi de réseaux",
+              "sessions": [
+                "Énoncé de quelques lois et étude de la caractéristique intensité-tension de quelques dipôles",
+                "Bilan énergétique aux bornes d'un générateur ou d'un récepteur"
+              ]
+            },
+            {
+              "title": "Le courant alternatif",
+              "sessions": [
+                "Tension et intensité en courant alternatif monophasé",
+                "Électricité domestique monophasé",
+                "Électricité domestique triphasé"
+              ]
+            },
+            {
+              "title": "Dynamique",
+              "sessions": [
+                "La R.F.D. en translation",
+                "La R.F.D. en rotation"
+              ]
+            },
+            {
+              "title": "Énergie mécanique",
+              "sessions": [
+                "Énergie potentielle",
+                "Énergie cinétique",
+                "Conservation de l'énergie mécanique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "4e année EST – Chimie et protection de l'environnement",
+          "lessons": [
+            {
+              "title": "Les pétroles",
+              "sessions": [
+                "Composition chimique et traitement du pétrole",
+                "Les principales utilisations des produits pétroliers",
+                "Pollution liée à l'utilisation des produits pétroliers"
+              ]
+            },
+            {
+              "title": "Les matières plastiques",
+              "sessions": [
+                "Définition et identification des matières plastiques",
+                "Utilisation et recyclage des matières plastiques"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "PREMIERE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "E"
+      ],
+      "modules": [
+        {
+          "title": "Mesures des grandeurs physiques et chimiques",
+          "lessons": [
+            {
+              "title": "Mesure des grandeurs physiques et chimiques",
+              "sessions": [
+                "Mesures des grandeurs physiques et chimiques du programme d'étude",
+                "Notion d'incertitude sur la mesure"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mise en œuvre des modèles pour expliquer un phénomène, une situation",
+          "lessons": [
+            {
+              "title": "Modélisation d'un phénomène",
+              "sessions": [
+                "Notion de modèle",
+                "Exemples de modèles utilisés en sciences physiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse des situations d'utilisation de machine simple",
+          "lessons": [
+            {
+              "title": "Travail d'une force",
+              "sessions": [
+                "Travail d'une force constante",
+                "Travail de la tension d'un ressort à réponse linéaire",
+                "Travail d'un couple de forces à moment constant"
+              ]
+            },
+            {
+              "title": "Puissance d'une force",
+              "sessions": [
+                "Puissance d'une force constante",
+                "Puissance d'un couple de forces de moment constant"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'une situation de choc",
+          "lessons": [
+            {
+              "title": "Énergie cinétique",
+              "sessions": [
+                "Notion d'énergie cinétique",
+                "Théorème de l'énergie cinétique"
+              ]
+            },
+            {
+              "title": "Conservation de l'énergie cinétique",
+              "sessions": [
+                "Notion de chocs",
+                "Expressions des vitesses après les chocs"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation de conservation d'énergie au cours du mouvement",
+          "lessons": [
+            {
+              "title": "Principe de conservation de l'énergie mécanique",
+              "sessions": [
+                "Notion d'énergie potentielle",
+                "Notion d'énergie mécanique",
+                "Conservation de l'énergie mécanique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mode de transfert de chaleur",
+          "lessons": [
+            {
+              "title": "Notion de chaleur",
+              "sessions": []
+            },
+            {
+              "title": "Mode de propagation de la chaleur",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Principe des échanges de chaleur",
+          "lessons": [
+            {
+              "title": "Calorimètre",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la quantité de chaleur",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Analyse de l'image donnée d'un objet par une lentille mince ou un système de telles lentilles",
+          "lessons": [
+            {
+              "title": "Les lentilles",
+              "sessions": [
+                "Notion de lentille mince",
+                "Caractéristiques d'une lentille mince",
+                "Distance focale et vergence des lentilles minces",
+                "Construction de l'image de l'objet à travers les lentilles minces",
+                "Relation de conjugaison"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévision de la correction à apporter à un œil en fonction du contexte",
+          "lessons": [
+            {
+              "title": "Fonctionnement optique de l'œil",
+              "sessions": [
+                "L'œil humain",
+                "L'œil réduit",
+                "Défauts d'accommodation de l'œil"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Choix, description et utilisation d'un instrument d'optique comportant des lentilles minces",
+          "lessons": [
+            {
+              "title": "Le microscope",
+              "sessions": [
+                "La loupe",
+                "Description",
+                "Principe de fonctionnement"
+              ]
+            },
+            {
+              "title": "La lunette astronomique et télescope de Newton",
+              "sessions": [
+                "Description",
+                "Principe de fonctionnement"
+              ]
+            },
+            {
+              "title": "Caractéristiques d'un instrument optique",
+              "sessions": [
+                "Puissance",
+                "Grossissement"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Classification des différentes sources de lumière",
+          "lessons": [
+            {
+              "title": "Spectre lumineux",
+              "sessions": [
+                "Spectre d'absorption et d'émission",
+                "Spectre de la lumière blanche",
+                "Domaines des ondes électromagnétiques",
+                "Couleurs des corps chauds (loi de Wien)"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Extraction et interprétation des messages contenus dans une lumière",
+          "lessons": [
+            {
+              "title": "Interaction lumière-matière",
+              "sessions": [
+                "Émission, absorption, diffusion",
+                "Énergie d'un photon"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Modélisation du fonctionnement d'un appareil électrique ou électronique",
+          "lessons": [
+            {
+              "title": "Générateur électrique",
+              "sessions": [
+                "Définition et schéma normalisé d'un générateur",
+                "Caractéristiques des dipôles générateurs",
+                "Association des générateurs"
+              ]
+            },
+            {
+              "title": "Récepteur",
+              "sessions": [
+                "Définition et schéma normalisé d'un récepteur",
+                "Caractéristiques des dipôles récepteurs"
+              ]
+            },
+            {
+              "title": "Point de fonctionnement d'un circuit électrique ou électronique",
+              "sessions": [
+                "Exploitation de la caractéristique d'un résistor",
+                "Exploitation de la caractéristique d'une diode",
+                "Exploitation de la caractéristique d'un transistor"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation des conversions d'énergie dans un circuit électrique ou électronique",
+          "lessons": [
+            {
+              "title": "Le flux magnétique",
+              "sessions": [
+                "Le champ magnétique",
+                "Le flux magnétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Phénomène d'induction électromagnétique",
+          "lessons": [
+            {
+              "title": "Induction électromagnétique",
+              "sessions": []
+            },
+            {
+              "title": "Phénomène d'autoinduction",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Fonctionnement des générateurs électromagnétiques",
+          "lessons": [
+            {
+              "title": "Dispositif pouvant produire un courant alternatif",
+              "sessions": []
+            },
+            {
+              "title": "Principe de fonctionnement d'un alternateur",
+              "sessions": []
+            },
+            {
+              "title": "Exemples d'alternateurs",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Estimation du bilan de l'énergie électrique ou de puissance électrique d'une portion de circuit",
+          "lessons": [
+            {
+              "title": "Énergie et puissance électrique",
+              "sessions": [
+                "Puissance électrique",
+                "Énergie électrique",
+                "Loi de Joule"
+              ]
+            },
+            {
+              "title": "Bilan énergétique et rendement d'un générateur",
+              "sessions": [
+                "Rendement d'une chaîne énergétique"
+              ]
+            },
+            {
+              "title": "Bilan énergétique et rendement d'un récepteur",
+              "sessions": [
+                "Rendement d'une chaîne énergétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Détermination de la vergence d'une lentille",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la f.é.m. d'un générateur et d'une association de générateurs",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'un générateur",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'un récepteur",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "PREMIERE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "D",
+        "TI"
+      ],
+      "modules": [
+        {
+          "title": "Mesures des grandeurs physiques et chimiques",
+          "lessons": [
+            {
+              "title": "Mesure des grandeurs physiques et chimiques",
+              "sessions": [
+                "Mesures des grandeurs physiques et chimiques du programme d'étude",
+                "Notion d'incertitude sur la mesure"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mise en œuvre des modèles pour expliquer un phénomène, une situation",
+          "lessons": [
+            {
+              "title": "Modélisation d'un phénomène",
+              "sessions": [
+                "Notion de modèle",
+                "Exemples de modèles utilisés en sciences physiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse des situations d'utilisation de machine simple",
+          "lessons": [
+            {
+              "title": "Travail d'une force",
+              "sessions": [
+                "Travail d'une force constante",
+                "Travail de la tension d'un ressort à réponse linéaire",
+                "Travail d'un couple de forces à moment constant"
+              ]
+            },
+            {
+              "title": "Puissance d'une force",
+              "sessions": [
+                "Puissance d'une force constante",
+                "Puissance d'un couple de forces de moment constant"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'une situation de choc",
+          "lessons": [
+            {
+              "title": "Énergie cinétique",
+              "sessions": [
+                "Notion d'énergie cinétique",
+                "Théorème de l'énergie cinétique",
+                "Conservation de l'énergie cinétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation de conservation d'énergie au cours du mouvement",
+          "lessons": [
+            {
+              "title": "Énergie mécanique",
+              "sessions": [
+                "Notion d'énergie potentielle",
+                "Notion d'énergie mécanique",
+                "Conservation de l'énergie mécanique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mode de transfert de la chaleur",
+          "lessons": [
+            {
+              "title": "Calorimètre",
+              "sessions": [
+                "Notion de chaleur",
+                "Mode de propagation de la chaleur",
+                "Mesure de la quantité de chaleur"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de l'image donnée d'un objet par une lentille mince ou un système de telles lentilles",
+          "lessons": [
+            {
+              "title": "Les lentilles",
+              "sessions": [
+                "Notion de lentille mince",
+                "Caractéristiques d'une lentille mince",
+                "Distance focale et vergence des lentilles minces",
+                "Construction de l'image de l'objet à travers les lentilles minces",
+                "Relation de conjugaison"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévision de la correction à apporter à un œil en fonction du contexte",
+          "lessons": [
+            {
+              "title": "Fonctionnement optique de l'œil",
+              "sessions": [
+                "L'œil humain",
+                "L'œil réduit",
+                "Défauts d'accommodation de l'œil"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Choix, description et utilisation d'un instrument d'optique comportant des lentilles minces",
+          "lessons": [
+            {
+              "title": "Le microscope",
+              "sessions": [
+                "La loupe",
+                "Description",
+                "Principe de fonctionnement",
+                "Puissance",
+                "Grossissement"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Classification des différentes sources de lumière",
+          "lessons": [
+            {
+              "title": "Spectre lumineux",
+              "sessions": [
+                "Spectre d'absorption et d'émission",
+                "Spectre de la lumière blanche",
+                "Domaines des ondes électromagnétiques",
+                "Couleurs des corps chauds (loi de Wien)"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Extraction et interprétation des messages contenus dans une lumière",
+          "lessons": [
+            {
+              "title": "Interaction lumière-matière",
+              "sessions": [
+                "Émission, absorption, diffusion",
+                "Énergie d'un photon"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Modélisation du fonctionnement d'un appareil électrique ou électronique",
+          "lessons": [
+            {
+              "title": "Générateur électrique",
+              "sessions": [
+                "Définition et schéma normalisé d'un générateur",
+                "Caractéristiques des dipôles générateurs",
+                "Association des générateurs"
+              ]
+            },
+            {
+              "title": "Récepteur",
+              "sessions": [
+                "Définition et schéma normalisé d'un récepteur",
+                "Caractéristiques des dipôles récepteurs"
+              ]
+            },
+            {
+              "title": "Point de fonctionnement d'un circuit électrique ou électronique",
+              "sessions": [
+                "Définition",
+                "Détermination",
+                "Loi de Pouillet",
+                "Graphiquement (exploitation de la caractéristique d'un résistor, d'une diode et d'un transistor)"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation des conversions d'énergie dans un circuit électrique ou électronique",
+          "lessons": [
+            {
+              "title": "Le flux magnétique",
+              "sessions": [
+                "Le champ magnétique",
+                "Le flux magnétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Phénomène d'induction électromagnétique",
+          "lessons": [
+            {
+              "title": "Induction électromagnétique",
+              "sessions": []
+            },
+            {
+              "title": "Phénomène d'autoinduction",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Fonctionnement des générateurs électromagnétiques",
+          "lessons": [
+            {
+              "title": "Dispositif pouvant produire un courant alternatif",
+              "sessions": []
+            },
+            {
+              "title": "Principe de fonctionnement d'un alternateur",
+              "sessions": []
+            },
+            {
+              "title": "Exemples d'alternateurs",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Estimation du bilan de l'énergie électrique ou de puissance électrique d'une portion de circuit",
+          "lessons": [
+            {
+              "title": "Énergie et puissance électrique",
+              "sessions": [
+                "Puissance électrique",
+                "Énergie électrique",
+                "Loi de Joule"
+              ]
+            },
+            {
+              "title": "Bilan énergétique et rendement d'un générateur",
+              "sessions": [
+                "Rendement d'une chaîne énergétique"
+              ]
+            },
+            {
+              "title": "Bilan énergétique et rendement d'un récepteur",
+              "sessions": [
+                "Rendement d'une chaîne énergétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Détermination de la vergence d'une lentille",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la f.é.m. d'un générateur et d'une association de générateurs",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'un générateur",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'un récepteur",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "PREMIERE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "C"
+      ],
+      "modules": [
+        {
+          "title": "Mesures des grandeurs physiques et chimiques",
+          "lessons": [
+            {
+              "title": "Mesure des grandeurs physiques et chimiques",
+              "sessions": [
+                "Mesures des grandeurs physiques et chimiques du programme d'étude",
+                "Notion d'incertitude sur la mesure"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mise en œuvre des modèles pour expliquer un phénomène, une situation",
+          "lessons": [
+            {
+              "title": "Modélisation d'un phénomène",
+              "sessions": [
+                "Notion de modèle",
+                "Exemples de modèles utilisés en sciences physiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse des situations d'utilisation de machine simple",
+          "lessons": [
+            {
+              "title": "Travail d'une force",
+              "sessions": [
+                "Travail d'une force constante",
+                "Travail de la tension d'un ressort à réponse linéaire",
+                "Travail d'un couple de forces à moment constant"
+              ]
+            },
+            {
+              "title": "Puissance d'une force",
+              "sessions": [
+                "Puissance d'une force constante",
+                "Puissance d'un couple de forces de moment constant"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'une situation de choc",
+          "lessons": [
+            {
+              "title": "Énergie cinétique",
+              "sessions": [
+                "Notion d'énergie cinétique",
+                "Théorème de l'énergie cinétique"
+              ]
+            },
+            {
+              "title": "Conservation de l'énergie cinétique",
+              "sessions": [
+                "Notion de chocs",
+                "Expressions des vitesses après les chocs"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation de conservation d'énergie au cours du mouvement",
+          "lessons": [
+            {
+              "title": "Principe de conservation de l'énergie mécanique",
+              "sessions": [
+                "Notion d'énergie potentielle",
+                "Notion d'énergie mécanique",
+                "Conservation de l'énergie mécanique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mode de transfert de chaleur",
+          "lessons": [
+            {
+              "title": "Notion de chaleur",
+              "sessions": []
+            },
+            {
+              "title": "Mode de propagation de la chaleur",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Principe des échanges de chaleur",
+          "lessons": [
+            {
+              "title": "Calorimètre",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la quantité de chaleur",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Analyse de l'image donnée d'un objet par une lentille mince ou un système de telles lentilles",
+          "lessons": [
+            {
+              "title": "Les lentilles",
+              "sessions": [
+                "Notion de lentille mince",
+                "Caractéristiques d'une lentille mince",
+                "Distance focale et vergence des lentilles minces",
+                "Construction de l'image de l'objet à travers les lentilles minces",
+                "Relation de conjugaison"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévision de la correction à apporter à un œil en fonction du contexte",
+          "lessons": [
+            {
+              "title": "Fonctionnement optique de l'œil",
+              "sessions": [
+                "L'œil humain",
+                "L'œil réduit",
+                "Défauts d'accommodation de l'œil"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Choix, description et utilisation d'un instrument d'optique comportant des lentilles minces",
+          "lessons": [
+            {
+              "title": "Le microscope",
+              "sessions": [
+                "La loupe",
+                "Description",
+                "Principe de fonctionnement"
+              ]
+            },
+            {
+              "title": "La lunette astronomique et télescope de Newton",
+              "sessions": [
+                "Description",
+                "Principe de fonctionnement"
+              ]
+            },
+            {
+              "title": "Caractéristiques d'un instrument optique",
+              "sessions": [
+                "Puissance",
+                "Grossissement"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Classification des différentes sources de lumière",
+          "lessons": [
+            {
+              "title": "Spectre lumineux",
+              "sessions": [
+                "Spectre d'absorption et d'émission",
+                "Spectre de la lumière blanche",
+                "Domaines des ondes électromagnétiques",
+                "Couleurs des corps chauds (loi de Wien)"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Extraction et interprétation des messages contenus dans une lumière",
+          "lessons": [
+            {
+              "title": "Interaction lumière-matière",
+              "sessions": [
+                "Émission, absorption, diffusion",
+                "Énergie d'un photon"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Modélisation du fonctionnement d'un appareil électrique ou électronique",
+          "lessons": [
+            {
+              "title": "Générateur électrique",
+              "sessions": [
+                "Définition et schéma normalisé d'un générateur",
+                "Caractéristiques des dipôles générateurs",
+                "Association des générateurs"
+              ]
+            },
+            {
+              "title": "Récepteur",
+              "sessions": [
+                "Définition et schéma normalisé d'un récepteur",
+                "Caractéristiques des dipôles récepteurs"
+              ]
+            },
+            {
+              "title": "Point de fonctionnement d'un circuit électrique ou électronique",
+              "sessions": [
+                "Exploitation de la caractéristique d'un résistor",
+                "Exploitation de la caractéristique d'une diode",
+                "Exploitation de la caractéristique d'un transistor"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation des conversions d'énergie dans un circuit électrique ou électronique",
+          "lessons": [
+            {
+              "title": "Le flux magnétique",
+              "sessions": [
+                "Le champ magnétique",
+                "Le flux magnétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Phénomène d'induction électromagnétique",
+          "lessons": [
+            {
+              "title": "Induction électromagnétique",
+              "sessions": []
+            },
+            {
+              "title": "Phénomène d'autoinduction",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Fonctionnement des générateurs électromagnétiques",
+          "lessons": [
+            {
+              "title": "Dispositif pouvant produire un courant alternatif",
+              "sessions": []
+            },
+            {
+              "title": "Principe de fonctionnement d'un alternateur",
+              "sessions": []
+            },
+            {
+              "title": "Exemples d'alternateurs",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Estimation du bilan de l'énergie électrique ou de puissance électrique d'une portion de circuit",
+          "lessons": [
+            {
+              "title": "Énergie et puissance électrique",
+              "sessions": [
+                "Puissance électrique",
+                "Énergie électrique",
+                "Loi de Joule"
+              ]
+            },
+            {
+              "title": "Bilan énergétique et rendement d'un générateur",
+              "sessions": [
+                "Rendement d'une chaîne énergétique"
+              ]
+            },
+            {
+              "title": "Bilan énergétique et rendement d'un récepteur",
+              "sessions": [
+                "Rendement d'une chaîne énergétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Détermination de la vergence d'une lentille",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la f.é.m. d'un générateur et d'une association de générateurs",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'un générateur",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'un récepteur",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "TERMINALE",
+      "subject": "CHEMISTRY",
+      "tracks": [
+        "C",
+        "D",
+        "E"
+      ],
+      "modules": [
+        {
+          "title": "Réactivité et synthèse des composés oxygénés",
+          "lessons": [
+            {
+              "title": "Propriétés chimiques des alcools",
+              "sessions": [
+                "Réaction avec le sodium",
+                "Déshydratation (inter et intra moléculaire)",
+                "Oxydation (combustion et oxydation ménagée)",
+                "Estérification (définition, caractéristiques)",
+                "Préparation des alcools (par hydratation d'un alcène, par fermentation)"
+              ]
+            },
+            {
+              "title": "Les acides carboxyliques",
+              "sessions": [
+                "Structure-nomenclature et propriétés physiques",
+                "Propriétés chimiques : propriétés acides ; formation des chlorures d'acyles, d'anhydrides, estérification",
+                "Propriétés chimiques : formation des amides ; réaction de polycondensation et de saponification"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Réactivité et synthèse des composés azotés",
+          "lessons": [
+            {
+              "title": "Les amines",
+              "sessions": [
+                "Généralités et propriétés physiques des amines",
+                "Propriétés chimiques des amines"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Synthèse des polypeptides",
+          "lessons": [
+            {
+              "title": "Les acides α-aminés",
+              "sessions": [
+                "Généralités et propriétés chimiques",
+                "Synthèse des polypeptides"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Représentation structurale et spatiale des isomères",
+          "lessons": [
+            {
+              "title": "Stéréochimie",
+              "sessions": [
+                "Isomérie de constitution et stéréo-isomérie"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Étude des réactions lentes",
+          "lessons": [
+            {
+              "title": "Notion de cinétique chimique",
+              "sessions": [
+                "Évolution des systèmes chimiques et étude des vitesses de disparition et de formation",
+                "Facteurs cinétiques ; application estérification et hydrolyse"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Structure et propriétés des acides et bases autour de nous",
+          "lessons": [
+            {
+              "title": "Généralités sur les acides et bases en solution aqueuse",
+              "sessions": [
+                "La molécule d'eau : structure et pouvoir solvant",
+                "Autoprotolyse de l'eau, produit ionique",
+                "pH des solutions neutres, acides et basiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Équilibres acido-basiques",
+          "lessons": [
+            {
+              "title": "Force d'un acide et d'une base. Notion de couple acide/base",
+              "sessions": [
+                "pH et concentration d'une solution d'hydroxyde de sodium. Notion de base forte",
+                "pH et concentration d'une solution d'acide chlorhydrique. Notion d'acide fort",
+                "Étude d'un acide faible : acide éthanoïque",
+                "Étude d'une base faible : éthanoate de sodium",
+                "Étude de l'équilibre d'ionisation",
+                "Notion de couple acide/base. Exemples",
+                "Constante d'équilibre des réactions acide/base ; constante d'acidité Ka, constante de basicité Kb",
+                "Relation entre pH et pKa. Classification des couples acide/base. Domaine de prédominance des formes acide et basique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Dosages acido-basiques",
+          "lessons": [
+            {
+              "title": "Réactions acide-base. Application aux dosages",
+              "sessions": [
+                "Réaction entre un acide fort et une base forte (centrée sur une courbe)",
+                "Réaction entre un acide faible et une base forte (centrée sur une courbe)",
+                "Réaction entre un acide fort et une base faible (centrée sur une courbe)",
+                "Solutions tampons"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Oxydation ménagée des alcools",
+              "sessions": []
+            },
+            {
+              "title": "Synthèse de l'éthanol",
+              "sessions": []
+            },
+            {
+              "title": "Synthèse d'un ester",
+              "sessions": []
+            },
+            {
+              "title": "Fabrication du savon",
+              "sessions": []
+            },
+            {
+              "title": "Préparation des solutions (dissolution et dilution)",
+              "sessions": []
+            },
+            {
+              "title": "Préparation d'un indicateur coloré",
+              "sessions": []
+            },
+            {
+              "title": "Étalonnage d'un pH-mètre",
+              "sessions": []
+            },
+            {
+              "title": "Suivi pH-métrique d'une réaction",
+              "sessions": []
+            },
+            {
+              "title": "Dosages des solutions acides et basiques",
+              "sessions": []
+            },
+            {
+              "title": "Préparation d'un tampon maximal (pH = pKa)",
+              "sessions": []
+            },
+            {
+              "title": "Suivi temporel d'une transformation par une méthode chimique",
+              "sessions": []
+            },
+            {
+              "title": "Influence des facteurs cinétiques sur la vitesse d'une réaction",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "TERMINALE",
+      "subject": "CHEMISTRY",
+      "tracks": [
+        "TI"
+      ],
+      "modules": [
+        {
+          "title": "Réactivité et synthèse des composés oxygénés",
+          "lessons": [
+            {
+              "title": "Propriétés chimiques des alcools",
+              "sessions": [
+                "Réaction avec le sodium",
+                "Déshydratation (inter et intra moléculaire)",
+                "Oxydation (combustion et oxydation ménagée)",
+                "Estérification (définition, caractéristiques)",
+                "Préparation des alcools (par hydratation d'un alcène, par fermentation)"
+              ]
+            },
+            {
+              "title": "Les acides carboxyliques",
+              "sessions": [
+                "Structure-nomenclature et propriétés physiques",
+                "Propriétés chimiques : propriétés acides ; formation des chlorures d'acyles, d'anhydrides, estérification",
+                "Propriétés chimiques : formation des amides ; réaction de polycondensation et de saponification"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Réactivité et synthèse des composés azotés",
+          "lessons": [
+            {
+              "title": "Les amines",
+              "sessions": [
+                "Généralités et propriétés physiques des amines",
+                "Propriétés chimiques des amines"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Synthèse des polypeptides",
+          "lessons": [
+            {
+              "title": "Les acides α-aminés",
+              "sessions": [
+                "Généralités et propriétés chimiques",
+                "Synthèse des polypeptides"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Représentation structurale et spatiale des isomères",
+          "lessons": [
+            {
+              "title": "Stéréochimie",
+              "sessions": [
+                "Isomérie de constitution et stéréo-isomérie"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Étude des réactions lentes",
+          "lessons": [
+            {
+              "title": "Oxydoréduction",
+              "sessions": [
+                "Généralités sur l'oxydoréduction",
+                "Notion de piles rédox et corrosion",
+                "Dosages d'oxydoréduction"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Structure et propriétés des acides et bases autour de nous",
+          "lessons": [
+            {
+              "title": "Généralités sur les acides et bases en solution aqueuse",
+              "sessions": [
+                "La molécule d'eau : structure et pouvoir solvant",
+                "Autoprotolyse de l'eau, produit ionique",
+                "pH des solutions neutres, acides et basiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Équilibres acido-basiques",
+          "lessons": [
+            {
+              "title": "Force d'un acide et d'une base. Notion de couple acide/base",
+              "sessions": [
+                "pH et concentration d'une solution d'hydroxyde de sodium. Notion de base forte",
+                "pH et concentration d'une solution d'acide chlorhydrique. Notion d'acide fort",
+                "Étude d'un acide faible : acide éthanoïque",
+                "Étude d'une base faible : éthanoate de sodium",
+                "Étude de l'équilibre d'ionisation",
+                "Notion de couple acide/base. Exemples",
+                "Constante d'équilibre des réactions acide/base ; constante d'acidité Ka, constante de basicité Kb",
+                "Relation entre pH et pKa. Classification des couples acide/base. Domaine de prédominance des formes acide et basique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Dosages acido-basiques",
+          "lessons": [
+            {
+              "title": "Réactions acide-base. Application aux dosages",
+              "sessions": [
+                "Réaction entre un acide fort et une base forte (centrée sur une courbe)",
+                "Réaction entre un acide faible et une base forte (centrée sur une courbe)",
+                "Réaction entre un acide fort et une base faible (centrée sur une courbe)",
+                "Solutions tampons"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Oxydation ménagée des alcools",
+              "sessions": []
+            },
+            {
+              "title": "Synthèse de l'éthanol",
+              "sessions": []
+            },
+            {
+              "title": "Synthèse d'un ester",
+              "sessions": []
+            },
+            {
+              "title": "Fabrication du savon",
+              "sessions": []
+            },
+            {
+              "title": "Préparation des solutions (dissolution et dilution)",
+              "sessions": []
+            },
+            {
+              "title": "Préparation d'un indicateur coloré",
+              "sessions": []
+            },
+            {
+              "title": "Étalonnage d'un pH-mètre",
+              "sessions": []
+            },
+            {
+              "title": "Suivi pH-métrique d'une réaction",
+              "sessions": []
+            },
+            {
+              "title": "Dosages des solutions acides et basiques",
+              "sessions": []
+            },
+            {
+              "title": "Préparation d'un tampon maximal (pH = pKa)",
+              "sessions": []
+            },
+            {
+              "title": "Action d'un acide sur un métal",
+              "sessions": []
+            },
+            {
+              "title": "Action d'un métal sur un ion métallique",
+              "sessions": []
+            },
+            {
+              "title": "Réalisation d'une pile d'oxydoréduction",
+              "sessions": []
+            },
+            {
+              "title": "Dosage d'oxydoréduction",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "TERMINALE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "D"
+      ],
+      "modules": [
+        {
+          "title": "Mesure de grandeur",
+          "lessons": [
+            {
+              "title": "Rappels sur les mesures et incertitudes",
+              "sessions": [
+                "Erreur et incertitude sur la mesure"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un modèle",
+          "lessons": [
+            {
+              "title": "Équations aux dimensions",
+              "sessions": [
+                "Système international d'unités",
+                "Dimensions d'une grandeur physique",
+                "Homogénéité d'une relation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse des interactions entre objets dues à leur masse",
+          "lessons": [
+            {
+              "title": "Interaction gravitationnelle",
+              "sessions": [
+                "Force de gravitation",
+                "Loi de l'attraction universelle",
+                "Champ de gravitation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'interactions entre des objets électriquement chargés",
+          "lessons": [
+            {
+              "title": "Interaction électrique",
+              "sessions": [
+                "Charge électrique et phénomène d'électrisation",
+                "Forces électrostatiques",
+                "Loi de Coulomb",
+                "Champ électrostatique",
+                "Champ à l'intérieur d'un condensateur"
+              ]
+            },
+            {
+              "title": "Interaction magnétique",
+              "sessions": [
+                "Force magnétique",
+                "Champ magnétique créé par un conducteur parcouru par un courant",
+                "Interaction entre conducteurs parcourus par des courants",
+                "Force de Lorentz"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu",
+          "lessons": [
+            {
+              "title": "Les lois de Newton sur le mouvement",
+              "sessions": [
+                "Les paramètres cinématiques",
+                "Énoncé des lois de Newton",
+                "Dynamique des solides"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements d'un solide dans le champ de pesanteur",
+              "sessions": [
+                "Mouvement rectiligne",
+                "Mouvement plan",
+                "Mouvement d'un satellite"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements des particules chargées",
+              "sessions": [
+                "Mouvement dans un champ électrique",
+                "Mouvement dans un champ magnétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu une force de rappel",
+          "lessons": [
+            {
+              "title": "Application des lois de Newton aux pendules",
+              "sessions": [
+                "Généralités sur les systèmes oscillants",
+                "Pendule simple",
+                "Oscillations amorties"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de l'énergie emmagasinée dans un condensateur",
+          "lessons": [
+            {
+              "title": "Condensateur",
+              "sessions": [
+                "Symbole normalisé",
+                "Capacité",
+                "Expression de l'énergie emmagasinée par un condensateur"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de circuits électriques en régime variable",
+          "lessons": [
+            {
+              "title": "Circuit RLC",
+              "sessions": [
+                "Notion d'impédance",
+                "Tension efficace et maximale",
+                "Déphasage"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation de phénomènes à l'aide du concept d'onde",
+          "lessons": [
+            {
+              "title": "Ondes mécaniques",
+              "sessions": [
+                "Stroboscopie",
+                "Ondes progressives, transversales et longitudinales"
+              ]
+            },
+            {
+              "title": "Superposition d'ondes mécaniques",
+              "sessions": [
+                "Principe de superposition",
+                "Interférences"
+              ]
+            },
+            {
+              "title": "Aspect ondulatoire de la lumière",
+              "sessions": [
+                "Phénomène de diffraction de la lumière",
+                "Interférence lumineuse"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation des phénomènes d'interaction de la lumière avec la matière",
+          "lessons": [
+            {
+              "title": "Aspect corpusculaire de la lumière : effet photoélectrique",
+              "sessions": [
+                "Définition de l'effet photoélectrique",
+                "Étude expérimentale"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation de la radioactivité",
+          "lessons": [
+            {
+              "title": "Noyau atomique",
+              "sessions": [
+                "Nucléons",
+                "Isotopes",
+                "Énergie de liaison",
+                "Stabilité"
+              ]
+            },
+            {
+              "title": "La radioactivité",
+              "sessions": [
+                "Généralités",
+                "Les différents types de réactions nucléaires",
+                "Activité d'une source",
+                "Loi de décroissance",
+                "Applications de la radioactivité"
+              ]
+            },
+            {
+              "title": "Réactions nucléaires provoquées",
+              "sessions": [
+                "Différents types de réactions nucléaires provoquées"
+              ]
+            },
+            {
+              "title": "Stratégie de protection contre le rayonnement",
+              "sessions": [
+                "Dangers de l'exposition aux rayonnements radioactifs",
+                "Méthodes de radioprotection"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Étude de la chute libre d'un solide",
+              "sessions": []
+            },
+            {
+              "title": "Étude du mouvement d'un solide sur un plan incliné",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule élastique",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule pesant",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule simple",
+              "sessions": []
+            },
+            {
+              "title": "Charge et décharge d'un condensateur",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène de résonance d'un circuit RLC",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène d'interférence d'onde mécanique",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "TERMINALE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "TI"
+      ],
+      "modules": [
+        {
+          "title": "Analyse des interactions entre objets dues à leur masse",
+          "lessons": [
+            {
+              "title": "Interaction gravitationnelle",
+              "sessions": [
+                "Force de gravitation",
+                "Loi de l'attraction universelle",
+                "Champ de gravitation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'interactions entre des objets électriquement chargés",
+          "lessons": [
+            {
+              "title": "Interaction électrique",
+              "sessions": [
+                "Charge électrique et phénomène d'électrisation",
+                "Forces électrostatiques",
+                "Loi de Coulomb",
+                "Champ électrostatique",
+                "Champ à l'intérieur d'un condensateur"
+              ]
+            },
+            {
+              "title": "Interaction magnétique",
+              "sessions": [
+                "Force magnétique",
+                "Champ magnétique créé par un conducteur parcouru par un courant",
+                "Interaction entre conducteurs parcourus par des courants",
+                "Force de Lorentz"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu",
+          "lessons": [
+            {
+              "title": "Les lois de Newton sur le mouvement",
+              "sessions": [
+                "Les paramètres cinématiques",
+                "Énoncé des lois de Newton",
+                "Dynamique des solides"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements d'un solide dans le champ de pesanteur",
+              "sessions": [
+                "Mouvement rectiligne",
+                "Mouvement plan",
+                "Mouvement d'un satellite"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements des particules chargées",
+              "sessions": [
+                "Mouvement dans un champ électrique",
+                "Mouvement dans un champ magnétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu une force de rappel",
+          "lessons": [
+            {
+              "title": "Application des lois de Newton aux pendules",
+              "sessions": [
+                "Généralités sur les systèmes oscillants",
+                "Pendule simple",
+                "Oscillations amorties"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de l'énergie emmagasinée dans un condensateur",
+          "lessons": [
+            {
+              "title": "Condensateur",
+              "sessions": [
+                "Symbole normalisé",
+                "Capacité",
+                "Expression de l'énergie emmagasinée par un condensateur"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de circuits électriques en régime variable",
+          "lessons": [
+            {
+              "title": "Circuit RLC",
+              "sessions": [
+                "Notion d'impédance",
+                "Tension efficace et maximale",
+                "Déphasage"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation des phénomènes à l'aide du concept d'onde",
+          "lessons": [
+            {
+              "title": "Ondes mécaniques",
+              "sessions": [
+                "Ondes progressives, transversales et longitudinales"
+              ]
+            },
+            {
+              "title": "Superposition d'ondes mécaniques",
+              "sessions": [
+                "Principe de superposition",
+                "Interférences"
+              ]
+            },
+            {
+              "title": "Aspect ondulatoire de la lumière",
+              "sessions": [
+                "Phénomène de diffraction de la lumière",
+                "Interférence lumineuse"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation des phénomènes d'interaction de la lumière avec la matière",
+          "lessons": [
+            {
+              "title": "Aspect corpusculaire de la lumière : effet photoélectrique",
+              "sessions": [
+                "Définition de l'effet photoélectrique",
+                "Étude expérimentale"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation de la radioactivité",
+          "lessons": [
+            {
+              "title": "Noyau atomique",
+              "sessions": [
+                "Nucléons",
+                "Isotopes",
+                "Énergie de liaison",
+                "Stabilité"
+              ]
+            },
+            {
+              "title": "La radioactivité",
+              "sessions": [
+                "Généralités",
+                "Les différents types de radioactivité",
+                "Activité d'une source",
+                "Loi de décroissance",
+                "Applications de la radioactivité"
+              ]
+            },
+            {
+              "title": "Effets de l'exposition au rayonnement nucléaire",
+              "sessions": [
+                "Dangers de l'exposition aux rayonnements radioactifs",
+                "Méthodes de radioprotection"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Étude de la chute libre d'un solide",
+              "sessions": []
+            },
+            {
+              "title": "Étude du mouvement d'un solide sur un plan incliné",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule élastique",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule pesant",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule simple",
+              "sessions": []
+            },
+            {
+              "title": "Charge et décharge d'un condensateur",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène de résonance d'un circuit RLC",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène d'interférence d'onde mécanique",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "TERMINALE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "C"
+      ],
+      "modules": [
+        {
+          "title": "Mesure de grandeur",
+          "lessons": [
+            {
+              "title": "Rappel sur les mesures et incertitudes",
+              "sessions": [
+                "Erreur et incertitude sur la mesure"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un modèle",
+          "lessons": [
+            {
+              "title": "Équations aux dimensions",
+              "sessions": [
+                "Système international d'unités",
+                "Dimensions d'une grandeur physique",
+                "Homogénéité d'une relation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse des interactions entre objets dues à leur masse",
+          "lessons": [
+            {
+              "title": "Interaction gravitationnelle",
+              "sessions": [
+                "Force de gravitation",
+                "Loi de l'attraction universelle",
+                "Champ de gravitation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'interactions entre des objets électriquement chargés",
+          "lessons": [
+            {
+              "title": "Interaction électrique",
+              "sessions": [
+                "Charge électrique et phénomène d'électrisation",
+                "Forces électrostatiques",
+                "Loi de Coulomb",
+                "Champ électrostatique",
+                "Champ à l'intérieur d'un condensateur"
+              ]
+            },
+            {
+              "title": "Interaction magnétique",
+              "sessions": [
+                "Force magnétique",
+                "Champ magnétique créé par un conducteur parcouru par un courant",
+                "Interaction entre conducteurs parcourus par des courants",
+                "Force de Lorentz"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu",
+          "lessons": [
+            {
+              "title": "Les lois de Newton sur le mouvement",
+              "sessions": [
+                "Les paramètres cinématiques",
+                "Énoncé des lois de Newton",
+                "Dynamique des solides"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements d'un solide dans le champ de pesanteur",
+              "sessions": [
+                "Mouvement rectiligne",
+                "Mouvement plan",
+                "Mouvement d'un pendule conique et d'un véhicule dans un virage",
+                "Mouvement d'un satellite"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements des particules chargées",
+              "sessions": [
+                "Mouvement dans un champ électrique",
+                "Mouvement dans un champ magnétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu une force de rappel",
+          "lessons": [
+            {
+              "title": "Application des lois de Newton aux pendules",
+              "sessions": [
+                "Généralités sur les systèmes oscillants",
+                "Pendule en translation",
+                "Pendule en rotation",
+                "Pendule simple",
+                "Oscillations amorties et résonance"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de l'énergie emmagasinée dans un condensateur",
+          "lessons": [
+            {
+              "title": "Condensateur",
+              "sessions": [
+                "Symbole normalisé",
+                "Charge et décharge",
+                "Capacité",
+                "Condensateur plan",
+                "Association de condensateurs",
+                "Expression de l'énergie emmagasinée"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de circuits électriques en régime variable",
+          "lessons": [
+            {
+              "title": "Circuit RLC",
+              "sessions": [
+                "Cas des circuits RC",
+                "Cas des circuits RL",
+                "Cas du circuit LC",
+                "Cas des circuits RLC",
+                "Oscillations électriques libres et oscillations forcées",
+                "Réponse en intensité d'un circuit RLC",
+                "Puissance en régime sinusoïdal"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un circuit électronique simple",
+          "lessons": [
+            {
+              "title": "Étude de quelques dipôles commandés et capteurs",
+              "sessions": [
+                "Définition",
+                "Principe de captage d'une grandeur physique",
+                "Exemple de dipôle commandé et capteur"
+              ]
+            },
+            {
+              "title": "Les chaînes électroniques",
+              "sessions": [
+                "Éléments d'une chaîne électronique et schématisation",
+                "Exemples de chaînes électroniques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation de phénomènes à l'aide du concept d'onde",
+          "lessons": [
+            {
+              "title": "Onde mécanique",
+              "sessions": [
+                "Stroboscopie",
+                "Ondes progressives, transversales et longitudinales"
+              ]
+            },
+            {
+              "title": "Superposition d'ondes mécaniques",
+              "sessions": [
+                "Principe de superposition",
+                "Interférences"
+              ]
+            },
+            {
+              "title": "Aspect ondulatoire de la lumière",
+              "sessions": [
+                "Phénomène de diffraction de la lumière",
+                "Interférence lumineuse"
+              ]
+            },
+            {
+              "title": "Effet Doppler",
+              "sessions": [
+                "Exemples de manifestations de l'effet Doppler",
+                "Applications technologiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation des phénomènes d'interaction de la lumière avec la matière",
+          "lessons": [
+            {
+              "title": "Aspect corpusculaire de la lumière : effet photoélectrique",
+              "sessions": [
+                "Définition de l'effet photoélectrique",
+                "Étude expérimentale"
+              ]
+            },
+            {
+              "title": "Effet Compton",
+              "sessions": [
+                "Définition de l'effet Compton",
+                "Relation entre longueurs d'onde du photon final et incident"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation des transitions de l'atome d'hydrogène",
+          "lessons": [
+            {
+              "title": "Niveau d'énergie de l'atome d'hydrogène",
+              "sessions": [
+                "Spectre et transitions"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation de la radioactivité",
+          "lessons": [
+            {
+              "title": "Noyau atomique",
+              "sessions": [
+                "Nucléons",
+                "Isotopes",
+                "Énergie de liaison",
+                "Stabilité"
+              ]
+            },
+            {
+              "title": "La radioactivité",
+              "sessions": [
+                "Généralités",
+                "Les différents types de réactions nucléaires",
+                "Activité d'une source",
+                "Loi de décroissance",
+                "Applications de la radioactivité"
+              ]
+            },
+            {
+              "title": "Réactions nucléaires provoquées",
+              "sessions": [
+                "Différents types de réactions nucléaires provoquées"
+              ]
+            },
+            {
+              "title": "Stratégie de protection contre le rayonnement",
+              "sessions": [
+                "Dangers de l'exposition aux rayonnements radioactifs",
+                "Méthodes de radioprotection"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Étude de la chute libre d'un solide",
+              "sessions": []
+            },
+            {
+              "title": "Étude du mouvement d'un solide sur un plan incliné",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule élastique",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule pesant",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule simple",
+              "sessions": []
+            },
+            {
+              "title": "Charge et décharge d'un condensateur",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène de résonance d'un circuit RLC",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène d'interférence d'onde mécanique",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "TERMINALE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "E"
+      ],
+      "modules": [
+        {
+          "title": "Mesure de grandeur",
+          "lessons": [
+            {
+              "title": "Rappel sur les mesures et incertitudes",
+              "sessions": [
+                "Erreur et incertitude sur la mesure"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un modèle",
+          "lessons": [
+            {
+              "title": "Équations aux dimensions",
+              "sessions": [
+                "Système international d'unités",
+                "Dimensions d'une grandeur physique",
+                "Homogénéité d'une relation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse des interactions entre objets dues à leur masse",
+          "lessons": [
+            {
+              "title": "Interaction gravitationnelle",
+              "sessions": [
+                "Force de gravitation",
+                "Loi de l'attraction universelle",
+                "Champ de gravitation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'interactions entre des objets électriquement chargés",
+          "lessons": [
+            {
+              "title": "Interaction électrique",
+              "sessions": [
+                "Charge électrique et phénomène d'électrisation",
+                "Forces électrostatiques",
+                "Loi de Coulomb",
+                "Champ électrostatique",
+                "Champ à l'intérieur d'un condensateur"
+              ]
+            },
+            {
+              "title": "Interaction magnétique",
+              "sessions": [
+                "Force magnétique",
+                "Champ magnétique créé par un conducteur parcouru par un courant",
+                "Interaction entre conducteurs parcourus par des courants",
+                "Force de Lorentz"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu",
+          "lessons": [
+            {
+              "title": "Les lois de Newton sur le mouvement",
+              "sessions": [
+                "Les paramètres cinématiques",
+                "Énoncé des lois de Newton",
+                "Dynamique des solides"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements d'un solide dans le champ de pesanteur",
+              "sessions": [
+                "Mouvement rectiligne",
+                "Mouvement plan",
+                "Mouvement d'un pendule conique et d'un véhicule dans un virage",
+                "Mouvement d'un satellite"
+              ]
+            },
+            {
+              "title": "Application des lois de Newton aux mouvements des particules chargées",
+              "sessions": [
+                "Mouvement dans un champ électrique",
+                "Mouvement dans un champ magnétique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Prévoir l'évolution temporelle d'un système mécanique mettant en jeu une force de rappel",
+          "lessons": [
+            {
+              "title": "Application des lois de Newton aux pendules",
+              "sessions": [
+                "Généralités sur les systèmes oscillants",
+                "Pendule en translation",
+                "Pendule en rotation",
+                "Pendule simple",
+                "Oscillations amorties et résonance"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de l'énergie emmagasinée dans un condensateur",
+          "lessons": [
+            {
+              "title": "Condensateur",
+              "sessions": [
+                "Symbole normalisé",
+                "Charge et décharge",
+                "Capacité",
+                "Condensateur plan",
+                "Association de condensateurs",
+                "Expression de l'énergie emmagasinée"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse de circuits électriques en régime variable",
+          "lessons": [
+            {
+              "title": "Circuit RLC",
+              "sessions": [
+                "Cas des circuits RC",
+                "Cas des circuits RL",
+                "Cas du circuit LC",
+                "Cas des circuits RLC",
+                "Oscillations électriques libres et oscillations forcées",
+                "Réponse en intensité d'un circuit RLC",
+                "Puissance en régime sinusoïdal"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un circuit électronique simple",
+          "lessons": [
+            {
+              "title": "Étude de quelques dipôles commandés et capteurs",
+              "sessions": [
+                "Définition",
+                "Principe de captage d'une grandeur physique",
+                "Exemple de dipôle commandé et capteur"
+              ]
+            },
+            {
+              "title": "Les chaînes électroniques",
+              "sessions": [
+                "Éléments d'une chaîne électronique et schématisation",
+                "Exemples de chaînes électroniques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation de phénomènes à l'aide du concept d'onde",
+          "lessons": [
+            {
+              "title": "Onde mécanique",
+              "sessions": [
+                "Stroboscopie",
+                "Ondes progressives, transversales et longitudinales"
+              ]
+            },
+            {
+              "title": "Superposition d'ondes mécaniques",
+              "sessions": [
+                "Principe de superposition",
+                "Interférences"
+              ]
+            },
+            {
+              "title": "Aspect ondulatoire de la lumière",
+              "sessions": [
+                "Phénomène de diffraction de la lumière",
+                "Interférence lumineuse"
+              ]
+            },
+            {
+              "title": "Effet Doppler",
+              "sessions": [
+                "Exemples de manifestations de l'effet Doppler",
+                "Applications technologiques"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation des phénomènes d'interaction de la lumière avec la matière",
+          "lessons": [
+            {
+              "title": "Aspect corpusculaire de la lumière : effet photoélectrique",
+              "sessions": [
+                "Définition de l'effet photoélectrique",
+                "Étude expérimentale"
+              ]
+            },
+            {
+              "title": "Effet Compton",
+              "sessions": [
+                "Définition de l'effet Compton",
+                "Relation entre longueurs d'onde du photon final et incident"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Interprétation des transitions de l'atome d'hydrogène",
+          "lessons": [
+            {
+              "title": "Niveau d'énergie de l'atome d'hydrogène",
+              "sessions": [
+                "Spectre et transitions"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description et interprétation de la radioactivité",
+          "lessons": [
+            {
+              "title": "Noyau atomique",
+              "sessions": [
+                "Nucléons",
+                "Isotopes",
+                "Énergie de liaison",
+                "Stabilité"
+              ]
+            },
+            {
+              "title": "La radioactivité",
+              "sessions": [
+                "Généralités",
+                "Les différents types de réactions nucléaires",
+                "Activité d'une source",
+                "Loi de décroissance",
+                "Applications de la radioactivité"
+              ]
+            },
+            {
+              "title": "Réactions nucléaires provoquées",
+              "sessions": [
+                "Différents types de réactions nucléaires provoquées"
+              ]
+            },
+            {
+              "title": "Stratégie de protection contre le rayonnement",
+              "sessions": [
+                "Dangers de l'exposition aux rayonnements radioactifs",
+                "Méthodes de radioprotection"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Étude de la chute libre d'un solide",
+              "sessions": []
+            },
+            {
+              "title": "Étude du mouvement d'un solide sur un plan incliné",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule élastique",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule pesant",
+              "sessions": []
+            },
+            {
+              "title": "Étude dynamique d'un pendule simple",
+              "sessions": []
+            },
+            {
+              "title": "Charge et décharge d'un condensateur",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène de résonance d'un circuit RLC",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène d'interférence d'onde mécanique",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "SECONDE",
+      "subject": "PHYSICS",
+      "tracks": [
+        "C",
+        "E"
+      ],
+      "modules": [
+        {
+          "title": "Mesure d'une grandeur et expression du résultat de la mesure",
+          "lessons": [
+            {
+              "title": "Mesure d'une grandeur",
+              "sessions": [
+                "Rappels des techniques de mesure",
+                "Différents types d'erreur",
+                "Sources possibles d'erreurs lors d'une mesure"
+              ]
+            },
+            {
+              "title": "Expression du résultat de la mesure",
+              "sessions": [
+                "Unités fondamentales et dérivées du système international de mesure",
+                "Notation scientifique",
+                "Expression du résultat de la mesure"
+              ]
+            },
+            {
+              "title": "Dressage du tableau de mesure",
+              "sessions": [
+                "Collecte des données d'une expérience",
+                "Propagation des erreurs"
+              ]
+            },
+            {
+              "title": "Détermination d'une grandeur à partir d'un graphique",
+              "sessions": [
+                "Tracer une courbe à partir des données d'une expérience",
+                "Exploiter le graphe pour estimer une grandeur"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Caractérisation d'un mouvement",
+          "lessons": [
+            {
+              "title": "La relativité du mouvement",
+              "sessions": [
+                "Notion de référentiel",
+                "Notion de repère"
+              ]
+            },
+            {
+              "title": "Les paramètres cinématiques",
+              "sessions": [
+                "La position",
+                "La vitesse",
+                "L'accélération"
+              ]
+            },
+            {
+              "title": "Les types de mouvement",
+              "sessions": [
+                "Mouvement rectiligne uniforme",
+                "Mouvement rectiligne uniformément varié",
+                "Mouvement circulaire"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Les effets d'une force sur les systèmes en équilibre",
+          "lessons": [
+            {
+              "title": "Équilibre d'un solide soumis à l'action de deux forces",
+              "sessions": [
+                "Notion de système mécanique",
+                "Condition d'équilibre",
+                "Principe des actions réciproques",
+                "Application"
+              ]
+            },
+            {
+              "title": "Équilibre d'un solide soumis à l'action de trois forces non parallèles",
+              "sessions": [
+                "Condition d'équilibre",
+                "Application"
+              ]
+            },
+            {
+              "title": "Effet de rotation d'une force",
+              "sessions": [
+                "Moment d'une force",
+                "Moment d'un couple de forces"
+              ]
+            },
+            {
+              "title": "Équilibre d'un solide mobile autour d'un axe fixe",
+              "sessions": [
+                "Théorème des moments",
+                "Application"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'une interaction en termes de la variation de la quantité de mouvement des systèmes mis en jeu",
+          "lessons": [
+            {
+              "title": "Principe d'inertie",
+              "sessions": [
+                "Énoncé du principe d'inertie",
+                "Application"
+              ]
+            },
+            {
+              "title": "La quantité de mouvement",
+              "sessions": [
+                "Quantité de mouvement d'un point matériel",
+                "Quantité de mouvement d'un système",
+                "Impulsion d'un solide",
+                "Application"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description du trajet de la lumière d'une source à un récepteur",
+          "lessons": [
+            {
+              "title": "Le principe de propagation de la lumière",
+              "sessions": [
+                "Les sources et récepteurs de la lumière",
+                "Les milieux de propagation",
+                "Vitesse de la lumière",
+                "Rayons et faisceaux lumineux"
+              ]
+            },
+            {
+              "title": "La visibilité ou non d'un objet",
+              "sessions": [
+                "Phénomène de diffraction",
+                "Chambre noire",
+                "Ombre et pénombre",
+                "Application de la propagation rectiligne de la lumière"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Description de l'image d'un objet vu à travers un miroir ou un dioptre plan",
+          "lessons": [
+            {
+              "title": "La réflexion de la lumière",
+              "sessions": [
+                "Définitions : diffusion, réflexion",
+                "Image d'un objet à travers un miroir plan",
+                "Lois de réflexion",
+                "Principe de retour inverse de la lumière",
+                "Construction de l'image d'un objet à travers un miroir plan"
+              ]
+            },
+            {
+              "title": "La réfraction de la lumière",
+              "sessions": [
+                "Notion de réfraction de la lumière",
+                "Lois de la réfraction",
+                "Construction de l'image d'un objet à travers un dioptre plan"
+              ]
+            },
+            {
+              "title": "Application du phénomène de la réfraction",
+              "sessions": [
+                "Réfraction limite – réflexion totale",
+                "Application de la réflexion totale"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un circuit analogique simple",
+          "lessons": [
+            {
+              "title": "Les résistors",
+              "sessions": [
+                "Description et symbole normalisé",
+                "Différents types de résistor",
+                "Détermination de la résistance d'un résistor",
+                "Loi d'Ohm aux bornes d'un résistor"
+              ]
+            },
+            {
+              "title": "Utilisation des résistors",
+              "sessions": [
+                "Association des résistors",
+                "Diviseur de courant",
+                "Diviseur de tension"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un circuit électronique analogique simple",
+          "lessons": [
+            {
+              "title": "Les diodes",
+              "sessions": [
+                "Description de la diode",
+                "Différents types de diode et leurs symboles normalisés",
+                "Caractéristiques tension–intensité d'une diode",
+                "Association des diodes",
+                "Protection des diodes"
+              ]
+            },
+            {
+              "title": "Les transistors",
+              "sessions": [
+                "Description des transistors",
+                "Différents types de transistor et leurs symboles normalisés",
+                "Caractéristiques du transistor"
+              ]
+            },
+            {
+              "title": "Montages électroniques simples",
+              "sessions": [
+                "Exemples de montage",
+                "Redressement du courant alternatif",
+                "Stabilisation de la tension alternative",
+                "Amplification"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Analyse d'un circuit électronique numérique simple",
+          "lessons": [
+            {
+              "title": "Les portes logiques",
+              "sessions": [
+                "Les types de portes logiques"
+              ]
+            },
+            {
+              "title": "Construction des circuits logiques simples",
+              "sessions": [
+                "Circuit logique associé à une table de vérité",
+                "Table de vérité associée à un circuit logique"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Étalonnage d'un ressort",
+              "sessions": []
+            },
+            {
+              "title": "Phénomène de réflexion de la lumière",
+              "sessions": []
+            },
+            {
+              "title": "Mise en évidence du phénomène de réfraction",
+              "sessions": []
+            },
+            {
+              "title": "Fabrication de la chambre noire",
+              "sessions": []
+            },
+            {
+              "title": "Mesure de la résistance d'un résistor et d'une association de résistors",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'un résistor",
+              "sessions": []
+            },
+            {
+              "title": "Caractéristique intensité-tension d'une diode",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "SECONDE",
+      "subject": "CHEMISTRY",
+      "tracks": [
+        "C"
+      ],
+      "modules": [
+        {
+          "title": "Structure de la matière et analyse élémentaire",
+          "lessons": [
+            {
+              "title": "Le noyau atomique",
+              "sessions": [
+                "L'expérience de Rutherford",
+                "Le modèle atomique de Rutherford",
+                "Représentation symbolique d'un noyau atomique – Isotopes"
+              ]
+            },
+            {
+              "title": "Structure électronique des atomes",
+              "sessions": [
+                "Répartition des électrons autour du noyau",
+                "Structure de Lewis",
+                "Formation des ions monoatomiques"
+              ]
+            },
+            {
+              "title": "Tableau périodique des éléments",
+              "sessions": [
+                "Intérêt et principe de la classification périodique des éléments",
+                "Présentation générale et utilisation du tableau de classification périodique des éléments"
+              ]
+            },
+            {
+              "title": "Molécules et notion de volume molaire",
+              "sessions": [
+                "Formation d'une molécule : la liaison covalente",
+                "Les représentations d'une molécule",
+                "Autres types de liaisons chimiques",
+                "Le volume molaire : loi d'Avogadro-Ampère",
+                "Loi des gaz parfaits"
+              ]
+            },
+            {
+              "title": "Structure de quelques composés ioniques",
+              "sessions": [
+                "Structure du chlorure de sodium",
+                "Formule statistique de quelques composés ioniques"
+              ]
+            },
+            {
+              "title": "Introduction à la chimie organique",
+              "sessions": [
+                "Importance et domaines de la chimie organique",
+                "Principe de l'analyse élémentaire qualitative"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Solutions aqueuses",
+          "lessons": [
+            {
+              "title": "Méthodes générales d'identification des ions",
+              "sessions": []
+            },
+            {
+              "title": "Tests d'identification de quelques cations",
+              "sessions": []
+            },
+            {
+              "title": "Tests d'identification de quelques anions",
+              "sessions": []
+            },
+            {
+              "title": "Généralités sur les solutions aqueuses",
+              "sessions": [
+                "L'eau : structure de la molécule d'eau, pouvoir solvant, autoprotolyse, Ke",
+                "Les solutions aqueuses ioniques : rôle du solvant et effet thermique de la dissolution",
+                "Grandeurs caractéristiques d'une solution aqueuse",
+                "Propriétés des solutions aqueuses ioniques (conduction du courant, électroneutralité)"
+              ]
+            },
+            {
+              "title": "Préparation des solutions aqueuses (par dissolution, par dilution)",
+              "sessions": []
+            },
+            {
+              "title": "Solubilité et saturation",
+              "sessions": []
+            },
+            {
+              "title": "Solutions acides, basiques et neutres",
+              "sessions": [
+                "Solutions aqueuses acides",
+                "Solutions aqueuses basiques",
+                "Solutions neutres"
+              ]
+            },
+            {
+              "title": "Notion de pH",
+              "sessions": [
+                "Domaines de pH et nature d'une solution",
+                "Détermination expérimentale du pH d'une solution"
+              ]
+            },
+            {
+              "title": "Dosages",
+              "sessions": [
+                "Dosage d'une solution d'acide chlorhydrique par la soude",
+                "Calcul de la concentration d'une entité à partir d'un dosage"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Détermination de la formule brute d'un composé organique contenant le carbone, l'hydrogène, l'oxygène et l'azote",
+              "sessions": []
+            },
+            {
+              "title": "Identification de quelques ions",
+              "sessions": []
+            },
+            {
+              "title": "Préparation de solutions ioniques de concentrations données par dilution et par dissolution d'un solide",
+              "sessions": []
+            },
+            {
+              "title": "Utilisation des indicateurs colorés pour déterminer la zone de pH d'une solution acide-base",
+              "sessions": []
+            },
+            {
+              "title": "Détermination de la concentration d'un acide ou d'une base forte par dosage acide-base",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "PREMIERE",
+      "subject": "CHEMISTRY",
+      "tracks": [
+        "C",
+        "D",
+        "E"
+      ],
+      "modules": [
+        {
+          "title": "Chimie organique – Réactivité et synthèse des hydrocarbures",
+          "lessons": [
+            {
+              "title": "Les alcanes",
+              "sessions": [
+                "Structure des alcanes",
+                "FG ; FD et FSD ; règle de nomenclature des alcanes",
+                "Propriétés physiques des alcanes",
+                "Propriétés chimiques des alcanes",
+                "Préparation du méthane au laboratoire"
+              ]
+            },
+            {
+              "title": "Les alcènes et les alcynes",
+              "sessions": [
+                "Structure des alcènes et des alcynes",
+                "FG ; FD, FSD et règles de nomenclature des alcènes et des alcynes",
+                "Propriétés chimiques des alcènes et alcynes",
+                "Préparation de l'acétylène au laboratoire"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Oxydoréduction – Identification des réactions d'oxydoréduction en solution aqueuse",
+          "lessons": [
+            {
+              "title": "Généralités sur l'oxydoréduction en solution aqueuse",
+              "sessions": [
+                "Action d'un acide sur un métal",
+                "Réaction entre un ion métallique et un métal"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Oxydoréduction – Classification des couples oxydant-réducteur",
+          "lessons": [
+            {
+              "title": "Notion de couple rédox et classification électrochimique",
+              "sessions": [
+                "Notion de couple oxydant/réducteur et classification qualitative"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Oxydoréduction – Exploitation des couples oxydant-réducteur",
+          "lessons": [
+            {
+              "title": "Les piles",
+              "sessions": [
+                "Les piles : exemple de la pile Daniell",
+                "Notion de potentiel d'oxydoréduction et classification quantitative"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Chimie organique – Caractérisation des composés oxygénés",
+          "lessons": [
+            {
+              "title": "Les composés oxygénés",
+              "sessions": [
+                "Formules, nomenclature, isoméries",
+                "Structure et propriétés physiques",
+                "Test d'identification des aldéhydes et cétones"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Oxydoréduction – Réalisation des dosages d'oxydoréduction",
+          "lessons": [
+            {
+              "title": "Généralisation de l'oxydoréduction en solution aqueuse",
+              "sessions": [
+                "Quelques couples rédox autres que les couples ion métallique/métal",
+                "Dosage d'oxydoréduction"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Oxydoréduction – Réalisation des transformations chimiques forcées",
+          "lessons": [
+            {
+              "title": "Électrolyse",
+              "sessions": []
+            },
+            {
+              "title": "Corrosion et protection des métaux",
+              "sessions": []
+            }
+          ]
+        },
+        {
+          "title": "Chimie organique – Réactivités des composés aromatiques",
+          "lessons": [
+            {
+              "title": "Les composés aromatiques",
+              "sessions": [
+                "Généralités",
+                "Propriétés chimiques du benzène"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Oxydoréduction – Utiliser les nombres d'oxydation",
+          "lessons": [
+            {
+              "title": "Oxydoréduction par voie sèche",
+              "sessions": [
+                "Généralisation de la notion d'oxydoréduction",
+                "Utilisation des nombres d'oxydation",
+                "Applications industrielles de l'oxydoréduction par voie sèche"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Activités expérimentales",
+          "lessons": [
+            {
+              "title": "Chloration du méthane",
+              "sessions": []
+            },
+            {
+              "title": "Identification de deux flacons non étiquetés contenant l'un un alcane et l'autre un alcène",
+              "sessions": []
+            },
+            {
+              "title": "Nitration du benzène",
+              "sessions": []
+            },
+            {
+              "title": "Identification de quelques composés oxygénés (alcool, cétone, aldéhydes)",
+              "sessions": []
+            },
+            {
+              "title": "Action d'un acide sur un métal et action d'un ion métallique sur un métal",
+              "sessions": []
+            },
+            {
+              "title": "Détermination du potentiel d'oxydoréduction d'un couple rédox",
+              "sessions": []
+            },
+            {
+              "title": "Fabrication d'une pile de type Daniell",
+              "sessions": []
+            },
+            {
+              "title": "Détermination d'une concentration inconnue par dosage acido-basique",
+              "sessions": []
+            },
+            {
+              "title": "Fabrication de l'eau de Javel",
+              "sessions": []
+            },
+            {
+              "title": "Protection d'un métal par recouvrement métallique (électrolyse à anode soluble)",
+              "sessions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "PREMIERE",
+      "subject": "CHEMISTRY",
+      "tracks": [
+        "TI"
+      ],
+      "modules": [
+        {
+          "title": "Chimie organique – Réactivité et synthèse des hydrocarbures",
+          "lessons": [
+            {
+              "title": "Les alcanes",
+              "sessions": [
+                "Structure des alcanes",
+                "Formules ; isoméries ; nomenclature des alcanes",
+                "Propriétés physiques des alcanes",
+                "Propriétés chimiques des alcanes",
+                "Préparation du méthane au laboratoire"
+              ]
+            },
+            {
+              "title": "Alcènes et alcynes",
+              "sessions": [
+                "Structure des alcènes et des alcynes",
+                "Formules ; isoméries ; nomenclature des alcènes et des alcynes",
+                "Propriétés chimiques des alcènes et alcynes + préparation de l'acétylène au laboratoire"
+              ]
+            },
+            {
+              "title": "Les composés oxygénés",
+              "sessions": [
+                "Formules, nomenclature, isoméries",
+                "Structure et propriétés physiques",
+                "Test d'identification des aldéhydes et cétones"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Chimie organique – Réactivités des composés aromatiques",
+          "lessons": [
+            {
+              "title": "Les composés aromatiques",
+              "sessions": [
+                "Structure du benzène et généralités sur les composés aromatiques",
+                "Propriétés chimiques du benzène"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "Physique 2nde C/E : la numérotation passe de la semaine 14 à la semaine 16 (pas de semaine 15 dans la source).",
+    "Physique 2nde C/E, Les transistors : séance au titre tronqué dans la source (« Les différents régimes de fonctionnement d' … »).",
+    "Chimie 2nde C : 2e et 3e séances d'« Introduction à la chimie organique » portent le même titre dans la source ; l'intitulé voulu pour la 3e est inconnu.",
+    "Chimie 1ère C/D/E : pas de semaine 28 dans la source.",
+    "Physique Tle C et Tle E : pas de leçon 23 (la source passe de 22 à 24).",
+    "Physique Tle (toutes séries) : catégorie d'action incomplète dans la source (« … mettant en jeu »)."
+  ]
+}

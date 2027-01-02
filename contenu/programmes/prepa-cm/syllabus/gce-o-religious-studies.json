@@ -1,0 +1,25 @@
+{
+  "id": "gce-o-religious-studies",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "RELIG",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-subject-report-2023", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Religious ethics and moral values",
+      "items": [
+        { "code": "GCE-O.REL.ETH.1", "text": "Moral values, conscience and ethical teaching in religious traditions", "topicCodes": ["GO.RELIG.ETHICS"] }
+      ]
+    },
+    {
+      "title": "Scripture studies",
+      "items": [
+        { "code": "GCE-O.REL.OT.1", "text": "Themes of the Old Testament / Torah", "topicCodes": ["GO.RELIG.OT"] },
+        { "code": "GCE-O.REL.NT.1", "text": "Themes of the New Testament", "topicCodes": ["GO.RELIG.NT"] },
+        { "code": "GCE-O.REL.ISL.1", "text": "Core teachings and practices of Islam", "topicCodes": ["GO.RELIG.ISLAM"] }
+      ]
+    }
+  ]
+}

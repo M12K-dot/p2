@@ -1,0 +1,165 @@
+{
+ "id": "c-premiere-b2",
+ "subject": "CHEMISTRY",
+ "curriculum": "CM-FR",
+ "level": "PREMIERE",
+ "track": "C",
+ "lang": "fr",
+ "text": "COLLÈGE PRIVÉ MIXTE LE NOUN – FOUMBAN\nÉVALUATION SOMMATIVE N° 3        Discipline : CHIMIE        Niveau : Première C\nDurée : 2 heures        Coef : 2        Examinateur : le conseil d'enseignement\n\nMasses molaires en g/mol : H = 1 ; C = 12 ; O = 16 ; Fe = 56 ; Ag = 108 ; FeSO4·7H2O = 278. Volume molaire : 24 L/mol. 1 F = 96 500 C/mol.\n\nExercice 1 – Chimie organique (6 pts)\n1) Définir : isomères de constitution. (0,5)\n2) Donner le nom du composé CH3–CH(CH3)–CH2–CH3. (0,5)\n3) Écrire la formule semi-développée du 3-méthylpent-2-ène. (0,75)\n4) Un alcane A, utilisé comme solvant, a pour masse molaire 72 g/mol.\n   4.1) Déterminer la formule brute de A. (1)\n   4.2) Écrire l'équation-bilan de la combustion complète de A dans le dioxygène. (1)\n   4.3) On brûle 3,6 g de A. Quel volume de dioxygène, mesuré dans les conditions de l'expérience, faut-il utiliser ? (1,25)\n5) L'hydratation du propène en milieu acide donne deux alcools. Lequel obtient-on en plus grande quantité ? Justifier en énonçant la règle utilisée. (1)\n\nExercice 2 – Oxydoréduction en solution (6 pts)\n1) Calculer le nombre d'oxydation du chrome dans l'ion dichromate Cr2O7^2−. (0,75)\n2) On veut déterminer la concentration d'une solution de sulfate de fer (II) destinée au traitement d'une pelouse jaunie. On prélève 20 mL de cette solution, on l'acidifie, puis on y verse une solution de permanganate de potassium à 0,02 mol/L. L'équivalence est atteinte pour 16 mL versés. Couples : MnO4−/Mn2+ et Fe3+/Fe2+.\n   2.1) Écrire la demi-équation électronique du couple MnO4−/Mn2+ en milieu acide. (1)\n   2.2) En déduire l'équation-bilan de la réaction du dosage. (1)\n   2.3) Calculer la concentration molaire des ions Fe2+ dans la solution. (1,5)\n   2.4) Quelle masse de cristaux FeSO4·7H2O le jardinier a-t-il dissoute pour préparer 500 mL de cette solution ? (1,75)\n\nExercice 3 – Pile fer-argent (5 pts)\nOn associe par un pont salin les demi-piles Fe2+/Fe (E° = −0,44 V) et Ag+/Ag (E° = +0,80 V).\n1) Faire le schéma annoté de cette pile en précisant ses pôles et le sens du courant dans le circuit extérieur. (1,25)\n2) Calculer sa force électromotrice standard. (1)\n3) Écrire l'équation-bilan de la réaction qui se produit quand la pile débite. (1)\n4) La pile débite un courant de 0,2 A pendant 1 heure. Calculer la diminution de masse de l'électrode de fer. (1,75)\n\nExercice 4 – Situation-problème (3 pts)\nUn artisan du quartier des bronziers veut recouvrir un bracelet en cuivre d'une couche de 2,16 g d'argent. Il plonge le bracelet et une plaque d'argent dans une solution de nitrate d'argent, puis relie le tout à un générateur qui délivre un courant constant de 0,5 A.\na) À quelle borne du générateur doit-il relier le bracelet ? Justifier par une demi-équation. (1,25)\nb) Pendant combien de temps doit-il laisser passer le courant ? (1,75)",
+ "questions": [
+  {
+   "start": "Définir : isomères de constitution.",
+   "skills": [
+    "c-isomeres"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Donner le nom du composé CH3–CH(CH3)–CH2–CH3.",
+   "skills": [
+    "c-alcanes"
+   ],
+   "answer": "2-méthylbutane"
+  },
+  {
+   "start": "Écrire la formule semi-développée du 3-méthylpent-2-ène.",
+   "skills": [
+    "c-alcenes"
+   ],
+   "answer": "CH3–CH=C(CH3)–CH2–CH3"
+  },
+  {
+   "start": "Déterminer la formule brute de A.",
+   "skills": [
+    "c-alcanes"
+   ],
+   "answer": "C5H12"
+  },
+  {
+   "start": "Écrire l'équation-bilan de la combustion complète de",
+   "skills": [
+    "c-combustion"
+   ],
+   "answer": "C5H12 + 8 O2 → 5 CO2 + 6 H2O"
+  },
+  {
+   "start": "On brûle 3,6 g de A. Quel volume de dioxygène, mesuré",
+   "skills": [
+    "c-combustion",
+    "c-stoechio"
+   ],
+   "answer": "9,6 L"
+  },
+  {
+   "start": "L'hydratation du propène en milieu acide donne deux",
+   "skills": [
+    "c-alcenes",
+    "c-reactions-orga"
+   ],
+   "answer": "propan-2-ol (règle de Markovnikov)"
+  },
+  {
+   "start": "Calculer le nombre d'oxydation du chrome dans l'ion",
+   "skills": [
+    "c-no"
+   ],
+   "answer": "+VI"
+  },
+  {
+   "start": "Écrire la demi-équation électronique du couple MnO4−/Mn2+",
+   "skills": [
+    "c-demi"
+   ],
+   "answer": "MnO4− + 8 H+ + 5 e− ⇌ Mn2+ + 4 H2O"
+  },
+  {
+   "start": "En déduire l'équation-bilan de la réaction du dosage.",
+   "skills": [
+    "c-redox"
+   ],
+   "answer": "MnO4− + 5 Fe2+ + 8 H+ → Mn2+ + 5 Fe3+ + 4 H2O"
+  },
+  {
+   "start": "Calculer la concentration molaire des ions Fe2+ dans",
+   "skills": [
+    "c-dosage-redox"
+   ],
+   "answer": "0,08 mol/L"
+  },
+  {
+   "start": "Quelle masse de cristaux FeSO4·7H2O le jardinier a-t-il",
+   "skills": [
+    "c-dissolution",
+    "c-concentration"
+   ],
+   "answer": "11,12 g"
+  },
+  {
+   "start": "Faire le schéma annoté de cette pile en précisant ses",
+   "skills": [
+    "c-pile"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer sa force électromotrice standard.",
+   "skills": [
+    "c-pile",
+    "c-classification"
+   ],
+   "answer": "1,24 V"
+  },
+  {
+   "start": "Écrire l'équation-bilan de la réaction qui se produit",
+   "skills": [
+    "c-pile",
+    "c-redox"
+   ],
+   "answer": "Fe + 2 Ag+ → Fe2+ + 2 Ag"
+  },
+  {
+   "start": "La pile débite un courant de 0,2 A pendant 1 heure.",
+   "skills": [
+    "c-faraday",
+    "c-pile"
+   ],
+   "answer": "0,209 g (≈ 0,21 g)"
+  },
+  {
+   "start": "À quelle borne du générateur doit-il relier le bracelet",
+   "skills": [
+    "c-galvano",
+    "c-electrolyse"
+   ],
+   "answer": "borne négative : Ag+ + e− → Ag"
+  },
+  {
+   "start": "Pendant combien de temps doit-il laisser passer le",
+   "skills": [
+    "c-faraday",
+    "c-galvano"
+   ],
+   "answer": "3 860 s (1 h 4 min 20 s)"
+  }
+ ],
+ "p2": [
+  null,
+  "2-méthylbutane",
+  "CH3-CH=C(CH3)-CH2-CH3",
+  "C₅H₁₂",
+  "C₅H₁₂ + 8 O₂ → 5 CO₂ + 6 H₂O",
+  null,
+  "CH₃–CH(OH)–CH₃ : propan-2-ol",
+  "+VI",
+  "MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O",
+  "MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O",
+  "C = 0,08 mol/L",
+  null,
+  null,
+  "E = 1,24 V",
+  "2 Ag⁺ + Fe → 2 Ag + Fe²⁺",
+  null,
+  null,
+  null
+ ]
+}

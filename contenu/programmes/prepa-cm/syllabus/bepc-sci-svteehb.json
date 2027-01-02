@@ -1,0 +1,42 @@
+{
+  "id": "bepc-sci-svteehb",
+  "locale": "fr",
+  "exams": ["BEPC", "CL_4E", "CL_3E"],
+  "subject": "SVT",
+  "level": "4e-3e (sous-cycle d'orientation)",
+  "sourceIds": ["bepc-sci-cameroon-tribune-apc-2022"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Nutrition et fonctions de l'organisme humain",
+      "items": [
+        { "code": "BEPC-SCI.SVT.NUT.1", "text": "Décrire la digestion des aliments et l'absorption des nutriments ; composer une ration alimentaire équilibrée.", "topicCodes": ["SVT.NUTRITION"] },
+        { "code": "BEPC-SCI.SVT.NUT.2", "text": "Décrire la respiration (échanges gazeux pulmonaires) et l'hygiène de l'appareil respiratoire.", "topicCodes": ["SVT.NUTRITION"] },
+        { "code": "BEPC-SCI.SVT.NUT.3", "text": "Décrire le cœur, la circulation sanguine et la composition du sang.", "topicCodes": ["FS.SVT.CIRCULATION"] }
+      ]
+    },
+    {
+      "title": "Reproduction et santé",
+      "items": [
+        { "code": "BEPC-SCI.SVT.REP.1", "text": "Décrire les transformations de la puberté, les appareils reproducteurs et le cycle menstruel.", "topicCodes": ["FX.SVT.PUBERTE_4E"] },
+        { "code": "BEPC-SCI.SVT.REP.2", "text": "Expliquer la fécondation, la grossesse et les méthodes de contraception.", "topicCodes": ["FX.SVT.PUBERTE_4E", "SVT.REPRO_SANTE"] },
+        { "code": "BEPC-SCI.SVT.REP.3", "text": "Connaître les IST et le VIH/sida : transmission, prévention, dépistage.", "topicCodes": ["FX.SVT.IST_4E"] }
+      ]
+    },
+    {
+      "title": "Micro-organismes, défense de l'organisme et hygiène",
+      "items": [
+        { "code": "BEPC-SCI.SVT.MIC.1", "text": "Identifier les micro-organismes (bactéries, virus, champignons, protozoaires), leurs rôles utiles et nuisibles.", "topicCodes": ["FS.SVT.MICROBIO"] },
+        { "code": "BEPC-SCI.SVT.MIC.2", "text": "Expliquer la transmission et la prévention de maladies courantes (paludisme, choléra) ; vaccination et défenses de l'organisme.", "topicCodes": ["FS.SVT.MICROBIO", "SVT.REPRO_SANTE"] }
+      ]
+    },
+    {
+      "title": "Éducation à l'environnement",
+      "items": [
+        { "code": "BEPC-SCI.SVT.ENV.1", "text": "Décrire un écosystème, les chaînes et réseaux alimentaires, les rôles des producteurs, consommateurs et décomposeurs.", "topicCodes": ["FS.SVT.ECOLOGIE"] },
+        { "code": "BEPC-SCI.SVT.ENV.2", "text": "Identifier les pollutions de l'eau, de l'air et du sol ; proposer des moyens de protection.", "topicCodes": ["FX.SVT.POLLUTION_4E"] },
+        { "code": "BEPC-SCI.SVT.ENV.3", "text": "Décrire la formation et la composition d'un sol ; reconnaître les roches et lutter contre l'érosion.", "topicCodes": ["FS.SVT.SOLS_ROCHES"] }
+      ]
+    }
+  ]
+}

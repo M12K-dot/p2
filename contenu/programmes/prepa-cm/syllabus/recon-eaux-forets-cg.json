@@ -1,0 +1,27 @@
+{
+  "id": "recon-eaux-forets-cg",
+  "locale": "fr",
+  "exams": [
+    "EAUX_FORETS"
+  ],
+  "subject": "CG",
+  "level": "Concours Eaux et Forêts (post-BAC)",
+  "sourceIds": [
+    "recon-eaux-forets"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture générale : forêts et climat",
+      "items": [
+        {
+          "code": "REC.CX.CG.FORET_ENVIRONNEMENT",
+          "text": "Forêt tropicale, biodiversité, déforestation, effet de serre, changement climatique.",
+          "topicCodes": [
+            "CX.CG.FORET_ENVIRONNEMENT"
+          ]
+        }
+      ]
+    }
+  ]
+}

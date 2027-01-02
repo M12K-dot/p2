@@ -1,0 +1,25 @@
+{
+  "id": "gce-o-citizenship",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "ECM",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-subject-report-2023", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "The state and its institutions",
+      "items": [
+        { "code": "GCE-O.ECM.INS.1", "text": "The institutions of the Republic of Cameroon: executive, legislature and judiciary", "topicCodes": ["GO.ECM.INSTITUTIONS"] },
+        { "code": "GCE-O.ECM.SYM.1", "text": "National symbols and their meaning", "topicCodes": ["GO.ECM.SYMBOLS"] }
+      ]
+    },
+    {
+      "title": "Citizenship and society",
+      "items": [
+        { "code": "GCE-O.ECM.RIG.1", "text": "Rights, duties and the responsibilities of the citizen", "topicCodes": ["GO.ECM.RIGHTS"] },
+        { "code": "GCE-O.ECM.SOC.1", "text": "Social ills and civic responses: corruption, tribalism and drug abuse", "topicCodes": ["GO.ECM.SOCIAL_ILLS"] }
+      ]
+    }
+  ]
+}

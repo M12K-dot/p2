@@ -1,0 +1,82 @@
+{
+  "id": "recon-concours-admin-eco",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "ENAM",
+    "ESSEC",
+    "IFORD",
+    "IIA",
+    "INJS",
+    "IRIC",
+    "ISSEA"
+  ],
+  "subject": "ECO",
+  "level": "Concours administratifs (post-BAC)",
+  "sourceIds": [
+    "recon-concours-admin"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Économie : assurance",
+      "items": [
+        {
+          "code": "REC.CG.ECO.ASSURANCE",
+          "text": "Risque, prime, sinistre, indemnité, mutualisation, assurance obligatoire, CIMA.",
+          "topicCodes": [
+            "CG.ECO.ASSURANCE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : commerce international",
+      "items": [
+        {
+          "code": "REC.CG.ECO.COMMERCE_INTL",
+          "text": "Importations, exportations, balance commerciale, taux de couverture, avantages comparatifs, protectionnisme.",
+          "topicCodes": [
+            "CG.ECO.COMMERCE_INTL"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : développement",
+      "items": [
+        {
+          "code": "REC.CG.ECO.DEVELOPPEMENT",
+          "text": "Croissance et développement, IDH, indicateurs, sous-développement, causes et stratégies.",
+          "topicCodes": [
+            "CG.ECO.DEVELOPPEMENT"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : marché",
+      "items": [
+        {
+          "code": "REC.CG.ECO.MARCHE",
+          "text": "Offre, demande, prix d'équilibre, élasticité, concurrence et monopole.",
+          "topicCodes": [
+            "CG.ECO.MARCHE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : monnaie et banque",
+      "items": [
+        {
+          "code": "REC.CG.ECO.MONNAIE",
+          "text": "Fonctions de la monnaie, banque centrale, banques commerciales, crédit, taux d'intérêt, inflation, BEAC.",
+          "topicCodes": [
+            "CG.ECO.MONNAIE"
+          ]
+        }
+      ]
+    }
+  ]
+}

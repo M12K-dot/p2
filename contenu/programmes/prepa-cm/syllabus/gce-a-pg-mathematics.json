@@ -1,0 +1,48 @@
+{
+  "id": "gce-a-pg-mathematics",
+  "locale": "en",
+  "exams": [
+    "GCE_A"
+  ],
+  "subject": "MATH",
+  "level": "Lower and Upper Sixth",
+  "sourceIds": [
+    "gce-a-camgceb-advanced-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Pure Mathematics, Statistics and Mechanics (additional topics)",
+      "items": [
+        {
+          "code": "GCE-A.MATH.PG.1",
+          "text": "Applications of differentiation: stationary points, tangents and normals, rates of change and optimisation",
+          "topicCodes": [
+            "PG.AMATH.CURVES"
+          ]
+        },
+        {
+          "code": "GCE-A.MATH.PG.2",
+          "text": "The Poisson distribution",
+          "topicCodes": [
+            "PG.AMATH.POISSON"
+          ]
+        },
+        {
+          "code": "GCE-A.MATH.PG.3",
+          "text": "Sampling, confidence intervals and hypothesis tests",
+          "topicCodes": [
+            "PG.AMATH.SAMPLING"
+          ]
+        },
+        {
+          "code": "GCE-A.MATH.PG.4",
+          "text": "Mechanics: moments, equilibrium and centres of mass",
+          "topicCodes": [
+            "PG.AMATH.MOMENTS"
+          ]
+        }
+      ]
+    }
+  ]
+}

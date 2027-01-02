@@ -1,0 +1,27 @@
+{
+  "id": "recon-ide-cg",
+  "locale": "fr",
+  "exams": [
+    "IDE"
+  ],
+  "subject": "CG",
+  "level": "Concours IDE (post-BAC)",
+  "sourceIds": [
+    "recon-ide"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture générale : santé publique",
+      "items": [
+        {
+          "code": "REC.CX.CG.SANTE_PUBLIQUE",
+          "text": "Paludisme, VIH/sida, choléra, tuberculose ; prévention, vaccination, indicateurs de santé.",
+          "topicCodes": [
+            "CX.CG.SANTE_PUBLIQUE"
+          ]
+        }
+      ]
+    }
+  ]
+}

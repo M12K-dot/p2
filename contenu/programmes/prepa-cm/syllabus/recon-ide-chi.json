@@ -1,0 +1,39 @@
+{
+  "id": "recon-ide-chi",
+  "locale": "fr",
+  "exams": [
+    "IDE"
+  ],
+  "subject": "CHI",
+  "level": "Concours IDE (post-BAC)",
+  "sourceIds": [
+    "recon-ide"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Chimie : atome et classification",
+      "items": [
+        {
+          "code": "REC.CX.CHI.ATOMES",
+          "text": "Structure de l'atome, configuration électronique, classification périodique, liaisons ionique et covalente.",
+          "topicCodes": [
+            "CX.CHI.ATOMES"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chimie : solutions",
+      "items": [
+        {
+          "code": "REC.CX.CHI.SOLUTIONS",
+          "text": "Concentration molaire, préparation et dilution d'une solution, pH.",
+          "topicCodes": [
+            "CX.CHI.SOLUTIONS"
+          ]
+        }
+      ]
+    }
+  ]
+}

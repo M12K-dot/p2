@@ -1,0 +1,79 @@
+{
+  "id": "recon-tech-commun-eco",
+  "locale": "fr",
+  "exams": [
+    "BAC_TECH",
+    "BTS",
+    "CL_1ERE",
+    "HND",
+    "PROBATOIRE_TECH"
+  ],
+  "subject": "ECO",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Économie : agrégats",
+      "items": [
+        {
+          "code": "REC.TE.ECO.AGREGATS",
+          "text": "PIB, valeur ajoutée, PIB par habitant, taux de croissance, PIB nominal et réel.",
+          "topicCodes": [
+            "TE.ECO.AGREGATS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : besoins et agents",
+      "items": [
+        {
+          "code": "REC.TE.ECO.BESOINS",
+          "text": "Besoins, biens et services, agents économiques, circuit économique.",
+          "topicCodes": [
+            "TE.ECO.BESOINS"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : taille et concentration",
+      "items": [
+        {
+          "code": "REC.TE.ECO.CONCENTRATION",
+          "text": "PME et grandes entreprises, concentration horizontale et verticale, fusion, absorption, holding, ratio de concentration.",
+          "topicCodes": [
+            "TE.ECO.CONCENTRATION"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : l'entreprise",
+      "items": [
+        {
+          "code": "REC.TE.ECO.ENTREPRISE",
+          "text": "Formes juridiques, secteurs, fonctions de l'entreprise, bénéfice, productivité.",
+          "topicCodes": [
+            "TE.ECO.ENTREPRISE"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Économie : monnaie",
+      "items": [
+        {
+          "code": "REC.TE.ECO.MONNAIE",
+          "text": "Fonctions de la monnaie, inflation, pouvoir d'achat, zone franc et FCFA.",
+          "topicCodes": [
+            "TE.ECO.MONNAIE"
+          ]
+        }
+      ]
+    }
+  ]
+}

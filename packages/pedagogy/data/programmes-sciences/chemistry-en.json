@@ -1,0 +1,636 @@
+{
+  "source": "https://cameroongcerevision.com/wp-content/uploads/2024/09/2024-25-CHEMISTRY-NATIONAL-HARMONISED-SCHEME.pdf",
+  "classes": [
+    {
+      "level": "FORM_1",
+      "subject": "CHEMISTRY",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Understanding Chemistry",
+          "lessons": [
+            "Chemistry and its importance in everyday life",
+            "Some basic equipment used in the study of chemistry",
+            "Hazardous symbols on reagent bottles and their meanings",
+            "Safety rules observed in the lab",
+            "Measurements of mass, volume, time and temperature"
+          ]
+        },
+        {
+          "title": "Effect of heat on substances",
+          "lessons": [
+            "Physical and chemical changes",
+            "States of matter and changes of states",
+            "Simple kinetic theory of matter and change of state"
+          ]
+        },
+        {
+          "title": "Simple classification of substances",
+          "lessons": [
+            "Mixtures and pure substances",
+            "Types of mixtures and examples",
+            "Methods of separating mixtures: filtration, hand picking, winnowing, etc.",
+            "Matter and its constituents",
+            "Pure substances: differences between mixtures and pure substances, differences between compounds and mixtures"
+          ]
+        },
+        {
+          "title": "Chemical elements",
+          "lessons": [
+            "Elements and compounds",
+            "Metal and non-metal elements: physical properties of metals and non-metals"
+          ]
+        },
+        {
+          "title": "Acids and Bases",
+          "lessons": [
+            "Definition, examples, properties and reactions of acids",
+            "Definition, examples, properties and reactions of bases",
+            "Tests for acids and bases with familiar indicators",
+            "Extraction of indicators",
+            "The pH scale",
+            "Reaction of acids with bases and alkalis. Importance of neutralisation reactions"
+          ]
+        },
+        {
+          "title": "Air",
+          "lessons": [
+            "Composition of air: active and inactive air, composition of air by volume, experiment to determine the active part of air",
+            "Functions of gases in air",
+            "Air as a mixture",
+            "Effects of active air",
+            "Air pollution: definition, sources of air pollution, types of pollutants, effects and possible solutions"
+          ]
+        },
+        {
+          "title": "Water and solutions",
+          "lessons": [
+            "Natural sources of water and the water cycle",
+            "Methods of purification of water. Undesirable features of water and quality of good drinking water",
+            "Test for water",
+            "Uses of water",
+            "Water pollution",
+            "Solutions: definitions and preparations of solutions",
+            "Solubility in water",
+            "Crystallisation"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_2",
+      "subject": "CHEMISTRY",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "The Atom",
+          "lessons": [
+            "Composition and simple structure of the atom (sub-atomic particles)",
+            "Composition and simple structure of the atom (Bohr's model of an atom)",
+            "Simple electronic structure (identification of group and period from the electronic structure)"
+          ]
+        },
+        {
+          "title": "Chemical symbols, formulae and valency",
+          "lessons": [
+            "Dalton's Atomic Theory",
+            "Chemical symbols, formulae and valencies of elements and radicals",
+            "Use of tables to derive the formulae of compounds"
+          ]
+        },
+        {
+          "title": "Periodic Table",
+          "lessons": [
+            "The Periodic Table: history and purpose for classifying elements. Metal/non-metal. The modern periodic table",
+            "Families of elements and reactivity of families"
+          ]
+        },
+        {
+          "title": "Chemical reactions and equations",
+          "lessons": [
+            "Chemical changes",
+            "Chemical equations: writing and balancing chemical equations",
+            "The law of conservation of mass. Types of changes in matter, definitions and differences"
+          ]
+        },
+        {
+          "title": "Reactions with oxygen of air",
+          "lessons": [
+            "Composition of air. Separation of the components of air by fractional distillation",
+            "Reaction of substances with oxygen of air (burning)",
+            "Rusting (conditions, composition and prevention)"
+          ]
+        },
+        {
+          "title": "Mixtures and pure substances",
+          "lessons": [
+            "States of matter: summary review",
+            "Techniques for separation: distillation, paper chromatography",
+            "Definitions: sublimation, melting point and boiling point. Simple criteria for purity"
+          ]
+        },
+        {
+          "title": "Action of heat on materials",
+          "lessons": [
+            "Sources of energy: renewable and non-renewable",
+            "Action of heat on substances: carbonates, hydrates, nitrates, etc.",
+            "Experimental study of change in mass resulting from heating of substances",
+            "Concept of reversibility"
+          ]
+        },
+        {
+          "title": "Action of electricity on materials",
+          "lessons": [
+            "Action of electricity on metals and non-metals",
+            "Action of electricity on solid compounds and their solutions",
+            "Electrolytes and non-electrolytes"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_3",
+      "subject": "CHEMISTRY",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Atoms",
+          "lessons": [
+            "Review of simple structure of the atom",
+            "Diffusion and Brownian motion",
+            "Charge and approximate mass of subatomic particles",
+            "Isotopy and calculation of Relative Atomic Mass (RAM)",
+            "A mole of atoms: explanation of Avogadro's constant"
+          ]
+        },
+        {
+          "title": "Structure of the atom in relation to the Periodic Table",
+          "lessons": [
+            "Structure of the atom and electronic configuration",
+            "Valence electrons and the Periodic Table",
+            "Electronic configuration and chemical properties"
+          ]
+        },
+        {
+          "title": "Structure and Bonding",
+          "lessons": [
+            "Chemical bond formation and the octet rule (noble gas configuration)",
+            "Ionic bond: formation and properties of ionic compounds",
+            "Covalent bond: formation and properties of covalent compounds",
+            "Structure and shapes of simple covalent compounds (VSEPR theory)",
+            "The metallic bond: formation and properties of metals",
+            "Crystals: definition and types of crystal structures",
+            "Properties of substances related to bond type and structure"
+          ]
+        },
+        {
+          "title": "Acidic and alkaline solutions",
+          "lessons": [
+            "Acid-base indicators",
+            "Acids, alkalis and neutralisation",
+            "Some properties of acid solutions (action on metals, metal oxides and carbonates)",
+            "Classify oxides as acidic, basic or amphoteric, based on metallic/non-metallic character",
+            "Practical: acid-base titration to demonstrate change from acidic to basic medium passing through neutralisation"
+          ]
+        },
+        {
+          "title": "Chemistry of the elements: Hydrogen",
+          "lessons": [
+            "Laboratory preparation and properties of hydrogen",
+            "Effect of dilute acid and alkalis on some metals",
+            "Reaction of hydrogen with oxygen and chlorine"
+          ]
+        },
+        {
+          "title": "Chemistry of the elements: Oxygen",
+          "lessons": [
+            "Physical properties: state, colour, odour and solubility",
+            "Simple description of a laboratory preparation of oxygen from potassium chlorate (V) or some common reagent. Chemical test for oxygen",
+            "Preparation of oxides of common elements and definition of oxidation",
+            "Reaction of oxides with water and classification of oxides (soluble, insoluble, acidic, basic or neutral)",
+            "Reduction of oxides with hydrogen and carbon"
+          ]
+        },
+        {
+          "title": "Chemistry of the elements: Phosphorus",
+          "lessons": [
+            "Structural forms of phosphorus: white, red, black",
+            "Reactions of phosphorus with air, oxygen and chlorine. Uses of phosphorus and its compounds",
+            "Practical: use of PCl5 as reagent to test for alcohols (through the presence of the –OH group)"
+          ]
+        },
+        {
+          "title": "Chemistry of the elements: Halogens",
+          "lessons": [
+            "The elements fluorine, chlorine, bromine, iodine: physical properties and electronic configuration",
+            "Preparation and properties of chlorine. Test and uses",
+            "Preparation and properties of hydrogen chloride; test and uses",
+            "Obtaining chlorine from sodium chloride and sodium chloride from chlorine",
+            "Preparation of other halides of the alkali metals",
+            "Displacement reaction of one halogen by another",
+            "Tests for chlorides, bromides and iodides",
+            "Some uses of halogens and their compounds"
+          ]
+        },
+        {
+          "title": "Chemistry of the elements: Carbon",
+          "lessons": [
+            "Structural forms of carbon: structure, physical properties and uses",
+            "Reactions of carbon with metal oxides",
+            "Preparation, properties and reactions of carbon dioxide; tests and uses",
+            "Preparation and properties of carbon monoxide",
+            "Preparation and reactions of carbonates",
+            "Uses and hazards of carbon dioxide and carbon monoxide"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_4",
+      "subject": "CHEMISTRY",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Chemistry of the Elements: Sulphur",
+          "lessons": [
+            "Occurrence: extraction of sulphur by the Frasch process. Allotropes of sulphur. Physical and chemical properties of sulphur. Structural forms of sulphur allotropes",
+            "Sulphur dioxide: preparation and properties",
+            "Sulphides and hydrogen sulphide: preparation and properties",
+            "Reactions of sulphuric acid. Uses of sulphur and its compounds"
+          ]
+        },
+        {
+          "title": "Chemistry of the Elements: Nitrogen",
+          "lessons": [
+            "Source and physical properties of nitrogen",
+            "Ammonia: laboratory preparation and properties",
+            "Nitric acid: preparation and properties",
+            "Nitrates: effect of heat on nitrates",
+            "Oxides of nitrogen: nitrogen dioxide, nitrogen oxide and dinitrogen oxide; preparation and properties",
+            "The nitrogen cycle",
+            "Uses of nitrogen compounds"
+          ]
+        },
+        {
+          "title": "Principles of chemistry: Formulae, Moles and Equations",
+          "lessons": [
+            "Definition of the mole and its application to atoms, molecules and ions. The Avogadro's number, L, and what it represents",
+            "Definitions: relative atomic mass, relative molecular mass, molecular mass, molecular volume",
+            "Experimental determination of formulae of water and magnesium oxide or copper oxide",
+            "Calculations involving: percentage composition by mass, determination of empirical and molecular formulae, limiting reagents, theoretical and percentage yield, molecular volumes",
+            "Balancing chemical equations using the mole concept. Stoichiometry of chemical reactions; full formula equation. Write equations including state symbols"
+          ]
+        },
+        {
+          "title": "Principles of chemistry: Gaseous state",
+          "lessons": [
+            "Changes of state: solid, liquid, gas. Kinetic theory (particle theory, diffusion and Brownian motion explained in terms of kinetic theory)",
+            "Molar enthalpies of evaporation and fusion. Use of values to compare energy needed to separate molecules of substances. Molar enthalpies and structure",
+            "Boyle's and Charles' laws. Calculations on the combined gas law"
+          ]
+        },
+        {
+          "title": "Chemistry of the Elements: Alkali metals and Alkaline-Earth metals",
+          "lessons": [
+            "Group I, alkali metals: action of metal on water and oxygen",
+            "Group I, alkali metals: preparation of hydroxides, halides, sulphates, nitrates and carbonates",
+            "Group I, alkali metals: properties (solubility and stability to heat) of hydroxides, halides, sulphates, nitrates and carbonates",
+            "Group II, alkaline-earth metals: action of metals on water and action of magnesium on acid",
+            "Group II, alkaline-earth metals: preparation of oxide, hydroxide, carbonate and chloride",
+            "Group II, alkaline-earth metals: properties of oxide, hydroxide of magnesium and calcium",
+            "Hardness of water: causes, effects, methods of removal (boiling, distillation, precipitation, washing soda and use of ion exchange). Industrial uses of calcium carbonate"
+          ]
+        },
+        {
+          "title": "Chemistry of the Elements: Transition Metals",
+          "lessons": [
+            "Position of transition metals in the Periodic Table. General characteristics",
+            "Reactions of iron and copper"
+          ]
+        },
+        {
+          "title": "Chemistry of the Elements: Identification of ions",
+          "lessons": [
+            "Use the flame test, physical properties and appropriate reagents to test for cations",
+            "Use of appropriate reagents to identify anions"
+          ]
+        },
+        {
+          "title": "Principles of chemistry: Salts",
+          "lessons": [
+            "Preparation of soluble salts by action of acids on metals, metal hydroxides, metal oxides and metal carbonates",
+            "Preparation of insoluble salts by precipitation",
+            "Solubility of some salts: sulphates, chlorides, nitrates, carbonates. Solubility curves",
+            "Action of heat on salts: carbonates, nitrates, sulphates, hydrated salts and ammonium salts",
+            "Definition and examples of deliquescent, hygroscopic and efflorescent compounds"
+          ]
+        },
+        {
+          "title": "Organic chemistry part 1: Hydrocarbons",
+          "lessons": [
+            "Introduction: definition, characteristics, shapes and properties of organic compounds. Definition of a homologous series and general physical properties",
+            "Fractional distillation of crude oil, physical properties of products, uses of products, combustion of products. Cracking",
+            "Alkanes (C1-C4): saturated hydrocarbons with general formula CnH2n+2. Preparation, manufacture, properties and uses. Isomerism of butanes",
+            "Alkenes and alkynes (C1-C4): preparation, manufacture, properties and uses. Test for unsaturation. Polymerisation"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_5",
+      "subject": "CHEMISTRY",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Principles of chemistry: Energetics",
+          "lessons": [
+            "Latent heat: molar heat of fusion and evaporation as evidence of inter-particle forces. Enthalpy notation (∆H) for exothermic and endothermic reactions",
+            "Heat of reaction and calculations",
+            "Practical: quantitative determination of enthalpies of combustion (e.g. ethanol and methanol), neutralisation, solution and precipitation",
+            "Simple energy level diagrams. Hess's law (principle of conservation of energy)"
+          ]
+        },
+        {
+          "title": "Principles of chemistry: Electrochemistry",
+          "lessons": [
+            "Formation of ions",
+            "Define electrolyte and non-electrolyte, electrolysis, electrodes, anode, cathode, anion, cation and electrolytic cell (voltameter)",
+            "Migration of ions to electrodes and selective discharge of ions",
+            "Half reactions and overall cell reactions",
+            "Electrolysis of molten electrolyte (sodium chloride or lead bromide)",
+            "Electrolysis of an aqueous electrolyte: copper sulphate solution, acidified water (dil. H2SO4)",
+            "Faraday's laws of electrolysis. Mathematical expression and related calculations",
+            "The electrochemical series",
+            "The electrochemical cell",
+            "Uses and applications of electrolysis",
+            "Practical: electroplate a piece of iron material with copper",
+            "Redox reactions"
+          ]
+        },
+        {
+          "title": "Principles of chemistry: Rates of reaction",
+          "lessons": [
+            "Factors which affect rate of reaction: surface area, concentration, temperature, catalyst. Homogeneous and heterogeneous reactions",
+            "Experiments to show effects of factors on rate of reaction and related graphs/curves"
+          ]
+        },
+        {
+          "title": "Principles of chemistry: Reversible reactions",
+          "lessons": [
+            "The concept of reversible reactions, equilibrium and its notation",
+            "Equilibrium state: open and closed systems",
+            "Le Chatelier's principle, factors affecting the equilibrium position and the yield of important products, such as in industrial processes: Haber/Contact process"
+          ]
+        },
+        {
+          "title": "Principles of chemistry: Solutions and Acid-Base Titration",
+          "lessons": [
+            "Definition of terms",
+            "Preparation of standard solutions",
+            "Titration technique and calculations based on titration results",
+            "Calculations of concentrations from given amounts of substance and/or volume"
+          ]
+        },
+        {
+          "title": "Organic chemistry part 2: Alcohols and Carboxylic acids",
+          "lessons": [
+            "Alcohols (C1-C4): preparation, manufacture, properties and uses",
+            "Alcohols (C1-C4): formation and polymerisation of esters",
+            "Carboxylic acids (C1 to C4): carboxylic acids as a homologous series containing the –CO2H group. Preparation, manufacture, properties and uses",
+            "Soap and detergents: saponification, uses, properties of soap"
+          ]
+        },
+        {
+          "title": "Chemistry in society: Extraction of metals",
+          "lessons": [
+            "The electrochemical series and principles underlying the extraction of metals",
+            "The extraction of aluminium by electrolytic reduction. Physical properties of aluminium",
+            "Extraction of iron and copper",
+            "Extraction of titanium and properties of these metals and their alloys related to their uses"
+          ]
+        },
+        {
+          "title": "Chemistry in society: Heavy chemical industries",
+          "lessons": [
+            "Sources of raw material: air, water, the sea, nitrates, limestone, iron oxides, sulphur, silicates, phosphates",
+            "Industrial manufacture of ammonia, nitric acid. Uses and effect on environment",
+            "Industrial manufacture of sulphuric acid. Uses and effect on environment",
+            "Industrial manufacture of sodium hydroxide, chlorine and hydrogen. Uses and effect on environment",
+            "Fertilizers: nitrogenous and phosphatic, composition and calculation of components",
+            "Definition of polymerisation",
+            "Addition polymers",
+            "Condensation polymers",
+            "Natural polymers"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "LOWER_SIXTH",
+      "subject": "CHEMISTRY",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "The Mole Concept",
+          "lessons": [
+            "Practical: introduction to the chemistry laboratory and equipment. Guidance on use of laboratory equipment",
+            "Definitions: the mole, Avogadro's constant, relative atomic mass, relative molecular mass, molar mass",
+            "Empirical and molecular formulae",
+            "Gas laws and ideal gas equation. Mole quantities of gases, molar volume at s.t.p. and r.t.p.",
+            "Mole quantities of solutions: concentrations of homogeneous solutions in mol dm-3 and g dm-3",
+            "Practical: preparation of a standard solution. Use of burette, pipette, etc.",
+            "Interpretation of chemical equations: yields of reactions and limiting reagents",
+            "Redox and oxidation numbers: rules for assigning oxidation numbers. Writing and balancing redox equations",
+            "Types of titrations and related calculations: acid-base, redox, precipitation, complexometric and back titrations"
+          ]
+        },
+        {
+          "title": "Atomic Structure and Related Patterns in the Periodic Table",
+          "lessons": [
+            "The atom and subatomic particles: discovery of electrons, protons, nucleus, neutrons and their characteristics",
+            "The mass spectrometer: functioning and uses",
+            "Radioactivity: characteristics, uses and dangers of radiations, nuclear equations",
+            "The electronic structure of atoms: electromagnetic spectrum, absorption spectrum and emission spectrum",
+            "Atomic emission spectrum of hydrogen",
+            "Experimental evidence of ionization energy",
+            "Building up principle and electronic configuration",
+            "Description of s-orbitals, electron density, uncertainty principle and the wave-particle duality, shape of the p-orbital",
+            "Electron affinity as converse of ionization energy, and definition of periodic trends"
+          ]
+        },
+        {
+          "title": "Bonding, Structure and Intermolecular Forces",
+          "lessons": [
+            "The ionic bond: formation and characteristics of ionic compounds",
+            "Covalent bond: formation and characteristics of covalent bonds",
+            "Intermediate bond types",
+            "Metallic bond: formation and characteristics of metals",
+            "Intermolecular forces: van der Waals, dipole-dipole, hydrogen-bonding",
+            "Effects of intermolecular forces on physical properties of substances",
+            "Shapes of simple molecules and ions",
+            "Bonding, structure and physical properties",
+            "Crystal structures: X-ray diffractions",
+            "Crystal structures: ionic solids",
+            "Crystal structures: covalent solids and molecular crystals"
+          ]
+        },
+        {
+          "title": "Organic Chemistry: Fundamentals and the chemistry of hydrocarbons",
+          "lessons": [
+            "Introduction to organic chemistry",
+            "Classification of organic compounds",
+            "Functional groups and homologous series",
+            "Practical: identify functional groups such as carbon to carbon double and triple bonds",
+            "Isomerism",
+            "Nomenclature",
+            "Isolation techniques; extraction, synthesis",
+            "Methods of purifying organic compounds",
+            "Qualitative analysis of elements",
+            "Practical: Lassaigne's tests",
+            "Quantitative analysis of elements",
+            "Empirical and molecular formulae (determination of structures)",
+            "Spectroscopic techniques (UV, IR, NMR, mass spectroscopy, X-ray diffraction)",
+            "Types of organic reactions",
+            "Petroleum chemistry",
+            "Saturated hydrocarbons",
+            "Unsaturated hydrocarbons",
+            "Aromatic hydrocarbons",
+            "Pollution from organic compounds"
+          ]
+        },
+        {
+          "title": "Thermochemistry and Enthalpy Changes",
+          "lessons": [
+            "Introduction and measurements of enthalpy changes. Hess' law and its applications",
+            "Practical: measuring temperature changes during neutralisation reactions",
+            "Energetics of formation of covalent molecules",
+            "Energetics of formation of ionic compounds",
+            "Solvation",
+            "Energy sources"
+          ]
+        },
+        {
+          "title": "Descriptive Inorganic Chemistry",
+          "lessons": [
+            "The long form of the Periodic Table",
+            "Periodicity (from Li to Ar)",
+            "Practical: identification of cations",
+            "Practical: identification of anions",
+            "Practical: thermal decomposition of carbonates, nitrates and hydroxides of s-block elements",
+            "Periodic relationships amongst the oxides, chlorides and simple hydrides of elements of periods 2 & 3 (Li to Cl)",
+            "Comparative study of the s-block elements"
+          ]
+        },
+        {
+          "title": "Raoult's law and phase Equilibria",
+          "lessons": [
+            "Equilibrium state",
+            "One-component systems",
+            "Two-component systems",
+            "Solutions",
+            "Ideal solutions",
+            "Non-ideal solutions",
+            "Non-miscible liquids"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "UPPER_SIXTH",
+      "subject": "CHEMISTRY",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Equilibria",
+          "lessons": [
+            "Chemical equilibria: concept of reversibility",
+            "Chemical equilibria: the equilibrium state",
+            "Chemical equilibria: types of equilibrium",
+            "Equilibrium law and equilibrium constants: calculations",
+            "Factors affecting equilibrium position and state",
+            "Solubility and solubility product",
+            "Common ion effect",
+            "Solvent extraction",
+            "Redox equilibria: qualitative introduction; balancing redox reactions",
+            "Metal/metal-ion and ion/ion systems; the Daniell cell",
+            "Practical: redox titrations",
+            "Standard electrode potentials: the hydrogen electrode and other reference electrodes",
+            "Coupling half-cells and measurement of redox potentials",
+            "Uses of Eθ values",
+            "Acid-base theories; ionic product of water",
+            "The pH meter; calculation of pH of strong and weak acids and bases",
+            "Dissolution of salts in solution and calculation of pH values",
+            "Acid-base indicators, titrations and titration curves",
+            "Buffer solutions and salt hydrolysis"
+          ]
+        },
+        {
+          "title": "Organic chemistry 2: Study of other organic compounds",
+          "lessons": [
+            "Halogenoalkanes and aromatic halogenobenzenes",
+            "Alcohols, ethers and phenol",
+            "Practical: qualitative analysis tests on alcohols",
+            "Aldehydes and ketones",
+            "Practical: qualitative analysis tests on aldehydes and ketones",
+            "Carboxylic acid and derivatives",
+            "Practical: qualitative analysis tests on carboxylic acids and derivatives",
+            "Organic nitrogen compounds",
+            "Practical: qualitative analysis tests on amines, amides, etc."
+          ]
+        },
+        {
+          "title": "Organic Chemistry 3: Reaction mechanisms and synthetic routes",
+          "lessons": [
+            "Reaction mechanisms in organic chemistry",
+            "Synthetic routes"
+          ]
+        },
+        {
+          "title": "Descriptive inorganic Chemistry",
+          "lessons": [
+            "The halogen group: comparative study of the halogens",
+            "Reactions of the halides",
+            "Practical: qualitative analysis tests on halides",
+            "The idea of variable oxidation number",
+            "Group IV: study of trends",
+            "Compounds of Group IV elements",
+            "Practical: qualitative analysis tests on Group IV cations",
+            "Introduction to d-block metals",
+            "Variable oxidation states",
+            "Complex compounds of transition metals",
+            "Stereo structures of complex ions",
+            "Magnetic and catalytic properties",
+            "Practical: qualitative analysis tests on transition metal cations"
+          ]
+        },
+        {
+          "title": "Reaction kinetics",
+          "lessons": [
+            "Introduction to reaction kinetics",
+            "Rate determination",
+            "Practical: rates of reactions",
+            "Rate measurement",
+            "Order of reaction",
+            "Energy factors",
+            "Simple theories of kinetics",
+            "Catalysis"
+          ]
+        },
+        {
+          "title": "Aluminium, Sulphur and Nitrogen",
+          "lessons": [
+            "Sulphur",
+            "Nitrogen",
+            "Pollution from organic compounds and heavy chemicals"
+          ]
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "UPPER_SIXTH: the source table has no row for week 8 (it goes from week 7 to week 9)",
+    "UPPER_SIXTH: topic 13 is titled 'Aluminium, Sulphur and Nitrogen' but no aluminium lesson is printed under it",
+    "FORM_4: lesson 7.1 is cut in the source after 'to test for cations and'",
+    "FORM_5: the source table has no row for week 36 (it goes from week 35 to holidays in week 37)"
+  ]
+}

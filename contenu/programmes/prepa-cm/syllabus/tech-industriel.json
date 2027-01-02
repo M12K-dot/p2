@@ -1,0 +1,39 @@
+{
+  "id": "tech-industriel",
+  "locale": "fr",
+  "exams": ["PROBATOIRE_TECH", "BAC_TECH", "BT"],
+  "subject": "TECH",
+  "level": "Première et Terminale F1, F2, F3, F4 ; Brevet de technicien",
+  "sourceIds": ["tech-minesec-offre-formation", "tech-cameroon-tribune-bac-tech-2026"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Électrotechnique (F3) — reconstitué",
+      "items": [
+        { "code": "TECH.F3.ALT_MONO", "text": "Régime sinusoïdal monophasé : valeurs efficaces, déphasage, puissances active, réactive et apparente, facteur de puissance et son relèvement.", "topicCodes": ["TE.TECH.ALT_MONO"] },
+        { "code": "TECH.F3.TRANSFO", "text": "Transformateur monophasé : constitution, rapport de transformation, transformateur parfait, essais, rendement.", "topicCodes": ["TE.TECH.TRANSFO"] },
+        { "code": "TECH.F3.TRIPHASE", "text": "Réseaux triphasés équilibrés : tensions simples et composées, couplages étoile et triangle, puissances.", "topicCodes": ["TE.TECH.TRIPHASE"] },
+        { "code": "TECH.F3.MACHINES", "text": "Machines électriques : moteur asynchrone triphasé, machine à courant continu.", "topicCodes": ["TE.TECH.ASYNC", "TE.TECH.MCC"] },
+        { "code": "TECH.F3.SCHEMA", "text": "Schémas électriques, appareillage de commande et de protection.", "topicCodes": ["TE.TECH.SCHEMA"] }
+      ]
+    },
+    {
+      "title": "Électronique (F2) — reconstitué",
+      "items": [
+        { "code": "TECH.F2.LOGIQUE", "text": "Numération (binaire, hexadécimal), algèbre de Boole, portes logiques, tables de vérité, simplification par Karnaugh.", "topicCodes": ["TE.TECH.LOGIQUE"] },
+        { "code": "TECH.F2.COMPOSANTS", "text": "Composants : résistances, diodes, transistors ; amplificateur opérationnel.", "topicCodes": ["CX.TECH.COMPOSANTS", "TE.TECH.AOP"] },
+        { "code": "TECH.F2.PUISSANCE", "text": "Électronique de puissance : redressement et hacheur.", "topicCodes": ["TE.TECH.PUISSANCE_ELEC"] }
+      ]
+    },
+    {
+      "title": "Mécanique et construction (F1, F4) — reconstitué",
+      "items": [
+        { "code": "TECH.F1.STATIQUE", "text": "Statique du solide : actions mécaniques, moment d'une force, principe fondamental de la statique.", "topicCodes": ["CX.TECH.STATIQUE_RDM"] },
+        { "code": "TECH.F1.RDM", "text": "Résistance des matériaux : contrainte normale, traction et compression, loi de Hooke, condition de résistance.", "topicCodes": ["CX.TECH.STATIQUE_RDM"] },
+        { "code": "TECH.F1.LIAISONS", "text": "Liaisons mécaniques, cotation et dessin technique.", "topicCodes": ["CX.TECH.LIAISONS", "CX.TECH.COTATION", "CX.TECH.DESSIN_VUES"] },
+        { "code": "TECH.F1.TRANSMISSIONS", "text": "Mécanique appliquée : transmissions, couple, puissance.", "topicCodes": ["TE.TECH.MECA"] },
+        { "code": "TECH.F4.GC", "text": "Génie civil : béton et béton armé, structures, topographie et métré.", "topicCodes": ["CX.TECH.GC_BETON", "CX.TECH.GC_STRUCTURES", "CX.TECH.GC_TOPO_METRE"] }
+      ]
+    }
+  ]
+}

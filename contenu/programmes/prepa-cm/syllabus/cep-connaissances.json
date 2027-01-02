@@ -1,0 +1,35 @@
+{
+  "id": "cep-connaissances",
+  "locale": "fr",
+  "exams": ["CEP"],
+  "subject": "CG",
+  "level": "CM2 (niveau III)",
+  "sourceIds": ["cep-minedub-curriculum-primaire-2018", "cep-alemnge-ijtsrd-2019", "cep-cameroon-tribune-2026-epreuves"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Sciences et technologie",
+      "items": [
+        { "code": "CEP.SCI.SAN.1", "text": "Connaître les maladies courantes (paludisme, maladies hydriques) : cause, transmission, signes et moyens de prévention.", "topicCodes": ["CEP.SCI_SANTE"] },
+        { "code": "CEP.SCI.SAN.2", "text": "Pratiquer les règles d'hygiène corporelle, alimentaire et du milieu.", "topicCodes": ["CEP.SCI_SANTE"] },
+        { "code": "CEP.SCI.CORPS.1", "text": "Décrire les grandes fonctions du corps humain : digestion, respiration, circulation.", "topicCodes": ["CEP.SCI_CORPS"] },
+        { "code": "CEP.SCI.ENV.1", "text": "Connaître les états de l'eau et le cycle de l'eau ; protéger l'environnement.", "topicCodes": ["CEP.SCI_ENVIRONNEMENT"] }
+      ]
+    },
+    {
+      "title": "Éducation civique et morale",
+      "items": [
+        { "code": "CEP.ECM.SYM.1", "text": "Connaître les symboles de l'État : drapeau, devise, hymne national, armoiries, langues officielles, fête nationale.", "topicCodes": ["CEP.ECM_SYMBOLES"] },
+        { "code": "CEP.ECM.SYM.2", "text": "Connaître les principales institutions de la République et l'organisation administrative (régions, départements, communes).", "topicCodes": ["CEP.ECM_SYMBOLES"] },
+        { "code": "CEP.ECM.CIT.1", "text": "Connaître les droits et les devoirs de l'enfant et du citoyen.", "topicCodes": ["CEP.ECM_CITOYEN"] }
+      ]
+    },
+    {
+      "title": "Histoire et géographie",
+      "items": [
+        { "code": "CEP.HG.HIST.1", "text": "Retracer les grandes étapes de l'histoire du Cameroun : périodes allemande, française et britannique, indépendance, réunification, État unitaire.", "topicCodes": ["CEP.HIST_CAMEROUN"] },
+        { "code": "CEP.HG.GEO.1", "text": "Situer le Cameroun et ses régions ; décrire le relief, le climat, la végétation et les principales activités économiques.", "topicCodes": ["CEP.GEO_CAMEROUN"] }
+      ]
+    }
+  ]
+}

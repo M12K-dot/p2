@@ -1,0 +1,170 @@
+{
+ "id": "p-terminale-b2",
+ "subject": "PHYSICS",
+ "curriculum": "CM-FR",
+ "level": "TERMINALE",
+ "track": "D",
+ "lang": "fr",
+ "text": "COLLÈGE D'ENSEIGNEMENT GÉNÉRAL LES CIMES DE NKONGSAMBA\nProbatoire et Baccalauréat blancs – Zone du Moungo\nPHYSIQUE THÉORIQUE        Terminale D        Durée : 3 h        Coefficient : 2\n\nDonnées : G = 6,67 × 10^−11 N·m²/kg² ; h = 6,62 × 10^−34 J·s ; c = 3,00 × 10^8 m/s ; 1 eV = 1,60 × 10^−19 J ; g = 9,8 m/s².\n\nEXERCICE 1 : Mouvements dans les champs de forces (6 points)\nA- Un satellite d'observation des forêts décrit une orbite circulaire autour de la Terre, à l'altitude z = 3 620 km. Masse de la Terre : M = 5,98 × 10^24 kg ; rayon de la Terre : R = 6 380 km.\nA-1. Énoncer la loi de la gravitation universelle. (0,5 pt)\nA-2. Calculer l'intensité du champ de gravitation terrestre à l'altitude z. (1 pt)\nA-3. En déduire la vitesse du satellite sur son orbite. (1 pt)\nA-4. Quelle est sa période de révolution ? (0,5 pt)\nB- Au stade municipal, un joueur frappe un ballon posé au sol en O avec une vitesse initiale de 14 m/s faisant un angle α = 45° avec l'horizontale. On néglige l'action de l'air.\nB-1. Établir l'équation cartésienne de la trajectoire du centre d'inertie du ballon dans un repère (O, x, z). (1,5 pt)\nB-2. Déterminer la distance OP où P est le point de chute du ballon sur le sol. (0,75 pt)\nB-3. Quelle hauteur maximale le ballon atteint-il ? (0,75 pt)\n\nEXERCICE 2 : Oscillateur mécanique (5 points)\nUn solide de masse m = 100 g, fixé à un ressort horizontal de raideur k = 40 N/m, peut glisser sans frottement sur un banc. On l'écarte de 5 cm de sa position d'équilibre et on le lâche sans vitesse.\n1. Établir l'équation différentielle du mouvement du solide. (1,5 pt)\n2. Calculer la période propre des oscillations. (1 pt)\n3. Que vaut l'énergie mécanique du système solide-ressort ? (1,25 pt)\n4. Trouver la vitesse du solide lorsqu'il passe par la position d'équilibre. (1,25 pt)\n\nEXERCICE 3 : Phénomènes ondulatoires et corpusculaires (5 points)\n1. L'extrémité d'une longue corde élastique est animée d'un mouvement sinusoïdal de fréquence 50 Hz. Les ondes s'y propagent à 10 m/s.\n   a) Calculer la longueur d'onde. (0,75 pt)\n   b) Comparer les mouvements de deux points M et N de la corde distants de 50 cm. (1 pt)\n2. Dans une expérience de Young, les fentes sont distantes de 0,5 mm et l'écran est placé à 2 m de celles-ci. La lumière utilisée a pour longueur d'onde 600 nm. Calculer l'interfrange. (1,25 pt)\n3. Une radiation de longueur d'onde 400 nm éclaire un métal dont le travail d'extraction est 2,1 eV. Déterminer, en eV, l'énergie cinétique maximale des électrons émis. (1,25 pt)\n4. Donner deux arguments montrant que la lumière a un double aspect, ondulatoire et corpusculaire. (0,75 pt)\n\nEXERCICE 4 : Radioactivité (4 points)\nPour examiner la thyroïde d'une patiente, un hôpital de Douala utilise de l'iode 131 (Z = 53), émetteur β−, de période 8 jours. L'échantillon reçu a une activité de 4,8 × 10^6 Bq. On donne : antimoine Sb (Z = 51), tellure Te (Z = 52), xénon Xe (Z = 54), césium Cs (Z = 55).\n1. Écrire l'équation de désintégration de l'iode 131. (1,5 pt)\n2. Quelle sera l'activité de l'échantillon au bout de 24 jours ? (1,5 pt)\n3. Citer deux précautions à prendre par le personnel qui manipule ce produit. (1 pt)",
+ "questions": [
+  {
+   "start": "Énoncer la loi de la gravitation universelle.",
+   "skills": [
+    "p-gravitation"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Calculer l'intensité du champ de gravitation terrestre",
+   "skills": [
+    "p-champ-gravite",
+    "p-g-altitude"
+   ],
+   "answer": "3,99 N/kg"
+  },
+  {
+   "start": "En déduire la vitesse du satellite sur son orbite.",
+   "skills": [
+    "p-satellites",
+    "p-gravitation"
+   ],
+   "answer": "6 316 m/s (≈ 6,3 km/s)"
+  },
+  {
+   "start": "Quelle est sa période de révolution ?",
+   "skills": [
+    "p-satellites",
+    "p-gravitation"
+   ],
+   "answer": "9 949 s (≈ 2 h 46 min)"
+  },
+  {
+   "start": "Établir l'équation cartésienne de la trajectoire du",
+   "skills": [
+    "p-projectile",
+    "p-projectile-portee"
+   ],
+   "answer": "z = −0,05x² + x"
+  },
+  {
+   "start": "Déterminer la distance OP où P est le point de chute",
+   "skills": [
+    "p-projectile-portee"
+   ],
+   "answer": "20 m"
+  },
+  {
+   "start": "Quelle hauteur maximale le ballon atteint-il ?",
+   "skills": [
+    "p-projectile-portee"
+   ],
+   "answer": "5 m"
+  },
+  {
+   "start": "Établir l'équation différentielle du mouvement du solide.",
+   "skills": [
+    "p-oscillateur"
+   ],
+   "answer": "ẍ + (k/m)x = 0, soit ẍ + 400x = 0"
+  },
+  {
+   "start": "Calculer la période propre des oscillations.",
+   "skills": [
+    "p-oscillateur"
+   ],
+   "answer": "0,314 s"
+  },
+  {
+   "start": "Que vaut l'énergie mécanique du système solide-ressort",
+   "skills": [
+    "p-oscillateur-energie"
+   ],
+   "answer": "0,05 J"
+  },
+  {
+   "start": "Trouver la vitesse du solide lorsqu'il passe par la",
+   "skills": [
+    "p-oscillateur-energie"
+   ],
+   "answer": "1 m/s"
+  },
+  {
+   "start": "Calculer la longueur d'onde.",
+   "skills": [
+    "w-celerite",
+    "w-onde"
+   ],
+   "answer": "20 cm"
+  },
+  {
+   "start": "Comparer les mouvements de deux points M et N de la",
+   "skills": [
+    "w-phase"
+   ],
+   "answer": "opposition de phase (MN = 2,5 λ)"
+  },
+  {
+   "start": "Dans une expérience de Young, les fentes sont distantes",
+   "skills": [
+    "w-young"
+   ],
+   "answer": "2,4 mm"
+  },
+  {
+   "start": "Une radiation de longueur d'onde 400 nm éclaire un",
+   "skills": [
+    "m-photoelectrique"
+   ],
+   "answer": "1,0 eV"
+  },
+  {
+   "start": "Donner deux arguments montrant que la lumière a un",
+   "skills": [
+    "m-dualite"
+   ],
+   "answer": null
+  },
+  {
+   "start": "Écrire l'équation de désintégration de l'iode 131.",
+   "skills": [
+    "m-desintegration"
+   ],
+   "answer": "131/53 I → 131/54 Xe + 0/−1 e + antineutrino"
+  },
+  {
+   "start": "Quelle sera l'activité de l'échantillon au bout de",
+   "skills": [
+    "m-demi-vie"
+   ],
+   "answer": "6,0 × 10^5 Bq"
+  },
+  {
+   "start": "Citer deux précautions à prendre par le personnel qui",
+   "skills": [
+    "m-radioprotection"
+   ],
+   "answer": null
+  }
+ ],
+ "p2": [
+  null,
+  "g = 3,99 N/kg",
+  "v = 6 315,9 m/s",
+  "T = 9 948,2 s ≈ 2,76 h",
+  "y = −0,05x² + 1x",
+  "OP ≈ 20 m",
+  "h ≈ 5 m",
+  "x'' + 400x = 0",
+  "T₀ ≈ 0,314 s",
+  "E = 0,05 J",
+  null,
+  "λ ≈ 0,2 m",
+  null,
+  "i ≈ 2,4 mm",
+  null,
+  null,
+  "¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e",
+  "A = 600 000 Bq",
+  null
+ ]
+}

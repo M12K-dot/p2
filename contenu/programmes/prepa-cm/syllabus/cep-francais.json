@@ -1,0 +1,33 @@
+{
+  "id": "cep-francais",
+  "locale": "fr",
+  "exams": ["CEP"],
+  "subject": "FR",
+  "level": "CM2 (niveau III)",
+  "sourceIds": ["cep-minedub-curriculum-primaire-2018", "cep-alemnge-ijtsrd-2019", "cep-cameroon-tribune-2026-epreuves"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Grammaire",
+      "items": [
+        { "code": "CEP.FR.GRA.1", "text": "Identifier la classe (nature) des mots : nom, déterminant, adjectif, verbe, pronom, adverbe, préposition.", "topicCodes": ["CEP.FR_GRAMMAIRE"] },
+        { "code": "CEP.FR.GRA.2", "text": "Identifier le sujet et le verbe ; accorder le verbe avec son sujet.", "topicCodes": ["CEP.FR_GRAMMAIRE"] },
+        { "code": "CEP.FR.GRA.3", "text": "Accorder le déterminant et l'adjectif avec le nom dans le groupe nominal.", "topicCodes": ["CEP.FR_GRAMMAIRE"] }
+      ]
+    },
+    {
+      "title": "Conjugaison",
+      "items": [
+        { "code": "CEP.FR.CONJ.1", "text": "Conjuguer au présent, à l'imparfait et au futur simple de l'indicatif les verbes des 1er, 2e et 3e groupes usuels.", "topicCodes": ["CEP.FR_CONJUGAISON"] },
+        { "code": "CEP.FR.CONJ.2", "text": "Conjuguer au passé composé avec les auxiliaires être et avoir ; accorder le participe passé employé avec être.", "topicCodes": ["CEP.FR_CONJUGAISON"] }
+      ]
+    },
+    {
+      "title": "Dictée et production d'écrits",
+      "items": [
+        { "code": "CEP.FR.ECR.1", "text": "Écrire sans faute un texte dicté et répondre à des questions de compréhension (dictée-questions).", "topicCodes": ["CEP.FR_PRODUCTION"] },
+        { "code": "CEP.FR.ECR.2", "text": "Produire un court texte (lettre, récit, description) organisé et correct.", "topicCodes": ["CEP.FR_PRODUCTION"] }
+      ]
+    }
+  ]
+}

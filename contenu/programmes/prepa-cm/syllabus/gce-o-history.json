@@ -1,0 +1,32 @@
+{
+  "id": "gce-o-history",
+  "locale": "en",
+  "exams": ["GCE_O"],
+  "subject": "HIST",
+  "level": "Form 5",
+  "sourceIds": ["gce-o-camgceb-subject-report-2023", "gce-o-camgceb-ordinary-level"],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Cameroon under colonial rule",
+      "items": [
+        { "code": "GCE-O.HIST.CAM.1", "text": "German annexation and administration of Kamerun (1884-1916)", "topicCodes": ["GO.HIST.GERMAN"] },
+        { "code": "GCE-O.HIST.CAM.2", "text": "The partition of Cameroon and the League of Nations / UN trusteeship", "topicCodes": ["GO.HIST.MANDATE"] },
+        { "code": "GCE-O.HIST.CAM.3", "text": "Nationalism and the struggle for independence", "topicCodes": ["GO.HIST.NATIONALISM"] }
+      ]
+    },
+    {
+      "title": "Independence and nation building",
+      "items": [
+        { "code": "GCE-O.HIST.NAT.1", "text": "Independence, the 1961 plebiscite and the reunification of Cameroon", "topicCodes": ["GO.HIST.REUNIFICATION"] },
+        { "code": "GCE-O.HIST.NAT.2", "text": "From the federal to the unitary state (1972) and the Republic of Cameroon (1984)", "topicCodes": ["GO.HIST.UNITARY"] }
+      ]
+    },
+    {
+      "title": "Africa and the wider world",
+      "items": [
+        { "code": "GCE-O.HIST.AFR.1", "text": "European colonisation of Africa and the response of African peoples", "topicCodes": ["GO.HIST.COLONIAL_AFRICA"] }
+      ]
+    }
+  ]
+}

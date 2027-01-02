@@ -1,0 +1,28 @@
+{
+  "id": "recon-douanes-tresor-cg",
+  "locale": "fr",
+  "exams": [
+    "DOUANES",
+    "TRESOR"
+  ],
+  "subject": "CG",
+  "level": "Concours Douanes et Trésor (post-BAC)",
+  "sourceIds": [
+    "recon-douanes-tresor"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Culture générale : finances publiques",
+      "items": [
+        {
+          "code": "REC.CX.CG.FINANCES_PUBLIQUES",
+          "text": "Budget de l'État, recettes et dépenses, solde, FCFA, BEAC et CEMAC.",
+          "topicCodes": [
+            "CX.CG.FINANCES_PUBLIQUES"
+          ]
+        }
+      ]
+    }
+  ]
+}

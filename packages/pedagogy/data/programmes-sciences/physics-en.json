@@ -1,0 +1,976 @@
+{
+  "source": "https://cameroongcerevision.com/wp-content/uploads/2024/09/24-25_PHYSICS_NATIONAL_HARMONISED_PROGRESSION_DIGITALISATION-1st-and-2nd-cycles_Final-2024-2025-ok.pdf",
+  "classes": [
+    {
+      "level": "FORM_1",
+      "subject": "PHYSICS",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "The world of science",
+          "lessons": [
+            "Introduction to sciences, scientific contributions and discoveries",
+            "Prominent scientists and discoveries and contributions to improvement in the lives of humans",
+            "Introduction to Physics",
+            "Some basic equipment in the Physics laboratory",
+            "Safety rules for working in the Physics laboratory",
+            "Introduction to measurement",
+            "Job opportunities for science students",
+            "Simple measurements using measuring instruments",
+            "Physical quantities: identifying physical and non-physical quantities",
+            "Some units of measurement and S.I. units"
+          ]
+        },
+        {
+          "title": "Matter: properties and transformation",
+          "lessons": [
+            "States of matter",
+            "States of matter: interconversion processes",
+            "Measurement of length",
+            "Measurement of mass",
+            "Measurement of weight",
+            "Differentiate between mass and weight",
+            "Measurement of volume",
+            "Measurement of density",
+            "Measurement of temperature",
+            "Using information on products: safety rules on products/materials"
+          ]
+        },
+        {
+          "title": "Energy: applications and uses",
+          "lessons": [
+            "Forms of energy",
+            "Energy needs: daily applications of energy",
+            "Common devices that use different forms of energy and principle of energy conservation",
+            "Solar energy: components and uses of solar energy",
+            "Chemical energy: sources and uses of chemical energy",
+            "Electrical energy",
+            "Thermal energy: sources and uses of heat",
+            "Conduction (conductors/insulators)",
+            "Convection and application (ventilation)",
+            "Radiation (good and bad absorbers/emitters)",
+            "Definition and effects of forces",
+            "Definition/types of motion",
+            "Safety rules: uses of seat belts, low speed/road signs"
+          ]
+        },
+        {
+          "title": "Health education",
+          "lessons": [
+            "Sound: definition and production",
+            "The ear and sound perception",
+            "Detection of sound",
+            "Effects of loud sound and prevention",
+            "Measurement of temperature of a body (clinical thermometer)",
+            "Normal and abnormal body temperatures",
+            "Sports and physics: body posture, importance of good posture to the body"
+          ]
+        },
+        {
+          "title": "Environmental education and sustainable development",
+          "lessons": [
+            "Radiations: harmful waste and background radiation",
+            "Handling radioactive substances",
+            "Global warming and climate change",
+            "Greenhouse effect (concept/causes)",
+            "Environmental sustainability"
+          ]
+        },
+        {
+          "title": "Technology",
+          "lessons": [
+            "Common tools and machines (identification and uses)",
+            "Maintenance: lubrication, cleaning and repairs using the tools",
+            "Technical drawing: instruments used/sample drawing"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_2",
+      "subject": "PHYSICS",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "The world of science",
+          "lessons": [
+            "Scientific method: collecting data, importance of data",
+            "Interpreting data and concluding",
+            "Predicting and evaluating",
+            "Planning (recall basic quantities, units and instruments)",
+            "Measurements of speed and units",
+            "Measurement of density and units"
+          ]
+        },
+        {
+          "title": "Matter: properties and transformation",
+          "lessons": [
+            "Physical state of matter",
+            "Characteristics of matter in the different states",
+            "Temperature: measurement and units and effects on matter",
+            "Thermal and electrical insulation",
+            "Action of heat on materials",
+            "Action of electrical energy on materials"
+          ]
+        },
+        {
+          "title": "Energy: value and uses",
+          "lessons": [
+            "Sources and uses of energy",
+            "Transmission of energy",
+            "Renewable energy: solar panel for heating",
+            "Renewable energy: other sources",
+            "Electricity for the home and the simple electric circuit",
+            "Sources of light",
+            "Types of light receivers",
+            "Beams and shadows",
+            "Energy exchange: linking one form of energy to other forms",
+            "Motion: distance, time and speed"
+          ]
+        },
+        {
+          "title": "Health education",
+          "lessons": [
+            "Distribution of pressure in a liquid: average blood pressure",
+            "Muscle stress: sports and physical education",
+            "The eye as an imaging device and use of lenses to aid eyes with vision defects"
+          ]
+        },
+        {
+          "title": "Environmental protection and sustainable development",
+          "lessons": [
+            "Radiation emitted into the atmosphere",
+            "Cosmic waves from the sun",
+            "The greenhouse effect",
+            "Global warming",
+            "Climate change"
+          ]
+        },
+        {
+          "title": "Technology",
+          "lessons": [
+            "Introduction to technology",
+            "Fabrication of common instruments",
+            "Care and maintenance",
+            "Principle of functionality of some common appliances",
+            "Technical drawing"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_3",
+      "subject": "PHYSICS",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Physical quantities",
+          "lessons": [
+            "Definitions, examples and units of physical quantities",
+            "Scalar physical quantities and vector quantities",
+            "Prefixes and use of standard form",
+            "Name some basic equipment used in the study of force: newton meter, balance, springs, masses etc.",
+            "Safety rules for working with different equipment",
+            "Comparison between mass and weight",
+            "Measurement of mass/Conversions between different units of mass",
+            "Measurement of volume, temperature and time"
+          ]
+        },
+        {
+          "title": "Density",
+          "lessons": [
+            "Definition/calculation/unit of density",
+            "Describe and carry out experiments to measure the density of regular and irregular objects",
+            "Applications of the density of a material in engineering works"
+          ]
+        },
+        {
+          "title": "Pressure",
+          "lessons": [
+            "Definition/calculation/unit of pressure",
+            "Factors that affect pressure in solids",
+            "Application of pressure in solids",
+            "Calculation/Factors affecting pressure in liquids",
+            "Characteristics of pressure in liquids",
+            "Applications of pressure in liquids: hydraulic machines",
+            "Atmospheric pressure and weather",
+            "Demonstration/Measurement/Application of atmospheric pressure",
+            "Pressure and health (effects of high/low pressure)",
+            "Effects of pressure on boiling point; application of high pressure"
+          ]
+        },
+        {
+          "title": "Elasticity and Hooke's law",
+          "lessons": [
+            "Definition of elasticity",
+            "Elastic and non-elastic materials",
+            "Hooke's law and elastic limit",
+            "Sketch F–e graphs within the elastic limit",
+            "Experimental demonstration of Hooke's law",
+            "Describe situations in which Hooke's law applies"
+          ]
+        },
+        {
+          "title": "Forms of energy",
+          "lessons": [
+            "Definition/Forms of energy"
+          ]
+        },
+        {
+          "title": "Sources of energy",
+          "lessons": [
+            "Sources of energy: renewable and non-renewable energy sources"
+          ]
+        },
+        {
+          "title": "Energy transformations",
+          "lessons": [
+            "The law of conservation of energy/Application",
+            "Transducers and energy flow diagrams",
+            "Calculations of potential (gravitational and elastic) and kinetic energies"
+          ]
+        },
+        {
+          "title": "Work",
+          "lessons": [
+            "Definition/Calculation of work involving force and displacement (in the same direction only)",
+            "Examples of situations where work is done"
+          ]
+        },
+        {
+          "title": "Power",
+          "lessons": [
+            "Definition/calculation of power",
+            "Power ratings of some devices e.g. electric iron, light bulbs, electric motors etc."
+          ]
+        },
+        {
+          "title": "Simple machines",
+          "lessons": [
+            "Definition/advantages of a machine",
+            "MA/VR/Efficiency and the relationship between the three",
+            "Simple machines (lever, inclined plane and pulley, hydraulic machines)/Experiments and calculations"
+          ]
+        },
+        {
+          "title": "Reflection of light",
+          "lessons": [
+            "Description/Propagation of light",
+            "Rays and types of beams",
+            "Luminous and non-luminous sources of light",
+            "Transparent, translucent and opaque objects",
+            "Shadows and applications",
+            "Definition/laws of reflection of light",
+            "Experiment to show that i = r",
+            "Image formation by plane mirrors",
+            "Characteristics of images formed by plane mirrors",
+            "Uses/Simple calculations on plane mirrors",
+            "Curved mirrors (types and applications)"
+          ]
+        },
+        {
+          "title": "Refraction of light",
+          "lessons": [
+            "Identification of refraction phenomena in everyday life/Definition of refraction",
+            "Laws of refraction",
+            "Refractive index and speed of light",
+            "Experiment to determine refractive index of a glass block",
+            "Effects of refraction of light in everyday life",
+            "Real/apparent depth and refractive index",
+            "Total internal reflection (TIR): conditions/daily occurrence/definition of c",
+            "Ray diagram to show TIR",
+            "Use of TIR/Solve problems using sin c = 1/n"
+          ]
+        },
+        {
+          "title": "Lenses",
+          "lessons": [
+            "Lens action/Types of lenses/Definition of terms",
+            "Ray diagrams to illustrate the meaning of principal foci, for converging and diverging lenses",
+            "Measurement of focal length of a converging lens",
+            "Image formation by converging/diverging lenses",
+            "The lens formula and magnification, m = v/u"
+          ]
+        },
+        {
+          "title": "Dispersion of light",
+          "lessons": [
+            "Definition/Demonstration of dispersion",
+            "Formation of a pure spectrum from white light",
+            "Natural occurrence of the dispersion"
+          ]
+        },
+        {
+          "title": "Understanding how to go about a project",
+          "lessons": [
+            "Technical drawing: general notions involved",
+            "2-dimensional diagrams/orthogonal representation",
+            "Technical project types/Elements involved",
+            "Definition/Steps involved in planning a project",
+            "Study the advantages offered by the project; feasibility studies",
+            "Theoretical knowledge of a simple technical object: different energy components when using the instrument",
+            "Technical diagram/studies",
+            "Identification of the movement of certain parts with respect to others (guide, reducing friction)"
+          ]
+        },
+        {
+          "title": "Investigating forces",
+          "lessons": [
+            "Definition of new words",
+            "Realisation of a project: understand the uses of measuring instruments and their limitations; understand why and how things move",
+            "Understand the relationship between mass and volume through measurements",
+            "Observing colours of light on a CD or DVD and suggesting reasons for their appearance",
+            "Observe a pen or pencil in a glass of water and explain why there is an image seen with the object",
+            "Use the image to estimate the refractive index of water"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_4",
+      "subject": "PHYSICS",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Heat",
+          "lessons": [
+            "Concept of heat and temperature",
+            "Measurement of temperature"
+          ]
+        },
+        {
+          "title": "Thermometry",
+          "lessons": [
+            "Thermometry",
+            "Liquid-in-glass thermometer",
+            "Calibration of temperature using fixed points",
+            "Clinical and normal laboratory thermometers"
+          ]
+        },
+        {
+          "title": "Calorimetry",
+          "lessons": [
+            "Calorimetry",
+            "Heat capacity and specific heat capacity, c",
+            "Measurement of specific heat capacity, c for solid and liquid",
+            "Calculation involving Q = mc∆θ"
+          ]
+        },
+        {
+          "title": "Latent heat",
+          "lessons": [
+            "Latent heat and specific latent heat",
+            "Cooling effect"
+          ]
+        },
+        {
+          "title": "Heat transfer",
+          "lessons": [
+            "Heat transfer: conduction, convection and radiation"
+          ]
+        },
+        {
+          "title": "Expansion",
+          "lessons": [
+            "Thermal expansion",
+            "The bimetallic strip and its principles",
+            "Radiant energy converters"
+          ]
+        },
+        {
+          "title": "Properties of waves",
+          "lessons": [
+            "Definition and classification of waves",
+            "Properties of waves: reflection, refraction, diffraction and interference",
+            "Calculations using the equation v = fλ"
+          ]
+        },
+        {
+          "title": "Stationary waves",
+          "lessons": [
+            "Stationary waves",
+            "Harmonics and overtones",
+            "Relationship between inter-node distance and wavelength"
+          ]
+        },
+        {
+          "title": "Sound waves",
+          "lessons": [
+            "Production and transmission of sound",
+            "Characteristics of sound (amplitude, frequency and pitch, quality and overtones; frequency limit of audibility)",
+            "Measurement of the speed of sound (echo method and gun firing method)",
+            "Application of echo in sea bed",
+            "Calculation of speed of sound in air"
+          ]
+        },
+        {
+          "title": "Vibration in strings",
+          "lessons": [
+            "Vibrating strings",
+            "Relationship between frequency and length, frequency and mass per unit length, frequency and tension"
+          ]
+        },
+        {
+          "title": "Forced vibration and resonance",
+          "lessons": [
+            "Forced vibration on a string and in a tube",
+            "Define and explain resonance",
+            "State importance and applications of resonance including measurement of speed of sound"
+          ]
+        },
+        {
+          "title": "EM spectrum",
+          "lessons": [
+            "Relative positions of radiation on EM spectrum, in terms of wavelength and frequency",
+            "EM spectrum: methods of production and detection",
+            "EM spectrum: properties and uses",
+            "Health hazards caused by EM waves"
+          ]
+        },
+        {
+          "title": "Electrostatics",
+          "lessons": [
+            "Charges and their origins",
+            "Types of charges and the basic law of electrostatics",
+            "Coulomb's law",
+            "Testing for charge with electroscope",
+            "Charging and discharging",
+            "Separation of charges"
+          ]
+        },
+        {
+          "title": "The coulomb",
+          "lessons": [
+            "Conductors and insulators",
+            "Force between charges: positive and negative charges",
+            "Application of electrostatics industrially e.g. photocopying, painting"
+          ]
+        },
+        {
+          "title": "Current electricity",
+          "lessons": [
+            "Current electricity: introduction",
+            "Electricity and charge movement; use of meters in electric circuits, how they are connected and reasons"
+          ]
+        },
+        {
+          "title": "Emf",
+          "lessons": [
+            "Emf and pd; sources of emf"
+          ]
+        },
+        {
+          "title": "Electric circuits",
+          "lessons": [
+            "Energy consumption W = QV and P = VI",
+            "Electric circuits: components of a circuit network",
+            "Ohm's law and resistance",
+            "Circuit network: parallel and series connections",
+            "Calculations in circuits"
+          ]
+        },
+        {
+          "title": "Power in ac and dc",
+          "lessons": [
+            "DC and AC: definition; transportation of electric current",
+            "Calculation of power dissipated",
+            "Calculation of power consumed at home (kWh)"
+          ]
+        },
+        {
+          "title": "House wiring",
+          "lessons": [
+            "House wiring: ring circuit and linear circuit in house wiring",
+            "Fuse and selection; safety precaution"
+          ]
+        },
+        {
+          "title": "CRO",
+          "lessons": [
+            "The cathode ray oscilloscope"
+          ]
+        },
+        {
+          "title": "Technical drawing",
+          "lessons": [
+            "Realisation of a technical project",
+            "Technical drawing",
+            "Reading of technical drawing"
+          ]
+        },
+        {
+          "title": "Section view",
+          "lessons": [
+            "Cross section of an object",
+            "List the various ways of viewing an object e.g. top view"
+          ]
+        },
+        {
+          "title": "Building plans",
+          "lessons": [
+            "Reading of the plan of a construction sheet",
+            "Drawing and giving of dimensions of a building"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "FORM_5",
+      "subject": "PHYSICS",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Magnetic field",
+          "lessons": [
+            "Magnets",
+            "Introduction to magnetism: magnetic and non-magnetic substances",
+            "Law of magnetism",
+            "Applications of magnets",
+            "Making magnets and care for magnets",
+            "Hard and soft magnetic materials",
+            "Magnetic field",
+            "Magnetic flux pattern: defining magnetic flux",
+            "Drawing of magnetic field lines for bar magnet, the earth and the horse-shoe magnet",
+            "Flux pattern around two poles of magnets near each other"
+          ]
+        },
+        {
+          "title": "Magnetic effect of current",
+          "lessons": [
+            "Magnetic field pattern of a straight conductor carrying current",
+            "Direction of field lines: current carrying solenoid and factors which affect field strength",
+            "Force on a current carrying conductor placed in a magnetic field",
+            "Factors which determine the size of the force; principle of electric motor"
+          ]
+        },
+        {
+          "title": "Electromagnetic induction and alternating current",
+          "lessons": [
+            "Introduction to electromagnetic induction: Faraday's law",
+            "Lenz's law: conservation of energy",
+            "Alternating current",
+            "Mutual inductance",
+            "The transformer: energy losses and remedies, turn ratio",
+            "Efficiency, practical transformers and power transmission, applications of transformers"
+          ]
+        },
+        {
+          "title": "The atom",
+          "lessons": [
+            "The nuclear model of the atom: the composition of the atom, the electron (Q = Ne)"
+          ]
+        },
+        {
+          "title": "The nucleus",
+          "lessons": [
+            "The nucleus: nuclear stability",
+            "Radioactivity and decay equations"
+          ]
+        },
+        {
+          "title": "Radioactivity",
+          "lessons": [
+            "Radioactive decay α, β and γ and their properties including behaviour in electric field, magnetic field and cloud chamber",
+            "The concept of half-life",
+            "The importance and use of isotopes; background radiation",
+            "Uses of radioactive isotopes e.g. in medicine, agriculture",
+            "Safety and hazard of radioactivity"
+          ]
+        },
+        {
+          "title": "Basic electronics",
+          "lessons": [
+            "Semiconductors: intrinsic and extrinsic",
+            "P-type and N-type",
+            "P-n junctions and rectification"
+          ]
+        },
+        {
+          "title": "Physical quantities",
+          "lessons": [
+            "Vector and scalar physical quantities",
+            "Forces: type of forces",
+            "Resolution of forces",
+            "Free body diagrams",
+            "Archimedes' principle",
+            "Mass and weight",
+            "Turning effect of forces: moments, couples and applications"
+          ]
+        },
+        {
+          "title": "Motion",
+          "lessons": [
+            "Linear motion: distance, displacement, speed, velocity, acceleration",
+            "Motion graphs",
+            "Uniform motion",
+            "Equations of uniformly accelerated linear motion and simple calculations",
+            "Free fall and gravity",
+            "Experiment to determine g, by free fall"
+          ]
+        },
+        {
+          "title": "Newton's law",
+          "lessons": [
+            "Linear momentum",
+            "Interaction and conservation of momentum",
+            "Principle of conservation of momentum and real life situations",
+            "Newton's laws of motion"
+          ]
+        },
+        {
+          "title": "Preservation of appliances",
+          "lessons": [
+            "Preservation and maintenance of appliances",
+            "The essential elements in a repair box (give the name, role and method of application)"
+          ]
+        },
+        {
+          "title": "Maintenance of appliances",
+          "lessons": [
+            "Understand the labelling on appliances",
+            "Techniques of dismantling and assembling of appliances (FOLI and LIFO techniques)"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "LOWER_SIXTH",
+      "subject": "PHYSICS",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Physical quantities",
+          "lessons": [
+            "Physical quantities, base and derived physical quantities/units, SI units",
+            "Dimensions, physical equations and homogeneity of physical equations",
+            "Experimental physics: experimental techniques, approach, accuracy, sensitivity, error and precautions"
+          ]
+        },
+        {
+          "title": "Kinematics",
+          "lessons": [
+            "Motion, distance/displacement, speed/velocity, linear momentum, acceleration",
+            "Graphs of motion in one dimension and equations of uniformly accelerated motion",
+            "Motion under gravity and experiment to measure acceleration due to gravity",
+            "Projectile motion"
+          ]
+        },
+        {
+          "title": "Dynamics and force",
+          "lessons": [
+            "Meaning and nature of forces, types and classification; centre of gravity, centre of mass, free-body diagrams and resultant of coplanar forces",
+            "Turning effect of forces, moment and couples",
+            "Equilibrium of objects acted upon by a number of coplanar forces",
+            "Newton's first and second laws, impulse, experimental investigations of a ∝ F and a ∝ 1/m"
+          ]
+        },
+        {
+          "title": "Newton's laws of motion and momentum",
+          "lessons": [
+            "Newton's third law of motion, the law of conservation of linear momentum from Newton's second and third laws",
+            "Law of conservation and experiment to investigate the law of conservation of linear momentum",
+            "Elastic and inelastic collisions",
+            "Explosions, head-on and oblique collisions"
+          ]
+        },
+        {
+          "title": "Work, energy and power",
+          "lessons": [
+            "Work, potential energy and kinetic, law of conservation of mechanical energy",
+            "Work-kinetic energy theorem, efficiency, power"
+          ]
+        },
+        {
+          "title": "Circular motion",
+          "lessons": [
+            "Period and frequency, angular speed and velocity, centripetal acceleration and centripetal force",
+            "Motion in a vertical circle, the conical pendulum, cornering and banking"
+          ]
+        },
+        {
+          "title": "Simple harmonic motion",
+          "lessons": [
+            "Simple harmonic motion: meaning and equations",
+            "Energy changes in simple harmonic motion, examples of simple harmonic oscillators",
+            "Mechanical oscillations and resonance"
+          ]
+        },
+        {
+          "title": "Temperature",
+          "lessons": [
+            "Thermal equilibrium, zeroth law and thermometric properties",
+            "Temperature measurement, temperature scales and disagreement between temperature scales",
+            "Different types of thermometers"
+          ]
+        },
+        {
+          "title": "Energy transfer",
+          "lessons": [
+            "Heat capacity and specific heat capacity",
+            "Experiments to measure specific heat capacity",
+            "Latent heat and specific latent heat",
+            "Experiments to measure specific latent heat of fusion and specific latent heat of vaporisation",
+            "Heating and cooling curves",
+            "Thermal conduction and mechanism, temperature gradient",
+            "Thermal conductivity",
+            "Comparing electrical conduction to thermal conduction, experiment to compare thermal conductivity of different materials",
+            "Thermal convection and radiation, mechanisms"
+          ]
+        },
+        {
+          "title": "Electrical energy",
+          "lessons": [
+            "Electric current, electric potential difference, drift velocity",
+            "Electrical resistance, resistor colour codes, Ohm's law and resistivity",
+            "Experiment to determine resistivity, temperature coefficient of resistance",
+            "Resistor networks and the potential divider",
+            "Ideal and non-ideal ammeters and voltmeters in circuit",
+            "Electromotive force, terminal p.d. and internal resistance",
+            "Kirchhoff's laws",
+            "Potentiometer",
+            "Wheatstone bridge circuit"
+          ]
+        },
+        {
+          "title": "Solids and liquids",
+          "lessons": [
+            "Differences in the molecular properties of solids, liquids and gases, molecular spacing, intermolecular force vs separation curves, potential energy vs separation curves",
+            "Elasticity and Young modulus, energy stored in a stretched wire",
+            "Experiment to determine Young modulus",
+            "Surface tension and capillarity, angle of contact, experiment to measure surface tension of water"
+          ]
+        },
+        {
+          "title": "Gases and thermodynamics",
+          "lessons": [
+            "Brownian motion in gases, gas laws and the ideal gas equation",
+            "Kinetic theory of ideal gases, distribution of molecular speeds, real gases and Andrews' experiment",
+            "First law of thermodynamics; isochoric, isobaric, isothermal and adiabatic processes",
+            "Second law of thermodynamics, basic function of heat engines, entropy"
+          ]
+        },
+        {
+          "title": "Option 1: Energy resources and environmental physics",
+          "lessons": [
+            "Classification of energy sources, functional energy, efficiency of conversion",
+            "Hydroelectricity and wind energy",
+            "Solar energy and tidal energy",
+            "Biomass, geothermal energy and wave energy",
+            "Fossil fuels and nuclear fuel",
+            "Simple structure of the atmosphere, ozonosphere and the ionosphere, destruction of the ozone layer",
+            "Greenhouse effect, global warming and climate change"
+          ]
+        }
+      ]
+    },
+    {
+      "level": "UPPER_SIXTH",
+      "subject": "PHYSICS",
+      "tracks": [],
+      "modules": [
+        {
+          "title": "Gravitational fields",
+          "lessons": [
+            "Newton's law of universal gravitation and inverse square relation",
+            "Kepler's laws, qualitative description of the earth's gravitational field",
+            "Field strength",
+            "Variation of g inside and outside the earth",
+            "Gravitational potential and gravitational potential energy",
+            "Escape velocity",
+            "Orbital speed and movement of satellites with geostationary satellites as example",
+            "Motion in the gravitational field: projectile motion"
+          ]
+        },
+        {
+          "title": "Electrostatics and electric fields",
+          "lessons": [
+            "Electric charge and current",
+            "Good and bad conductors of electricity",
+            "Charging by friction, contact, induction and by chemical action",
+            "Point action and the lightning conductor",
+            "Coulomb's law and inverse square nature; dependence of size of force on medium",
+            "Electric field and field strength",
+            "Electric potential and work done in moving a charge in an electric field",
+            "Electric field dipole and torque"
+          ]
+        },
+        {
+          "title": "Capacitors",
+          "lessons": [
+            "Identification of capacitors and circuit symbols",
+            "Measurement of capacitance",
+            "Factors which affect capacitance",
+            "Relative permittivity",
+            "Combination of capacitors (series and parallel)",
+            "Energy/charge stored in different combinations of capacitors connected to a dc power supply",
+            "Charging and discharging capacitors through resistors and time constant",
+            "The equations for charging/discharging and interpretations at t = 0 and as t → ∞"
+          ]
+        },
+        {
+          "title": "Magnetic fields",
+          "lessons": [
+            "The magnetic field",
+            "Magnetic flux density and its units (the tesla)",
+            "Field patterns of current-carrying conductors (straight wire, plane circular coil, solenoid)",
+            "Force on a current-carrying conductor in a uniform magnetic field",
+            "The direction of the force from Fleming's left hand rule",
+            "Forces on objects in cross-fields",
+            "Torque on a rectangular coil within a uniform magnetic field (T = NAIB)",
+            "The principle of the electric motor (dc and ac types)",
+            "Biot-Savart law",
+            "Ampere's law",
+            "Magnetic flux density within a long solenoid, long straight wire, and plane circular coil",
+            "Force between two current-carrying conductors",
+            "Force on a moving charge in uniform magnetic field",
+            "Measurement of specific charge (e/m0)",
+            "The Hall effect",
+            "Dia-, para- and ferro-magnetic materials",
+            "Magnetic shielding",
+            "The Lorentz force"
+          ]
+        },
+        {
+          "title": "Electromagnetic induction and alternating current",
+          "lessons": [
+            "Faraday's and Lenz's laws of electromagnetic induction",
+            "Induced e.m.f. across a conductor moving with velocity v, through uniform magnetic field",
+            "Simple DC and AC generator principles",
+            "Meaning of self-inductance and mutual inductance",
+            "The L-R DC circuit (the growth and decay of current)",
+            "Energy stored in an inductor",
+            "Theory of transformers: Vp/Vs = Np/Ns = Is/Ip for ideal transformers",
+            "Sources of power losses for practical transformers and how each is minimised",
+            "Root-mean-square values",
+            "Impedance and resonance",
+            "Power in a.c. circuits",
+            "Rectification of ac signals and smoothening"
+          ]
+        },
+        {
+          "title": "The atom, the nucleus of the atom",
+          "lessons": [
+            "The atom, Rutherford's alpha scattering experiment and atomic model",
+            "Energy levels; the electron volt"
+          ]
+        },
+        {
+          "title": "Radioactivity",
+          "lessons": [
+            "Nuclear stability and radioactivity",
+            "Properties of radiations and applications",
+            "Mass defect in nuclear processes and relation to energy",
+            "Nuclear fission and fusion"
+          ]
+        },
+        {
+          "title": "Mechanical waves",
+          "lessons": [
+            "Classification of waves: mode of propagation and medium of propagation with specific examples",
+            "The progressive wave and equation",
+            "Graphical representation of waves"
+          ]
+        },
+        {
+          "title": "Properties of waves",
+          "lessons": [
+            "Production of waves, reflection, refraction, diffraction, interference; single slit pattern",
+            "Double slits and multiple slits interference patterns and measurement of wavelength of a wave",
+            "Polarisation: meaning and production of plane polarised waves"
+          ]
+        },
+        {
+          "title": "Waves around us (3.2)",
+          "lessons": [
+            "The factors affecting the speed of transverse waves on taut strings and wires",
+            "Doppler effect for sound in air with specific cases of moving source/stationary observer and moving observer with stationary source",
+            "Stationary waves and characteristics",
+            "Measurement of the speed of sound in air",
+            "Electromagnetic waves and their characteristics",
+            "EM spectrum; production, detection and uses of different sections",
+            "X-rays, production and uses",
+            "Meaning and application of plane polarised em waves",
+            "Light sources",
+            "Optical transmission grating with normal incidence",
+            "Multiple slit diffraction",
+            "Reflection and refraction at plane interfaces",
+            "Laws of refraction",
+            "Refractive index",
+            "Dispersion",
+            "Total internal reflection and critical angle",
+            "Lenses: principal focus, focal length",
+            "Familiarity with practical situations in which a single converging lens produces a magnified or diminished image, dioptre",
+            "Prisms, optical instruments e.g. compound microscopes and astronomical telescopes",
+            "Conservation of energy for waves in free space from a point source",
+            "Inverse square law",
+            "Photoelectric effect",
+            "The photons, Planck constant",
+            "Einstein's photoelectric equation",
+            "Wave-particle duality"
+          ]
+        },
+        {
+          "title": "Waves around us (3.3)",
+          "lessons": [
+            "Emission and absorption spectra",
+            "Use of equation: E = hf = E2 – E1",
+            "The Schrödinger model of the hydrogen atom"
+          ]
+        },
+        {
+          "title": "Option 2: Communication",
+          "lessons": [
+            "Representing information: analogue method, digital method, advantages and disadvantages",
+            "Radio waves: surface or ground wave",
+            "Sky wave, space wave",
+            "Aerials: transmitting, receiving aerials",
+            "Tuning circuit, its resonance curve",
+            "Transmission of information: modulation, demodulation",
+            "Amplitude modulation (AM), frequency modulation (FM), advantages and disadvantages of each over the other",
+            "Analogue and digital signals; advantages of each over the other",
+            "Analogue to digital converters",
+            "Digital to analogue converters",
+            "Communication channels",
+            "Bandwidth",
+            "Sidebands",
+            "Use of satellite for communication",
+            "Base station and their role"
+          ]
+        },
+        {
+          "title": "Option 3: Electronics",
+          "lessons": [
+            "Thermionic emission and the electron gun",
+            "Semiconductors and doping",
+            "The p-n junction diode, biasing and applications",
+            "The transistor",
+            "Logic gates and amplifiers"
+          ]
+        },
+        {
+          "title": "Option 4: Medical physics",
+          "lessons": [
+            "The physics of vision and defects",
+            "Hearing and defects",
+            "Biological measurements for the heart",
+            "Imaging in medical diagnosis (non-ionising methods)",
+            "Ionising technics in imaging for medical diagnosis",
+            "Use of optical fibres in medical procedures"
+          ]
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "FORM_2: chapter numbers 7, 8, 20 and 21 do not exist in the source (numbering jumps from 6 to 9 and from 19 to 22); chapter 1 title is cut off ('Scientific method par').",
+    "FORM_3 week 20 (Lenses): the list after 'Definition of terms:' is blank in the source.",
+    "FORM_5 weeks 13 and 14: same lesson title printed twice (2.0 and 2.1), merged; possible error in the source.",
+    "LOWER_SIXTH: no Module 2 heading in the source (Modules 1, 3 and 4 only).",
+    "LOWER_SIXTH week 8: proportionality symbols garbled in the extracted text, restored as a ∝ F and a ∝ 1/m.",
+    "LOWER_SIXTH week 27 (Kinetic theory of ideal gases): the formulas after 'derivation of' are unreadable and were left out of the title.",
+    "UPPER_SIXTH right-hand strand: chapters labelled only '3.2' and '3.3' have no title in the source; named 'Waves around us (3.2)' and 'Waves around us (3.3)'. The boundary between them is approximate (weeks 21-22, photoelectric effect to wave-particle duality, may belong to 3.3).",
+    "UPPER_SIXTH week 30 (Option 2: Communication): entry 'Main parts.' has no readable subject and was left out.",
+    "UPPER_SIXTH week 35: row has periods but no title.",
+    "All classes: text read through a page-reading tool, not from the PDF itself; the table layout is jumbled in places, so the attachment of a lesson to a chapter may be off by one row."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "bts-elt",
+  "locale": "fr",
+  "exams": [
+    "BTS_ELT",
+    "BTS_EL",
+    "BTS_MECA"
+  ],
+  "subject": "Électrotechnique",
+  "level": "BTS Électrotechnique (1re et 2e année)",
+  "sourceIds": [
+    "bts-minesup-offre-formation",
+    "bts-minesup-communique-filieres-2019"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Machines électriques",
+      "items": [
+        {
+          "code": "BTS.ELT.MACH.1",
+          "text": "Décrire le principe du moteur asynchrone triphasé et calculer la vitesse de synchronisme.",
+          "topicCodes": [
+            "BTS.ELT_MACHINES"
+          ]
+        },
+        {
+          "code": "BTS.ELT.MACH.2",
+          "text": "Calculer le glissement et relier puissance, couple et vitesse.",
+          "topicCodes": [
+            "BTS.ELT_MACHINES"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "seconde-ecm",
+  "locale": "fr",
+  "exams": [
+    "CL_2NDE"
+  ],
+  "subject": "ECM",
+  "level": "2nde C et 2nde A",
+  "sourceIds": [
+    "seconde-sujetexa-2nde-c"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Éducation à la citoyenneté et à la morale (reconstitué, à vérifier)",
+      "items": [
+        {
+          "code": "CL2.ECM.1",
+          "text": "La famille et l'état civil : actes de naissance, de mariage et de décès, droits et devoirs dans la famille.",
+          "topicCodes": [
+            "FX.ECM.FAMILLE"
+          ]
+        },
+        {
+          "code": "CL2.ECM.2",
+          "text": "Impôts, budget de l'État et services publics : civisme fiscal, rôle de l'impôt.",
+          "topicCodes": [
+            "FX.ECM.IMPOTS"
+          ]
+        },
+        {
+          "code": "CL2.ECM.3",
+          "text": "Sécurité routière et protection civile : code de la route, prévention des accidents, premiers secours.",
+          "topicCodes": [
+            "FX.ECM.ROUTE"
+          ]
+        },
+        {
+          "code": "CL2.ECM.4",
+          "text": "Corruption, bonne gouvernance et bien public : causes, conséquences et moyens de lutte.",
+          "topicCodes": [
+            "FX.ECM.GOUVERNANCE"
+          ]
+        }
+      ]
+    }
+  ]
+}

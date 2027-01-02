@@ -1,0 +1,29 @@
+{
+  "id": "recon-tech-commun-tech",
+  "locale": "fr",
+  "exams": [
+    "CAP",
+    "CL_1ERE",
+    "PROBATOIRE_TECH"
+  ],
+  "subject": "TECH",
+  "level": "Enseignement technique",
+  "sourceIds": [
+    "recon-tech-commun"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Technologie : circuits CC",
+      "items": [
+        {
+          "code": "REC.TE.TECH.CIRCUITS_CC",
+          "text": "Loi d'Ohm, puissance, résistances en série et en parallèle, tension et courant.",
+          "topicCodes": [
+            "TE.TECH.CIRCUITS_CC"
+          ]
+        }
+      ]
+    }
+  ]
+}

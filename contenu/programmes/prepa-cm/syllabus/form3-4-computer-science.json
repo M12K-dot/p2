@@ -1,0 +1,47 @@
+{
+  "id": "form3-4-computer-science",
+  "locale": "en",
+  "exams": [
+    "FORM_3",
+    "FORM_4"
+  ],
+  "subject": "INFO",
+  "level": "Form 3",
+  "sourceIds": [
+    "form3-4-camgceb-ordinary-level"
+  ],
+  "official": false,
+  "chapters": [
+    {
+      "title": "Digital society",
+      "items": [
+        {
+          "code": "F34.CS.DIG.1",
+          "text": "Automation, artificial intelligence, robots and digital citizenship",
+          "topicCodes": [
+            "PG.CS.AI_DIGITAL"
+          ]
+        },
+        {
+          "code": "F34.CS.DIG.2",
+          "text": "Embedded systems, cloud computing and ICT regulation",
+          "topicCodes": [
+            "PG.CS.CLOUD_EMBEDDED"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Data",
+      "items": [
+        {
+          "code": "F34.CS.DAT.1",
+          "text": "Data capture and multimedia",
+          "topicCodes": [
+            "PG.CS.DATA_MULTIMEDIA"
+          ]
+        }
+      ]
+    }
+  ]
+}

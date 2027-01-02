@@ -4,7 +4,8 @@ maek a validé le style de La Cible le 1er janvier 2027 : vraie 3D, lumières, f
 un autre univers au même niveau, sans qu'il ressemble à La Classe Furtive. La Cible sert d'exemple : `packages/game/src/furtive-3d/cible.ts`.
 
 **Ce qui ne change pas.** Les règles du serveur. Un raté ne lance rien et n'enlève rien : à l'image aussi, l'objet retombe, personne n'est
-touché. La scène ne décide de rien, elle raconte les faits. La scène dessinée reste, en secours. Aucun paquet nouveau sans question.
+touché. La scène ne décide de rien, elle raconte les faits. La version dessinée reste entière : c'est « Classique »,
+au choix de l'élève (section 13). Aucun paquet nouveau sans question.
 Aucun modèle, image ou son pris ailleurs : tout est dessiné par notre code, noms et personnages originaux.
 
 ## 1. Où sont les choses
@@ -37,8 +38,8 @@ Ne corrige pas le socle chez toi, sinon quinze branches le changent en même tem
 **La copie privée pose toutes les sortes de questions du site** (version 2 du socle) : une réponse, une forme imposée (`shape`), une copie à juger
 (`copy` : ta page reçoit `v.copy` et envoie `{ fair: true ou false }`), et la même question toute la partie (`same`). Avant, `copy` et `same`
 devenaient sans bruit une question ordinaire. Une sorte que la copie ne connaît pas arrête maintenant la vérification des types et la partie, avec son
-nom : ajoute-la dans `tire` et `SORTES` de `outils/arbitre.ts`. Il reste à le faire pour `defi`, les cartes des Cent Cartes, qui n'existe que dans main
-depuis f3645fa. Ton écran doit savoir montrer une copie à juger si un de tes modes en demande : voir `Copie` dans `trois-epreuves/play.tsx`.
+nom : ajoute-la dans `tire` et `SORTES` de `outils/arbitre.ts`. `defi` (les cartes des Cent Cartes)
+y est déclaré, mais n'a pas encore sa copie privée. Ton écran doit savoir montrer une copie à juger si un de tes modes en demande : voir `Copie` dans `trois-epreuves/play.tsx`.
 
 Le banc tourne sur un processeur : ses images sont justes, sa vitesse ne dit rien d'un téléphone.
 
@@ -106,7 +107,13 @@ une posture est une fonction qui place le buste, la tête et les deux mains. C'e
 - **Une victoire par jeu.** Les bras levés partout se remarquent tout de suite. Écris tes fins en postures (`furtive-3d/victoires.ts` en donne douze : salut au
   large, bras en ailes, mains sur les hanches, révérence, danse, rangée qui se balance…) et cite-les dans `heureux` pour que le visage sourie.
 - Des carrures différentes : une échelle en hauteur et en largeur par élève suffit (`CARRURES`). Un camarade juste devant la caméra s'efface (`degage`).
-- Téléphone en hauteur : quand le panneau du bas est levé (`basV`), vise plus haut, sinon le haut du lieu passe sous le bandeau.
+- `basV` est la part couverte par la question, jamais par les commandes du choix : il vaut 0 pendant le choix.
+- Les commandes du choix : rien à faire. L'écran commun mesure leur place, et la caméra monte ou recule juste assez pour qu'aucun point de
+  `places()` ne soit dessous (`trois-d/cale.ts`). Elle ne bouge pas si tout se voit déjà, ni pendant un geste. Mets donc tes commandes dans
+  `commande`, et n'écris pas une deuxième correction. Si ta scène retient elle-même un point au bord de l'écran, retiens-le au-dessus de
+  `panneau` (voir `bord` dans `furtive-3d/traque.ts`).
+- Lieu sombre : `this.c.visage.value` éclaire la peau seule (0,13 d'office ; 0,34 au Conseil des Élites). Le décor garde son ambiance.
+- Une ombre se lit sans contexte : un bras levé avec un outil ressemble à une bagarre. Montre un geste calme, avec un objet reconnaissable.
 
 ## 6. Les gestes
 
@@ -207,5 +214,35 @@ Regarde-la à la taille d'un téléphone, puis en vignette. Non à une seule lig
 - Les images du banc regardées une par une : choix, geste, question, récit réussi, raté, victoire, défaite ; 390 × 844 et 1280 × 720 ; haute et légère.
 - `monte.mts` sur la copie construite : chargement, entrée, points vus, raté sans effet, réussite, sortie propre.
 - L'écran vu dans un vrai navigateur (images figées, `IMAGES=…`) : choisir, répondre, se tromper, finir, en français et en anglais, et avec « réduire les animations ».
-- Essais et types passés, poids sous 800 Ko, et la scène dessinée toujours là en secours.
-- maek l'essaie sur son téléphone. La mise en ligne attend son oui, univers par univers.
+- Essais et types passés, poids sous 800 Ko, et la version Classique inchangée.
+- L'essai à deux versions (section 13) passé dans chaque mode, et ses parties rejouées dans les vraies scènes.
+
+## 13. « 3D » ou « Classique » : les deux versions
+
+L'élève choisit à sa première partie, et change quand il veut : au salon, en pleine partie, dans la fenêtre « Quitter », sur la page du mode.
+Le choix reste sur l'appareil (`p2-univers-version`), rien en base. Le serveur ne sait pas qui joue en quoi : mêmes règles, mêmes points, mêmes
+salons, mêmes attentes. Sans WebGL 2, ou si la 3D lâche, la partie continue en Classique, à la même manche, avec une phrase simple.
+
+**Ouvrir un univers en 3D, ou revenir en arrière** : sa ligne dans `apps/web/src/lib/univers-3d.ts`. Sans elle, tout le monde joue en Classique et aucun
+choix ne se montre. C'est aussi le retour : enlever la ligne, pousser, rien d'autre.
+
+**Dans ton `play.tsx`** (modèle : `furtif/play.tsx`) :
+
+1. `useVersion({ possible, charge, libre, avance })`. `possible` : l'univers est ouvert en 3D, ce mode est dans ton `MODES_3D`, la partie n'était pas finie en
+   arrivant. `charge` : `() => import("./volume/ecran")…`, toujours un import dynamique, sinon la 3D part chez ceux qui jouent en Classique. `libre` : rien
+   n'est raconté ni envoyé en ce moment ; un changement demandé trop tôt attend. `avance` : au salon, charge les fichiers du mode (`precharge`).
+2. `<ChoixVersion>` si `jeu.demande`, `<ReglageVersion>` au salon, `<BoutonVersion>` dans l'en-tête des deux écrans, `<ReglagesJeu>` dans la fenêtre « Quitter »,
+   `<VersionAvant>` sur la page du mode, `jeu.mot` avec tes autres messages, `jeu.repli` pour `onRepli`.
+3. Le choix en cours, la question, la réponse commencée et les manches à raconter vivent dans la page, jamais dans un des deux écrans.
+4. Les couleurs et la police se règlent avec les variables `--ver-…` de `version.css`.
+
+**Le temps.** Un récit en 3D dure plus longtemps. Chaque manche à durée limitée compte donc `RECIT` secondes de plus (`server/univers/service.ts`), pour tous. Ton plus
+long récit ne doit pas le dépasser : mesure avec `banc3d/durees.mts`. S'il est plus long, raccourcis le récit, n'allonge pas le temps.
+
+**L'essai à deux versions.** `apps/web/tests/deux-versions.ts` est commun : vrai service, vraie base, deux élèves dans la même partie, l'un en 3D, l'autre en Classique,
+jusqu'au bilan, avec réussites et ratés, et un changement de version de chacun en pleine question. Copie `furtif-deux-versions.test.ts`, change les imports, l'écran et les
+modes. L'essai trouve tes boutons par leurs marques : `data-valider` (lancer le choix), `data-suite` (fermer la correction), le formulaire `id="coup"`. Ensuite, rejoue dans les
+vraies scènes ce que l'élève en 3D a reçu :
+
+    TRACES=/tmp/traces npx vitest run <univers>-deux-versions                     # dans apps/web, base locale allumée
+    banc3d/lance.sh rejoue.mts <univers> <mode> /tmp/traces/<mode>.json           # dans packages/game ; NUMERO=1 : après le changement de version

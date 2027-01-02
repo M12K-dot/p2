@@ -123,9 +123,9 @@ describe.each(MODES)("%s", (mode) => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90 } }), code = (await view("awa", id)).code!; expect(await U.joinByCode(u.ben!, code.toLowerCase(), now())).toBe(id);
     await U.startMatch(u.awa!, id, now()); expect((await view("awa", id)).until).not.toBeNull();
     // ben disparaît dès le départ ; awa joue, l'horloge ferme les manches
-    let a = await view("awa", id); for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await turn("awa", id, true); tick(100); a = await view("awa", id); expect(a.turn).toBe(2 + i); }
+    let a = await view("awa", id); for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await turn("awa", id, true); tick(115); a = await view("awa", id); expect(a.turn).toBe(2 + i); }
     a = await turn("awa", id, true); expect(a.status).toBe("PLAYING"); expect(a.turn).toBe(4); expect((await view("ben", id)).relayed).toBe(true); expect((await view("ben", id, true)).relayed).toBe(false);
-    for (let i = 0; i < 40; i++) { tick(20); if ((await turn("awa", id, i % 3 !== 0)).status !== "PLAYING") break; if ((await turn("ben", id, true)).status !== "PLAYING") break; tick(100); if ((await view("awa", id)).status !== "PLAYING") break; }
+    for (let i = 0; i < 40; i++) { tick(20); if ((await turn("awa", id, i % 3 !== 0)).status !== "PLAYING") break; if ((await turn("ben", id, true)).status !== "PLAYING") break; tick(115); if ((await view("awa", id)).status !== "PLAYING") break; }
     const [x, y] = [await view("awa", id), await view("ben", id)]; expect([x.status, y.status]).toEqual(["FINISHED", "FINISHED"]); expect(x.end!.results).toEqual(y.end!.results); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(2);
   }, 120_000);
   it("en classe : l'enseignant ouvre et lance, trois élèves jouent ensemble", async () => {

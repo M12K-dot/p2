@@ -50,12 +50,12 @@ export class TraqueScene extends ClasseScene {
   /** Les treize places, dans l'ordre du quartier. */
   places(): Place[] { const w = this.w; return Array.from({ length: NB }, (_, i) => this.bord(this.placeDe(this.at(i, 0.5), 0.95, w.near.includes(i)))); }
   /** Une place voisine hors du cadre reste au bord, du bon côté. */
-  private bord(p: Place): Place { if (!p.vu) return p; const m = 58, bas = this.H * (1 - Math.max(0.12, this.basV)) - 30; return { ...p, x: MathUtils.clamp(p.x, m, this.W * (1 - this.droiteV) - m), y: MathUtils.clamp(p.y, 130, bas) }; }
+  private bord(p: Place): Place { if (!p.vu) return p; const m = 58, bas = this.H * (1 - Math.max(0.12, this.basV, this.panneau)) - Math.max(30, this.H * 0.045); return { ...p, x: MathUtils.clamp(p.x, m, this.W * (1 - this.droiteV) - m), y: MathUtils.clamp(p.y, 130, bas) }; }
   protected override choisi(pick: unknown) { const p = pick as { go?: number; net?: number; listen?: boolean } | null; return p?.listen ? (this.w.at ?? null) : (p?.net ?? p?.go ?? null); }
   protected vueDe(): Camera {
     const L = this.large, w = this.w, at = w.at ?? 0, v = this.accroche; if (this.ph === "fin") return this.gagne ? this.autour(this.moi?.g.position.clone() ?? V(), 1, 2.6) : { p: V(Math.sin(this.t * 0.15) * 3, 11, 13), c: V(0, 0, 0), f: this.champ(7, 7, 17) };
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) { const a = this.at(at), b = v === null ? a : this.at(v), d = b.clone().sub(a), m = a.clone().addScaledVector(d, Math.min(0.5, 1.6 / Math.max(0.1, d.length()))); return { p: V(m.x + 1.1, 3.5, m.z + 4.2), c: V(m.x, 0.6, m.z - 0.3), f: this.champ(2.1, 1.7, 5.4) }; }
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of w.near) { const [x, z] = placeEn(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } const c = V((x0 + x1) / 2, 0, (z0 + z1) / 2).lerp(this.ou, 0.12), l = (x1 - x0) / 2 + 1.25, h = ((z1 - z0) / 2) * 0.8 + 1.5, D = MathUtils.clamp(Math.max(h, l / (this.W / this.H)) / 0.6, 12, 24); return { p: V(c.x, D * 0.75, c.z + D * 0.66), c: V(c.x, 0, c.z), f: this.champ(l, h, D, 20, 64) };
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of w.near) { const [x, z] = placeEn(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } const c = V((x0 + x1) / 2, 0, (z0 + z1) / 2).lerp(this.ou, 0.12), l = (x1 - x0) / 2 + 1.25, h = ((z1 - z0) / 2) * 0.8 + 1.5, D = MathUtils.clamp(Math.max(h, l / (this.W / this.H)) / 0.6, 12, 24); if (L) c.z += h * 0.22; return { p: V(c.x, D * 0.75, c.z + D * 0.66), c: V(c.x, 0, c.z), f: this.champ(l, h * (L ? 1.06 : 1), D, 20, 64) };
   }
 
   // ───── chaque image ─────

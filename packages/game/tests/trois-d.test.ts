@@ -1,3 +1,4 @@
+import { calage, SANS_CALAGE, type Calage } from "../src/trois-d/cale";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
@@ -32,8 +33,11 @@ it("les élèves de La Classe Furtive ont toutes leurs pièces", async () => { c
 
 describe("ce que les pages ont le droit de charger", () => {
   const LEGERS = ["gestes", "son", "types"], racine = new URL("../../../apps/web/src/", import.meta.url).pathname;
-  it("le moteur 3D n'arrive qu'à l'ouverture du jeu", () => { const fautes = readdirSync(racine, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).filter((f) => [...readFileSync(racine + f, "utf8").matchAll(/^import (?!type).*from "(three|@p2\/game\/src\/(?:trois-d|[a-z-]+-3d)[^"]*)"/gm)].some((m) => !LEGERS.some((l) => m[1] === `@p2/game/src/trois-d/${l}`))); expect(fautes).toEqual([]); });
-  it("les fichiers légers n'ont pas Three.js", () => { for (const l of LEGERS) expect(readFileSync(new URL(`../src/trois-d/${l}.ts`, import.meta.url), "utf8")).not.toMatch(/^(import|export) (?!type).*from/m); });
+  it("le moteur 3D n'arrive qu'à l'ouverture du jeu", () => { const fautes = readdirSync(racine, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).filter((f) => [...readFileSync(racine + f, "utf8").matchAll(/^import (?!type).*from "(three|@p2\/game\/src\/(?:trois-d|[a-z-]+-3d)[^"]*)"/gm)].some((m) => !LEGERS.some((l) => m[1] === `@p2/game/src/trois-d/${l}`) && !/^@p2\/game\/src\/[a-z-]+-3d\/types$/.test(m[1]!))); expect(fautes).toEqual([]); });
+  it("les fichiers légers n'ont pas Three.js", () => {
+    const src = new URL("../src/", import.meta.url).pathname, types = readdirSync(src).filter((d) => d.endsWith("-3d") && existsSync(`${src}${d}/types.ts`)).map((d) => `${d}/types.ts`);
+    for (const f of [...LEGERS.map((l) => `trois-d/${l}.ts`), ...types]) expect(readFileSync(src + f, "utf8"), f).not.toMatch(/^(import|export) (?!type|const).*from/m);
+  });
 });
 
 describe("gestes", () => {
@@ -65,4 +69,11 @@ describe("niveau d'image", () => {
     expect(file(16, 400)).toBeNull(); expect(file(900, 50)).toBeNull(); expect(file(34, 90)).toBe("moyenne"); expect(file(34, 200)).toBe("legere"); expect(file(40, 400)).toBeNull(); expect(file(80, 200)).toBe("repli");
   });
   it("la version légère n'a ni reflet, ni flou, ni lissage", () => { const l = REGLAGES.legere; expect([l.reflet, l.flou, l.lisse, l.vitesse]).toEqual([0, 0, 0, false]); });
+});
+
+describe("la caméra évite les commandes", () => {
+  const W = 400, H = 800, p = (x: number, y: number, vu = true): Place => ({ x: x * W, y: y * H, r: 20, vu }), pose = (l: [number, number][], c: Calage) => l.map(([x, y]) => p(x, (y - 0.5) / c.recul + 0.5 - c.monte));
+  it("rien ne bouge quand tout est déjà visible, ou à côté des commandes", () => { expect(calage([p(0.5, 0.3), p(0.5, 0.6)], W, H, 0.25, 1, SANS_CALAGE)).toEqual(SANS_CALAGE); expect(calage([p(0.5, 0.3), p(0.05, 0.9)], W, H, 0.25, 0.5, SANS_CALAGE)).toEqual(SANS_CALAGE); expect(calage([p(0.5, 0.9, false)], W, H, 0.25, 1, SANS_CALAGE)).toBeNull(); });
+  it("un point caché remonte juste au-dessus, et n'y revient pas", () => { const l: [number, number][] = [[0.5, 0.4], [0.5, 0.85]], c = calage(pose(l, SANS_CALAGE), W, H, 0.25, 1, SANS_CALAGE)!, q = pose(l, c); expect(c.recul).toBe(1); expect(q[1]!.y / H).toBeCloseTo(0.715, 3); const d = calage(q, W, H, 0.25, 1, c)!; expect(d.monte).toBeCloseTo(c.monte, 6); expect(d.recul).toBeCloseTo(c.recul, 6); });
+  it("s'il n'y a pas la place, elle recule : le haut reste visible aussi", () => { const l: [number, number][] = [[0.5, 0.12], [0.5, 0.88]], c = calage(pose(l, SANS_CALAGE), W, H, 0.25, 1, SANS_CALAGE)!, q = pose(l, c); expect(c.recul).toBeGreaterThan(1); expect(q[0]!.y / H).toBeGreaterThan(0.095); expect(q[1]!.y / H).toBeLessThan(0.72); });
 });

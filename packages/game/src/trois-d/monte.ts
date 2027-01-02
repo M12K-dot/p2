@@ -17,6 +17,8 @@ export type Montage<M extends Modele, S extends string, D extends string, P exte
 export type Catalogue<M extends Modele, S extends string = string, D extends string = string> = { /** Dossier dans `public/univers-3d/`. */ univers: string; /** Liste écrite par l'atelier : nom, puis fichier. */ fichiers: Record<string, string>; /** Par mode de jeu. */ modes: Record<string, (m: M) => Montage<M, S, D>> };
 /** Écrit un montage sans perdre les noms de ses fichiers. */
 export const montage = <M extends Modele, S extends string, D extends string, P extends string>(x: Montage<M, S, D, P>) => x as unknown as Montage<M, S, D>;
+/** Charge d'avance les fichiers d'un mode, sans rien monter : pendant l'attente des joueurs. Ce qui dépend d'une partie pas encore tirée attendra. */
+export async function precharge<M extends Modele, S extends string, D extends string>(cat: Catalogue<M, S, D>, mode: string, modele: M): Promise<void> { const m = { ...modele, world: (modele as { world?: unknown }).world ?? {} } as M; await Promise.all(Object.values(cat.modes[mode]!(m).charge).map((nom) => (cat.fichiers[nom] ? prend(`/univers-3d/${cat.univers}/${cat.fichiers[nom]}`, () => {}) : null))); }
 /**
  * Monte le mode demandé dans `parent` : charge ses fichiers, choisit le niveau d'image, tourne, baisse d'un cran si
  * l'appareil peine, et rend la main à la version dessinée s'il le faut. Ensuite, plus rien n'est demandé au réseau.
@@ -33,5 +35,5 @@ export async function monte<M extends Modele, S extends string, D extends string
   const boucle = (t: number) => { if (fini) return; id = requestAnimationFrame(boucle); const ms = t - avant; avant = t; if (document.hidden) return; s.avance(ms / 1000); const n = vigie?.image(ms); if (n === "repli") { arrete(); o.onRepli(); } else if (n) { niveau = n; canvas.dataset.niveau = n; r.regle(REGLAGES[n]); } };
   const arrete = () => { if (fini) return; fini = true; cancelAnimationFrame(id); s.detruit(); for (const p of Object.values(packs)) for (const g of Object.values(p.geo)) g.dispose(); canvas.remove(); };
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!fini) { fini = true; cancelAnimationFrame(id); canvas.remove(); o.onRepli(); } }); id = requestAnimationFrame(boucle);
-  return { set: (x) => s.set(x), play: (e, n) => s.play(e, n), resize: (w, h) => s.resize(w, h), destroy: arrete, phase: (p) => s.phase(p), vise: (v) => s.vise(v), cadre: (b, d) => s.cadre(b, d), entree: () => s.entree(), niveau: () => niveau };
+  return { set: (x) => s.set(x), play: (e, n) => s.play(e, n), resize: (w, h) => s.resize(w, h), destroy: arrete, phase: (p) => s.phase(p), vise: (v) => s.vise(v), cadre: (b, d, p, l) => s.cadre(b, d, p, l), entree: () => s.entree(), niveau: () => niveau };
 }

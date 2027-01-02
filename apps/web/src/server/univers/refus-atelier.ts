@@ -1,0 +1,22 @@
+/** L'Atelier d'Or : ce qu'on répond quand un choix n'est pas permis. Français, anglais. */
+export const REFUS_ATELIER: Record<string, [string, string]> = {
+  "sans-lecons": ["Il n'y a pas assez de leçons prêtes pour créer avec ce choix.", "There aren't enough lessons ready to make something with that choice."],
+  "piece-prise": ["Cette pièce est déjà posée.", "That piece is already placed."],
+  "notion-servie": ["Cette notion est déjà servie : prends-en une autre.", "That topic is already served: take another one."],
+  "deja-posee": ["Cette pièce est déjà dans ton assemblage.", "That piece is already in your design."],
+  "piece-fendue": ["Cette pièce est cassée : prends-en une autre.", "That piece is broken: take another one."],
+  "plus-de-place": ["Ton assemblage est plein : retire d'abord une pièce.", "Your design is full: take a piece out first."],
+  "tache-faite": ["Cette tâche est déjà faite : prends-en une autre.", "That task is already done: take another one."],
+  "tache-en-double": ["Donne une tâche différente à chaque personne.", "Give each person a different task."],
+  "deja-goute": ["Tu as déjà goûté ce mélange : change quelque chose.", "You have already tasted that mix: change something."],
+  "deja-nomme": ["Tu as déjà proposé ce nom pour ce bocal.", "You have already named that jar that way."],
+  "ton-oeuvre": ["C'est ta propre création : choisis celle de quelqu'un d'autre.", "That is your own piece: choose someone else's."],
+  "cite-et-change": ["Cite une case, et change-en une autre.", "Credit one cell, and change a different one."],
+  "cite-toi-meme": ["Cite le travail de quelqu'un d'autre, pas le tien.", "Credit someone else's work, not your own."],
+  "rien-ne-change": ["Choisis une réponse différente de celle qui est déjà là.", "Choose an answer that isn't already there."],
+  "ton-enigme": ["Tu as écrit cette énigme : joue celle de quelqu'un d'autre.", "You made that riddle: play someone else's."],
+  "deja-jouee": ["Tu as déjà joué cette énigme.", "You have already played that riddle."],
+  "deux-fois": ["Chaque étiquette ne sert qu'une fois.", "Each label can be used only once."],
+  "stand-vide": ["Ce stand est vide : choisis-en un autre.", "That stall is empty: choose another one."],
+  "cases-vides": ["Remplis toutes les cases avant de valider.", "Fill in every cell before you confirm."],
+};

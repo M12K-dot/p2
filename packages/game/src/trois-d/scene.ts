@@ -1,3 +1,4 @@
+import { calage } from "./cale";
 import { Color, MathUtils, Mesh, PerspectiveCamera, PointLight, Quaternion, Scene, Vector3, type BufferGeometry, type Material, type Object3D, type WebGLRenderTarget } from "three";
 import { Anime, doux } from "./anime";
 import { Particules, Taches, type Grain } from "./effets";
@@ -28,6 +29,7 @@ export abstract class SceneVolume<M extends Modele = Modele, Son extends string 
   protected readonly c: Commun; protected readonly temps = { value: 0 }; protected t = 0; protected W = 1; protected H = 1; protected ph: Phase = "attente"; protected mort = false;
   protected readonly part: Particules; protected readonly taches: Taches; protected debris: Debris[] = []; /** Lumière brève d'un choc : une seule pour toute la scène. */ protected readonly eclat = new PointLight(0xffb060, 0, 9, 1.8); protected flash = 0; protected trauma = 0; protected flou = 1;
   /** Où est la caméra. `libre` : un récit la conduit, sinon elle suit `vueDe`. */ protected cur: Camera = { p: V(0, 2.6, 8), c: V(0, 1.7, 0), f: 45 }; protected libre = false; private nette = true; private bas = 0; private droite = 0; protected basV = 0; protected droiteV = 0;
+  /** Ce que les commandes du choix cachent, et de quoi la caméra se cale pour les éviter : montée (part de la hauteur) et recul. */ protected panneau = 0; private largeur = 1; private monte = 0; private recul = 1; private monteV = 0; private reculV = 1;
   protected viseur: Visee | null = null; protected accroche: number | null = null; private file: Promise<void> = Promise.resolve(); private vu = ""; private mats: Material[] = []; private textures: { dispose(): void }[] = []; private geos: BufferGeometry[] = []; protected readonly rnd = tirage(7);
   constructor(readonly r: Rendu, protected m: M, protected o: Options3D<Son, Dit>) {
     this.an = new Anime(o.reduced); this.c = commun(r.gl, r.r.niveau === "legere" ? 256 : 512); this.s.background = new Color(0x07050a);
@@ -58,7 +60,7 @@ export abstract class SceneVolume<M extends Modele = Modele, Son extends string 
   set(m: M) { const k = JSON.stringify(m); if (k === this.vu) return; this.vu = k; this.file = this.file.then(() => { this.m = m; this.pose(); if (!this.viseur) this.accroche = this.choisi(m.pick); }); }
   phase(p: Phase) { if (p === this.ph) return; const avant = this.ph; this.ph = p; this.change(p, avant); }
   protected change(_p: Phase, _avant: Phase): void {}
-  cadre(bas: number, droite: number) { this.bas = bas; this.droite = droite; }
+  cadre(bas: number, droite: number, panneau = 0, largeur = 1) { this.bas = bas; this.droite = droite; this.panneau = MathUtils.clamp(panneau, 0, 0.45); this.largeur = largeur; }
   resize(w: number, h: number) { const avant = this.large; this.W = w; this.H = h; this.r.cadre(w, h); this.cam.aspect = w / h; if (this.large !== avant) { this.pose(); this.coupe(); } }
   vise(v: Visee | null): number | null {
     if (!v) { this.viseur = null; this.accroche = this.choisi(this.m.pick); return null; }
@@ -74,7 +76,7 @@ export abstract class SceneVolume<M extends Modele = Modele, Son extends string 
   get prete() { return this.file; }
   avance(reel: number) {
     if (this.mort) return; reel = Math.max(0, Math.min(reel, 0.1)); const dt = this.an.avance(reel); this.t += dt; this.temps.value = this.t; this.flash *= Math.exp(-dt * 11); this.eclat.intensity = this.flash;
-    this.bouge(dt, this.t); this.bougeDebris(dt); this.part.avance(dt); this.taches.avance(dt); this.r.choc *= Math.exp(-reel * 6); this.r.voileA *= Math.exp(-reel * 5); this.bougeCamera(reel); this.o.onImage(this.places()); this.r.image(this.s, this.cam, this.t, reel);
+    this.bouge(dt, this.t); this.bougeDebris(dt); this.part.avance(dt); this.taches.avance(dt); this.r.choc *= Math.exp(-reel * 6); this.r.voileA *= Math.exp(-reel * 5); this.bougeCamera(reel); const l = this.places(); this.cale(l); this.o.onImage(l); this.r.image(this.s, this.cam, this.t, reel);
   }
   detruit() { this.mort = true; this.an.finit(); this.range(); this.part.detruit(); this.taches.detruit(); for (const m of this.mats) m.dispose(); for (const g of this.geos) g.dispose(); for (const t of this.textures) t.dispose(); this.c.detail.value?.dispose(); this.r.detruit(); }
   /** Confie une matière, une géométrie ou une texture à la scène : elle sera libérée avec elle. */
@@ -98,9 +100,17 @@ export abstract class SceneVolume<M extends Modele = Modele, Son extends string 
   protected conduit(v = true) { this.libre = v && !this.o.reduced; }
   private bougeCamera(dt: number) {
     const v = this.libre ? null : this.vueDe(), k = this.nette || this.o.reduced ? 1 : 1 - Math.exp(-dt * (this.viseur ? 7 : 4.2)); if (v) { this.cur.p.lerp(v.p, k); this.cur.c.lerp(v.c, k); this.cur.f += (v.f - this.cur.f) * k; }
-    const kb = this.o.reduced ? 1 : 1 - Math.exp(-dt * 6); this.basV += (this.bas - this.basV) * kb; this.droiteV += (this.droite - this.droiteV) * kb; this.trauma = Math.max(0, this.trauma - dt * 1.5);
-    const t = this.t, b = this.o.reduced ? 0 : 1, s = this.trauma ** 2 * b, c = this.cam; c.position.copy(this.cur.p); c.position.x += Math.sin(t * 0.7) * 0.022 * b + Math.sin(t * 47) * 0.1 * s; c.position.y += Math.sin(t * 0.93 + 1) * 0.016 * b + Math.sin(t * 53 + 2) * 0.1 * s; c.lookAt(this.cur.c); c.rotateZ((Math.sin(t * 0.5) * 0.0035 + Math.sin(t * 41) * 0.035 * s) * b); c.fov = this.cur.f;
-    c.setViewOffset(this.W, this.H, Math.round((this.droiteV / 2) * this.W), Math.round((this.basV / 2) * this.H), this.W, this.H); c.updateProjectionMatrix(); if (this.nette) { this.r.coupe(); this.nette = false; }
+    const kb = this.o.reduced ? 1 : 1 - Math.exp(-dt * 6); this.basV += (this.bas - this.basV) * kb; this.droiteV += (this.droite - this.droiteV) * kb; this.trauma = Math.max(0, this.trauma - dt * 1.5); const kc = this.nette || this.o.reduced ? 1 : 1 - Math.exp(-dt * 5); this.monteV += (this.monte - this.monteV) * kc; this.reculV += (this.recul - this.reculV) * kc;
+    const t = this.t, b = this.o.reduced ? 0 : 1, s = this.trauma ** 2 * b, c = this.cam; c.position.copy(this.cur.p); c.position.x += Math.sin(t * 0.7) * 0.022 * b + Math.sin(t * 47) * 0.1 * s; c.position.y += Math.sin(t * 0.93 + 1) * 0.016 * b + Math.sin(t * 53 + 2) * 0.1 * s; c.lookAt(this.cur.c); c.rotateZ((Math.sin(t * 0.5) * 0.0035 + Math.sin(t * 41) * 0.035 * s) * b); c.fov = this.reculV > 1.001 ? (Math.atan(Math.tan((this.cur.f * Math.PI) / 360) * this.reculV) * 360) / Math.PI : this.cur.f;
+    c.setViewOffset(this.W, this.H, Math.round((this.droiteV / 2) * this.W), Math.round((this.basV / 2 + this.monteV) * this.H), this.W, this.H); c.updateProjectionMatrix(); if (this.nette) { this.r.coupe(); this.nette = false; }
+  }
+  /**
+   * Aucun point à toucher sous les commandes : pendant le choix, la caméra monte du strict nécessaire, et recule si
+   * le haut manque alors de place. Rien ne bouge quand la scène laisse déjà la place, ni pendant un geste.
+   */
+  private cale(l: Place[]) {
+    if (this.ph !== "choix" || this.libre || !this.panneau) { this.monte = 0; this.recul = 1; return; } if (this.viseur) return;
+    const c = calage(l, this.W, this.H, this.panneau, this.largeur, { monte: this.monteV + this.basV / 2, recul: this.reculV }); if (c && (Math.abs(c.monte - this.monte) > 0.006 || Math.abs(c.recul - this.recul) > 0.01)) { this.monte = c.monte; this.recul = c.recul; }
   }
   protected ecran(v: Vector3) { const q = v.clone().project(this.cam); return { x: (q.x * 0.5 + 0.5) * this.W, y: (-q.y * 0.5 + 0.5) * this.H, z: q.z }; }
   /** Un point du monde, large de `r` mètres, tel que la page le pose à l'écran. */

@@ -67,7 +67,7 @@ export class TribuneScene extends SceneVal {
   private pied(i: number) { return V(X[i]! + (i === 1 ? -0.28 : 0), 0, [0.05, 0.45, -1.75][i]!); }
   places(): Place[] { return [0, 1, 2].map((i) => this.placeDe(this.but(i), 0.72, i < 2 || this.m.seats.length > 1)); }
   protected vueDe(): Camera {
-    const G = this.large, q = Math.sin(this.t * 0.15), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 0.35 + q * 0.14, 2.75, 1.75, 1.25, 0.72, 0.85);
+    const G = this.large, q = Math.sin(this.t * 0.15), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 0.55 + q * 0.14, 1.0, 2.0, 1.32, 0.76, 0.88);
     const a = this.accroche, c = V(0, G ? 1.15 : 1.1, -2.2), p = V(0.5 + q * 0.35, G ? 2.6 : 3.3, G ? 7.3 : 8.3); if (a !== null && this.viseur) c.lerp(this.but(a), 0.1); return { p, c, f: this.champ(G ? 4.3 : 2.75, 2.3, G ? 9.3 : 10.2, 26, 64) };
   }
   private vueFin(q: number): Camera { const G = this.large; return this.fini === "perdu" ? { p: V(-0.3 + q * 0.3, 1.35, 3.2), c: V(-1.5, 0.95, -0.4), f: this.champ(1.3, 1.15, 3.6) } : { p: V(0.5 + q * 0.6, HAUT + 1.0, G ? 0.6 : 1.1), c: V(0, HAUT + (G ? 0.95 : 1.15), -4.2), f: this.champ(G ? 2.6 : 1.55, 1.6, G ? 4.4 : 5.0, 24, 64) }; }

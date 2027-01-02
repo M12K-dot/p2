@@ -58,10 +58,10 @@ export class CollinesScene extends SceneVal {
   places(): Place[] { const me = this.moi; return [this.placeDe(GERBE.clone().setY(0.5), 0.45, true, true), this.placeDe((me?.g.position.clone() ?? ICI.clone()).add(V(0, 0.9, 0)), 0.5, true, true), ...S.map((p, i) => this.placeDe(p.clone().add(V(0, 0.1, 0)), R[i]! * 0.9))]; }
   override vise(v: Visee | null): number | null { if (!v) { this.saisi = null; return super.vise(v); } super.vise(v); if (this.saisi === null) { const g = this.ecran(GERBE.clone().setY(0.5)), c = this.ecran((this.moi?.g.position ?? ICI).clone().add(V(0, 0.9, 0))); this.saisi = Math.hypot(g.x - v.x0, g.y - v.y0) <= Math.hypot(c.x - v.x0, c.y - v.y0) ? 0 : 1; } const q = this.places(); let b: number | null = null, d0 = Math.max(70, this.W * 0.2); for (let i = 2; i < 7; i++) { const d = Math.hypot(q[i]!.x - v.x, q[i]!.y - v.y); if (q[i]!.vu && d < d0) { d0 = d; b = i; } } this.accroche = b; return b; }
   protected vueDe(): Camera {
-    const L = this.large, q = Math.sin(this.t * 0.14), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, -1.25 + q * 0.14, 0.75, 2.0, 1.42, 0.8, 0.95);
+    const L = this.large, q = Math.sin(this.t * 0.14), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, (L ? -0.35 : -1.25) + q * 0.14, 0.75, 2.0, 1.42, 0.8, 0.95);
     const k = this.viseur?.force ?? 0, a = this.accroche, c = V(0, L ? 1.05 : 0.95, -4.2), p = V(0.3 + q * 0.35, L ? 4.0 : 5.0, L ? 7.4 : 8.2); if (a !== null && a > 1 && k) c.lerp(S[a - 2]!, 0.1 * k); return { p, c, f: this.champ(L ? 4.6 : 3.05, 2.6, L ? 11.5 : 12.6, 26, 64) };
   }
-  private vueFin(q: number): Camera { const L = this.large, h = S[4]!; return this.fini === "perdu" ? { p: V(1.2 + q * 0.4, 1.3, -1.4), c: V(-0.1, 0.85, 1.9), f: this.champ(1.5, 1.2, 3.6) } : { p: V(h.x + 1.1 + q * 0.7, h.y + 0.55, h.z + (L ? 4.6 : 5.0)), c: V(h.x, h.y + (L ? 1.3 : 1.5), h.z), f: this.champ(L ? 2.1 : 1.25, 1.7, L ? 4.6 : 5.0, 24, 64) }; }
+  private vueFin(q: number): Camera { const L = this.large, h = S[4]!; return this.fini !== "gagne" ? { p: V(0.9 + q * 0.5, 1.5, L ? 5.9 : 6.6), c: V(-0.1, 1.25, 1.9), f: this.champ(L ? 2.2 : 1.45, 1.6, L ? 4.2 : 4.9, 26, 64) } : { p: V(h.x + 1.1 + q * 0.7, h.y + 0.55, h.z + (L ? 4.6 : 5.0)), c: V(h.x, h.y + (L ? 1.3 : 1.5), h.z), f: this.champ(L ? 2.1 : 1.25, 1.7, L ? 4.6 : 5.0, 24, 64) }; }
   protected override enPrep(c: Candidat) { if (!this.sauts.has(c.i)) c.passe("tient"); }
 
   // ───── chaque image ─────
@@ -94,7 +94,7 @@ export class CollinesScene extends SceneVal {
     // les deux camps se découvrent, colline après colline : la hauteur du vent dit le plus fort
     for (const e of ev.filter((x) => x.k === "colline" || x.k === "colline-nulle")) await this.colline(e, [last?.force[0][e.o ?? 0] ?? 0, last?.force[1][e.o ?? 0] ?? 0], nous);
     this.vu2 = null; for (const c of this.gens.values()) c.montre(true); if (!fini) { this.conduit(); await this.va(this.vueChoix(), 620, entre); return; }
-    const d = n.score[nous] - n.score[eux]; if (d > 0) await this.victoire(); else if (d < 0) { for (const c of this.gens.values()) { c.place(this.chez(c.i), 0); c.sol = 0; } this.porte = true; this.conduit(); void this.va({ p: V(1.2, 1.3, -1.4), c: V(-0.1, 0.85, 1.9), f: this.champ(1.5, 1.2, 3.6) }, 700); this.dis("perdu", V(0, 2, 1.8)); await this.defaite(); } else { this.dis("nul", S[4]!.clone().add(V(0, 2, 0))); await this.an.attend(900, true); }
+    const d = n.score[nous] - n.score[eux]; if (d > 0) await this.victoire(); else if (d < 0) { for (const c of this.gens.values()) { c.place(this.chez(c.i), 0); c.sol = 0; } this.porte = true; this.conduit(); this.fini = "perdu"; void this.va(this.vueFin(0), 700); this.dis("perdu", V(0, 2, 1.8)); await this.defaite(); } else { this.dis("nul", S[4]!.clone().add(V(0, 2, 0))); await this.an.attend(900, true); }
   }
   private vueChoix(): Camera { const a = this.ph; this.ph = "choix"; const x = this.vueDe(); this.ph = a; return x; }
   /** Juste : l'étendard se lève, et tous mes fanions se dressent d'un coup. */

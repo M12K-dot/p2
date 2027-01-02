@@ -8,7 +8,7 @@ import { V, lance, type Camera } from "../trois-d/scene";
 import type { Fait, Options3D, Phase, Place } from "../trois-d/types";
 import { CourScene, PAPIERS, T } from "./base";
 import { CHALANDS, PLACE, REFLETS_PLACE } from "./place";
-import { ETALS } from "./etals";
+import { ETALS } from "../royaume-des-regles/etals";
 import type { DitRoyaume } from "./types";
 
 type Vue = royaume.MarcheView; type Etal = Vue["etal"][number]["x"]; type Choix = { achat?: number | null; t?: number; dur?: boolean };

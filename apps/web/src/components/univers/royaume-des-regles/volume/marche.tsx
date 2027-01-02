@@ -1,5 +1,5 @@
 import type { royaume } from "@p2/pedagogy/client";
-import { ETALS } from "@p2/game/src/royaume-3d/etals";
+import { ETALS } from "@p2/game/src/royaume-des-regles/etals";
 import { num } from "../choix";
 import type { Ecrit, ModeVolume } from "./modes";
 

@@ -22,15 +22,15 @@ void main(){vec2 u=vUv;
   float a=.5+.25*sin(u.x*6.2831853*64.)*sign(sin(u.y*6.2831853*32.))+.25*(vn(u*256.,256.)-.5)*2.;
   gl_FragColor=vec4(r,g,b,a);}`;
 
-export type Commun = { detail: { value: Texture | null }; lueur: { value: number }; teinteLueur: { value: Color }; lisere: { value: Color }; r0d: { value: Vector3 }; r0c: { value: Color }; r1d: { value: Vector3 }; r1c: { value: Color }; amb: { value: Color } };
+export type Commun = { detail: { value: Texture | null }; lueur: { value: number }; teinteLueur: { value: Color }; lisere: { value: Color }; /** Lumière d'appoint sur la peau seule : à monter dans un lieu sombre, sans rien toucher au décor. */ visage: { value: number }; r0d: { value: Vector3 }; r0c: { value: Color }; r1d: { value: Vector3 }; r1c: { value: Color }; amb: { value: Color } };
 /** Réglages partagés par toutes les matières d'une scène. */
-export const commun = (r: WebGLRenderer, taille = 512): Commun => ({ detail: { value: peint(r, taille, taille, DETAIL).texture }, lueur: { value: 1 }, teinteLueur: { value: new Color(1, 1, 1) }, lisere: { value: new Color(0, 0, 0) }, r0d: { value: new Vector3(-0.6, 0.5, -0.62).normalize() }, r0c: { value: new Color(0.5, 0.7, 1.4) }, r1d: { value: new Vector3(0.75, 0.15, -0.64).normalize() }, r1c: { value: new Color(1, 0.35, 0.12) }, amb: { value: new Color(1, 1, 1) } });
+export const commun = (r: WebGLRenderer, taille = 512): Commun => ({ detail: { value: peint(r, taille, taille, DETAIL).texture }, lueur: { value: 1 }, teinteLueur: { value: new Color(1, 1, 1) }, lisere: { value: new Color(0, 0, 0) }, visage: { value: 0.13 }, r0d: { value: new Vector3(-0.6, 0.5, -0.62).normalize() }, r0c: { value: new Color(0.5, 0.7, 1.4) }, r1d: { value: new Vector3(0.75, 0.15, -0.64).normalize() }, r1c: { value: new Color(1, 0.35, 0.12) }, amb: { value: new Color(1, 1, 1) } });
 
 const PARS_V = /* glsl */ `attribute vec4 teinte;attribute vec4 matiere;attribute float motif;varying vec4 vTeinte;varying vec4 vMat;varying float vMotif;varying vec3 vLoc;varying vec3 vLn;
 #ifdef DECOR
 attribute vec4 lumiere;varying vec3 vLum;
 #endif`;
-const PARS_F = /* glsl */ `varying vec4 vTeinte;varying vec4 vMat;varying float vMotif;varying vec3 vLoc;varying vec3 vLn;uniform sampler2D uDetail;uniform float uLueur;uniform vec3 uTeinteLueur;uniform vec3 uLisere;
+const PARS_F = /* glsl */ `varying vec4 vTeinte;varying vec4 vMat;varying float vMotif;varying vec3 vLoc;varying vec3 vLn;uniform sampler2D uDetail;uniform float uLueur;uniform vec3 uTeinteLueur;uniform vec3 uLisere;uniform float uVisage;
 uniform vec3 uR0d;uniform vec3 uR0c;uniform vec3 uR1d;uniform vec3 uR1c;uniform vec3 uAmb;
 #ifdef DECOR
 varying vec3 vLum;uniform sampler2D uSol;uniform sampler2D uMur;uniform sampler2D uToile;uniform vec3 uTeinteMur;
@@ -84,7 +84,7 @@ export function matiere(c: Commun, o: Options): MeshStandardMaterial {
   if (o.opacite !== undefined) { m.transparent = true; m.opacity = o.opacite; }
   const D = o.decor; m.defines = { ...m.defines, ...(o.fin ? { FIN: 1 } : {}), ...(cols ? { COULEURS: 1 } : {}), ...(D ? { DECOR: 1, PAS_SOL: f1(D.pasSol), MIROIR: f1(D.miroir ?? 1), MUR_L: f1(D.tailleMur[0]), MUR_H: f1(D.tailleMur[1]), TOILE_L: f1(D.tailleToile?.[0] ?? 4), TOILE_H: f1(D.tailleToile?.[1] ?? 4), TOILE_O: `vec3(${(D.origineToile ?? [0, 0, 0]).map(f1).join(",")})` } : {}), ...(o.decor?.reflet ? { REFLET: 1 } : {}) };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uDetail = c.detail; s.uniforms.uLueur = c.lueur; s.uniforms.uTeinteLueur = c.teinteLueur; s.uniforms.uLisere = c.lisere; s.uniforms.uR0d = c.r0d; s.uniforms.uR0c = c.r0c; s.uniforms.uR1d = c.r1d; s.uniforms.uR1c = c.r1c; s.uniforms.uAmb = c.amb; if (o.decor) { s.uniforms.uSol = o.decor.sol; s.uniforms.uMur = o.decor.mur; s.uniforms.uToile = o.decor.toile ?? { value: null }; s.uniforms.uTeinteMur = o.decor.teinte; if (o.decor.reflet) { s.uniforms.uReflet = o.decor.reflet.image; s.uniforms.uRefletOn = o.decor.reflet.actif; s.uniforms.uEcran = o.decor.reflet.ecran; } } s.uniforms.uC0 = { value: cols?.[0] ?? new Color() }; s.uniforms.uC1 = { value: cols?.[1] ?? new Color() }; s.uniforms.uC2 = { value: cols?.[2] ?? new Color() }; s.uniforms.uC3 = { value: cols?.[3] ?? new Color() };
+    s.uniforms.uDetail = c.detail; s.uniforms.uLueur = c.lueur; s.uniforms.uTeinteLueur = c.teinteLueur; s.uniforms.uLisere = c.lisere; s.uniforms.uVisage = c.visage; s.uniforms.uR0d = c.r0d; s.uniforms.uR0c = c.r0c; s.uniforms.uR1d = c.r1d; s.uniforms.uR1c = c.r1c; s.uniforms.uAmb = c.amb; if (o.decor) { s.uniforms.uSol = o.decor.sol; s.uniforms.uMur = o.decor.mur; s.uniforms.uToile = o.decor.toile ?? { value: null }; s.uniforms.uTeinteMur = o.decor.teinte; if (o.decor.reflet) { s.uniforms.uReflet = o.decor.reflet.image; s.uniforms.uRefletOn = o.decor.reflet.actif; s.uniforms.uEcran = o.decor.reflet.ecran; } } s.uniforms.uC0 = { value: cols?.[0] ?? new Color() }; s.uniforms.uC1 = { value: cols?.[1] ?? new Color() }; s.uniforms.uC2 = { value: cols?.[2] ?? new Color() }; s.uniforms.uC3 = { value: cols?.[3] ?? new Color() };
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${PARS_V}`).replace("#include <begin_vertex>", "#include <begin_vertex>\nvTeinte=teinte;vMat=matiere;vMotif=motif;vLoc=position;vLn=normal;\n#ifdef DECOR\nvec3 lq=lumiere.rgb*lumiere.a;vLum=lq*lq*16.;\n#endif");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vViewPosition;\n" + PARS_F).replace("varying vec3 vViewPosition;\n#include <common>", "#include <common>")
       .replace("#include <map_fragment>", o.decor ? COULEUR.replace("TRACE_SOL", o.decor.trace ?? "") : COULEUR).replace("#include <roughnessmap_fragment>", "float roughnessFactor=rough;").replace("#include <metalnessmap_fragment>", "float metalnessFactor=metal;")
@@ -101,7 +101,7 @@ reflectedLight.indirectDiffuse=vLum*uTeinteMur*BRDF_Lambert(material.diffuseColo
 #else
 reflectedLight.indirectDiffuse*=uAmb;reflectedLight.indirectSpecular*=uAmb;
 #endif
-float ao=mix(clamp(vTeinte.a,0.,1.),1.,peau*.75);reflectedLight.indirectDiffuse+=peau*diffuseColor.rgb*.13;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=clamp(pow(saturate(dot(geometryNormal,geometryViewDir))+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.)*mix(.35,1.,ao);reflectedLight.directDiffuse*=mix(.6,1.,ao);
+float ao=mix(clamp(vTeinte.a,0.,1.),1.,peau*.75);reflectedLight.indirectDiffuse+=peau*diffuseColor.rgb*uVisage;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=clamp(pow(saturate(dot(geometryNormal,geometryViewDir))+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.)*mix(.35,1.,ao);reflectedLight.directDiffuse*=mix(.6,1.,ao);
       // liseré de contre-jour : détache la silhouette du fond
       float fr=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.);reflectedLight.indirectDiffuse+=uLisere*fr*ao*(.35+.65*saturate((viewMatrix*vec4(0.,1.,0.,0.)).xyz.y*geometryNormal.y+.3))*(.25+diffuseColor.rgb);
 // une peau brune reste brune en plein soleil : la lumière de trop est retenue

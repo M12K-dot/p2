@@ -19,7 +19,7 @@ const LARGE = "(min-width: 900px) and (min-aspect-ratio: 1/1)";
  * les univers ; chacun fournit ses mots, ses commandes, sa question et son thème.
  */
 export function EcranVolume<M>(p: Props<M>) {
-  const salle = useRef<SalleRef>(null), fiche = useRef<HTMLDivElement>(null), [pret, setPret] = useState(false), [part, setPart] = useState(0), [mot, setMot] = useState<number | null>(null), [large, setLarge] = useState(false), [couvre, setCouvre] = useState(0), asking = p.question !== null, counting = !!p.decompte;
+  const salle = useRef<SalleRef>(null), fiche = useRef<HTMLDivElement>(null), [pret, setPret] = useState(false), [part, setPart] = useState(0), [mot, setMot] = useState<number | null>(null), [large, setLarge] = useState(false), [couvre, setCouvre] = useState(0), commandes = useRef<HTMLElement>(null), [cache, setCache] = useState<[number, number]>([0, 1]), asking = p.question !== null, counting = !!p.decompte;
   useImperativeHandle(p.ref, () => ({ play: async (e, n) => { await salle.current?.play(e, n); } }), []);
   useEffect(() => { const q = window.matchMedia(LARGE), s = () => setLarge(q.matches); s(); q.addEventListener("change", s); return () => q.removeEventListener("change", s); }, []);
   // la caméra sait quelle part de l'écran la question couvre, même quand elle grandit avec la correction
@@ -31,11 +31,13 @@ export function EcranVolume<M>(p: Props<M>) {
     return () => { vivant = false; entre.current = false; file.forEach(clearTimeout); clearTimeout(fin); };
   }, [pret, counting]); // eslint-disable-line react-hooks/exhaustive-deps
   const can = p.peut && pret && !asking && !counting && !p.raconte && !p.finie, phase: Phase = p.finie ? "fin" : counting ? "entree" : p.raconte ? "recit" : asking || p.suspens ? "question" : p.peut ? "choix" : "attente", bas = asking && !large ? couvre || 0.6 : 0, droite = asking && large ? 0.38 : 0;
+  // et quelle part les commandes cachent pendant le choix : aucun point à toucher ne reste dessous
+  useEffect(() => { const f = commandes.current; if (!can || !f) { setCache([0, 1]); return; } const o = new ResizeObserver(() => setCache([f.offsetHeight / window.innerHeight, Math.min(1, f.offsetWidth / window.innerWidth)])); o.observe(f); return () => o.disconnect(); }, [can]);
   return (
     <main className={`volume ${p.theme}`} onKeyDown={(e) => p.onTouche?.(e, can)}>
-      <Salle ref={salle} {...p.salle} phase={phase} bas={bas} droite={droite} can={can} onPret={() => setPret(true)} onProgres={setPart}><div className="ombre-h" aria-hidden /><div className="ombre-b" aria-hidden style={{ opacity: asking || p.finie ? 0 : 1 }} /></Salle>
+      <Salle ref={salle} {...p.salle} phase={phase} bas={bas} droite={droite} panneau={cache[0]} largeur={cache[1]} can={can} onPret={() => setPret(true)} onProgres={setPart}><div className="ombre-h" aria-hidden /><div className="ombre-b" aria-hidden style={{ opacity: asking || p.finie ? 0 : 1 }} /></Salle>
       {p.finie ? null : p.tete}
-      {can ? <section className="bas">{p.commande}</section> : null}
+      {can ? <section ref={commandes} className="bas">{p.commande}</section> : null}
       {!can && !asking && !p.raconte && !p.finie && !counting && !p.suspens && !p.peut && pret ? <section className="bas" aria-live="polite">{p.attente}</section> : null}
       <p className="sr-only" aria-live="polite">{p.raconte ? p.recit : ""}</p>
       {asking ? <div ref={(x) => { fiche.current = x; const q = p.ficheRef; if (typeof q === "function") q(x); else if (q) q.current = x; }} className="fiche px-4 pt-5 sm:px-6">{p.question}</div> : null}

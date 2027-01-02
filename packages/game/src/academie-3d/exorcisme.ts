@@ -15,7 +15,7 @@ import type { OptionsAcademie } from "./types";
 type Vue = sceaux.ExorcismeView;
 const ORDRE = ["bosse", "echasse", "gueule", "nuee"] as const;
 /** Le fléau qui se présente. Une partie en montre trois au plus, pas toujours les mêmes : ses matières en décident. */
-export const silhouette = (w: Vue, at: number) => { let n = 0; for (const x of w.seals) for (const c of x.subject + x.topic) n = (n * 31 + c.charCodeAt(0)) >>> 0; return ORDRE[(n + (at % 3)) % ORDRE.length]!; };
+export const silhouette = (w: Vue, at: number) => { let n = 0; for (const x of w.seals) for (const c of x.subject + x.topic) n = (n * 31 + c.charCodeAt(0)) >>> 0; return ORDRE[(n + (at % 2)) % ORDRE.length]!; };
 type Packs = { salle: Pieces; eleves: Pieces; sceaux: Pieces } & Record<string, Pieces>;
 /** Ce que fait voir chaque signe : buée, cendre, mousse, poussière, frisson. */
 const SIGNE = [new Color(0.3, 0.75, 0.85), new Color(1, 0.42, 0.14), new Color(0.3, 0.75, 0.25), new Color(0.6, 0.48, 0.3), new Color(0.7, 0.62, 1)];

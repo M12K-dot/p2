@@ -7,6 +7,7 @@ import { FLEAUX } from "./fleaux";
 import { sceaux } from "./sceaux";
 import { eclaire, lampeDuJeu } from "../lumiere";
 import { cour, jeuCartes, jeuCour, jeuDomaine, jeuTechniques, salleCartes, terrasse, vides, type LieuCuit } from "./lieux-1";
+import { beffroi, foret, gorge, jeuCloche, jeuForet, jeuPont, jeuSalle, salleArmes } from "./lieux-3";
 import { belvedere, galerie, jeuBreches, jeuEclair, jeuMiroirs, jeuPorte, jeuReliques, porte, reliquaire, toits } from "./lieux-2";
 
 /** Cuit un lieu. `RAYONS=40` pour un brouillon. */
@@ -21,5 +22,6 @@ export const FICHES: Record<string, Fiche> = {
   "terrasse": lieu(terrasse), "jeu-techniques": objets(jeuTechniques), "vide": lieu(vides), "jeu-domaine": objets(jeuDomaine),
   "porte": lieu(porte), "jeu-porte": objets(jeuPorte), "reliquaire": lieu(reliquaire), "jeu-reliques": objets(jeuReliques), "toits": lieu(toits), "jeu-eclair": objets(jeuEclair),
   "galerie": lieu(galerie), "jeu-miroirs": objets(jeuMiroirs), "belvedere": lieu(belvedere), "jeu-breches": objets(jeuBreches),
+  "gorge": lieu(gorge), "jeu-pont": objets(jeuPont), "salle-armes": lieu(salleArmes), "jeu-salle": objets(jeuSalle), "foret": lieu(foret), "jeu-foret": objets(jeuForet), "beffroi": lieu(beffroi), "jeu-cloche": objets(jeuCloche),
   ...Object.fromEntries(Object.entries(FLEAUX).map(([k, f]) => [`fleau-${k}`, (): ReturnType<Fiche> => { const { jeu, plus } = f(); ombres(jeu, 0.9, null, 160); return { jeu, plus }; }])),
 };

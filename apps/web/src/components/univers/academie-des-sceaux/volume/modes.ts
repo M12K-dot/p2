@@ -7,6 +7,10 @@ import type { MatchView } from "@/server/univers/service";
 import type { PointVu } from "../../volume/salle";
 import type { Draft } from "../lignes";
 import type { MotsVolume } from "@/i18n/univers-academie-volume";
+import { chasse } from "./chasse";
+import { echange } from "./echange";
+import { entrainement } from "./entrainement";
+import { fragments } from "./fragments";
 import { breches } from "./breches";
 import { combat } from "./combat";
 import { eclair } from "./eclair";
@@ -33,4 +37,4 @@ export type ModeVolume = {
   /** Ce qui surgit dans la scène. Sans réponse : le mot commun. */ dire?(a: { sorte: DitAcademie; n?: number; qui?: number }, c: Ecrit): string | undefined;
 };
 /** Les modes de L'Académie des Sceaux qui se jouent en volume : la même liste que le catalogue des scènes, un essai le vérifie. */
-export const MODES: Partial<Record<SceauxMode, ModeVolume>> = { exorcisme, "tournoi-des-ecoles": tournoi, "missions-d-exorcisme": missions, "techniques-maudites": techniques, "domaine-absolu": domaine, "combat-des-fleaux": combat, "reliques-maudites": reliques, "eclair-noir": eclair, transfiguration, "la-nuit-des-breches": breches };
+export const MODES: Partial<Record<SceauxMode, ModeVolume>> = { exorcisme, "tournoi-des-ecoles": tournoi, "missions-d-exorcisme": missions, "techniques-maudites": techniques, "domaine-absolu": domaine, "combat-des-fleaux": combat, "reliques-maudites": reliques, "eclair-noir": eclair, transfiguration, "la-nuit-des-breches": breches, "echange-entre-ecoles": echange, "entrainement-des-exorcistes": entrainement, "chasse-aux-fleaux": chasse, "les-vingt-fragments": fragments };

@@ -25,13 +25,13 @@ export class BrechesScene extends ModeScene<Vue> {
   }
   protected override get avecSceau() { return false; }
   protected override get places3() { return [[0.1, 4.05], [-1.35, 3.85], [1.55, 3.85], [-2.6, 4.1], [2.8, 4.1], [-3.8, 4.4], [4, 4.4], [-4.9, 4.6]] as [number, number][]; }
-  protected override get placesL() { return [[0, 4.1], [-1.7, 3.9], [1.7, 3.9], [-3.3, 4], [3.3, 4], [-4.3, 4.5], [4.3, 4.5], [-5.2, 4.8]] as [number, number][]; }
+  protected override get placesL() { return [[0, 4.5], [-1.9, 4.4], [1.9, 4.4], [-3.5, 4.4], [3.5, 4.4], [-4.3, 4.5], [4.3, 4.5], [-5.2, 4.8]] as [number, number][]; }
   private ici(k: number) { return V(((k % 3) - 1) * PAS, Y, ZV + (Math.floor(k / 3) - 1) * PAS); }
   private get barre() { return (this.m.pick as { how?: string } | null)?.how === "barrer"; }
   protected dispose() { const w = this.w; this.large3 = w.places.map((p) => p.wide ?? 0); this.faits = w.places.map((p) => p.done); for (const x of this.ronds) x.o.visible = false; for (const a of this.eleves.values()) { a.g.scale.setScalar(a.g.userData.e0 ??= a.g.scale.x); a.face(V(a.g.position.x * 0.5, 0, -4), true); } }
   protected points(): Point[] { return this.w.places.map((p, i) => ({ p: this.ici(i).add(V(0, 0.35, 0)), r: 1.12, vu: p.near && !p.lost })); }
   protected signe(at: number) { void at; return { g: this.packs.jeu.geo[this.barre ? "signe-barrer" : "signe-coudre"]!, c: (this.barre ? GRILLE : FIL).clone().multiplyScalar(0.45) }; }
-  protected cadres(): { choix: Cadre; question: Cadre; fin?: Cadre } { const l = this.large, at = this.accroche, c = at === null ? V(0, Y, ZV) : this.ici(at).lerp(V(0, Y, ZV), 0.35); return { choix: { p: V(0, l ? 5 : 8.4, l ? 7 : 4.6), c: V(0, l ? -1.7 : -1.6, l ? -1.5 : -1.55), l: l ? 4.3 : 3.75, h: l ? 3.1 : 4.6 }, question: { p: V(c.x * 0.8, 3, Math.min(1.7, c.z + 4.6)), c: V(c.x, Y + 0.4, c.z), l: 1.9, h: 1.7 } }; }
+  protected cadres(): { choix: Cadre; question: Cadre; fin?: Cadre } { const l = this.large, at = this.accroche, c = at === null ? V(0, Y, ZV) : this.ici(at).lerp(V(0, Y, ZV), 0.35); return { choix: { p: V(0, l ? 7 : 8.4, l ? 6 : 4.6), c: V(0, l ? -2 : -1.6, l ? -1.75 : -1.55), l: l ? 4.3 : 3.75, h: l ? 3.1 : 4.6 }, question: { p: V(c.x * 0.8, 3, Math.min(1.7, c.z + 4.6)), c: V(c.x, Y + 0.4, c.z), l: 1.9, h: 1.7 } }; }
   protected override bouge(dt: number, t: number) {
     super.bouge(dt, t); const b = this.o.reduced ? 0.25 : 1, at = this.accroche, k = this.viseur?.force ?? 0, w = this.w, libre = !this.joue_ && !this.issue, q = this.ph === "question"; this.mien.nu = true; this.points2.debut(); this.feux2.debut();
     w.places.forEach((p, i) => {

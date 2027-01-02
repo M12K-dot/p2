@@ -1,14 +1,14 @@
 /** Écrit par `atelier/fabrique.mts` : ne pas corriger à la main. */
 export const FICHIERS: Record<string, string> = {
-  "chancellerie": "chancellerie.a4e5a63bd3.bin",
+  "chancellerie": "chancellerie.b82f93ed18.bin",
   "contrat": "contrat.c8ea702677.bin",
   "couloir": "couloir.0fb0758737.bin",
   "cour": "cour.6db172e6dd.bin",
-  "foire": "foire.72ea1eda22.bin",
+  "foire": "foire.042293ea71.bin",
   "inconnu": "inconnu.5549fb7ef2.bin",
   "inverse": "inverse.63ba57af94.bin",
   "jardin": "jardin.c2eea6f925.bin",
-  "maillet": "maillet.e73aee2acd.bin",
+  "maillet": "maillet.32fc4b8ca2.bin",
   "porte": "porte.9466193714.bin",
   "portes": "portes.2b0e1fcb94.bin",
   "public": "public.568e5938e7.bin",

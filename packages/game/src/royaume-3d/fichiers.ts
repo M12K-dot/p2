@@ -1,6 +1,7 @@
 /** Écrit par `atelier/fabrique.mts` : ne pas corriger à la main. */
 export const FICHIERS: Record<string, string> = {
-  "cour": "cour.c76846c8b8.bin",
-  "inconnu": "inconnu.c7fc4dbd6e.bin",
-  "salle": "salle.1e6247331b.bin",
+  "cour": "cour.b2058aa58c.bin",
+  "inconnu": "inconnu.5549fb7ef2.bin",
+  "public": "public.568e5938e7.bin",
+  "salle": "salle.a9d1d620bd.bin",
 };

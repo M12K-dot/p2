@@ -8,7 +8,7 @@ import type { Rendu } from "../trois-d/rendu";
 import { V, type Camera } from "../trois-d/scene";
 import type { Fait, Options3D, Phase, Place, Visee } from "../trois-d/types";
 import { CourScene, PAPIERS, T } from "./base";
-import { REFLETS, ROSE, SALLE } from "./salle";
+import { GRADINS, REFLETS, ROSE, SALLE } from "./salle";
 import type { DitRoyaume } from "./types";
 
 const N = royaume.COTE, CASE = 0.62, DESSUS = 0.24, PIECES = ["cloche", "plume", "cle"] as const, PENTE = 0.95, MINI = 0.145, COUSSIN = 0.3;
@@ -25,8 +25,8 @@ const M = new Matrix4(), Q = new Quaternion(), E = new Vector3(), P = new Vector
  */
 export class InconnuScene extends CourScene {
   private pieces = new Map<number, { o: Mesh; p: number; r: Ressort }>(); private mienne: Mesh[] = []; private marque: Mesh; private buts: Mesh[] = []; private lampes: Lampion[] = []; private chaude = new PointLight(0xffb45a, 0, 7, 1.7); private instances: InstancedMesh[] = []; private pop = new Map<string, number>(); private lutrins = new Map<number, Mesh>(); private vus: number[] = []; private sceptre: Mesh; private tenue = 0; private hante = V(); private gagne = false; private perdu = false; private joue_ = false; private prise: number | null = null; private brumeT = 0; private regard: Vector3 | null = null;
-  constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; cour: Pieces }, m: RegleModel, o: Options3D<RegleSound, DitRoyaume>) {
-    super(r, packs.cour, m, o, REFLETS); this.monte(packs.salle, SALLE, ROSE); const G = packs.jeu.geo, fixe = (k: string, p: Vector3) => { const x = this.piece(G[k]!, this.mat, { mobile: false, ombre: k !== "portique" || fin, reflet: k === "portique" }); x.position.copy(p); this.s.add(x); return x; }, fin = r.r.niveau !== "legere";
+  constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; cour: Pieces; fete: Pieces }, m: RegleModel, o: Options3D<RegleSound, DitRoyaume>) {
+    super(r, packs.cour, m, o, REFLETS); this.monte(packs.salle, SALLE, ROSE); this.assemble(packs.fete, GRADINS); const G = packs.jeu.geo, fixe = (k: string, p: Vector3) => { const x = this.piece(G[k]!, this.mat, { mobile: false, ombre: k !== "portique" || fin, reflet: k === "portique" }); x.position.copy(p); this.s.add(x); return x; }, fin = r.r.niveau !== "legere";
     fixe("plateau", V()); fixe("portique", V(0, 0, -2.86)); const coussins = new InstancedMesh(G.coussin!, this.mat, 3); coussins.frustumCulled = false; coussins.castShadow = fin; coussins.receiveShadow = true; this.s.add(coussins); for (let p = 0; p < 3; p++) { coussins.setMatrixAt(p, M.makeTranslation((p - 1) * 0.8, 0, 2.02)); const x = this.piece(G[PIECES[p]!]!, this.mat, { reflet: false }); this.mienne.push(x); this.s.add(x); }
     this.marque = this.piece(G.cadre!, this.mat, { mobile: false, ombre: false, reflet: false }); this.marque.visible = false; this.s.add(this.marque); for (let i = 0; i < 4; i++) { const x = this.piece(G.cadre!, this.mat, { mobile: false, ombre: false, reflet: false }); x.visible = false; this.buts.push(x); this.s.add(x); }
     for (let i = 0; i < 4; i++) { const g = new Group(), lueur = { value: 0.03 }, verre = this.tient(matiere({ ...this.c, lueur }, { fin: r.r.fin })), t = (i - 1.5) / 1.5, flamme = this.piece(G.flamme!, verre, { ombre: false, mobile: false, reflet: false }); flamme.position.y = -0.62; const clair = this.piece(G.verre!, verre, { mobile: false, ombre: false, reflet: false }), nuit = this.piece(G.nuit!, this.mat, { mobile: false, ombre: false, reflet: false }); g.add(this.piece(G.cage!, this.mat, { mobile: fin, ombre: fin, reflet: false }), clair, nuit, flamme); g.position.set(t * 1.06, 2.66 + 0.34 * (1 - (t * 0.6) ** 2) - 0.02, -2.86); g.scale.setScalar(1.08); this.s.add(g); this.lampes.push({ g, clair, nuit, verre, lueur, flamme, but: 0, a: 0, r: new Ressort(0, 34, 1.6), v: 0 }); }
@@ -73,8 +73,8 @@ export class InconnuScene extends CourScene {
   protected vueDe(): Camera {
     const L = this.large, at = this.accroche, pt = at === null ? V(0, DESSUS, 0) : ou(at);
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) { const p = V(pt.x * 0.45 + (L ? 0.5 : 0.35), 2.35, pt.z * 0.5 + 3.3); return { p, c: V(pt.x * 0.55, 0.72, pt.z * 0.55 - 0.55), f: this.champ(1.25, 1.0, 3.7, 30, 62) }; }
-    if (this.ph === "fin") { const q = Math.sin(this.t * 0.24) * 0.55; return this.perdu ? { p: V(0.5 + q, 3.3, 3.7), c: V(0, 0.55, -0.5), f: this.champ(1.6, 1.5, 4.7) } : { p: V(0.45 + q, 1.5, 0.95), c: V(0.02, 1.28, -2), f: this.champ(0.95, 1.0, 2.9) }; }
-    const k = this.viseur ? this.viseur.force : 0; return L ? { p: V(-0.35, 4.9 - k * 0.2, 6.5 - k * 0.3), c: V(-0.35, 1.06, -0.3), f: this.champ(2.7, 2.74, 7.6, 24, 58) } : { p: V(0, 5.5 - k * 0.25, 6.1 - k * 0.35), c: V(0, 0.75, 0.16), f: this.champ(1.72, 2.62, 7.4, 30, 62) };
+    if (this.ph === "fin") { const q = Math.sin(this.t * 0.24) * 0.55; return this.perdu ? { p: V(0.5 + q, 3.3, 3.7), c: V(0, 0.55, -0.5), f: this.champ(1.6, 1.5, 4.7) } : L ? { p: V(0.45 + q, 1.35, 1.9), c: V(-0.1, 1.42, -2), f: this.champ(1.9, 1.32, 3.9) } : { p: V(0.3 + q, 1.3, 1.5), c: V(0, 1.45, -1.95), f: this.champ(1.24, 1.5, 3.5) }; }
+    const k = this.viseur ? this.viseur.force : 0; return L ? { p: V(-0.35, 4.9 - k * 0.2, 6.5 - k * 0.3), c: V(-0.35, 1.06, -0.3), f: this.champ(2.7, 2.74, 7.6, 24, 58) } : { p: V(0, 5.5 - k * 0.25, 6.1 - k * 0.35), c: V(0, 0.73, 0.16), f: this.champ(1.6, 2.5, 7.4, 30, 62) };
   }
 
   // ───── chaque image ─────
@@ -89,7 +89,7 @@ export class InconnuScene extends CourScene {
     this.marque.visible = at !== null && p !== null && (this.ph === "choix" || this.ph === "question" || (this.ph === "attente" && this.m.pick !== null)); if (at !== null) { this.marque.position.copy(ou(at, 0.014)); this.marque.scale.setScalar(1 + b * 0.02 * Math.sin(t * 5)); }
     // la cour regarde ce qui se passe
     const but = this.regard ?? (at !== null ? ou(at, 0.3) : this.viseur ? this.mienne[p ?? 0]!.position : V(Math.sin(t * 0.4) * 0.7, 0.7, 1.2)); for (const [i, a] of this.gens) { a.vise.lerp(this.ph === "fin" ? V(a.g.position.x * 0.4 + this.cur.p.x * 0.6, 1.4, 3) : i === this.m.me || this.regard ? but : V(a.g.position.x * 0.7 + Math.sin(t * 0.33 + i * 2) * 0.9, 0.7, 0.8), e(6)); }
-    this.bougeGens(dt, t); const a = this.moi, s = this.sceptre; s.visible = !!a; if (a) { const h = a.mains[1]; h.updateWorldMatrix(true, false); h.getWorldPosition(s.position); s.rotation.set(a.bassin.rotation.x * 0.8 + this.tenue + 0.06, 0, -0.16); s.position.y += 0.02; }
+    this.bougeGens(dt, t); this.bougeFete(dt, t); const a = this.moi, s = this.sceptre; s.visible = !!a; if (a) { const h = a.mains[1]; h.updateWorldMatrix(true, false); h.getWorldPosition(s.position); s.rotation.set(a.bassin.rotation.x * 0.8 + this.tenue + 0.06, 0, -0.16); s.position.y += 0.02; }
   }
 
   // ───── récit de la manche ─────
@@ -118,7 +118,7 @@ export class InconnuScene extends CourScene {
   private async lanternes(n: number) {
     const L = this.large, avant = this.lampes.filter((l) => l.but).length, a = this.moi; this.regard = V(0.35, 2.7, -0.9); this.o.sound("glisse"); await this.va(L ? { p: V(0.6, 1.8, 1.7), c: V(0, 1.62, -2.6), f: 46 } : { p: V(0.22, 1.95, 2.1), c: V(0, 1.66, -2.6), f: 59 }, 620); a?.passe("sceptre");
     if (n < 0) { for (const l of this.lampes) { l.but = 0; l.r.v += this.rnd(-0.8, 0.8); } for (let i = 0; i < 9; i++) { const q = this.lampes[i % 4]!.g.position; this.fumee(V(q.x, q.y - 0.45, q.z + 0.35), 3, T.brume, 0.8); } this.dis("brume", V(0, 2.35, -2.5)); await this.an.attend(1000, true); return; }
-    for (let i = 0; i < 4; i++) { const l = this.lampes[i]!, on = i < n, q = V(l.g.position.x, l.g.position.y - 0.47, l.g.position.z + 0.2); if (on === !!l.but && !on) continue; if (on) { const neuve = !l.but; l.but = 1; l.a = neuve ? 0 : 0.35; l.r.v += i % 2 ? 1.5 : -1.5; this.o.sound("flamme"); if (neuve) { this.eclats(q, 12, 1.6, T.flamme); this.lumiere(q, 7, T.flamme); this.secoue(0.1); } await this.an.attend(neuve ? 330 : 190, true); } else { l.but = 0; l.r.v += 0.8; this.fumee(q, 3, T.poudre, 0.35); this.o.sound("bois"); await this.an.attend(220, true); } }
+    for (let i = 0; i < 4; i++) { const l = this.lampes[i]!, on = i < n, q = V(l.g.position.x, l.g.position.y - 0.47, l.g.position.z + 0.2); if (on === !!l.but && !on) continue; if (on) { const neuve = !l.but; l.but = 1; l.a = neuve ? 0 : 0.35; l.r.v += i % 2 ? 1.5 : -1.5; this.o.sound("flamme"); if (neuve) { this.foule?.acclame(1.4); this.eclats(q, 12, 1.6, T.flamme); this.lumiere(q, 7, T.flamme); this.secoue(0.1); } await this.an.attend(neuve ? 330 : 190, true); } else { l.but = 0; l.r.v += 0.8; this.fumee(q, 3, T.poudre, 0.35); this.o.sound("bois"); await this.an.attend(220, true); } }
     this.dis("lanternes", V(0, 1.98, -2.2), n); if (a) { if (n > avant) { a.passe(a.fete); a.humeur = "joie"; } else if (n < avant) { a.passe("oups"); a.humeur = "oh"; } else { a.passe("sceptre"); a.humeur = "calme"; } } await this.an.attend(n > avant ? 1050 : 800, true);
   }
   /** Raté : la pièce penche, redescend et se recouche sur son coussin. Le plateau et les lanternes ne bougent pas. */
@@ -137,7 +137,7 @@ export class InconnuScene extends CourScene {
     const a = this.moi; this.montreBut(w); this.regard = null; this.tous("bravo", "joie", (i) => i !== this.m.me); a?.passe(a.fete); if (a) a.humeur = "joie"; this.o.sound("couronne"); this.dis("trouve", V(0, 2.05, -2)); for (const l of this.lampes) { l.r.v += this.rnd(-2, 2); this.eclats(V(l.g.position.x, l.g.position.y - 0.4, l.g.position.z + 0.2), 12, 2.6, T.flamme); } this.buts.forEach((b) => this.onde(b.position.clone().add(V(0, 0.02, 0)), T.or, 2, 0.7)); void this.confettis(PAPIERS, V(0, 0, -1.4), 3.2); if (!this.libre) this.conduit(); await this.va(this.large ? { p: V(0.9, 1.5, 1.0), c: V(0, 1.3, -2.1), f: 46 } : { p: V(0.5, 1.45, 1.05), c: V(0, 1.42, -2.1), f: 60 }, 900); await this.an.attend(900, true);
   }
   private async finale(w: Vue) {
-    this.gagne = this.m.me !== null && w.autres[this.m.me]!.fini !== null; this.perdu = !this.gagne; this.regard = null; if (this.gagne) { this.o.sound("victoire"); const a = this.moi!; a.passe(a.fete); a.humeur = "joie"; if (!this.libre) this.conduit(); await this.va(this.vueFin(), 700); } else { this.montreBut(w); this.o.sound("defaite"); this.tous("salut", "calme"); if (this.moi) this.moi.humeur = "moue"; if (!this.libre) this.conduit(); await this.va(this.vueFin(), 900); await this.an.attend(700, true); } this.ph = "fin";
+    this.gagne = this.m.me !== null && w.autres[this.m.me]!.fini !== null; this.perdu = !this.gagne; this.regard = null; if (this.gagne) { this.o.sound("victoire"); const a = this.moi!; if (!this.libre) this.conduit(); for (const l of this.lutrins.values()) l.visible = false; this.instances.forEach((x) => { x.visible = false; }); for (const [c, x] of this.pieces) x.o.visible = c < N; this.mienne.forEach((x) => { x.visible = false; }); const ok = this.fete([V(-0.68, 0, -1.74), V(0.68, 0, -1.74), V(-1.35, 0, -2.1), V(1.35, 0, -2.1), V(1.9, 0, -1.9)]); void a; await this.va(this.vueFin(), 900); await ok; } else { this.montreBut(w); this.o.sound("defaite"); this.tous("salut", "calme"); if (this.moi) this.moi.humeur = "moue"; if (!this.libre) this.conduit(); await this.va(this.vueFin(), 900); await this.an.attend(700, true); } this.ph = "fin";
   }
   private vueFin(): Camera { const p = this.ph; this.ph = "fin"; const v = this.vueDe(); this.ph = p; return v; }
 }

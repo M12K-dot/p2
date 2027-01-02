@@ -1,5 +1,6 @@
 /** Palette, matières et tours de main du Royaume des Règles : pierre claire, velours, émail et or. */
 import * as THREE from "three";
+import type { Jeu } from "../paquet";
 import { ajoute, pose, rond, tore, tour, type Maille, type Matiere, type V3 } from "../maille";
 
 export const R = { ciel: "#ffb3cf", rose: "#f0447f", cerise: "#a81d52", lagune: "#00a19f", lagon: "#00615f", menthe: "#5fd8bf", violet: "#4a1f96", nuit: "#25104f", encre: "#1f0d3d", lilas: "#a98ae6", citron: "#ffd630", ambre: "#c98a10", ivoire: "#f6ead4", sable: "#d9bd93", pierre: "#e9dcc6", craie: "#f7efe0", mandarine: "#f8651c", brique: "#a83a10" } as const;
@@ -35,3 +36,19 @@ export function couronne(m: Maille, at: THREE.Matrix4, r: number, h: number, poi
 }
 export const socle = (m: Maille, r: number, c: string = R.violet, y = 0) => { ajoute(m, tour([[0, 0], [r, 0], [r, r * 0.16], [r * 0.86, r * 0.28], [r * 0.5, r * 0.36], [0, r * 0.38]], 40, r * 0.05), email(c), pose([0, y, 0])); ajoute(m, tore(r * 0.95, r * 0.055, 40, 8), OR, pose([0, y + r * 0.2, 0], [Math.PI / 2, 0, 0])); };
 export { rond };
+
+/**
+ * Allège un fichier sans rien perdre à l'œil : positions, normales et ombres tombent sur une grille, et la compression en
+ * profite. `pas` : pas de la grille des positions, en 65 535es de la plus grande dimension de la pièce.
+ */
+export function serre(j: Jeu, pas = 16): Jeu {
+  for (const { m, pivot = [0, 0, 0] } of Object.values(j)) {
+    const n = m.pos.length / 3, min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9]; for (let i = 0; i < n * 3; i++) { const k = i % 3, x = m.pos[i]! - pivot[k]!; min[k] = Math.min(min[k]!, x); max[k] = Math.max(max[k]!, x); } const t = Math.max(...max.map((x, k) => x - min[k]!), 1e-6);
+    for (let i = 0; i < n * 3; i++) { const k = i % 3, u = ((m.pos[i]! - pivot[k]! - min[k]!) / t) * 65535, fin = Math.abs(m.pos[i]! - pivot[k]! - max[k]!) < 1e-9; if (!fin) m.pos[i] = min[k]! + pivot[k]! + (t * Math.min(65535, Math.round(u / pas) * pas)) / 65535; }
+    for (let i = 0; i < n; i++) {
+      let [x, y, z] = [m.nor[i * 3]!, m.nor[i * 3 + 1]!, m.nor[i * 3 + 2]!]; const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= l; y /= l; z /= l; if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
+      x = (Math.max(-127, Math.min(127, Math.round(x * 127))) * 256) / 32767; y = (Math.max(-127, Math.min(127, Math.round(y * 127))) * 256) / 32767; z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)]; m.nor[i * 3] = x; m.nor[i * 3 + 1] = y; m.nor[i * 3 + 2] = z; m.col[i * 4 + 3] = Math.round(m.col[i * 4 + 3]! * 40) / 40;
+    }
+  }
+  return j;
+}

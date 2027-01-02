@@ -2,8 +2,10 @@
 import type { Fiche } from "../fiche";
 import { ombres } from "../paquet";
 import { serre } from "./commun";
+import { LUSTRE, couloir, cuitCouloir } from "./couloir";
 import { cour } from "./cour";
 import { jeuInconnu } from "./inconnu";
+import { portes } from "./portes";
 import { publicDeCour } from "./public";
 import { SOLEIL, cuitSalle, salle } from "./salle";
 
@@ -12,4 +14,6 @@ export const FICHES: Record<string, Fiche> = {
   cour: () => { const j = cour(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   public: () => { const j = publicDeCour(); ombres(j, 0.25, null, 128); return { jeu: serre(j) }; },
   inconnu: () => { const j = jeuInconnu(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
+  couloir: () => { const j = couloir(); ombres(j, 0.6, null, process.env.BROUILLON ? 32 : 196); cuitCouloir(j); return { jeu: serre(j, 4), plus: { lampe: LUSTRE } }; },
+  portes: () => { const j = portes(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
 };

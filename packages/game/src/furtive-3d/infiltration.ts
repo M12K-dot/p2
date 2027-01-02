@@ -28,6 +28,7 @@ const nappe = () => new ShaderMaterial({ uniforms: { c: { value: new Color(1, 0.
  * lance Tic pour en attirer un, et on se cache sous un carton.
  */
 export class InfiltrationScene extends ClasseScene {
+  protected override gestesFin = ["reverence"];
   private murs = new Group(); private cle = ""; private gardes: Garde[] = []; private grilles = new Map<string, { g: Mesh; c: Mesh }>(); private indices: Mesh[] = []; private dossier: Mesh; private socle: Mesh; private tics: Mesh[] = []; private cartons = new Map<number, Mesh>(); private lanterne = new PointLight(0xa9c2ff, 2.6, 5, 1.5); private rouge = new PointLight(0xff2a12, 0, 24, 1.4); private sirenes: Mesh[] = []; private pas: InstancedMesh | null = null; private tenu = false; private jour = 0; private rebord: Mesh | null = null; private suiv = V(); private dosDossier: Mesh;
   constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; eleves: Pieces }, m: SceneModel, o: Options3D<SoundName, DitFurtif>) {
     super(r, packs.eleves, m, o, REFLETS_GALERIE, 0x0b0a18, 0.95); this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, GALERIE); const P = packs.jeu; this.s.add(this.murs); this.dossier = this.objet(P, "dossier"); this.dosDossier = this.objet(P, "dossier"); this.dosDossier.scale.setScalar(0.8); this.socle = this.objet(P, "socle", this.mat, { mobile: false }); this.s.add(this.dossier, this.socle, this.lanterne, this.rouge); this.lanterne.layers.enableAll(); this.rouge.layers.enableAll();
@@ -61,7 +62,7 @@ export class InfiltrationScene extends ClasseScene {
 
   // ───── page ─────
   /** Chaque salle dans l'ordre du plan, puis chaque gardien, puis soi. */
-  places(): Place[] { const w = this.w, me = this.m.me; return [...Array.from({ length: w.w * w.h }, (_, c) => this.placeDe(this.at(c).setY(0.05), 1.1, w.exits.includes(c))), ...w.guards.map((g, i) => { const p = this.gardes[i]!.g.position; return this.placeDe(V(p.x, 1.5, p.z), 0.42, w.decoys > 0 && g.out === 0); }), me === null ? { x: 0, y: 0, r: 0, vu: false } : this.placeDe(this.at(w.agents[me]!.at, 0, 0.45).setY(0.7), 0.45)]; }
+  places(): Place[] { const w = this.w, me = this.m.me; return [...Array.from({ length: w.w * w.h }, (_, c) => this.placeDe(this.at(c).setY(0.05), 1.1, w.exits.includes(c))), ...w.guards.map((g, i) => { const p = this.gardes[i]!.g.position; return this.placeDe(V(p.x, 1.5, p.z), 0.42, w.decoys > 0 && g.out === 0); }), me === null ? { x: 0, y: 0, r: 0, vu: false } : this.placeDe(this.at(w.agents[me]!.at, 0, 0.45).setY(0.7), 0.45, w.alert > 0 || w.guards.some((g) => g.at === w.agents[me]!.at || g.next === w.agents[me]!.at))]; }
   protected override choisi(pick: unknown) { const p = pick as { to?: number; hide?: boolean; decoy?: number } | null, n = this.w.w * this.w.h; return !p ? null : p.to ?? (p.decoy !== undefined ? n + p.decoy : p.hide ? n + this.w.guards.length : null); }
   private borneA(p: Vector3) { const w = this.w, L = this.large, mx = Math.max(0, ((w.w - (L ? 3.2 : 1.6)) * COTE) / 2), mz = Math.max(0, ((w.h - (L ? 2 : 2.7)) * COTE) / 2); return V(MathUtils.clamp(p.x, -mx, mx), 0, MathUtils.clamp(p.z, -mz, mz)); }
   protected vueDe(): Camera {

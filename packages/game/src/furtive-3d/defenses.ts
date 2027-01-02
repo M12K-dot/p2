@@ -27,6 +27,7 @@ const TIENT: Record<string, Posture> = {
  * tôle ; raté, la vapeur s'échappe et le gant retombe devant lui.
  */
 export class DefensesScene extends ClasseScene {
+  protected override gestesFin = ["poings"];
   private b: Bouclier[] = []; private coeur = new Group(); private braise: Mesh; private feu = new PointLight(0xff6a20, 5, 7, 1.7); private moiG: Lanceur; private autres = new Map<number, Lanceur>(); private aiguille: Mesh; private volant: Mesh; private pression = 0; private tambours: MeshStandardMaterial[] = []; private joue = false; private affut: Mesh; private vif = 0; private calme = 0; private cap = { x: 0, y: 0 }; private ouvert = false; private balaye = -1;
   constructor(r: Rendu, private packs: { salle: Pieces; machine: Pieces; eleves: Pieces }, m: SceneModel, o: Options3D<SoundName, DitFurtif>) {
     super(r, packs.eleves, m, o, REFLETS_CHAUFFERIE, 0x080506, 0.8); this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, CHAUFFERIE); this.feu.layers.enableAll(); this.feu.position.set(0, C.y, 0.9); this.s.add(this.feu);

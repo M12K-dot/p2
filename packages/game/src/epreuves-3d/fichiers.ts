@@ -1,13 +1,13 @@
 /** Écrit par `atelier/fabrique.mts` : ne pas corriger à la main. */
 export const FICHIERS: Record<string, string> = {
   "arene": "arene.becf75065e.bin",
-  "bannieres": "bannieres.a0da7f9f43.bin",
+  "bannieres": "bannieres.a4e40c0724.bin",
   "candidats": "candidats.8135b9460b.bin",
   "champ": "champ.a01e96ec78.bin",
   "choses": "choses.33820bd2b1.bin",
   "ciel": "ciel.963a889d90.bin",
   "cime": "cime.3d81d3bf4e.bin",
-  "collines": "collines.26113d8c5a.bin",
+  "collines": "collines.31b2fd2de3.bin",
   "convoi": "convoi.1bbdc80977.bin",
   "copies": "copies.d315be7e57.bin",
   "cour": "cour.626c6bcad1.bin",

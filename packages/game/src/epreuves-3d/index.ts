@@ -9,6 +9,7 @@ import { GuetScene } from "./guet";
 import { PiegesScene } from "./pieges";
 import { RelaisScene } from "./relais";
 import { SommetScene } from "./sommet";
+import { CollinesScene } from "./strategie";
 import { VoileScene } from "./voile";
 import type { DitEpreuves, OptionsEpreuves } from "./types";
 
@@ -26,6 +27,7 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitEpreuves> = {
     "parchemins-sacres": () => montage({ charge: { ciel: "ciel", nacelles: "nacelles", candidats: "candidats" }, poids: 560_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new CielScene(r, p, x, o) }),
     eliminatoires: () => montage({ charge: { arene: "arene", disques: "disques", candidats: "candidats" }, poids: 560_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new DuelScene(r, p, x, o) }),
     "tournoi-final": () => montage({ charge: { cime: "cime", totems: "totems", candidats: "candidats" }, poids: 540_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new SommetScene(r, p, x, o) }),
+    "test-de-strategie": () => montage({ charge: { collines: "collines", bannieres: "bannieres", candidats: "candidats" }, poids: 620_000, scene: (r, p, x: SceneModel, o: OptionsEpreuves) => new CollinesScene(r, p, x, o) }),
   },
 };
 export const monteUnivers = (parent: HTMLElement, m: SceneModel, o: OptionsEpreuves) => monte(parent, CATALOGUE, m.mode, m, o);

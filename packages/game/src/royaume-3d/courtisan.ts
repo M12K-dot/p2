@@ -27,6 +27,10 @@ const MANIERES: Record<string, Posture> = {
   /** La main se lève d'un coup, puis désigne la case. */
   ordonne: (o, { q, haut }) => { const k = doux(q / 0.32), v = doux((q - 0.45) / 0.22); o.vif = true; o.suit = 0.35; o.tangue = 0.02 + 0.2 * v; o.lacet = -0.2 * k; o.coudes = 0.7; o.mg.set(-0.19, 0.04, 0.08); o.md.set(0.25 - 0.05 * v, 0.3 + 0.4 * k - (0.42 - haut * 0.1) * v, 0.1 + 0.34 * v); o.tete = [-0.1 + 0.25 * v, 0, 0]; },
   regarde: (o) => { o.suit = 0.1; o.tangue = -0.07; o.coudes = 0.9; o.mg.set(-0.07, 0.07, 0.17); o.md.set(0.07, 0.09, 0.18); },
+  /** Debout à une table : les mains posées sur son bord. */
+  table: (o, { q }) => { o.tangue = 0.06; o.suit = 0.15; o.coudes = 0.9; o.mg.set(-0.2, 0.19, 0.33); o.md.set(0.2, 0.19 + s(q * 1.1) * 0.003, 0.33); },
+  /** Penché sur elle, la main droite tendue au-dessus des cases. */
+  seme: (o) => { o.tangue = 0.17; o.suit = 0.3; o.coudes = 0.8; o.mg.set(-0.22, 0.16, 0.3); o.md.set(0.16, 0.36, 0.36); o.tete = [0.06, 0, 0]; },
   oups: (o, { q }) => { const k = doux(q / 0.25); o.suit = 0.05; o.tangue = 0.05 + 0.06 * k; o.roulis = 0.05 * k; o.coudes = 0.3; o.mg.set(-0.17, 0.05, 0.12); o.md.set(0.15, 0.28 + 0.24 * k, 0.02 - 0.06 * k); o.tete = [0.12 * k, s(q * 9) * 0.07 * Math.exp(-q * 1.3), 0.16 * k]; },
   /* fêtes */
   tourne: (o, { q }) => { o.vif = true; o.suit = 0; const u = s(q * 3.6); o.lacet = u * 0.55; o.saut = Math.abs(u) * 0.06; o.roulis = -u * 0.07; o.coudes = 0.5; o.mg.set(-0.34, 0.14 - u * 0.1, 0.09); o.md.set(0.34, 0.14 + u * 0.1, 0.09); o.tete = [-0.06, -u * 0.35, u * 0.1]; },

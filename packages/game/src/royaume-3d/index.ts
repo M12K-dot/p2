@@ -13,6 +13,7 @@ import { MaitreScene } from "./maitre";
 import { MarcheScene } from "./marche";
 import { InverseScene } from "./inverse";
 import { PariScene } from "./pari";
+import { RealiteScene } from "./realite";
 import type { DitRoyaume, OptionsRoyaume } from "./types";
 import { VeriteScene } from "./verite";
 
@@ -34,6 +35,7 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
     "le-jeu-des-alliances": () => montage({ charge: { lieu: "etang", jeu: "lampions", cour: "cour", fete: "public" }, poids: 717_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new AlliancesScene(r, p, x, o) }),
     "le-jeu-a-information-incomplete": () => montage({ charge: { lieu: "archives", jeu: "plumeau", cour: "cour", fete: "public" }, poids: 750_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new IncompleteScene(r, p, x, o) }),
     "le-defi-du-maitre-du-jeu": () => montage({ charge: { lieu: "horloge", jeu: "leviers", cour: "cour", fete: "public" }, poids: 695_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new MaitreScene(r, p, x, o) }),
+    "la-realite-inversee": () => montage({ charge: { lieu: "observatoire", jeu: "monde", cour: "cour", fete: "public" }, poids: 622_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new RealiteScene(r, p, x, o) }),
   },
 };
 export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);

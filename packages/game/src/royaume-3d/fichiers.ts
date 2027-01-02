@@ -20,6 +20,8 @@ export const FICHIERS: Record<string, string> = {
   "leviers": "leviers.ed290b3a8c.bin",
   "maillet": "maillet.4609991a55.bin",
   "marche": "marche.d011bf6ee2.bin",
+  "monde": "monde.ee602f8662.bin",
+  "observatoire": "observatoire.6a763ba282.bin",
   "plumeau": "plumeau.f9e6b50f94.bin",
   "porte": "porte.9466193714.bin",
   "portes": "portes.2b0e1fcb94.bin",

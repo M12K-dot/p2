@@ -18,6 +18,7 @@ import { inverse } from "./inverse";
 import { maitre } from "./maitre";
 import { marche } from "./marche";
 import { pari } from "./pari";
+import { realite } from "./realite";
 import { verite } from "./verite";
 
 /** Ce qu'un mode lit pour écrire son écran. */
@@ -36,4 +37,4 @@ export type ModeVolume = {
   /** Dans le carnet, après ce que la partie a déjà appris. */ carnet?(c: Ecrit): ReactNode;
 };
 /** Les modes du Royaume qui se jouent en volume : la même liste que le catalogue des scènes, le type l'impose. */
-export const MODES: Partial<Record<string, ModeVolume>> = { "le-jeu-inconnu": inconnu, "la-double-verite": verite, "la-regle-cachee": cachee, "le-jeu-inverse": inverse, "le-jeu-sans-hasard": hasard, "le-pari-intellectuel": pari, "le-contrat": contrat, "la-partie-a-handicap": handicap, "le-marche-des-regles": marche, "le-createur-de-jeu": createur, "le-jeu-des-alliances": alliances, "le-jeu-a-information-incomplete": incomplete, "le-defi-du-maitre-du-jeu": maitre } satisfies Record<(typeof MODES_3D)[number], ModeVolume>;
+export const MODES: Partial<Record<string, ModeVolume>> = { "le-jeu-inconnu": inconnu, "la-double-verite": verite, "la-regle-cachee": cachee, "le-jeu-inverse": inverse, "le-jeu-sans-hasard": hasard, "le-pari-intellectuel": pari, "le-contrat": contrat, "la-partie-a-handicap": handicap, "le-marche-des-regles": marche, "le-createur-de-jeu": createur, "le-jeu-des-alliances": alliances, "le-jeu-a-information-incomplete": incomplete, "le-defi-du-maitre-du-jeu": maitre, "la-realite-inversee": realite } satisfies Record<(typeof MODES_3D)[number], ModeVolume>;

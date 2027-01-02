@@ -30,14 +30,16 @@ const monte = (el: HTMLElement, m: SceneModel, o: Options3D): Promise<Volume<Sce
 
 /** Un mode de L'Académie des Sceaux en volume : la crypte prend tout l'écran, on trace du doigt, et la question monte dans l'action. */
 export function EcranAcademie(p: Props) {
-  const { v, head } = p, t = useA(), k = t.volume, a = useAmbiance(), lang = useLocale(), mode = MODES[v.mode as SceauxMode]!, [perte, setPerte] = useState(0), [aide, setAide] = useState(false), [souris, setSouris] = useState(false);
+  const { v, head } = p, t = useA(), k = t.volume, a = useAmbiance(), lang = useLocale(), mode = MODES[v.mode as SceauxMode]!, [perte, setPerte] = useState(0), [aide, setAide] = useState(false), [souris, setSouris] = useState(false), [feuille, setFeuille] = useState(false);
   useEffect(() => { setAide(!saitViser()); setSouris(window.matchMedia("(hover: hover) and (pointer: fine)").matches); }, []);
   // pendant le récit, la jauge baisse à chaque coup qui porte, pas après
   useEffect(() => { if (!p.hold) setPerte(0); }, [p.hold]);
   const sujet = useCallback((c: string) => shortSubject(c, v.subjects[c] ?? c, lang), [v.subjects, lang]);
   const c = useMemo((): Ecrit => ({ v, head, d: p.draft, t, sujet, souris, m: MOTS[lang === "en" ? "en" : "fr"], lecon: (x) => [v.subjects[x.subject] ?? x.subject, x.topic].filter(Boolean).join(", "), nom: (i) => (i === v.me ? t.play.you : v.seats[i]!.short) }), [v, head, p.draft, t, sujet, souris, lang]);
-  const points = mode.points(c), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], rang = mode.rang?.(c) ?? [], jauge = mode.jauge?.(c, perte), charge = mode.charge?.(c) ?? k.load, infos = jauge ? [] : hud(head, t), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
+  const points = mode.points(c), choisi = mode.choisi(c), ordres = mode.ordres?.(c) ?? [], rang = mode.rang?.(c) ?? [], jauge = mode.jauge?.(c, perte), panneau = mode.panneau?.(c, p.set) ?? null, charge = mode.charge?.(c) ?? k.load, infos = jauge ? [] : hud(head, t), trouve = points.findIndex((q) => pareil(q.choix, p.draft)), vise = trouve < 0 ? null : trouve;
   const peut = v.step === "choose" && !p.busy && !p.hold && !p.pending, suspens = p.pending && v.step === "choose" && vise !== null, prets = v.seats.filter((s) => s.ready).length;
+  // la feuille se ferme d'elle-même quand la manche part
+  useEffect(() => { if (!peut) setFeuille(false); }, [peut]);
   const joue = (d: Draft) => { if (peut && d) p.joue(d); }, choisit = (i: number) => { a.play("geste"); p.set(points[i]!.choix); };
   const dire = (x: { sorte: string; n?: number; qui?: number }) => { const s = x.sorte as DitAcademie, coup = s === "degats" || s === "mien" || s === "double"; if (coup) setPerte((n) => n + (x.n ?? 0)); else if (s === "nourri") setPerte((n) => n - (x.n ?? 0)); return mode.dire?.({ ...x, sorte: s }, c) ?? (coup ? `−${x.n ?? 0}` : s === "groupe" ? k.group(x.n ?? 2) : s === "rate" ? t.play.ko : s === "tenu" ? t.held : s === "gain" ? `+${x.n ?? 0}` : s === "perte" ? `−${x.n ?? 0}` : ""); };
   return (
@@ -62,6 +64,8 @@ export function EcranAcademie(p: Props) {
           <div className="min-h-[4.9rem] leading-snug" aria-live="polite">{choisi ? <><p className="ample text-2xl text-[var(--teinte)]">{choisi.titre}</p>{choisi.sous ? <p className="mt-0.5 line-clamp-2 text-[0.95rem]">{choisi.sous}</p> : null}{choisi.note ? <p className="text-sm text-[#cfe0d6]">{choisi.note}</p> : null}</> : <><p className="ample text-2xl">{mode.vide?.(c) ?? k.choose}</p>{mode.invite && (aide || head.round <= 1) ? <p className="mt-0.5 text-[0.95rem]">{mode.invite(c)}</p> : null}</>}</div>
           {p.alert}
           {rang.length ? <div role="group" className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${rang.length > 4 ? 3 : rang.length}, minmax(0, 1fr))` }}>{rang.map((o) => <button key={o.key} type="button" className="jeton" aria-pressed={o.on} disabled={o.off} aria-label={[o.label, o.note].filter(Boolean).join(". ")} onClick={() => { a.play("geste"); p.set(o.choix); }}>{o.icone ? <Art svg={o.icone} className="w-7 shrink-0" /> : null}<span className="min-w-0">{o.label}</span></button>)}</div> : null}
+          {panneau ? <button type="button" className="jeton mt-2 w-full justify-center" aria-haspopup="dialog" aria-pressed={!!panneau.pris} onClick={() => { a.play("geste"); setFeuille(true); }}>{panneau.label}{panneau.pastille ? <span className="ml-1.5 rounded-full bg-[var(--v-accent)] px-2 text-xs font-semibold text-[#10231c]">{panneau.pastille}</span> : null}</button> : null}
+          {panneau && feuille ? <Feuille titre={panneau.label} fermer={MOTS[lang === "en" ? "en" : "fr"]["la-loi-des-barrieres"].fermer} onFerme={() => setFeuille(false)}>{panneau.corps}</Feuille> : null}
           <div className="mt-2.5 flex items-stretch gap-2.5">
             {ordres.map((o) => <button key={o.key} type="button" className="cachet" aria-pressed={o.on} disabled={o.off} onClick={() => { a.play("geste"); p.set(o.on ? null : o.choix); }}>{o.label}{o.note ? <span className="block text-xs font-normal opacity-80">{o.note}</span> : null}</button>)}
             <button type="button" data-valider className="cachet plein flex-1" disabled={!p.complet} onClick={() => joue(p.draft)}>{mode.bouton(c)}</button>
@@ -74,6 +78,11 @@ export function EcranAcademie(p: Props) {
         <div className="w-full max-w-xs text-center"><Bande part={part} label={charge} role="progressbar" /><p className="mt-3">{charge}</p></div></>}
     />
   );
+}
+/** Une feuille posée par-dessus la scène : elle prend le clavier, et se ferme par Échap ou par son bouton. */
+function Feuille({ titre, fermer, onFerme, children }: { titre: string; fermer: string; onFerme: () => void; children: ReactNode }) {
+  const pose = useCallback((x: HTMLDialogElement | null) => { if (x && !x.open) x.showModal(); }, []);
+  return <dialog ref={pose} aria-label={titre} onClose={onFerme} className="feuille"><div className="flex flex-col gap-4 px-4 pt-5 pb-4 sm:px-6"><h2 className="ample text-2xl">{titre}</h2>{children}<button type="button" className="cachet plein sticky bottom-2 w-full" onClick={onFerme}>{fermer}</button></div></dialog>;
 }
 /** Le cercle qui se referme pendant qu'on garde le doigt : il devient le contour du sceau. */
 const TRACE = <><circle cx="50" cy="50" r="42" fill="none" stroke="var(--v-clair)" strokeWidth="1" opacity="0.3" /><circle className="jauge" cx="50" cy="50" r="42" fill="none" stroke="var(--v-accent)" strokeWidth="3" strokeLinecap="round" pathLength={100} transform="rotate(-90 50 50)" /></>;

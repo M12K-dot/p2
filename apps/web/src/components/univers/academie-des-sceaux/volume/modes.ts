@@ -18,6 +18,7 @@ import { exorcisme } from "./exorcisme";
 import { reliques } from "./reliques";
 import { transfiguration } from "./transfiguration";
 import { domaine } from "./domaine";
+import { loi } from "./loi";
 import { missions } from "./missions";
 import { techniques } from "./techniques";
 import { tournoi } from "./tournoi";
@@ -32,9 +33,9 @@ export type Ordre = { key: string; label: string; note?: string; on: boolean; ch
 export type ModeVolume = {
   /** Un seul geste, ou un par moment de la partie. */ geste: SorteGeste | ((c: Ecrit) => SorteGeste); sonGeste?: SoundName; points(c: Ecrit): (PointVu & { choix: Draft })[];
   /** Un objet posé quelque part : le choix que cela fait, ou null si rien ne va là. */ glisse?(at: number, de: number | null, c: Ecrit): Draft;
-  /** Le choix en cours, en mots ; null : rien n'est choisi. */ choisi(c: Ecrit): { titre: string; sous?: string; note?: string; /** Couleur de lumière du choix. */ teinte?: string } | null; /** Ce qu'on invite à faire quand rien n'est choisi. */ invite?(c: Ecrit): string; /** Titre quand rien n'est choisi. */ vide?(c: Ecrit): string; /** Pendant le chargement. */ charge?(c: Ecrit): string; /** Une rangée de petits choix, au-dessus du grand bouton : avec quoi, comment. */ rang?(c: Ecrit): Ordre[]; ordres?(c: Ecrit): Ordre[]; /** Le mot du grand bouton. */ bouton(c: Ecrit): string;
+  /** Le choix en cours, en mots ; null : rien n'est choisi. */ choisi(c: Ecrit): { titre: string; sous?: string; note?: string; /** Couleur de lumière du choix. */ teinte?: string } | null; /** Ce qu'on invite à faire quand rien n'est choisi. */ invite?(c: Ecrit): string; /** Titre quand rien n'est choisi. */ vide?(c: Ecrit): string; /** Pendant le chargement. */ charge?(c: Ecrit): string; /** Une rangée de petits choix, au-dessus du grand bouton : avec quoi, comment. */ rang?(c: Ecrit): Ordre[]; ordres?(c: Ecrit): Ordre[]; /** Une feuille de plus, par-dessus la scène : ce qui s'écrit plutôt que de se toucher. */ panneau?(c: Ecrit, set: (d: Draft) => void): { label: string; /** Nombre de choses qui y attendent. */ pastille?: number; /** On y a déjà choisi quelque chose. */ pris?: boolean; corps: ReactNode } | null; /** Le mot du grand bouton. */ bouton(c: Ecrit): string;
   /** Titre en haut ; sinon le nom du mode. */ titre?(c: Ecrit): string; /** Une jauge sous le titre ; `perte` en suit la baisse pendant le récit. */ jauge?(c: Ecrit, perte: number): { part: number; texte?: string; label: string } | null; /** Sous le titre, après la manche. */ detail?(c: Ecrit): ReactNode;
   /** Ce qui surgit dans la scène. Sans réponse : le mot commun. */ dire?(a: { sorte: DitAcademie; n?: number; qui?: number }, c: Ecrit): string | undefined;
 };
 /** Les modes de L'Académie des Sceaux qui se jouent en volume : la même liste que le catalogue des scènes, un essai le vérifie. */
-export const MODES: Partial<Record<SceauxMode, ModeVolume>> = { exorcisme, "tournoi-des-ecoles": tournoi, "missions-d-exorcisme": missions, "techniques-maudites": techniques, "domaine-absolu": domaine, "combat-des-fleaux": combat, "reliques-maudites": reliques, "eclair-noir": eclair, transfiguration, "la-nuit-des-breches": breches, "echange-entre-ecoles": echange, "entrainement-des-exorcistes": entrainement, "chasse-aux-fleaux": chasse, "les-vingt-fragments": fragments };
+export const MODES: Partial<Record<SceauxMode, ModeVolume>> = { exorcisme, "tournoi-des-ecoles": tournoi, "missions-d-exorcisme": missions, "techniques-maudites": techniques, "domaine-absolu": domaine, "combat-des-fleaux": combat, "reliques-maudites": reliques, "eclair-noir": eclair, transfiguration, "la-nuit-des-breches": breches, "echange-entre-ecoles": echange, "entrainement-des-exorcistes": entrainement, "chasse-aux-fleaux": chasse, "les-vingt-fragments": fragments, "la-loi-des-barrieres": loi };

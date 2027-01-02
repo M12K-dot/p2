@@ -21,8 +21,8 @@ const ICONE: Record<string, string> = { mission: LUMIERE[3]!, duel: T.corail, eq
 const Bloc = ({ title, children }: { title: string; children: ReactNode }) => <section><h2 className="mb-2 text-[1.15rem] !font-medium">{title}</h2>{children}</section>;
 
 /** Le panneau de La Loi des Barrières : agir, s'accorder, légiférer. Une manche porte une action, et ce qui l'accompagne. */
-export function Loi({ v, d: raw, set, touch }: { v: MatchView; d: Draft; set: (d: Draft) => void; /** Change d'action en gardant l'accord et la loi. */ touch: (c: Record<string, unknown>) => void }) {
-  const t = useA(), lang = useLocale(), l = t.loi, u = l.ui, [tab, setTab] = useState(0), w = v.world as W, me = w.moi, d = (raw ?? {}) as D;
+export function Loi({ v, d: raw, set, touch, feuille = false }: { /** Par-dessus la carte en volume : les accords et les lois, l'action se choisit sur la carte. */ feuille?: boolean; v: MatchView; d: Draft; set: (d: Draft) => void; /** Change d'action en gardant l'accord et la loi. */ touch: (c: Record<string, unknown>) => void }) {
+  const t = useA(), lang = useLocale(), l = t.loi, u = l.ui, [tab, setTab] = useState(feuille ? 1 : 0), w = v.world as W, me = w.moi, d = (raw ?? {}) as D;
   if (!me || v.me === null) return null;
   const z = w.zones[me.colonie]!, mine = w.joueurs[v.me]!, name = (i: number) => (i === v.me ? t.play.you : v.seats[i]!.short), nom = (i: number) => l.colonies[w.zones[i]!.code]!, brief = (c: string) => shortSubject(c, v.subjects[c] ?? c, lang);
   const others = v.seats.filter((s) => !s.me).map((s) => s.i), ally = (i: number) => mine.alliance !== null && w.joueurs[i]!.alliance === mine.alliance, near = others.filter((i) => w.joueurs[i]!.colonie === me.colonie), foes = near.filter((i) => !ally(i) || (d.pol?.k === "rompre")), mates = others.filter(ally), helpers = mates.filter((i) => near.includes(i));
@@ -41,7 +41,7 @@ export function Loi({ v, d: raw, set, touch }: { v: MatchView; d: Draft; set: (d
         <p><b className="text-base">{u.secret}{t.colon}{l.objectifs[me.objectif]![0].toLowerCase()}</b> <span className={me.fait >= me.cible ? "text-[var(--citron)]" : "text-[var(--aube)]"}>{me.fait >= me.cible ? u.done : `${me.fait}/${me.cible}`}</span><span className="doux block">{l.objectifs[me.objectif]![1]}</span></p>
         {news.map((x) => <p key={x} className="rounded-2xl bg-[rgb(246_201_160/0.14)] px-3.5 py-2 text-[var(--aube)] sm:col-span-2">{x}</p>)}
       </div>
-      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-full bg-[rgb(6_26_29/0.6)] p-1">{u.tabs.map((x, k) => <button key={x} type="button" role="tab" id={`loi-o${k}`} aria-controls="loi-p" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("min-h-11 rounded-full font-semibold", tab === k ? "bg-[var(--porcelaine)] text-[#10231c]" : "")}>{x}{k === 1 && offers.length ? <span className="ml-1.5 rounded-full bg-[var(--corail)] px-2 py-0.5 text-xs text-[#2b0f06]">{offers.length}</span> : k === 2 && w.lois.length ? <span className="ml-1.5 text-sm opacity-70">{w.lois.length}</span> : null}</button>)}</div>
+      <div role="tablist" className={cn("grid gap-1 rounded-full bg-[rgb(6_26_29/0.6)] p-1", feuille ? "grid-cols-2" : "grid-cols-3")}>{u.tabs.map((x, k) => feuille && !k ? null : <button key={x} type="button" role="tab" id={`loi-o${k}`} aria-controls="loi-p" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("min-h-11 rounded-full font-semibold", tab === k ? "bg-[var(--porcelaine)] text-[#10231c]" : "")}>{x}{k === 1 && offers.length ? <span className="ml-1.5 rounded-full bg-[var(--corail)] px-2 py-0.5 text-xs text-[#2b0f06]">{offers.length}</span> : k === 2 && w.lois.length ? <span className="ml-1.5 text-sm opacity-70">{w.lois.length}</span> : null}</button>)}</div>
       <div role="tabpanel" id="loi-p" aria-labelledby={`loi-o${tab}`} className="flex flex-col gap-4">
         {tab === 0 ? (
           <>
@@ -62,7 +62,7 @@ export function Loi({ v, d: raw, set, touch }: { v: MatchView; d: Draft; set: (d
           </>
         ) : <Lois w={w} d={d} side={side} name={name} nom={(i) => nom(i)[1]} moi={v.me} />}
       </div>
-      {d.pol || d.loi || d.don ? <div><p className="doux mb-1.5 text-sm">{u.with}</p><ul className="flex flex-wrap gap-2">{([["pol", d.pol && (d.pol.k === "rompre" ? u.break : `${d.pol.k === "accepter" ? u.accept : u.invite}${t.colon}${name(d.pol.on!)}`)], ["loi", d.loi && l.lois[d.loi.code]![0]], ["don", d.don && `${u.give}${t.colon}${d.don.n}, ${name(d.don.to)}`]] as const).flatMap(([k, x]) => (x ? [<li key={k}><button type="button" className="grain" onClick={() => side({ [k]: undefined })}>{x} <span aria-hidden className="ml-1">×</span><span className="sr-only">, {u.remove}</span></button></li>] : []))}</ul>{d.act ? null : <p className="mt-2 text-sm leading-snug text-[var(--aube)]">{u.needAct}</p>}</div> : null}
+      {d.pol || d.loi || d.don ? <div><p className="doux mb-1.5 text-sm">{u.with}</p><ul className="flex flex-wrap gap-2">{([["pol", d.pol && (d.pol.k === "rompre" ? u.break : `${d.pol.k === "accepter" ? u.accept : u.invite}${t.colon}${name(d.pol.on!)}`)], ["loi", d.loi && l.lois[d.loi.code]![0]], ["don", d.don && `${u.give}${t.colon}${d.don.n}, ${name(d.don.to)}`]] as const).flatMap(([k, x]) => (x ? [<li key={k}><button type="button" className="grain" onClick={() => side({ [k]: undefined })}>{x} <span aria-hidden className="ml-1">×</span><span className="sr-only">, {u.remove}</span></button></li>] : []))}</ul>{d.act || feuille ? null : <p className="mt-2 text-sm leading-snug text-[var(--aube)]">{u.needAct}</p>}</div> : null}
     </>
   );
 }

@@ -4,10 +4,16 @@ import { createPartyAction } from "@/app/actions/parties";
 import { Alert } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
+import { modesFr as modesComptoir, variantesFr as variantesComptoir } from "@/i18n/comptoir-modes";
+import { modesFr as modesCartes, variantesFr as variantesCartes } from "@/i18n/cent-cartes-modes";
+import { modesFr as modesSix, variantesFr as variantesSix } from "@/i18n/six-modes";
 import { epreuvesFr } from "@/i18n/trois-epreuves";
 import { atelierFr } from "@/i18n/atelier";
 import { bureauFr } from "@/i18n/bureau-des-ombres";
 import { etincelleFr } from "@/i18n/etincelle";
+import { royaumeFr } from "@/i18n/royaume";
+import { plateauFr } from "@/i18n/plateau";
+import { domaineFr } from "@/i18n/domaine";
 import { universFr } from "@/i18n/univers";
 import { academieFr } from "@/i18n/univers-academie";
 import { selFr } from "@/i18n/univers-selection";
@@ -15,17 +21,17 @@ import { selFr } from "@/i18n/univers-selection";
 type Klass = { id: string; name: string; level: string; subjects: { code: string; name: string; chapters: { id: string; title: string }[] }[] };
 type Mode = { universe: string; universeName: string; code: string; name: string; rule: string; variants: string[]; teams: 0 | 2; max: number };
 /** Textes des modes, un paquet par univers. */
-const TEXTS: Record<string, { modes: Record<string, { brief: string; steps: readonly string[] }>; variants: Record<string, readonly string[]> }> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, selection: selFr, "age-de-l-etincelle": etincelleFr, "academie-des-sceaux": academieFr, "atelier-d-or": atelierFr };
+const TEXTS: Record<string, { modes: Record<string, { brief: string; steps: readonly string[] }>; variants: Record<string, readonly string[]> }> = { "trois-epreuves": epreuvesFr, "bureau-des-ombres": bureauFr, selection: selFr, "age-de-l-etincelle": etincelleFr, "academie-des-sceaux": academieFr, "royaume-des-regles": royaumeFr, "grand-comptoir": { modes: modesComptoir, variants: variantesComptoir }, "grand-plateau": plateauFr, "cent-cartes": { modes: modesCartes, variants: variantesCartes }, domaine: domaineFr, "six-sur-le-terrain": { modes: modesSix, variants: variantesSix }, "atelier-d-or": atelierFr };
 const box = "flex min-h-11 items-center gap-2 border border-trait px-3 has-checked:border-ndop-700 has-checked:bg-ndop-50";
 
 /** Préparer une partie pour sa classe : le mode, les matières et chapitres, la difficulté, le temps, les équipes. */
 export function PartyForm({ classes, modes }: { classes: Klass[]; modes: Mode[] }) {
   const [pending, go] = useTransition(), [error, setError] = useState("");
   const [classId, setClass] = useState(classes[0]!.id), [key, setKey] = useState(`${modes[0]!.universe}/${modes[0]!.code}`), [subjects, setSubjects] = useState<string[]>([]), [chapters, setChapters] = useState<string[]>([]);
-  const [difficulty, setDifficulty] = useState(1), [variant, setVariant] = useState(""), [short, setShort] = useState(true), [seconds, setSeconds] = useState(150), [split, setSplit] = useState<"libre" | "classes" | "code">("libre"), [rival, setRival] = useState(""), [search, setSearch] = useState("");
+  const [difficulty, setDifficulty] = useState(1), [variant, setVariant] = useState(""), [short, setShort] = useState(true), [calme, setCalme] = useState(false), [seconds, setSeconds] = useState(150), [split, setSplit] = useState<"libre" | "classes" | "code">("libre"), [rival, setRival] = useState(""), [search, setSearch] = useState("");
   const c = classes.find((x) => x.id === classId)!, m = modes.find((x) => `${x.universe}/${x.code}` === key)!, t = universFr.f, tm = TEXTS[m.universe] ?? t, open = useMemo(() => c.subjects.filter((s) => subjects.includes(s.code)), [c, subjects]);
   const flip = (l: string[], x: string) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]), others = classes.filter((x) => x.id !== classId);
-  const send = () => go(async () => { setError(""); const r = await createPartyAction({ classId, universe: m.universe, mode: m.code, rivalClassId: m.teams && split === "classes" ? rival || others[0]?.id : null, basket: { subjects, chapters, difficulty }, config: { variant: variant && m.variants.includes(variant) ? variant : m.variants[0], short, seconds, split: m.teams && split !== "libre" ? "classes" : "libre" } }).catch(() => undefined); if (r?.error) setError(r.error); });
+  const send = () => go(async () => { setError(""); const r = await createPartyAction({ classId, universe: m.universe, mode: m.code, rivalClassId: m.teams && split === "classes" ? rival || others[0]?.id : null, basket: { subjects, chapters, difficulty }, config: { variant: variant && m.variants.includes(variant) ? variant : m.variants[0], short, seconds, split: m.teams && split !== "libre" ? "classes" : "libre", ...(m.universe === "cent-cartes" && calme ? { calme } : {}) } }).catch(() => undefined); if (r?.error) setError(r.error); });
   return (
     <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); send(); }}>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -45,6 +51,7 @@ export function PartyForm({ classes, modes }: { classes: Klass[]; modes: Mode[] 
         <Field label="Variante" htmlFor="pv"><Select id="pv" value={variant || m.variants[0]} onChange={(e) => setVariant(e.target.value)}>{m.variants.map((v) => <option key={v} value={v}>{tm.variants[v]?.[0] ?? v}</option>)}</Select></Field>
       </div>
       <p className="text-sm text-encre-3">{tm.variants[variant || m.variants[0]!]?.[1]}</p>
+      {m.universe === "cent-cartes" ? <label className={box}><input type="checkbox" checked={calme} onChange={() => setCalme(!calme)} className="size-4 accent-ndop-700" />Partie posée : plus de temps pour regarder, et la vitesse ne compte pas</label> : null}
       {m.teams ? <fieldset className="space-y-2"><legend className="mb-1 text-sm font-semibold text-encre-2">Équipes</legend>
         <label className={box}><input type="radio" name="eq" checked={split === "libre"} onChange={() => setSplit("libre")} className="accent-ndop-700" />Deux équipes dans la classe</label>
         {others.length ? <label className={box}><input type="radio" name="eq" checked={split === "classes"} onChange={() => setSplit("classes")} className="accent-ndop-700" />Contre une autre de mes classes{split === "classes" ? <Select aria-label="Autre classe" value={rival || others[0]!.id} onChange={(e) => setRival(e.target.value)} className="!h-10 max-w-56">{others.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select> : null}</label> : null}

@@ -10,7 +10,7 @@ import { REFUS_ATELIER } from "../src/server/univers/refus-atelier";
 import { RULE_TEXT } from "../src/server/univers/service";
 import { freshDb } from "./helpers";
 
-const A = "atelier-d-or", OUVERTS = ["classe-furtive", "trois-epreuves", "bureau-des-ombres", "selection", "age-de-l-etincelle", "academie-des-sceaux"], MODES = Object.keys(ENGINES).filter((k) => k.startsWith(`${A}/`)).length;
+const A = "atelier-d-or", OUVERTS = ["classe-furtive", "trois-epreuves", "bureau-des-ombres", "selection", "age-de-l-etincelle", "academie-des-sceaux", "royaume-des-regles", "grand-comptoir", "grand-plateau", "cent-cartes", "domaine", "six-sur-le-terrain"], MODES = Object.keys(ENGINES).filter((k) => k.startsWith(`${A}/`)).length;
 let db: PrismaClient;
 beforeAll(async () => { db = await freshDb(); await seedUnivers(db); for (const u of OUVERTS) await publishUnivers(db, u); }, 120_000);
 afterAll(() => db?.$disconnect());

@@ -4,9 +4,12 @@ import { BUREAU_ENGINES } from "./bureau-des-ombres";
 import { ETINCELLE_ENGINES } from "./age-de-l-etincelle";
 import { SCEAUX_ENGINES } from "./academie-des-sceaux";
 import { camps } from "./camps";
+import { CARTES_ENGINES } from "./cent-cartes";
 import { cible } from "./cible";
 import { classes } from "./classes";
 import { defenses } from "./defenses";
+import { COMPTOIR_ENGINES } from "./grand-comptoir";
+import { DOMAINE_ENGINES } from "./domaine";
 import { infiltration } from "./infiltration";
 import { mission } from "./mission";
 import { traque } from "./furtif/traque";
@@ -18,12 +21,16 @@ import { survivant } from "./furtif/survivant";
 import { conseil } from "./furtif/conseil";
 import { vol } from "./furtif/vol";
 import { bataille } from "./furtif/bataille";
+import { SIX_ENGINES } from "./six-sur-le-terrain";
 import { TROIS_EPREUVES } from "./trois-epreuves";
 import { SELECTION } from "./selection";
+import { ROYAUME_ENGINES } from "./royaume-des-regles";
+import { GRAND_PLATEAU } from "./grand-plateau";
 
 export * from "./moteur";
 export * from "./catalogue";
 export * from "./age-de-l-etincelle";
+export * as domaine from "./domaine";
 export { CIBLES, PARTS, type CibleView, type Part } from "./cible";
 export type { DefensesView } from "./defenses";
 export type { ClassesView } from "./classes";
@@ -45,6 +52,12 @@ export * as ombres from "./bureau-des-ombres";
 export * as atelier from "./atelier-d-or";
 export * from "./selection";
 export * as sceaux from "./academie-des-sceaux";
+export { asFact, factsIn } from "./affirmations";
+export * as royaume from "./royaume-des-regles";
+export * as comptoir from "./grand-comptoir";
+export * as plateau from "./grand-plateau/client";
+export * as cartes from "./cent-cartes";
+export * as six from "./six-sur-le-terrain";
 
 /** Modes réellement construits, par « univers/mode ». Un mode absent d'ici ne peut pas être publié. */
 export const ENGINES: Readonly<Record<string, Engine>> = {
@@ -63,11 +76,17 @@ export const ENGINES: Readonly<Record<string, Engine>> = {
   "classe-furtive/conseil-des-elites": conseil as unknown as Engine,
   "classe-furtive/vol-des-notes": vol as unknown as Engine,
   "classe-furtive/bataille-generale": bataille as unknown as Engine,
+  ...DOMAINE_ENGINES,
   ...TROIS_EPREUVES,
   ...BUREAU_ENGINES,
   ...ATELIER_ENGINES,
   ...SELECTION,
   ...ETINCELLE_ENGINES,
   ...SCEAUX_ENGINES,
+  ...ROYAUME_ENGINES,
+  ...COMPTOIR_ENGINES,
+  ...Object.fromEntries(Object.entries(GRAND_PLATEAU).map(([k, e]) => [`grand-plateau/${k}`, e])),
+  ...CARTES_ENGINES,
+  ...SIX_ENGINES,
 };
 export const engineOf = (universe: string, mode: string): Engine | null => ENGINES[`${universe}/${mode}`] ?? null;

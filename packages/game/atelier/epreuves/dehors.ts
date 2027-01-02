@@ -4,7 +4,7 @@ import type { PlanLampe } from "../lumiere";
 import type { Jeu } from "../paquet";
 import { P, arche, cordelette, embleme, frise, ruche } from "./archi";
 import { cordage, hasard, rive, roche, touffe, tourLointaine } from "./champ";
-import { ampoule, cuis, email, pot, tambour, toile, voute } from "./kit";
+import { ampoule, cuis, email, pot, sansTrou, tambour, toile, voute } from "./kit";
 import { T, bois, corde, grain, lueur, mat, peinte, separe, taille } from "./outils";
 
 const S = sdf; void S;
@@ -26,15 +26,15 @@ function monts(): Maille { const m = vide(); for (const [x, y, z, R, h] of [[-15
 export function lieuCrete(): Jeu { const c = crete(); return { crete: { m: c }, monts: { m: monts() }, tour: { m: tourLointaine() } }; }
 const decale = (j: Jeu, k: string, d: V3, s = 1) => { const p = j[k]!.m.pos; for (let i = 0; i < p.length; i += 3) for (let q = 0; q < 3; q++) p[i + q]! += d[q]! * s; };
 export const TOUR_CRETE: V3 = [6.5, 0.5, -25];
-export function cuitCrete(j: Jeu) { decale(j, "tour", TOUR_CRETE); cuis(j, AUBE2, [ampoule([0, 3.6, -2.4], [1, 0.7, 0.4], 1.5)], voute("#ffc98e", "#8fb6c4", 0.24, 0.5, -0.2)); decale(j, "tour", TOUR_CRETE, -1); }
+export function cuitCrete(j: Jeu) { decale(j, "tour", TOUR_CRETE); cuis(j, AUBE2, [ampoule([0, 3.6, -2.4], [1, 0.7, 0.4], 1.5)], voute("#ffc98e", "#8fb6c4", 0.24, 0.5, -0.2)); sansTrou(j.crete!, -3, 3, 0.65); decale(j, "tour", TOUR_CRETE, -1); }
 
 // ───── le rempart, la nuit : neuf cases vers la salle des cartes ─────
-export const LUNE: PlanLampe = { p: [-14, 22, -20], vers: [0, 0, -6], c: [0.62, 0.78, 1], force: 3600, angle: 0.5, doux: 0.15 };
+export const LUNE: PlanLampe = { p: [-7, 27, -14], vers: [0, 0, -6], c: [0.66, 0.8, 1], force: 2900, angle: 0.56, doux: 0.2 };
 /** Une case tous les 1,7 m ; le chemin file vers -Z. */
 export const CASE = 1.7;
 function rempart(): Maille {
   const m = vide(), r = hasard(44), F: Champ = (x, y, z) => { const n = grain(x, y, z, 0.6) * 0.4, g = x + 3.4 + 0.5 * Math.sin(z * 0.5) + n; return Math.max(y + 0.03 * Math.sin(x * 2 + z) - Math.max(0, x - 1.9) * 0.05, -g - Math.max(0, -y) * 0.3, x - 6.5, -y - 6) * 0.6; };
-  peinte(m, taille(F, [-6.5, -6, -27], [6.8, 0.6, 7], 0.32, 5200), undefined, (p, n) => (Math.abs(p[0] + 0.1) < 1.0 + grain(p[0], 1, p[2], 1.3) * 0.3 && n[1] > 0.7 ? { c: "#8a7350", c2: "#6c5a40", k: 0.5 + grain(p[0], 2, p[2], 3), motif: 8 } : roche(0.35, 0.6)(p, n)));
+  peinte(m, taille(F, [-6.5, -6, -27], [6.8, 0.6, 7], 0.32, 5200), undefined, (p, n) => (Math.abs(p[0] + 0.1) < 1.0 + grain(p[0], 1, p[2], 1.3) * 0.3 && n[1] > 0.7 ? { c: "#d8bd8c", c2: "#b3966a", k: 0.5 + grain(p[0], 2, p[2], 3), motif: 8 } : roche(0.35, 0.6)(p, n)));
   for (let i = 0; i < 130; i++) { const x = r() > 0.42 ? r(-3.2, -1.4) : r(1.35, 1.9); touffe(m, [x, 0, r(-22, 5)], r(0.16, 0.42), 5, r, "#2f5a44", "#7fa35c"); }
   // le mur : bottes de roseaux dressées, liées de cordes, coiffées d'une frise
   for (let i = 0; i < 62; i++) { const z = 5.6 - i * 0.48, h = 3.1 + Math.sin(i * 1.7) * 0.12 + (i % 2) * 0.1; ajoute(m, tour([[0, -0.3], [0.27, -0.3], [0.25, h * 0.6], [0.23, h], [0.1, h + 0.28], [0, h + 0.34]], 9, 0), { ...toile(i % 2 ? "#b0873f" : "#c8a253") }, pose([2.45 + 0.06 * Math.sin(i), 0, z])); } for (const y of [0.75, 1.9, 2.95]) for (const d of [0, 0.09]) ajoute(m, tuyau([[2.17, y + d, 5.8], [2.15, y + d, -8], [2.17, y + d, -24]], 0.045, 40, 5), corde);
@@ -52,7 +52,7 @@ function cartes(): Maille {
 }
 export function lieuRempart(): Jeu { return { rempart: { m: rempart() }, seuil: { m: seuil() }, cartes: { m: cartes() }, tour: { m: tourLointaine() } }; }
 export const SEUIL: V3 = [0, 0, 3.4], CARTES: V3 = [-0.1, 0, -9 * CASE - 1.1], TOUR_NUIT: V3 = [-13, 2, -36];
-export function cuitRempart(j: Jeu) { const L = [["seuil", SEUIL], ["cartes", CARTES], ["tour", TOUR_NUIT]] as const; for (const [k, d] of L) decale(j, k, d); const C: V3[] = [[1.35, 4.2, -3.4], [1.35, 4.2, -12.6]]; cuis(j, LUNE, [...C.map((p) => ampoule(p, [1, 0.62, 0.28], 5)), ampoule([0, 1.9, CARTES[2] + 0.9], [1, 0.66, 0.34], 2.6), ampoule([0, 1.1, 3.9], [1, 0.62, 0.3], 2.2)], voute("#7f9ad6", "#26406e", 0.14, 0.14, -0.6, "#3a5f86", 0.1)); for (const [k, d] of L) decale(j, k, d, -1); }
+export function cuitRempart(j: Jeu) { const L = [["seuil", SEUIL], ["cartes", CARTES], ["tour", TOUR_NUIT]] as const; for (const [k, d] of L) decale(j, k, d); const C: V3[] = [[1.35, 4.2, -3.4], [1.35, 4.2, -12.6]]; cuis(j, LUNE, [...C.map((p) => ampoule(p, [1, 0.62, 0.28], 5)), ampoule([0, 1.9, CARTES[2] + 0.9], [1, 0.66, 0.34], 2.6), ampoule([0, 1.1, 3.9], [1, 0.62, 0.3], 2.2)], voute("#8fa9e2", "#3a568a", 0.3, 0.24, -0.6, "#4f76a2", 0.2)); sansTrou(j.rempart!, -3, 2.2, 1); for (const [k, d] of L) decale(j, k, d, -1); }
 
 // ───── la cour du voile, entre chien et loup ─────
 export const SOIR: PlanLampe = { p: [-15, 13, -11], vers: [0, 0.3, -1.2], c: [1, 0.6, 0.42], force: 2900, angle: 0.48, doux: 0.15 };

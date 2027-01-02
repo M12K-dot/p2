@@ -83,14 +83,15 @@ export class PiegesScene extends SceneVal {
     const large = this.large, me = this.m.me === null ? null : this.st(this.m.me), actifs = this.w.agents.flatMap((a, i) => (Math.floor(i / 3) === this.mienne && !a.out && !a.arrived ? [i] : [])), q = Math.sin(this.t * 0.16);
     if (this.ph === "fin" || this.fini || !actifs.length) return this.vueFin(q);
     const qui = me && !me.out && !me.arrived ? this.m.me! : actifs[0]!, M = this.ou.get(qui) ?? V(), ex = this.w.exits.map((i) => this.p(i, V())), cx = ex.length ? ex.reduce((a, p) => a + p.x, 0) / ex.length : M.x, b = this.but();
-    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && b) { const g = this.gens.get(qui), s = g ? this.flanc(g, M) : 1, d = b.clone().sub(M).setY(0).normalize(); return { p: V(M.x + d.x * 1.8 + s * 1.2 + q * 0.3, M.y + 1.3, M.z + d.z * 1.8), c: V(M.x + d.x * 0.15, M.y + 1.2, M.z + d.z * 0.15), f: this.champ(0.66, 1.1, 2.3) }; }
+    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && b) { const g = this.gens.get(qui), s = g ? this.flanc(g, M) : 1, d = b.clone().sub(M).setY(0).normalize(); return { p: V(M.x + d.x * 1.75 + s * 0.35 + q * 0.3, M.y + 0.42, M.z + d.z * 1.75), c: V(M.x + d.x * 0.1, M.y + 1.0, M.z + d.z * 0.1), f: this.champ(0.72, 0.95, 1.8) }; }
     const depart = (me?.row ?? 0) < 0, l = depart ? (large ? 3.75 : 3.3) : 2.35, k = this.viseur ? this.viseur.force : 0, D = depart ? (large ? 8.6 : 10.9) : 7.8, mx = depart ? cx : M.x * 0.45 + cx * 0.55, p = V(mx + (depart ? 0.2 : 0.5) + q * 0.25, M.y + (large ? 2.7 : depart ? 4.9 : 4.1) - k * 0.6, M.z + (depart && !large ? 6.9 : 4.9) - k * 0.7), c = V(mx - (large ? 0.3 : 0.15), M.y + (large ? 0.95 : depart ? 0.9 : 0.6), M.z - (depart && !large ? 5.2 : 3.6)); if (b && k) c.lerp(b, 0.22 * k); return { p, c, f: this.champ(l, large ? 2.1 : 2.6, D, 30, 66) * (1 - k * 0.06) };
   }
   private vueFin(q: number): Camera {
     const a = arrivee(this.w.rows), large = this.large; if (this.fini === "perdu") { const M = this.moi?.g.position ?? V(); return { p: V(M.x + 1.5 + q * 0.4, M.y + 1.45, M.z - 2.6), c: V(M.x, M.y + 0.75, M.z), f: this.champ(0.95, 1.1, 3) }; }
     return { p: V(a.x + 0.5 + q * 0.8, a.y + 1.25, a.z + (large ? 4.5 : 4.7)), c: V(a.x - 0.02, a.y + (large ? 1.35 : 1.22), a.z), f: this.champ(large ? 2.2 : 1.45, 1.75, large ? 3.9 : 4.0) };
   }
-  protected override change(p: Phase) { if (p === "question" && this.moi && this.moi.posture === "pret") { this.moi.passe("elan"); this.o.sound("souffle"); } }
+  protected override change(p: Phase) { if (p === "question" && this.moi && this.moi.posture !== "souffle") this.o.sound("souffle"); }
+  protected override enPrep(c: Candidat) { const a = this.st(c.i); if (!a.out && !a.arrived) c.passe("pisteur"); }
 
   // ───── chaque image ─────
   protected bouge(dt: number, t: number) {
@@ -109,7 +110,7 @@ export class PiegesScene extends SceneVal {
   }
   private bougeCercles(dt: number, t: number) {
     const ok = this.ph === "choix" || this.ph === "question", b = this.but(), me = this.moi; this.cercles.forEach((c, i) => { const e = this.w.exits[i], on = ok && e !== undefined && !this.joue_, v = this.accroche === i, u = c.u; c.mesh.visible = on; if (!on) { u.k.value = 0; return; } this.p(e, c.mesh.position).y += 0.05; c.mesh.scale.setScalar(v ? 0.8 : 0.5 + Math.sin(t * 2.4 + i) * 0.02); u.ep0.value = v ? 1.25 : 0.62; u.k.value += ((v ? 1 : 0.94) - u.k.value) * (1 - Math.exp(-dt * (v ? 9 : 4))); u.c.value.lerp(v ? KAKI : LIN, 1 - Math.exp(-dt * 10)); u.f.value = v ? 1 : 0.55; c.mesh.rotation.y = v ? t * 0.5 : 0; });
-    const but = ok && b && me ? (this.viseur ? 0.35 + 0.65 * this.viseur.force : this.ph === "question" ? 1 : 0.55) : 0; this.elanV += (but - this.elanV) * (1 - Math.exp(-dt * 10)); if (b && me && this.elanV > 0.03 && !this.joue_) this.elan.suit(lance(me.g.position.clone().add(V(0, 0.25, 0)), b.add(V(0, 0.12, 0)), 1.35), this.elanV, t); else this.elan.mesh.visible = false;
+    const but = ok && b && me ? (this.viseur ? 0.35 + 0.65 * this.viseur.force : this.ph === "question" ? 0 : 0.55) : 0; this.elanV += (but - this.elanV) * (1 - Math.exp(-dt * 10)); if (b && me && this.elanV > 0.03 && !this.joue_) this.elan.suit(lance(me.g.position.clone().add(V(0, 0.25, 0)), b.add(V(0, 0.12, 0)), 1.35), this.elanV, t); else this.elan.mesh.visible = false;
   }
 
   // ───── récit ─────
@@ -178,7 +179,10 @@ export class PiegesScene extends SceneVal {
   }
   private async final(gagne: boolean) {
     this.fini = gagne ? "gagne" : "perdu"; this.range_(); if (!gagne) { await this.defaite(); return; }
-    await this.fete(this.vueFin(0), arrivee(this.w.rows).add(V(0, 0, 0.5)));
+    // les deux autres me rattrapent et me relancent, trois fois
+    const a = arrivee(this.w.rows), e = this.o.reduced ? 0.25 : 1, moi = this.m.me !== null && this.st(this.m.me).arrived ? this.moi : undefined, l = [...this.gens.values()].filter((c) => this.st(c.i).arrived && c !== moi); if (!moi || l.length < 2) { const s = moi ?? l[0]; this.conduit(); void this.va(this.vueFin(0), 900); if (s && !this.o.reduced) { await this.saut(s, s.g.position.clone(), 900, 1.3, true); this.retombe(s.g.position.clone(), false); s.face(V(a.x, a.y, a.z + 9)); } await this.final_(this.vueFin(0), a.clone().add(V(0, 0, 0.5)), () => "fier", () => {}, 2000); return; }
+    l.forEach((c, i) => { c.g.position.set(a.x + (i ? 0.52 : -0.52), a.y, a.z + 0.35); c.face(V(a.x, a.y, a.z + 9), true); }); const v = this.vueFin(0); v.c.y += 0.25; await this.final_(v, a.clone().add(V(0, 0, 0.5)), (c) => (c === moi ? "plane" : "hisse"), (k) => { const u = (k * 3) % 1, h = Math.sin(u * Math.PI) * 1.05 * e; moi.g.position.set(a.x + 0.85, a.y + 1.62 + h, a.z + 0.5); moi.g.rotation.set(0, 0, Math.PI / 2 + Math.sin(k * 9) * 0.12); moi.sol = a.y - 1; for (const c of l) c.vise.copy(moi.g.position); }, 3300);
+    moi.g.rotation.set(0, 0, 0); moi.g.position.set(a.x, a.y, a.z + 0.75); moi.sol = a.y; moi.passe("recoit"); this.retombe(moi.g.position.clone(), false); await this.an.attend(450, true); moi.passe("rit"); for (const c of l) c.passe("rit");
   }
   /** Entrée : la caméra sort de la brume, longe les piliers, et vient se poser derrière eux. */
   protected override async arrive() {

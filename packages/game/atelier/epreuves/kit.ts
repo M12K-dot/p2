@@ -44,3 +44,6 @@ export function voute(chaud: string, froid: string, f0: number, f1: number, sens
 /** Cuit un lieu. `ciel` : la voûte d'un lieu ouvert, retirée ensuite. */
 export function cuis(j: Jeu, lampe: PlanLampe, autres: Lampe[], ciel?: Maille, rayons = 110) { if (ciel) j.ciel = { m: ciel }; eclaire(j, [lampeDuJeu(lampe), ...autres], rayons); delete j.ciel; }
 export { ampoule };
+
+/** Le sol où l'on marche ne descend jamais sous une part de sa lumière moyenne : sans cela, un sommet caché sous un pied de jarre noircit tout un grand triangle. */
+export function sansTrou(p: { m: Maille; lum?: Float32Array }, x0: number, x1: number, part = 0.75) { const l = p.lum, { pos, nor } = p.m; if (!l) return; const k = l.length / (pos.length / 3), sol: number[] = []; for (let i = 0; i < pos.length / 3; i++) if (nor[i * 3 + 1]! > 0.7 && Math.abs(pos[i * 3 + 1]!) < 0.35 && pos[i * 3]! > x0 && pos[i * 3]! < x1) sol.push(i); for (let c = 0; c < 3; c++) { const v = sol.map((i) => l[i * k + c]!).sort((a, b) => a - b), m = v[Math.floor(v.length * 0.55)]! * part; for (const i of sol) l[i * k + c] = Math.max(l[i * k + c]!, m); } }

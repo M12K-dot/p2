@@ -68,10 +68,12 @@ export class ForetScene extends SceneVal {
   private but(a: number | null) { return a === null ? null : a < this.w.exits.length ? this.centre(a) : this.buisson().add(V(0, 0.5, 0)); }
   protected vueDe(): Camera {
     const L = this.large, q = Math.sin(this.t * 0.16), me = this.moi; if (this.ph === "fin" || this.fini) return this.vueFin(q); const a = this.accroche, n = this.w.exits.length;
-    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) { const s = this.flanc(me, me.g.position); return this.deFace(me, 0.42 * s + q * 0.08, 2.3, 0.68, 0.9, 0.14); }
+    if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 0.22 + q * 0.1, 1.5 * me.g.scale.y, 1.85, 1.34, 0.64, 0.7);
     const k = this.viseur?.force ?? 0, c = V(0, L ? 1.05 : 1.15, -2.4), p = V(0.35 + q * 0.3, L ? 2.05 : 2.75, L ? 6.0 : 6.9), b = this.but(a); if (b && k) { c.lerp(b, 0.25 * k); p.lerp(b, 0.07 * k); } return { p, c, f: this.champ(L ? 3.6 : n > 3 ? 3.0 : 2.7, 2.0, L ? 9 : 9.8, 28, 64) };
   }
   private vueFin(q: number): Camera { const L = this.large; if (this.fini === "perdu") return { p: V(0.7 + q * 0.4, 1.5, -1.6), c: V(0, 0.95, 1.9), f: this.champ(L ? 1.9 : 1.5, 1.2, 3.5) }; return { p: V(0.5 + q * 0.6, 1.15, L ? 5.6 : 6.4), c: V(0, L ? 1.5 : 1.75, 1.2), f: this.champ(L ? 2.2 : 1.55, 1.6, L ? 4.3 : 5.0, 24, 64) }; }
+
+  protected override enPrep(c: Candidat) { c.passe("couve"); }
 
   // ───── chaque image ─────
   private main_(c: Candidat, v = V()) { return c.mains[1].getWorldPosition(v).add(A.set(0, 0.1, 0)); }
@@ -95,7 +97,8 @@ export class ForetScene extends SceneVal {
     if (fait("tourne")) await this.perdus();
     else if (va && but >= 0) {
       if (this.libre) { const v = this.vueChoix(); void this.va(v, 600); } await Promise.all(guides.filter((i) => i !== me).map(async (i, q) => { await this.an.attend(80 + q * 240); await this.envole(this.gens.get(i)!, but, false, true); })); await this.traverse(but, next); const att = fait("attaque"); if (att || fait("evite")) await this.ronce(!!att, att?.n ?? 0, n.teams[k]!.food);
-      if (fait("tour")) { this.fini = "gagne"; this.o.sound("gong"); this.onde(V(0, 0.05, 1.4), OR, 8, 1); this.lumiere(V(0, 2, 0), 9, OR); for (const s of this.trio) this.gens.get(s.i)!.place(V(this.rang(s.i) * 0.86, 0.02, s.me ? 1.9 : 1.45), 0); await this.fete(this.vueFin(0), V(0, 0, 1.5)); }
+      if (fait("tour")) { this.fini = "gagne"; this.o.sound("gong"); this.onde(V(0, 0.05, 1.4), OR, 8, 1); this.lumiere(V(0, 2, 0), 9, OR); for (const s of this.trio) this.gens.get(s.i)!.place(V(this.rang(s.i) * 0.86, 0.02, s.me ? 1.9 : 1.45), 0); // les trois lucioles quittent les mains et montent éclairer la tour
+        const l = this.trio.map((s) => this.gens.get(s.i)!), d = new Map<number, Vector3>(); for (const c of l) { c.passe("couve"); } void this.va(this.vueFin(0), 1100); this.conduit(); await this.an.attend(900, true); for (const c of l) { d.set(c.i, this.main_(c, V())); this.vol.add(c.i); } await this.final_(this.vueFin(0), V(0, 0, 1.5), () => "offre", (q) => l.forEach((c, i) => { const x = this.lucioles.get(c.i)!, a = q * 9 + i * 2.1, e = doux(MathUtils.clamp(q * 1.15, 0, 1)), v = d.get(c.i)!.clone().lerp(V(0, 4.6, -2.5), e).add(V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(0.75 * Math.sin(e * 3.1))); x.regle(v, this.cam, this.t, 1 + e); c.vise.copy(v); this.jette({ p: v, v: V(0, -0.2, 0), vie: 0.7, taille: 0.05, c: x.c, sorte: 0 }); }), 3200, 1); for (const c of l) c.passe(c === this.moi ? "fier" : "rit"); }
     } else if (cueille && cueille.s !== me) { const c = this.gens.get(cueille.s!); if (c) await this.ramasse(c, cueille.n ?? 0, true, false); }
     if (fait("affame") || ev.some((e) => e.k === "nuit") && !n.teams[k]!.arrived) { this.conduit(); this.o.sound("corne"); void this.va(this.deFace(this.gens.get(me ?? 0) ?? [...this.gens.values()][0]!, 0.3, 4, 1.5, 1.2, 0.35), 900); await this.an.joue(900, (q) => { this.lieu.teinte.setScalar(1 - q * 0.55); this.ciel!.u.nuit!.value = 0.12 + q * 0.7; }, doux); await this.defaite(); }
   }

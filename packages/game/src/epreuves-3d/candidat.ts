@@ -15,9 +15,19 @@ export function distincts(l: readonly Visage[]): Visage[] {
   const pris = { hair: new Set<number>(), hairColor: new Set<number>(), outfit: new Set<number>() }, n = { hair: 8, hairColor: 6, outfit: 5 };
   return l.map((v, i) => { const r = { ...v }; if (i % 3 === 0) for (const s of Object.values(pris)) s.clear(); for (const k of ["hair", "hairColor", "outfit"] as const) { let x = v[k] % n[k]; while (pris[k].has(x)) x = (x + 1) % n[k]; pris[k].add(x); r[k] = x; } return r; });
 }
+/** Quatre carrures : élancée, large, petite, longue. Longueurs des membres, épaisseur du buste et des membres, taille, tête. */
+type Carrure = { taille: number; tete: number; buste: [number, number, number]; gras: number; bras: number; jambes: number; epaule: number };
+const CARRURES: Carrure[] = [{ taille: 1, tete: 1, buste: [1, 1, 1], gras: 1, bras: 1, jambes: 1, epaule: 1 }, { taille: 1.07, tete: 1.0, buste: [1.25, 1.03, 1.2], gras: 1.24, bras: 1.03, jambes: 0.99, epaule: 1.26 }, { taille: 0.87, tete: 1.13, buste: [1.04, 0.96, 1.08], gras: 1.05, bras: 0.95, jambes: 0.93, epaule: 0.97 }, { taille: 1.06, tete: 0.96, buste: [0.93, 1.05, 0.94], gras: 0.9, bras: 1.05, jambes: 1.07, epaule: 0.96 }];
+/** Coiffures de garçon : boudins ras, foulard, coupe courte. */ const GARCON = [0, 7, 8];
+/** Un trio a toujours une carrure large (un garçon), une petite, et la mienne. `moi` garde sa coiffure. */
+export function equipe(l: readonly Visage[], moi: number): { look: Visage; corps: number }[] {
+  const q = distincts(l), m = moi < 0 ? 0 : moi, large = GARCON.includes(q[m]?.hair ?? -1) ? m : (m + 1) % Math.max(1, q.length), reste = [2, 3, 0];
+  return q.map((v, i) => (i === large ? { look: GARCON.includes(v.hair) && i === m ? v : { ...v, hair: 8, hairColor: v.hairColor === 1 || v.hairColor === 2 ? 0 : v.hairColor }, corps: 1 } : { look: v, corps: i === m ? (v.skin % 2 ? 3 : 0) : reste.shift()! }));
+}
+const taille = (k: Carrure): Squelette => ({ hanche: CANDIDAT.hanche * k.jambes, epaule: [CANDIDAT.epaule[0] * k.epaule, CANDIDAT.epaule[1] * k.buste[1]], cou: CANDIDAT.cou * (1 + (k.buste[1] - 1) * 0.9), bras: CANDIDAT.bras * k.bras, avant: CANDIDAT.avant * k.bras, cuisse: CANDIDAT.cuisse * k.jambes, tibia: CANDIDAT.tibia * k.jambes, ecart: CANDIDAT.ecart * (0.5 + k.gras / 2), cheville: CANDIDAT.cheville });
 /** Les mines : ce que le visage dit, d'après la posture. Un récit peut en imposer une. */
 export type Mine = "calme" | "decide" | "joie" | "surprise" | "peine" | "clos" | "effort";
-const MINE: Record<string, Mine> = { elan: "decide", vrille: "decide", vole: "decide", recoit: "decide", arme: "decide", jette: "effort", vacille: "surprise", rate: "peine", triste: "peine", souffle: "clos", joie: "joie", applaudit: "joie", poing: "joie", lance: "effort", pousse: "effort", court: "decide", furtif: "decide", leve: "joie", terre: "peine", peint: "decide", ecrit: "calme", tache: "surprise", assis: "calme", murmure: "calme", porte: "decide", tape: "effort", tend: "decide", rampe: "decide", fige: "clos", file: "decide" };
+const MINE: Record<string, Mine> = { elan: "decide", vrille: "decide", vole: "decide", recoit: "decide", arme: "decide", jette: "effort", vacille: "surprise", rate: "peine", triste: "peine", souffle: "clos", joie: "joie", applaudit: "joie", poing: "joie", lance: "effort", pousse: "effort", court: "decide", furtif: "decide", leve: "joie", terre: "peine", peint: "decide", ecrit: "calme", tache: "surprise", assis: "calme", murmure: "calme", porte: "decide", tape: "effort", tend: "decide", rampe: "decide", fige: "clos", file: "decide", hisse: "joie", plane: "joie", batteur: "joie", chut: "decide", rit: "joie", palpe: "decide", ailes: "joie", offre: "joie", fier: "joie", salut: "calme", pisteur: "decide", depart: "decide", penche2: "decide", genou: "decide", doigt: "decide", noue: "decide" };
 const MINES: Mine[] = ["decide", "joie", "surprise", "peine", "clos", "effort"];
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z), W = new Vector3(), A = new Vector3(), B = new Vector3(), C = new Vector3();
 
@@ -41,6 +51,39 @@ export const GESTES_CANDIDATS: Record<string, Posture> = {
   jette: (o, { q }) => { const k = Math.min(1, q / 0.13); o.suit = 0.7; o.lacet = 0.7 - k * 1.35; o.tangue = 0.1 + k * 0.22; o.acc = 0.24; o.mg.set(-0.28, 0.16, -0.12 * k); o.md.set(0.2 - k * 0.12, 0.72 - k * 0.3, -0.24 + k * 0.76); o.pieds = [V(-0.13, 0.1, 0.3), V(0.15, 0.1, -0.24)]; },
   /** Assis en tailleur au bord : il souffle, la partie continue sans lui. */
   souffle: (o, { r }) => { o.acc = 1.72; o.tangue = 0.22 + r * 0.03; o.tete = [0.3, 0, 0]; o.mg.set(-0.24, 0.1, 0.24); o.md.set(0.24, 0.1, 0.24); o.pieds = [V(0.13, 0.12, 0.26), V(-0.13, 0.12, 0.3)]; },
+  // ── les fins, une par mode ──
+  /** Les bras levés, à rattraper un camarade qu'on lance en l'air. */
+  hisse: (o, { q }) => { const k = Math.sin(q * 4.2); o.vif = true; o.suit = 0; o.acc = 0.22 - Math.max(0, k) * 0.2; o.tete = [-0.55, 0, 0]; o.mg.set(-0.16, 0.78 + k * 0.1, 0.2); o.md.set(0.16, 0.78 + k * 0.1, 0.2); o.pieds = [V(-0.19, 0.11, 0.08), V(0.19, 0.11, -0.06)]; },
+  /** En l'air, sur le dos, bras et jambes ouverts. */
+  plane: (o, { q }) => { o.vif = true; o.suit = 0; o.tangue = -0.1; o.tete = [0.2, 0, 0]; o.mg.set(-0.52, 0.5 + Math.sin(q * 7) * 0.06, 0.1); o.md.set(0.52, 0.5 - Math.sin(q * 7) * 0.06, 0.1); o.pieds = [V(-0.3, 0.2 + Math.sin(q * 6) * 0.06, 0.1), V(0.3, 0.2 - Math.sin(q * 6) * 0.06, 0.1)]; },
+  /** Main droite, main gauche, sur la peau du tambour. */
+  batteur: (o, { q, phase }) => { const k = Math.sin(q * 9.4 + phase), a = Math.max(0, k), b = Math.max(0, -k); o.vif = true; o.suit = 0.2; o.tangue = 0.26; o.roulis = k * 0.07; o.acc = 0.12 + Math.abs(k) * 0.05; o.coudes = 0.8; o.tete = [-0.2 + Math.abs(k) * 0.1, 0, k * 0.1]; o.mg.set(-0.15, 0.1 + a * 0.5, 0.42); o.md.set(0.15, 0.1 + b * 0.5, 0.42); },
+  /** Un doigt sur la bouche. */
+  chut: (o, { r }) => { o.acc = 0.78; o.suit = 0.7; o.tangue = 0.28; o.coudes = 0.5; o.mg.set(-0.22, -0.02, 0.26); o.md.set(0.035, 0.545 + r * 0.004, 0.22); o.tete = [-0.16, 0, 0.06]; o.pieds = [V(-0.17, 0.11, 0.16), V(0.18, 0.13, -0.2)]; },
+  /** Plié de rire, une main sur le ventre. */
+  rit: (o, { q, phase }) => { const k = Math.sin(q * 11 + phase); o.suit = 0.2; o.tangue = 0.3 + k * 0.035; o.acc = 0.14; o.coudes = 0.8; o.mg.set(0.03, 0.12 + k * 0.008, 0.17); o.md.set(0.1, 0.56, 0.18); o.tete = [-0.22 + k * 0.04, 0, 0.1]; },
+  /** Les bras ouverts, le torse offert au ciel. */
+  ailes: (o, { q }) => { o.suit = 0.1; o.tangue = -0.14; o.acc = 0.05; o.coudes = 0.2; o.mg.set(-0.54, 0.5 + Math.sin(q * 3) * 0.03, 0.02); o.md.set(0.54, 0.5 - Math.sin(q * 3) * 0.03, 0.02); o.tete = [-0.3, 0, 0]; },
+  /** Les deux mains en coupe, tendues vers le haut. */
+  offre: (o, { q }) => { const k = Math.min(1, q / 0.9), e = k * k * (3 - 2 * k); o.suit = 0.3; o.tangue = 0.12 - e * 0.26; o.coudes = 0.6; o.mg.set(-0.08 - e * 0.1, 0.32 + e * 0.5, 0.3); o.md.set(0.08 + e * 0.1, 0.32 + e * 0.5, 0.3); o.tete = [0.1 - e * 0.55, 0, 0]; },
+  /** Les poings sur les hanches, le menton haut. */
+  fier: (o, { r }) => { o.suit = 0.2; o.tangue = -0.1; o.coudes = 1; o.mg.set(-0.19, 0.07 + r * 0.006, 0.06); o.md.set(0.19, 0.07 + r * 0.006, 0.06); o.tete = [-0.12, 0, 0]; o.pieds = [V(-0.2, 0.11, 0.06), V(0.2, 0.11, -0.02)]; },
+  // ── les préparations, une par geste ──
+  /** Accroupi au bord, le bout des doigts sur la pierre, l'œil sur la suivante. */
+  pisteur: (o, { r }) => { o.acc = 1.3; o.suit = 0.6; o.tangue = 0.6 + r * 0.015; o.coudes = 0.6; o.mg.set(-0.1, -0.1, 0.44); o.md.set(0.3, 0.22, 0.14); o.tete = [-0.5, 0, 0]; o.pieds = [V(-0.18, 0.11, 0.2), V(0.19, 0.17, -0.24)]; },
+  /** Au départ : deux mains au sol, le bassin qui monte. */
+  depart: (o, { q }) => { const k = Math.min(1, q / 0.7); o.acc = 1.2 - k * 0.25; o.suit = 0.4; o.tangue = 1.05; o.coudes = 0.2; o.mg.set(-0.24, -0.24, 0.5); o.md.set(0.24, -0.22, 0.5); o.tete = [-0.85, 0, 0]; o.pieds = [V(-0.12, 0.15, 0.12), V(0.13, 0.2, -0.42)]; },
+  /** Les deux paumes à plat sur un voile qu'on ne voit pas. */
+  palpe: (o, { q }) => { o.suit = 0.6; o.tangue = 0.16; o.acc = 0.14; o.coudes = 0.8; o.mg.set(-0.2 + Math.sin(q * 2.2) * 0.06, 0.5 + Math.cos(q * 2.2) * 0.05, 0.44); o.md.set(0.2 + Math.sin(q * 2.2 + 2) * 0.06, 0.42 + Math.cos(q * 2.2 + 2) * 0.07, 0.44); o.pieds = [V(-0.14, 0.11, 0.18), V(0.15, 0.11, -0.16)]; },
+  /** Penché par-dessus bord, une main à la corde. */
+  penche2: (o, { r }) => { o.suit = 0.7; o.tangue = 0.42 + r * 0.02; o.acc = 0.1; o.coudes = 0.5; o.roulis = 0.1; o.mg.set(-0.34, 0.66, 0.1); o.md.set(0.16, 0.2, 0.46); o.tete = [-0.3, 0, 0]; o.pieds = [V(-0.14, 0.11, 0.1), V(0.16, 0.15, -0.3)]; },
+  /** Un genou en terre, le poing au sol. */
+  genou: (o, { r }) => { o.acc = 1.28; o.suit = 0.2; o.tangue = 0.5 + r * 0.015; o.coudes = 0.7; o.mg.set(-0.14, 0.18, 0.3); o.md.set(0.16, -0.22, 0.34); o.tete = [-0.3, 0, 0]; o.pieds = [V(-0.16, 0.11, 0.26), V(0.16, 0.15, -0.32)]; },
+  /** Un disque qui tourne au bout du doigt. */
+  doigt: (o, { q }) => { o.suit = 0.3; o.tangue = -0.06; o.acc = 0.14; o.coudes = 0.7; o.mg.set(-0.2, 0.06, 0.06); o.md.set(0.2 + Math.sin(q * 5) * 0.012, 0.8, 0.16); o.tete = [-0.34, -0.2, 0]; o.pieds = [V(-0.18, 0.11, 0.12), V(0.17, 0.11, -0.12)]; },
+  /** Il serre sa ceinture, avant le duel. */
+  noue: (o, { q }) => { const k = 0.5 + 0.5 * Math.sin(Math.min(q * 3.4, 4.7)); o.suit = 0.5; o.tangue = 0.06; o.coudes = 1; o.mg.set(-0.08 - k * 0.16, 0.07, 0.24 - k * 0.04); o.md.set(0.08 + k * 0.16, 0.07, 0.24 - k * 0.04); o.pieds = [V(-0.19, 0.11, 0.08), V(0.19, 0.11, -0.06)]; },
+  salut: (o, { q }) => { const k = Math.sin(Math.min(1, q / 1.1) * 3.14); o.suit = 0.2; o.tangue = 0.05 + k * 0.5; o.coudes = 1; o.mg.set(-0.03, 0.4, 0.26); o.md.set(0.03, 0.4, 0.26); o.tete = [k * 0.2, 0, 0]; },
   /** Les trois se saluent du poing. */
   poing: (o, { q }) => { o.suit = 0.5; o.acc = 0.06; o.mg.set(-0.22, -0.1, 0.05); o.md.set(0.2, 0.86 + Math.sin(q * 5) * 0.015, 0.12); o.tete = [-0.25, 0, 0]; },
 };
@@ -71,9 +114,10 @@ class Traine {
 /** Un candidat : son corps, son visage, et les deux pans de son écharpe aux couleurs de l'équipe. */
 export class Candidat extends Personnage {
   readonly mat: MeshStandardMaterial; readonly traines: Traine[]; /** Le vent de la scène. */ readonly vent = new Vector3(3.2, 1.2, 1.4); /** Hauteur du sol sous lui, pour l'écharpe. */ sol = 0;
-  constructor(p: Pieces, l: Visage, echarpe: string, c: Commun, fin: boolean, brume: Brume | null, readonly i: number, postures?: Record<string, Posture>) {
+  constructor(p: Pieces, l: Visage, echarpe: string, c: Commun, fin: boolean, brume: Brume | null, readonly i: number, postures?: Record<string, Posture>, corps = 0) {
     const E = new Color(echarpe), mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[l.hairColor % 6]), new Color(TUNIQUE[l.outfit % 5]), E, new Color(PEAU[l.skin % 4])] }), mk = l.mark % 5; brume?.pose(mat);
-    super({ pieces: p, matiere: mat, tete: ["tete", `cheveux-${l.hair % 8}`, ...(mk ? [`marque-${mk}`] : [])], squelette: CANDIDAT, phase: i * 1.7, postures: { ...GESTES_CANDIDATS, ...postures } });
+    super({ pieces: p, matiere: mat, tete: ["tete", `cheveux-${l.hair % 9}`, ...(mk ? [`marque-${mk}`] : [])], squelette: taille(CARRURES[corps]!), phase: i * 1.7, postures: { ...GESTES_CANDIDATS, ...postures } });
+    const K = CARRURES[corps]!, e = (x: Mesh, g: number, y: number) => x.scale.set(g, y, g); this.g.scale.setScalar(K.taille); this.tete.scale.setScalar(K.tete); this.torse.scale.set(...K.buste); for (const x of this.br) e(x, K.gras, K.bras); for (const x of this.av) e(x, (1 + K.gras) / 2, K.bras); for (const x of this.cu) e(x, (1 + K.gras) / 2, K.jambes); for (const x of this.ti) e(x, (1 + K.gras) / 2, K.jambes);
     this.mines = new Map([["calme", new Mesh(p.geo[`yeux-${l.eyes % 4}`]!, mat)], ...MINES.map((k): [Mine, Mesh] => [k, new Mesh(p.geo[k]!, mat)])]); for (const x of this.mines.values()) { x.receiveShadow = true; x.visible = false; this.tete.add(x); } this.visage("calme");
     this.mat = mat; this.traines = [new Traine(E, 11, 0.125, 0.115, i * 2.1), new Traine(E, 8, 0.115, 0.095, i * 2.1 + 1.3)]; for (const q of this.traines) brume?.pose(q.mat); this.posture = "pret";
   }

@@ -29,6 +29,7 @@ export class CombatScene extends BeteScene<Vue> {
   }
   protected override get avecSceau() { return false; }
   protected override get places3() { return [[-0.3, 6.1], [1.1, 4.5], [-1.5, 4.4], [1.9, 3.9], [-2.2, 3.7], [2.6, 3.2], [-2.8, 3], [3.2, 2.4]] as [number, number][]; }
+  protected override get placesL() { return [[-0.44, 5.9], [-2, 4.6], [1.9, 4.6], [-3.1, 4], [3, 4], [-4, 3], [4, 3], [-4.6, 2]] as [number, number][]; }
   private get barre() { return (this.m.pick as { how?: string } | null)?.how === "barre"; }
   private place(i: number) { const l = this.large; return V((i - 1) * (l ? 2.75 : 1.24), l ? 0 : i === 1 ? 1.15 : 0.2, i === 1 ? (l ? -2 : -1.9) : -0.5); }
   private get taille() { return this.large ? 0.66 : 0.5; }

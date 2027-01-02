@@ -44,7 +44,7 @@ export class ExorcismeScene extends CrypteScene<Packs> {
   protected pose() {
     if (this.issue) return; const w = this.w, large = this.large; this.appelle(w.at); const f = this.bete!; f.peau.ligne.copy(nature(this.connue)); f.peau.vif.value = 0.4 + 0.6 * (w.hp / Math.max(1, w.max)); f.enfle = 1; f.rage = 0;
     this.cercle(w.circle / Math.max(1, w.circleMax)); f.peau.dissous.value = 0;
-    this.range2(large ? [[0, 5.85], [-1.85, 4.4], [1.85, 4.4], [-2.9, 3.6], [2.9, 3.6], [-3.9, 2.5], [3.9, 2.5], [-4.6, 1.2]] : [[0, 5.8], [-1.06, 3.95], [1.06, 3.95], [-1.75, 3.7], [1.75, 3.7], [-2.5, 2.9], [2.5, 2.9], [-3.1, 2]]); for (const a of this.eleves.values()) a.passe("pret");
+    this.range2(large ? [[-0.2, 6], [-1.9, 4.4], [1.85, 4.4], [-2.9, 3.6], [2.9, 3.6], [-3.9, 2.5], [3.9, 2.5], [-4.6, 1.2]] : [[0, 5.8], [-1.06, 3.95], [1.06, 3.95], [-1.75, 3.7], [1.75, 3.7], [-2.5, 2.9], [2.5, 2.9], [-3.1, 2]]); for (const a of this.eleves.values()) a.passe("pret");
     this.tabs.forEach((t, i) => { const s = i ? 1 : -1; t.g.position.set(s * (large ? 2.75 : 1.56), large ? 4.1 : 5.05, large ? 0.2 : -0.2); t.g.scale.setScalar(large ? 0.46 : 0.4); t.g.visible = !this.issue; this.grave(t, w.signs[i] ?? null); });
     for (const x of this.sceaux) x.g.visible = !this.issue;
   }

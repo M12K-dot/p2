@@ -29,7 +29,7 @@ export class TransfigurationScene extends BeteScene<Vue> {
   protected override get avecSceau() { return false; }
   protected override choisi(x: unknown) { const p = x as { act?: string; form?: sceaux.Form } | null, k = p?.act === "suivre" ? this.w.forms.indexOf(this.w.form) : p?.form ? this.w.forms.indexOf(p.form) : -1; return k < 0 ? null : k; }
   protected override get places3() { return [[-0.42, 6.1], [-1.35, 4.5], [1.35, 4.5], [-2, 3.9], [2, 3.9], [-2.6, 3.2], [2.6, 3.2], [-3, 2.4]] as [number, number][]; }
-  protected override get placesL() { return [[-1.45, 5.7], [-3.3, 4.3], [2.1, 4.9], [-4.1, 3.6], [3.5, 4.1], [-4.6, 2.8], [4.3, 3.1], [-4.8, 2]] as [number, number][]; }
+  protected override get placesL() { return [[-0.95, 5.8], [-3.3, 4.3], [2.1, 4.9], [-4.1, 3.6], [3.5, 4.1], [-4.6, 2.8], [4.3, 3.1], [-4.8, 2]] as [number, number][]; }
   private peau(x: sceaux.Form) { const k = this.w.forms.indexOf(x); return this.corpsF[(k < 0 ? 0 : k) % 4]!; }
   private place2(i: number, n = this.w.forms.length) { const l = this.large, a = n < 2 ? Math.PI / 2 : Math.PI * (l ? 1.02 : 1.0) * (1 - i / (n - 1)) + (l ? -0.03 : 0), s = Math.sin(a); return V(Math.cos(a) * (l ? 3.15 : 1.24), (l ? 1.5 : 1.45) + s * (l ? 1.55 : 2.35), (l ? 0.9 : 0.8) - s * 1.9); }
   private tain3(i: number) { return this.miroirs[i]!.g.position; }

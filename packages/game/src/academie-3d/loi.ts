@@ -51,7 +51,7 @@ export class LoiScene extends ModeScene<Vue> {
   private cote(z: number) { const c = this.ici(z), l = this.large; return Math.abs(c.x) < 0.3 ? 0.8 : c.x + Math.sign(c.x) * (!l ? -0.85 : c.z > 0.5 ? -0.5 : 0.6); }
   private pres(z: number, r = 1): { p: Vector3; c: Vector3; f: number } { const c = this.ici(z); return { p: V(c.x + (this.cote(z) - c.x) * r, c.y + 1.15 * r, c.z + 2.5 * r), c: V(c.x, c.y + 0.36, c.z + 0.05), f: this.large ? 42 : 56 }; }
   protected cadres(): { choix: Cadre; question: Cadre; fin?: Cadre } {
-    const l = this.large, n = this.w.zones.length, carte: Cadre = { p: V(0, l ? 5.4 : 7.6, l ? 7 : 5.2), c: V(0, 0.55, l ? 0.25 : 0.1), l: l ? (n > 4 ? 4.5 : 4.3) : 2.1, h: l ? 2.9 : n === 6 ? 3.9 : n === 5 ? 3.3 : 2.9 }, c = this.chez;
+    const l = this.large, n = this.w.zones.length, carte: Cadre = { p: V(0, l ? 5.4 : 7.6, l ? 7 : 5.2), c: V(0, 0.55, l ? 0.85 : 0.1), l: l ? (n > 4 ? 4.5 : 4.3) : 2.1, h: l ? 2.9 : n === 6 ? 3.9 : n === 5 ? 3.3 : 2.9 }, c = this.chez;
     if (c !== null && this.bas3) { const v = this.pres(c, l ? 1.1 : 1.2); return { choix: { p: v.p, c: v.c, l: l ? 1.7 : 1.02, h: 1 }, question: { p: this.pres(c, 1).p.add(V(0, l ? 0 : -0.95, l ? 0 : -1.15)), c: v.c.clone().add(V(0, 0.08, 0)), l: 1, h: l ? 0.95 : 1.1 }, fin: carte }; }
     const at = this.accroche ?? 0, q = this.ici(Math.min(at, n - 1)); return { choix: carte, question: { p: V(q.x * 0.5, 3.1, q.z + 3.4), c: V(q.x, Y + 0.3, q.z), l: 1.2, h: 1.1 }, fin: carte };
   }

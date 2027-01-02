@@ -32,6 +32,7 @@
 .academie-volume .fin .galet { --citron: #f2cf7a; }
 
 /* Sur un téléphone, cinq noms tiennent côte à côte : les longs passent sur deux lignes. */
+.academie-volume .point .nom { max-width: 10rem; }
 @media (max-width: 699px) { .academie-volume .point .nom { white-space: normal; width: max-content; max-width: 5.6rem; overflow: visible; text-align: center; font-size: 0.76rem; line-height: 1.08; } }
 
 /* La feuille des accords et des lois : elle se pose par-dessus la carte, sans la quitter. */

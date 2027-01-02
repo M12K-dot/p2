@@ -24,7 +24,7 @@ export class EclairScene extends ModeScene<Vue> {
   protected override get avecSceau() { return false; }
   protected override choisi(x: unknown) { const p = x as { act?: string; force?: number; on?: number } | null, k = p?.act === "couper" ? this.rivaux.indexOf(p.on!) : -1; return p?.act === "frapper" && p.force ? p.force - 1 : k >= 0 ? 3 + k : null; }
   protected override get places3() { return [[0.3, 6], [-0.55, -1.7], [0.55, -1.7], [-1.62, -2], [1.62, -2], [-2.4, 0.6], [2.4, 0.6], [0, -2.2]] as [number, number][]; }
-  protected override get placesL() { return [[-1.15, 5.9], [-1.15, -1.6], [1.15, -1.6], [-3.5, -0.9], [3.5, -0.9], [-3.6, 2], [3.6, 2], [0, -2.2]] as [number, number][]; }
+  protected override get placesL() { return [[-0.5, 6.1], [-1.15, -1.6], [1.15, -1.6], [-3.5, -0.9], [3.5, -0.9], [-3.6, 2], [3.6, 2], [0, -2.2]] as [number, number][]; }
   private mat3(k: number) { const l = this.large; return V((k - 1) * (l ? 2.25 : 1.06), 0, k === 1 ? 0.1 : 0.5); }
   private tete(k: number) { const p = this.mat3(k); return p.setY(1.27 + k * 0.62); }
   private get rivaux() { return this.w.agents.flatMap((a, i) => (a.charged && i !== this.m.me ? [i] : [])); }

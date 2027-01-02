@@ -3,13 +3,13 @@ import "../../src/app/globals.css";
 import "../../src/components/univers/academie-des-sceaux/academie.css";
 import { MODES_3D } from "../../../../packages/game/src/academie-3d/types";
 import { UNIVERSES } from "../../../../packages/pedagogy/src/univers/catalogue";
-import { exorcisme } from "../../../../packages/pedagogy/src/univers/academie-des-sceaux/exorcisme";
+import { SCEAUX_ENGINES } from "../../../../packages/pedagogy/src/univers/academie-des-sceaux/index";
 import type { Engine } from "../../../../packages/pedagogy/src/univers/moteur";
 import { AmbianceProvider, useAmbiance } from "../../src/components/univers/academie-des-sceaux/ambiance";
 import { Play } from "../../src/components/univers/academie-des-sceaux/play";
 import { monteCopie, type JeuCopie } from "../outils/seuil";
 
-const moteurs = { exorcisme } as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "academie-des-sceaux")!;
+const moteurs = Object.fromEntries(Object.entries(SCEAUX_ENGINES).map(([k, m]) => [k.replace("academie-des-sceaux/", ""), m])) as unknown as Record<string, Engine>, carte = UNIVERSES.find((u) => u.code === "academie-des-sceaux")!;
 const tours: Record<string, JeuCopie["tour"]> = { exorcisme: (n) => ({ semaine: n % 4, variante: n % 4 === 3 ? "brume" : undefined }) };
 const jeux = carte.modes.filter((m) => (MODES_3D as readonly string[]).includes(m.code) && moteurs[m.code]).map((m): JeuCopie => ({ code: m.code, nom: m.name, regle: m.rule, tour: tours[m.code] }));
 function Seuil({ jeux: l, entre, mesure, setMesure }: { jeux: JeuCopie[]; entre: (c: string) => void; mesure: boolean; setMesure: (b: boolean) => void }) {

@@ -27,6 +27,7 @@ export class FragmentsScene extends BeteScene<Vue> {
   protected override get avecSceau() { return false; }
   private get combat() { return this.w.phase === "combat"; }
   protected override get places3() { return [[0.06, 6], [-1.5, 4.9], [1.5, 4.9], [-2.1, 4.3], [2.1, 4.3], [-2.8, 3.6], [2.8, 3.6], [-3.3, 3]] as [number, number][]; }
+  protected override get placesL() { return [[-1.42, 5.7], [-3.7, 3.9], [2.1, 4.7], [3.2, 4.1], [-4.4, 3], [-4, 3.1], [4, 3.1], [-4.6, 2]] as [number, number][]; }
   private sanct(k: number) { const [x, z] = SANCT[k]!; return V(x, 1.36, z); }
   protected dispose() { const w = this.w; this.frags = w.seals.map((s) => s.frags); this.pv = w.hp; this.sourd = w.dull; this.eveil = this.combat ? 1 : 0; this.sonneur.g.visible = this.combat; this.sonneur.peau.dissous.value = 0; this.sonneur.rage = 0; this.sonneur.sommeil = 0; this.sonneur.enfle = this.gros; this.sonneur.pos.copy(this.antre); this.sonneur.peau.vif.value = 0.5; this.pose20(); }
   private get gros() { return this.large ? 1 : 0.84; }
@@ -36,7 +37,7 @@ export class FragmentsScene extends BeteScene<Vue> {
   private pose20(moins = -1) { this.etages.forEach((x, j) => { let n = 0; for (let k = 0; k < 5; k++) if (this.frags[k]! - (k === moins ? 1 : 0) > j) x.setMatrixAt(n++, M.makeRotationY(this.tour(k))); x.count = n; x.visible = n > 0; x.instanceMatrix.needsUpdate = true; }); }
   protected points(): Point[] { const w = this.w; return w.seals.map((s, k) => ({ p: this.sanct(k), r: this.large ? 0.5 : 0.38, vu: this.combat ? w.dull !== k : s.frags < 4 })); }
   protected signe(at: number) { return { g: this.packs.sceaux.geo[`glyphe-${at % 5}`]!, c: TEINTES[at % 5]! }; }
-  protected cadres(): { choix: Cadre; question: Cadre; fin?: Cadre } { const l = this.large; return { choix: { p: V(0, l ? 2.3 : 2.9, 9.8), c: V(0, l ? 2.25 : 2.3, 0), l: l ? 3.9 : 2.75, h: l ? 2.4 : 3.2 }, question: { p: V(0, 2.3, 8.6), c: V(0, 2.3, 0), l: l ? 3.2 : 2.1, h: 2.1 } }; }
+  protected cadres(): { choix: Cadre; question: Cadre; fin?: Cadre } { const l = this.large; return { choix: { p: V(0, l ? 2.3 : 2.9, 9.8), c: V(0, l ? 1.6 : 2.3, 0), l: l ? 4.3 : 2.75, h: l ? 2.7 : 3.2 }, question: { p: V(0, 2.3, 8.6), c: V(0, 2.3, 0), l: l ? 3.2 : 2.1, h: 2.1 } }; }
   protected override bouge(dt: number, t: number) {
     super.bouge(dt, t); const b = this.o.reduced ? 0.25 : 1, at = this.accroche, k = this.viseur?.force ?? 0, libre = !this.joue_ && !this.issue, f = this.sonneur, w = this.w; this.couv += ((this.eveil ? 1 : 0) - this.couv) * (1 - Math.exp(-dt * 3.2)); const a = this.bx.avance(dt); this.bb.avance(dt, a * 1.5); if (f.g.visible) { f.vise.lerp(libre && at !== null ? this.sanct(at) : V(Math.sin(t * 0.5) * 2, 1.6, 6), 1 - Math.exp(-dt * 3)); if (libre) f.rage = k * 0.4; f.avance(dt, t, b); }
     const C = this.cloche, tete = V(0, this.antre.y + 2.62 * this.gros + Math.sin(t * 0.8) * 0.08 * b, f.pos.z + 0.05); if (!this.fete2) { C.position.set(0, HAUT, ZC).lerp(tete.add(V(f.pos.x, f.pos.y - this.antre.y, 0)), this.couv); C.scale.setScalar(1.12 - this.couv * (1.12 - 0.66 * this.gros)); } C.rotation.set(0, this.couv ? 0 : Math.sin(t * 0.3) * 0.25 * b, a * (1 - this.couv * 0.5) + Math.sin(t * 0.9) * 0.015 * b); this.battant.rotation.z = -this.bb.x * 0.6;

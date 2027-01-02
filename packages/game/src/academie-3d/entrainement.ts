@@ -27,7 +27,7 @@ export class EntrainementScene extends ModeScene<Vue> {
   protected override choisi(x: unknown) { const k = (x as { spot?: number } | null)?.spot; return typeof k === "number" ? k : null; }
   protected override get avecSceau() { return this.geste === "ancrer"; }
   protected override get places3() { return [[-0.3, 5.9], [-1.9, 2.4], [-2.5, 1], [2.4, -0.4], [-2.4, -1], [-3, 3.6], [3, 2.4], [3.4, 0.6]] as [number, number][]; }
-  protected override get placesL() { return [[-0.7, 5], [-3, 2.8], [-3.6, 1], [3.5, 0.2], [-3.4, -1], [3.7, 3.4], [-4, 4], [3.8, 1.8]] as [number, number][]; }
+  protected override get placesL() { return [[-0.86, 5], [-3, 2.8], [-3.6, 1], [3.5, 0.2], [-3.4, -1], [3.7, 3.4], [-4, 4], [3.8, 1.8]] as [number, number][]; }
   protected dispose() { const w = this.w; this.reste = w.spots.map((s) => s.left); this.noeuds = w.spots.map((s) => s.weak); this.ancres = w.spots.map((s) => s.anchored); const M = this.maitre; M.place(V(this.large ? 2.5 : 1.32, 0, this.large ? 1.5 : 0.1)); M.face(V(0, 0, 2.6), true); M.vise.set(0, 1.5, 2.4); M.passe("pret"); for (const a of this.eleves.values()) if (a !== this.moi) { a.face(V(a.g.position.x * 0.2, 0, a.g.position.z - 2), true); a.passe("trace"); a.trace = 0.5; } }
   private ou(k: number) { return this.manne.localToWorld(V(...PTS[k]!)); }
   protected points(): Point[] { this.manne.updateMatrixWorld(); return this.w.spots.map((s, k) => ({ p: this.ou(k), r: this.large ? 0.27 : 0.25, vu: s.open })); }

@@ -6,6 +6,7 @@ import { AUBE, champ, cuitChamp, pierres, vegetal } from "./champ";
 import { choses } from "./choses";
 import { AUBE2, LUNE, SOIR, cuitCour, cuitCrete, cuitRempart, lieuCour, lieuCrete, lieuRempart } from "./dehors";
 import { COUCHANT, MIDI, PLEIN, TROUEE, cuitArene, cuitCiel, cuitCime, cuitForet, disques, fourres, lieuArene, lieuCiel, lieuCime, lieuForet, nacelles, totems } from "./dehors2";
+import { APREM, MATIN, MIEL, bannieres, cuitCollines, cuitConvoi, cuitTribune, lieuCollines, lieuConvoi, lieuTribune, porcelaine, recits } from "./dehors3";
 import { objets } from "./objets";
 import { JOUR, cuitSalle, salle } from "./salle";
 
@@ -30,4 +31,10 @@ export const FICHES: Record<string, Fiche> = {
   nacelles: () => { const j = nacelles(); ombres(j, 0.4, null, 128); return { jeu: j }; },
   disques: () => { const j = disques(); ombres(j, 0.4, null, 128); return { jeu: j }; },
   totems: () => { const j = totems(); ombres(j, 0.4, null, 128); return { jeu: j }; },
+  collines: () => { const j = lieuCollines(); ombres(j, 1, null, 96); cuitCollines(j); return { jeu: j, plus: { lampe: MATIN } }; },
+  convoi: () => { const j = lieuConvoi(); ombres(j, 1, null, 96); cuitConvoi(j); return { jeu: j, plus: { lampe: APREM } }; },
+  tribune: () => { const j = lieuTribune(); ombres(j, 1, null, 96); cuitTribune(j); return { jeu: j, plus: { lampe: MIEL } }; },
+  bannieres: () => { const j = bannieres(); ombres(j, 0.4, null, 128); return { jeu: j }; },
+  porcelaine: () => { const j = porcelaine(); ombres(j, 0.4, null, 128); return { jeu: j }; },
+  recits: () => { const j = recits(); ombres(j, 0.4, null, 128); return { jeu: j }; },
 };

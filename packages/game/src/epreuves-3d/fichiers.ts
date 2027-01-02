@@ -1,11 +1,14 @@
 /** Écrit par `atelier/fabrique.mts` : ne pas corriger à la main. */
 export const FICHIERS: Record<string, string> = {
   "arene": "arene.becf75065e.bin",
-  "candidats": "candidats.3346e73fe6.bin",
+  "bannieres": "bannieres.a0da7f9f43.bin",
+  "candidats": "candidats.8135b9460b.bin",
   "champ": "champ.a01e96ec78.bin",
   "choses": "choses.33820bd2b1.bin",
   "ciel": "ciel.963a889d90.bin",
   "cime": "cime.3d81d3bf4e.bin",
+  "collines": "collines.26113d8c5a.bin",
+  "convoi": "convoi.1bbdc80977.bin",
   "copies": "copies.d315be7e57.bin",
   "cour": "cour.626c6bcad1.bin",
   "course": "course.f7f746c18e.bin",
@@ -16,8 +19,11 @@ export const FICHIERS: Record<string, string> = {
   "furtif": "furtif.7ffeaebfce.bin",
   "nacelles": "nacelles.a5ff88d87e.bin",
   "pierres": "pierres.292a145711.bin",
+  "porcelaine": "porcelaine.e9f870babf.bin",
+  "recits": "recits.77b6abf80a.bin",
   "rempart": "rempart.f7668dfa85.bin",
   "salle": "salle.a72ae6179b.bin",
   "totems": "totems.f1bde9337a.bin",
+  "tribune": "tribune.cc819ec5fa.bin",
   "vegetal": "vegetal.e513ec2666.bin",
 };

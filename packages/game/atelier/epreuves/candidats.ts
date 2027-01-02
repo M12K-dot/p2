@@ -40,7 +40,7 @@ const calotte = (e = 0.024, front = 0.72): Champ => (x, y, z) => { const a = cra
 /** Une touche de pinceau : pleine au départ, pointue au bout, un peu cambrée. */
 const meche = (a: V3, b: V3, r: number, creux = 0.02) => S.meche([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + creux, (a[2] + b[2]) / 2], b], [r, r * 0.78, 0.005]);
 function coiffures(): Jeu {
-  const j: Jeu = {}, fait = (k: number, f: Champ, min: V3, max: V3, pas = 0.0135, n = 1500, plus?: (m: ReturnType<typeof vide>) => void) => { const m = vide(); ajoute(m, taille(f, min, max, pas, n), cheveux); plus?.(m); j[`cheveux-${k}`] = { m, avec: [] }; };
+  const j: Jeu = {}, fait = (k: number, f: Champ, min: V3, max: V3, pas = 0.0135, n = 1500, plus?: (m: ReturnType<typeof vide>) => void) => { const m = vide(); ajoute(m, taille(f, min, max, pas, Math.round(n * 0.78)), cheveux); plus?.(m); j[`cheveux-${k}`] = { m, avec: [] }; };
   const frange = (n: number, y: number, r: number, bas = 0.02) => Array.from({ length: n }, (_, i) => { const t = (i / (n - 1)) * 2 - 1; return meche([t * 0.1, 0.15 - Math.abs(t) * 0.035, 0.1 - Math.abs(t) * 0.05], [t * 0.142 + 0.014, y - (i % 2) * bas, 0.168 - Math.abs(t) * 0.066], r); });
   // 0 : côtés ras, trois boudins enroulés du front à la nuque
   fait(0, (x, y, z) => { const ras = Math.max(crane(x, y, z) - 0.0085, (z > 0 ? 0.055 + 0.1 * z : 0.02 + 1.35 * z) - y); return Math.min(ras, ...[-1, 0, 1].map((k) => { const X = x - k * 0.066, a = Math.atan2(y - 0.0, z + 0.02), R = Math.hypot(y, z + 0.02) - (0.178 - Math.abs(k) * 0.016); return a < 0.55 && a > -2.6 ? 1 : Math.hypot(X, R) - 0.037 - 0.0065 * Math.sin(a * 24 + k); })); }, [-0.2, -0.2, -0.25], [0.2, 0.26, 0.23], 0.0115, 2000);

@@ -72,7 +72,6 @@ export const academieFr = {
   },
   volume: {
     load: "On allume les bougies", choose: "Choisis un sceau", hold: "Pose le doigt sur un sceau et garde-le : ses cercles se tracent.", mouse: "Garde le bouton enfoncé sur un sceau : ses cercles se tracent.", trace: "Tracer", read: "Lire", look: "Lire", see: "Voir la correction", group: (n: number) => `${n} sceaux unis`, unknown: "Nature inconnue", nature: (l: string[]) => `Nature : ${l.length > 1 ? `${l.slice(0, -1).join(", ")} ou ${l.at(-1)}` : l[0]}`, life: (a: number, b: number) => `Force du fléau : ${a} sur ${b}`, turned: "Il change", calmed: "Apaisé",
-    image: "Image", levels: { auto: "Automatique", haute: "Belle", moyenne: "Moyenne", legere: "Légère", dessin: "Dessinée, sans 3D" } as Record<string, string>, back2d: "Ton appareil garde la version dessinée : elle reste fluide.",
   },
   act: {
     read: "Lire un signe", readHint: "Question facile. Montre un signe de plus à toute l'équipe, et ton prochain sceau portera plus.", readDone: "Tout est lu", seal: (x: string) => `Sceau ${x === "Onde" ? "d'" : x === "Racine" || x === "Braise" ? "de " : "du "}${x.toLowerCase()}`, right: "Le bon sceau, d'après ce qu'on a vu.", maybe: "Peut-être le bon sceau.", wrong: "Ce fléau n'y est pas sensible.", eats: "Ce fléau l'avale : à éviter.", beats: (a: string, b: string) => `L'emporte sur ${b.toLowerCase()}, perd contre ${a.toLowerCase()}.`,
@@ -182,7 +181,6 @@ export const academieEn: typeof academieFr = {
   },
   volume: {
     load: "Lighting the candles", choose: "Choose a seal", hold: "Put your finger on a seal and keep it there: its circles draw themselves.", mouse: "Hold the button down on a seal: its circles draw themselves.", trace: "Trace", read: "Read", look: "Read", see: "See the correction", group: (n) => `${n} seals joined`, unknown: "Nature unknown", nature: (l) => `Nature: ${l.length > 1 ? `${l.slice(0, -1).join(", ")} or ${l.at(-1)}` : l[0]}`, life: (a, b) => `Plague strength: ${a} out of ${b}`, turned: "It changes", calmed: "Calmed",
-    image: "Picture", levels: { auto: "Automatic", haute: "Best", moyenne: "Medium", legere: "Light", dessin: "Drawn, no 3D" }, back2d: "Your device keeps the drawn version: it stays smooth.",
   },
   act: {
     read: "Read a sign", readHint: "Easy question. Shows one more sign to the whole team, and your next seal hits harder.", readDone: "All read", seal: (x) => `${x} seal`, right: "The right seal, from what we have seen.", maybe: "Might be the right seal.", wrong: "This plague does not mind it.", eats: "This plague swallows it: avoid it.", beats: (a, b) => `Beats ${b.toLowerCase()}, loses to ${a.toLowerCase()}.`,

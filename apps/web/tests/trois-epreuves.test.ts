@@ -104,10 +104,10 @@ describe.each(MODES)("%s", (mode) => {
     // les équipiers voient mon choix, pas ma réponse
     if (TRIOS.has(mode)) expect((await view("ben", id)).picks.some((p) => p.seat === a.me)).toBe(true);
     await turn("ben", id, true); expect((await turn("cid", id, true)).turn).toBe(2);
-    for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await turn("awa", id, i % 2 === 0); await turn("cid", id, i % 2 === 1); tick(100); a = await view("awa", id); }
+    for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await turn("awa", id, i % 2 === 0); await turn("cid", id, i % 2 === 1); tick(115); a = await view("awa", id); }
     if (a.status === "PLAYING") {
       const b = await view("ben", id); if (b.step !== "out") expect(b.relayed).toBe(true); const back = await view("ben", id, true); expect(back.relayed).toBe(false);
-      for (let i = 0; i < 50; i++) { tick(20); let live = false; for (const k of ["awa", "ben", "cid"]) live = (await turn(k, id, (i + k.length) % 4 !== 0)).status === "PLAYING" && true; if (!live) break; tick(100); }
+      for (let i = 0; i < 50; i++) { tick(20); let live = false; for (const k of ["awa", "ben", "cid"]) live = (await turn(k, id, (i + k.length) % 4 !== 0)).status === "PLAYING" && true; if (!live) break; tick(115); }
     }
     expect((await view("ben", id)).status).toBe("FINISHED"); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(3);
   }, 120_000);

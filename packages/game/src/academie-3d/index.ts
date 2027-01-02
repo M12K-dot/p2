@@ -1,6 +1,6 @@
 import type { sceaux } from "@p2/pedagogy/client";
 import type { SceneModel, SoundName } from "../academie-des-sceaux/types";
-import { monte, montage, type Catalogue } from "../trois-d/monte";
+import { monte, montage, precharge, type Catalogue } from "../trois-d/monte";
 import type { SceneVolume } from "../trois-d/scene";
 import { ExorcismeScene, silhouette } from "./exorcisme";
 import { FICHIERS } from "./fichiers";
@@ -40,3 +40,4 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitAcademie> = {
   },
 };
 export const monteAcademie = (parent: HTMLElement, m: SceneModel, o: OptionsAcademie) => monte(parent, CATALOGUE, m.mode, m, o);
+export const prechargeAcademie = (m: SceneModel) => precharge(CATALOGUE, m.mode, m);

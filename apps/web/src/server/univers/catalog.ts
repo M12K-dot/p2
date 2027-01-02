@@ -1,5 +1,5 @@
 import "server-only";
-import { ENGINES, engineOf, fighterOf, rankOf, type Look } from "@p2/pedagogy";
+import { ENGINES, engineOf, fighterOf, rankOf, type Engine, type Look } from "@p2/pedagogy";
 import { z } from "zod";
 import type { Prisma } from "@p2/db";
 import { asUser, system } from "../db";
@@ -71,7 +71,14 @@ export async function subjectsOf(tx: Prisma.TransactionClient, topics: { id: str
 export async function modeSheet(userId: string, universe: string, code: string, lang: Lang = "fr") {
   const m = await asUser(userId, (tx) => tx.playMode.findFirst({ where: { code, status: "PUBLISHED", universe: { code: universe, status: "PUBLISHED" } }, include: { universe: true } })), e = engineOf(universe, code);
   if (!m || !e) throw new LearningError(404, "Mode introuvable.");
-  return { code, name: label(m, lang), universe: label(m.universe, lang), variants: [...e.variants], seats: { ...e.seats }, teams: e.teams };
+  return { code, name: label(m, lang), universe: label(m.universe, lang), variants: [...e.variants], seats: { ...e.seats }, teams: e.teams, tunable: tunables(e, (await system("règles en cours d'un mode publié").playModeVersion.findUnique({ where: { modeId_version: { modeId: m.id, version: m.version } }, select: { rules: true } }))?.rules) };
+}
+export type Watchable = { id: string; mode: string; name: string; players: number; watchers: number };
+/** Les parties du niveau de l'élève ouvertes aux spectateurs, en cours en ce moment. */
+export async function watchables(userId: string, code: string, now = new Date(), lang: Lang = "fr"): Promise<Watchable[]> {
+  const st = await studentOf(userId);
+  const rows = await system("parties publiques à regarder : niveau de l'élève vérifié ici").match.findMany({ where: { mode: { universe: { code, status: "PUBLISHED" } }, access: "LEVEL", academicLevelId: st.academicLevelId, status: "PLAYING", config: { path: ["watch"], equals: true }, startedAt: { gt: new Date(now.getTime() - 90 * 60_000) }, seats: { none: { studentId: userId } } }, orderBy: { startedAt: "desc" }, take: 6, include: { mode: true, _count: { select: { seats: true, watchers: true } } } });
+  return rows.map((m) => ({ id: m.id, mode: m.mode.code, name: label(m.mode, lang), players: m._count.seats, watchers: m._count.watchers }));
 }
 
 // ───────── administration ─────────
@@ -79,6 +86,12 @@ export async function modeSheet(userId: string, universe: string, code: string, 
 export async function adminUniverses() {
   const rows = await system("fiches des univers : administrateur vérifié par la page").universe.findMany({ orderBy: { order: "asc" }, include: { modes: { orderBy: { order: "asc" }, include: { _count: { select: { matches: true } } } } } });
   return rows.map((u) => ({ id: u.id, code: u.code, name: u.name, status: u.status, built: u.modes.filter((m) => engineOf(u.code, m.code)).length, modes: u.modes.map((m) => ({ id: m.id, code: m.code, name: m.name, families: m.families, rule: m.rule, status: m.status, version: m.version, matches: m._count.matches, built: !!engineOf(u.code, m.code) })) }));
+}
+const bounds = (e: Engine) => (z.toJSONSchema(e.rules as z.ZodType, { io: "input" }).properties ?? {}) as Record<string, { type?: string; minimum?: number; maximum?: number }>;
+/** Les règles qu'un hôte peut changer pour sa partie : valeur du moment et bornes. */
+export function tunables(e: Engine, current: unknown): RuleField[] {
+  const schema = bounds(e), values = e.rules.parse(current ?? {}) as Record<string, number>;
+  return (e.tunable ?? []).map((key) => ({ key, value: values[key]!, min: schema[key]?.minimum ?? null, max: schema[key]?.maximum ?? null, whole: schema[key]?.type === "integer" }));
 }
 export type RuleField = { key: string; value: number; min: number | null; max: number | null; whole: boolean };
 export async function adminMode(id: string) {

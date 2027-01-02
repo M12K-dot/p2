@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { SceauxMode } from "@p2/game/src/academie-des-sceaux/types";
+import { useEffect, useRef, useState } from "react";
+import { MODES_3D } from "@p2/game/src/academie-3d/types";
 import { chooseAction, signalAction, startMatchAction, switchTeamAction } from "@/app/actions/univers";
 import { Countdown } from "@/components/arena/countdown";
 import { ActionBar } from "@/components/learning/action-bar";
@@ -12,6 +12,7 @@ import { useT } from "@/i18n/client";
 import { useA } from "@/i18n/univers-academie-client";
 import { cn } from "@/lib/cn";
 import { showCorrection } from "@/lib/show-correction";
+import { ouvertEn3D } from "@/lib/univers-3d";
 import type { MatchView } from "@/server/univers/service";
 import { Son, useAmbiance } from "./ambiance";
 import { Eleve } from "./art";
@@ -21,9 +22,7 @@ import { Appel, Lobby } from "./lobby";
 import { hud } from "./narration";
 import { usePartie, type Notice } from "./partie";
 import { Stage } from "./stage";
-import { IMAGES, garde, lisImage, saitVolume, type ImageVoulue } from "../volume/image";
-import { EcranAcademie } from "./volume/ecran";
-import { MODES } from "./volume/modes";
+import { BoutonVersion, ChoixVersion, ReglageVersion, ReglagesJeu, useVersion } from "../volume/version";
 
 const Mot = ({ n }: { n: Notice }) => (n ? <p role="alert" className="rounded-2xl bg-[#fbd9cb] px-4 py-3 font-semibold text-[#6d2410]">{n.text}</p> : null);
 
@@ -31,13 +30,10 @@ const Mot = ({ n }: { n: Notice }) => (n ? <p role="alert" className="rounded-2x
 export function Play({ initial, back }: { initial: MatchView; back: string }) {
   const t = useA(), p = t.play, all = useT(), a = useAmbiance(), x = usePartie(initial, back), { v, head, busy, question, outcome, pending } = x, [leaving, setLeaving] = useState(false);
   const panel = useRef<HTMLDivElement>(null), after = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null);
-  // Un mode qui a sa scène en volume la montre quand l'appareil sait le faire. `null` : pas encore essayé.
-  const enVolume = !!MODES[initial.mode as SceauxMode], [image, setImage] = useState<ImageVoulue>("auto"), [volume, setVolume] = useState<boolean | null>(enVolume && initial.status !== "FINISHED" ? null : false), [relit, setRelit] = useState(false), { resume, avertit } = x;
-  useEffect(() => { if (!enVolume || initial.status === "FINISHED") return; const q = lisImage(); setImage(q); setVolume(q !== "dessin" && saitVolume()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const choisitImage = (q: ImageVoulue) => { garde(q); setImage(q); setVolume(q !== "dessin" && saitVolume()); dialog.current?.close(); };
-  const repli = useCallback(() => { setVolume(false); avertit(t.volume.back2d); }, [t, avertit]);
+  // 3D ou Classique : au choix de l'élève, sur cet appareil ; la partie et le serveur sont les mêmes
+  const jeu = useVersion({ possible: ouvertEn3D(initial.universe) && (MODES_3D as readonly string[]).includes(initial.mode) && initial.status !== "FINISHED", charge: () => import("./volume/ecran").then((m) => m.EcranAcademie), libre: !busy && !x.counting && !pending, avance: v.status === "LOBBY" ? () => import("@p2/game/src/academie-3d").then((m) => m.prechargeAcademie(x.model)) : null }), { vue, Ecran } = jeu, volume = vue === "3d", [relit, setRelit] = useState(false), { resume } = x;
   // en volume, une réponse entièrement juste laisse vite la place au sceau ; une erreur garde sa correction
-  const file = !!volume && !!outcome?.verdict.correct && !relit;
+  const file = volume && !!outcome?.verdict.correct && !relit;
   useEffect(() => {
     if (!outcome) { setRelit(false); return; }
     if (file) { const id = setTimeout(resume, 1100); return () => clearTimeout(id); }
@@ -46,24 +42,25 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
   useEffect(() => { if (x.asking) sheet.current?.scrollTo({ top: 0 }); }, [x.asking]);
   useEffect(() => { if (leaving) dialog.current?.showModal(); }, [leaving]);
 
+  const mot = x.notice || jeu.mot ? <><Mot n={x.notice} />{jeu.mot ? <p role="status" className="mt-2 rounded-2xl bg-[#dff0e4] px-4 py-3 leading-snug font-semibold text-[#0b2a2c]">{jeu.mot}</p> : null}</> : null, choix = jeu.demande ? <ChoixVersion choisir={jeu.choisir} /> : null;
   if (v.status === "CANCELLED") return <main className="mx-auto max-w-xl px-5 py-20"><p className="ample text-3xl">{p.cancelled}</p><Link href={back} className="galet mt-7">{t.end.other}</Link></main>;
-  if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pt-6 pb-14 sm:px-6"><Lobby v={v} busy={pending} onStart={() => x.run(() => startMatchAction(v.id))} onSwitch={() => x.run(() => switchTeamAction(v.id))} onLeave={x.leave} onEnd={() => setTimeout(() => void x.poll(true), 500)} /><div className="mt-5 max-w-xl"><Mot n={x.notice} /></div></main>;
+  if (v.status === "LOBBY") return <main className="mx-auto max-w-5xl px-4 pt-6 pb-14 sm:px-6"><Lobby v={v} busy={pending} onStart={() => x.run(() => startMatchAction(v.id))} onSwitch={() => x.run(() => switchTeamAction(v.id))} onLeave={x.leave} onEnd={() => setTimeout(() => void x.poll(true), 500)} />{jeu.possible ? <div className="mt-6"><ReglageVersion valeur={vue} sait={jeu.sait} vient={jeu.vient} choisir={jeu.choisir} /></div> : null}<div className="mt-5 max-w-xl">{mot}</div>{choix}</main>;
 
   const ready = v.seats.filter((s) => s.ready).length, good = !!outcome && outcome.verdict.score >= 0.6;
   const feuille = question ? (
     <>
       <div ref={panel} className="mt-1 scroll-mt-4 pb-4">
         <QuestionText q={question} />
-        <form id="trace" className="mt-4 space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); if (!outcome) x.submit(); }}>
+        <form id="coup" className="mt-4 space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); if (!outcome) x.submit(); }}>
           <QuestionFields key={x.stamp} q={question} values={x.values} onChange={x.setValues} disabled={pending || outcome !== null} reviewed={reviewedOf(outcome?.verdict, outcome?.review)} />
-          <Mot n={x.notice} />
+          {mot}
         </form>
         <HintList hints={question.hints} shown={x.hints} note={all.games.hintNote} />
       </div>
       {outcome && !file ? <div ref={after} className="scroll-mt-4 pb-4" aria-live="polite"><CorrectionView cards={question.layout === "pairs" || question.layout === "memory"} verdict={outcome.verdict} solution={outcome.solution} review={outcome.review} partLabels={question.parts ? Object.fromEntries(question.parts.map((q) => [q.id, q.label])) : undefined} /></div> : null}
       <div className="mt-auto" /><ActionBar tone={!outcome ? "libre" : outcome.verdict.correct ? "juste" : outcome.verdict.score > 0 ? "presque" : "faux"} tabs={false}>
         {outcome ? <><span className="flex min-w-0 flex-1 items-center gap-2"><Mark correct={outcome.verdict.correct} score={outcome.verdict.score} size={32} /><b className="ample text-xl !font-semibold">{good ? p.ok : outcome.verdict.score > 0 ? p.half : p.ko}</b></span><button type="button" data-suite className="galet" onClick={() => (file ? setRelit(true) : x.resume())}>{file ? t.volume.see : x.behind ? p.seeRound : p.goOn}</button></>
-          : <><button type="submit" form="trace" className="galet max-sm:flex-1" disabled={pending} aria-busy={pending}>{pending ? p.judging : p.send}</button><HintButton used={x.hints} total={question.hints.length} onClick={x.hint} disabled={pending} /></>}
+          : <><button type="submit" form="coup" className="galet max-sm:flex-1" disabled={pending} aria-busy={pending}>{pending ? p.judging : p.send}</button><HintButton used={x.hints} total={question.hints.length} onClick={x.hint} disabled={pending} /></>}
       </ActionBar>
     </>
   ) : null;
@@ -71,12 +68,12 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
     <dialog ref={dialog} onClose={() => setLeaving(false)} className="voile m-auto max-w-sm px-7 py-7 text-[var(--porcelaine)] backdrop:bg-[#061a1d]/85">
       <p className="ample text-2xl">{p.leave}</p><p className="doux mt-2 leading-snug">{v.access === "SOLO" ? p.leaveSolo : p.leaveSure}</p>
       <div className="mt-6 flex flex-col gap-3"><button type="button" autoFocus className="galet" onClick={() => dialog.current?.close()}>{p.stay}</button>{v.access === "SOLO" ? <Link href={back} className="galet aube">{p.pause}</Link> : null}<button type="button" className="galet creux" disabled={pending} onClick={x.leave}>{p.yesLeave}</button><Son className="justify-center sm:hidden" /></div>
-      {enVolume && volume !== null ? <label className="mt-5 block text-sm">{t.volume.image}<select className="mt-1 block min-h-11 w-full rounded-full bg-[var(--abysse)] px-4 text-base font-semibold shadow-[inset_0_0_0_1.5px_rgb(143_192_178/0.5)]" value={volume ? image : "dessin"} onChange={(e) => choisitImage(e.target.value as ImageVoulue)}>{IMAGES.map((q) => <option key={q} value={q}>{t.volume.levels[q]}</option>)}</select></label> : null}
+      <ReglagesJeu jeu={jeu} fait={() => dialog.current?.close()} />
     </dialog>
   ) : null, perdu = x.lost ? <p role="status" className="fixed inset-x-4 top-[4.2rem] z-40 mx-auto max-w-md rounded-full bg-[var(--corail)] px-5 py-2.5 text-center font-semibold text-[#2b0f06]">{p.lost}</p> : null, signaux = v.access !== "SOLO" && v.me !== null ? <Signals v={v} send={(k) => x.run(() => signalAction(v.id, v.turn, k))} busy={pending} /> : null;
 
-  if (volume === null) return <main className="fixed inset-0 bg-[#04090a]" />; // un instant : l'appareil est essayé
-  if (volume) return <><EcranAcademie key={image} ref={x.stage} v={v} head={head} model={x.model} hold={x.hold} busy={busy} pending={pending} counting={x.counting} asking={x.asking} done={x.done} draft={x.draft} image={image} report={x.report} complet={complete(v, x.draft)} set={(d) => x.setDraft(d)} joue={(d) => x.run(() => chooseAction(v.id, v.turn, d))} onCounted={() => x.setCounting(false)} onLeave={() => setLeaving(true)} onRepli={repli} onEnd={() => setTimeout(() => void x.poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={<Mot n={x.notice} />} signals={signaux} finish={x.done ? <Finish v={v} back={back} volume /> : null} />{perdu}{sortie}</>;
+  if (vue === null) return <main className="fixed inset-0 bg-[#04090a]">{choix}</main>; // le choix, ou un instant : la 3D arrive
+  if (volume && Ecran) return <><Ecran key={jeu.image} ref={x.stage} v={v} head={head} model={x.model} hold={x.hold} busy={busy} pending={pending} counting={x.counting} asking={x.asking} done={x.done} draft={x.draft} image={jeu.image} report={x.report} complet={complete(v, x.draft)} set={(d) => x.setDraft(d)} joue={(d) => x.run(() => chooseAction(v.id, v.turn, d))} onCounted={() => x.setCounting(false)} onLeave={() => setLeaving(true)} onRepli={jeu.repli} version={<BoutonVersion jeu={jeu} className="pointer-events-auto" />} onEnd={() => setTimeout(() => void x.poll(true), 4300)} sheet={feuille} sheetRef={sheet} alert={mot} signals={signaux} finish={x.done ? <Finish v={v} back={back} volume /> : null} />{perdu}{sortie}</>;
   if (x.done) return <main><Finish v={v} back={back} /></main>;
   return (
     <main className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
@@ -85,7 +82,7 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
         <button type="button" onClick={() => setLeaving(true)} aria-label={p.leave} className="grid size-12 shrink-0 place-items-center rounded-full"><svg viewBox="0 0 32 32" className="size-8" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 5.500A12 12 0 1 0 21 26.500" stroke="#8fc0b2" /><path d="M14 16H28M23 11 28 16 23 21" stroke="#f6c9a0" /></svg></button>
         <div className="min-w-0 flex-1 py-1.5"><h1 className="truncate text-[1.12rem] !font-medium sm:text-xl">{v.modeName}</h1><p className="doux mt-0.5 line-clamp-2 text-[0.82rem] leading-tight sm:text-sm">{[p.round(head.round, head.rounds), ...hud(head, t)].join(" · ")}</p></div>
         {v.until && !busy ? <p className="grid size-12 shrink-0 place-items-center rounded-full text-center shadow-[inset_0_0_0_2px_var(--aube)]"><span className="sr-only">{p.left}</span><span className="text-[0.95rem] font-semibold tabular-nums"><Countdown until={v.until} now={v.now} onEnd={() => setTimeout(() => void x.poll(true), 4300)} /></span></p> : null}
-        <Son className="max-sm:hidden" />
+        <BoutonVersion jeu={jeu} className="shrink-0" /><Son className="max-sm:hidden" />
       </header>
       <div className="flex grow flex-col lg:grid lg:min-h-0 lg:grid-cols-[1.5fr_1fr] lg:pb-3">
         <Stage ref={x.stage} model={x.model} hold={x.hold} sound={a.play} onPick={(c) => x.setDraft((d) => merge(v, d, c))} className="h-[min(45dvh,25rem)] min-h-64 w-full shrink-0 overflow-hidden bg-[var(--nuit)] lg:h-auto lg:min-h-0 lg:rounded-r-[2.5rem]" />
@@ -101,10 +98,10 @@ export function Play({ initial, back }: { initial: MatchView; back: string }) {
             <div className="flex min-h-full flex-col gap-4 px-4 pt-5 sm:px-6">
               {v.relayed ? <p className="rounded-2xl bg-[rgb(246_201_160/0.16)] px-4 py-3 leading-snug">{p.relayed}</p> : null}
               {v.step === "choose" ? (
-                <><Choices v={v} d={x.draft} set={(d) => { a.play("geste"); x.setDraft(d); }} /><Mot n={x.notice} /></>
+                <><Choices v={v} d={x.draft} set={(d) => { a.play("geste"); x.setDraft(d); }} />{mot}</>
               ) : (
                 <div aria-live="polite" className="space-y-3"><p className="ample text-2xl">{v.step === "watch" ? p.watch : v.step === "out" ? p.out : p.wait}</p>{v.seats.length > 1 ? <p className="doux">{p.ready(ready, v.seats.length)}</p> : null}
-                  <ul className="flex flex-wrap gap-2.5">{v.seats.slice(0, 24).map((s) => <li key={s.i} className={cn("w-14 text-center text-[0.72rem] leading-tight transition-opacity", s.ready ? "" : "opacity-40")}><span className={cn("mb-1 block overflow-hidden rounded-full bg-[var(--sarcelle)] px-1 pt-1.5", s.ready && "shadow-[0_0_0_2px_var(--citron)]")}><Eleve look={s.look} team={v.teams ? s.team : undefined} className="aspect-square overflow-hidden" /></span>{s.me ? p.you : s.short}</li>)}</ul><Mot n={x.notice} /></div>
+                  <ul className="flex flex-wrap gap-2.5">{v.seats.slice(0, 24).map((s) => <li key={s.i} className={cn("w-14 text-center text-[0.72rem] leading-tight transition-opacity", s.ready ? "" : "opacity-40")}><span className={cn("mb-1 block overflow-hidden rounded-full bg-[var(--sarcelle)] px-1 pt-1.5", s.ready && "shadow-[0_0_0_2px_var(--citron)]")}><Eleve look={s.look} team={v.teams ? s.team : undefined} className="aspect-square overflow-hidden" /></span>{s.me ? p.you : s.short}</li>)}</ul>{mot}</div>
               )}
               {signaux}
               {x.report.length ? <details><summary className="lien cursor-pointer">{p.report}</summary><ul className="space-y-1.5 pb-2">{x.report.map((l, i) => <li key={i} className="doux text-sm leading-snug">{l}</li>)}</ul></details> : v.until ? <p className="doux text-sm">{p.hurry}</p> : null}

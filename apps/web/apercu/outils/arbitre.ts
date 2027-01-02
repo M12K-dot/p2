@@ -29,12 +29,12 @@ export function vue(): MatchView {
   return {
     id: p.id, version: p.version, status: p.fin ? "FINISHED" : "PLAYING", universe: u.code, mode: p.mode, modeName: p.nom, access: "SOLO", code: null, host: true, levelName: "CM2", variant: p.variante, short: true, difficulty: 1, seconds: 0, teams: m.teams, split: "libre", max: m.seats.max, fill: m.seats.fill,
     me: SEUL, seats, turn: p.turn, round: c.round, rounds: c.rounds, until: null, now: new Date().toISOString(), step: p.fin ? "wait" : !actif ? "out" : p.choix === undefined ? "choose" : p.rendu ? "wait" : "answer", choice: p.choix ?? null, question: !p.fin && p.q && !p.rendu ? vueQ(p.q) : null, copy: !p.fin && p.q?.copies && !p.rendu && p.copie !== null ? p.q.copies[p.copie ? "juste" : "fausse"] : null,
-    picks: p.fin || !m.shares ? [] : seats.flatMap((_, i) => (i !== SEUL && m.active(e, i) && m.shares!(e, SEUL, i) ? [{ seat: i, choice: botChoix(i) }] : [])), signals: [], relayed: false, world: m.view(e, SEUL), log: p.log.slice(-3), subjects: jeu.matieres, end: p.fin ? bilan(p.fin) : null,
+    picks: p.fin || !m.shares ? [] : seats.flatMap((_, i) => (i !== SEUL && m.active(e, i) && m.shares!(e, SEUL, i) ? [{ seat: i, choice: botChoix(i) }] : [])), signals: [], relayed: false, world: m.view(e, SEUL), log: p.log.slice(-3), subjects: jeu.matieres, end: p.fin ? bilan(p.fin) : null, watchers: 0, watchable: false, tuned: null as never, rivals: 0,
   };
 }
 function bilan(o: Outcome): NonNullable<MatchView["end"]> {
   const moi = o.results.find((r) => r.seat === SEUL)!, bons = p.reponses.filter((r) => r.ok).length, gain = merit({ answered: p.reponses.length, correct: bons, turns: p.turn, won: moi.won, stars: moi.stars, together: false }), lecons = [...new Set(p.reponses.map((r) => r.lecon))];
-  return { won: o.won, mine: moi.won, reason: o.reason, stars: moi.stars, score: moi.score, rank: moi.rank, xp: bons * 10 + (moi.won ? 30 : 0), results: [...o.results].sort((a, b) => a.rank - b.rank || b.score - a.score || a.seat - b.seat), merit: { points: merites + gain, gained: gain }, review: lecons.map((l) => { const a = p.reponses.filter((r) => r.lecon === l); return { skill: l, subject: a[0]!.sujet, right: a.filter((x) => x.ok).length, asked: a.length, href: null }; }) };
+  return { won: o.won, mine: moi.won, reason: o.reason, stars: moi.stars, score: moi.score, rank: moi.rank, xp: bons * 10 + (moi.won ? 30 : 0), results: [...o.results].sort((a, b) => a.rank - b.rank || b.score - a.score || a.seat - b.seat), merit: { points: merites + gain, gained: gain }, review: lecons.map((l) => { const a = p.reponses.filter((r) => r.lecon === l); return { skill: l, subject: a[0]!.sujet, right: a.filter((x) => x.ok).length, asked: a.length, href: null }; }), saison: null };
 }
 function manche() {
   const { m } = p, moves: Move<unknown>[] = p.visages.flatMap((_, i) => { if (!m.active(p.e, i)) return []; if (i === SEUL) return [{ seat: i, choice: p.choix, score: p.rendu!.score, strength: p.rendu!.strength }]; const choice = botChoix(i), d = m.demand(p.e, i, choice), score = d ? botScore(p.skill[i]!, d.difficulty, new Rng(arenaSeed(p.seed, "reussite", p.turn, i))) : 1; return [{ seat: i, choice, score, strength: score }]; });
@@ -55,7 +55,7 @@ function juge(q: Tirage, juste: boolean, answer: unknown): Verdict | { status: "
  * Tout ce qu'un moteur peut demander, et ce que la copie en fait. Une sorte nouvelle dans `Demand` casse la vérification des types ici,
  * au lieu d'être remplacée sans bruit par une question ordinaire.
  */
-const SORTES: Record<keyof Demand, string> = { topic: "chapitre demandé, sinon la matière la moins vue", difficulty: "tirages de cette difficulté", shape: "tirages de cette forme, sinon tous", shared: "l'élève est seul : sa question est celle de l'équipe", copy: "copie juste ou fausse, à juger", same: "même exercice, autres nombres" };
+const SORTES: Record<keyof Demand, string> = { topic: "chapitre demandé, sinon la matière la moins vue", difficulty: "tirages de cette difficulté", shape: "tirages de cette forme, sinon tous", shared: "l'élève est seul : sa question est celle de l'équipe", copy: "copie juste ou fausse, à juger", same: "même exercice, autres nombres", defi: "défi d'un jeu de cartes : pas de copie privée pour cet univers" };
 /** L'exercice d'une manche, dans le même ordre que `drawQuestion` du site. */
 function tire(d: Demand): Tirage {
   for (const k of Object.keys(d)) if (!(k in SORTES)) throw new Error(`la copie privée ne connaît pas encore la demande « ${k} »`);

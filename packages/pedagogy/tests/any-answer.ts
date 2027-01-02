@@ -39,7 +39,8 @@ export function answerTo(key: GeneratorKey, seed: number, d: Difficulty, good: b
   for (let i = 1; i < 400; i++) { let v: unknown; try { v = right(generate(key, seed + i, d).spec); } catch { continue; } if (bad(v)) return v; }
   const base = String(right(spec));
   // étiquettes posées : les mêmes, chacune à la place d'une autre
-  if (/^\w+=[^;]+(;\w+=[^;]+)+$/.test(base)) { const p = base.split(";").map((x) => x.split("=")); for (let k = 1; k < p.length; k++) { const v = p.map((x, i) => `${x[0]}=${p[(i + k) % p.length]![1]}`).join(";"); if (bad(v)) return v; } }
+  const sep = base.includes(";") ? ";" : ",";
+  if (/^\w+=[^;,]+([;,]\w+=[^;,]+)+$/.test(base)) { const p = base.split(sep).map((x) => x.split("=")); for (let k = 1; k < p.length; k++) { const v = p.map((x, i) => `${x[0]}=${p[(i + k) % p.length]![1]}`).join(sep); if (bad(v)) return v; } }
   // un seul composant à poser : un autre de la boîte
   const box = (spec as { palette?: { id: string }[] }).palette, only = /^(\w+)=\w+$/.exec(base); if (box && only) for (const c of box) { const v = `${only[1]}=${c.id}`; if (bad(v)) return v; }
   for (const v of [base.split("").reverse().join(""), base.replace(/\d/, (x) => String((Number(x) + 1) % 10)), base.replace(/1/g, "0"), base.replace(/0/, "1"), base.slice(0, -1), ""]) if (bad(v)) return v;

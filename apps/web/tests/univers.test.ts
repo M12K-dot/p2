@@ -89,8 +89,12 @@ describe("ouverture", () => {
     await expect(open("awa", "la-cible")).rejects.toMatchObject({ status: 404 });
     expect(await cat.portals(u.awa!)).toEqual([]);
     const all = await cat.adminUniverses(), f = all.find((x) => x.code === F)!;
-    expect(all).toHaveLength(14); expect(all.flatMap((x) => x.modes)).toHaveLength(210); expect(f.built).toBe(15);
-    await expect(cat.setModeStatus(u.admin!, all.flatMap((x) => x.modes).find((m) => !m.built)!.id, true)).rejects.toMatchObject({ status: 409 });
+    expect(all).toHaveLength(15); expect(all.flatMap((x) => x.modes)).toHaveLength(225); expect(f.built).toBe(15);
+    // les 225 modes ont maintenant leur moteur : une fiche sans moteur, posée ici, reste impossible à ouvrir
+    expect(all.flatMap((x) => x.modes).filter((m) => !m.built)).toEqual([]);
+    const vide = await db.playMode.create({ data: { universeId: f.id, code: "mode-sans-moteur", name: "Mode sans moteur", families: [], rule: "Aucune.", order: 99 } });
+    await expect(cat.setModeStatus(u.admin!, vide.id, true)).rejects.toMatchObject({ status: 409 });
+    await db.playMode.delete({ where: { id: vide.id } });
     await expect(cat.setUniverseStatus(u.admin!, f.id, true)).rejects.toMatchObject({ status: 409 });
     expect(await publishUnivers(db, F)).toBe(15);
     expect((await cat.portals(u.awa!)).map((p) => [p.code, p.modes])).toEqual([[F, 15]]);

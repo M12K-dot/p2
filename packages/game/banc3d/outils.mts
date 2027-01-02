@@ -11,7 +11,7 @@ import { canvas, png, stats } from "./gl.mjs";
 const G = globalThis as unknown as Record<string, unknown>; G.document ??= { createElementNS: () => ({ style: {} }), createElement: () => ({ style: {}, getContext: () => null }) }; G.devicePixelRatio = Number(process.env.DPR ?? 1);
 export const E = process.env, taille = (x: string) => x.split("x").map(Number) as [number, number];
 /** Dossier de l'univers dans le code (`src/<dossier>-3d`) et nom de l'univers dans les moteurs. À compléter par chaque univers. */
-export const UNIVERS: Record<string, { code: string }> = { furtive: { code: "classe-furtive" }, epreuves: { code: "trois-epreuves" } };
+export const UNIVERS: Record<string, { code: string }> = { furtive: { code: "classe-furtive" }, selection: { code: "selection" }, epreuves: { code: "trois-epreuves" } };
 export const catalogue = async (u: string) => ((await import(`../src/${u}-3d/index.ts`)) as { CATALOGUE: Catalogue<Modele> }).CATALOGUE;
 export const fichier = (u: string, f: string) => new URL(`../../../apps/web/public/univers-3d/${u}/${f}`, import.meta.url);
 export const ouvre = (f: URL | string): Promise<Pieces> => { const b = readFileSync(f); return lire(new Uint8Array(b).buffer); };

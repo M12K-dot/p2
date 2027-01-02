@@ -5,7 +5,7 @@ import { matiere, type Commun } from "../trois-d/matiere";
 import { Personnage, type Posture, type Squelette } from "../trois-d/personnage";
 import { MOBILE } from "../trois-d/rendu";
 
-const PEAU = ["#966446", "#754b35", "#b58465", "#583a2c"], CHEVEUX = ["#1b1724", "#efe8da", "#ff6a22", "#e6b32a", "#5a4fd0", "#1f9f92"], SHORT = ["#1a2150", "#2b3372", "#15131f", "#e9e4d6", "#454f96"], MAILLOT = ["#c9f02c", "#5cc6ff"];
+const PEAU = ["#a06c4b", "#875a40", "#ba8a69", "#724a35"], CHEVEUX = ["#1b1724", "#efe8da", "#ff6a22", "#e6b32a", "#5a4fd0", "#1f9f92"], SHORT = ["#1a2150", "#2b3372", "#15131f", "#e9e4d6", "#454f96"], MAILLOT = ["#c9f02c", "#5cc6ff"];
 export const CORPS: Squelette = { hanche: 0.92, epaule: [0.228, 0.4], cou: 0.69, bras: 0.3, avant: 0.305, cuisse: 0.425, tibia: 0.425, ecart: 0.098, cheville: 0.1 };
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z), fond = (x: number) => x * x * (3 - 2 * x), E = (q: number, a: number, b: number) => fond(Math.max(0, Math.min(1, (q - a) / (b - a))));
 /** Les postures des joueurs : appuis larges, buste engagé, bras en balancier. */

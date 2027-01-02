@@ -2,7 +2,7 @@
 export const FICHIERS: Record<string, string> = {
   "arene": "arene.62a73d2de7.bin",
   "cratere": "cratere.3aa5949464.bin",
-  "joueurs": "joueurs.b7bf497834.bin",
+  "joueurs": "joueurs.4174b76cf2.bin",
   "o-contrat": "o-contrat.542e0c60e2.bin",
   "o-eveil": "o-eveil.15c826b816.bin",
   "o-final": "o-final.03dd21e5b3.bin",

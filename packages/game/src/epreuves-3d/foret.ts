@@ -71,7 +71,7 @@ export class ForetScene extends SceneVal {
     if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 0.22 + q * 0.1, 1.5 * me.g.scale.y, 1.85, 1.34, 0.64, 0.7);
     const k = this.viseur?.force ?? 0, c = V(0, L ? 1.05 : 1.15, -2.4), p = V(0.35 + q * 0.3, L ? 2.05 : 2.75, L ? 6.0 : 6.9), b = this.but(a); if (b && k) { c.lerp(b, 0.25 * k); p.lerp(b, 0.07 * k); } return { p, c, f: this.champ(L ? 3.6 : n > 3 ? 3.0 : 2.7, 2.0, L ? 9 : 9.8, 28, 64) };
   }
-  private vueFin(q: number): Camera { const L = this.large; if (this.fini === "perdu") return { p: V(0.7 + q * 0.4, 1.5, -1.6), c: V(0, 0.95, 1.9), f: this.champ(L ? 1.9 : 1.5, 1.2, 3.5) }; return { p: V(0.5 + q * 0.6, 1.15, L ? 5.6 : 6.4), c: V(0, L ? 1.5 : 1.75, 1.2), f: this.champ(L ? 2.2 : 1.55, 1.6, L ? 4.3 : 5.0, 24, 64) }; }
+  private vueFin(q: number): Camera { const L = this.large; if (this.fini === "perdu") return { p: V(0.7 + q * 0.4, 1.5, -1.6), c: V(0, L ? 1.35 : 0.95, 1.9), f: this.champ(L ? 1.9 : 1.5, L ? 1.45 : 1.2, 3.5) }; return { p: V(0.5 + q * 0.6, 1.15, L ? 5.6 : 6.4), c: V(0, L ? 1.5 : 1.75, 1.2), f: this.champ(L ? 2.2 : 1.55, 1.6, L ? 4.3 : 5.0, 24, 64) }; }
 
   protected override enPrep(c: Candidat) { c.passe("couve"); }
 

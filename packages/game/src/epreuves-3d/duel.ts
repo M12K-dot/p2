@@ -67,7 +67,7 @@ export class DuelScene extends SceneVal {
     const L = this.large, q = Math.sin(this.t * 0.16), me = this.lanceur; if (this.ph === "fin" || this.fini) return this.vueFin(q); if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 0.45 + q * 0.12, 0.7, 2.4, 1.75, 1.0, 1.15);
     const k = this.viseur?.force ?? 0, a = this.accroche, c = V(0.05, L ? 1.05 : 1.2, -1.4), p = V(0.72 + q * 0.25, L ? 1.95 : 2.35, L ? 5.1 : 5.35); if (a !== null && k) { c.lerp(PLACES[a]!, 0.2 * k); p.lerp(PLACES[a]!, 0.05 * k); } return { p, c, f: this.champ(L ? 2.9 : 1.6, 1.75, L ? 5.4 : 5.3, 34, 66) };
   }
-  private vueFin(q: number): Camera { const L = this.large; return this.fini === "perdu" ? { p: V(0.8 + q * 0.4, 1.35, -1.4), c: V(0, 0.95, 1.6), f: this.champ(1.3, 1.15, 3.1) } : { p: V(0.7 + q * 0.7, 1.05, L ? -1.9 : -2.5), c: V(0, L ? 1.35 : 1.5, 1.4), f: this.champ(L ? 2.0 : 1.2, 1.5, L ? 3.4 : 4.0, 24, 66) }; }
+  private vueFin(q: number): Camera { const L = this.large; return this.fini === "perdu" ? { p: V(0.8 + q * 0.4, 1.35, -1.4), c: V(0, L ? 1.15 : 0.95, 1.6), f: this.champ(1.3, L ? 1.25 : 1.15, 3.1) } : { p: V(0.7 + q * 0.7, 1.05, L ? -1.9 : -2.5), c: V(0, L ? 1.35 : 1.5, 1.4), f: this.champ(L ? 2.0 : 1.2, 1.5, L ? 3.4 : 4.0, 24, 66) }; }
   protected override change(p: Phase) { if (p === "choix") this.tenu = null; }
   protected override enPrep(c: Candidat) { if (c !== this.lanceur) return; c.passe("doigt"); if (this.accroche !== null) this.tenu = { c, d: this.disques[this.accroche]! }; }
 

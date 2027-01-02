@@ -70,7 +70,7 @@ export class RelaisScene extends SceneVal {
     const k = this.viseur?.force ?? 0; if (w.sync) return { p: V(q * 0.5, 2.15 - k * 0.3, (L ? 5.7 : 6.6) - k * 0.5), c: V(0, 1.02, 0.8), f: this.champ(L ? 2.5 : 2.05, 1.5, L ? 5 : 5.9, 26, 62) };
     return { p: V(0.95 + q * 0.3, L ? 1.95 : 2.55, (L ? 7.4 : 8.5) - k * 0.5), c: V(0.1, L ? 0.62 : 0.95, L ? 0.6 : 0.9), f: this.champ(L ? 2.6 : 1.55, 1.75, L ? 6.5 : 6.9, 26, 60) };
   }
-  private vueFin(q: number): Camera { const L = this.large; if (this.fini === "perdu") return { p: V(0.9 + q * 0.4, 1.5, 4.2), c: V(0, 1.05, 0.2), f: this.champ(L ? 2 : 1.5, 1.2, 4) }; return { p: V(0.9 + q * 0.7, 1.75, L ? 4.9 : 6.2), c: V(0, L ? 1.05 : 1.25, 0.4), f: this.champ(L ? 2.3 : 1.9, 1.5, L ? 4.5 : 5.8, 20, 62) }; }
+  private vueFin(q: number): Camera { const L = this.large; if (this.fini === "perdu") return { p: V(0.9 + q * 0.4, 1.5, 4.2), c: V(0, L ? 1.4 : 1.05, 0.2), f: this.champ(L ? 2 : 1.5, L ? 1.4 : 1.2, 4) }; return { p: V(0.9 + q * 0.7, 1.75, L ? 4.9 : 6.2), c: V(0, L ? 1.05 : 1.25, 0.4), f: this.champ(L ? 2.3 : 1.9, 1.5, L ? 4.5 : 5.8, 20, 62) }; }
   protected override change(p: Phase) { const me = this.moi; if (!me || this.fini) return; if (p === "question") { this.o.sound("souffle"); } }
   protected override enPrep(c: Candidat) { c.passe(this.w.sync ? "arme2" : this.coureur ? "depart" : this.accroche === 0 ? "epaule" : "tend"); }
 

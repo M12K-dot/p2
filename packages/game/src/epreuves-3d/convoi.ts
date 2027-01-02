@@ -70,7 +70,7 @@ export class ConvoiScene extends SceneVal {
     const G = this.large, q = Math.sin(this.t * 0.15), me = this.moi, h = this.sol_(0); if (this.ph === "fin" || this.fini) return this.vueFin(q); if ((this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) && me) return this.prep_(me, 1.35 + q * 0.14, 0.72, 1.5, 0.92, 0.78, 0.85);
     const k = this.viseur?.force ?? 0, a = this.accroche, c = V(-0.1, h + (G ? 0.75 : 0.65), -0.7), p = V(2.5 + q * 0.3, h + (G ? 2.3 : 3.0), G ? 4.4 : 5.0); if (a !== null && k) c.lerp(this.but(a), 0.16 * k); return { p, c, f: this.champ(G ? 2.9 : 1.75, 1.9, G ? 6.1 : 6.8, 28, 64) };
   }
-  private vueFin(q: number): Camera { const G = this.large; return this.fini === "perdu" ? { p: V(1.3 + q * 0.3, 1.25, -2.4), c: V(0.1, 0.75, 0.6), f: this.champ(1.5, 1.15, 3.4) } : { p: V(0.25 + q * 0.5, 1.35, G ? 3.5 : 4.0), c: V(0.1, G ? 1.0 : 1.2, -0.9), f: this.champ(G ? 2.1 : 1.25, 1.55, G ? 4.3 : 4.8, 24, 64) }; }
+  private vueFin(q: number): Camera { const G = this.large; return this.fini === "perdu" ? { p: V(1.3 + q * 0.3, 1.25, -2.4), c: V(0.1, G ? 1.25 : 0.75, 0.6), f: this.champ(1.5, G ? 1.5 : 1.15, 3.4) } : { p: V(0.25 + q * 0.5, 1.35, G ? 3.5 : 4.0), c: V(0.1, G ? 1.0 : 1.2, -0.9), f: this.champ(G ? 2.1 : 1.25, 1.55, G ? 4.3 : 4.8, 24, 64) }; }
   protected override enPrep(c: Candidat) { c.passe("souleve"); }
 
   // ───── chaque image ─────

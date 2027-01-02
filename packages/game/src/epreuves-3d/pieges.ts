@@ -87,7 +87,7 @@ export class PiegesScene extends SceneVal {
     const depart = (me?.row ?? 0) < 0, l = depart ? (large ? 3.75 : 3.3) : 2.35, k = this.viseur ? this.viseur.force : 0, D = depart ? (large ? 8.6 : 10.9) : 7.8, mx = depart ? cx : M.x * 0.45 + cx * 0.55, p = V(mx + (depart ? 0.2 : 0.5) + q * 0.25, M.y + (large ? 2.7 : depart ? 4.9 : 4.1) - k * 0.6, M.z + (depart && !large ? 6.9 : 4.9) - k * 0.7), c = V(mx - (large ? 0.3 : 0.15), M.y + (large ? 0.95 : depart ? 0.9 : 0.6), M.z - (depart && !large ? 5.2 : 3.6)); if (b && k) c.lerp(b, 0.22 * k); return { p, c, f: this.champ(l, large ? 2.1 : 2.6, D, 30, 66) * (1 - k * 0.06) };
   }
   private vueFin(q: number): Camera {
-    const a = arrivee(this.w.rows), large = this.large; if (this.fini === "perdu") { const M = this.moi?.g.position ?? V(); return { p: V(M.x + 1.5 + q * 0.4, M.y + 1.45, M.z - 2.6), c: V(M.x, M.y + 0.75, M.z), f: this.champ(0.95, 1.1, 3) }; }
+    const a = arrivee(this.w.rows), large = this.large; if (this.fini === "perdu") { const M = this.moi?.g.position ?? V(); return { p: V(M.x + 1.5 + q * 0.4, M.y + 1.45, M.z - 2.6), c: V(M.x, M.y + (large ? 1.25 : 0.75), M.z), f: this.champ(0.95, large ? 1.5 : 1.1, 3) }; }
     return { p: V(a.x + 0.5 + q * 0.8, a.y + 1.25, a.z + (large ? 4.5 : 4.7)), c: V(a.x - 0.02, a.y + (large ? 1.35 : 1.22), a.z), f: this.champ(large ? 2.2 : 1.45, 1.75, large ? 3.9 : 4.0) };
   }
   protected override change(p: Phase) { if (p === "question" && this.moi && this.moi.posture !== "souffle") this.o.sound("souffle"); }

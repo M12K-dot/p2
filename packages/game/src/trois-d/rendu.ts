@@ -51,7 +51,7 @@ export class Rendu {
   choc = 0; readonly centre = new Vector2(0.5, 0.5); readonly voile = new Color(0, 0, 0); voileA = 0; obturateur = 0.55; grade: Etalonnage = { ...NEUTRE };
   readonly reflet = { value: null as unknown }; readonly refletOn = { value: 0 }; readonly ecran = { value: new Vector2(1, 1) };
   private img!: WebGLRenderTarget; private vit: WebGLRenderTarget | null = null; private mir: WebGLRenderTarget | null = null; private bas: WebGLRenderTarget[] = []; private haut: WebGLRenderTarget[] = [];
-  private q: Mesh; private s = new Scene(); private cam = new OrthographicCamera(); private reduit: ShaderMaterial; private monte: ShaderMaterial; private fin!: ShaderMaterial; private vm: ShaderMaterial; private pv = new Matrix4(); private pvAvant = new Matrix4(); private inv = new Matrix4(); private premier = true; private mobiles = new Map<Object3D, Matrix4>();
+  private q: Mesh; private s = new Scene(); private cam = new OrthographicCamera(); private reduit: ShaderMaterial; private monte: ShaderMaterial; private fin!: ShaderMaterial; private vm: ShaderMaterial; private pv = new Matrix4(); private pvAvant = new Matrix4(); private inv = new Matrix4(); private premier = true; private tour = 0; private mobiles = new Map<Object3D, Matrix4>();
   constructor(canvas: HTMLCanvasElement, public r: Reglage, contexte?: WebGL2RenderingContext) {
     this.gl = new WebGLRenderer({ canvas, context: contexte, antialias: false, alpha: false, stencil: false, powerPreference: "high-performance" }); this.gl.toneMapping = NoToneMapping; this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = PCFShadowMap; this.gl.shadowMap.autoUpdate = true; this.gl.info.autoReset = false;
     this.reduit = passe(REDUIT, { t: { value: null }, px: { value: new Vector2() }, seuil: { value: 0 } }); this.monte = passe(MONTE, { t: { value: null }, bas: { value: null }, px: { value: new Vector2() }, k: { value: 1 } });
@@ -90,6 +90,8 @@ export class Rendu {
   }
   image(s: Scene, c: PerspectiveCamera, t: number, dt: number) {
     const g = this.gl; g.info.reset(); c.updateMatrixWorld(); s.updateMatrixWorld();
+    // au niveau léger, les ombres se redessinent une image sur deux : un tiers des triangles en moins, sans que l'œil le voie
+    const demi = this.r.niveau === "legere"; g.shadowMap.autoUpdate = !demi; if (demi) { g.shadowMap.needsUpdate = this.tour % 2 === 0; this.tour++; }
     // le reflet se sert de la carte d'ombre de l'image d'avant : invisible, et une passe de moins
     if (!this.premier) this.reflechit(s, c); g.setRenderTarget(this.img); g.render(s, c);
     this.pv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); if (this.premier) { this.pvAvant.copy(this.pv); this.mobiles.clear(); }

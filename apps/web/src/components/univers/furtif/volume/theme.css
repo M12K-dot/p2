@@ -1,6 +1,0 @@
-/* La Classe Furtive en volume : du papier découpé posé sur la nuit. */
-.volume.furtif-volume { --v-bord-fiche: polygon(0 0.5rem, 22% 0.15rem, 58% 0.45rem, 100% 0, 100% 100%, 0 100%); --v-bord-fiche-cote: polygon(0.5rem 0, 100% 0, 100% 100%, 0.3rem 100%, 0 62%, 0.45rem 30%); --v-bord-nom: polygon(0 8%, 100% 0, calc(100% - 2px) 100%, 2px 94%); --v-bord-vie: polygon(0 10%, 100% 0, calc(100% - 4px) 96%, 5px 100%); --v-attente: radial-gradient(90% 60% at 50% 30%, #3b2542, #120b16 70%); }
-.furtif-volume .ticket.feu { min-height: 4rem; font-size: 1.9rem; } .furtif-volume .ticket.feu:not(:disabled) { animation: feu 1.5s ease-in-out infinite; } @keyframes feu { 50% { filter: brightness(1.22); } }
-.furtif-volume .ticket.ordre { --papier: #5b3a63; min-height: 4rem; padding-inline: 0.9rem; font-size: 1.05rem; flex-direction: column; gap: 0.1rem; line-height: 1; } .furtif-volume .ticket.ordre[aria-pressed="true"] { --papier: #ffc61a; --encre-ticket: #1d1420; }
-.furtif-volume .ticket.ordre.aide:not([aria-pressed="true"]) { --papier: #0f7f68; } .furtif-volume .ticket.ordre.secret:not([aria-pressed="true"]) { --papier: #a3240f; }
-@media (prefers-reduced-motion: reduce) { .furtif-volume .ticket.feu:not(:disabled) { animation: none; } }

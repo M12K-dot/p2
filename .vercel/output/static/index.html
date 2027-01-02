@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Aperçu</title><p id="s">…</p><script type="module">
+const s = document.getElementById("s"), k = location.hash.slice(1); history.replaceState(null, "", "/");
+try { const b = new Uint8Array(await (await fetch("/paquet.bin", { cache: "no-store" })).arrayBuffer()), raw = Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), (x) => x.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]), z = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12));
+  const t = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), n = new DataView(t.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(t.slice(4, 4 + n)));
+  await caches.delete("pages"); const c = await caches.open("pages"); for (const [p, at, len, type] of head) await c.put(p, new Response(t.slice(4 + n + at, 4 + n + at + len), { headers: { "content-type": type, "cache-control": "no-store" } }));
+  await navigator.serviceWorker.register("/sw.js", { scope: "/" }); await navigator.serviceWorker.ready; s.textContent = "prêt, " + head.length + " fichiers"; } catch (e) { s.textContent = "échec : " + e; }
+</script>

@@ -1,2 +1,0 @@
-/** Ce qu'un élève a raté, mode par mode : montré seul, d'abord, et rien ne part. Partagé par les scènes et le récit écrit. */
-export const RATES: ReadonlySet<string> = new Set(["soudure-ratee", "fixation-ratee", "note-perdue", "pose-ratee", "montage-rate", "geste-rate", "travail-rate", "couvercle-colle", "feu-eteint", "idee-perdue", "poincon-rate", "carreau-casse", "expose-rate", "presentation-ratee", "piece-ratee", "voix-perdue"]);

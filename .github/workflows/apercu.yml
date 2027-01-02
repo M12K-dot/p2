@@ -1,5 +1,6 @@
-# Essai de construction chez Vercel, hors production : pas de --prod, aucune variable, aucune base. Branche temporaire.
-name: Essai de construction
+# Aperçu visuel de La Sélection : pages figées et chiffrées, sans base ni variable d'environnement.
+# Ne touche jamais la production (pas de --prod). Branche temporaire.
+name: Aperçu de La Sélection
 on:
   push:
     branches: [claude/project-thread-5qx5vb]
@@ -9,15 +10,15 @@ env:
   VERCEL_ORG_ID: team_SoEIEy2i0TYMrFOWPXJkskC6
   VERCEL_PROJECT_ID: prj_A7Q04bhrDsSkxAc7DzojYph3aJjZ
 jobs:
-  essai:
+  apercu:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --global vercel@latest
-      - run: vercel deploy --yes --build-env VERCEL_BUILD_SYSTEM_REPORT=1 --token="$VERCEL_TOKEN"
+      - run: vercel deploy --prebuilt --yes --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

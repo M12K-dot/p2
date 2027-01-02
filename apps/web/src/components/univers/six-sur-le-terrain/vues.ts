@@ -1,4 +1,0 @@
-/** Les vues de l'univers, telles que le serveur les envoie. Types seulement : aucun moteur dans le navigateur. */
-import type { six } from "@p2/pedagogy/client";
-export type AveugleView = six.AveugleView; export type BlocageView = six.BlocageView; export type ChampionnatView = six.ChampionnatView; export type CoachView = six.CoachView; export type CombinaisonView = six.CombinaisonView; export type MatieresView = six.MatieresView; export type PasseView = six.PasseView; export type ReceptionView = six.ReceptionView;
-export type RemonteeView = six.RemonteeView; export type RemplacementView = six.RemplacementView; export type RivaliteView = six.RivaliteView; export type RolesView = six.RolesView; export type RondeView = six.RondeView; export type ServiceView = six.ServiceView; export type SynchroView = six.SynchroView;

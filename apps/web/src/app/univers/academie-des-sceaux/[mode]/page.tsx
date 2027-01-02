@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MODES_3D } from "@p2/game/src/academie-3d/types";
 import { Son } from "@/components/univers/academie-des-sceaux/ambiance";
 import { Art, LUMIERE, Portail, roue } from "@/components/univers/academie-des-sceaux/art";
 import { Prepare } from "@/components/univers/academie-des-sceaux/prepare";
+import { VersionAvant } from "@/components/univers/volume/version";
 import { getA } from "@/i18n/univers-academie-server";
+import { ouvertEn3D } from "@/lib/univers-3d";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { choicesFor, modeSheet } from "@/server/univers/catalog";
@@ -23,7 +26,7 @@ export default async function Seuil({ params }: { params: Promise<{ mode: string
         <section>
           <div className="items-center gap-x-8 sm:flex">
             <span className="portail mx-auto block w-[min(17rem,72vw)] shrink-0 sm:mx-0 sm:w-64"><Portail mode={mode} stars={0} /></span>
-            <div className="max-sm:mt-5"><h1 className="text-[clamp(2.3rem,8.5vw,4rem)]">{sheet.name}</h1><p className="mt-4 max-w-prose text-lg leading-snug">{text.brief}</p><a href="#soiree" className="galet mt-5 lg:!hidden">{t.prep.title}</a></div>
+            <div className="max-sm:mt-5"><h1 className="text-[clamp(2.3rem,8.5vw,4rem)]">{sheet.name}</h1><p className="mt-4 max-w-prose text-lg leading-snug">{text.brief}</p>{ouvertEn3D("academie-des-sceaux") && (MODES_3D as readonly string[]).includes(mode) ? <div className="mt-4"><VersionAvant /></div> : null}<a href="#soiree" className="galet mt-5 lg:!hidden">{t.prep.title}</a></div>
           </div>
           {mode === "la-loi-des-barrieres" ? <Link href="/univers/academie-des-sceaux/barrieres" className="voile group mt-9 block px-6 py-5"><span className="ample block text-2xl">{t.loi.campagne.titre}</span><span className="doux mt-1.5 block max-w-prose leading-snug">{t.loi.campagne.accroche}</span><span className="galet aube petit mt-4">{t.loi.campagne.liste.vers}</span></Link> : null}
           <h2 className="mt-10 text-2xl">{t.prep.rules}</h2>

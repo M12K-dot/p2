@@ -86,10 +86,11 @@ export function usePartie(initial: MatchView, back: string) {
       } catch { setNotice({ tone: "erreur", text: tp.networkError }); } finally { sending.current = false; }
     });
   };
+  const resume = useCallback(() => setOutcome(null), []);
   return {
     v, head: hold ? before.current : v, model, stage, hold, busy, behind, report, pending, notice, lost, counting, question, values, hints, outcome, draft, stamp, asking: !!question && (v.step === "answer" || !!outcome) && !busy,
     done: v.status === "FINISHED" && !behind && !busy && !outcome,
-    setDraft, setValues, setCounting, run, submit, poll, hint: () => setHints((h) => h + 1), resume: () => setOutcome(null),
+    setDraft, setValues, setCounting, run, submit, poll, hint: () => setHints((h) => h + 1), resume,
     choose: () => run(() => chooseAction(v.id, v.turn, draft)), leave: () => go(async () => { await leaveMatchAction(v.id).catch(() => null); router.push(back); }),
   };
 }

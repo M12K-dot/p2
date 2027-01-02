@@ -27,8 +27,8 @@ const REGARD = { 0: [0.0355, 0.041, 0.04], 1: [0.041, 0.036, 0.13], 3: [0.037, 0
 const HUMEUR = { franc: [0.071, 0.06, 7], ravi: [0.082, -0.04, 10], ferme: [0.068, 0.2, 5], doux: [0.074, -0.36, 4] } as const;
 const ENCRE: Matiere = { c: "#160b12", r: 0.55, p: "mat", u: 0 }, LEVRE: Matiere = { c: "#8c3f3a", r: 0.42, p: "mat", u: 0 }, NUIT: Matiere = { c: "#3a0d10", r: 0.6, p: "mat", u: 0 };
 /** Une pastille posée sur la peau, à `e` mètres d'elle : bord net, peu de triangles. */
-const pastille = (m: Maille, f: (q: number, r: number) => [number, number], e: number, mat: Matiere, n = 26, k = 3) => ajoute(m, plie(pan([0, 0, 0], [1, 0, 0], [0, 1, 0], n, k), (q) => { const [x, y] = f(-q.x * Math.PI * 2, 0.02 + q.y * 0.98); q.set(x, y, devant(x, y) + e); }, 1.4), mat);
-const trait = (m: Maille, f: (t: number) => [number, number], n: number, r: number, e: number, mat: Matiere) => ajoute(m, tuyau(Array.from({ length: n + 1 }, (_, i): V3 => { const [x, y] = f(i / n); return [x, y, devant(x, y) + e]; }), r, n, 6), mat);
+const pastille = (m: Maille, f: (q: number, r: number) => [number, number], e: number, mat: Matiere, n = 22, k = 2) => ajoute(m, plie(pan([0, 0, 0], [1, 0, 0], [0, 1, 0], n, k), (q) => { const [x, y] = f(-q.x * Math.PI * 2, 0.02 + q.y * 0.98); q.set(x, y, devant(x, y) + e); }, 1.4), mat);
+const trait = (m: Maille, f: (t: number) => [number, number], n: number, r: number, e: number, mat: Matiere) => ajoute(m, tuyau(Array.from({ length: n + 1 }, (_, i): V3 => { const [x, y] = f(i / n); return [x, y, devant(x, y) + e]; }), r, n, 5), mat);
 function visage(): Jeu {
   const t = vide(), tb = vide(); ajoute(t, taille(tete, [-0.19, -0.28, -0.2], [0.19, 0.2, 0.2], 0.0115, 1500), peau);
   // l'autre tête : joues plus pleines en bas, menton plus large, toujours un visage d'enfant

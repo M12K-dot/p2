@@ -110,8 +110,8 @@ export class Exorciste extends Personnage {
   private mine(dt: number) {
     if (!this.regard) return; this.clin -= dt; this.eclat += dt; if (this.clin < -0.11) this.clin = 2.2 + ((this.phase * 3.7 + this.eclat) % 2.6); const a = this.air, k = this.clin < 0 ? (a === "ravi" ? "rit" : "clin") : a === "ravi" ? ((this.eclat + this.phase) % 2.7 > 1.75 ? "rit" : "ravi") : a; this.regard.geometry = this.regards[k]!; this.bouche!.geometry = this.bouches[BOUCHE[a]]!;
   }
-  private heureux = false; /** Il garde son grand sourire, quelle que soit la posture. */
-  get gai() { return this.heureux; } set gai(v: boolean) { this.heureux = v; this.passe(this.posture); }
-  override passe(h: string) { super.passe(h); this.air = this.heureux ? "ravi" : AIRS[h] ?? "franc"; }
+  private joyeux = false; /** Il garde son grand sourire, quelle que soit la posture. */
+  get gai() { return this.joyeux; } set gai(v: boolean) { this.joyeux = v; this.passe(this.posture); }
+  override passe(h: string) { super.passe(h); this.air = this.joyeux ? "ravi" : AIRS[h] ?? "franc"; }
   override detruit() { super.detruit(); for (const g of Object.values(this.regards)) g.dispose(); this.mat.dispose(); this.bas.dispose(); (this.tache.material as ShaderMaterial).dispose(); }
 }

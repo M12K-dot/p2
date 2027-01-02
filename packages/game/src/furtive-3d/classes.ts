@@ -68,7 +68,7 @@ export class ClassesScene extends ClasseScene {
     if (this.ph === "fin") return this.gagne ? this.autour() : { p: V(-1.8 + Math.sin(this.t * 0.2) * 0.4, 1.9, 6.4), c: V(0.4, 1.2, -3), f: this.champ(1.5, 1.8, 6) };
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) return at === 1 ? { p: V(me.x + 1.9, 1.7, me.z + 2.1), c: V(me.x + 0.05, 0.95, Z[0] + 0.5), f: this.champ(0.9, 0.95, 2.6) } : { p: V(me.x + 0.75, 1.75, me.z + 1.9), c: V(0.1, 1.25, Z[1]), f: this.champ(1.5, 1.6, 5.6) };
     if (this.viseur) { const k = this.viseur.force; return { p: V(me.x + 0.5, 1.95 - k * 0.1, me.z + 2.9 - k * 0.3), c: V(0, at === 1 ? 1.1 : 1.35, at === 1 ? 0 : Z[1]), f: this.champ(1.9, 2.3, 7.5) * (1 - k * 0.06) }; }
-    return { p: V(0.25, L ? 2.5 : 2.75, L ? 8.1 : 8.3), c: V(0, L ? 1.75 : 1.55, -3), f: this.champ(2.25, L ? 2.35 : 2.9, 9.9) };
+    return { p: V(0.25, L ? 2.9 : 2.75, L ? 8.6 : 8.3), c: V(0, L ? 0.75 : 1.55, -3), f: this.champ(2.25, L ? 2.75 : 2.9, 9.9) };
   }
 
   // ───── chaque image ─────

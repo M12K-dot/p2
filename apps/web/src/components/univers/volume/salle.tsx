@@ -12,13 +12,13 @@ export type PropsSalle<M> = {
   /** Ce qu'on écrit par-dessus l'image ; une chaîne vide : rien. */ dire: (a: Annonce) => string; sound: (n: string) => void; /** Bruits du geste : quand il commence. */ sonGeste?: string;
   onVise: (at: number) => void; /** Le geste est allé au bout : on joue ce point. */ onJoue: (at: number, de: number | null) => void; /** Un point simplement touché : le choisir, ou le jouer s'il l'était déjà. */ onTouche: (at: number) => void; onRepli: () => void; /** Le viseur de l'univers, dans un carré de 100 ; sinon quatre mâchoires. */ viseur?: ReactNode;
 };
-type Props<M> = PropsSalle<M> & { phase: Phase; bas: number; droite: number; can: boolean; onPret: () => void; onProgres: (k: number) => void; children?: ReactNode; ref?: Ref<SalleRef> };
+type Props<M> = PropsSalle<M> & { phase: Phase; bas: number; droite: number; /** Part de l'écran que les commandes couvrent pendant le choix. */ panneau?: number; largeur?: number; can: boolean; onPret: () => void; onProgres: (k: number) => void; children?: ReactNode; ref?: Ref<SalleRef> };
 
 const MACHOIRES = <><circle cx="50" cy="50" r="31" fill="none" stroke="var(--v-encre)" strokeWidth="5" opacity="0.5" /><circle className="jauge" cx="50" cy="50" r="31" fill="none" stroke="var(--v-accent)" strokeWidth="3.500" pathLength={100} transform="rotate(-90 50 50)" /><g className="mors" fill="var(--v-clair)">{[0, 90, 180, 270].map((a) => <path key={a} d="M46.500 3H53.500L52 20H48Z" transform={`rotate(${a} 50 50)`} />)}</g><circle cx="50" cy="50" r="2.600" fill="var(--v-vif)" /></>;
 /** La scène en volume, ses points à toucher et le geste du mode. Commune à tous les univers. */
 export function Salle<M>(p: Props<M>) {
   const box = useRef<HTMLDivElement>(null), dits = useRef<HTMLDivElement>(null), vis = useRef<HTMLDivElement>(null), boutons = useRef<(HTMLButtonElement | null)[]>([]), h = useRef<Volume<M> | null>(null), live = useRef(p), pret = useRef<Promise<void>>(Promise.resolve()), places = useRef<Place[]>([]), geste = useRef<{ id: number; g: Geste; raf: number } | null>(null);
-  useEffect(() => { live.current = p; const s = h.current; if (!s) return; if (!p.hold) s.set(p.model); s.phase(p.phase); s.cadre(p.bas, p.droite); });
+  useEffect(() => { live.current = p; const s = h.current; if (!s) return; if (!p.hold) s.set(p.model); s.phase(p.phase); s.cadre(p.bas, p.droite, p.panneau, p.largeur); });
   useEffect(() => {
     const el = box.current!; let parti = false, taille: ResizeObserver | null = null;
     const image = (l: Place[]) => { places.current = l; l.forEach((q, i) => { const b = boutons.current[i]; if (!b) return; b.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`; b.style.setProperty("--r", `${q.r.toFixed(1)}px`); const vu = q.vu && live.current.phase === "choix" ? "oui" : "non"; if (b.dataset.vu !== vu) b.dataset.vu = vu; }); };
@@ -26,7 +26,7 @@ export function Salle<M>(p: Props<M>) {
     const repli = () => { if (!parti) live.current.onRepli(); };
     pret.current = live.current.monte(el, live.current.model, { reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches, sound: (n) => live.current.sound(n), onImage: image, annonce, onRepli: repli, niveau: live.current.niveau, progres: (k) => { if (!parti) live.current.onProgres(k); } }).then((x) => {
       if (parti) { x.destroy(); return; }
-      h.current = x; if (!live.current.hold) x.set(live.current.model); x.phase(live.current.phase); x.cadre(live.current.bas, live.current.droite);
+      h.current = x; if (!live.current.hold) x.set(live.current.model); x.phase(live.current.phase); x.cadre(live.current.bas, live.current.droite, live.current.panneau, live.current.largeur);
       taille = new ResizeObserver(() => { if (!parti && el.clientWidth > 40 && el.clientHeight > 40) x.resize(el.clientWidth, el.clientHeight); }); taille.observe(el); live.current.onPret();
     }).catch((e) => { console.error(e); repli(); });
     return () => { parti = true; taille?.disconnect(); h.current?.destroy(); h.current = null; };

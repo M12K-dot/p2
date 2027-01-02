@@ -71,7 +71,7 @@ export class MissionScene extends ClasseScene {
     return [...this.voiles.map((_, i) => { const [x, y] = salle(i); return this.placeDe(V(x, y + 1.2, -0.4), 1.05, w.exits.includes(i) || i === w.at); }), a && !this.viseur ? this.placeDe(a.g.position.clone().add(V(0, 1, 0)), 0.4, true, true) : { x: 0, y: 0, r: 0, vu: false }];
   }
   protected override choisi(pick: unknown) { const p = pick as { to?: number; accuse?: number } | null; return p?.to ?? p?.accuse ?? null; }
-  private cadre2(r: number, zoom: number): Camera { const [x, y] = salle(r), L = this.large, l = L ? 3.2 : 2.75, d = 11.5, cx = MathUtils.clamp(x * 0.9, -1.65, 1.65), cy = MathUtils.clamp(y + 1.35, 2.6, 6.7); return { p: V(cx * 0.8 + 0.5, cy + 0.9, d), c: V(cx, cy, -0.6), f: this.champ(l / zoom, (L ? 3.35 : 3.6) / zoom, d, 12) }; }
+  private cadre2(r: number, zoom: number): Camera { const [x, y] = salle(r), L = this.large, l = L ? 3.2 : 2.75, d = 11.5, cx = MathUtils.clamp(x * 0.9, -1.65, 1.65), cy = MathUtils.clamp(y + 1.35, 2.6, 6.7) - (L ? 0.6 : 0); return { p: V(cx * 0.8 + 0.5, cy + 0.9, d), c: V(cx, cy, -0.6), f: this.champ(l / zoom, (L ? 4.1 : 3.6) / zoom, d, 12) }; }
   protected vueDe(): Camera {
     const L = this.large, at = this.w.at ?? 4, v = this.accroche; if (this.ph === "fin") return this.gagne ? this.autour(TABLE.clone(), 1) : { p: V(Math.sin(this.t * 0.16) * 1.2, 4.6, 17), c: V(0, 3.9, 0), f: this.champ(4.3, 4.6, 17) };
     if (this.conseil) { const s = v === null ? null : this.sieges.get(v); return { p: V(0.45, 2.75, TABLE.z + (L ? 4.4 : 5.1)), c: V(s ? s.x * 0.28 : 0, 1.12, TABLE.z - 0.7), f: this.champ(2.3, L ? 1.5 : 2, L ? 5 : 5.7) }; }

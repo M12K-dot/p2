@@ -33,5 +33,5 @@ export async function monte<M extends Modele, S extends string, D extends string
   const boucle = (t: number) => { if (fini) return; id = requestAnimationFrame(boucle); const ms = t - avant; avant = t; if (document.hidden) return; s.avance(ms / 1000); const n = vigie?.image(ms); if (n === "repli") { arrete(); o.onRepli(); } else if (n) { niveau = n; canvas.dataset.niveau = n; r.regle(REGLAGES[n]); } };
   const arrete = () => { if (fini) return; fini = true; cancelAnimationFrame(id); s.detruit(); for (const p of Object.values(packs)) for (const g of Object.values(p.geo)) g.dispose(); canvas.remove(); };
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!fini) { fini = true; cancelAnimationFrame(id); canvas.remove(); o.onRepli(); } }); id = requestAnimationFrame(boucle);
-  return { set: (x) => s.set(x), play: (e, n) => s.play(e, n), resize: (w, h) => s.resize(w, h), destroy: arrete, phase: (p) => s.phase(p), vise: (v) => s.vise(v), cadre: (b, d) => s.cadre(b, d), entree: () => s.entree(), niveau: () => niveau };
+  return { set: (x) => s.set(x), play: (e, n) => s.play(e, n), resize: (w, h) => s.resize(w, h), destroy: arrete, phase: (p) => s.phase(p), vise: (v) => s.vise(v), cadre: (b, d, p, l) => s.cadre(b, d, p, l), entree: () => s.entree(), niveau: () => niveau };
 }

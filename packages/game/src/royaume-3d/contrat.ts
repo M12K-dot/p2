@@ -42,7 +42,7 @@ export class ContratScene extends CourScene {
     this.pese(w.pts[w.moi] ?? 0, 0); this.pese(w.lui === null ? 0 : w.pts[w.lui] ?? 0, 1);
     for (const x of [...this.traits, ...this.cires, ...this.lignes]) x.visible = false; w.clauses.forEach((x, k) => this.ecrit(k, x.de, x.rayee)); const signe = w.phase === "duel"; this.grand.forEach((x, k) => { x.visible = signe && (k === 0 || w.lui !== null); x.position.copy(k ? BAS : EN_BAS); x.scale.setScalar(1.45); });
     this.feuillets.forEach((x, k) => { x.visible = !fin && (w.phase === "proposer" ? k < w.offres.length : w.phase === "signer" && k < 2); x.position.copy(surTable(k, this.n)); x.scale.setScalar(w.phase === "signer" ? 1.25 : 1.12); x.rotation.set(0, ((k * 37) % 5) * 0.03 - 0.06, 0); }); this.registres.forEach((x, k) => { x.visible = !fin && w.phase === "duel"; x.position.copy(surTable(k, 3)); x.scale.setScalar(1.08); x.rotation.set(0, 0, 0); });
-    this.sceau.visible = !fin; this.plume.visible = !fin && w.phase === "signer" && w.ratures > 0; this.sceau.scale.setScalar(1.15); this.bureau.visible = !fin;
+    this.sceau.visible = !fin || this.gagne; this.plume.visible = !fin && w.phase === "signer" && w.ratures > 0; this.sceau.scale.setScalar(1.15); this.bureau.visible = !fin || this.gagne;
   }
   /** Une ligne du contrat, avec son cachet, et son trait rouge si elle est rayée. */
   private ecrit(k: number, de: 0 | 1, rayee: boolean) { const p = LIGNE[k]; if (!p) return; const l = this.lignes[de]!, c = this.cires[de]!, t = this.traits[k]!; l.visible = c.visible = true; l.position.copy(p); l.rotation.set(0, 0, k ? 0.012 : -0.014); l.scale.setScalar(1); c.position.copy(p).add(V(0.56, -0.02, 0.03)); c.scale.setScalar(1); t.visible = rayee; t.position.copy(p).add(V(0, 0, 0.05)); t.scale.setScalar(1); }
@@ -63,7 +63,7 @@ export class ContratScene extends CourScene {
 
   // ───── caméra : de face, du bureau au parchemin ─────
   protected vueDe(): Camera {
-    const L = this.large, k = this.viseur?.force ?? 0; if (this.ph === "fin") { const q = Math.sin(this.t * 0.24) * 0.4; return L ? { p: V(q, 1.7, 6.6), c: V(0, 1.55, 0), f: this.champ(2.5, 1.75, 6.2) } : { p: V(q * 0.7, 1.7, 6.5), c: V(0, 1.6, 0), f: this.champ(1.2, 2.05, 6.1) }; }
+    const L = this.large, k = this.viseur?.force ?? 0; if (this.ph === "fin") { const q = Math.sin(this.t * 0.24) * 0.4; if (this.gagne) return L ? { p: V(q - 0.3, 1.5, 7.4), c: V(-0.3, 1.75, 0), f: this.champ(2.9, 2.05, 6.6) } : { p: V(q * 0.7, 1.35, 7), c: V(0, 1.62, 0), f: this.champ(1.4, 2.05, 6.2) }; return L ? { p: V(q, 1.7, 6.6), c: V(0, 1.55, 0), f: this.champ(2.5, 1.75, 6.2) } : { p: V(q * 0.7, 1.7, 6.5), c: V(0, 1.6, 0), f: this.champ(1.2, 2.05, 6.1) }; }
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) return L ? { p: V(0.4, 2.1, 5.6), c: V(0.1, 1.85, -0.8), f: this.champ(1.9, 1.75, 5.9) } : { p: V(0.15, 2.2, 6.0), c: V(0, 2.1, -0.8), f: this.champ(1.35, 2.2, 6.6, 30, 66) };
     return L ? { p: V(-0.62, 2.75 - k * 0.12, 7.0 - k * 0.45), c: V(-0.62, 2.02, -0.4), f: this.champ(3.1, 2.42, 7.3, 24, 58) } : { p: V(0, 2.9 - k * 0.12, 6.9 - k * 0.45), c: V(0, 1.78, -0.4), f: this.champ(1.42, 2.9, 7.3, 30, 66) };
   }
@@ -79,7 +79,7 @@ export class ContratScene extends CourScene {
       if (this.plume.visible) { const r = plume ? this.lieu_(4).add(V(0.1 * Math.sin(t * 9) * this.presse, 0.3 * (1 - this.presse), 0.04)) : surTable(1, 2).add(V(0.18, 0.02, -0.06)); this.plume.position.lerp(r, e(13)); this.plume.rotation.set(0, 0, plume ? 0.1 * Math.sin(t * 9) * this.presse : -0.5); }
       const l = w.phase === "duel" ? this.registres : this.feuillets; l.forEach((x, k) => { const moi = w.phase === "signer" ? at === k + 3 : at === k, o = (w.phase === "duel" ? 1.08 : w.phase === "signer" ? 1.25 : 1.12) * (moi ? 1.07 : 1); x.scale.setScalar(x.scale.x + (o - x.scale.x) * e(9)); });
     }
-    const but = this.regard ?? (at !== null && this.ph === "choix" ? this.cible : V(Math.sin(t * 0.4) * 1.2, 1.5, 6)); for (const [i, x] of this.gens) x.vise.lerp(this.ph === "fin" ? V(x.g.position.x * 0.4 + this.cur.p.x * 0.6, 1.4, 8) : i === this.m.me || this.regard ? but : V(-0.5 + Math.sin(t * 0.33) * 0.8, 1.3, 2.5), e(6)); this.bougeGens(dt, t); this.bougeFete(dt, t);
+    const but = this.regard ?? (at !== null && this.ph === "choix" ? this.cible : V(Math.sin(t * 0.4) * 1.2, 1.5, 6)); for (const [i, x] of this.gens) x.vise.lerp(this.ph === "fin" ? V(x.g.position.x * 0.4 + this.cur.p.x * 0.6, 1.4, 8) : i === this.m.me || this.regard ? but : V(-0.5 + Math.sin(t * 0.33) * 0.8, 1.3, 2.5), e(6)); this.bougeGens(dt, t); this.bougeFete(dt, t); const moi = this.gens.get(w.moi); if (moi?.posture === "triomphe") { const h = moi.mains[1]; h.updateWorldMatrix(true, false); h.getWorldPosition(this.sceau.position); this.sceau.position.y -= 0.03; this.sceau.rotation.set(0.05, t * 0.5, -0.1 + moi.bassin.rotation.z); this.sceau.scale.setScalar(1.25); }
   }
 
   // ───── récit ─────
@@ -124,8 +124,8 @@ export class ContratScene extends CourScene {
   }
   private juge(w: Vue) { const me = this.m.me, x = w.pts[w.moi] ?? 0, y = w.lui === null ? 0 : w.pts[w.lui] ?? 0; this.gagne = me !== null && x > 0 && (w.lui === null || x > y); this.perdu = !this.gagne; }
   private async finale(w: Vue) {
-    this.juge(w); this.conduit(); this.regard = null; const x = w.pts[w.moi] ?? 0, y = w.lui === null ? 0 : w.pts[w.lui] ?? 0, a = this.gens.get(w.moi), b = w.lui === null ? undefined : this.gens.get(w.lui); for (const q of [...this.feuillets, ...this.registres, this.sceau, this.plume, this.bureau]) q.visible = false; this.ph = "fin"; const vue = this.vueDe(); this.ph = "recit";
-    if (this.gagne && a) { this.o.sound("victoire"); if (!this.o.reduced) { a.passe("bravo"); void a.va(V(0, 0, 0.5), 2.2).then(() => a.face(V(0, 0, 9))); } else a.place(V(0, 0, 0.5), 0); void this.confettis(PAPIERS, V(0, 0, 0), 2.6); await this.va(vue, 850); await this.fete([V(0.82, 0, 0.3)]); }
+    this.juge(w); this.conduit(); this.regard = null; const x = w.pts[w.moi] ?? 0, y = w.lui === null ? 0 : w.pts[w.lui] ?? 0, a = this.gens.get(w.moi), b = w.lui === null ? undefined : this.gens.get(w.lui); for (const q of [...this.feuillets, ...this.registres, this.plume]) q.visible = false; this.sceau.visible = this.bureau.visible = this.gagne; this.ph = "fin"; const vue = this.vueDe(); this.ph = "recit";
+    if (this.gagne && a) { this.o.sound("victoire"); void this.va(vue, 1100); if (!this.o.reduced) { a.passe("bravo"); await a.va(V(-0.15, 0, 0.72), 2.6); a.face(V(0, 0, 9), true); const de = a.g.position.clone(), f = lance(de, V(0, BUREAU, TABLE.z), 1.1); a.passe("rebond"); this.o.sound("saut"); await this.an.joue(420, (q) => { f(q, a.g.position); }, droit); this.o.sound("pose"); this.secoue(0.3); this.onde(V(0, BUREAU + 0.03, TABLE.z), T.or, 3, 0.5); } a.place(V(0, BUREAU, TABLE.z), 0); void this.confettis(PAPIERS, V(0, 0.5, 0.6), 2.6); await this.fete([V(1.02, 0, 0.75)], 1500, { couronne: false, moi: "triomphe", sol: 0 }); }
     else { this.o.sound("defaite"); a?.place(V(b ? -0.5 : 0, 0, 0.5), b ? 0.25 : 0); b?.place(V(0.42, 0, 0.45), b ? -0.1 : 0); this.tous("salut", "calme"); if (b && y > x) { b.passe(b.fete); b.humeur = "joie"; } await this.va(vue, 850); await this.an.attend(900, true); } this.ph = "fin";
   }
 }

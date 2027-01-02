@@ -10,7 +10,7 @@ const aplati = (f: Champ, kx: number, ky: number, kz: number): Champ => (x, y, z
 
 // ───── tête : une boule un peu large, des joues, un petit nez rond ; centre du crâne à l'origine ─────
 const crane: Champ = S.union(0.07, S.boule([0, 0.02, -0.006], [0.186, 0.184, 0.18]), S.miroir(S.boule([0.07, -0.062, 0.052], 0.102)), S.boule([0, -0.11, 0.07], 0.062));
-const nez: Champ = S.boule([0, -0.032, 0.182], [0.023, 0.018, 0.02]);
+const nez: Champ = S.boule([0, -0.032, 0.184], [0.027, 0.02, 0.023]);
 const tete: Champ = S.union(0.016, crane, nez, S.miroir(S.boule([0.188, -0.022, -0.004], [0.022, 0.04, 0.032])), S.cone([0, -0.1, -0.02], [0, -0.25, -0.02], 0.062, 0.066));
 const sur = (f: Champ, e: number): Champ => (x, y, z) => (z < 0.03 ? 1 : Math.max(crane(x, y, z) - e, f(x, y, z)));
 /** Ovale penché de chaque côté du visage, à `cx`, `cy`. */
@@ -27,13 +27,13 @@ function visage(): Jeu {
   const SOURCIL: Matiere = { c: "#1d0e12", r: 0.7, p: "mat", u: 0 }, LEVRE: Matiere = { c: "#8c3a34", r: 0.5, p: "mat", u: 0 }, BOUCHE: [V3, V3] = [[-0.08, -0.15, 0.08], [0.08, -0.045, 0.21]], SOUR: [V3, V3] = [[-0.13, 0.04, 0.05], [0.13, 0.14, 0.2]];
   const humeur = (nom: string, sourcil: Champ, bouche: (m: Maille) => void) => { const m = vide(); couche(m, sourcil, 0.008, 0.0048, 160, SOURCIL, SOUR); bouche(m); j[nom] = { m, avec: [] }; };
   const ligne = (l: number, y0: number, c: number, ep: number): Champ => (x, y) => Math.max(Math.abs(x) - l, Math.abs(y - y0 - c * x * x) - ep * (1 - 0.4 * (x / l) ** 2));
-  humeur("h-calme", arc(0.068, 0.082, 0.032, 0.0062, 5, 0.08), (m) => { couche(m, ligne(0.032, -0.088, 7, 0.0046), 0.004, 0.0042, 130, encre, BOUCHE); couche(m, ligne(0.021, -0.0975, 5, 0.0052), 0.0058, 0.0042, 90, LEVRE, BOUCHE); });
+  humeur("h-calme", arc(0.068, 0.082, 0.032, 0.0062, 5, 0.08), (m) => { couche(m, ligne(0.034, -0.088, 7, 0.0056), 0.0045, 0.0042, 130, encre, BOUCHE); couche(m, ligne(0.021, -0.0975, 5, 0.0052), 0.0058, 0.0042, 90, LEVRE, BOUCHE); });
   const rire: Champ = (x, y) => Math.max((Math.hypot(x / 0.05, (y + 0.073) / 0.046) - 1) * 0.046, y + 0.0765 - x * x * 5);
   humeur("h-joie", arc(0.068, 0.097, 0.034, 0.0062, 9, 0.02), (m) => { couche(m, rire, 0.0036, 0.0044, 200, { c: "#4d1218", r: 0.6, p: "mat", u: 0 }, BOUCHE); couche(m, (x, y, z) => Math.max(rire(x, y, z) + 0.003, -(y + 0.09 - x * x * 5)), 0.0058, 0.004, 90, { c: "#fbf3e6", r: 0.3, p: "mat", u: 0 }, BOUCHE); couche(m, (x, y, z) => Math.max(rire(x, y, z) + 0.004, (Math.hypot(x / 0.028, (y + 0.118) / 0.017) - 1) * 0.017), 0.0054, 0.004, 70, { c: "#d8596a", r: 0.5, p: "mat", u: 0 }, BOUCHE); });
   humeur("h-oh", arc(0.066, 0.108, 0.032, 0.006, 10, 0.1), (m) => { couche(m, (x, y) => (Math.hypot(x / 0.019, (y + 0.1) / 0.023) - 1) * 0.019, 0.0042, 0.004, 120, { c: "#4d1218", r: 0.6, p: "mat", u: 0 }, BOUCHE); });
   humeur("h-moue", arc(0.066, 0.088, 0.032, 0.0062, 3, -0.38), (m) => { couche(m, (x, y) => Math.max(Math.abs(x) - 0.026, Math.abs(y + 0.1 + 5 * x * x - 0.003 * Math.sin(x * 150)) - 0.0046), 0.004, 0.0042, 110, encre, BOUCHE); });
   const marque = (k: number, mt: Matiere, ...f: [Champ, number, number][]) => { const m = vide(); for (const [q, e, pas] of f) couche(m, q, e, pas, 120, mt, [[-0.17, -0.12, 0.03], [0.17, 0.05, 0.21]]); j[`marque-${k}`] = { m, avec: [] }; };
-  marque(1, { c: "#c04a3e", r: 0.6, p: "mat", u: 0 }, [ovale(0.116, -0.052, 0.025, 0.018), 0.0025, 0.0056]); marque(2, { c: "#3b190e", r: 0.7, p: "mat", u: 0 }, ...[[0.1, -0.046], [0.12, -0.056], [0.108, -0.068]].map(([a, b]): [Champ, number, number] => [(x, y) => Math.hypot(Math.abs(x) - a!, y - b!) - 0.0055, 0.003, 0.0034]));
+  marque(1, { c: "#c97d62", r: 0.6, p: "mat", u: 0 }, [ovale(0.116, -0.052, 0.025, 0.018), 0.0025, 0.0056]); marque(2, { c: "#3b190e", r: 0.7, p: "mat", u: 0 }, ...[[0.1, -0.046], [0.12, -0.056], [0.108, -0.068]].map(([a, b]): [Champ, number, number] => [(x, y) => Math.hypot(Math.abs(x) - a!, y - b!) - 0.0055, 0.003, 0.0034]));
   marque(3, { c: R.citron, r: 0.3, p: "email", u: 0 }, [(x, y) => { const a = Math.atan2(y + 0.055, x - 0.112), r = Math.hypot(x - 0.112, y + 0.055); return r - 0.0165 * (0.62 + 0.38 * Math.cos(a * 5 - Math.PI / 2)); }, 0.004, 0.0038]); marque(4, { c: R.menthe, r: 0.4, p: "email", u: 0 }, [(x, y) => Math.max(Math.abs(Math.abs(x) - 0.116) - 0.021, Math.min(Math.abs(y + 0.044) - 0.0042, Math.abs(y + 0.06) - 0.0042)), 0.003, 0.0044]);
   return j;
 }

@@ -20,7 +20,7 @@ import "./theme.css";
 
 type Props = { g: Partie; image: ImageVoulue; onLeave: () => void; onRepli: () => void; /** La question et sa correction. */ sheet: ReactNode | null; alert: ReactNode; signals: ReactNode; finish: ReactNode };
 const monte = (el: HTMLElement, m: RegleModel, o: Options3D): Promise<Volume<RegleModel>> => import("@p2/game/src/royaume-3d").then((x) => x.monteRoyaume(el, m, o as never));
-const pareil = (x: Draft, y: Draft) => !!x && !!y && JSON.stringify(x) === JSON.stringify(y);
+const cle = (x: NonNullable<Draft>) => JSON.stringify(Object.entries(x).filter(([, v]) => v !== undefined).sort(([a], [b]) => (a < b ? -1 : 1))), pareil = (x: Draft, y: Draft) => !!x && !!y && cle(x) === cle(y);
 /** Plusieurs manches arrivent d'un coup quand les autres finissent sans nous : notre coup, puis la dernière. */
 const resume = (l: RegleEvent[][], me: number | null) => { const fin = l.at(-1) ?? [], mien = l.findLast((e) => e.some((x) => x.s === me)); return !mien || mien === fin ? fin : [...mien.filter((x) => x.s === me), ...fin]; };
 

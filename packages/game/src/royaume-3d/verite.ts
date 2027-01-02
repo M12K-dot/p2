@@ -80,7 +80,7 @@ export class VeriteScene extends CourScene {
   protected vueDe(): Camera {
     const L = this.large, at = this.accroche, s = at === null ? 0 : cote(at);
     if (this.ph === "question" || (this.ph === "attente" && this.basV > 0.2)) return L ? { p: V(-s * 0.3, 1.5, 0.95), c: V(s * 0.95, 1.22, -2.9), f: this.champ(1.5, 1.35, 3.95) } : { p: V(-s * 0.25, 1.62, 0.9), c: V(s * 0.72, 1.12, -2.9), f: this.champ(0.98, 2.35, 3.8, 30, 66) };
-    if (this.ph === "fin") { const q = Math.sin(this.t * 0.24) * 0.4; return this.perdu ? { p: V(0.3 + q, 2.5, 4.9), c: V(0, 1.5, -3), f: this.champ(2.1, 2.2, 7.9) } : L ? { p: V(0.3 + q, 1.35, 1.95), c: V(0, 1.42, -2), f: this.champ(2.0, 1.4, 3.95) } : { p: V(0.15 + q, 1.35, 1.9), c: V(0, 1.45, -2), f: this.champ(1.3, 1.5, 3.9) }; }
+    if (this.ph === "fin") { const q = Math.sin(this.t * 0.24) * 0.4; return this.perdu ? { p: V(0.3 + q, 2.5, 4.9), c: V(0, 1.5, -3), f: this.champ(2.1, 2.2, 7.9) } : L ? { p: V(0.3 + q, 1.5, 2.3), c: V(0, 1.55, -2.6), f: this.champ(2.2, 1.65, 4.9) } : { p: V(0.1 + q, 1.45, 2.3), c: V(0, 1.6, -2.6), f: this.champ(1.62, 1.95, 4.9) }; }
     const k = this.viseur ? this.viseur.force : 0, v: Camera = L ? { p: V(s * k * 0.25, 2.1, 5.4 - k * 0.5), c: V(s * k * 0.25, 1.98, -3), f: this.champ(3.1, 2.55, 8.4 - k * 0.5) } : { p: V(s * k * 0.25, 2.3, 5.6 - k * 0.5), c: V(s * k * 0.3, 1.72, -3), f: this.champ(2.14, 2.6, 8.6, 30, 64) }; return L ? this.decale(v) : v;
   }
 
@@ -154,7 +154,7 @@ export class VeriteScene extends CourScene {
   }
   /** La dernière porte donnait sur le jardin : les deux s'ouvrent, et la cour fait la fête devant. */
   private async sortie() {
-    this.fete_ = true; for (const k of K) { this.montre(k, "ciel"); this.but[k] = 1.45; } this.o.sound("victoire"); this.cachet.visible = this.colonne.visible = this.sceau.visible = false; this.regard = null; const a = this.moi; if (a) { await a.va(V(0, 0, -1.35), 2.6); a.face(V(0, 0, 5), true); } void this.confettis(PAPIERS, V(0, 0, -1.2), 3.2); const ok = this.fete([V(-0.72, 0, -1.6), V(0.72, 0, -1.6), V(-1.4, 0, -2.0), V(1.4, 0, -2.0), V(2.0, 0, -1.5)]); await this.va(this.vueFin(), 1000); await ok; this.ph = "fin";
+    this.fete_ = true; for (const k of K) { this.montre(k, "ciel"); this.but[k] = 1.45; } this.o.sound("victoire"); this.cachet.visible = this.colonne.visible = this.sceau.visible = false; this.regard = null; const a = this.moi; if (a) { a.passe("bravo"); await a.va(V(0, 0, -1.55), 2.8); a.face(V(0, 0, 5), true); } void this.confettis(PAPIERS, V(0, 0, -1.2), 3.2); const ok = this.fete([V(-PORTE.x, 0, PORTE.mur + 0.1), V(PORTE.x, 0, PORTE.mur + 0.1), V(-1.75, 0, -1.9), V(1.75, 0, -1.9), V(2.4, 0, -1.5)], 1500, { couronne: false, moi: "signe", eux: "signe" }); await this.va(this.vueFin(), 1000); await ok; this.ph = "fin";
   }
   private async defaite() {
     this.perdu = true; this.fete_ = false; this.o.sound("defaite"); this.cachet.visible = this.colonne.visible = this.sceau.visible = false; this.feu.forEach((f) => { f.b = 0; }); const l = [...this.gens.values()].filter((a) => a.g.visible), me = this.moi; await Promise.all(l.map((a, i) => { const [x, z] = a === me ? [0, -1.5] : RANG[i % RANG.length]!; return a.va(V(x, 0, z), 2.2).then(() => a.face(V(x * 0.7, 0, 5))); })); this.tous("salut", "calme"); await this.va(this.vueFin(), 1000); await this.an.attend(600, true); this.ph = "fin";

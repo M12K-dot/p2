@@ -5,6 +5,7 @@ import { ajoute, boite, boule, bruit, pan, plaque, plie, pose, rond, tore, tour,
 import type { Jeu } from "../paquet";
 import { BOIS, BOISV, CLAIR, CORDE, CUIVRE, ECORCE, FER, LAQUE, MOUSSE, PIERRE, PIERRE2, TUILE, anneau, colonne, etendard, feu, lanterne, rocher, sol, tissu, toit } from "./decors";
 import { signe, type LieuCuit } from "./lieux-1";
+import { coupoleLoin } from "./pierre";
 import { IVOIRE, OR, ORMAT } from "./sceaux";
 
 const H = Math.PI / 2, pieces = (s: Maille, o: Maille, m?: Maille): Jeu => ({ sol: { m: s }, objets: { m: o }, ...(m ? { murs: { m } } : {}) }), W: Matiere = { c: "#ffffff", e: 0.5, p: "lueur", u: 0 };
@@ -79,7 +80,7 @@ export function toits(): LieuCuit {
   // les pentes de tuiles qui partent de part et d'autre, rangée par rangée
   const pente = (x0: number, z0: number, l: number, p: number, sens: number) => { for (let j = 0; j < 9; j++) for (let i = 0; i < Math.round(l / 0.5); i++) ajoute(o, tour([[0.25, -0.34], [0.27, 0.34]], 6, 0), (i + j) % 7 ? TUILE : { ...TUILE, c: "#245c58" }, pose([x0 + sens * j * 0.52, -0.5 - j * p, z0 + i * 0.5], [0, 0, sens * (-H - 0.55)], [1, 1, 0.9])); }; pente(-4.9, -4.5, 8, 0.36, -1); pente(4.9, -4.5, 8, 0.36, 1);
   // les toits du quartier, en contrebas, et la flèche du temple
-  for (let i = 0; i < 13; i++) { const a = -H + (i - 6) * 0.24, R = 10 + (i % 3) * 3.2, x = Math.cos(a) * R, z = Math.sin(a) * R, r = 1.5 + h1(i) * 0.9, y = -4.2 + h1(i + 20) * 1.7; toit(o, [x, y + 1.4, z], r, r * 0.85, 4, TUILE, 0.4 + i); ajoute(o, boite(r * 1.1, 3, r * 1.1, 0, 0), ROUGE, pose([x, y, z], [0, 0.4 + i - Math.PI / 4, 0])); for (let q = 0; q < 2; q++) ajoute(o, boite(0.26, 0.36, 0.05, 0, 0), feu("#ffb35c", 0.6), pose([x + (q - 0.5) * r * 0.7, y + 0.95, z + r * 0.8])); }
+  for (let i = 0; i < 13; i++) { const a = -H + (i - 6) * 0.24, R = 10 + (i % 3) * 3.2, x = Math.cos(a) * R, z = Math.sin(a) * R, r = 1.5 + h1(i) * 0.9, y = -4.2 + h1(i + 20) * 1.7; coupoleLoin(o, [x, y + 1.4, z], r * 0.95, r * 0.9, TUILE); ajoute(o, boite(r * 1.1, 3, r * 1.1, 0, 0), ROUGE, pose([x, y, z], [0, 0.4 + i - Math.PI / 4, 0])); for (let q = 0; q < 2; q++) ajoute(o, boite(0.26, 0.36, 0.05, 0, 0), feu("#ffb35c", 0.6), pose([x + (q - 0.5) * r * 0.7, y + 0.95, z + r * 0.8])); }
   for (let i = 0; i < 4; i++) { toit(o, [0.4, -2.8 + i * 1.5, -12.5], 2.3 - i * 0.42, 0.9, 8, TUILE, 0); ajoute(o, rond(1.25 - i * 0.24, 1.2, 14, 0), LAQUE, pose([0.4, -3.2 + i * 1.5, -12.5])); ajoute(o, boite(0.3, 0.5, 0.1, 0, 0), feu("#ffc27a", 0.7), pose([0.4, -3.2 + i * 1.5, -11.3 + i * 0.22])); }
   return { jeu: pieces(s, o), lampe: { p: [-3.4, 8.2, 6.4], vers: [0, 0.9, 0.6], c: [0.86, 0.78, 1], force: 135, angle: 0.5, doux: 0.8 }, lampes: [spot([0, 9, -16], [0, 0, 0], [0.62, 0.44, 0.95], 520, 0.5, 0.5), spot([0, 12, 3], [0, 0, 0], [0.42, 0.38, 0.62], 90, 1, 0.8), ...[-1, 1].map((k) => ampoule([k * 3.9, 1.5, -2.1], [1, 0.58, 0.26], 12)), ampoule([0.4, 0.5, -10.6], [1, 0.6, 0.3], 30)], peintes: { sol: "#2c2430" } };
 }

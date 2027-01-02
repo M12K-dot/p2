@@ -1,33 +1,26 @@
-/** Ce que les lieux de l'Académie ont en commun : pierre noire, or gravé, bois sombre, tuiles vernies, lanternes, et le grand fromager. Chaque fonction ajoute à une maille. */
+/** Ce que les lieux de l'Académie ont en commun : pierre noire, or gravé, bois sombre, coupoles, lampes de verre, et le grand fromager. Chaque fonction ajoute à une maille. */
 import { ajoute, boite, boule, bruit, pan, plie, pose, rond, tore, tour, tuyau, type Maille, type Matiere, type V3 } from "../maille";
+import { coupole, ecorce, feuille, lampe, NUE, voile } from "./pierre";
 import { OR, ORMAT } from "./sceaux";
 
-export const PIERRE: Matiere = { c: "#18292b", r: 0.62, p: "mat", u: 0.3 }, PIERRE2: Matiere = { c: "#24393a", r: 0.55, p: "mat", u: 0.3 }, NOIRE: Matiere = { c: "#0c1517", r: 0.3, p: "mat", u: 0 }, BOIS: Matiere = { c: "#4a2a1b", r: 0.6, p: "boisX", u: 0.5 }, BOISV: Matiere = { ...BOIS, p: "boisY" }, BOISZ: Matiere = { ...BOIS, p: "boisZ" }, CLAIR: Matiere = { c: "#8a5a34", r: 0.55, p: "boisX", u: 0.5 }, TUILE: Matiere = { c: "#1d4a4a", r: 0.28, p: "email", u: 0.5 }, LAQUE: Matiere = { c: "#7a1f22", r: 0.3, p: "email", u: 0.5 }, ECORCE: Matiere = { c: "#40342a", r: 0.85, p: "boisY", u: 0.2 }, CORDE: Matiere = { c: "#a88654", r: 0.85, p: "tissu", u: 0 }, MOUSSE: Matiere = { c: "#2c4a2c", r: 0.95, p: "mat", u: 0 }, FEUILLE: Matiere = { c: "#163a30", r: 0.8, p: "mat", u: 0 }, CUIVRE: Matiere = { c: "#a8683a", r: 0.34, m: 1, p: "acier", u: 0.7 }, FER: Matiere = { c: "#2a3234", r: 0.45, m: 1, p: "acier", u: 0.8 };
+export const PIERRE: Matiere = { c: "#18292b", r: 0.62, p: "mat", u: 0.3 }, PIERRE2: Matiere = { c: "#24393a", r: 0.55, p: "mat", u: 0.3 }, NOIRE: Matiere = { c: "#0c1517", r: 0.3, p: "mat", u: 0 }, BOIS: Matiere = { c: "#4a2a1b", r: 0.6, p: "boisX", u: 0.5 }, BOISV: Matiere = { ...BOIS, p: "boisY" }, BOISZ: Matiere = { ...BOIS, p: "boisZ" }, CLAIR: Matiere = { c: "#8a5a34", r: 0.55, p: "boisX", u: 0.5 }, TUILE: Matiere = { c: "#1d4a4a", r: 0.28, p: "email", u: 0.5 }, /** Pierre noire polie. */ LAQUE: Matiere = NUE, ECORCE: Matiere = ecorce("#4a3c30"), CORDE: Matiere = { c: "#a88654", r: 0.85, p: "tissu", u: 0 }, MOUSSE: Matiere = { c: "#2c4a2c", r: 0.95, p: "mat", u: 0 }, FEUILLE: Matiere = feuille("#1f4f3c", 0.25), CUIVRE: Matiere = { c: "#a8683a", r: 0.34, m: 1, p: "acier", u: 0.7 }, FER: Matiere = { c: "#2a3234", r: 0.45, m: 1, p: "acier", u: 0.8 };
 export const COULEURS = ["#1f9c8a", "#c2477f"] as const;
 export const tissu = (c: string): Matiere => ({ c, r: 0.82, p: "tissu", u: 0 }), feu = (c: string, e = 0.5): Matiere => ({ c, e, r: 0.5, p: "lueur", u: 0 });
 const H = Math.PI / 2;
-/** Lanterne de papier cerclée d'or. Son corps éclaire vraiment la cuisson. `p` : le milieu du corps ; `fil` : longueur de la corde au-dessus. */
-export function lanterne(m: Maille, p: V3, s = 1, c = "#ffae5a", fil = 0.5, n = 12, e = 0.42) {
-  ajoute(m, tour([[0.05 * s, -0.17 * s], [0.14 * s, -0.11 * s], [0.165 * s, 0], [0.14 * s, 0.11 * s], [0.05 * s, 0.17 * s]], n, 0), feu(c, e), pose(p)); for (const y of [-0.17, 0.17]) ajoute(m, rond(0.07 * s, 0.035 * s, n, 0), OR, pose([p[0], p[1] + y * s, p[2]])); ajoute(m, tore(0.166 * s, 0.006 * s, n, 3), ORMAT, pose(p, [H, 0, 0]));
-  if (fil) ajoute(m, tuyau([[p[0], p[1] + 0.18 * s, p[2]], [p[0], p[1] + 0.18 * s + fil, p[2]]], 0.007, 1, 4, false), CORDE); ajoute(m, tuyau([[p[0], p[1] - 0.18 * s, p[2]], [p[0], p[1] - 0.34 * s, p[2]]], (t) => 0.012 * s * (1 - t * 0.3), 1, 4, false), tissu("#b0302c"));
-}
-/** Une étoffe qui pend d'un côté haut, avec des plis et une frange. */
+/** Lampe de verre dans son anneau de laiton. */
+export const lanterne = lampe;
+/** Une étoffe qui pend, avec des plis, une pointe, et le sceau de l'Académie brodé d'or. */
 export function etendard(m: Maille, p: V3, w: number, h: number, c: string, bord: string, lacet = 0, g = 0, nu = 8, nv = 10) {
-  const f = (k: number) => plie(pan([-w / 2, 0, k * 0.012], [k * w, 0, 0], [0, -h * k, 0], nu, nv), () => {}, 1.4); void f;
-  for (const s of [1, -1]) { const q = plie(pan(s > 0 ? [-w / 2, -h, 0] : [w / 2, -h, 0], [s * w, 0, 0], [0, h, 0], nu, nv), (v) => { const d = -v.y / h; v.z = (Math.sin(v.x * 7 / w + g + v.y * 1.6) * 0.06 * w + Math.sin(v.y * 3.1 + g) * 0.05 * w) * (0.25 + d) + s * 0.006; if (d > 0.97) v.y -= Math.abs(v.x) * -0.25; }, 1.4); ajoute(m, q, tissu(s > 0 ? c : bord), pose(p, [0, lacet, 0])); }
-  ajoute(m, rond(0.025, w * 1.12, 8, 0), BOISV, pose([p[0], p[1] + 0.02, p[2]], [0, lacet, H])); for (const s of [-1, 1]) ajoute(m, boule(0.045, 8, 6), OR, pose([p[0] + Math.cos(lacet) * s * w * 0.57, p[1] + 0.02, p[2] - Math.sin(lacet) * s * w * 0.57]));
+  const cs = Math.cos(lacet), sn = Math.sin(lacet); for (const k of [1, -1]) voile(m, (a, b) => { const X = (a - 0.5) * w * k, d = 1 - b, y0 = -d * h, z = (Math.sin(X * 7 / w + g + y0 * 1.6) * 0.06 * w + Math.sin(y0 * 3.1 + g) * 0.05 * w) * (0.25 + d) + k * 0.006, Y = y0 + Math.abs(X) * 0.4 * Math.max(0, d * 4 - 3); return [p[0] + cs * X + sn * z, p[1] + Y, p[2] - sn * X + cs * z]; }, nu, nv, k > 0 ? { c, r: 0, m: 0, e: 0.7, p: "mat", u: 0 } : tissu(bord));
+  ajoute(m, rond(0.025, w * 1.12, 8, 0), ORMAT, pose([p[0], p[1] + 0.02, p[2]], [0, lacet, H])); for (const s of [-1, 1]) ajoute(m, boule(0.045, 8, 6), OR, pose([p[0] + cs * s * w * 0.57, p[1] + 0.02, p[2] - sn * s * w * 0.57]));
 }
 /** Colonne cannelée, bagues d'or ; `n` côtés. */
 export function colonne(m: Maille, x: number, z: number, h: number, r = 0.3, n = 20, mat: Matiere = PIERRE, y = 0) {
   ajoute(m, tour([[r * 1.7, 0], [r * 1.7, r * 0.35], [r * 1.4, r * 0.55], [r * 1.35, r * 0.75], [r * 1.08, r]], n, 0.01), PIERRE2, pose([x, y, z])); ajoute(m, plie(tour([[r, -h / 2], [r * 0.96, 0], [r * 0.9, h / 2]], n, 0), (p) => { const a = Math.atan2(p.z, p.x), k = 1 - 0.07 * Math.abs(Math.cos(a * 5)); p.x *= k; p.z *= k; }, 1.2), mat, pose([x, y + h / 2 + r * 0.9, z]));
   ajoute(m, tour([[r * 0.9, 0], [r * 1.05, r * 0.2], [r * 1.5, r * 0.9], [r * 1.7, r], [r * 1.7, r * 1.3]], n, 0.01), PIERRE2, pose([x, y + h + r * 0.8, z])); for (const k of [0.1, 0.22, 0.96]) ajoute(m, tore(r * 1.02, r * 0.09, n, 4), OR, pose([x, y + h * k + r * 0.9, z], [H, 0, 0]));
 }
-/** Toit à pans, creusé comme une voile, arêtes d'or, boule au sommet. `c` côtés. */
-export function toit(m: Maille, p: V3, r: number, h: number, c = 4, mat: Matiere = TUILE, lacet = Math.PI / 4) {
-  const pr: [number, number][] = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [r * (1 - t) + 0.02, h * (t ** 1.55) - 0.1 * h * Math.exp(-((t / 0.12) ** 2)) * -1]; }); ajoute(m, tour(pr, c, 0), mat, pose(p, [0, lacet, 0])); ajoute(m, tour([...pr].reverse().map(([a, b]): [number, number] => [a * 0.99, b - 0.05]), c, 0), BOIS, pose(p, [0, lacet, 0]));
-  for (let i = 0; i < c; i++) { const a = (i / c) * Math.PI * 2 + lacet; ajoute(m, tuyau(pr.map(([q, y]): V3 => [p[0] + Math.cos(a) * q, p[1] + y + 0.02, p[2] - Math.sin(a) * q]), 0.03 * Math.min(1, r), 8, 5), ORMAT); ajoute(m, boule(0.05 * Math.min(1.4, r), 7, 5), OR, pose([p[0] + Math.cos(a) * r, p[1] + 0.06 * h + 0.06, p[2] - Math.sin(a) * r])); } for (let k = 1; k < 5; k++) { const t = k / 5.5, q = r * (1 - t) + 0.03; ajoute(m, tour([[q, -0.012], [q + 0.02, 0.012], [q - 0.02, 0.02]], c, 0), { ...mat, c: "#133434" }, pose([p[0], p[1] + h * t ** 1.55 + 0.02, p[2]], [0, lacet, 0])); }
-  ajoute(m, tour([[0.03, 0], [0.07, 0.05], [0.03, 0.12], [0.055, 0.19], [0, 0.34]], 10, 0), OR, pose([p[0], p[1] + h, p[2]], [0, 0, 0], Math.min(1.5, Math.max(0.6, r))));
-}
+/** La coupole à côtes d'or et anneau-sceau de l'Académie. */
+export const toit = coupole;
 /** Une masse de feuillage : un volume bosselé. */
 export const feuillage = (m: Maille, c: V3, r: V3, g = 0, n = 16, mat: Matiere = FEUILLE) => ajoute(m, plie(boule(1, n, Math.round(n * 0.7)), (p) => { const k = 1 + bruit(p.x * 2.6 + g, p.y * 2.6, p.z * 2.6 + g) * 0.34 + bruit(p.x * 6 + g, p.y * 6, p.z * 6) * 0.16; p.multiplyScalar(k); if (p.y < -0.35) p.y = -0.35 + (p.y + 0.35) * 0.35; }, 0.5), mat, pose(c, [0, g, 0], r));
 /** Le fromager de l'Académie : un tronc épineux, des contreforts hauts comme des portes, une ramure en parasol. */

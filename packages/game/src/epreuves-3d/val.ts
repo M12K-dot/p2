@@ -21,7 +21,7 @@ export type Decor = {
   /** Lumière douce qui accompagne la caméra : elle éclaire les visages sans éteindre le contre-jour. */ face?: { c?: number; f: number }; /** Repère de ce qui se colle au décor : mètres que voit la carte d'ombre. */ vent?: [number, number, number];
 };
 type Prive = { mobiles: Map<Object3D, Matrix4>; pvAvant: Matrix4 };
-const PV = new Matrix4(), INV = new Matrix4();
+const PV = new Matrix4(), INV = new Matrix4(), TA = new Vector3(), TS = new Vector3(), TY = new Vector3(0, 1, 0), TQ = new Quaternion(), /** Candidats à l'écran, au plus. */ GENS = 16;
 
 /**
  * La base des douze modes des Trois Épreuves : le val, ses candidats, leurs mines, et les plans qu'on reprend d'un mode à
@@ -43,7 +43,7 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   /** Juste avant le rendu, caméra posée : la lumière du visage suit l'objectif, et le personnage gardé net perd son flou. */
   private avantImage() {
     if (this.ph === "question" && !this.joue_ && !this.fini && this.moi) this.enPrep(this.moi);
-    const c = this.cam; c.updateMatrixWorld(); const e = c.matrixWorld.elements; this.face.position.copy(c.position); this.face.position.x += e[0]! * 1.1 + e[4]! * 0.9; this.face.position.y += e[1]! * 1.1 + e[5]! * 0.9; this.face.position.z += e[2]! * 1.1 + e[6]! * 0.9; this.face.target.position.copy(this.cur.c); this.face.intensity = this.faceF * this.faceK * (this.ciel ? MathUtils.clamp(0.62 - e[10]! * -0.45, 0.2, 1) : 1);
+    this.poseLesPieds(); const c = this.cam; c.updateMatrixWorld(); const e = c.matrixWorld.elements; this.face.position.copy(c.position); this.face.position.x += e[0]! * 1.1 + e[4]! * 0.9; this.face.position.y += e[1]! * 1.1 + e[5]! * 0.9; this.face.position.z += e[2]! * 1.1 + e[6]! * 0.9; this.face.target.position.copy(this.cur.c); this.face.intensity = this.faceF * this.faceK * (this.ciel ? MathUtils.clamp(0.62 - e[10]! * -0.45, 0.2, 1) : 1);
     if (!this.net || !this.r.r.vitesse) return; const r = this.r as unknown as Prive; PV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); INV.copy(r.pvAvant).invert().multiply(PV); this.net.g.updateMatrixWorld(true); this.net.g.traverse((x) => { if (x.layers.isEnabled(MOBILE)) r.mobiles.set(x, new Matrix4().multiplyMatrices(INV, x.matrixWorld)); });
   }
   /** Pendant la question, à chaque image : la posture de préparation du mode. */ protected enPrep(_c: Candidat): void {}
@@ -59,11 +59,24 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   }
   protected echarpe(equipe: number) { return ECHARPES_3D[equipe % ECHARPES_3D.length]!; }
   protected pos(i: number) { const v = this.ou.get(i) ?? V(); this.ou.set(i, v); return v; }
-  protected avanceGens(dt: number, t: number) { if (!this.libre && !this.viseur) { const v = this.vueDe(); if (this.cur.c.clone().sub(this.cur.p).normalize().dot(VA.subVectors(v.c, v.p).normalize()) < 0.3) this.coupe(); } for (const c of this.gens.values()) { c.vent.copy(this.vent); c.avance(dt, t); } this.pastille(); }
-  /** En qualité légère, seul mon candidat porte une vraie ombre : les autres ont une tache douce sous les pieds. */
-  private taches2: InstancedMesh | null = null;
-  private pastille() { if (this.r.r.niveau !== "legere") return; const x = (this.taches2 ??= this.taches3()); let n = 0; for (const c of this.gens.values()) { if (n >= 12 || !c.g.visible || c === this.moi || c.sol < -1.5 || c.g.position.y - c.sol > 0.6) continue; PV.makeTranslation(c.g.position.x, c.sol + 0.035, c.g.position.z); x.setMatrixAt(n++, PV); } x.count = n; x.instanceMatrix.needsUpdate = true; }
-  private taches3() { const g = this.tient(new PlaneGeometry(1.1, 0.9)); g.rotateX(-Math.PI / 2); const m = this.tient(new ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 v;void main(){float d=1.-smoothstep(.1,1.,length(v));gl_FragColor=vec4(.02,.02,.05,d*.5);}" })), x = new InstancedMesh(g, m, 12); x.frustumCulled = false; x.count = 0; this.s.add(x); return x; }
+  protected avanceGens(dt: number, t: number) { if (!this.libre && !this.viseur) { const v = this.vueDe(); if (this.cur.c.clone().sub(this.cur.p).normalize().dot(VA.subVectors(v.c, v.p).normalize()) < 0.3) this.coupe(); } for (const c of this.gens.values()) { c.vent.copy(this.vent); c.avance(dt, t); } }
+  /** Les pieds de tous, à plat au sol, et la tache sombre qui les pose : sans elle, on flotte. En qualité légère elle remplace aussi l'ombre des équipiers. */
+  private pas: { chair: InstancedMesh; paille: InstancedMesh; cuisses: InstancedMesh; tibias: InstancedMesh; taches: InstancedMesh } | null = null;
+  private poseLesPieds() {
+    const x = (this.pas ??= this.pas3()), petit = this.r.r.niveau === "legere"; let n = 0, k = 0, j = 0;
+    for (const c of this.gens.values()) {
+      TA.copy(this.cam.position).sub(c.g.position); c.degage(Math.hypot(TA.x, TA.z) < (c === this.moi ? 0.55 : 0.85) && TA.y > -0.2 && TA.y < 1.9 * c.g.scale.y);
+      if (!c.g.visible || n > 2 * GENS - 2) continue; c.g.updateWorldMatrix(true, true); const seul = c === this.moi; c.membres.forEach((l, q) => { l.visible = seul; if (!seul) (q < 2 ? x.cuisses : x.tibias).setMatrixAt(j + (q % 2), l.matrixWorld); }); if (!seul) j += 2; if (petit) c.traines[1]!.mesh.visible = seul;
+      for (const s of [0, 1] as const) { const h = c.pied(s, PV); x.chair.setMatrixAt(n, PV); x.paille.setMatrixAt(n, PV); x.chair.setColorAt(n++, c.peau); const e = PV.elements, u = 1 - h * 2.2; if (u > 0) { const a = Math.atan2(e[8]!, e[10]!), q = 0.9 + h; INV.compose(TA.set(e[12]! + Math.sin(a) * 0.05, e[13]! - 0.1 * c.g.scale.y, e[14]! + Math.cos(a) * 0.05), TQ.setFromAxisAngle(TY, a), TS.set(0.5 * q, u, 0.68 * q)); x.taches.setMatrixAt(k++, INV); } }
+      if (c.g.position.y - c.sol < 0.6 && c.sol > -1.5) { const b = petit && c !== this.moi ? 0.8 : 0.55; INV.compose(TA.set(c.g.position.x, c.sol + 0.02, c.g.position.z), TQ.identity(), TS.set(1.15, b, 1)); x.taches.setMatrixAt(k++, INV); }
+    }
+    for (const [m, q] of [[x.chair, n], [x.paille, n], [x.cuisses, j], [x.tibias, j], [x.taches, k]] as const) { m.count = q; m.visible = q > 0; m.instanceMatrix.needsUpdate = true; } if (x.chair.instanceColor) x.chair.instanceColor.needsUpdate = true;
+  }
+  private pas3() {
+    const G = this.base.candidats.geo, f = (k: string) => { const x = new InstancedMesh(G[k]!, this.mat, GENS * 2); x.frustumCulled = false; x.receiveShadow = true; x.castShadow = this.r.r.niveau !== "legere"; this.s.add(x); return x; }, g = this.tient(new PlaneGeometry(1, 1)); g.rotateX(-Math.PI / 2);
+    const m = this.tient(new ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, vertexShader: "varying vec2 v;varying float a;void main(){v=uv*2.-1.;a=length(instanceMatrix[1].xyz);mat4 q=instanceMatrix;q[1]/=max(a,.001);gl_Position=projectionMatrix*modelViewMatrix*q*vec4(position,1.);}", fragmentShader: "varying vec2 v;varying float a;void main(){float d=1.-smoothstep(.3,1.,length(v));gl_FragColor=vec4(.05,.025,.03,d*a*.85);}" })), t = new InstancedMesh(g, m, GENS * 3); t.frustumCulled = false; this.s.add(t);
+    return { chair: f("pied"), paille: f("sandale"), cuisses: f("cuisse"), tibias: f("tibia"), taches: t };
+  }
   /** Le côté d'où filmer : celui où aucun équipier ne passe devant. */
   protected flanc(c: Candidat, p: Vector3) { let g = 0, d = 0; for (const x of this.gens.values()) { if (x === c || !x.g.visible || Math.abs(x.g.position.z - p.z) > 3.4) continue; if (x.g.position.x > p.x) d++; else g++; } return d > g ? -1 : 1; }
 
@@ -88,7 +101,7 @@ export abstract class SceneVal extends SceneVolume<SceneModel, SoundName, DitEpr
   /** La réponse n'a pas été envoyée à temps : un mot, et la partie continue. */
   protected async retenue(ev: Fait[], v: Vector3) { if (ev.some((e) => e.k === "retenue")) { this.dis("tenu", v); await this.an.attend(700, true); } }
   protected override apres(_f: Fait[]) { this.joue_ = false; this.net = null; for (const c of this.gens.values()) { c.g.rotation.x = 0; c.mine(null); } }
-  protected override range() { this.lieu.detruit(); this.ciel?.detruit(); this.mer?.detruit(); this.libere(); this.taches2?.dispose(); for (const c of this.gens.values()) c.detruit(); }
+  protected override range() { this.lieu.detruit(); this.ciel?.detruit(); this.mer?.detruit(); this.libere(); if (this.pas) for (const x of Object.values(this.pas)) x.dispose(); for (const c of this.gens.values()) c.detruit(); }
   /** Le maître de l'épreuve : plus grand, cheveux de cendre, écharpe grenade. */
   protected maitre(i = 99): Candidat { const c = new Candidat(this.base.candidats, { hair: 3, hairColor: 1, skin: 1, eyes: 1, mark: 0, outfit: 0 }, "#b3303f", this.c, this.r.r.fin, this.brume, i, this.postures, 3); c.ombre(this.r.r.niveau !== "legere"); c.g.scale.setScalar(1.14); c.dans(this.s); this.gens.set(i, c); return c; }
   /** Mon équipe, ses sièges. */ protected get trio() { const d = Math.floor((this.m.me ?? 0) / 3) * 3; return this.m.seats.filter((x) => x.i >= d && x.i < d + 3).sort((a, b) => a.i - b.i); }

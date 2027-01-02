@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, Mesh, MeshStandardMaterial, Vector3, type Object3D } from "three";
+import { BufferAttribute, BufferGeometry, Color, MathUtils, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Matrix4, type Object3D } from "three";
 import type { Pieces } from "../trois-d/lire";
 import { matiere, type Commun } from "../trois-d/matiere";
 import { Personnage, type Posture, type Squelette } from "../trois-d/personnage";
@@ -7,9 +7,9 @@ import type { Brume } from "./brume";
 
 /** Plus élancés que les élèves de La Classe Furtive : jambes longues, épaules étroites, tête ronde. */
 export const CANDIDAT: Squelette = { hanche: 0.835, epaule: [0.168, 0.352], cou: 0.61, bras: 0.245, avant: 0.262, cuisse: 0.385, tibia: 0.375, ecart: 0.082, cheville: 0.1 };
-const PEAU = ["#a5673f", "#7d4b30", "#bf8052", "#5f3825"], /** Encre, cendre claire, prune, châtain sombre, bleu, vert : jamais de blond ni de roux. */ CHEVEUX = ["#1a1b24", "#dedbd2", "#7d2c52", "#4b2b1b", "#2c6fa3", "#2b8a67"], /** Marine, grenade, lin, violet, ocre. */ TUNIQUE = ["#2b4f86", "#a92f47", "#e4d5ae", "#6a3f86", "#c2861f"];
+const PEAU = ["#b9784e", "#98603e", "#cd9465", "#7f4f38"], /** Encre, cendre claire, prune, châtain sombre, bleu, vert : jamais de blond ni de roux. */ CHEVEUX = ["#1a1b24", "#dedbd2", "#7d2c52", "#4b2b1b", "#2c6fa3", "#2b8a67"], /** Marine, grenade, lin, violet, ocre. */ TUNIQUE = ["#2b4f86", "#a92f47", "#e4d5ae", "#6a3f86", "#c2861f"];
 /** Teintes de peau du public et des équipages, du plus sombre au plus clair. */
-export const PEAUX = ["#8f5a3a", "#b87a50", "#6f442c", "#d09a6c", "#a3683f", "#e2b488"] as const;
+export const PEAUX = ["#a5694a", "#c08358", "#87563c", "#d6a172", "#b0744c", "#e2b488"] as const;
 /** L'écharpe de chaque équipe, en volume : six teintes franches, loin des cheveux et des tuniques. */
 export const ECHARPES_3D = ["#14b8a6", "#f2b705", "#e0518a", "#7c5cff", "#ef5b4a", "#8fd14f"] as const;
 /** Dans une équipe, personne ne se ressemble : si un trait est déjà pris, on passe au suivant. Toujours le même résultat pour la même équipe. */
@@ -113,25 +113,36 @@ class Traine {
   detruit() { this.g.dispose(); this.mat.dispose(); }
 }
 
+const QA = new Quaternion(), QB = new Quaternion(), F = new Vector3(), D = new Vector3(), HAUT = new Vector3(0, 1, 0);
 /** Un candidat : son corps, son visage, et les deux pans de son écharpe aux couleurs de l'équipe. */
 export class Candidat extends Personnage {
-  readonly mat: MeshStandardMaterial; readonly traines: Traine[]; /** Le vent de la scène. */ readonly vent = new Vector3(3.2, 1.2, 1.4); /** Hauteur du sol sous lui, pour l'écharpe. */ sol = 0;
+  readonly mat: MeshStandardMaterial; readonly traines: Traine[]; /** Sa peau, pour les pieds que la scène dessine. */ readonly peau: Color; /** Le vent de la scène. */ readonly vent = new Vector3(3.2, 1.2, 1.4); /** Hauteur du sol sous lui, pour l'écharpe. */ sol = 0;
   constructor(p: Pieces, l: Visage, echarpe: string, c: Commun, fin: boolean, brume: Brume | null, readonly i: number, postures?: Record<string, Posture>, corps = 0) {
     const E = new Color(echarpe), mat = matiere(c, { fin, couleurs: [new Color(CHEVEUX[l.hairColor % 6]), new Color(TUNIQUE[l.outfit % 5]), E, new Color(PEAU[l.skin % 4])] }), mk = l.mark % 5; brume?.pose(mat);
     super({ pieces: p, matiere: mat, tete: ["tete", `cheveux-${l.hair % 9}`, ...(mk ? [`marque-${mk}`] : [])], squelette: taille(CARRURES[corps]!), phase: i * 1.7, postures: { ...GESTES_CANDIDATS, ...postures } });
     const K = CARRURES[corps]!, e = (x: Mesh, g: number, y: number) => x.scale.set(g, y, g); this.g.scale.setScalar(K.taille); this.tete.scale.setScalar(K.tete); this.torse.scale.set(...K.buste); for (const x of this.br) e(x, K.gras, K.bras); for (const x of this.av) e(x, (1 + K.gras) / 2, K.bras); for (const x of this.cu) e(x, (1 + K.gras) / 2, K.jambes); for (const x of this.ti) e(x, (1 + K.gras) / 2, K.jambes);
     this.mines = new Map([["calme", new Mesh(p.geo[`yeux-${l.eyes % 4}`]!, mat)], ...MINES.map((k): [Mine, Mesh] => [k, new Mesh(p.geo[k]!, mat)])]); for (const x of this.mines.values()) { x.receiveShadow = true; x.visible = false; this.tete.add(x); } this.visage("calme");
-    this.mat = mat; this.traines = [new Traine(E, 11, 0.125, 0.115, i * 2.1), new Traine(E, 8, 0.115, 0.095, i * 2.1 + 1.3)]; for (const q of this.traines) brume?.pose(q.mat); this.posture = "pret";
+    this.peau = new Color(PEAU[l.skin % 4]); this.mat = mat; this.traines = [new Traine(E, 11, 0.125, 0.115, i * 2.1), new Traine(E, 8, 0.115, 0.095, i * 2.1 + 1.3)]; for (const q of this.traines) brume?.pose(q.mat); this.posture = "pret";
   }
   private mines: Map<Mine, Mesh>; private dit: Mine = "calme"; private vu: Mine | null = null; private force: Mine | null = null; private cligne = 2;
   private visage(k: Mine) { if (k === this.vu) return; if (this.vu) this.mines.get(this.vu)!.visible = false; this.mines.get(k)!.visible = true; this.vu = k; }
   /** Impose une mine jusqu'à la prochaine posture ; `null` rend le visage à la posture. */
   mine(k: Mine | null) { this.force = k; }
   override passe(h: string) { if (h !== this.posture) this.force = null; super.passe(h); this.dit = MINE[h] ?? "calme"; }
-  override ombre(v: boolean) { super.ombre(v); for (const x of this.mines.values()) x.castShadow = false; }
+  override ombre(v: boolean) { super.ombre(v); for (const q of this.traines) q.mesh.castShadow = v; for (const x of this.mines.values()) x.castShadow = false; }
+  /** Cuisses puis tibias : même forme et mêmes couleurs pour tous, la scène dessine ceux des autres d'un seul coup. */ get membres() { return [this.cu[0]!, this.cu[1]!, this.ti[0]!, this.ti[1]!]; }
+  /** Le pied `s` : à plat dans l'axe du genou quand il touche terre, dans l'axe du tibia quand il quitte le sol. Rend sa hauteur. */
+  pied(s: 0 | 1, m: Matrix4) {
+    const t = this.ti[s]!, e = this.g.scale.y; t.getWorldQuaternion(QA); W.set(0, -0.36, 0); t.localToWorld(W); F.set(0, 0, 1).applyQuaternion(QA); D.set(0, -1, 0).applyQuaternion(QA); const bas = this.g.position.y + 0.113 * e, h = Math.max(0, W.y - bas), air = Math.max(MathUtils.smoothstep(h, 0.05, 0.26), 1 - MathUtils.smoothstep(-D.y, 0.42, 0.72), MathUtils.smoothstep(this.g.position.y - this.sol, 0.12, 0.4));
+    QB.setFromAxisAngle(HAUT, Math.atan2(F.x, F.z)).slerp(QA, air); if (air < 1) W.y = MathUtils.lerp(Math.max(W.y, bas), W.y, air); m.compose(W, QB, D.set(e, e, e)); return h * (1 - air) + air;
+  }
   /** Les pans vivent dans le monde, pas dans le corps : la scène les ajoute à côté de lui. */
   dans(s: Object3D) { s.add(this.g, ...this.traines.map((q) => q.mesh)); return this; }
-  montre(v: boolean) { this.g.visible = v; for (const q of this.traines) q.mesh.visible = v; }
+  private voulu = true; private efface = false;
+  montre(v: boolean) { this.voulu = v; this.applique(); }
+  /** Trop près de l'objectif, on ne verrait que sa manche : il s'efface le temps que la caméra passe. */
+  degage(v: boolean) { if (v !== this.efface) { this.efface = v; this.applique(); } }
+  private applique() { const v = this.voulu && !this.efface; this.g.visible = v; for (const q of this.traines) q.mesh.visible = v; }
   override avance(dt: number, t: number) {
     super.avance(dt, t); const k = this.force ?? this.dit; this.cligne -= dt; if (this.cligne < -0.12) this.cligne = 2.2 + ((Math.sin(t * 91 + this.i * 7) + 1) * 1.6); this.visage(this.cligne < 0 && (k === "calme" || k === "decide") ? "clos" : k); this.g.updateWorldMatrix(true, true); const dos = new Vector3(0, 0, -1).applyQuaternion(this.g.quaternion), c = this.bassin.getWorldPosition(new Vector3());
     this.traines.forEach((q, k) => { W.set(k ? -0.06 : 0.045, 0.43, -0.1); this.torse.localToWorld(W); q.avance(dt, t, W, c, this.sol, this.vent, dos); });

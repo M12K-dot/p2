@@ -90,9 +90,13 @@ export class CollinesScene extends SceneVal {
   protected async raconte(ev: Fait[], next: SceneModel) {
     this.joue_ = true; const n = next.world as StrategieView, me = this.m.me, moi = this.moi, mien = ev.find((e) => e.s === me && me !== null && (e.k === "chef" || e.k === "chef-bloque")), nous = this.nous, eux = (1 - nous) as 0 | 1, last = n.last, fini = n.round === this.w.round;
     await this.retenue(ev, V(0, 2.2, 2)); this.sauts.clear(); for (const c of this.gens.values()) { const v = this.ou.get(c.i); if (v) { c.place(v, c.g.rotation.y); c.sol = v.y; } }
-    if (moi && mien?.k === "chef") await this.releve(moi); else if (moi && mien) await this.replie(moi);
-    // les deux camps se découvrent, colline après colline : la hauteur du vent dit le plus fort
-    for (const e of ev.filter((x) => x.k === "colline" || x.k === "colline-nulle")) await this.colline(e, [last?.force[0][e.o ?? 0] ?? 0, last?.force[1][e.o ?? 0] ?? 0], nous);
+    const l = ev.filter((x) => x.k === "colline" || x.k === "colline-nulle"), force = (e: Fait): [number, number] => [last?.force[0][e.o ?? 0] ?? 0, last?.force[1][e.o ?? 0] ?? 0];
+    if (moi && mien?.k === "chef-bloque") await this.vite(moi, l, force);
+    else {
+      if (moi && mien) await this.releve(moi);
+      // les deux camps se découvrent, colline après colline : la hauteur du vent dit le plus fort
+      for (const e of l) await this.colline(e, force(e), nous);
+    }
     this.vu2 = null; for (const c of this.gens.values()) c.montre(true); if (!fini) { this.conduit(); await this.va(this.vueChoix(), 620, entre); return; }
     const d = n.score[nous] - n.score[eux]; if (d > 0) await this.victoire(); else if (d < 0) { for (const c of this.gens.values()) { c.place(this.chez(c.i), 0); c.sol = 0; } this.porte = true; this.conduit(); this.fini = "perdu"; void this.va(this.vueFin(0), 700); this.dis("perdu", V(0, 2, 1.8)); await this.defaite(); } else { this.dis("nul", S[4]!.clone().add(V(0, 2, 0))); await this.an.attend(900, true); }
   }
@@ -101,6 +105,14 @@ export class CollinesScene extends SceneVal {
   private async releve(c: Candidat) { this.conduit(); const s = this.flanc(c, c.g.position), p = c.g.position; c.face(V(p.x + s * 1.4, 0, p.z + 3)); c.passe("tient"); void this.va({ p: V(p.x + s * 0.95, p.y + 0.95, p.z + 2.5), c: V(p.x, p.y + 1.25, p.z), f: this.champ(0.72, 0.95, 2.6) }, 480); await this.an.attend(470, true); c.passe("brandit"); c.mine("decide"); this.o.sound("tambour"); this.onde(p.clone().add(V(0, 0.08, 0)), OR, 6, 0.6); this.lumiere(p.clone().add(V(0, 1.9, 0.2)), 6, OR); this.dis("juste", p.clone().add(V(0, 2.25, 0))); await this.an.attend(560, true); const q = this.camp[this.nous]; q.forEach((x, h) => { if (x.n) { this.onde(S[h]!.clone().add(V(0, 0.1, 0)), CAMPS[this.nous]!, 5, 0.6); this.eclats(S[h]!.clone().add(V(0, 0.5, 0)), 8, 2, OR); } }); void this.va({ p: V(0.9, 4.2, 6.2), c: V(0, 0.9, -4.6), f: this.champ(this.large ? 4.4 : 3.0, 2.6, 11.5, 26, 64) }, 620, doux); this.o.sound("souffle"); await this.an.attend(640, true); }
   /** Raté : mes fanions se couchent. Rien ne part, et ceux des autres restent debout. */
   private async replie(c: Candidat) { this.conduit(); const q = this.camp[this.nous]; c.passe("appuie"); c.mine("surprise"); this.o.sound("rate"); this.dis("rate", c.g.position.clone().add(V(0, 2.1, 0))); void this.va(this.deFace(c, 0.55, 2.5, 0.8, 0.95), 420); await this.an.attend(620, true); this.o.sound("bois"); void this.an.joue(420, (k) => q.forEach((_, h) => this.couches.set(`${this.nous}-${h}`, k)), entre); void this.va(this.vueChoix(), 520); await this.an.attend(760, true); q.forEach((x) => { x.n = 0; }); this.couches.clear(); c.passe("appuie"); }
+  /** Après un raté, on ne fait pas attendre : mes fanions se couchent et les cinq collines se découvrent ensemble, d'un seul plan. */
+  private async vite(c: Candidat, l: Fait[], force: (e: Fait) => [number, number]) {
+    this.conduit(); const q = this.camp[this.nous]; c.passe("appuie"); c.mine("surprise"); this.o.sound("rate"); this.dis("rate", c.g.position.clone().add(V(0, 2.1, 0))); void this.va(this.deFace(c, -0.6, 2.5, 0.8, 0.95), 320); await this.an.attend(560, true);
+    this.o.sound("bois"); void this.an.joue(360, (k) => q.forEach((_, h) => this.couches.set(`${this.nous}-${h}`, k)), entre); void this.va({ p: V(0.9, 4.2, 6.2), c: V(0, 0.9, -4.6), f: this.champ(this.large ? 4.4 : 3.0, 2.6, 11.5, 26, 64) }, 480); await this.an.attend(440, true); q.forEach((x) => { x.n = 0; }); this.couches.clear(); this.decouvre = S.length; this.o.sound("tambour");
+    for (const e of l) { const h = e.o ?? 0, s = S[h]!, f = force(e); for (const k of [0, 1] as const) { const n = f[k] > 0 ? MathUtils.clamp(Math.round(f[k] * 1.5), 1, 7) : 0; this.camp[k][h]!.t0 = Array.from({ length: n }, (_, i) => this.t + i * 0.03); this.camp[k][h]!.n = n; } await this.an.attend(110, true);
+      if (e.k === "colline-nulle") continue; const g = e.t as 0 | 1; this.tenues[h] = g; this.onde(s.clone().add(V(0, 0.08, 0)), CAMPS[g]!, 5, 0.5); this.camp[(1 - g) as 0 | 1][h]!.n = 0; if (g === this.nous) this.dis("colline", s.clone().add(V(0, 1.6, 0)), e.n); this.o.sound(g === this.nous ? "sceau" : "coup"); }
+    await this.an.attend(620, true); c.passe("appuie");
+  }
   private async colline(e: Fait, force: [number, number], nous: 0 | 1) {
     const h = e.o ?? 0, s = S[h]!, L = this.large, t0 = this.t; this.conduit(); this.decouvre = h + 1; this.vu2 = h; for (const c of this.gens.values()) c.montre(c.g.position.z < s.z + 1.2); const dist = 3.6 + R[h]!; void this.va({ p: V(s.x * 0.72 + 0.5, s.y + 1.75, s.z + dist), c: V(s.x, s.y + 0.72, s.z), f: this.champ(R[h]! * (L ? 1.9 : 1.25), 1.35, dist, 24, 62) }, 340, doux);
     // la force de chaque camp, en fanions : au plus sept, au moins un s'il y a quelqu'un

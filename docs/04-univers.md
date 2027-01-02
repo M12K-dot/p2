@@ -132,10 +132,10 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 
 ## Jouer en volume
 
-Un mode peut se jouer en 3D, plein écran, quand l'appareil sait dessiner en WebGL 2 ; sinon, ou s'il rame, la page reprend la scène dessinée. Les règles ne changent pas : le serveur arbitre, la scène raconte les mêmes événements. Un raté ne lance rien. Le premier est La Cible. **Pour en faire un autre : `docs/05-univers-en-volume.md`.**
+Un mode peut se jouer en deux versions, au choix de l'élève et sur son appareil : « 3D », plein écran (WebGL 2), ou « Classique », la version dessinée. Les deux jouent ensemble, dans la même partie. Les univers ouverts en 3D : `apps/web/src/lib/univers-3d.ts`, une ligne chacun, à retirer pour revenir en arrière. Les règles ne changent pas : le serveur arbitre, la scène raconte les mêmes événements. Un raté ne lance rien. Le premier est La Cible. **Pour en faire un autre : `docs/05-univers-en-volume.md`.**
 
 - **Socle commun** : `packages/game/src/trois-d/` (rendu, matière, lieu, effets, scène de base, personnages, gestes, sons, niveaux d'image), `packages/game/atelier/` (on y fabrique les volumes), `packages/game/banc3d/` (images sans navigateur), `components/univers/volume/` (l'écran de jeu).
-- **La Classe Furtive** : scènes dans `packages/game/src/furtive-3d/`, mots et commandes dans `components/univers/furtif/volume/` (`modes.ts`). `play.tsx` décide : volume, ou dessin.
+- **La Classe Furtive** : scènes dans `packages/game/src/furtive-3d/`, mots et commandes dans `components/univers/furtif/volume/` (`modes.ts`). `useVersion` (`components/univers/volume/version.tsx`) tient le choix.
 - **Modèles** : rien n'est téléchargé d'ailleurs, tout est dessiné par du code. `npm run atelier -w @p2/game -- furtive` refait les fichiers de `public/univers-3d/furtive/` ; leur nom porte leur empreinte. Une partie en charge moins de 800 Ko.
 - **Trois niveaux d'image**, choisis d'après la puce, puis baissés si le téléphone peine (`qualite.ts`). L'élève peut choisir lui-même dans la fenêtre « Quitter ».
 - **Accès** : chaque point à toucher est un vrai bouton (Tab, flèches, Entrée), le récit est écrit pour un lecteur d'écran, et « réduire les animations » coupe les mouvements de caméra.

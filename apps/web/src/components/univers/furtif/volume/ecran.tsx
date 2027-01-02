@@ -22,7 +22,7 @@ import "./theme.css";
 
 type Props = {
   v: MatchView; /** La partie telle qu'elle était avant la manche racontée. */ head: MatchView; model: SceneModel; hold: boolean; busy: boolean; pending: boolean; counting: boolean; asking: boolean; done: boolean; draft: Draft; image: ImageVoulue; report: string[]; /** L'ordre est complet : on peut le lancer. */ complet: boolean;
-  set: (d: Draft) => void; fire: (d: Draft) => void; onCounted: () => void; onLeave: () => void; onRepli: () => void; onEnd: () => void;
+  set: (d: Draft) => void; fire: (d: Draft) => void; onCounted: () => void; onLeave: () => void; onRepli: () => void; onEnd: () => void; /** Le bouton vers la version Classique. */ version?: ReactNode;
   /** La question et sa correction. */ sheet: ReactNode; sheetRef: Ref<HTMLDivElement>; alert: ReactNode; signals: ReactNode; finish: ReactNode; ref?: Ref<StageRef>;
 };
 const monte = (el: HTMLElement, m: SceneModel, o: Options3D): Promise<Volume<SceneModel>> => import("@p2/game/src/furtive-3d").then((x) => x.monteFurtif(el, m, o as never));
@@ -48,7 +48,7 @@ export function EcranFurtif(p: Props) {
   return (
     <EcranVolume theme="furtif-volume" ref={p.ref as never} peut={peut} raconte={p.busy} suspens={suspens} finie={p.done} recit={p.report.join(" ")} question={p.asking ? p.sheet : null} ficheRef={p.sheetRef} fin={p.finish} decompte={p.counting ? t.count : null} onCompte={p.onCounted} onMot={(_, dernier) => a.play(dernier ? "cloche" : "compte")}
       onTouche={(e, can) => { if (!can) return; const i = auClavier(e, points, vise); if (i !== null) choisit(i); }}
-      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" || p.image === "dessin" ? undefined : p.image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as SoundName), onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i, de) => { const x = mode.glisse ? mode.glisse(i, de, c) ?? (de === null ? points[i]!.choix : null) : points[i]!.choix; if (!x) return; aVise(); if (complete(v, x)) tire(x); else p.set(x); }, onTouche: (i) => { if (vise === i && complete(v, points[i]!.choix)) tire(points[i]!.choix); else choisit(i); }, onRepli: p.onRepli }}
+      salle={{ monte, model: p.model, hold: p.hold, niveau: p.image === "auto" ? undefined : p.image, points, vise, geste: typeof mode.geste === "function" ? mode.geste(c) : mode.geste, sonGeste: mode.sonGeste, dire, sound: (n) => a.play(n as SoundName), onVise: (i) => { if (i !== vise) p.set(points[i]!.choix); }, onJoue: (i, de) => { const x = mode.glisse ? mode.glisse(i, de, c) ?? (de === null ? points[i]!.choix : null) : points[i]!.choix; if (!x) return; aVise(); if (complete(v, x)) tire(x); else p.set(x); }, onTouche: (i) => { if (vise === i && complete(v, points[i]!.choix)) tire(points[i]!.choix); else choisit(i); }, onRepli: p.onRepli }}
       tete={(
         <header className="nuit pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-1 px-1 pt-[max(0.25rem,env(safe-area-inset-top))] sm:gap-3 sm:px-3">
           <button type="button" onClick={p.onLeave} aria-label={t.play.leave} className="pointer-events-auto grid size-12 shrink-0 place-items-center"><svg viewBox="0 0 24 24" className="size-7" aria-hidden><path d="M4 3H15V21H4Z" fill="#e4361f" /><path d="M7 6 13 4.500V21L7 19Z" fill="#fff8e8" /><path d="M16 11H23V13H16Z" fill="#ffc61a" /><path d="M16 8V16L12 12Z" fill="#ffc61a" /></svg></button>
@@ -57,7 +57,7 @@ export function EcranFurtif(p: Props) {
             {jauge ? <div className="mt-1"><Bande part={jauge.part} label={jauge.label} couleur={jauge.couleur} /></div> : null}
             <p className="mt-1 flex flex-wrap gap-x-3 text-sm leading-tight font-bold"><span>{t.play.round(head.round, head.rounds)}</span>{infos.map((x) => <span key={x}>{x}</span>)}{mode.detail?.(c)}</p>
           </div>
-          <div className="ml-auto shrink-0 pt-1 text-right">{v.until && !p.busy ? <p className="affiche px-2 text-4xl text-craie-jaune"><span className="sr-only">{t.play.left}</span><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></p> : null}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch dark /></span></div>
+          <div className="ml-auto shrink-0 pt-1 text-right">{v.until && !p.busy ? <p className="affiche px-2 text-4xl text-craie-jaune"><span className="sr-only">{t.play.left}</span><Countdown until={v.until} now={v.now} onEnd={p.onEnd} /></p> : null}<span className="flex items-center justify-end">{p.done ? null : p.version}<span className="pointer-events-auto max-sm:hidden"><SoundSwitch dark /></span></span></div>
         </header>
       )}
       commande={(

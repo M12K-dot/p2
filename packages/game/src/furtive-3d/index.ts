@@ -1,5 +1,5 @@
 import type { SceneModel, SoundName } from "../furtive/types";
-import { monte, montage, type Catalogue } from "../trois-d/monte";
+import { monte, montage, precharge, type Catalogue } from "../trois-d/monte";
 import { CibleScene } from "./cible";
 import { CampsScene } from "./camps";
 import { BatailleScene } from "./assaut";
@@ -41,3 +41,4 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitFurtif> = {
   },
 };
 export const monteFurtif = (parent: HTMLElement, m: SceneModel, o: OptionsFurtif) => monte(parent, CATALOGUE, m.mode, m, o);
+export const prechargeFurtif = (m: SceneModel) => precharge(CATALOGUE, m.mode, m);

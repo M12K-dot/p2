@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { MODES_3D } from "@p2/game/src/furtive-3d/types";
 import { notFound } from "next/navigation";
 import { SoundSwitch } from "@/components/univers/furtif/ambiance";
 import { Art, VIGNETTE } from "@/components/univers/furtif/art";
 import { Prepare } from "@/components/univers/furtif/prepare";
+import { VersionAvant } from "@/components/univers/volume/version";
 import { getU } from "@/i18n/univers-server";
+import { ouvertEn3D } from "@/lib/univers-3d";
 import { requireUser } from "@/server/auth/session";
 import { LearningError } from "@/server/learning/service";
 import { choicesFor, modeSheet } from "@/server/univers/catalog";
@@ -22,6 +25,7 @@ export default async function OrdreDeMission({ params }: { params: Promise<{ mod
           <Art svg={VIGNETTE[mode]!.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ')} className="iris h-52 overflow-hidden sm:h-72 [&>svg]:h-full" style={{ clipPath: "polygon(0 1.5%, 40% 0, 100% 2%, 99.3% 98%, 55% 100%, 0.5% 98.5%)" }} />
           <h1 className="mt-5 text-5xl sm:text-7xl">{sheet.name}</h1>
           <p className="mt-3 max-w-prose text-lg leading-snug">{text.brief}</p>
+          {ouvertEn3D("classe-furtive") && (MODES_3D as readonly string[]).includes(mode) ? <div className="mt-4"><VersionAvant /></div> : null}
           <a href="#ordre" className="ticket mt-4 lg:!hidden">{t.prep.title}</a>
           <h2 className="mt-7 text-3xl">{t.prep.rules}</h2>
           <ol className="mt-3 max-w-prose">{text.steps.map((x, i) => <li key={x} className="flex gap-4 border-t-2 border-encre py-3"><span className="affiche w-7 shrink-0 text-4xl text-[#a92412]">{i + 1}</span><span className="pt-0.5 leading-snug">{x}</span></li>)}</ol>

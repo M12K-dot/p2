@@ -6,10 +6,12 @@ import type { Prisma } from "@p2/db";
 import { system } from "../db";
 import { assertTeachesClass, type Actor } from "../authz";
 import { LearningError } from "../learning/service";
+import { matiereDe } from "./atelier";
 import { Basket, poolOf, topicsOf } from "./basket";
 import { exigeCartes } from "./cent-cartes";
-import { Config, openMode, sync } from "./service";
-import { subjectsOf } from "./catalog";
+import { Config, openMode, sync, tunedRules, verifieEnonces } from "./service";
+import { drawFacts } from "./affirmations";
+import { subjectsOf, tunables } from "./catalog";
 
 /** Parties qu'un enseignant ouvre pour sa classe, et ce qu'elles apprennent sur ses élèves. */
 const Input = z.object({ classId: z.uuid(), rivalClassId: z.uuid().nullable().default(null), universe: z.string().max(40), mode: z.string().max(60), basket: Basket, config: Config });
@@ -23,12 +25,14 @@ export async function createClassMatch(actor: Actor, raw: unknown, now = new Dat
   const c = await db.class.findFirst({ where: { id: o.classId, archivedAt: null } });
   if (!c) throw new LearningError(404, "Classe introuvable.");
   return db.$transaction(async (tx) => {
-    const mode = await openMode(tx, o.universe, o.mode), e = engineOf(o.universe, o.mode)!, versus = e.teams === 2 && o.config.split === "classes";
+    const mode = await openMode(tx, o.universe, o.mode), e = engineOf(o.universe, o.mode)!, pool = await poolOf(tx, c), versus = e.teams === 2 && o.config.split === "classes";
     if (o.config.variant && !e.variants.includes(o.config.variant)) throw new LearningError(422, "Variante inconnue.");
+    const rules = tunedRules(e, {}, o.config.tune);
     if (o.rivalClassId && !versus) throw new LearningError(422, "Ce mode ne se joue pas à deux classes.");
-    const pool = await poolOf(tx, c);
-    if (!topicsOf(pool, o.basket, { whole: false, withShapes: false }).length) throw new LearningError(404, "Aucune question n'est prête avec ce choix pour cette classe.");
+    if (!topicsOf(pool, o.basket, { whole: false, withShapes: false }).length || (e.stock && !(await matiereDe(tx, e, { assis: [{ place: c, pool }], basket: o.basket, seats: e.seats.max, short: o.config.short, rules, seed: 1 })))) throw new LearningError(404, "Aucune question n'est prête avec ce choix pour cette classe.");
     await exigeCartes(e, pool, o.basket, o.config);
+    verifieEnonces(pool, e, o.basket, o.config, "fr");
+    if (e.facts && !e.sansFaits) { const n = e.facts({ seats: Math.max(e.seats.min, e.seats.fill), short: o.config.short, rules }); if (drawFacts(pool, topicsOf(pool, o.basket, { whole: false, withShapes: false }), o.basket.difficulty, n, 1).length < n) throw new LearningError(404, "Trop peu de cartes prêtes avec ce choix. Prenez plus de matières."); }
     let code: string | null = null;
     for (let i = 0; versus && !o.rivalClassId && !code && i < 20; i++) { const x = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join(""); if (!(await tx.match.count({ where: { code: x } }))) code = x; }
     const m = await tx.match.create({
@@ -44,8 +48,8 @@ export async function classBaskets(actor: Actor) {
   return Promise.all(classes.map(async (c) => ({ id: c.id, name: c.name, level: `${c.academicLevel.name}${c.track ? ` ${c.track.code}` : ""}`, subjects: await db.$transaction(async (tx) => subjectsOf(tx, topicsOf(await poolOf(tx, c), { subjects: [], chapters: [], difficulty: 1 }, { whole: false, withShapes: false }), "fr")) })));
 }
 export async function openModes() {
-  const rows = await system("modes ouverts, pour l'enseignant qui prépare une partie").playMode.findMany({ where: { status: "PUBLISHED", universe: { status: "PUBLISHED" } }, orderBy: [{ universe: { order: "asc" } }, { order: "asc" }], include: { universe: true } });
-  return rows.flatMap((m) => { const e = engineOf(m.universe.code, m.code); return e ? [{ universe: m.universe.code, universeName: m.universe.name, code: m.code, name: m.name, rule: m.rule, variants: [...e.variants], teams: e.teams, max: e.seats.max }] : []; });
+  const rows = await system("modes ouverts, pour l'enseignant qui prépare une partie").playMode.findMany({ where: { status: "PUBLISHED", universe: { status: "PUBLISHED" } }, orderBy: [{ universe: { order: "asc" } }, { order: "asc" }], include: { universe: true, versions: { select: { version: true, rules: true } } } });
+  return rows.flatMap((m) => { const e = engineOf(m.universe.code, m.code); return e ? [{ universe: m.universe.code, universeName: m.universe.name, code: m.code, name: m.name, rule: m.rule, variants: [...e.variants], teams: e.teams, max: e.seats.max, tunable: tunables(e, m.versions.find((v) => v.version === m.version)?.rules) }] : []; });
 }
 export async function teacherMatches(actor: Actor) {
   const rows = await system("parties de l'enseignant connecté").match.findMany({ where: { OR: [{ hostUserId: actor.id }, { class: { teacherId: actor.id } }, { rivalClass: { teacherId: actor.id } }], access: "CLASS" }, orderBy: { createdAt: "desc" }, take: 30, include: { mode: true, class: { select: { name: true } }, rivalClass: { select: { name: true } }, _count: { select: { seats: { where: { studentId: { not: null } } } } } } });

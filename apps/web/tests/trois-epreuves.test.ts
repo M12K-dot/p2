@@ -88,7 +88,8 @@ describe.each(MODES)("%s", (mode) => {
     for (let i = 0; i < 9 && !r.v.end!.mine; i++) { tick(60); r = await whole("dia", mode, () => true); }
     expect(r.v.end!.mine).toBe(true); expect(r.v.end!.stars).toBeGreaterThanOrEqual(1); expect(r.v.end!.xp).toBeGreaterThan(0); expect(r.v.end!.results).toHaveLength(r.v.seats.length); expect(r.v.end!.review.length).toBeGreaterThan(0);
     if (TRIOS.has(mode)) expect(r.v.seats.length % 3).toBe(0);
-    expect(r.v.log.at(-1)!.events.length).toBeGreaterThan(0);
+    // Parchemins : mon équipe déjà à la tour et les autres gardant leurs parchemins, la dernière manche peut passer sans rien. Les scènes savent la raconter.
+    expect((mode === "parchemins-sacres" ? r.v.log.flatMap((l) => l.events) : r.v.log.at(-1)!.events).length).toBeGreaterThan(0);
     const turns = await db.matchTurn.findMany({ where: { matchId: first.id, question: { not: { equals: null } } as never } }), subjects = new Set(turns.map((t) => (t.question as { subject: string }).subject));
     expect(turns.length).toBeGreaterThanOrEqual(3); expect(subjects.size).toBeGreaterThanOrEqual(2);
     const p = await db.universeProgress.findFirstOrThrow({ where: { studentId: u.dia! } }), n = await db.xpTransaction.count({ where: { studentId: u.dia!, idempotencyKey: { startsWith: "match:" } } });
@@ -104,10 +105,10 @@ describe.each(MODES)("%s", (mode) => {
     // les équipiers voient mon choix, pas ma réponse
     if (TRIOS.has(mode)) expect((await view("ben", id)).picks.some((p) => p.seat === a.me)).toBe(true);
     await turn("ben", id, true); expect((await turn("cid", id, true)).turn).toBe(2);
-    for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await turn("awa", id, i % 2 === 0); await turn("cid", id, i % 2 === 1); tick(100); a = await view("awa", id); }
+    for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await turn("awa", id, i % 2 === 0); await turn("cid", id, i % 2 === 1); tick(115); a = await view("awa", id); }
     if (a.status === "PLAYING") {
       const b = await view("ben", id); if (b.step !== "out") expect(b.relayed).toBe(true); const back = await view("ben", id, true); expect(back.relayed).toBe(false);
-      for (let i = 0; i < 50; i++) { tick(20); let live = false; for (const k of ["awa", "ben", "cid"]) live = (await turn(k, id, (i + k.length) % 4 !== 0)).status === "PLAYING" && true; if (!live) break; tick(100); }
+      for (let i = 0; i < 50; i++) { tick(20); let live = false; for (const k of ["awa", "ben", "cid"]) live = (await turn(k, id, (i + k.length) % 4 !== 0)).status === "PLAYING" && true; if (!live) break; tick(115); }
     }
     expect((await view("ben", id)).status).toBe("FINISHED"); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(3);
   }, 120_000);

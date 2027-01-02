@@ -72,6 +72,8 @@ run 22-etincelle.mjs
 (cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-academie.mts)
 run 17-academie.mjs
 run 18-barrieres.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-cites.mts)
+run 18-cites-libres.mjs
 (cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-royaume.mts)
 run 24-royaume-des-regles.mjs
 (cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-comptoir.mts)
@@ -82,6 +84,12 @@ run 18-grand-plateau.mjs
 run 18-cent-cartes.mjs
 (cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-domaine.mts)
 run 17-domaine.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-six.mts)
+run 19-six-sur-le-terrain.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-atelier.mts)
+run 17-atelier-d-or.mjs
+(cd "$ROOT/apps/web" && DATABASE_URL="$DB_URL" APP_URL="$E2E_BASE_URL" TOTP_ENCRYPTION_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))") IP_HASH_SALT=$(rand 24) NODE_OPTIONS=--conditions=react-server npx tsx e2e/setup-ecole.mts)
+run 23-ecole.mjs
 
 echo
 if [ ${#FAILED[@]} -eq 0 ]; then echo "Tous les scénarios sont passés. Journaux : $WORK"; else echo "Scénarios en échec : ${FAILED[*]} (journaux : $WORK)"; exit 1; fi

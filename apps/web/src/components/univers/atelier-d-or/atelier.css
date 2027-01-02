@@ -1,0 +1,54 @@
+/*
+ * L'Atelier d'Or : de l'émail cloisonné. Un fil d'or sertit chaque case ; la lumière coupe l'émail en biais.
+ * Les composants de réponse du site gardent leur code : seules leurs variables de couleur changent ici.
+ */
+@font-face { font-family: "P2 Filigrane"; src: url("./filigrane.ttf") format("truetype"); font-display: swap; }
+.orfevre {
+  --nuit: #2a1436; --fil: #cf9117; --bord: #70420a; --eclat: #ffeab0; --porcelaine: #f6f3fc; --lilas: #ddd6f3; --lilas2: #bdb2e4; --cobalt: #1f4fd8; --cobalt2: #3a67e6; --vermillon: #cf3820; --vermillon2: #e55a42; --jade: #0b7a5f; --jade2: #229476; --safran: #f5b81f; --safran2: #ffd76a; --prune: #7a2e86; --prune2: #9346a0; --terre: #c9705a; --filigrane: "P2 Filigrane", var(--font-display);
+  --color-white: #ffffff; --color-craie: #f6f3fc; --color-craie-2: #e7e1f6; --color-encre: #2a1436; --color-encre-2: #523a62; --color-encre-3: #6a5579; --color-trait: #bdb2e4; --color-carreau: #ddd6f3; --color-marge: #cf3820;
+  --color-ndop-50: #edf1ff; --color-ndop-100: #d9e2ff; --color-ndop-200: #b3c4fb; --color-ndop-300: #8aa4f5; --color-ndop-400: #5f83ee; --color-ndop-500: #3a67e6; --color-ndop-600: #1f4fd8; --color-ndop-700: #1a42b6; --color-ndop-800: #2a1436; --color-ndop-900: #22102c; --color-ndop-950: #1a0c22;
+  --color-tableau: #2a1436; --color-tableau-2: #42235a; --color-craie-blanche: #f6f3fc; --color-craie-jaune: #ffd76a; --color-craie-bleue: #b3c4fb; --color-craie-rose: #f6a5b7;
+  --color-laterite-50: #fdece8; --color-laterite-100: #fbd3cb; --color-laterite-300: #f0937f; --color-laterite-500: #cf3820; --color-laterite-600: #b12d17; --color-laterite-700: #8e2210;
+  --color-soleil-100: #fff3cf; --color-soleil-300: #ffd76a; --color-soleil-400: #f5b81f; --color-soleil-500: #cf9117; --color-soleil-700: #70420a; --color-kola-50: #e3f6f0; --color-kola-100: #bfe9dc; --color-kola-500: #0b7a5f; --color-kola-600: #09664f; --color-kola-700: #074f3e; --color-piment-50: #fdece8; --color-piment-500: #cf3820; --color-piment-700: #8e2210;
+  --radius-md: 0.55rem; --radius-lg: 0.7rem; --radius-xl: 0.85rem; --radius-2xl: 1rem; --radius-3xl: 1.2rem; --radius-card: 0.9rem; --radius-pill: 1.4rem 0.5rem;
+  min-height: 100dvh; overflow-x: clip; color: var(--nuit); background: #efeafc url("/icones/atelier-d-or/mur.svg") 0 0 / 96px 48px;
+}
+.orfevre :is(h1, h2, h3, .filigrane) { font-family: var(--filigrane); font-weight: 400; font-stretch: 100%; letter-spacing: 0.005em; line-height: 1.12; }
+.orfevre :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
+.orfevre .email :focus-visible, .orfevre .sombre :focus-visible { outline-color: var(--safran2); }
+
+/* Une plaque : une case de porcelaine dans son fil d'or. */
+.plaquette { background: #fff; color: var(--nuit); border: 3px solid var(--fil); box-shadow: 0 0 0 1.5px var(--bord), inset 0 0 0 1.5px var(--bord); border-radius: 1.1rem; }
+.plaquette.sombre { background: linear-gradient(112deg, #3b1d4c 0 34%, var(--nuit) 34.1%); color: var(--porcelaine); }
+.sertie { border: 3px solid var(--fil); box-shadow: 0 0 0 1.5px var(--bord); border-radius: 1.1rem; overflow: hidden; }
+.sertie img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Le bouton : un pétale d'émail. Quand on appuie, il s'enfonce dans son fil. */
+.petale { --e: var(--cobalt); --e2: var(--cobalt2); --t: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.1rem; padding: 0.4rem 1.5rem; text-align: center; font-family: var(--filigrane); font-size: 1.12rem; line-height: 1.1; color: var(--t); background: linear-gradient(112deg, var(--e2) 0 36%, var(--e) 36.1%); border: 3px solid var(--fil); border-radius: 1.5rem 0.5rem; box-shadow: 0 0 0 1.5px var(--bord), inset 0 0 0 1.5px var(--bord); transition: background-size 0.2s, transform 0.1s; }
+.petale:hover { background-image: linear-gradient(112deg, var(--e2) 0 62%, var(--e) 62.1%); } .petale:active { transform: scale(0.97); }
+.petale.or { --e: var(--safran); --e2: var(--safran2); --t: var(--nuit); } .petale.jade { --e: var(--jade); --e2: var(--jade2); } .petale.nacre { --e: #f0ecfb; --e2: #ffffff; --t: var(--nuit); } .petale.feu { --e: var(--vermillon); --e2: var(--vermillon2); }
+.petale:disabled { --e: #d5cde9; --e2: #e0daf0; --t: #6a5579; border-color: var(--lilas2); box-shadow: none; pointer-events: none; }
+.petale.petit { min-height: 2.75rem; padding: 0.25rem 1.1rem; font-size: 1rem; border-radius: 1.2rem 0.45rem; }
+.orfevre .lien { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-decoration-color: var(--fil); text-decoration-thickness: 3px; text-underline-offset: 0.3em; }
+
+/* Une option : une case à remplir. Choisie, elle prend l'émail safran. */
+.alveole { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.45rem 0.75rem; text-align: left; line-height: 1.2; font-weight: 700; color: var(--nuit); background: #fff; border: 2.5px solid var(--lilas2); border-radius: 0.8rem; overflow-wrap: anywhere; }
+.alveole:hover { border-color: var(--fil); }
+.alveole[aria-pressed="true"], .alveole:has(:checked) { background: linear-gradient(112deg, var(--safran2) 0 36%, var(--safran) 36.1%); border-color: var(--fil); box-shadow: 0 0 0 1.5px var(--bord); }
+.alveole:disabled { color: var(--color-encre-3); background: #f0ecfa; border-style: dashed; } .alveole[aria-pressed="true"]:disabled { border-style: solid; }
+.alveole small { display: block; font-weight: 400; font-size: 0.8rem; line-height: 1.3; }
+.alveole:has(input) { cursor: pointer; align-items: flex-start; } .alveole input { width: 1.15rem; height: 1.15rem; margin-top: 0.1rem; flex-shrink: 0; accent-color: var(--cobalt); } .alveole:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+:where(.orfevre) .touche { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; font-family: var(--filigrane); font-size: 1.15rem; background: #fff; border: 2.5px solid var(--lilas2); border-radius: 0.7rem; } :where(.orfevre) .touche[aria-pressed="true"] { background: var(--safran); border-color: var(--fil); box-shadow: 0 0 0 1.5px var(--bord); } :where(.orfevre) .touche:disabled { opacity: 0.4; }
+.numero { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; flex-shrink: 0; font-family: var(--filigrane); font-size: 1.05rem; line-height: 1; background: var(--nuit); color: var(--porcelaine); border-radius: 0.95rem 0.35rem; }
+
+/* L'éventail : la transition de l'Atelier, des lames d'émail qui s'ouvrent depuis le bas. */
+.eventail { position: fixed; inset: 0; z-index: 40; background: conic-gradient(from -90deg at 50% 104%, #e8452c 0 15deg, #f6a5b7 15deg 30deg, #e8452c 30deg 45deg, #f6a5b7 45deg 60deg, #e8452c 60deg 75deg, #f6a5b7 75deg 90deg, #e8452c 90deg 105deg, #f6a5b7 105deg 120deg, #e8452c 120deg 135deg, #f6a5b7 135deg 150deg, #e8452c 150deg 165deg, #f6a5b7 165deg 180deg, #e8452c 180deg); }
+@property --ouvre { syntax: "<angle>"; inherits: false; initial-value: 180deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .eclot { animation: eclot 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both; } @keyframes eclot { from { opacity: 0; transform: scale(0.86); } }
+  .orf-monte { animation: orf-monte 0.4s ease-out both; } @keyframes orf-monte { from { opacity: 0; transform: translateY(0.9rem); } }
+  .orf-frappe { animation: orf-frappe 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) both; } @keyframes orf-frappe { from { opacity: 0; transform: scale(2.3) rotate(-14deg); } }
+  .deplie { --ouvre: 180deg; animation: deplie 0.6s ease-in-out both; mask-image: conic-gradient(from -90deg at 50% 104%, #000 var(--ouvre), transparent var(--ouvre)); } @keyframes deplie { from { --ouvre: 0deg; } }
+}
+@media (max-width: 380px) { .petale { padding-inline: 1rem; } }
+.rayons-or { background: repeating-conic-gradient(from 0deg at 78% 62%, #ffe9a9 0 7deg, #ffdd84 7deg 14deg); }

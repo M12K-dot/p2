@@ -1,9 +1,9 @@
 /**
- * Fiches des 14 univers et des 210 modes. Idempotent : une fiche déjà en base n'est jamais
+ * Fiches des 15 univers et des 225 modes. Idempotent : une fiche déjà en base n'est jamais
  * réécrite (l'administration a pu la renommer, la régler ou la couper). Tout arrive en
  * « brouillon » ; `publishUnivers` ouvre un univers et ses modes réellement construits.
  */
-import { ENGINES, UNIVERSES, cartes, comptoir, domaine, ombres, royaume } from "@p2/pedagogy";
+import { ENGINES, UNIVERSES, atelier, cartes, comptoir, domaine, ombres, royaume, six } from "@p2/pedagogy";
 import type { createPrisma, Prisma } from "../src/index";
 
 type Db = ReturnType<typeof createPrisma>;
@@ -20,10 +20,15 @@ const EN: Record<string, string> = {
   "trois-epreuves/test-de-strategie": "Strategy Test", "trois-epreuves/mission-de-livraison": "Delivery Mission", "trois-epreuves/voile-d-illusion": "Veil of Illusion", "trois-epreuves/la-grande-promotion": "The Great Promotion",
   ...ombres.BUREAU_EN,
   ...domaine.DOMAINE_EN,
+  ...atelier.ATELIER_EN,
   selection: "The Selection",
   "selection/premiere-selection": "First Selection", "selection/selection-des-100": "The Hundred", "selection/match-3-contre-3": "Three on Three", "selection/duel-2-contre-2": "Two on Two", "selection/duel-des-egos": "Duel of Egos", "selection/classement-des-egos": "Ego Ranking",
   "selection/roi-contre-tous": "King against All", "selection/zone-des-repeches": "Second Chance Zone", "selection/ligue-des-academies": "Academy League", "selection/vol-de-talent": "Talent Theft", "selection/double-elimination": "Double Elimination", "selection/test-d-eveil": "Awakening Test",
   "selection/defi-du-genie": "Genius Challenge", "selection/alliance-temporaire": "Temporary Alliance", "selection/revanche": "Rematch", "selection/contrat-des-academies": "Academy Contracts", "selection/match-des-5-meilleurs": "Top Five Match", "selection/dernier-ego": "Last Ego",
+  "cites-libres": "The Free Cities",
+  "cites-libres/la-guilde": "The Guild", "cites-libres/la-conquete-des-territoires": "Territory Conquest", "cites-libres/la-diplomatie": "Diplomacy", "cites-libres/le-gouvernement": "Government", "cites-libres/l-economie-du-monde": "World Economy",
+  "cites-libres/les-guerres-de-guildes": "Guild Wars", "cites-libres/les-missions-collectives": "Shared Missions", "cites-libres/la-construction-de-ville": "City Building", "cites-libres/le-conseil-des-guildes": "Council of Guilds", "cites-libres/le-marche-mondial": "World Market",
+  "cites-libres/la-grande-menace": "The Great Threat", "cites-libres/les-classes-de-personnages": "Character Classes", "cites-libres/les-saisons-du-monde": "Seasons of the World", "cites-libres/la-revolution": "The Revolution", "cites-libres/le-monde-vivant": "The Living World",
   "age-de-l-etincelle": "The Age of the Spark",
   "age-de-l-etincelle/la-renaissance": "The Rebirth", "age-de-l-etincelle/le-laboratoire": "The Laboratory", "age-de-l-etincelle/la-course-aux-ressources": "The Race for Resources",
   "age-de-l-etincelle/la-grande-expedition": "The Great Expedition", "age-de-l-etincelle/la-crise-energetique": "The Energy Crisis", "age-de-l-etincelle/la-guerre-des-inventions": "The War of Inventions",
@@ -38,7 +43,14 @@ const EN: Record<string, string> = {
   "grand-plateau": "The Great Plateau",
   "grand-plateau/la-conquete": "The Conquest", "grand-plateau/l-encerclement": "The Surround", "grand-plateau/le-territoire-conteste": "The Contested Ground", "grand-plateau/le-sacrifice-strategique": "The Strategic Sacrifice", "grand-plateau/le-plateau-mysterieux": "The Mystery Board", "grand-plateau/la-conquete-chronometree": "The Timed Conquest", "grand-plateau/le-duel-des-strateges": "The Strategists' Duel", "grand-plateau/la-grande-carte": "The Great Map", "grand-plateau/les-zones-speciales": "The Special Zones", "grand-plateau/la-reconstruction": "The Rebuilding", "grand-plateau/le-territoire-partage": "The Shared Territory", "grand-plateau/le-defi-du-maitre": "The Master's Challenge", "grand-plateau/la-guerre-des-frontieres": "The Border War", "grand-plateau/le-plateau-vivant": "The Living Board", "grand-plateau/le-grand-maitre-du-territoire": "The Grand Master of the Land",
   ...cartes.CARTES_EN,
+  ...six.SIX_EN,
+  "ecole-des-jeux": "Coldblood High",
+  "ecole-des-jeux/la-table-des-engagements": "The Table of Stakes", "ecole-des-jeux/le-bluff": "The Bluff", "ecole-des-jeux/la-main-secrete": "The Hidden Hand", "ecole-des-jeux/le-systeme-des-dettes": "The Debt System", "ecole-des-jeux/le-conseil-des-eleves": "The Student Council",
+  "ecole-des-jeux/la-revolution": "The Uprising", "ecole-des-jeux/le-jeu-des-mensonges": "The Game of Lies", "ecole-des-jeux/la-roue-des-contraintes": "The Wheel of Constraints", "ecole-des-jeux/les-encheres": "The Auction", "ecole-des-jeux/le-match-a-handicap": "The Handicap Match",
+  "ecole-des-jeux/la-bataille-des-alliances": "The Battle of Alliances", "ecole-des-jeux/le-jeu-a-information-cachee": "The Hidden Information Game", "ecole-des-jeux/double-ou-rien": "Double or Nothing", "ecole-des-jeux/le-defi-du-conseil": "The Council's Challenge", "ecole-des-jeux/la-reine-du-jeu": "Queen of the Game",
 };
+/** Univers à saisons et à bourse : une ligne de réglages, aux valeurs de départ du service. */
+const SEASONAL = ["ecole-des-jeux"];
 export const REWARDS = { base: 15, win: 35, star: 10 };
 
 export async function seedUnivers(db: Db) {
@@ -59,6 +71,7 @@ export async function seedUnivers(db: Db) {
   }
   // un nom anglais écrit après coup complète une fiche qui n'en avait pas ; il n'en remplace jamais un
   for (const [key, nameEn] of Object.entries(EN)) { const [code, mode] = key.split("/") as [string, string?]; if (mode) await db.playMode.updateMany({ where: { code: mode, universe: { code }, nameEn: null }, data: { nameEn } }); else await db.universe.updateMany({ where: { code, nameEn: null }, data: { nameEn } }); }
+  for (const code of SEASONAL) { const row = await db.universe.findUniqueOrThrow({ where: { code }, select: { id: true } }); await db.universeSettings.createMany({ data: [{ universeId: row.id }], skipDuplicates: true }); }
   // un mode qui vient d'être construit reçoit sa première version de règles
   for (const [key, e] of Object.entries(ENGINES)) {
     const [u, code] = key.split("/") as [string, string], mode = await db.playMode.findFirstOrThrow({ where: { code, universe: { code: u } }, select: { id: true, _count: { select: { versions: true } } } });

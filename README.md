@@ -100,7 +100,7 @@ Les tests vident la base `p2_test` : ne jamais faire pointer `TEST_DATABASE_URL`
 
 ## Univers de jeu
 
-Quatorze univers et 210 modes, décrits dans `packages/pedagogy/src/univers/catalogue`. Un mode n'est visible des élèves que
+Quinze univers et 225 modes, décrits dans `packages/pedagogy/src/univers/catalogue`. Un mode n'est visible des élèves que
 s'il est construit et ouvert. Le premier univers, La Classe Furtive, a six modes. Fonctionnement, ajout d'un mode et réglage
 des règles : [docs/04-univers.md](docs/04-univers.md).
 

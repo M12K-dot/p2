@@ -119,9 +119,9 @@ describe.each(MODES)("%s", (mode) => {
     let a = await view("awa", id); expect(a.status).toBe("PLAYING"); expect(a.until).not.toBeNull(); const e = ENGINES[`${S}/${mode}`]!; expect(a.seats).toHaveLength(e.room?.(2) ?? Math.max(e.seats.min, e.seats.fill, 2));
     a = await turn("awa", id, true); expect(a.step).toBe("wait"); await turn("ben", id, true); expect((await view("awa", id)).turn).toBe(2);
     // ben disparaît : son temps passe, puis quelqu'un joue à sa place
-    for (let i = 0; i < 3 && a.status === "PLAYING"; i++) { await turn("awa", id, true); tick(100); a = await view("awa", id); }
+    for (let i = 0; i < 3 && a.status === "PLAYING"; i++) { await turn("awa", id, true); tick(115); a = await view("awa", id); }
     if (a.status !== "PLAYING") return; expect((await view("ben", id)).relayed).toBe(true); expect((await view("ben", id, true)).relayed).toBe(false);
-    for (let i = 0; i < 80; i++) { tick(20); const x = await turn("awa", id, i % 3 !== 0); if (x.status !== "PLAYING") break; const y = await turn("ben", id, true); if (y.status !== "PLAYING") break; if (x.step === "out" && y.step === "out") tick(100); }
+    for (let i = 0; i < 80; i++) { tick(20); const x = await turn("awa", id, i % 3 !== 0); if (x.status !== "PLAYING") break; const y = await turn("ben", id, true); if (y.status !== "PLAYING") break; if (x.step === "out" && y.step === "out") tick(115); }
     expect([(await view("awa", id)).status, (await view("ben", id)).status]).toEqual(["FINISHED", "FINISHED"]); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(2);
   }, 90_000);
   it("chaque variante se joue ; quitter puis rouvrir garde la partie", async () => {

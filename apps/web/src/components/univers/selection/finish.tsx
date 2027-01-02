@@ -11,7 +11,7 @@ import { useS } from "./text";
 
 const SINCE = "p2-selection-depuis";
 /** La fin. Gagné : le stade s'allume autour du joueur. Perdu : un genou à terre, un seul projecteur. Puis ce que la partie laisse. */
-export function Finish({ v }: { v: MatchView }) {
+export function Finish({ v, volume }: { v: MatchView; /** La scène en volume reste visible derrière le titre. */ volume?: boolean }) {
   const t = useS(), e = t.end, a = useAmbiance(), end = v.end!, me = v.me === null ? null : v.seats[v.me]!, draw = end.reason === "egalite", won = me ? end.mine : end.won, [rest, setRest] = useState(false);
   const before = rankOf(end.merit.points - end.merit.gained), now = rankOf(end.merit.points), up = me && now.rank > before.rank, pct = (p: number) => (now.to ? Math.max(0, Math.min(100, ((p - now.from) / (now.to - now.from)) * 100)) : 100);
   const best = end.results.find((r) => r.won) ?? end.results[0], star = me ?? v.seats[best?.seat ?? 0]!;
@@ -21,17 +21,17 @@ export function Finish({ v }: { v: MatchView }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section aria-live="polite" className="pb-12">
-      <div className={cn("relative isolate flex min-h-[66vh] flex-col items-center justify-between overflow-hidden px-4 pt-9 text-center", won ? "bg-[var(--terre)]" : "bg-[var(--nuit)]")}>
-        {won ? <div aria-hidden className="absolute top-[62%] left-1/2 -z-10 size-[170vmax] -translate-1/2 rounded-full" style={{ background: "repeating-radial-gradient(circle, #b93d17 0 3vmax, #f7f5ef 3vmax 3.4vmax, #b93d17 3.4vmax 6.4vmax, #96300f 6.4vmax 9.6vmax)" }} />
+      <div className={cn("relative isolate flex min-h-[66vh] flex-col items-center justify-between overflow-hidden px-4 pt-9 text-center", volume ? "min-h-[80dvh] pb-10" : won ? "bg-[var(--terre)]" : "bg-[var(--nuit)]")}>
+        {volume ? null : won ? <div aria-hidden className="absolute top-[62%] left-1/2 -z-10 size-[170vmax] -translate-1/2 rounded-full" style={{ background: "repeating-radial-gradient(circle, #b93d17 0 3vmax, #f7f5ef 3vmax 3.4vmax, #b93d17 3.4vmax 6.4vmax, #96300f 6.4vmax 9.6vmax)" }} />
           : <div aria-hidden className="allume absolute inset-0 -z-10" style={{ background: "conic-gradient(from 158deg at 50% -8%, transparent 0 10deg, #1d2450 10deg 34deg, transparent 34deg)" }} />}
-        {won ? [0, 1, 2].map((k) => <i key={k} aria-hidden className="onde absolute bottom-0 left-1/2 -z-10 -ml-[16rem] size-[32rem] rounded-full border-[10px] border-[var(--citron)]" style={{ animationDelay: `${k * 0.8}s` }} />) : null}
+        {won && !volume ? [0, 1, 2].map((k) => <i key={k} aria-hidden className="onde absolute bottom-0 left-1/2 -z-10 -ml-[16rem] size-[32rem] rounded-full border-[10px] border-[var(--citron)]" style={{ animationDelay: `${k * 0.8}s` }} />) : null}
         <div><h1 className="gong rounded-2xl bg-[var(--nuit)] px-6 py-5 text-[clamp(1.9rem,9vw,4.4rem)]"><Mots colors={won ? FLUO : LIME} className="justify-center">{won ? e.win : draw ? e.draw : e.lose}</Mots></h1>
           <p className="mt-4 text-lg font-bold">{e.reasons[end.reason] ?? ""}</p>
           {me ? <p className="gong mt-4 inline-block rounded-full bg-[var(--nuit)] px-5 py-2.5" style={{ animationDelay: "0.35s" }}><Hoops n={end.stars} text={t.card.stars(end.stars)} className="w-12" /></p> : null}</div>
-        <Body look={star.look} pose={won ? "gagne" : draw ? "bras" : "genou"} bib={v.teams && star.team ? COLORS.ciel : COLORS.citron} aura={won ? 3 : 0} n={star.i + 1} className={cn("leve -mb-3", won ? "w-80 sm:w-96" : "w-52 sm:w-64")} />
+        {volume ? null : <Body look={star.look} pose={won ? "gagne" : draw ? "bras" : "genou"} bib={v.teams && star.team ? COLORS.ciel : COLORS.citron} aura={won ? 3 : 0} n={star.i + 1} className={cn("leve -mb-3", won ? "w-80 sm:w-96" : "w-52 sm:w-64")} />}
       </div>
 
-      <div className="mx-auto max-w-3xl px-4">
+      <div className={cn("mx-auto max-w-3xl px-4", volume && "max-w-none bg-[var(--nuit)] pb-10 shadow-[0_-3rem_4rem_#0b0e20] *:mx-auto *:max-w-3xl")}>
         {me ? (
           <div className="papier-chaux relative -mt-4 px-5 py-5 sm:px-8">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6"><p className="large text-3xl">{t.ranks[now.rank]}</p><p className="text-lg font-bold">{e.xp(end.xp)}, {e.merit(end.merit.gained)}</p></div>

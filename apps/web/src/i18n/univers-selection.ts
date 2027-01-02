@@ -1,4 +1,5 @@
 /** Textes de La Sélection. L'anglais fournit les mêmes clés. Un seul endroit pour tout l'univers. */
+import { volumeEN, volumeFR } from "./univers-selection-volume";
 import { de, en, fr, pl, s, to, too, type L, type ModeText, type Say, type Told } from "./univers-selection-mots";
 import { enB, frB } from "./univers-selection-2";
 import { enC, frC } from "./univers-selection-3";
@@ -44,6 +45,11 @@ export const selFr = {
   play: {
     round: (a: number, b: number) => `Tour ${a} sur ${b}`, left: "Temps", confirm: "Valider ce geste", tap: "Touche le terrain, ou choisis ici.", list: "Tous les choix", answer: "Réponds pour réussir ton geste", send: "Répondre", judging: "Correction", ok: "Réussi", half: "À moitié", ko: "Raté", seeRound: "Voir l'action", goOn: "Continuer", wait: "Ton geste est parti. On attend les autres.", ready: (a: number, b: number) => `${a} sur ${b} prêts`, out: "Tu es sorti. La partie finit sans toi.", bench: "Ce tour se joue sans toi.", watch: "Tu regardes depuis les gradins.", report: "L'action", quiet: "Rien n'a bougé.", leave: "Quitter le terrain", leaveSure: "Un guerrier de l'arène prendra ta suite, et ta place reste gardée. Quitter ?", leaveSolo: "La partie s'arrêtera ici. Pour la garder, fais simplement une pause : elle t'attendra.", stay: "Rester", yesLeave: "Quitter", pause: "Faire une pause", relayed: "Un guerrier de l'arène a joué pendant ton absence. La place est de nouveau à toi.", cancelled: "Cette partie a été annulée.", lost: "La connexion a coupé. On réessaie.", hurry: "Si le temps passe, ton tour est perdu, pas ta place.", signals: "Parler à l'équipe", you: "Toi",
     signal: ["Bien joué", "À moi", "Je te couvre", "On attaque", "Attention", "Merci"] as L,
+  },
+  /** L'écran en volume. */
+  volume: {
+    load: "On allume le Cratère", choose: "Choisis où tu tires", kick: "D'un coup de doigt, envoie le ballon dans un coin.", kickMouse: "Lance le ballon vers un coin avec la souris, ou clique sur ce coin.", shoot: "Tirer", keep: "Tu gardes", sides: ["Gauche", "Centre", "Droite"] as L, strike: "Ton tir est", placed: "Placé", hard: "Appuyé", see: "Voir la correction",
+    ...volumeFR,
   },
   act: {
     stance: { parer: ["Parer", "Si la balle vient vers toi, tu la renvoies au porteur."], loin: ["S'éloigner", "Question plus facile. Au tour suivant, on ne peut pas te viser."], provoquer: ["Provoquer", "Question plus dure, plus d'ego. Mais tu attrapes la balle si elle vient."] } as Record<string, [string, string]>,
@@ -119,6 +125,10 @@ export const selEn: typeof selFr = {
   play: {
     round: (a, b) => `Turn ${a} of ${b}`, left: "Time", confirm: "Confirm this move", tap: "Touch the pitch, or choose here.", list: "All choices", answer: "Answer to make your move work", send: "Answer", judging: "Checking", ok: "It worked", half: "Half way", ko: "Missed", seeRound: "See the action", goOn: "Continue", wait: "Your move is in. Waiting for the others.", ready: (a, b) => `${a} of ${b} ready`, out: "You're out. The game finishes without you.", bench: "You sit this turn out.", watch: "You're watching from the stands.", report: "The action", quiet: "Nothing moved.", leave: "Leave the pitch", leaveSure: "A warrior from the arena will carry on for you, and your place is kept. Leave?", leaveSolo: "The game will end here. To keep it, just take a break: it will wait for you.", stay: "Stay", yesLeave: "Leave", pause: "Take a break", relayed: "A warrior from the arena played while you were away. The place is yours again.", cancelled: "This game was cancelled.", lost: "The connection dropped. Trying again.", hurry: "If time runs out you lose the turn, not your place.", signals: "Talk to the team", you: "You",
     signal: ["Well played", "Mine", "I've got you", "Let's attack", "Careful", "Thanks"],
+  },
+  volume: {
+    load: "Lighting up the Crater", choose: "Choose where to shoot", kick: "Flick the ball into a corner with your finger.", kickMouse: "Throw the ball at a corner with the mouse, or click that corner.", shoot: "Shoot", keep: "You guard", sides: ["Left", "Centre", "Right"], strike: "Your shot is", placed: "Placed", hard: "Powerful", see: "See the correction",
+    ...volumeEN,
   },
   act: {
     stance: { parer: ["Parry", "If the ball comes to you, you send it back to its holder."], loin: ["Step back", "Easier question. Next turn, nobody can aim at you."], provoquer: ["Dare", "Harder question, more ego. But you catch the ball if it comes."] },

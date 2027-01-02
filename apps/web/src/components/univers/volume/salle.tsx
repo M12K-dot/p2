@@ -32,8 +32,9 @@ export function Salle<M>(p: Props<M>) {
     }).catch((e) => { console.error(e); repli(); });
     return () => { parti = true; taille?.disconnect(); h.current?.destroy(); h.current = null; };
   }, []);
-  // une image figée ne retient jamais la partie plus de vingt secondes, sauf si le mode en demande plus
-  useImperativeHandle(p.ref, () => { const borne = (x: Promise<void>, ms: number) => Promise.race([x, new Promise<void>((r) => setTimeout(r, ms))]); return { play: async (e, n) => { await pret.current; if (h.current) await borne(h.current.play(e, n as M), live.current.patience ?? 20_000); }, entree: async () => { await pret.current; if (h.current) await borne(h.current.entree(), 6_000); } }; }, []);
+  // une image figée ne retient jamais la partie plus de vingt secondes (sauf si le mode en demande plus), et une salle fermée ne la retient pas du tout
+  const ferme = useRef<() => void>(() => {}), partie = useRef<Promise<void>>(null!); partie.current ??= new Promise<void>((r) => { ferme.current = r; }); useEffect(() => () => ferme.current(), []);
+  useImperativeHandle(p.ref, () => { const borne = (x: Promise<void>, ms: number) => Promise.race([x, partie.current, new Promise<void>((r) => setTimeout(r, ms))]); return { play: async (e, n) => { await pret.current; if (h.current) await borne(h.current.play(e, n as M), live.current.patience ?? 20_000); }, entree: async () => { await pret.current; if (h.current) await borne(h.current.entree(), 6_000); } }; }, []);
 
   const montre = (x: number, y: number, t: number, pris: boolean) => { const v = vis.current!; v.dataset.on = ""; v.style.transform = `translate3d(${x}px,${y}px,0)`; v.style.setProperty("--t", t.toFixed(3)); if (pris) v.dataset.pris = ""; else delete v.dataset.pris; };
   const cache = () => { const v = vis.current; if (v) { delete v.dataset.on; delete v.dataset.pris; } };

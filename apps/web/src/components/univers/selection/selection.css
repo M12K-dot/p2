@@ -19,6 +19,10 @@
 .cratere .papier-chaux :focus-visible { outline-color: var(--terre); }
 /* Les gradins : des anneaux de nuit autour du haut de page. */
 .cratere .gradins { background: radial-gradient(ellipse 120% 26rem at 50% 25rem, transparent 0 46%, var(--nuit2) 46% 53%, transparent 53% 60%, var(--nuit2) 60% 67%, transparent 67% 74%, var(--nuit2) 74% 81%, transparent 81%) no-repeat, var(--nuit); }
+/* « 3D » ou « Classique » : deux couloirs côte à côte, dans la nuit ou sur la chaux. */
+.cratere { --ver-trait: var(--nuit); --ver-papier: #fff; --ver-vif: var(--terre); } .cratere .version-nuit { --ver-trait: var(--chaux); --ver-papier: var(--nuit); --ver-vif: var(--citron); }
+.cratere .version-choix { --ver-fond: #0b0e20; --ver-encre: var(--chaux); --ver-vif: var(--citron); border-radius: 1.6rem; box-shadow: 0 0 0 4px #0b0e20, 0 0 0 7px var(--citron); } .cratere .version-cartes button { border-radius: 1rem; overflow: hidden; color: var(--nuit); } .cratere .version-cartes b { font-family: var(--font-display); font-stretch: 116%; font-weight: 800; }
+.cratere .version-deux, .cratere .version-image select { border-radius: 999px; overflow: hidden; } .cratere .version-deux button { border-radius: 999px; outline-offset: -5px; } .cratere .version-bouton { color: inherit; text-decoration-color: var(--citron); }
 /* Une feuille posée au bord du terrain. */
 .papier-chaux { background: var(--chaux); color: var(--nuit); border-radius: 1rem; }
 

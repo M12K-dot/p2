@@ -31,8 +31,8 @@ export function EcranVolume<M>(p: Props<M>) {
     return () => { vivant = false; entre.current = false; file.forEach(clearTimeout); clearTimeout(fin); };
   }, [pret, counting]); // eslint-disable-line react-hooks/exhaustive-deps
   const can = p.peut && pret && !asking && !counting && !p.raconte && !p.finie, phase: Phase = p.finie ? "fin" : counting ? "entree" : p.raconte ? "recit" : asking || p.suspens ? "question" : p.peut ? "choix" : "attente", bas = asking && !large ? couvre || 0.6 : 0, droite = asking && large ? 0.38 : 0;
-  // et quelle part les commandes cachent pendant le choix : aucun point à toucher ne reste dessous
-  useEffect(() => { const f = commandes.current; if (!can || !f) { setCache([0, 1]); return; } const o = new ResizeObserver(() => setCache([f.offsetHeight / window.innerHeight, Math.min(1, f.offsetWidth / window.innerWidth)])); o.observe(f); return () => o.disconnect(); }, [can]);
+  // et quelle part les commandes cachent pendant le choix : aucun point à toucher ne reste dessous. Des commandes rangées sur un côté ne cachent rien du bas
+  useEffect(() => { const f = commandes.current; if (!can || !f) { setCache([0, 1]); return; } const o = new ResizeObserver(() => { const r = f.getBoundingClientRect(), W = window.innerWidth; setCache(r.left > W * 0.4 || r.right < W * 0.6 ? [0, 1] : [f.offsetHeight / window.innerHeight, Math.min(1, f.offsetWidth / W)]); }); o.observe(f); return () => o.disconnect(); }, [can]);
   return (
     <main className={`volume ${p.theme}`} onKeyDown={(e) => p.onTouche?.(e, can)}>
       <Salle ref={salle} {...p.salle} phase={phase} bas={bas} droite={droite} panneau={cache[0]} largeur={cache[1]} can={can} onPret={() => setPret(true)} onProgres={setPart}><div className="ombre-h" aria-hidden /><div className="ombre-b" aria-hidden style={{ opacity: asking || p.finie ? 0 : 1 }} /></Salle>

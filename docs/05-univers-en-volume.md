@@ -103,6 +103,9 @@ une posture est une fonction qui place le buste, la tête et les deux mains. C'e
   visage presque noir, taché, aux yeux blancs et à la bouche rouge se lit comme une caricature blessante : agrandis un visage de près, dans la scène la plus
   sombre et dans la plus claire, et vérifie qu'on voit un brun naturel, des traits doux, des iris larges. Varie les teintes. Pas d'écharpe ni de col blanc sous
   le menton : vu de haut, on lit une barbe. Même règle pour un public simplifié.
+- **Une victoire par jeu.** Les bras levés partout se remarquent tout de suite. Écris tes fins en postures (`furtive-3d/victoires.ts` en donne douze : salut au
+  large, bras en ailes, mains sur les hanches, révérence, danse, rangée qui se balance…) et cite-les dans `heureux` pour que le visage sourie.
+- Des carrures différentes : une échelle en hauteur et en largeur par élève suffit (`CARRURES`). Un camarade juste devant la caméra s'efface (`degage`).
 - Téléphone en hauteur : quand le panneau du bas est levé (`basV`), vise plus haut, sinon le haut du lieu passe sous le bandeau.
 
 ## 6. Les gestes

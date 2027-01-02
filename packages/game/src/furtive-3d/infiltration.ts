@@ -28,6 +28,7 @@ const nappe = () => new ShaderMaterial({ uniforms: { c: { value: new Color(1, 0.
  * lance Tic pour en attirer un, et on se cache sous un carton.
  */
 export class InfiltrationScene extends ClasseScene {
+  protected override gestesFin = ["reverence"];
   private murs = new Group(); private cle = ""; private gardes: Garde[] = []; private grilles = new Map<string, { g: Mesh; c: Mesh }>(); private indices: Mesh[] = []; private dossier: Mesh; private socle: Mesh; private tics: Mesh[] = []; private cartons = new Map<number, Mesh>(); private lanterne = new PointLight(0xa9c2ff, 2.6, 5, 1.5); private rouge = new PointLight(0xff2a12, 0, 24, 1.4); private sirenes: Mesh[] = []; private pas: InstancedMesh | null = null; private tenu = false; private jour = 0; private rebord: Mesh | null = null; private suiv = V(); private dosDossier: Mesh;
   constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; eleves: Pieces }, m: SceneModel, o: Options3D<SoundName, DitFurtif>) {
     super(r, packs.eleves, m, o, REFLETS_GALERIE, 0x0b0a18, 0.95); this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, GALERIE); const P = packs.jeu; this.s.add(this.murs); this.dossier = this.objet(P, "dossier"); this.dosDossier = this.objet(P, "dossier"); this.dosDossier.scale.setScalar(0.8); this.socle = this.objet(P, "socle", this.mat, { mobile: false }); this.s.add(this.dossier, this.socle, this.lanterne, this.rouge); this.lanterne.layers.enableAll(); this.rouge.layers.enableAll();

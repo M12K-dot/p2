@@ -29,6 +29,7 @@ const brume = (k: number) => new ShaderMaterial({ uniforms: { t: { value: 0 }, k
  * l'oreille au cornet, et on jette le filet sur la place où l'on croit l'avoir.
  */
 export class TraqueScene extends ClasseScene {
+  protected override gestesFin = ["lueur"];
   private auto = new Group(); private pieces: Record<string, Mesh> = {}; private nappes: Mesh[] = []; private voiles = new Float32Array(NB).fill(1); private feux = new Float32Array(NB); private feuBut = new Float32Array(NB); private traces: Mesh[] = []; private filet: Mesh; private cornet: Mesh; private roues: Mesh[] = []; private lampions = new Map<number, Mesh>(); private halo = new PointLight(0xffb45a, 3, 6, 1.5); private tenu = false; private jour = 0; private ou = V(); private court = 0; private epais = 0;
   constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; eleves: Pieces; automate: Pieces }, m: SceneModel, o: Options3D<SoundName, DitFurtif>) {
     super(r, packs.eleves, m, o, REFLETS_QUARTIER, 0x0c0d20, 0.95); this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, QUARTIER); const P = packs.jeu;

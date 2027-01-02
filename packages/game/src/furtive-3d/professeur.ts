@@ -35,6 +35,7 @@ const MAITRE: Record<string, Posture> = {
  * couleur. Pour une barrière ou du thé, on garde le doigt appuyé. Une machine qui passe efface un dessin.
  */
 export class ProfesseurScene extends ClasseScene {
+  protected override gestesFin = ["rangee"];
   private foes = new Map<number, Machine>(); private barres: Barre[] = []; private dessins: Mesh[] = []; private maitre: Personnage; private craie: Mesh; private craieM: Mesh; private tasse: Mesh; private theiere: Mesh; private guet: { g: Mesh; k: number; but: number }[] = []; private balle: Mesh; private joue = false; private braise = new PointLight(0xff6a30, 0, 4, 1.8); private rideau = 0; private ecrit = 0; private nuit = 0; private verse = 0;
   constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; eleves: Pieces }, m: SceneModel, o: Options3D<SoundName, DitFurtif>) {
     super(r, packs.eleves, m, o, REFLETS_ETUDE, 0x0b1016, 0.85); this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, ETUDE); const P = packs.jeu, habit = this.teintee("#5b6b3c", "#efe6cf", "#d9d4c6", "#1b1620"); this.braise.layers.enableAll(); this.s.add(this.braise);
@@ -58,7 +59,7 @@ export class ProfesseurScene extends ClasseScene {
     for (const f of w.foes) { const x = this.foes.get(f.id) ?? this.cree(f); x.f = f; x.g.position.copy(this.ou(f, w.foes)); x.g.rotation.y = this.regarde(x); x.dehors = 1; x.marche = 0; }
     w.lanes.forEach((l, i) => { const b = this.barres[i]!; b.reste = l.bar; b.but = l.bar ? 1 : 0; this.planBarre(i); }); this.montreLecon(w); for (let l = 0; l < 4; l++) this.guet[l]!.but = w.coming.some((c) => c.lane === l) ? 1 : 0;
     const P: Rang[] = this.large ? [[0.45, 3.2], [-1.75, 2.4], [1.9, 2.3], [-2.45, 3], [2.5, 3], [-0.9, 3.6], [1.35, 3.6], [-1.6, 3.9]] : [[0.5, 3.7], [-1.72, 2.55], [1.85, 2.5], [-2.2, 3.3], [2.3, 3.4], [-1.1, 3.9], [1.5, 4.1], [-0.3, 4.3]];
-    this.montres().forEach((s, k) => { const a = this.eleve(s.i, AFFAIRES), [x, z] = P[k]!; a.g.position.set(x, 0, z); a.vise.set(0, 1, -1); if (a.posture !== "joie" && a.posture !== "triste") a.passe("garde2"); });
+    this.montres().forEach((s, k) => { const a = this.eleve(s.i, AFFAIRES), [x, z] = P[k]!; a.g.position.set(x, 0, z); a.vise.set(0, 1, -1); if (!["joie", "rangee", "triste"].includes(a.posture)) a.passe("garde2"); });
     this.theiere.position.copy(BUREAU).add(V(-0.02, 0, 0.06)); this.tasse.position.copy(BUREAU).add(V(-0.3, 0, 0.14)); this.theiere.rotation.set(0, -2.8, 0); this.theiere.visible = w.tea > 0 || this.verse > 0;
   }
   /** La leçon avance avec les manches ; chaque force perdue a effacé un dessin. */

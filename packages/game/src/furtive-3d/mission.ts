@@ -30,6 +30,7 @@ type Ombre = { g: Group; i: number };
  * du bruit, et des traces de pas. Aux conseils, tout le monde s'assoit autour d'une table et la lampe désigne.
  */
 export class MissionScene extends ClasseScene {
+  protected override gestesFin = ["complice"];
   private portes = new Map<string, { g: Mesh; but: number; a: number }>(); private voiles: { m: MeshBasicMaterial; but: number }[] = []; private traces: Mesh[] = []; private plis: Mesh[] = []; private ombres: Ombre[] = []; private seau: Mesh; private balai: Mesh; private torche: Mesh; private poche = new PointLight(0xffdca0, 2.2, 3.4, 1.7); private table: Mesh; private lustre = new Group(); private ampoule = new PointLight(0xffc070, 0, 9, 1.6); private sieges = new Map<number, Vector3>(); private tenu = false; private porte = false; private chute = 0; private bal = 0; private conseil = false; private chaises: Mesh[] = []; private cran = -1;
   constructor(r: Rendu, private packs: { salle: Pieces; jeu: Pieces; eleves: Pieces }, m: SceneModel, o: Options3D<SoundName, DitFurtif>) {
     super(r, packs.eleves, m, o, REFLETS_ANNEXE, 0x0a0c1c, 0.9); this.lieu = monteLieu(r, this.s, this.c, packs.salle, this.temps, ANNEXE); const P = packs.jeu;

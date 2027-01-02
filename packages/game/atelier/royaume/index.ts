@@ -12,6 +12,7 @@ import { SOLEIL_TOUR, cuitTour, tourAlEnvers } from "./tour";
 import { jeuInconnu } from "./inconnu";
 import { portes } from "./portes";
 import { SOLEIL_MARCHE, cuitMarche, jeuDuMarche, marche } from "./marche";
+import { MATIN, atelier, cuitAtelier, jouets } from "./jouets";
 import { laPorte } from "./porte";
 import { SOLEIL_JARDIN, cuitJardin, jardin, semailles } from "./jardin";
 import { publicDeCour } from "./public";
@@ -39,4 +40,6 @@ export const FICHES: Record<string, Fiche> = {
   course: () => { const j = jeuDeCourse(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   marche: () => { const j = marche(); ombres(j, 0.6, null, 196); cuitMarche(j); return { jeu: serre(j, 6), plus: { lampe: SOLEIL_MARCHE } }; },
   ecus: () => { const j = jeuDuMarche(); ombres(j, 0.25, null, 196); return { jeu: serre(j) }; },
+  atelier: () => { const j = atelier(); ombres(j, 0.6, null, 196); cuitAtelier(j); return { jeu: serre(j, 4), plus: { lampe: MATIN } }; },
+  jouets: () => { const j = jouets(); ombres(j, 0.2, null, 196); return { jeu: serre(j) }; },
 };

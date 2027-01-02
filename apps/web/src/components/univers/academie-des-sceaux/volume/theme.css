@@ -1,0 +1,44 @@
+/* L'Académie des Sceaux en volume : marbre noir, or gravé, lumière de bougie. Que des cercles, des traits fins et de la cire. */
+.volume.academie-volume { --v-nuit: #04090a; --v-clair: #f5f1e4; --v-encre: #071213; --v-vif: #a62a1f; --v-accent: #f2cf7a; --v-alerte: #ff9a72; --v-aide: #8fd9c8; --v-perdu: #f5f1e4; --v-fiche: #f6f3e8; --v-fiche-encre: var(--color-encre); --v-etroit: 112%; --v-gras: 520; --v-attente: radial-gradient(38% 24% at 50% 26%, #1d5a5a, #0c2c2e 55%, #04090a 100%); }
+.academie-volume .ample { line-height: 1.05; }
+
+/* Le sceau porte déjà son cercle : l'anneau de la page ne sert qu'au clavier, et à dire ce qui est pris. */
+.academie-volume .point .anneau { opacity: 0; transition: opacity 0.15s; } .academie-volume .point:focus-visible .anneau { opacity: 1; }
+.academie-volume .point .nom { padding: 0.05rem 0.3rem; color: var(--v-clair); background: none; font-weight: 600; font-stretch: 100%; text-shadow: 0 1px 2px #000, 0 0 0.7rem #000, 0 0 0.35rem #000c; } .academie-volume .point[data-vise] .nom { background: none; color: var(--v-accent); scale: 1.1; }
+.academie-volume .point .amis i { border-radius: 50%; }
+.academie-volume .viseur svg { width: 10.5rem; height: 10.5rem; left: -5.25rem; top: -5.25rem; filter: drop-shadow(0 0 6px rgb(242 207 122 / 0.6)); }
+
+/* Jauge : un fil d'or dans une gorge noire. */
+.academie-volume .vie { height: 0.55rem; border-radius: 999px; background: rgb(4 9 10 / 0.8); box-shadow: inset 0 0 0 1px rgb(242 207 122 / 0.55); } .academie-volume .vie > span { border-radius: 999px; } .academie-volume .vie .reste { background: var(--v-accent); } .academie-volume .vie::after { display: none; }
+
+/* Boutons : un cachet cerclé d'or ; le grand, c'est la cire prête à recevoir le sceau. */
+.academie-volume .cachet { min-height: 3.6rem; padding: 0.4rem 1.25rem; border-radius: 999px; font-family: var(--font-display); font-stretch: 108%; font-weight: 560; font-size: 1rem; line-height: 1.1; color: var(--v-clair); background: rgb(4 14 15 / 0.82); box-shadow: inset 0 0 0 1.5px rgb(242 207 122 / 0.7); transition: background-color 0.15s, color 0.15s, transform 0.12s; } .academie-volume .cachet:active { transform: scale(0.975); }
+.academie-volume .cachet[aria-pressed="true"] { color: #171003; background: var(--v-accent); box-shadow: none; }
+.academie-volume .cachet.plein { font-size: 1.35rem; color: #fff6e4; background: var(--v-vif); box-shadow: inset 0 0 0 2px var(--v-accent), inset 0 0 0 5px #a62a1f, inset 0 0 0 6px rgb(242 207 122 / 0.45); } .academie-volume .cachet:disabled { opacity: 0.45; }
+
+/* Une rangée de choix : un dessin, un mot. */
+.academie-volume .jeton { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 3rem; padding: 0.3rem 0.55rem; border-radius: 1rem; text-align: left; font-size: 0.84rem; font-weight: 600; line-height: 1.08; color: var(--v-clair); background: rgb(4 14 15 / 0.82); box-shadow: inset 0 0 0 1px rgb(242 207 122 / 0.45); } .academie-volume .jeton[aria-pressed="true"] { color: #171003; background: var(--v-accent); box-shadow: none; } .academie-volume .jeton:disabled { opacity: 0.4; } @media (max-width: 420px) { .academie-volume .jeton { font-size: 0.76rem; gap: 0.3rem; padding-inline: 0.4rem; } }
+
+/* La question : une page claire qui monte devant les bougies. */
+.academie-volume .fiche { border-radius: 1.6rem 1.6rem 0 0; } @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .academie-volume .fiche { border-radius: 1.8rem 0 0 1.8rem; } }
+.academie-volume .fiche :focus-visible { outline-color: var(--lagune); }
+
+/* Ce qui surgit. */
+.academie-volume .dit { text-shadow: 0 0 0.08em #0008, 0 0.05em 0.35em #000c; letter-spacing: -0.03em; } .academie-volume .dit.mien { font-size: clamp(3.2rem, 15vw, 5.6rem); } .academie-volume .dit.double { font-size: clamp(4rem, 20vw, 7.6rem); color: #fff2c4; animation-duration: 1.45s; }
+.academie-volume .dit.groupe { color: var(--v-accent); } .academie-volume .dit.rate b { background: none; rotate: 0deg; padding: 0; color: #d9e2dc; } .academie-volume .dit.rate { text-shadow: 0 0 0.5em #000, 0 0 0.15em #000; } .academie-volume .dit.tenu b { border-radius: 1rem; background: rgb(4 9 10 / 0.86); }
+.academie-volume .dit.signe { font-size: 1.5rem; color: #ffd9a8; animation-duration: 1.6s; } .academie-volume .dit.nourri { font-size: clamp(2.2rem, 11vw, 3.6rem); color: #d9c4ff; } .academie-volume .dit.calme { font-size: clamp(2.2rem, 11vw, 3.8rem); color: var(--v-accent); }
+.academie-volume .dit.gain { font-size: clamp(2.8rem, 13vw, 5rem); color: var(--v-accent); } .academie-volume .dit.perte { font-size: clamp(2.4rem, 11vw, 4rem); color: var(--v-alerte); } .academie-volume .dit.mot { font-size: clamp(1.7rem, 8vw, 3rem); color: #fff2c4; animation-duration: 1.5s; }
+.academie-volume .compte { text-align: center; text-wrap: balance; padding-inline: 1rem; font-size: clamp(3.6rem, 17vw, 9rem); line-height: 1; letter-spacing: -0.04em; text-shadow: 0 0 0.5em #000, 0 0 0.12em #0009; }
+.academie-volume .fin .galet { --citron: #f2cf7a; }
+
+/* Sur un téléphone, cinq noms tiennent côte à côte : les longs passent sur deux lignes. */
+.academie-volume .point .nom { max-width: 10rem; }
+@media (max-width: 699px) { .academie-volume .point .nom { white-space: normal; width: max-content; max-width: 5.6rem; overflow: visible; text-align: center; font-size: 0.76rem; line-height: 1.08; } }
+
+/* La feuille des accords et des lois : elle se pose par-dessus la carte, sans la quitter. */
+.academie-volume .feuille { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - 4.5rem); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 1.6rem 1.6rem 0 0; color: var(--v-clair); background: #0b2528; box-shadow: inset 0 1.5px 0 rgb(242 207 122 / 0.6), 0 -1rem 3rem #000a; user-select: text; -webkit-user-select: text; animation: fiche-monte 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.02) both; } .academie-volume .feuille::backdrop { background: rgb(4 9 20 / 0.45); }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .academie-volume .feuille { inset: 0 0 0 auto; width: min(42vw, 36rem); max-height: none; height: 100%; border-radius: 1.8rem 0 0 1.8rem; animation-name: fiche-cote; } }
+@media (prefers-reduced-motion: reduce) { .academie-volume .feuille { animation: none; } }
+
+/* Quand la barre du bas grandit, l'ombre monte avec elle pour que le texte reste lisible sur un décor clair. */
+.academie-volume:has(.jeton) .ombre-b { height: 24rem; }

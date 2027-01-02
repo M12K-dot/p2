@@ -78,3 +78,11 @@
 .sceaux .ouvre { animation: sceau-ouvre 0.5s ease-out both; }
 .sceaux .trace path { stroke-dasharray: 1; animation: sceau-trace 1s cubic-bezier(0.5, 0, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .sceaux :is(.leve, .pose, .flotte, .derive, .orbite, .ouvre, .trace path) { animation: none !important; } .sceaux * { transition: none !important; } }
+
+/* Le choix « 3D » ou « Classique », aux couleurs de l'Académie. */
+.sceaux { --ver-trait: #b8d2c6; --ver-papier: #0b2a2c; --ver-vif: var(--citron); }
+.sceaux .version-choix { --ver-fond: #0b2a2c; --ver-encre: var(--porcelaine); --ver-vif: var(--citron); border-radius: 2rem; box-shadow: inset 0 0 0 1.5px rgb(143 192 178 / 0.35); }
+.sceaux .version-choix::backdrop { background: rgb(6 26 29 / 0.88); }
+.sceaux .version-cartes button { overflow: hidden; border-radius: 1.5rem; }
+.sceaux .version-deux { overflow: hidden; border-width: 1.5px; border-radius: 999px; } .sceaux .version-deux button[aria-pressed="true"] { background: var(--citron); color: #0b2a2c; }
+.sceaux .version-bouton { font-weight: 600; text-decoration-thickness: 1px; } .sceaux .version-image select { border-width: 1.5px; border-radius: 999px; padding: 0 1rem; color: var(--porcelaine); } .sceaux .version-legende { font-weight: 600; }

@@ -1,3 +1,4 @@
+import { LAMPE as LAMPE_CONSEIL, cuitConseil, escrime, salleConseil } from "./conseil";
 /** Les fichiers 3D de La Classe Furtive. */
 import type { Fiche } from "../fiche";
 import { ombres } from "../paquet";
@@ -32,6 +33,8 @@ export const FICHES: Record<string, Fiche> = {
   pistage: () => { const j = pistage(); ombres(j, 0.3, null, 196); return { jeu: j }; },
   etude: () => { const j = etude(); ombres(j, 0.6, null, 196); cuitEtude(j); return { jeu: j, plus: { lampe: LAMPE_ETUDE } }; },
   lecon: () => { const j = lecon(); ombres(j, 0.3, null, 128); return { jeu: j }; },
+  conseil: () => { const j = salleConseil(); ombres(j, 0.5, null, 96); cuitConseil(j); return { jeu: j, plus: { lampe: LAMPE_CONSEIL } }; },
+  escrime: () => { const j = escrime(); ombres(j, 0.25, null, 128); return { jeu: j }; },
   piscine: () => { const j = piscine(); ombres(j, 0.5, null, 96); cuitPiscine(j); return { jeu: j, plus: { lampe: LAMPE_BASSIN } }; },
   flottants: () => { const j = flottants(); ombres(j, 0.25, null, 128); return { jeu: j }; },
   toit: () => { const j = toit(); ombres(j, 0.5, null, 96); cuitToit(j); return { jeu: j, plus: { lampe: LAMPE_TOIT } }; },

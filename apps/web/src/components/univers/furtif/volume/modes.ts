@@ -9,6 +9,7 @@ import type { Draft } from "../choix";
 import { camps } from "./camps";
 import { cible } from "./cible";
 import { classes } from "./classes";
+import { conseil } from "./conseil";
 import { defenses } from "./defenses";
 import { examen } from "./examen";
 import { ile } from "./ile";
@@ -36,4 +37,4 @@ export type ModeVolume = {
   /** Ce qui surgit dans la salle. Sans réponse : le mot commun. */ dire?(a: { sorte: DitFurtif; n?: number; qui?: number }, c: Ecrit): string | undefined;
 };
 /** Les modes de La Classe Furtive qui se jouent en volume : la même liste que le catalogue des scènes, un essai le vérifie. */
-export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps, "la-mission-secrete": mission, infiltration, "la-traque": traque, "protection-du-professeur": professeur, "operation-ile": ile, "examen-impossible": examen, "eleve-traitre": traitre, "dernier-survivant": survivant };
+export const MODES: Partial<Record<FurtiveMode, ModeVolume>> = { "la-cible": cible, "les-defenses": defenses, "classe-contre-classe": classes, "les-deux-camps": camps, "la-mission-secrete": mission, infiltration, "la-traque": traque, "protection-du-professeur": professeur, "operation-ile": ile, "examen-impossible": examen, "eleve-traitre": traitre, "dernier-survivant": survivant, "conseil-des-elites": conseil };

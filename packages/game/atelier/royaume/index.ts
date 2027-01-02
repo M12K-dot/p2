@@ -4,6 +4,8 @@ import { ombres } from "../paquet";
 import { serre } from "./commun";
 import { LUSTRE, couloir, cuitCouloir } from "./couloir";
 import { cour } from "./cour";
+import { JOUR, chancellerie, cuitChancellerie, jeuDuContrat } from "./chancellerie";
+import { SOLEIL_FOIRE, cuitFoire, foire, jeuDeMaillet } from "./foire";
 import { jeuInverse } from "./inverse";
 import { SOLEIL_TOUR, cuitTour, tourAlEnvers } from "./tour";
 import { jeuInconnu } from "./inconnu";
@@ -25,6 +27,10 @@ export const FICHES: Record<string, Fiche> = {
   portes: () => { const j = portes(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
   tour: () => { const j = tourAlEnvers(); ombres(j, 0.6, null, 196); cuitTour(j); return { jeu: serre(j, 2), plus: { lampe: SOLEIL_TOUR } }; },
   inverse: () => { const j = jeuInverse(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
-  jardin: () => { const j = jardin(); ombres(j, 0.7, null, 196); cuitJardin(j); return { jeu: serre(j, 4), plus: { lampe: SOLEIL_JARDIN } }; },
+  jardin: () => { const j = jardin(); ombres(j, 0.7, null, 196); cuitJardin(j); return { jeu: serre(j, 10), plus: { lampe: SOLEIL_JARDIN } }; },
   semailles: () => { const j = semailles(); ombres(j, 0.2, null, 196); return { jeu: serre(j) }; },
+  foire: () => { const j = foire(); ombres(j, 0.6, null, 196); cuitFoire(j); return { jeu: serre(j, 6), plus: { lampe: SOLEIL_FOIRE } }; },
+  maillet: () => { const j = jeuDeMaillet(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
+  chancellerie: () => { const j = chancellerie(); ombres(j, 0.6, null, 196); cuitChancellerie(j); return { jeu: serre(j, 4), plus: { lampe: JOUR } }; },
+  contrat: () => { const j = jeuDuContrat(); ombres(j, 0.3, null, 196); return { jeu: serre(j) }; },
 };

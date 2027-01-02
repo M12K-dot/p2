@@ -2,9 +2,11 @@ import type { RegleModel, RegleSound } from "../royaume-des-regles/types";
 import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { FICHIERS } from "./fichiers";
 import { CacheeScene } from "./cachee";
+import { ContratScene } from "./contrat";
 import { HasardScene } from "./hasard";
 import { InconnuScene } from "./inconnu";
 import { InverseScene } from "./inverse";
+import { PariScene } from "./pari";
 import type { DitRoyaume, OptionsRoyaume } from "./types";
 import { VeriteScene } from "./verite";
 
@@ -18,6 +20,8 @@ export const CATALOGUE: Catalogue<RegleModel, RegleSound, DitRoyaume> = {
     "la-regle-cachee": () => montage({ charge: { lieu: "remparts", jeu: "porte", cour: "cour", fete: "public" }, poids: 650_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new CacheeScene(r, p, x, o) }),
     "le-jeu-inverse": () => montage({ charge: { lieu: "tour", jeu: "inverse", cour: "cour", fete: "public" }, poids: 680_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new InverseScene(r, p, x, o) }),
     "le-jeu-sans-hasard": () => montage({ charge: { salle: "jardin", jeu: "semailles", cour: "cour", fete: "public" }, poids: 690_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new HasardScene(r, p, x, o) }),
+    "le-pari-intellectuel": () => montage({ charge: { lieu: "foire", jeu: "maillet", cour: "cour", fete: "public" }, poids: 690_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new PariScene(r, p, x, o) }),
+    "le-contrat": () => montage({ charge: { lieu: "chancellerie", jeu: "contrat", cour: "cour", fete: "public" }, poids: 700_000, scene: (r, p, x: RegleModel, o: OptionsRoyaume) => new ContratScene(r, p, x, o) }),
   },
 };
 export const monteRoyaume = (parent: HTMLElement, m: RegleModel, o: OptionsRoyaume) => monte(parent, CATALOGUE, m.mode, m, o);

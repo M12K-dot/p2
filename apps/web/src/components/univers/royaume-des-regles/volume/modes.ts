@@ -7,9 +7,11 @@ import type { MatchView } from "@/server/univers/service";
 import type { PointVu } from "../../volume/salle";
 import type { Draft } from "../choix";
 import { cachee } from "./cachee";
+import { contrat } from "./contrat";
 import { hasard } from "./hasard";
 import { inconnu } from "./inconnu";
 import { inverse } from "./inverse";
+import { pari } from "./pari";
 import { verite } from "./verite";
 
 /** Ce qu'un mode lit pour écrire son écran. */
@@ -20,7 +22,7 @@ export type Ecrit = { v: MatchView; /** La partie telle qu'elle était avant la 
  */
 export type ModeVolume = {
   /** Un seul geste, ou un par moment de la partie. */ geste: SorteGeste | ((c: Ecrit) => SorteGeste); sonGeste?: RegleSound; points(c: Ecrit): (PointVu & { choix: Draft })[];
-  /** Un objet posé : le choix que cela fait, ou null si cet objet ne va pas là. */ glisse?(at: number, de: number | null, c: Ecrit): Draft;
+  /** Un objet posé : le choix que cela fait, ou null si cet objet ne va pas là. */ glisse?(at: number, de: number | null, c: Ecrit): Draft; /** Le geste pose sans jouer quand il reste un réglage à faire : le grand bouton valide. */ pose?: boolean | ((c: Ecrit) => boolean);
   /** Le choix en cours, en mots ; null : rien n'est choisi. */ choisi(c: Ecrit): { titre: string; sous?: string; note?: string } | null; /** Ce qu'on invite à faire, tant que le choix n'est pas complet. */ invite?(c: Ecrit): string; /** Le mot du grand bouton. */ bouton(c: Ecrit): string;
   /** Écrit par-dessus la scène, sous le titre, tant qu'on choisit ou qu'on attend : une consigne, des phrases à lire. */ affiche?(c: Ecrit): ReactNode;
   /** Sur la planche du bas, ce qui se choisit en mots : des questions, une loi à composer. */ planche?(c: Ecrit, touche: (d: Draft) => void): ReactNode; /** La planche dit tout : pas de titre au-dessus. */ tout?: boolean;
@@ -28,4 +30,4 @@ export type ModeVolume = {
   /** Dans le carnet, après ce que la partie a déjà appris. */ carnet?(c: Ecrit): ReactNode;
 };
 /** Les modes du Royaume qui se jouent en volume : la même liste que le catalogue des scènes, le type l'impose. */
-export const MODES: Partial<Record<string, ModeVolume>> = { "le-jeu-inconnu": inconnu, "la-double-verite": verite, "la-regle-cachee": cachee, "le-jeu-inverse": inverse, "le-jeu-sans-hasard": hasard } satisfies Record<(typeof MODES_3D)[number], ModeVolume>;
+export const MODES: Partial<Record<string, ModeVolume>> = { "le-jeu-inconnu": inconnu, "la-double-verite": verite, "la-regle-cachee": cachee, "le-jeu-inverse": inverse, "le-jeu-sans-hasard": hasard, "le-pari-intellectuel": pari, "le-contrat": contrat } satisfies Record<(typeof MODES_3D)[number], ModeVolume>;

@@ -75,7 +75,7 @@ export class IncompleteScene extends CourScene {
 
   // ───── chaque image ─────
   /** Les plumes à `p`, la perche jusqu'à la main de l'élève. */
-  private tend(p: Vector3) { const a = this.moi; if (!a) return; const h = this.main_; a.mains[1]!.updateWorldMatrix(true, false); a.mains[1]!.getWorldPosition(h); const d = h.clone().sub(p), l = d.length(); d.divideScalar(l || 1); this.plumes.position.copy(p); this.plumes.quaternion.setFromUnitVectors(BAS, d); this.manche.position.copy(p).addScaledVector(d, 0.03); this.manche.quaternion.copy(this.plumes.quaternion); this.manche.scale.set(1, l + 0.22, 1); }
+  private tend(p: Vector3) { const a = this.moi; if (!a) return; const h = this.main_; a.mains[1]!.updateWorldMatrix(true, false); a.mains[1]!.getWorldPosition(h); const d = h.clone().sub(p), l = d.length(); d.divideScalar(l || 1); this.plumes.position.copy(p); this.plumes.quaternion.setFromUnitVectors(BAS, d); this.manche.position.copy(p).addScaledVector(d, 0.03); this.manche.quaternion.copy(this.plumes.quaternion); this.manche.scale.set(1, l + (p.y < 1 ? 0.05 : 0.22), 1); }
   protected bouge(dt: number, t: number) {
     const b = this.o.reduced ? 0 : 1, e = (k: number) => 1 - Math.exp(-dt * k), v = this.viseur, at = this.accroche, me = this.m.me, jeu = (this.ph === "choix" || this.ph === "question" || this.ph === "attente") && !this.recit; this.lieu.lampe.intensity = this.lieu.plan.force * this.gain; this.tableau.rotation.x = this.bascule + Math.sin(t * 0.6) * 0.006 * b;
     const k = at !== null && at < RANGS ? at : null, m = at !== null && at >= RANGS ? at - RANGS : null, f = v?.force ?? 0; this.filet.visible = jeu && k !== null && !this.valeurs[k]; if (k !== null) this.filet.position.set(0, rangY(k), FACE + 0.03);

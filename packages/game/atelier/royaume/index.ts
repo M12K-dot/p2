@@ -4,6 +4,7 @@ import { ombres } from "../paquet";
 import { serre } from "./commun";
 import { SOLEIL_CHEMIN, chemin, cuitChemin, jeuDeCourse } from "./chemin";
 import { VERRIERE, archives, cuitArchives, epoussetage } from "./archives";
+import { MIDI, cuitHorloge, horloge, leviers } from "./horloge";
 import { LUSTRE, couloir, cuitCouloir } from "./couloir";
 import { cour } from "./cour";
 import { JOUR, chancellerie, cuitChancellerie, jeuDuContrat } from "./chancellerie";
@@ -48,4 +49,6 @@ export const FICHES: Record<string, Fiche> = {
   lampions: () => { const j = lampions(); ombres(j, 0.15, null, 196); return { jeu: serre(j, 24) }; },
   archives: () => { const j = archives(); ombres(j, 0.6, null, 196); cuitArchives(j); return { jeu: serre(j, 12), plus: { lampe: VERRIERE } }; },
   plumeau: () => { const j = epoussetage(); ombres(j, 0.15, null, 196); return { jeu: serre(j, 24) }; },
+  horloge: () => { const j = horloge(); ombres(j, 0.6, null, 196); cuitHorloge(j); return { jeu: serre(j, 12), plus: { lampe: MIDI } }; },
+  leviers: () => { const j = leviers(); ombres(j, 0.15, null, 196); return { jeu: serre(j, 24) }; },
 };

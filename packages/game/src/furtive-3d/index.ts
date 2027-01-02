@@ -2,6 +2,8 @@ import type { SceneModel, SoundName } from "../furtive/types";
 import { monte, montage, type Catalogue } from "../trois-d/monte";
 import { CibleScene } from "./cible";
 import { CampsScene } from "./camps";
+import { BatailleScene } from "./assaut";
+import { VolScene } from "./vol";
 import { ConseilScene } from "./conseil";
 import { SurvivantScene } from "./survivant";
 import { TraitreScene } from "./traitre";
@@ -34,6 +36,8 @@ export const CATALOGUE: Catalogue<SceneModel, SoundName, DitFurtif> = {
     "eleve-traitre": () => montage({ charge: { salle: "toit", jeu: "planeur", eleves: "eleves" }, poids: 430_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new TraitreScene(r, p, x, o) }),
     "dernier-survivant": () => montage({ charge: { salle: "piscine", jeu: "flottants", eleves: "eleves" }, poids: 460_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new SurvivantScene(r, p, x, o) }),
     "conseil-des-elites": () => montage({ charge: { salle: "conseil", jeu: "escrime", eleves: "eleves" }, poids: 620_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new ConseilScene(r, p, x, o) }),
+    "vol-des-notes": () => montage({ charge: { salle: "couloir", jeu: "butin", eleves: "eleves" }, poids: 500_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new VolScene(r, p, x, o) }),
+    "bataille-generale": () => montage({ charge: { salle: "ecole", jeu: "poudre", eleves: "eleves" }, poids: 620_000, scene: (r, p, x: SceneModel, o: OptionsFurtif) => new BatailleScene(r, p, x, o) }),
   },
 };
 export const monteFurtif = (parent: HTMLElement, m: SceneModel, o: OptionsFurtif) => monte(parent, CATALOGUE, m.mode, m, o);

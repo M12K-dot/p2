@@ -9,7 +9,7 @@ const EBENE = bois("#3a1d0f", "Y", 0.35), ACAJOU = bois("#6a2c14", "X", 0.3), VE
 /** Une page de cloison jointe à une autre : deux murs dans la même pièce. */
 const colle = (a: Maille, c: Maille) => { const b = a.pos.length / 3; a.pos.push(...c.pos); a.nor.push(...c.nor); a.col.push(...c.col); a.mat.push(...c.mat); a.mot.push(...c.mot); a.idx.push(...c.idx.map((i) => i + b)); };
 export function salleConseil(): Jeu {
-  const sol = vide(), murs = vide(), o = vide(), t = meuble(o, [0, 0, 0]); ajoute(sol, pan([-7, 0, 7], [14, 0, 0], [0, 0, -13], 40, 38), { c: "#3a1a0c" }); sol.mot.fill(11); ajoute(murs, pan([-7, 0, -6], [14, 0, 0], [0, 9, 0], 32, 20), { c: "#5a0c10" }); murs.mot.fill(12); { const c = vide(); for (const s of [-1, 1]) ajoute(c, pan([s * 6.4, 0, s > 0 ? 7 : -6], [0, 0, s > 0 ? -13 : 13], [0, 9, 0], 24, 14), { c: "#5a0c10" }); c.mot.fill(13); colle(murs, c); }
+  const sol = vide(), murs = vide(), o = vide(), t = meuble(o, [0, 0, 0]); ajoute(sol, pan([-7, 0, 7], [14, 0, 0], [0, 0, -13], 40, 38), { c: "#3a1a0c" }); sol.mot.fill(11); ajoute(murs, pan([-7, 0, -6], [14, 0, 0], [0, 9, 0], 32, 20), { c: "#5a0c10" }); murs.mot.fill(12); { const c = vide(); for (const s of [-1, 1]) ajoute(c, pan([s * 6.4, 0, s > 0 ? -6 : 7], [0, 0, s > 0 ? 13 : -13], [0, 9, 0], 24, 14), { c: "#5a0c10" }); c.mot.fill(13); colle(murs, c); }
   // l'estrade, la table en arc et sa nappe, les stalles hautes
   t(boite(7.6, 0.3, 2.9, 0.04, 2, 6), ACAJOU, pose([0, 0.15, -4.1])); t(boite(7.7, 0.05, 0.1, 0.02, 1, 6), OR, pose([0, 0.31, -2.66]));
   const arc = 11, A = (k: number) => { const u = (k / (arc - 1)) * 2 - 1; return { x: u * 3.25, z: -3.25 - (1 - u * u) * 0.22 + 0.2, a: u * 0.12 }; };

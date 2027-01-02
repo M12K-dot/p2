@@ -20,6 +20,7 @@ export function completeNeuf(v: MatchView, d: NonNullable<Draft>): boolean {
   if (v.mode === "eleve-traitre") return !!d.blank || num(d.vote) || num(d.at) || num(d.watch);
   if (v.mode === "examen-impossible") return num(d.part) || num(d.help);
   if (v.mode === "dernier-survivant") return num(d.risk) || num(d.aid);
+  if (v.mode === "vol-des-notes") return num(d.note) || num(d.lock) || num(d.write);
   if (v.mode === "bataille-generale") return num(d.at) && typeof d.act === "string";
   return true;
 }

@@ -39,3 +39,6 @@
 .academie-volume .feuille { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - 4.5rem); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 1.6rem 1.6rem 0 0; color: var(--v-clair); background: #0b2528; box-shadow: inset 0 1.5px 0 rgb(242 207 122 / 0.6), 0 -1rem 3rem #000a; user-select: text; -webkit-user-select: text; animation: fiche-monte 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.02) both; } .academie-volume .feuille::backdrop { background: rgb(4 9 20 / 0.45); }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .academie-volume .feuille { inset: 0 0 0 auto; width: min(42vw, 36rem); max-height: none; height: 100%; border-radius: 1.8rem 0 0 1.8rem; animation-name: fiche-cote; } }
 @media (prefers-reduced-motion: reduce) { .academie-volume .feuille { animation: none; } }
+
+/* Quand la barre du bas grandit, l'ombre monte avec elle pour que le texte reste lisible sur un décor clair. */
+.academie-volume:has(.jeton) .ombre-b { height: 24rem; }

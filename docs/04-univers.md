@@ -130,6 +130,17 @@ Un camp de sélection dans un volcan, Le Cratère, tenu par le coach Sirocco. Di
 - **Pages et textes** : `apps/web/src/components/univers/selection`, `apps/web/src/i18n/univers-selection*.ts`.
 - **Essais** : `univers-selection.test.ts` (règles et service), `packages/game/tests/selection.test.ts`, `e2e/17-selection.mjs`.
 
+## Jouer en volume
+
+Un mode peut se jouer en deux versions, au choix de l'élève et sur son appareil : « 3D », plein écran (WebGL 2), ou « Classique », la version dessinée. Les deux jouent ensemble, dans la même partie. Les univers ouverts en 3D : `apps/web/src/lib/univers-3d.ts`, une ligne chacun, à retirer pour revenir en arrière. Les règles ne changent pas : le serveur arbitre, la scène raconte les mêmes événements. Un raté ne lance rien. Le premier est La Cible. **Pour en faire un autre : `docs/05-univers-en-volume.md`.**
+
+- **Socle commun** : `packages/game/src/trois-d/` (rendu, matière, lieu, effets, scène de base, personnages, gestes, sons, niveaux d'image), `packages/game/atelier/` (on y fabrique les volumes), `packages/game/banc3d/` (images sans navigateur), `components/univers/volume/` (l'écran de jeu).
+- **La Classe Furtive** : scènes dans `packages/game/src/furtive-3d/`, mots et commandes dans `components/univers/furtif/volume/` (`modes.ts`). `useVersion` (`components/univers/volume/version.tsx`) tient le choix.
+- **Modèles** : rien n'est téléchargé d'ailleurs, tout est dessiné par du code. `npm run atelier -w @p2/game -- furtive` refait les fichiers de `public/univers-3d/furtive/` ; leur nom porte leur empreinte. Une partie en charge moins de 800 Ko.
+- **Trois niveaux d'image**, choisis d'après la puce, puis baissés si le téléphone peine (`qualite.ts`). L'élève peut choisir lui-même dans la fenêtre « Quitter ».
+- **Accès** : chaque point à toucher est un vrai bouton (Tab, flèches, Entrée), le récit est écrit pour un lecteur d'écran, et « réduire les animations » coupe les mouvements de caméra.
+- **Copies à essayer** sans serveur ni base : `apps/web/apercu/`.
+
 ## Les Cités Libres
 
 Un archipel au-dessus des nuages : six cités, des ponts, et un monde qui garde sa mémoire d'une semaine à l'autre. Quinze modes.
@@ -153,6 +164,7 @@ Un archipel au-dessus des nuages : six cités, des ponts, et un monde qui garde 
 - **Équilibre** : `npx tsx tests/cites-equilibre.ts`, depuis `packages/pedagogy`. Le monde sur seize semaines : `tests/cites-monde.test.ts`.
 - **Essais** : `apps/web/tests/cites-monde.test.ts` (le monde et les droits), `cites-libres.test.ts` (chaque mode par le service),
   `cites-libres-ecrans.test.ts` (l'écran joué au doigt), `packages/game/tests/cites-libres.test.ts` (textes jamais coupés), `e2e/18-cites-libres.mjs`.
+
 ## Le Grand Comptoir
 
 Quinze modes dans une maison de commerce imprimée comme un billet de banque : la place (Capital initial, Marché fluctuant,

@@ -62,3 +62,7 @@
 .comptoir .frappe { animation: comptoir-frappe 0.34s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 .comptoir .tourne { animation: tourne 90s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .comptoir .tourne { animation: none; } .comptoir :is(.imprime, .arrive, .frappe) { animation-duration: 0.01s; } .comptoir :is(.tampon, .tampon::after, .billets a, .billets a::before) { transition: none; } }
+
+/* Le choix « 3D » ou « Classique », aux couleurs du comptoir. */
+.comptoir { --ver-trait: var(--encre); --ver-papier: #fffaf5; --ver-vif: var(--vermillon); }
+.comptoir .version-choix { --ver-fond: var(--encre); --ver-encre: var(--papier); --ver-vif: var(--or); outline: 1.500px solid var(--or); outline-offset: -9px; } .comptoir .version-choix h2, .comptoir .version-cartes b { font-family: var(--romain); } .comptoir .version-cartes button { color: var(--encre); }

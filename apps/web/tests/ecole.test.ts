@@ -73,9 +73,9 @@ describe.each(ECOLE_MODES)("%s", (mode) => {
   it("à deux avec un code : on se rejoint, l'un s'absente, un guerrier prend la suite, il revient, la partie finit", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90 } }), code = (await view("awa", id)).code!; await U.joinByCode(u.ben!, code, now()); await U.startMatch(u.awa!, id, tick());
     // Ben ne joue pas deux manches de suite : son siège continue sans lui
-    let v = await view("awa", id); for (let i = 0; i < 12 && !(await view("ben", id)).relayed && v.status === "PLAYING"; i++) { await turn("awa", id); tick(100); v = await view("awa", id); }
+    let v = await view("awa", id); for (let i = 0; i < 12 && !(await view("ben", id)).relayed && v.status === "PLAYING"; i++) { await turn("awa", id); tick(115); v = await view("awa", id); }
     if (v.status === "PLAYING") { expect((await view("ben", id)).relayed).toBe(true); expect((await view("ben", id, true)).relayed).toBe(false); }
-    for (let i = 0; i < 80 && v.status === "PLAYING"; i++) { await turn("awa", id); await turn("ben", id, false); tick(100); v = await view("awa", id); }
+    for (let i = 0; i < 80 && v.status === "PLAYING"; i++) { await turn("awa", id); await turn("ben", id, false); tick(115); v = await view("awa", id); }
     expect(v.status).toBe("FINISHED"); expect(v.seats.filter((s) => s.me)).toHaveLength(1);
   });
   it("un geste interdit, une partie d'un autre, une manche passée : refusés", async () => {

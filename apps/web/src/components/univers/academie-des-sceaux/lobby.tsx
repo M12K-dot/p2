@@ -41,7 +41,7 @@ export function Appel({ v, onDone }: { v: MatchView; onDone: () => void }) {
   useEffect(() => { if (i >= n) { onDone(); return; } a.play(i === n - 1 ? "gong" : "compte"); const id = setTimeout(() => setI(i + 1), i === 0 ? 1100 : 580); return () => clearTimeout(id); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = [...v.seats].sort((x, y) => Number(y.me) - Number(x.me)).slice(0, 8);
   return (
-    <div className="ouvre fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#2c7a72,#0b2a2c_52%,#061a1d)] px-4 text-center" onClick={onDone}>
+    <div className="compte ouvre fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#2c7a72,#0b2a2c_52%,#061a1d)] px-4 text-center" onClick={onDone}>
       <div className="relative size-[min(86vw,58vh)]">
         {[0, 1, 2, 3, 4].map((k) => { const r = ((-90 + k * 72) * Math.PI) / 180; return <Art key={k} svg={sceauSvg(k, i >= k)} className={cn("absolute w-[23%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300", i >= k ? "" : "opacity-35")} style={{ left: `${50 + Math.cos(r) * 39}%`, top: `${50 + Math.sin(r) * 39}%` }} />; })}
         <div className="absolute inset-[18%] grid place-content-center"><p className="ample text-[clamp(1.3rem,5.5vw,2.3rem)]">{v.modeName}</p><p key={i} className="pose ample mt-3 text-[clamp(2rem,9vw,4rem)] text-[var(--citron)]" aria-live="assertive">{t.count[Math.min(i, n - 1)]}</p></div>

@@ -12,6 +12,7 @@ export type SceneModel = {
   /** Noms des matières, par code. */ subjects: Record<string, string>; words: { you: string; unknown: string; exit: string; /** « Raté », au-dessus de soi. */ miss: string; /** Personne du camp n'a trouvé : rien n'avance. */ held: string; /** Mots courts des neuf derniers modes. */ more?: Record<string, string> };
 };
 export type FurtiveSound = (name: SoundName) => void;
-export type SoundName = "touche" | "rate" | "tir" | "tache" | "brise" | "ressort" | "alerte" | "pas" | "papier" | "tampon" | "cloche" | "balance" | "victoire" | "defaite" | "compte" | "indice";
+export type SoundName = "touche" | "rate" | "tir" | "tache" | "brise" | "ressort" | "alerte" | "pas" | "papier" | "tampon" | "cloche" | "balance" | "victoire" | "defaite" | "compte" | "indice"
+  /* scènes en volume */ | "elastique" | "verrou" | "metal" | "choc" | "explosion" | "lent" | "vapeur" | "moteur" | "abri";
 export type FurtiveOptions = { reduced: boolean; onPick(choice: unknown): void; sound: FurtiveSound };
 export type FurtiveHandle = { set(m: SceneModel): void; /** Joue les faits de la manche, puis montre `next`. */ play(events: SceneEvent[], next: SceneModel): Promise<void>; resize(w: number, h: number): void; destroy(): void };

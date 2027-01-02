@@ -1,6 +1,6 @@
 /*
  * Service worker P2.
- * - Fichiers statiques (scripts, styles, icônes) : cache d'abord, ils
+ * - Fichiers statiques (scripts, styles, icônes, décors en volume) : cache d'abord, ils
  *   sont versionnés par Next et ne changent jamais sous le même nom.
  * - Pages : toujours le réseau. Aucune page personnelle n'est gardée en cache
  *   (téléphones souvent partagés) ; sans réseau, une page « hors ligne » s'affiche.
@@ -25,7 +25,7 @@ self.addEventListener("activate", (event) => {
 
 const isStatic = (url) =>
   url.origin === self.location.origin &&
-  (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icones/"));
+  (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icones/") || url.pathname.startsWith("/univers-3d/"));
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;

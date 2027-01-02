@@ -56,6 +56,8 @@ const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
 const missing = (lang: Lang) => new LearningError(404, T(lang)("Partie introuvable.", "Game not found."));
 
+/** Secondes ajoutées à chaque manche : le temps d'entrer dans la salle, puis de raconter la manche d'avant. Le même pour tous, que l'on joue en 3D (récits plus longs) ou en Classique. */
+export const RECIT = 12;
 export const SECONDS = [90, 150, 240] as const;
 export const Config = z.object({
   variant: z.string().max(20).default(""), short: z.boolean().default(false),
@@ -366,7 +368,7 @@ async function begin(tx: Tx, m: MatchRow, now: Date): Promise<void> {
   const s: Secret = { ...(home ? { world: home } : {}), engine, topics, skill, misses: seats.map(() => 0), away: seats.map(() => false), log: [], signals: [], turnAt: now.toISOString(), outcome: null };
   await save(tx, m.id, s, { status: "PLAYING", startedAt: now, turn: 1, turnEndsAt: deadline(m, people.length, config, now) });
 }
-const deadline = (m: { access: string }, present: number, c: Config, now: Date) => (c.seconds && (present > 1 || (m.access === "CLASS" && present > 0)) ? new Date(now.getTime() + c.seconds * 1000) : null);
+const deadline = (m: { access: string }, present: number, c: Config, now: Date) => (c.seconds && (present > 1 || (m.access === "CLASS" && present > 0)) ? new Date(now.getTime() + (c.seconds + RECIT) * 1000) : null);
 
 /** Le monde partagé d'un mode : un par niveau et par saison. */
 type World = { modeId: string; academicLevelId: string; season: number };

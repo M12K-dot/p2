@@ -78,10 +78,10 @@ describe.each(MODES)("%s", (mode) => {
     let a = await view("awa", id); expect(a.status).toBe("PLAYING"); expect(a.until).not.toBeNull(); expect(a.seats.filter((s) => s.me)).toHaveLength(1);
     a = await tour("awa", id, true); expect([a.turn, a.step]).toEqual([1, "wait"]);
     await tour("ben", id, true); expect((await tour("cid", id, true)).turn).toBe(2);
-    for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await tour("awa", id, i % 2 === 0); await tour("cid", id, i % 2 === 1); tick(100); a = await view("awa", id); }
+    for (let i = 0; i < 2 && a.status === "PLAYING"; i++) { await tour("awa", id, i % 2 === 0); await tour("cid", id, i % 2 === 1); tick(115); a = await view("awa", id); }
     if (a.status === "PLAYING") {
       const b = await view("ben", id); if (b.step !== "out") expect(b.relayed).toBe(true); expect((await view("ben", id, true)).relayed).toBe(false);
-      for (let i = 0; i < 50; i++) { tick(20); let vit = false; for (const k of ["awa", "ben", "cid"]) vit = (await tour(k, id, (i + k.length) % 4 !== 0)).status === "PLAYING"; if (!vit) break; tick(100); }
+      for (let i = 0; i < 50; i++) { tick(20); let vit = false; for (const k of ["awa", "ben", "cid"]) vit = (await tour(k, id, (i + k.length) % 4 !== 0)).status === "PLAYING"; if (!vit) break; tick(115); }
     }
     expect((await view("ben", id)).status).toBe("FINISHED"); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(3);
   }, 120_000);

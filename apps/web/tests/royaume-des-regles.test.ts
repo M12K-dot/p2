@@ -112,9 +112,9 @@ describe.each(MODES)("%s", (mode) => {
     const jeu = epreuveDe(await view("awa", id)).mode, a = await turn("awa", id, false), b = await turn("ben", id, true);
     // là où l'on joue chacun son tour, la manche n'attend que celui dont c'est le tour
     if (!["le-defi-du-maitre-du-jeu", "le-jeu-sans-hasard"].includes(jeu)) { expect([a.turn, a.step]).toEqual([1, "wait"]); expect(b.turn).toBe(2); }
-    for (let i = 0; i < 2; i++) { const x = await turn("awa", id, false); if (x.status !== "PLAYING") break; tick(100); await view("awa", id); }
+    for (let i = 0; i < 2; i++) { const x = await turn("awa", id, false); if (x.status !== "PLAYING") break; tick(115); await view("awa", id); }
     if ((await view("awa", id)).status === "PLAYING") { await turn("awa", id, false); const gone = await view("ben", id); if (gone.status === "PLAYING") { expect(gone.relayed).toBe(true); const back = await view("ben", id, true); expect(back.relayed).toBe(false); } }
-    for (let i = 0; i < 60; i++) { tick(20); const x = await view("awa", id); if (x.status !== "PLAYING") break; for (const k of ["awa", "ben"]) { const y = await view(k, id); if (y.status === "PLAYING" && (y.step === "choose" || y.step === "answer")) await turn(k, id, i % 3 !== 0); } tick(100); await U.sync(id, now()); }
+    for (let i = 0; i < 60; i++) { tick(20); const x = await view("awa", id); if (x.status !== "PLAYING") break; for (const k of ["awa", "ben"]) { const y = await view(k, id); if (y.status === "PLAYING" && (y.step === "choose" || y.step === "answer")) await turn(k, id, i % 3 !== 0); } tick(115); await U.sync(id, now()); }
     expect([(await view("awa", id)).status, (await view("ben", id)).status]).toEqual(["FINISHED", "FINISHED"]);
     expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(2);
   }, 120_000);
@@ -160,7 +160,7 @@ it("Le Grand tournoi ouvre cinq vrais jeux, dont un d'un autre univers, et va au
 it("un raté ne rapporte rien et ne déplace rien : seul celui qui réussit agit", async () => {
   for (const mode of ["la-partie-a-handicap", "le-jeu-inverse", "le-marche-des-regles"]) {
     const id = await open("awa", mode, { access: "CODE" }); await U.joinByCode(u.ben!, (await view("awa", id)).code!, now()); await U.startMatch(u.awa!, id, now());
-    let v = await view("awa", id); if (mode === "le-marche-des-regles") { await turn("awa", id, true); await turn("ben", id, true); tick(100); await U.sync(id, now()); v = await view("awa", id); }
+    let v = await view("awa", id); if (mode === "le-marche-des-regles") { await turn("awa", id, true); await turn("ben", id, true); tick(115); await U.sync(id, now()); v = await view("awa", id); }
     const moi = (w: unknown, i: number) => (mode === "la-partie-a-handicap" ? (w as royaume.HandicapView).coureurs[i]!.at : mode === "le-jeu-inverse" ? (w as royaume.InverseView).h[i]! : (w as royaume.MarcheView).ecus[i]!), avant = v.world, a = v.me!, b = (await view("ben", id)).me!, t = v.turn;
     await turn("awa", id, false); await turn("ben", id, true); const apres = await view("awa", id), ev = apres.log.find((l) => l.turn === t)!.events;
     expect(moi(apres.world, a)).toBe(moi(avant, a)); expect(moi(apres.world, b)).not.toBe(moi(avant, b)); expect(ev.filter((x) => x.s === a).map((x) => x.k)).toEqual(["rate"]);

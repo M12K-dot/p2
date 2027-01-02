@@ -20,7 +20,7 @@ import type { MatchView } from "@/server/univers/service";
 process.env.DATABASE_URL = TEST_DB; process.env.TOTP_ENCRYPTION_KEY = randomBytes(32).toString("base64"); process.env.IP_HASH_SALT = "sel-de-test-0123456789";
 const { doc, body } = installDom(), g = globalThis as unknown as Record<string, unknown>, garde = new Map<string, string>(), memoire = { getItem: (k: string) => garde.get(k) ?? null, setItem: (k: string, v: string) => void garde.set(k, v), removeItem: (k: string) => void garde.delete(k) };
 g.localStorage = memoire; g.sessionStorage = memoire; g.FormData = class { /* React lit le formulaire ; ces pages gardent la réponse en mémoire */ };
-Object.assign(MiniNode.prototype, { scrollTo() { /* rien ne défile */ }, showModal() { /* pas de vraie fenêtre ici */ }, close() { /* idem */ } }); Object.assign(doc, { visibilityState: "visible", hidden: false, title: "" });
+Object.assign(MiniNode.prototype, { scrollTo() { /* rien ne défile */ }, showModal() { /* pas de vraie fenêtre ici */ }, close() { /* idem */ }, options: [] }); Object.assign(doc, { visibilityState: "visible", hidden: false, title: "" });
 
 // ce que la page appelle d'ordinaire par le réseau, branché sur le vrai service
 const S = { qui: "", lang: "fr" as "fr" | "en", clock: Date.now(), juste: true, faits: 0, allees: [] as string[], scenes: 0, mains: [] as unknown[] }, at = (s = 0) => new Date((S.clock += s * 1000));
@@ -80,7 +80,7 @@ async function jusquAuBout(s: Ecran): Promise<number> {
       for (let i = 0; i < 40 && (i < 2 || eteint(s.un("data-valider")!)); i++) { const l = cases(); if (!l.length) break; await s.clic(l[hasard(l.length)]!); }
       expect(eteint(s.un("data-valider")!), `bouton bloqué : ${s.texte().slice(0, 500)}`).toBe(false); choix++; await s.clic(s.un("data-valider")!); continue;
     }
-    const f = s.box.all((n) => n.getAttribute("id") === "reponse")[0]; if (f) { S.juste = hasard(10) < 7; await s.clic(f, "submit"); continue; }
+    const f = s.box.all((n) => n.getAttribute("id") === "coup")[0]; if (f) { S.juste = hasard(10) < 7; await s.clic(f, "submit"); continue; }
     await pose(140);
   }
   throw new Error(`pas de fin : ${s.texte().slice(0, 600)}`);

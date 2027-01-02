@@ -29,6 +29,7 @@ function Allumettes({ v, c, set }: GuichetProps) {
     <div className="space-y-4">
       <Question>{t.allumettes}</Question>
       {w.rangs.map((r, i) => (r ? <div key={i}><p className="mb-1.5 font-bold">{plusieurs ? t.rangee(i + 1, r) : t.reste(r)}</p><Reglette nom={plusieurs ? t.rangee(i + 1, r) : t.allumettes} val={pose(c, "rang") === i ? (pose(c, "prend") as number) : undefined} set={(n) => set({ rang: i, prend: Number(n) })} valeurs={[1, 2, 3].map((n) => ({ v: n, t: n, off: n > r }))} /></div> : null))}
+      {typeof pose(c, "rang") === "number" ? <Bilan>{t.apres(w.rangs[pose(c, "rang") as number]! - Number(pose(c, "prend")))}</Bilan> : null}
       <Aide>{t.astuce}</Aide>
     </div>
   );

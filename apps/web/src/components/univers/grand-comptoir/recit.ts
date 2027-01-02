@@ -55,3 +55,19 @@ export function etat(v: MatchView, g: ComptoirTexte): string[] {
     default: return me === null ? [] : [h.bourse(nombre((v.world as RisqueView).bourse ?? 0))];
   }
 }
+/** Ce que chaque joueur a devant lui, en deux mots : la classique l'écrit sous la scène, la 3D sur sa plaque. */
+export function chacun(v: MatchView, i: number, g: ComptoirTexte): string {
+  const h = g.hud, l = (v.world as { joueurs?: unknown[] } | null)?.joueurs, j = l?.[i]; if (!j) return "";
+  switch (v.mode) {
+    case "la-dette": { const x = j as DetteView["joueurs"][number]; return `${h.planche(x.ou, (v.world as DetteView).travees)}, ${h.dette(nombre(x.dette))}`; }
+    case "le-travail-force": { const x = j as TravailView["joueurs"][number]; return x.dehors ? h.dehors : h.ardoise(nombre(-x.solde)); }
+    case "le-jeu-des-allumettes": return h.lanterne((j as AllumettesView["joueurs"][number]).lanternes);
+    case "le-marche-noir": return h.caisses((j as NoirView["joueurs"][number]).achats, (v.world as NoirView).achatsMax);
+    case "la-course-au-million": return h.palier(nombre((v.world as MillionView).paliers[(j as MillionView["joueurs"][number]).ou] ?? 0));
+    case "la-double-ou-rien": return h.coffre(nombre((j as DoubleView["joueurs"][number]).coffre));
+    case "la-crise-economique": return h.abri(nombre((j as CriseView["joueurs"][number]).abri));
+    case "le-dernier-solvable": { const x = j as SolvableView["joueurs"][number]; return x.dette ? h.dette(nombre(-x.reserve)) : h.reserve(nombre(x.reserve)); }
+    case "le-grand-jeu-financier": return h.valeur(nombre((j as BourseView["joueurs"][number]).valeur));
+    default: return h.bourse(nombre((j as RisqueView["joueurs"][number]).bourse));
+  }
+}

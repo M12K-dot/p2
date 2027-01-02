@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run db:generate
+      - run: npm run typecheck
       - run: npm install --global vercel@latest
       - run: vercel deploy --yes --build-env VERCEL_BUILD_SYSTEM_REPORT=1 --token="$VERCEL_TOKEN"
         env:

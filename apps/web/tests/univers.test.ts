@@ -167,7 +167,7 @@ describe.each(MODES)("%s", (mode) => {
     expect(await U.matchView(u.ben!, id, { since: b.version, now: now() })).toBeNull();
     // ben disparaît : deux manches sans lui, puis un guerrier tient sa place, sans qu'awa le voie
     let last = await view("awa", id);
-    for (let i = 0; i < 2 && last.status === "PLAYING"; i++) { await turn("awa", id, mode !== "la-cible"); tick(100); last = await view("awa", id); if (last.status === "PLAYING") expect(last.turn).toBe(3 + i); }
+    for (let i = 0; i < 2 && last.status === "PLAYING"; i++) { await turn("awa", id, mode !== "la-cible"); tick(115); last = await view("awa", id); if (last.status === "PLAYING") expect(last.turn).toBe(3 + i); }
     if (last.status !== "PLAYING") return; // un mur peut tomber tôt
     last = await turn("awa", id, true); if (last.status !== "PLAYING") return; expect(last.turn).toBe(5);
     expect((await view("ben", id)).relayed).toBe(true);

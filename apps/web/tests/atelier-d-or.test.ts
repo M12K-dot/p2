@@ -86,9 +86,9 @@ describe.each(MODES)("%s", (mode) => {
   it("à deux élèves : même partie, coupure d'un joueur, un guerrier tient sa place, il revient, les deux finissent", async () => {
     const id = await open("awa", mode, { access: "CODE", config: { seconds: 90, short: false } }), code = (await view("awa", id)).code!; expect(await U.joinByCode(u.ben!, code.toLowerCase(), now())).toBe(id);
     await expect(U.startMatch(u.ben!, id, now())).rejects.toMatchObject({ status: 403 }); await U.startMatch(u.awa!, id, now()); let a = await view("awa", id); expect(a.status).toBe("PLAYING"); expect(a.until).not.toBeNull(); expect(a.seats.length).toBeGreaterThanOrEqual(Math.max(e.seats.min, 2));
-    for (let i = 0; i < 5 && a.status === "PLAYING"; i++) { a = await turn("awa", id, true); tick(100); a = await view("awa", id); }
+    for (let i = 0; i < 5 && a.status === "PLAYING"; i++) { a = await turn("awa", id, true); tick(115); a = await view("awa", id); }
     if (a.status === "PLAYING") { expect((await view("ben", id)).relayed).toBe(true); expect((await view("ben", id, true)).relayed).toBe(false); }
-    for (let i = 0; i < 80; i++) { tick(20); const x = await turn("awa", id, i % 3 !== 0); if (x.status !== "PLAYING") break; const y = await turn("ben", id, true); if (y.status !== "PLAYING") break; if (x.step === "out" && y.step === "out") tick(100); }
+    for (let i = 0; i < 80; i++) { tick(20); const x = await turn("awa", id, i % 3 !== 0); if (x.status !== "PLAYING") break; const y = await turn("ben", id, true); if (y.status !== "PLAYING") break; if (x.step === "out" && y.step === "out") tick(115); }
     expect([(await view("awa", id)).status, (await view("ben", id)).status]).toEqual(["FINISHED", "FINISHED"]); expect(await db.matchSeat.count({ where: { matchId: id, rewardedAt: { not: null } } })).toBe(2);
   }, 90_000);
   it("chaque variante se joue ; quitter puis rouvrir garde la partie ; en anglais aussi", async () => {

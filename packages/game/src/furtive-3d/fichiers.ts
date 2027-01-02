@@ -13,6 +13,7 @@ export const FICHIERS: Record<string, string> = {
   "cour": "cour.8b23c8d494.bin",
   "eleves": "eleves.6d972b0892.bin",
   "etude": "etude.ef8681ede0.bin",
+  "flottants": "flottants.fdfe8d3e91.bin",
   "galerie": "galerie.8f14b98473.bin",
   "gymnase": "gymnase.a848ace257.bin",
   "ile": "ile.e50ee3453d.bin",
@@ -21,7 +22,10 @@ export const FICHIERS: Record<string, string> = {
   "masques": "masques.9856aac92c.bin",
   "mission": "mission.98b87b6e3b.bin",
   "nuit": "nuit.1f53b62fc2.bin",
+  "piscine": "piscine.d04e116e10.bin",
   "pistage": "pistage.a2e227a2fd.bin",
+  "planeur": "planeur.db86905a86.bin",
   "quartier": "quartier.ff62084459.bin",
+  "toit": "toit.7b07f97f3e.bin",
   "voyage": "voyage.3a62089ff6.bin",
 };

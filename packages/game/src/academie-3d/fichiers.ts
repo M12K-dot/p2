@@ -4,7 +4,7 @@ export const FICHIERS: Record<string, string> = {
   "belvedere": "belvedere.73a6f487d9.bin",
   "cour": "cour.18c64ab7b9.bin",
   "crypte": "crypte.f1e6cdcf95.bin",
-  "eleves": "eleves.4b6aefca4f.bin",
+  "eleves": "eleves.0095602765.bin",
   "fleau-bosse": "fleau-bosse.610b3f769c.bin",
   "fleau-echasse": "fleau-echasse.5a719f20ba.bin",
   "fleau-gueule": "fleau-gueule.1e2ed1a1dc.bin",

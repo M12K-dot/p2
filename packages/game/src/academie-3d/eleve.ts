@@ -1,7 +1,7 @@
-import { Color, Mesh, Vector3, type MeshStandardMaterial } from "three";
+import { Color, Mesh, Vector3, type BufferGeometry, type MeshStandardMaterial } from "three";
 import type { StudentLook } from "../academie-des-sceaux/eleves";
 import { Ressort } from "../trois-d/anime";
-import type { Pieces } from "../trois-d/lire";
+import { fusionne, type Pieces } from "../trois-d/lire";
 import { matiere, type Commun } from "../trois-d/matiere";
 import { Personnage, type Posture, type Squelette } from "../trois-d/personnage";
 
@@ -17,6 +17,9 @@ export function carrure(l: StudentLook): { garcon: boolean; taille: number; larg
   const n = l.hair * 7 + l.hairColor * 3 + l.skin * 5 + l.eyes * 11 + l.mark * 2 + l.outfit, h = l.hair % 8, garcon = [0, 2, 3, 5].includes(h) || (h === 7 && n % 2 === 0), coupe = (garcon ? ["tunique", "manteau", "tunique", "robe"] : ["robe", "tunique", "robe", "manteau"])[n % 4] as Coupe, col = (["cape", "echarpe", "epaule", "capuche", "cape"] as const)[(n >> 1) % 5]!, g = (l.skin + l.eyes * 2 + l.hairColor) % 6;
   return { garcon, taille: [0.84, 1.04, 0.94, 1.13, 0.88, 1][g]! + (garcon ? 0.02 : 0), large: (garcon ? 1.06 : 0.9) + ((n >> 2) % 4) * 0.07, coupe, cape: [(coupe === "manteau" ? 0.86 : 1) * (col === "epaule" ? 0.56 : 1), coupe === "tunique" ? 0.56 : col === "epaule" ? 0.72 : 1, col === "epaule" ? 0.13 : 0], col, etoffe: ETOFFE[(l.outfit * 2 + l.hair + l.mark) % 6]!, cheveux: garcon && h === 5 ? 8 : h };
 }
+/** Cinq airs : franc, ravi, décidé, désolé, surpris. Chaque posture a le sien. */
+type Air = "franc" | "ravi" | "ferme" | "doux";
+const AIRS: Record<string, Air> = { trace: "ferme", tient: "ferme", arme: "ferme", pousse: "ferme", garde: "ferme", bande: "ferme", decoche: "ferme", recule: "ferme", jette: "ferme", rate: "doux", touche: "doux", souffle: "doux", las: "doux", brandit: "ravi", leve: "ravi", joie: "ravi" }, BOUCHE: Record<Air, string> = { franc: "bouche", ravi: "rire", ferme: "ferme", doux: "oh" };
 const s = (q: number, a = 1) => Math.sin(q * a), sm = (k: number) => k * k * (3 - 2 * k);
 /**
  * Un exorciste : tout passe par ses mains. Il les ouvre, trace un cercle plus grand que lui, le tient, puis le pousse.
@@ -65,18 +68,28 @@ export class Exorciste extends Personnage {
       salue: (o, { q }) => { const k = sm(Math.min(1, q * 1.8)); o.suit = 0; o.tangue = 0.42 * k; o.coudes = 0.8; o.mg.set(-0.025, 0.3, 0.2); o.md.set(0.025, 0.3, 0.2); o.ag.set(0, 0.8, 0.6); o.ad.set(0, 0.8, 0.6); o.tete = [0.3 * k, 0, 0]; },
       las: (o) => { o.suit = 0.1; o.tangue = 0.17; o.coudes = 0.35; o.tete = [0.34, 0, 0]; o.mg.set(-0.21, -0.1, 0.14); o.md.set(0.21, -0.1, 0.14); },
     };
-    super({ pieces: p, matiere: mat, tete: [`tete${B}`, `traits${B}`, `yeux-${e === 1 ? 1 : e === 3 ? 3 : 0}`, ...(mk ? [`marque-${mk}`] : []), `cheveux-${K.cheveux}`], sourire: "rire", phase: i * 1.7, postures: P, squelette: { ...SILHOUETTE, epaule: [SILHOUETTE.epaule[0] * K.large, SILHOUETTE.epaule[1]], ecart: K.coupe === "tunique" ? 0.082 : SILHOUETTE.ecart } });
-    this.m = m; this.mat = mat; this.corps_ = K; this.jambes = K.coupe === "tunique"; this.g.scale.setScalar(K.taille * hausse); this.torse.scale.set(K.large, 1, 0.94 + K.large * 0.06); this.tete.scale.setScalar(1.04 / (0.55 + K.taille * 0.49)); this.cape = new Mesh(p.geo.cape!, mat); this.cape.position.set(K.cape[2] * K.large, 0.44, -0.045); this.cape.scale.set(K.cape[0] * K.large, K.cape[1], 1); this.cape.visible = K.col === "cape" || K.col === "epaule"; this.bas = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(K.etoffe), new Color(l), new Color(PEAU[look.skin % 4])] }); this.robe = new Mesh(p.geo.robe!, this.bas); if (K.col === "echarpe" || K.col === "capuche") { const q = new Mesh(p.geo[K.col]!, mat); q.castShadow = true; this.torse.add(q); } this.bassin.add(this.cape); this.g.add(this.robe); this.posture = "pret";
+    super({ pieces: p, matiere: mat, tete: [`tete${B}`, ...(mk ? [`marque-${mk}`] : []), `cheveux-${K.cheveux}`], phase: i * 1.7, postures: P, squelette: { ...SILHOUETTE, epaule: [SILHOUETTE.epaule[0] * K.large, SILHOUETTE.epaule[1]], ecart: K.coupe === "tunique" ? 0.082 : SILHOUETTE.ecart } });
+    this.m = m; this.mat = mat; this.corps_ = K; this.jambes = K.coupe === "tunique"; this.g.scale.setScalar(K.taille * hausse); this.torse.scale.set(K.large, 1, 0.94 + K.large * 0.06); this.tete.scale.setScalar(1.22 / (0.55 + K.taille * 0.49)); this.cape = new Mesh(p.geo.cape!, mat); this.cape.position.set(K.cape[2] * K.large, 0.44, -0.045); this.cape.scale.set(K.cape[0] * K.large, K.cape[1], 1); this.cape.visible = K.col === "cape" || K.col === "epaule"; this.bas = matiere(c, { fin, couleurs: [new Color(CHEVEUX[look.hairColor % 6]), new Color(K.etoffe), new Color(l), new Color(PEAU[look.skin % 4])] }); this.robe = new Mesh(p.geo.robe!, this.bas); if (K.col === "echarpe" || K.col === "capuche") { const q = new Mesh(p.geo[K.col]!, mat); q.castShadow = true; this.torse.add(q); } this.bassin.add(this.cape); this.g.add(this.robe); this.figure(p, e === 1 ? 1 : e === 3 ? 3 : 0, B); this.posture = "pret";
   }
   set trace(k: number) { this.m.k = k; } get trace() { return this.m.k; }
   override avance(dt: number, t: number) {
-    super.avance(dt, t); const b = this.bassin, h = b.position.y; this.robe.position.set(b.position.x, h, b.position.z * 0.5); const K = this.corps_, L = K.large, H = h / SILHOUETTE.hanche; if (K.coupe === "tunique") this.robe.scale.set(0.9 * L, 0.5 * H, 0.95); else if (K.coupe === "manteau") this.robe.scale.set(0.78 * L, H, 0.82); else this.robe.scale.set(1, H, 1); this.robe.rotation.y += (b.rotation.y * 0.45 - this.robe.rotation.y) * (1 - Math.exp(-dt * 6));
+    super.avance(dt, t); this.mine(dt); const b = this.bassin, h = b.position.y; this.robe.position.set(b.position.x, h, b.position.z * 0.5); const K = this.corps_, L = K.large, H = h / SILHOUETTE.hanche; if (K.coupe === "tunique") this.robe.scale.set(0.9 * L, 0.5 * H, 0.95); else if (K.coupe === "manteau") this.robe.scale.set(0.78 * L, H, 0.82); else this.robe.scale.set(1, H, 1); this.robe.rotation.y += (b.rotation.y * 0.45 - this.robe.rotation.y) * (1 - Math.exp(-dt * 6));
     // les étoffes suivent le corps avec un temps de retard, et prennent le vent du fléau
     const g = this.g.position, vx = dt > 0 ? (g.x - this.dx.x) / dt : 0, vz = dt > 0 ? (g.z - this.dx.z) / dt : 0; this.dx.copy(g); const av = Math.hypot(vx, vz); this.vent *= Math.exp(-dt * 1.6);
     const rx = this.rx.avance(dt, 0.05 + Math.min(0.5, av * 0.28) + this.vent * (0.75 + 0.2 * Math.sin(t * 17 + this.phase)) + Math.sin(t * 0.9 + this.phase) * 0.018), rz = this.rz.avance(dt, Math.sin(t * 0.7 + this.phase) * 0.02 + this.vent * 0.12 * Math.sin(t * 11)); this.cape.rotation.set(rx - b.rotation.x * 0.8, 0, rz); this.robe.rotation.x = -this.vent * 0.1 - b.rotation.x * 0.12;
   }
+  /** Le visage : deux calques changés d'un coup, le regard avec ses sourcils, et la bouche. */
+  private regards: Record<string, BufferGeometry> = {}; private bouches: Record<string, BufferGeometry> = {}; private regard: Mesh | null = null; private bouche: Mesh | null = null; private air: Air = "franc"; private clin = 1.5; private eclat = 0;
+  private figure(p: Pieces, yeux: number, b: string) {
+    const G = p.geo; for (const [k, h, y] of [["franc", "franc", yeux], ["ravi", "ravi", yeux], ["rit", "ravi", "rit"], ["clin", "franc", "rit"], ["ferme", "ferme", yeux], ["doux", "doux", yeux]] as const) this.regards[k] = fusionne([G[`yeux-${y}`]!, G[`sourcils-${h}${b}`]!]); this.bouches = { bouche: G.bouche!, rire: G.rire!, oh: G["bouche-oh"]!, ferme: G["bouche-ferme"]! };
+    this.regard = new Mesh(this.regards.franc, this.mat); this.bouche = new Mesh(G.bouche!, this.mat); this.tete.add(this.regard, this.bouche); this.clin = 1 + (this.phase % 2);
+  }
+  /** Il cligne, et quand il est ravi ses yeux rient par moments. */
+  private mine(dt: number) {
+    if (!this.regard) return; this.clin -= dt; this.eclat += dt; if (this.clin < -0.11) this.clin = 2.2 + ((this.phase * 3.7 + this.eclat) % 2.6); const a = this.air, k = this.clin < 0 ? (a === "ravi" ? "rit" : "clin") : a === "ravi" ? ((this.eclat + this.phase) % 2.7 > 1.75 ? "rit" : "ravi") : a; this.regard.geometry = this.regards[k]!; this.bouche!.geometry = this.bouches[BOUCHE[a]]!;
+  }
   private heureux = false; /** Il garde son grand sourire, quelle que soit la posture. */
   get gai() { return this.heureux; } set gai(v: boolean) { this.heureux = v; this.passe(this.posture); }
-  override passe(h: string) { super.passe(h); const b = (this as unknown as { sourire: Mesh | null }).sourire; if (b && this.heureux) b.visible = true; }
-  override detruit() { super.detruit(); this.mat.dispose(); this.bas.dispose(); }
+  override passe(h: string) { super.passe(h); this.air = this.heureux ? "ravi" : AIRS[h] ?? "franc"; }
+  override detruit() { super.detruit(); for (const g of Object.values(this.regards)) g.dispose(); this.mat.dispose(); this.bas.dispose(); }
 }

@@ -251,7 +251,7 @@ Quinze modes : on monte une création, on juge celle d'un autre, on l'améliore 
   avance ensemble, et les guerriers attendent qu'un vrai élève ait réussi.
 - **Essais** : `atelier-d-or.test.ts` (règles, puis service), `atelier-ecrans.test.ts`, `atelier-joue.test.ts` (chaque écran joué au
   doigt contre le vrai service), `e2e/17-atelier-d-or.mjs`. `MODES=le-jury,l-innovation` ne joue que ces modes.
-- **Ouverture** : `packages/db/prisma/atelier-d-or-au-deploiement.ts`, sans migration.
+- **Ouverture** : le 2 janvier 2027, sans migration, par `packages/db/prisma/atelier-d-or-au-deploiement.ts` le temps d'un envoi.
 
 ## Mise en ligne
 

@@ -107,7 +107,7 @@ export class ConseilScene extends ClasseScene {
   // ───── chaque image ─────
   private bout(c: Eleve, m: 0 | 1, L: number, k: number) { return c.mains[m].localToWorld(V(0, L * k, 0)); }
   protected bouge(dt: number, t: number) {
-    const L = this.lieu, b = this.o.reduced ? 0.25 : 1, h = this.heros!, f = this.face2; L.lampe.intensity = L.plan.force * this.gain; L.teinte.setRGB(1.3, 1.22, 1.14); this.c.lueur.value = 0.94 + Math.sin(t * 9) * 0.03 * b; this.c.r0c.value.setRGB(0.5, 0.7, 1.3); this.c.r1c.value.setRGB(1.2, 0.5, 0.25); this.c.lisere.value.setRGB(0.75, 0.5, 0.3).multiplyScalar(0.5);
+    const L = this.lieu, b = this.o.reduced ? 0.25 : 1, h = this.heros!, f = this.face2; L.lampe.intensity = L.plan.force * this.gain; L.teinte.setRGB(1.3, 1.22, 1.14); this.c.lueur.value = 0.94 + Math.sin(t * 9) * 0.03 * b; this.c.r0c.value.setRGB(0.5, 0.7, 1.3); this.c.r1c.value.setRGB(1.2, 0.5, 0.25); this.c.lisere.value.setRGB(0.75, 0.5, 0.3).multiplyScalar(0.5); this.c.visage.value = 0.34;
     const d = this.duel; if (!this.joue && this.ph !== "recit" && this.ph !== "fin") {
       const at = this.accroche; if (d.fini) { h.passe("brandit"); h.g.rotation.y = 0.2; } else { h.passe(at === 0 ? "haute" : at === 1 ? "pointe" : at === 2 ? "pare" : "attend"); if (f) f.a.passe(d.stance ? POSE[d.stance] : "cachee"); }
       if (f && d.stance === "elan" && this.rnd() < dt * 26) { const p = this.bout(f.a, 1, f.L, this.rnd(0.5, 1)); this.jette({ p, v: V(this.rnd(-0.2, 0.2), this.rnd(0.2, 0.7), 0.1), vie: 0.45, taille: 0.06, c: ROUGE, sorte: 5 }); }

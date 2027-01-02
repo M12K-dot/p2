@@ -106,7 +106,13 @@ une posture est une fonction qui place le buste, la tête et les deux mains. C'e
 - **Une victoire par jeu.** Les bras levés partout se remarquent tout de suite. Écris tes fins en postures (`furtive-3d/victoires.ts` en donne douze : salut au
   large, bras en ailes, mains sur les hanches, révérence, danse, rangée qui se balance…) et cite-les dans `heureux` pour que le visage sourie.
 - Des carrures différentes : une échelle en hauteur et en largeur par élève suffit (`CARRURES`). Un camarade juste devant la caméra s'efface (`degage`).
-- Téléphone en hauteur : quand le panneau du bas est levé (`basV`), vise plus haut, sinon le haut du lieu passe sous le bandeau.
+- `basV` est la part couverte par la question, jamais par les commandes du choix : il vaut 0 pendant le choix.
+- Les commandes du choix : rien à faire. L'écran commun mesure leur place, et la caméra monte ou recule juste assez pour qu'aucun point de
+  `places()` ne soit dessous (`trois-d/cale.ts`). Elle ne bouge pas si tout se voit déjà, ni pendant un geste. Mets donc tes commandes dans
+  `commande`, et n'écris pas une deuxième correction. Si ta scène retient elle-même un point au bord de l'écran, retiens-le au-dessus de
+  `panneau` (voir `bord` dans `furtive-3d/traque.ts`).
+- Lieu sombre : `this.c.visage.value` éclaire la peau seule (0,13 d'office ; 0,34 au Conseil des Élites). Le décor garde son ambiance.
+- Une ombre se lit sans contexte : un bras levé avec un outil ressemble à une bagarre. Montre un geste calme, avec un objet reconnaissable.
 
 ## 6. Les gestes
 

@@ -6,6 +6,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Rng, botSkill, engineOf, fighterOf, shortName, type Topic } from "@p2/pedagogy";
+import { FAITS } from "@p2/game/banc3d/faits";
 import { MODES_3D } from "@p2/game/src/royaume-3d/types";
 import { LocaleProvider } from "@/i18n/client";
 import { royaumeEn, royaumeFr } from "@/i18n/royaume";
@@ -22,11 +23,11 @@ describe.each([...MODES_3D])("%s", (mode) => {
   const e = engineOf("royaume-des-regles", mode)!, m = MODES[mode]!;
   it("des parties entières : chaque point est un choix valable, chaque phrase est complète", () => {
     for (const [run, variant] of [...e.variants, ...e.variants].entries()) for (const [lang, r] of [["fr", royaumeFr], ["en", royaumeEn]] as const) {
-      const g = new Rng(run + 3), n = [1, 4, 12, 24][run % 4]!, skills = Array.from({ length: n }, () => botSkill(g)); let s = e.setup({ seed: run + 5, seats: skills.map((skill, i) => ({ bot: i > 0, skill, team: 0 })), topics, rules: e.rules.parse({}), difficulty: 2, variant, short: run % 2 === 0, week: run }), fini = false;
+      const g = new Rng(run + 3), n = [1, 4, 12, 24][run % 4]!, skills = Array.from({ length: n }, () => botSkill(g)); let s = e.setup({ seed: run + 5, seats: skills.map((skill, i) => ({ bot: i > 0, skill, team: 0 })), topics, rules: e.rules.parse({}), difficulty: 2, variant, short: run % 2 === 0, week: run, facts: FAITS }), fini = false;
       const vue = (): MatchView => ({ mode, me: 0, universe: "royaume-des-regles", status: "PLAYING", step: "choose", variant, teams: false, subjects, world: JSON.parse(JSON.stringify(e.view(s, 0))), signals: [], picks: [], seats: skills.map((_, i) => { const f = fighterOf(run * 31 + i * 977); return { i, name: f.name, short: shortName(f.name), look: f.look, me: i === 0, team: 0, ready: false }; }) }) as unknown as MatchView;
       for (let k = 0; k < 30 && !fini; k++) {
         const v = vue(), ecrit = (d: Draft): Ecrit => ({ v, head: v, d, r, sujet: (c) => subjects[c as "MATH"], lecon: (x) => [subjects[x.subject as "MATH"], x.topic].join(", "), nom: (i) => (i === 0 ? r.play.you : v.seats[i]!.short), souris: k % 2 === 0 });
-        const texte = (d: Draft) => { const c = ecrit(d), x = m.choisi(c), mots = [m.bouton(c), m.invite?.(c), x?.titre, x?.sous, x?.note, ...m.points(c).flatMap((p) => [p.nom, p.long]), ...(["rate", "tenu", "lanternes", "brume", "trouve", "sien"] as const).map((sorte) => m.dire?.({ sorte, n: 2, qui: n - 1 }, c) ?? "")].filter((y) => y !== undefined).join("|"); expect(mots, `${lang} ${mode}`).not.toMatch(HOLE); };
+        const texte = (d: Draft) => { const c = ecrit(d), x = m.choisi(c), mots = [m.bouton(c), m.invite?.(c), x?.titre, x?.sous, x?.note, ...m.points(c).flatMap((p) => [p.nom, p.long]), ...(["rate", "tenu", "lanternes", "brume", "trouve", "sien", "double", "vrai", "salle", "mur", "clos", "sortie"] as const).map((sorte) => m.dire?.({ sorte, n: 2, qui: n - 1 }, c) ?? "")].filter((y) => y !== undefined).join("|"); expect(mots, `${lang} ${mode}`).not.toMatch(HOLE); };
         const d0 = fresh(v); texte(d0);
         for (const p of m.points(ecrit(d0))) { if (!p.ouvert) continue; expect(p.choix).toBeTruthy(); const d = merge(v, d0, p.choix); texte(d); if (complete(v, d) && e.active(s, 0)) expect(() => e.check(s, 0, d)).not.toThrow(); }
         const html = renderToStaticMarkup(createElement(LocaleProvider, { locale: lang, children: [createElement(Carnet, { key: "a", v, d: null, set: () => {}, can: false }), createElement("div", { key: "b" }, m.carnet?.(ecrit(null)) as ReactElement)] })); expect(html.replace(/<svg[\s\S]*?<\/svg>/g, "")).not.toMatch(HOLE);

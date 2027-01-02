@@ -26,6 +26,11 @@ const MANIERES: Record<string, Posture> = {
   porte: (o, { q }) => { o.suit = 0.2; o.tangue = -0.04; o.coudes = 0.8; o.mg.set(-0.11, 0.17 + s(q * 2) * 0.004, 0.27); o.md.set(0.11, 0.17 + s(q * 2) * 0.004, 0.27); },
   /** La main se lève d'un coup, puis désigne la case. */
   ordonne: (o, { q, haut }) => { const k = doux(q / 0.32), v = doux((q - 0.45) / 0.22); o.vif = true; o.suit = 0.35; o.tangue = 0.02 + 0.2 * v; o.lacet = -0.2 * k; o.coudes = 0.7; o.mg.set(-0.19, 0.04, 0.08); o.md.set(0.25 - 0.05 * v, 0.3 + 0.4 * k - (0.42 - haut * 0.1) * v, 0.1 + 0.34 * v); o.tete = [-0.1 + 0.25 * v, 0, 0]; },
+  /** De trois quarts contre une porte, l'épaule et les deux mains dessus : elle est à sa gauche (`-g`) ou à sa droite (`-d`). */
+  "pousse-g": (o, { q }) => { const p = s(q * 7) * 0.012; o.suit = 0.1; o.tangue = 0.12; o.roulis = 0.2 + p; o.coudes = 0.6; o.mg.set(-0.35, 0.34 + p, 0.12); o.md.set(-0.17, 0.3, 0.3); o.tete = [0.02, 0, -0.12]; },
+  "pousse-d": (o, { q }) => { const p = s(q * 7) * 0.012; o.suit = 0.1; o.tangue = 0.12; o.roulis = -0.2 - p; o.coudes = 0.6; o.md.set(0.35, 0.34 + p, 0.12); o.mg.set(0.17, 0.3, 0.3); o.tete = [0.02, 0, 0.12]; },
+  /** Il lève sa bougie : ma voix est là. */
+  voix: (o, { q }) => { const k = doux(q / 0.3); o.suit = 0.2; o.tangue = -0.05; o.coudes = 0.6; o.mg.set(-0.19, 0.02, 0.08); o.md.set(0.2, 0.1 + 0.46 * k, 0.16); o.tete = [-0.08 * k, 0, -0.05]; },
   regarde: (o) => { o.suit = 0.1; o.tangue = -0.07; o.coudes = 0.9; o.mg.set(-0.07, 0.07, 0.17); o.md.set(0.07, 0.09, 0.18); },
   oups: (o, { q }) => { const k = doux(q / 0.25); o.suit = 0.05; o.tangue = 0.05 + 0.06 * k; o.roulis = 0.05 * k; o.coudes = 0.3; o.mg.set(-0.17, 0.05, 0.12); o.md.set(0.15, 0.28 + 0.24 * k, 0.02 - 0.06 * k); o.tete = [0.12 * k, s(q * 9) * 0.07 * Math.exp(-q * 1.3), 0.16 * k]; },
   /* fêtes */

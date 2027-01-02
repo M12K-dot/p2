@@ -7,6 +7,7 @@ import { REGLAGES, type Niveau } from "../src/trois-d/qualite";
 import { Rendu } from "../src/trois-d/rendu";
 import type { Modele, SceneVolume } from "../src/trois-d/scene";
 import type { Annonce, Fait, Place } from "../src/trois-d/types";
+import { FAITS } from "./faits";
 import { canvas, png, stats } from "./gl.mjs";
 const G = globalThis as unknown as Record<string, unknown>; G.document ??= { createElementNS: () => ({ style: {} }), createElement: () => ({ style: {}, getContext: () => null }) }; G.devicePixelRatio = Number(process.env.DPR ?? 1);
 export const E = process.env, taille = (x: string) => x.split("x").map(Number) as [number, number];
@@ -21,7 +22,7 @@ export type Regles = { N?: number; graine?: number; variante?: string; semaine?:
 /** Une partie du vrai moteur : soi au siège 0, des guerriers de l'arène ailleurs. */
 export function partie(code: string, mode: string, o: Regles = {}) {
   const e = engineOf(code, mode)!; if (!e) throw new Error(`Pas de moteur pour ${code}/${mode}`); const graine = o.graine ?? 7, r = new Rng(graine), n = o.N ?? e.seats.fill, gens = Array.from({ length: n }, (_, i) => ({ ...fighterOf(graine * 31 + i * 977), team: e.teams ? i % 2 : 0, skill: botSkill(r) }));
-  let s = e.setup({ seed: graine, seats: gens.map((p) => ({ bot: true, skill: p.skill, team: p.team })), topics: THEMES, rules: e.rules.parse({}), difficulty: 1, variant: o.variante ?? e.variants[0]!, short: !!o.court, week: o.semaine ?? 1 } as never); const moi = Number(E.MOI ?? 0);
+  let s = e.setup({ seed: graine, seats: gens.map((p) => ({ bot: true, skill: p.skill, team: p.team })), topics: THEMES, rules: e.rules.parse({}), difficulty: 1, variant: o.variante ?? e.variants[0]!, short: !!o.court, week: o.semaine ?? 1, facts: FAITS } as never); const moi = Number(E.MOI ?? 0);
   const modele = (can: boolean, pick: unknown = null) => ({ mode, world: JSON.parse(JSON.stringify(e.view(s, moi))), seats: gens.map((p, i) => ({ i, short: shortName(p.name), look: p.look, me: i === moi, team: p.team, ready: false })), me: moi, can: can && e.active(s, moi), pick, picks: [], subjects: sujets, words: { you: "Toi", unknown: "?", exit: "Sortie", miss: "Raté", held: "Rien n'avance", more: {} } }) as unknown as Modele;
   /** Une manche. `force` : ma réussite, sinon celle d'un guerrier ordinaire. `choix` : mon choix. */
   const manche = (force?: number, choix?: unknown, tous?: number) => { const moves = gens.flatMap((p, i) => { if (!e.active(s, i)) return []; const choice = e.check(s, i, i === moi && choix !== undefined ? choix : e.bot(s, i, r)), d = e.demand(s, i, choice), score = i === moi && force !== undefined ? force : tous !== undefined ? tous : d ? botScore(p.skill, d.difficulty, r) : 1; return [{ seat: i, choice, score, strength: score }]; }), k = E.LIBRE ? { moves, events: [] } : holdBack(e, s, moves, gens.map((p, i) => ({ student: i === moi, real: i === moi, team: p.team }))), x = e.resolve(s, k.moves, r); s = x.state; return { faits: [...k.events, ...x.events].filter((q) => !q.to || q.to.includes(moi)) as Fait[], fin: x.outcome, moi: moves.find((m) => m.seat === moi)?.choice ?? null }; };
